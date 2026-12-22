@@ -439,3 +439,5 @@
 201BB4 FindFirstFile_xb i r s:s:wildcard s:p:data
 201CC1 FindNextFile_xb i r s:i:handle s:p:data
 114420 CAutoLock_Destruct v c eax:p:self
+113540 OpenedFileVector_DestructFull v c eax:p:self
+1136B0 FindDataVector_DestructFull v c eax:p:self
