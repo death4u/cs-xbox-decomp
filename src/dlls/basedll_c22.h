@@ -52,10 +52,25 @@ static inline void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
 }
 
 /* engine calls that are skipped while the client DLL runs the shared code */
-static inline void PRECACHE_MODEL(const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnPrecacheModel(name); }
+static inline int PRECACHE_MODEL(const char *name) { return g_bClientDllCall ? 0 : g_engfuncs.pfnPrecacheModel(name); }
 static inline void PRECACHE_SOUND(const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnPrecacheSound(name); }
 static inline void SET_MODEL(edict_t *ed, const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnSetModel(ed, name); }
 static inline void SET_ORIGIN(edict_t *ed, const float *org) { if (!g_bClientDllCall) g_engfuncs.pfnSetOrigin(ed, org); }
+
+/* UTIL_TraceLine: the client DLL has a version of its own that hits everything */
+void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
+static inline void UTIL_TraceLine(const float *start, const float *end, int ignoreMonsters, edict_t *ignore, TraceResult *tr)
+{
+    if (g_bClientDllCall) ClientSide_TraceLine(start, end, tr);
+    else g_engfuncs.pfnTraceLine(start, end, ignoreMonsters, ignore, tr);
+}
+/* CBaseEntity::ShouldToggle: does the use type change the current state? */
+static inline int ShouldToggle(int useType, int currentState)
+{
+    if (useType != USE_TOGGLE && useType != USE_SET && (currentState ? useType == USE_ON : useType == USE_OFF)) return 0;
+    return 1;
+}
+static inline float RandomFloat(float low, float high) { return g_engfuncs.pfnRandomFloat(low, high); }
 
 /* util.cpp, vector.h */
 float *Vector_Normalize(const float *self, float *result);
@@ -89,6 +104,16 @@ void CGlobalState_EntityUpdate(CGlobalState *self, string_t globalname, string_t
 void EntvarsKeyvalue(entvars_t *pev, KeyValueData *pkvd);
 int CSave_WriteFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
 int CRestore_ReadFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
+
+/* combat.cpp, weapons.cpp */
+typedef struct { CBaseEntity *pEntity; float amount; int type; } MULTIDAMAGE;
+GLOBAL(MULTIDAMAGE, gMultiDamage);                /* 5283D8 */
+static inline void ClearMultiDamage(void) { gMultiDamage.pEntity = NULL; gMultiDamage.amount = 0; gMultiDamage.type = 0; }
+void ApplyMultiDamage(entvars_t *pevInflictor, entvars_t *pevAttacker);
+void UTIL_DecalTrace(TraceResult *tr, int decalNumber);
+void UTIL_Sparks(const float *position);
+int ENTINDEX_short(void *entity);
+void CBaseEntity_SUB_Remove(void *self);
 
 /* cbase.cpp */
 int FNullEnt_pev(entvars_t *pev);
