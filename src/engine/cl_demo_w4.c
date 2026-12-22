@@ -52,3 +52,108 @@ void CL_WriteDemoWeaponAnim(int anim, int body)
     FS_Write(&anim, 4, cls_demofile);
     FS_Write(&body, 4, cls_demofile);
 }
+
+/* a frame of demo view information as recorded (0x1B4 bytes) */
+typedef struct {
+    unsigned char bytes0[0xC8];
+    void *cmd;                            /* +C8 */
+    void *movevars;                       /* +CC */
+    unsigned char bytes1[0x18];
+} ref_params_t;                           /* 0xE8, hlsdk ref_params.h */
+typedef struct {
+    float time;
+    ref_params_t rp;                      /* +04 */
+    unsigned char cmd[0x34];              /* +EC: usercmd_t */
+    unsigned char movevars[0x84];         /* +120: movevars_t (Xbox layout) */
+    float view[3];                        /* +1A4 */
+    int viewmodel;                        /* +1B0 */
+} demo_info_t;
+
+GLOBAL(demo_info_t, g_demoInfoHistory[32]); /* 3AAD48: newest first */
+GLOBAL(ref_params_t, g_demoRefParams);    /* 7D6604: the current one, without the time; */
+GLOBAL(unsigned char, g_demoCmd[0x34]);   /* 7D66EC */
+GLOBAL(unsigned char, g_demoMovevars[0x84]); /* 7D6720 */
+GLOBAL(float, g_demoView[3]);             /* 7D67A4 */
+GLOBAL(int, g_demoViewmodel);             /* 7D67B0 */
+
+static void copy_dwords(void *dst, const void *src, int n)
+{
+    for (int i = 0; i < n; i++) ((unsigned int *)dst)[i] = ((const unsigned int *)src)[i];
+}
+
+/* 01DE20: CL_DemoInfoFixPointers (eax = info) - points the ref_params at the info's own cmd and movevars */
+void CL_DemoInfoFixPointers(demo_info_t *info)
+{
+    info->rp.cmd = info->cmd;
+    info->rp.movevars = info->movevars;
+}
+
+/* 01DE40: CL_SetDemoViewInfo (edx = rp, eax = view) */
+void CL_SetDemoViewInfo(const ref_params_t *rp, const float *view, int viewmodel)
+{
+    copy_dwords(&g_demoRefParams, rp, sizeof(ref_params_t) / 4);
+    g_demoRefParams.cmd = g_demoCmd;
+    g_demoRefParams.movevars = g_demoMovevars;
+    copy_dwords(g_demoCmd, rp->cmd, sizeof(g_demoCmd) / 4);
+    copy_dwords(g_demoMovevars, rp->movevars, sizeof(g_demoMovevars) / 4);
+    g_demoView[0] = view[0];
+    g_demoView[1] = view[1];
+    g_demoView[2] = view[2];
+    g_demoViewmodel = viewmodel;
+}
+
+/* 020220: CL_PushDemoInfo - shifts the history and puts info at its front with the given time */
+void CL_PushDemoInfo(const demo_info_t *info, float time)
+{
+    for (int i = 31; i > 0; i--) copy_dwords(&g_demoInfoHistory[i], &g_demoInfoHistory[i - 1], sizeof(demo_info_t) / 4);
+    copy_dwords(&g_demoInfoHistory[0], info, sizeof(demo_info_t) / 4);
+    CL_DemoInfoFixPointers(&g_demoInfoHistory[0]);
+    g_demoInfoHistory[0].time = time;
+}
+
+/* 0202B0: CL_ReadDemoInfo - a recorded frame of view information from the demo file */
+void CL_ReadDemoInfo(float time)
+{
+    demo_info_t info;
+    FS_Read(&info, sizeof(info), cls_demofile);
+    copy_dwords(g_demoCmd, info.cmd, sizeof(g_demoCmd) / 4);
+    copy_dwords(g_demoMovevars, info.movevars, sizeof(g_demoMovevars) / 4);
+    g_demoView[1] = info.view[1];
+    g_demoView[2] = info.view[2];
+    g_demoView[0] = info.view[0];
+    g_demoViewmodel = info.viewmodel;
+    CL_PushDemoInfo(&info, time);
+}
+
+typedef struct IDemoPlayer_s { void **vtbl; } IDemoPlayer;
+GLOBAL(IDemoPlayer *, g_pDemoPlayer);     /* 438A24 */
+GLOBAL(int, g_demoPlayerActive);          /* 438A20 */
+
+/* 0201D0: CL_ReadDemoSequenceOrPlayer - the netchan sequences from the demo player interface when one is active,
+ * else from the demo file */
+void CL_ReadDemoSequenceOrPlayer(void)
+{
+    if (g_pDemoPlayer && g_demoPlayerActive) {
+        typedef void (FS_THISCALL *getseq_t)(IDemoPlayer *, int *, int *, int *, int *, int *, int *, int *);
+        ((getseq_t)g_pDemoPlayer->vtbl[0x98 / 4])(g_pDemoPlayer, &cls_netchan_sequences[0], &cls_netchan_sequences[1],
+            &cls_netchan_sequences[2], &cls_netchan_sequences[3], &cls_netchan_sequences[4], &cls_netchan_sequences[5],
+            &cls_netchan_sequences[6]);
+        return;
+    }
+    CL_ReadDemoSequence();
+}
+
+/* 0205F0: CL_WriteDemoSound (esi = sample) */
+void CL_WriteDemoSound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch)
+{
+    if (!cls_demofile) return;
+    CL_WriteDemoCmdHeader(dem_sound);
+    FS_Write(&channel, 4, cls_demofile);
+    int len = strlen(sample);
+    FS_Write(&len, 4, cls_demofile);
+    FS_Write(sample, strlen(sample), cls_demofile);
+    FS_Write(&volume, 4, cls_demofile);
+    FS_Write(&attenuation, 4, cls_demofile);
+    FS_Write(&flags, 4, cls_demofile);
+    FS_Write(&pitch, 4, cls_demofile);
+}

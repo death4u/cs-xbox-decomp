@@ -14,3 +14,29 @@ CASES = [
     dict(orig=0x020490, new='CL_WriteDemoClientData', args=lambda r, u: (common(r, u), u.mem_write(SCRATCH, bytes(range(32))), [SCRATCH])[2], out=FSOUT, n=50),
     dict(orig=0x020530, new='CL_WriteDemoWeaponAnim', args=lambda r, u: (common(r, u), [r.randrange(10), r.randrange(10)])[1], out=FSOUT, n=50),
 ]
+RND = lambda r, n: bytes(r.randrange(256) for _ in range(n))
+HIST = [(0x3AAD48, 0x1B4 * 32, 'bytes')]
+CUR = [(0x7D6604, 0x1B0, 'bytes')]
+def _fix(r, u): u.mem_write(SCRATCH, RND(r, 0x1B4)); return [SCRATCH]
+def _setvi(r, u):
+    rp = SCRATCH; u.mem_write(rp, RND(r, 0xE8)); u.mem_write(rp + 0xC8, struct.pack('<II', SCRATCH + 0x100, SCRATCH + 0x200))
+    u.mem_write(SCRATCH + 0x100, RND(r, 0x34)); u.mem_write(SCRATCH + 0x200, RND(r, 0x84)); u.mem_write(SCRATCH + 0x300, RND(r, 12))
+    return [rp, SCRATCH + 0x300, r.randrange(1000)]
+def _push(r, u):
+    u.mem_write(0x3AAD48, RND(r, 0x1B4 * 32)); u.mem_write(SCRATCH, RND(r, 0x1B4))
+    return [SCRATCH, struct.unpack('<I', struct.pack('<f', r.uniform(0, 100)))[0]]
+def _readvi(r, u):
+    common(r, u); patch_fs(u, RND(r, 0x1B4)); u.mem_write(0x3AAD48, RND(r, 0x1B4 * 32))
+    return [struct.unpack('<I', struct.pack('<f', r.uniform(0, 100)))[0]]
+def _snd(r, u):
+    common(r, u); u.mem_write(SCRATCH, ('weapons/x%d.wav' % r.randrange(1000)).encode() + b'\0')
+    f = lambda: struct.unpack('<I', struct.pack('<f', r.uniform(0, 1)))[0]
+    return [r.randrange(8), SCRATCH, f(), f(), r.randrange(256), r.randrange(256)]
+CASES += [
+    dict(orig=0x01DE20, new='CL_DemoInfoFixPointers', args=_fix, orig_regs={'eax': 0}, out=[(SCRATCH, 0x1B4, 'bytes')], n=10),
+    dict(orig=0x01DE40, new='CL_SetDemoViewInfo', args=_setvi, orig_regs={'edx': 0, 'eax': 1}, out=CUR, n=50),
+    dict(orig=0x020220, new='CL_PushDemoInfo', args=_push, out=HIST, n=20),
+    dict(orig=0x0202B0, new='CL_ReadDemoInfo', args=_readvi, out=HIST + CUR + FSOUT, n=20),
+    dict(orig=0x0201D0, new='CL_ReadDemoSequenceOrPlayer', args=lambda r, u: (common(r, u), u.mem_write(0x438A24, struct.pack('<I', 0)), [])[2], out=FSOUT + SEQ, n=10),
+    dict(orig=0x0205F0, new='CL_WriteDemoSound', args=_snd, orig_regs={'esi': 1}, out=FSOUT, n=50),
+]
