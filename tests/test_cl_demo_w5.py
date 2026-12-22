@@ -169,3 +169,28 @@ CASES += [
     dict(orig=0x021EE0, new='CL_GG_f', args=_tdcmd, out=PRINTOUT + FSOUT5 + CALLLOG + TD + [(0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes'), (0x7D63C0, 12, 'bytes'), (0x7D67B4, 4, 'bytes'), (0x7D65E0, 4, 'bytes')], n=100),
     dict(orig=0x021F90, new='CL_WriteFpsLog', args=_fpslog, out=PRINTOUT + FSOUT5 + CALLLOG + [(0x5EF7A0, 4, 'bytes'), (0x551F98, 4, 'bytes')], n=200),
 ]
+def _ggs(r, u):
+    u.mem_write(0x7D65E0, F(r.choice([0.0, r.uniform(0, 100)])))
+    u.mem_write(0x6CE408, F(r.choice([0.0, 0.0, 1.0])))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000)))
+    u.mem_write(0x7D63C0, struct.pack('<iii', r.randrange(50000), r.randrange(50000), r.randrange(100000)))
+    u.mem_write(0x7D67B4, struct.pack('<i', r.choice([0, 5, 299, 300])))
+    t = struct.unpack('<f', bytes(u.mem_read(0x7D65E0, 4)))[0] + r.choice([0.5, 1.0, 1.5, r.uniform(0, 3)])
+    return [struct.unpack('<I', F(t))[0]]
+def _wbuf(r, u):
+    patch_fs5(u, b''); u.mem_write(0x785454, struct.pack('<I', r.choice([0, 1, 1]))); u.mem_write(0x78546C, struct.pack('<I', r.choice([0, 0x1234, 0x1234])))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(SCRATCH + 0x100, bytes(r.randrange(256) for _ in range(64)))
+    return [r.choice([-1, 0, 5, 64]), SCRATCH + 0x100]
+def _rbuf(r, u):
+    patch_printf(u); n = r.choice([0, 1, 7, 100])
+    patch_fs5(u, struct.pack('<i', n) + bytes(r.randrange(256) for _ in range(n)))
+    u.mem_write(0x7D6D18, struct.pack('<I', r.choice([0, sym('w5_buflog')]))); return []
+def _flags(r, u): u.mem_write(0x785454, struct.pack('<III', *[r.choice([0, 1, 0x100]) for _ in range(3)])); return []
+CASES += [
+    dict(orig=0x022170, new='CL_GGSpeeds', args=_ggs, out=[(0x7D63C0, 12, 'bytes'), (0x7D65E0, 4, 'bytes'), (0x7D67B4, 4, 'bytes'), (0x7D67E0, 0x4B4, 'bytes'), (0x785588, 8, 'bytes')], n=300),
+    dict(orig=0x022240, new='Demo_WriteBuffer', args=_wbuf, out=FSOUT5, n=100),
+    dict(orig=0x022310, new='CL_ReadDemoBuffer', args=_rbuf, out=PRINTOUT + [(0x7D6D4C, 4, 'bytes')], n=50),
+    dict(orig=0x0223B0, new='Demo_IsRecording', args=_flags, ret='eax', n=20),
+    dict(orig=0x0223C0, new='Demo_IsPlayingback', args=_flags, ret='eax', n=20),
+    dict(orig=0x0223D0, new='Demo_IsTimeDemo', args=_flags, ret='eax', n=20),
+]

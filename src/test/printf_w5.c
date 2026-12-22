@@ -37,3 +37,5 @@ int w5_strlog2(const char *a, const char *b) { put('#'); while (*a) put(*a++); p
 int w5_strlog1_ret(const char *a) { w5_strlog1(a); return *(int *)0x0C005FF8; }
 /* Cvar_DirectSet (041F90) and the like: a pointer and a string */
 void w5_ptrstr_log(void *p, const char *s) { put('$'); puthex((unsigned)p, 8); put(','); while (*s) put(*s++); put('|'); }
+/* a client callback (size, buffer): logs the size and the buffer's bytes as hex */
+void w5_buflog(int size, unsigned char *b) { put('B'); putint(size); put(':'); for (int i = 0; i < size && i < 0x200; i++) puthex(b[i], 2); put('|'); }

@@ -55,3 +55,5 @@ Cvar_FindVar = 0x041F20;
 Cvar_DirectSet = 0x041F90;
 FS_FPrintf = 0x0468A0;
 Host_Quit = 0x05C9D0;
+g_ggRestart = 0x6CE408;
+g_pfnDemoReadBuffer = 0x7D6D18;

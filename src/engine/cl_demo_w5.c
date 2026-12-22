@@ -718,3 +718,63 @@ void CL_WriteFpsLog(void)
         giStateInfo = 4;
     }
 }
+
+GLOBAL(float, g_ggRestart);               /* 6CE408: nonzero restarts the timedemo counters each second */
+
+/* 022170: CL_GGSpeeds - Game Gauge: once a second, the frames of that second (min, max, up to 300 seconds) */
+void CL_GGSpeeds(float time)
+{
+    if (gg_secondstart == 0.0f) {
+        gg_secondstart = time;
+        return;
+    }
+    if ((xreal)time - gg_secondstart < 1.0f) return;
+    if (g_ggRestart == 0.0f) {
+        int frames = host_framecount - gg_lastframe;
+        if (frames > gg_max) gg_max = frames;
+        if (frames < gg_min) gg_min = frames;
+        if (gg_numseconds < 300) gg_fps[gg_numseconds++] = frames;
+    } else {
+        cls_td_startframe = host_framecount;
+        cls_td_starttime = realtime;
+    }
+    gg_lastframe = host_framecount;
+    gg_secondstart = time;
+}
+
+/* 022240: Demo_WriteBuffer - client data into the demo being recorded (demo_api_t.WriteBuffer) */
+void Demo_WriteBuffer(int size, unsigned char *buffer)
+{
+    if (!cls_demorecording || !cls_demofile || size < 0) return;
+    unsigned char c = dem_demobuffer;
+    FS_Write(&c, 1, cls_demofile);
+    float f = F32(realtime - cls_demostarttime);
+    FS_Write(&f, 4, cls_demofile);
+    int frame = host_framecount - cls_demostartframe;
+    FS_Write(&frame, 4, cls_demofile);
+    FS_Write(&size, 4, cls_demofile);
+    FS_Write(buffer, size, cls_demofile);
+}
+
+typedef void (*demobufferfn_t)(int size, unsigned char *buffer);
+GLOBAL(demobufferfn_t, g_pfnDemoReadBuffer); /* 7D6D18: the client's Demo_ReadBuffer */
+
+/* 022310: CL_ReadDemoBuffer - client data from the demo, handed to the client */
+void CL_ReadDemoBuffer(void)
+{
+    unsigned char buffer[0x8000];
+    int size;
+    for (int i = 0; i < 0x2000; i++) ((unsigned int *)buffer)[i] = 0;
+    FS_Read(&size, 4, cls_demofile);
+    FS_Read(buffer, size, cls_demofile);
+    g_inDemoStopCallback = 1;
+    if (g_pfnDemoReadBuffer) g_pfnDemoReadBuffer(size, buffer);
+    g_inDemoStopCallback = 0;
+}
+
+/* 0223B0: Demo_IsRecording */
+int Demo_IsRecording(void) { return cls_demorecording != 0; }
+/* 0223C0: Demo_IsPlayingback */
+int Demo_IsPlayingback(void) { return cls_demoplayback != 0; }
+/* 0223D0: Demo_IsTimeDemo */
+int Demo_IsTimeDemo(void) { return cls_timedemo != 0; }
