@@ -711,7 +711,7 @@ void CL_WriteFpsLog(void)
     if (Cmd_Argc() == 1) {
         giActive = 3;
         if (cls_state) CL_Disconnect();
-        Host_Quit(0);
+        Host_ShutdownServer(0);
         giActive = 3;
     } else {
         giActive = 2;
@@ -778,3 +778,154 @@ int Demo_IsRecording(void) { return cls_demorecording != 0; }
 int Demo_IsPlayingback(void) { return cls_demoplayback != 0; }
 /* 0223D0: Demo_IsTimeDemo */
 int Demo_IsTimeDemo(void) { return cls_timedemo != 0; }
+
+typedef int (*democlientdatafn_t)(unsigned char *cdata, float time);
+GLOBAL(democlientdatafn_t, g_pfnDemoClientData); /* 7D6CB0 */
+GLOBAL(double, cl_time);                  /* 74A290: cl.time */
+GLOBAL(float, cl_viewangles5[3]);         /* 74A120: cl.viewangles */
+GLOBAL(float, scr_fov_value);             /* 377668: the fov cvar's value */
+
+/* 01CD40: CL_DemoClientData (esi = cdata) - a recorded client data block (origin, viewangles, weapons, fov): the
+ * client may take it, else the view angles and fov are set from it */
+void CL_DemoClientData(unsigned char *cdata)
+{
+    g_inDemoStopCallback = 1;
+    if (g_pfnDemoClientData && g_pfnDemoClientData(cdata, cl_time)) {
+        g_inDemoStopCallback = 0;
+        if (cls_td_unk[1]) return;
+        cl_viewangles5[0] = ((float *)cdata)[3];
+        cl_viewangles5[1] = ((float *)cdata)[4];
+        cl_viewangles5[2] = ((float *)cdata)[5];
+        scr_fov_value = ((float *)cdata)[7];
+        return;
+    }
+    g_inDemoStopCallback = 0;
+}
+
+GLOBAL(sizebuf_t, net_message);           /* 6BA580 */
+GLOBAL(int, sv_active);                   /* 5EF7C0: sv.active */
+GLOBAL(int, g_demoLastMessageFrame);      /* 55186C: a timedemo reads one message a frame */
+GLOBAL(int, g_demoFadeOutStarted);        /* 551868 */
+void CL_ReadDemoInfo(float time);         /* 0202B0 */
+void CL_ReadDemoSequenceOrPlayer(void);   /* 0201D0 */
+void CL_ReadDemoEvent(void);              /* 020A50 */
+void CL_ReadDemoSound(void);              /* 020830 */
+
+static void Demo_FadeOut(int duration)
+{
+    g_demoFadeOutStarted = 1;
+    g_demoFade.duration = duration;
+    g_demoFade.holdTime = 0x199;          /* 0.1 s */
+    g_demoFade.r = g_demoFade.g = g_demoFade.b = 0;
+    g_demoFade.a = 255;
+    g_demoFade.fadeFlags = 1;             /* FFADE_OUT */
+    V_ScreenFade(0, 0, &g_demoFade);
+}
+
+/* 0223E0: CL_ReadDemoMessage - the demo's commands up to the next network message whose time has come; that message
+ * goes into net_message (returns 1).  0 when it must wait (the read position goes back) or the demo ended. */
+int CL_ReadDemoMessage(void)
+{
+    unsigned char msgbuf[0x10000];
+    unsigned char cmd, cdata[32];
+    char cmdbuf[64];
+    float f, elapsed;
+    int frame, msglen = 0;
+    if (!cls_demofile) {
+        cls_demoplayback = 0;
+        CL_Disconnect();
+        if (sv_active) Host_ShutdownServer(0);
+        Con_Printf("Tried to read a demo message with no demo file\n");
+        return 0;
+    }
+    for (;;) {
+        int curpos = FS_Tell(cls_demofile);
+        net_message.cursize = 0;
+        FS_Read(&cmd, 1, cls_demofile);
+        FS_Read(&f, 4, cls_demofile);
+        FS_Read(&frame, 4, cls_demofile);
+        xreal t = CL_DemoTime();
+        elapsed = F32(t - cls_demostarttime);
+        int wait = !cls_timedemo && f >= elapsed;
+        if (cmd != 0 && cmd != dem_nextsection && wait) {
+            FS_Seek(cls_demofile, curpos, 0);
+            return 0;
+        }
+        if (cmd == dem_read) {
+            cls_demostarttime = t;
+            cls_demostartframe = host_framecount;
+            continue;
+        }
+        if (cmd == dem_nextsection) {
+            if (CL_NextDemoSegment()) continue;
+            break;
+        }
+        if (cmd == dem_cmd) {
+            FS_Read(cmdbuf, 64, cls_demofile);
+            Cbuf_AddText(cmdbuf);
+            Cbuf_AddText("\n");
+            continue;
+        }
+        if (cmd == dem_clientdata) {
+            FS_Read(cdata, 32, cls_demofile);
+            CL_DemoClientData(cdata);
+            scr_fov_value = ((float *)cdata)[7];
+            continue;
+        }
+        if (cmd == dem_event) { CL_ReadDemoEvent(); continue; }
+        if (cmd == dem_weaponanim) { CL_ReadDemoWeaponAnim(); continue; }
+        if (cmd == dem_sound) { CL_ReadDemoSound(); continue; }
+        if (cmd == dem_demobuffer) { CL_ReadDemoBuffer(); continue; }
+        break;                            /* 0, dem_norewind and anything else: a network message */
+    }
+
+    if (cls_timedemo && g_demoLastMessageFrame == host_framecount) {
+        FS_Seek(cls_demofile, FS_Tell(cls_demofile) - 9, 0);
+        return 0;
+    }
+    g_demoLastMessageFrame = host_framecount;
+    if (host_framecount == cls_td_startframe + 1) cls_td_starttime = realtime;
+    demoentry_t *e;
+    if (g_demoSegment) {
+        if (!cls_demomessages) CL_DemoSegmentEffects();
+        if (g_demoSegment && cls_demomessages == 1) {
+            e = g_pCurrentDemoEntry;
+            g_demoFadeOutStarted = 0;
+            if (e->nFlags & FDEMO_TITLE) {
+                TextMessage_SetDemoMessage(e->szDescription, 0.01f, 1.0f, 2.0f);
+                CL_HudMessage("__DEMOMESSAGE__");
+                e = g_pCurrentDemoEntry;
+            }
+            if (!cls_timedemo) cls_demostarttime = CL_DemoTime();
+        } else
+            e = g_pCurrentDemoEntry;
+    } else
+        e = g_pCurrentDemoEntry;
+    cls_demomessages++;
+    if (g_demoSegment && !g_demoFadeOutStarted) {
+        if ((e->nFlags & FDEMO_FADE_OUT_FAST) && e->fTrackTime + 0.02 <= elapsed + 0.5) Demo_FadeOut(0x800);
+        if ((e->nFlags & FDEMO_FADE_OUT_SLOW) && !g_demoFadeOutStarted && e->fTrackTime + 0.02 <= elapsed + 2.0)
+            Demo_FadeOut(0x2000);
+    }
+    CL_ReadDemoInfo(elapsed);
+    CL_ReadDemoSequenceOrPlayer();
+    if (FS_Read(&msglen, 4, cls_demofile) != 4) {
+        Host_EndGame("Bad demo length.\n");
+        return 0;
+    }
+    if (msglen < 0) {
+        Host_EndGame("Demo message length < 0.\n");
+        return 0;
+    }
+    if (msglen > 0x10000) {
+        Host_EndGame("Demo message > MAX_POSSIBLE_MSG");
+        return 0;
+    }
+    if (msglen > 0 && FS_Read(msgbuf, msglen, cls_demofile) != msglen) {
+        Host_EndGame("Error reading demo message data.\n");
+        return 0;
+    }
+    Q_memcpy(net_message.data, msgbuf, msglen);
+    net_message.cursize = msglen;
+    return 1;
+}

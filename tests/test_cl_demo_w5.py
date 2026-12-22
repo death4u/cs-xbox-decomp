@@ -194,3 +194,45 @@ CASES += [
     dict(orig=0x0223C0, new='Demo_IsPlayingback', args=_flags, ret='eax', n=20),
     dict(orig=0x0223D0, new='Demo_IsTimeDemo', args=_flags, ret='eax', n=20),
 ]
+def _cdata(r, u):
+    u.mem_write(0x7D6CB0, struct.pack('<I', r.choice([0, sym('w5_cdata_cb')]))); u.mem_write(0x0C006F00, struct.pack('<I', r.randrange(2)))
+    u.mem_write(0x78578C, struct.pack('<I', r.choice([0, 0, 1]))); u.mem_write(0x74A290, struct.pack('<d', r.uniform(0, 1000)))
+    u.mem_write(SCRATCH + 0x100, F(*[r.uniform(-100, 100) for _ in range(8)])); patch_printf(u)
+    return [SCRATCH + 0x100]
+CDOUT = PRINTOUT + [(0x74A120, 12, 'bytes'), (0x377668, 4, 'bytes'), (0x7D6D4C, 4, 'bytes')]
+CASES += [dict(orig=0x01CD40, new='CL_DemoClientData', args=_cdata, orig_regs={'esi': 0}, out=CDOUT, n=50)]
+def demostream(r, t0):
+    """a run of demo commands: (cmd, time, frame) headers with their data"""
+    out = b''
+    for i in range(r.randrange(1, 6)):
+        cmd = r.choice([0, 1, 2, 3, 4, 5, 7, 9, 0, 1])   # 6 and 8: cl_demo_w4.c's CL_ReadDemoEvent/CL_ReadDemoSound call register-argument functions with stack arguments
+        tm = t0 + r.uniform(-1, 1)
+        out += struct.pack('<Bfi', cmd, tm, r.randrange(1000))
+        if cmd in (0, 1):
+            out += bytes(r.randrange(256) for _ in range(0x1B4)) + bytes(r.randrange(256) for _ in range(28))
+            n = r.choice([0, 5, 40, -1, 0x10001]) if r.random() < 0.2 else r.choice([0, 5, 40])
+            out += struct.pack('<i', n) + bytes(r.randrange(256) for _ in range(max(0, min(n, 64))))
+            break
+        elif cmd == 3: out += (b'echo %d' % r.randrange(100)).ljust(64, b'\0')
+        elif cmd == 4: out += F(*[r.uniform(-100, 100) for _ in range(8)])
+        elif cmd == 6: out += struct.pack('<iif', r.randrange(4), r.randrange(10), 0.5) + bytes(0x48)
+        elif cmd == 7: out += struct.pack('<ii', r.randrange(10), r.randrange(10))
+        elif cmd == 8: out += struct.pack('<ii', 1, 5) + b'a.wav' + struct.pack('<ffii', 1.0, 0.8, 0, 100)
+        elif cmd == 9: n = r.randrange(20); out += struct.pack('<i', n) + bytes(n)
+    return out
+def _rdm(r, u):
+    patch_printf(u); patch_printf(u, 0x05BC40); jmp(u, 0x03B970, sym('w5_cbuf_log'))
+    for a, n in ((0x028F20, 0), (0x05C9D0, 1), (0x031390, 4), (0x0B0E00, 3), (0x02B710, 0), (0x090A90, 1), (0x100F10, 7), (0x1011C0, 7)): patch_log(u, a, n)
+    rt = r.uniform(10, 1000); u.mem_write(0x6CE040, struct.pack('<d', rt)); u.mem_write(0x3718EC, F(1.0))
+    u.mem_write(0x785460, F(r.uniform(0, 5))); st = struct.unpack('<f', bytes(u.mem_read(0x785460, 4)))[0]
+    patch_fs5(u, demostream(r, rt - st)); u.mem_write(0x78546C, struct.pack('<I', r.choice([0x1234] * 9 + [0])))
+    u.mem_write(0x78545C, struct.pack('<I', r.choice([0, 0, 1])))
+    fc = r.randrange(1000); u.mem_write(0x6CE048, struct.pack('<i', fc)); u.mem_write(0x55186C, struct.pack('<i', r.choice([fc, fc - 1])))
+    u.mem_write(0x785588, struct.pack('<i', r.choice([fc - 1, fc - 5])))
+    ents = _entries(r, u, 4); seg = r.choice([0, 1, 2, 3]); u.mem_write(0x7D6190, struct.pack('<i', seg)); u.mem_write(0x55185C, struct.pack('<I', ents + 0x5C * seg))
+    for i in range(4): u.mem_write(ents + 0x5C * i + 0x4C, F(r.uniform(0, 10)))
+    u.mem_write(0x785580, struct.pack('<i', r.choice([0, 1, 2]))); u.mem_write(0x551868, struct.pack('<i', r.randrange(2)))
+    u.mem_write(0x6BA588, struct.pack('<I', SCRATCH + 0x8000))
+    u.mem_write(0x438A24, b'\0' * 4); u.mem_write(0x7D6CB0, b'\0' * 8)
+    return []
+CASES += [dict(orig=0x0223E0, new='CL_ReadDemoMessage', args=_rdm, ret='eax', out=PRINTOUT + CALLLOG + FSOUT5[:1] + [(0x0C006FF8, 4, 'bytes'), (0x6BA590, 4, 'bytes'), (SCRATCH + 0x8000, 0x100, 'bytes'), (0x785440, 0x200, 'bytes'), (0x7D6600, 0x1B4, 'bytes'), (0x3AAD48, 0x1B4 * 2, 'bytes'), (0x781320, 28, 'bytes'), (0x7D67C0, 12, 'bytes'), (0x551860, 0x10, 'bytes'), (0x7D6190, 4, 'bytes'), (0x377668, 4, 'bytes'), (0x7791E0, 8, 'bytes')], n=400)]
