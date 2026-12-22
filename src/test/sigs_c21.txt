@@ -269,3 +269,38 @@
 113460 StringPool_InsertMultiple i c ecx:p:self eax:i:num
 113A40 StringPool_GrowVector v c esi:p:self edi:i:num
 1139F0 CUtlVector_PurgeBytes v c esi:p:self
+114110 CPackFileEntry_Construct v c eax:p:self
+113AB0 PackFileTree_Links p r s:p:self eax:i:i
+113D30 PackFileTree_NewNode i c esi:p:self
+113F70 PackFileTree_RotateLeft v c esi:p:self edi:i:elem
+114040 PackFileTree_RotateRight v c esi:p:self ebx:i:elem
+113DC0 PackFileTree_InsertRebalance v r eax:p:self s:i:elem
+113B00 PackFileTree_InsertAt i r ecx:p:self eax:i:parent s:b:leftchild
+113820 PackFileTree_InsertNode i c edi:p:self ebx:p:insert
+1134D0 PackFileTree_Find i r edi:p:self s:p:entry
+113890 CPackFileEntry_CopyConstruct v c eax:p:self ecx:p:from
+1134A0 PackFileTree_Insert i c ecx:p:self eax:p:entry
+114880 CPackFileEntry_Less b c s:p:a s:p:b
+1139B0 CUtlMemory_PurgeFn v c esi:p:self
+113290 COpenedFile_CopyConstruct v c edi:p:self esi:p:from
+1132E0 COpenedFile_SetName v c edi:p:self esi:s:name
+113BE0 COpenedFile_CopyConstructAt v c eax:p:self esi:p:from
+113B70 OpenedFileVector_GrowVector v c esi:p:self edi:i:num
+113570 OpenedFileVector_AddToTail i r eax:p:self s:p:file
+1135C0 OpenedFileVector_FindAndRemove v r edi:p:self s:p:file
+1138B0 OpenedFileVector_Destruct v c esi:p:self
+113630 FileVector_Find i r ecx:p:self s:p:file
+113660 FileVector_FindAndRemove v c esi:p:self ecx:p:file
+113320 CSearchPath_Construct p r s:p:self
+113CF0 CSearchPath_ConstructAt v c s:p:self
+1133D0 CSearchPath_Destruct v r s:p:self
+113C80 SearchPathVector_GrowVector v c esi:p:self edi:i:num
+113780 SearchPathVector_AddToTail i c eax:p:self
+1137D0 SearchPathVector_RemoveAll v c edi:p:self
+113720 SearchPathVector_Destruct v r s:p:self
+113C60 FindData_Construct v c eax:p:self
+1139E0 FindData_Destruct v c eax:p:self
+113BF0 FindDataVector_GrowVector v c esi:p:self edi:i:num
+113900 FindDataVector_InsertBefore i c eax:p:self ebx:i:elem
+1136E0 FindDataVector_FastRemove v c ebx:p:self eax:i:elem
+113960 FindDataVector_Destruct v c edi:p:self

@@ -257,3 +257,31 @@ virtual CBaseMonster 76 v MonsterInitDead
 class CBasePlayer : CBaseMonster
   0x8AC int m_iAutoWepSwitch
   0x8B0 unsigned char m_bVGUIMenus
+
+class IFileSystem
+  0x0 void **vtbl
+virtual IFileSystem 12 v Close p
+virtual IFileSystem 13 v Seek p i i
+virtual IFileSystem 14 i Tell p
+virtual IFileSystem 15 i Size p
+virtual IFileSystem 16 i GetFileTime s
+virtual IFileSystem 20 i EndOfFile p
+virtual IFileSystem 21 i Read p i p
+virtual IFileSystem 31 p GetLocalPath s p i
+virtual IFileSystem 34 b GetCurrentDirectory p i
+virtual IFileSystem 52 p FS_fopen s s
+virtual IFileSystem 53 v FS_fclose p
+virtual IFileSystem 54 v FS_fseek p i i
+virtual IFileSystem 55 i FS_ftell p
+virtual IFileSystem 56 i FS_feof p
+virtual IFileSystem 57 i FS_fread p i i p
+virtual IFileSystem 58 i FS_fwrite p i i p
+virtual IFileSystem 59 i FS_vfprintf p s p
+virtual IFileSystem 60 i FS_ferror p
+virtual IFileSystem 61 i FS_fflush p
+virtual IFileSystem 62 p FS_fgets p i p
+virtual IFileSystem 63 i FS_stat s p
+virtual IFileSystem 64 i FS_FindFirstFile s p
+virtual IFileSystem 65 b FS_FindNextFile i p
+virtual IFileSystem 66 b FS_FindClose i
+virtual IFileSystem 67 b IsFileCacheEnabled

@@ -4,6 +4,9 @@
 #include "cbase_c2.h"
 void *realloc(void *memory, unsigned size);
 void *memmove(void *to, const void *from, unsigned size);
+__SIZE_TYPE__ strlen(const char *s);
+int strcmp(const char *a, const char *b);
+char *strcpy(char *to, const char *from);
 /* growSize 0: double the memory; < 0: the memory is not ours */
 typedef struct { void *m_pMemory; int m_nAllocated, m_nGrowSize, m_Size; void *m_pElements; /* unused: for the debugger */ } CUtlVector;
 

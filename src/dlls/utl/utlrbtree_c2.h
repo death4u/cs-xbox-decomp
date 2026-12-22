@@ -6,7 +6,8 @@
  *   RB_INDEX, RB_INVALID, RB_LINK (index type as stored)   RB_ELEM  the type of m_Data
  *   RB_FN(name)  the name of a function of this instance
  *   RB_SENTINEL, RB_SENTINEL_READY  the static node that stands for "no node" and its guard
- *   RB_CONSTRUCT(elem)  default constructor of an element */
+ *   RB_CONSTRUCT(elem)  default constructor of an element
+ *   RB_DESTRUCT(elem)   its destructor; only if defined the instance has the functions that remove nodes */
 enum { RB_RED = 0, RB_BLACK = 1 };
 
 /* CUtlRBTree::Links: a node, or the black sentinel for RB_INVALID */
@@ -142,6 +143,99 @@ RB_INDEX RB_FN(Find)(RB_TREE *self, const RB_ELEM *search)
     }
     return i;
 }
+#ifdef RB_DESTRUCT
+/* CUtlRBTree::RemoveRebalance */
+void RB_FN(RemoveRebalance)(RB_TREE *self, RB_INDEX elem)
+{
+    while (elem != self->m_Root && COLOR(elem) == RB_BLACK) {
+        RB_INDEX parent = PARENT(elem);
+        int isLeft = elem == LEFT(parent);
+        RB_INDEX sibling = isLeft ? RIGHT(parent) : LEFT(parent);
+        if (COLOR(sibling) == RB_RED) {
+            NODE(sibling).m_Tag = RB_BLACK;
+            NODE(parent).m_Tag = RB_RED;
+            if (isLeft) RB_FN(RotateLeft)(self, parent);
+            else RB_FN(RotateRight)(self, parent);
+            parent = PARENT(elem);      /* parent and sibling may have changed */
+            sibling = isLeft ? RIGHT(parent) : LEFT(parent);
+        }
+        if (COLOR(LEFT(sibling)) == RB_BLACK && COLOR(RIGHT(sibling)) == RB_BLACK) {
+            if (sibling != RB_INVALID) NODE(sibling).m_Tag = RB_RED;
+            elem = parent;
+            continue;
+        }
+        if (COLOR(isLeft ? RIGHT(sibling) : LEFT(sibling)) == RB_BLACK) {
+            NODE(isLeft ? LEFT(sibling) : RIGHT(sibling)).m_Tag = RB_BLACK;
+            NODE(sibling).m_Tag = RB_RED;
+            if (isLeft) RB_FN(RotateRight)(self, sibling);
+            else RB_FN(RotateLeft)(self, sibling);
+            parent = PARENT(elem);
+            sibling = isLeft ? RIGHT(parent) : LEFT(parent);
+        }
+        NODE(sibling).m_Tag = COLOR(parent);
+        NODE(parent).m_Tag = RB_BLACK;
+        NODE(isLeft ? RIGHT(sibling) : LEFT(sibling)).m_Tag = RB_BLACK;
+        if (isLeft) RB_FN(RotateLeft)(self, parent);
+        else RB_FN(RotateRight)(self, parent);
+        elem = self->m_Root;
+    }
+    NODE(elem).m_Tag = RB_BLACK;
+}
+
+/* the node takes the place of elem below its parent */
+static void RB_FN(ReplaceChild)(RB_TREE *self, RB_INDEX elem, RB_INDEX node)
+{
+    if (elem == self->m_Root) self->m_Root = node;
+    else if (LEFT(PARENT(elem)) == elem) NODE(PARENT(elem)).m_Left = node;
+    else NODE(PARENT(elem)).m_Right = node;
+}
+
+/* CUtlRBTree::RemoveAt: unlink the node, destroy the element, put the node into the free list */
+void RB_FN(RemoveAt)(RB_TREE *self, RB_INDEX elem)
+{
+    if (elem == RB_INVALID) return;
+    RB_INDEX y = elem;      /* the node that really leaves the tree: elem or its successor */
+    if (LEFT(elem) != RB_INVALID && RIGHT(elem) != RB_INVALID) {
+        y = RIGHT(elem);
+        while (LEFT(y) != RB_INVALID) y = LEFT(y);
+    }
+    RB_INDEX x = LEFT(y) != RB_INVALID ? LEFT(y) : RIGHT(y);
+    if (x != RB_INVALID) NODE(x).m_Parent = PARENT(y);
+    RB_FN(ReplaceChild)(self, y, x);
+    RB_LINK ycolor = COLOR(y);
+    if (y != elem) {        /* the successor replaces elem */
+        NODE(y).m_Parent = PARENT(elem);
+        NODE(y).m_Right = RIGHT(elem);
+        NODE(y).m_Left = LEFT(elem);
+        RB_FN(ReplaceChild)(self, elem, y);
+        if (LEFT(y) != RB_INVALID) NODE(LEFT(y)).m_Parent = y;
+        if (RIGHT(y) != RB_INVALID) NODE(RIGHT(y)).m_Parent = y;
+        NODE(y).m_Tag = COLOR(elem);
+    }
+    if (x != RB_INVALID && ycolor == RB_BLACK) RB_FN(RemoveRebalance)(self, x);
+
+    RB_DESTRUCT(&NODE(elem).m_Data);
+    NODE(elem).m_Left = elem;       /* its own child: a free node */
+    NODE(elem).m_Right = self->m_FirstFree;
+    self->m_FirstFree = elem;
+    self->m_NumElements--;
+}
+
+/* CUtlRBTree::RemoveAll: every node goes to the free list */
+void RB_FN(RemoveAll)(RB_TREE *self)
+{
+    RB_INDEX next = RB_INVALID;
+    for (RB_INDEX i = self->m_TotalElements - 1; i >= 0; i--) {
+        if (LEFT(i) != i) RB_DESTRUCT(&NODE(i).m_Data);
+        NODE(i).m_Right = next;
+        NODE(i).m_Left = i;
+        next = i;
+    }
+    self->m_Root = RB_INVALID;
+    self->m_NumElements = 0;
+    self->m_FirstFree = self->m_TotalElements ? 0 : RB_INVALID;
+}
+#endif
 #undef LEFT
 #undef RIGHT
 #undef PARENT

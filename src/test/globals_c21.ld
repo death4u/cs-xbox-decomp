@@ -70,3 +70,6 @@ PROVIDE(s_bSymbolsInitialized = 0x5BDA3C);
 PROVIDE(s_SymbolSentinel = 0x5BDA34);
 PROVIDE(s_SymbolSentinelReady = 0x5C9630);
 PROVIDE(CUtlSymbol_s_pSymbolTable = 0x552964);
+PROVIDE(s_PackFileSentinel = 0x5BDA10);
+PROVIDE(s_PackFileSentinelReady = 0x5C9638);
+PROVIDE(g_pBaseFileSystem = 0x55295C);
