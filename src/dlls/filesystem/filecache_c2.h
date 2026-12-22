@@ -29,4 +29,25 @@ int CacheTree_Find(CacheTree *self, const CCacheEntry *entry);
 void CacheTree_RemoveAt(CacheTree *self, int elem);
 void CacheTree_RemoveAll(CacheTree *self);
 void CacheTree_Purge(CacheTree *self);
+void CCacheEntry_Construct(CCacheEntry *self);
+
+typedef struct {
+    void **vtbl;
+    CUtlLinkedList m_LoadQueue;      /* entries the thread has to load */
+    CacheTree m_Entries;
+    void *m_hThread;
+    unsigned m_ThreadId;
+    byte m_bPaused, m_bRunThread;
+    CFileSystem *m_pFileSystem;
+    byte m_bUnused58, m_bLogMisses, m_bEnabled;
+    char m_szBaseDirectory[0x104];
+    int m_nBaseLength;               /* of the directory: names in the cache go without it */
+    int m_nTotalSize;
+} CFileCache;
+_Static_assert(__builtin_offsetof(CFileCache, m_nBaseLength) == 0x160 && sizeof(CFileCache) == 0x168, "CFileCache");
+GLOBAL(CFileCache, g_FileCache);                 /* 562148 */
+
+int CFileCache_FindEntry(CFileCache *self, const char *fullPath);
+void CFileCache_Seek(CFileCache *self, int entry, int pos, int whence);
+int CFileCache_Read(CFileCache *self, int entry, void *output, int size);
 #endif

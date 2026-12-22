@@ -72,6 +72,7 @@ void FindDataVector_FastRemove(CUtlVector *self, int elem);
 void FindDataVector_Destruct(CUtlVector *self);
 void COpenedFile_CopyConstruct(COpenedFile *self, const COpenedFile *from);
 void COpenedFile_SetName(COpenedFile *self, const char *name);
+byte CPackFileEntry_Less(const CPackFileEntry *a, const CPackFileEntry *b);
 int PackFileTree_Find(PackFileTree *self, const CPackFileEntry *entry);
 int PackFileTree_Insert(PackFileTree *self, const CPackFileEntry *entry);
 #endif

@@ -323,3 +323,22 @@
 114DA0 CUtlLinkedList_AddToHead i r eax:p:self s:p:src
 114E20 CUtlLinkedList_RemoveAll v c edx:p:self
 114D70 CUtlLinkedList_Destruct v c esi:p:self
+114440 CFileCache_Construct p r s:p:self
+1145C0 CFileCache_Destruct v r s:p:self
+114590 CFileCache_DeletingDestructor p r ecx:p:self s:i:flags
+114680 CFileCache_FindEntry i r s:p:self s:s:fullPath
+1147E0 CFileCache_Seek v r ecx:p:self eax:i:entry edx:i:pos s:i:whence
+114820 CFileCache_Read i r edx:p:self ecx:i:entry s:p:output eax:i:size
+1148A0 CFileCache_LoadFile v r ecx:p:self s:s:name
+1149B0 CFileCache_LoadPreloadList v r ecx:p:self s:s:listName
+114AD0 CFileCache_RemoveUsed v c ecx:p:self
+114B40 CFileCache_RemoveAll v c ecx:p:self
+114BD0 CFileCache_Pause v c ecx:p:self
+114BE0 CFileCache_Resume v c ecx:p:self
+114BF0 CFileCache_Enable v r ecx:p:self s:b:enable
+114C10 CFileCache_IsLoaded b r ecx:p:self s:s:name s:b:relative
+114D30 CFileCache_ReleaseFile v r ecx:p:self s:p:file
+2009BD CreateEvent_xb p r s:p:security s:i:manualReset s:i:initialState s:p:name
+200A1E SetEvent_xb i r s:p:event
+1FF2F2 CloseHandle_xb i r s:p:handle
+200D7F CreateThread_xb p r s:p:security s:i:stackSize s:p:start s:p:parameter s:i:flags s:p:threadId
