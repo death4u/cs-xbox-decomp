@@ -195,3 +195,13 @@ def _cwj(r, u):
     # some walls: axial planes make vertical normals likely
     return []
 CASES += [dict(orig=0x1A4C10, new='PM_CheckWaterJump', args=_cwj, out=PMOUT + [(PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 8, 'bytes')], n=600)]
+def _fall(r, u):
+    _jump(r, u)
+    u.mem_write(PM + 0x9C, struct.pack('<f', r.choice([0, 249, 250, 280, 300, 349, 351, 500, 600])))
+    u.mem_write(PM + 0xA0, struct.pack('<f', r.choice([0, 9, 7])))
+    u.mem_write(PM + 0xE4, struct.pack('<i', r.choice([0, 0, 1])))
+    u.mem_write(PM + 0xEC, struct.pack('<i', r.choice([0, 1])))
+    return []
+FALLOUT = PMOUT + [(PM + 0x94, 12, 'bytes'), (PM + 0xA0, 12, 'f32')] + REC_OUT
+CASES += [dict(orig=0x1A4EB0, new='PM_CheckFalling', args=_fall, out=FALLOUT, n=500),
+          dict(orig=0x1A5010, new='PM_PlayWaterSounds', args=_fall, out=REC_OUT, n=200)]

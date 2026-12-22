@@ -1223,3 +1223,38 @@ void PM_CheckWaterJump(void)
     }
     pmove->usehull = savehull;
 }
+
+static const char *const pm_wade_sounds[4] = {"player/pl_wade1.wav", "player/pl_wade2.wav", "player/pl_wade3.wav", "player/pl_wade4.wav"};
+
+/* 1A4EB0: PM_CheckFalling: landing sound and view punch, by fall speed */
+void PM_CheckFalling(void)
+{
+    char sample[260];
+    if (pmove->onground == -1) return;
+    if (!pmove->dead && !(pmove->flFallVelocity < 250.0f)) {
+        float fvol = 0.5f;
+        if (pmove->waterlevel <= 0) {
+            if (pmove->flFallVelocity > 580.0f) fvol = 1.0f;
+            else if (pmove->flFallVelocity > 290.0f) fvol = 0.85f;
+            else if (pmove->flFallVelocity < 350.0f) fvol = 0.0f;
+        }
+        if (fvol > 0.0) {
+            sample[0] = 0;
+            PM_GetStepSoundName(PM_MapTextureTypeStepType(pmove->chtexturetype), sample, 0x104);
+            PM_PlayStepSound(fvol, sample);
+            pmove->flTimeStepSound = 300;
+            pmove->punchangle[2] = (float)(pmove->flFallVelocity * D(0.013));
+            if (pmove->punchangle[0] > 8.0f) pmove->punchangle[0] = 8.0f;
+        }
+    }
+    if (pmove->onground != -1) pmove->flFallVelocity = 0;
+}
+
+/* 1A5010: PM_PlayWaterSounds: a splash when entering or leaving water */
+void PM_PlayWaterSounds(void)
+{
+    if (pmove->oldwaterlevel != 0) { if (pmove->waterlevel != 0) return; }
+    else if (pmove->waterlevel == 0) return;
+    unsigned k = pmove->RandomLong(0, 3);
+    if (k <= 3) pmove->PM_PlaySound(CHAN_BODY, pm_wade_sounds[k], 1.0f, 0.8f, 0, 100);
+}
