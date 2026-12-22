@@ -29,10 +29,10 @@ typedef struct sequenceCommandLine_ sequenceCommandLine_s;
 struct sequenceCommandLine_ {               /* 0x5C */
     int commandType;
     client_textmessage_t clientMessage;     /* +04 */
-    char *speakerName, *listenerName, *soundFileName, *sentenceName, *fireTargetNames, *killTargetNames; /* +3C */
-    float delay;                            /* +54 */
-    int repeatCount, textChannel, modifierBitField;
-    sequenceCommandLine_s *nextCommandLine; /* +64? see Sequence_* users */
+    char *speakerName, *listenerName, *soundFileName, *sentenceName, *fireTargetNames, *killTargetNames; /* +30 */
+    float delay;                            /* +48 */
+    int repeatCount, textChannel, modifierBitField; /* +4C +50 +54 */
+    sequenceCommandLine_s *nextCommandLine; /* +58 */
 };
 typedef struct sequenceEntry_ sequenceEntry_s;
 struct sequenceEntry_ { char *fileName, *entryName; sequenceCommandLine_s *firstCommand; sequenceEntry_s *nextEntry; qboolean isGlobal; };

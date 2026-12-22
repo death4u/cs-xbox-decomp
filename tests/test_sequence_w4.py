@@ -1,5 +1,6 @@
 from difftest import SCRATCH
 import struct
+from w4util import patch_heap
 TXT, OUT, SZ = SCRATCH + 0x100, SCRATCH + 0x2000, SCRATCH + 0x80
 SCAN = [(0x551830, 8, 'bytes'), (0x371228, 4, 'bytes')]
 WS = ' \t\n\r'
@@ -40,4 +41,28 @@ CASES = [
     dict(orig=0x01A200, new='Sequence_ReadInt', args=_int, out=SCAN, ret='eax', n=200),
     dict(orig=0x01A280, new='Sequence_ReadQuotedString', args=_quoted, orig_regs={'eax': 0}, out=SCAN + [(OUT, 40, 'bytes')], n=200),
     dict(orig=0x01A300, new='Sequence_IsCommandAModifier', args=lambda r, u: [r.randrange(0, 23)], orig_regs={'edx': 0}, ret='eax', n=100),
+]
+CL1, CL2 = SCRATCH + 0x3000, SCRATCH + 0x3100
+def rand_cmd(r, u, a, allow_strings=True):
+    u.mem_write(a, bytes(r.randrange(256) for _ in range(0x30)))
+    u.mem_write(a + 0x48, bytes(r.randrange(256) for _ in range(0x14)))
+    for off in (0x30, 0x34):
+        if allow_strings and r.random() < 0.6:
+            s = SCRATCH + 0x3400 + (a & 0xFFF) + off * 4
+            u.mem_write(s, rstr(r, NV, 0, 12).encode() + b'\0'); u.mem_write(a + off, struct.pack('<I', s))
+        else: u.mem_write(a + off, b'\0' * 4)
+    u.mem_write(a + 0x54, struct.pack('<I', r.randrange(0x1000)))
+def _defaults(r, u, nullsrc=True):
+    patch_heap(u)
+    rand_cmd(r, u, CL1, False); rand_cmd(r, u, CL2)
+    return [CL1, 0 if nullsrc and r.random() < 0.3 else CL2]
+def strings_out(u, addrs):
+    pass
+# outputs: the destination with its speaker/listener pointers (same heap state in both runs -> same addresses), and
+# the strings they point to are compared through the heap block area via the pointers being equal
+DEST = [(CL1, 0x5C, 'bytes'), (SCRATCH + 0xC000, 0x40, 'bytes')]
+CASES += [
+    dict(orig=0x019B20, new='Sequence_ResetDefaults', args=_defaults, orig_regs={'esi': 0, 'edi': 1}, out=DEST, n=200),
+    dict(orig=0x019C40, new='Sequence_WriteDefaults', args=lambda r, u: _defaults(r, u, False)[::-1], orig_regs={'esi': 0, 'edi': 1}, out=DEST, n=200),
+    dict(orig=0x019D50, new='Sequence_BakeDefaults', args=lambda r, u: _defaults(r, u, False), orig_regs={'ebx': 0}, out=DEST, n=200),
 ]

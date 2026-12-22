@@ -174,3 +174,117 @@ int Sequence_IsCommandAModifier(int commandEnum)
     Sys_Error("Internal error caused by line %d of %s.seq: unknown command enum = %d\n", g_lineNum, g_sequenceParseFileName, commandEnum);
     return 0;
 }
+
+/* copy of a string in malloc'ed memory, NULL for NULL or "" (0C91D0 in the original, eax = string; also inlined) */
+static char *Seq_CopyString(const char *s)
+{
+    if (!s) return 0;
+    size_t len = strlen(s);
+    if (!len) return 0;
+    char *d = malloc(len + 1);
+    if (!d) return 0;
+    for (size_t i = 0; i <= len; i++) d[i] = s[i];
+    return d;
+}
+
+/* 019B20: Sequence_ResetDefaults (esi = destination, edi = source) */
+void Sequence_ResetDefaults(sequenceCommandLine_s *destination, sequenceCommandLine_s *source)
+{
+    if (!source) {
+        destination->clientMessage.r1 = destination->clientMessage.g1 = destination->clientMessage.b1 = destination->clientMessage.a1 = 255;
+        destination->clientMessage.r2 = destination->clientMessage.g2 = destination->clientMessage.b2 = destination->clientMessage.a2 = 255;
+        destination->clientMessage.x = 0.5f;
+        destination->clientMessage.y = 0.5f;
+        destination->clientMessage.effect = 0;
+        destination->clientMessage.pName = 0;
+        destination->clientMessage.pMessage = 0;
+        destination->textChannel = 0;
+        destination->delay = 0;
+        destination->repeatCount = 0;
+        destination->nextCommandLine = 0;
+        destination->soundFileName = 0;
+        destination->speakerName = 0;
+        destination->listenerName = 0;
+        destination->clientMessage.fadein = 0.2f;
+        destination->clientMessage.fadeout = 0.2f;
+        destination->clientMessage.holdtime = 1.6f;
+        destination->clientMessage.fxtime = 1.0f;
+        return;
+    }
+    destination->clientMessage.effect = source->clientMessage.effect;
+    destination->clientMessage.r1 = source->clientMessage.r1; destination->clientMessage.g1 = source->clientMessage.g1;
+    destination->clientMessage.b1 = source->clientMessage.b1; destination->clientMessage.a1 = source->clientMessage.a1;
+    destination->clientMessage.r2 = source->clientMessage.r2; destination->clientMessage.g2 = source->clientMessage.g2;
+    destination->clientMessage.b2 = source->clientMessage.b2; destination->clientMessage.a2 = source->clientMessage.a2;
+    destination->clientMessage.x = source->clientMessage.x;
+    destination->clientMessage.y = source->clientMessage.y;
+    destination->clientMessage.fadein = source->clientMessage.fadein;
+    destination->clientMessage.fadeout = source->clientMessage.fadeout;
+    destination->clientMessage.holdtime = source->clientMessage.holdtime;
+    destination->clientMessage.fxtime = source->clientMessage.fxtime;
+    destination->clientMessage.pName = 0;
+    destination->clientMessage.pMessage = 0;
+    destination->textChannel = source->textChannel;
+    destination->delay = source->delay;
+    destination->repeatCount = source->repeatCount;
+    destination->nextCommandLine = 0;
+    destination->soundFileName = 0;
+    if (destination->speakerName) free(destination->speakerName);
+    destination->speakerName = Seq_CopyString(source->speakerName);
+    if (destination->listenerName) free(destination->listenerName);
+    destination->listenerName = Seq_CopyString(source->listenerName);
+}
+
+/* 019C40: Sequence_WriteDefaults (esi = source, edi = destination) - copies the fields the source's modifiers set */
+void Sequence_WriteDefaults(sequenceCommandLine_s *source, sequenceCommandLine_s *destination)
+{
+    if (!destination) Sys_Error("Attempt to bake defaults into a non-existant command.");
+    if (!source) Sys_Error("Attempt to bake defaults from a non-existant command.");
+    int bits = source->modifierBitField;
+    if (bits & SEQUENCE_MODIFIER_EFFECT_BIT) destination->clientMessage.effect = source->clientMessage.effect;
+    if (bits & SEQUENCE_MODIFIER_COLOR_BIT) {
+        destination->clientMessage.r1 = source->clientMessage.r1; destination->clientMessage.g1 = source->clientMessage.g1;
+        destination->clientMessage.b1 = source->clientMessage.b1; destination->clientMessage.a1 = source->clientMessage.a1;
+    }
+    if (bits & SEQUENCE_MODIFIER_COLOR2_BIT) {
+        destination->clientMessage.r2 = source->clientMessage.r2; destination->clientMessage.g2 = source->clientMessage.g2;
+        destination->clientMessage.b2 = source->clientMessage.b2; destination->clientMessage.a2 = source->clientMessage.a2;
+    }
+    if (bits & SEQUENCE_MODIFIER_POSITION_BIT) { destination->clientMessage.x = source->clientMessage.x; destination->clientMessage.y = source->clientMessage.y; }
+    if (bits & SEQUENCE_MODIFIER_FADEIN_BIT) destination->clientMessage.fadein = source->clientMessage.fadein;
+    if (bits & SEQUENCE_MODIFIER_FADEOUT_BIT) destination->clientMessage.fadeout = source->clientMessage.fadeout;
+    if (bits & SEQUENCE_MODIFIER_HOLDTIME_BIT) destination->clientMessage.holdtime = source->clientMessage.holdtime;
+    if (bits & SEQUENCE_MODIFIER_FXTIME_BIT) destination->clientMessage.fxtime = source->clientMessage.fxtime;
+    if (bits & SEQUENCE_MODIFIER_TEXTCHANNEL_BIT) destination->textChannel = source->textChannel;
+    if (bits & SEQUENCE_MODIFIER_SPEAKER_BIT) {
+        if (destination->speakerName) free(destination->speakerName);
+        destination->speakerName = Seq_CopyString(source->speakerName);
+    }
+    if (bits & SEQUENCE_MODIFIER_LISTENER_BIT) {
+        if (destination->listenerName) free(destination->listenerName);
+        destination->listenerName = Seq_CopyString(source->listenerName);
+    }
+}
+
+/* 019D50: Sequence_BakeDefaults (ebx = destination) */
+void Sequence_BakeDefaults(sequenceCommandLine_s *destination, sequenceCommandLine_s *source)
+{
+    if (!destination) Sys_Error("Attempt to bake defaults into a non-existant command.");
+    if (!source) Sys_Error("Attempt to bake defaults from a non-existant command.");
+    destination->clientMessage.effect = source->clientMessage.effect;
+    destination->clientMessage.r1 = source->clientMessage.r1; destination->clientMessage.g1 = source->clientMessage.g1;
+    destination->clientMessage.b1 = source->clientMessage.b1; destination->clientMessage.a1 = source->clientMessage.a1;
+    destination->clientMessage.r2 = source->clientMessage.r2; destination->clientMessage.g2 = source->clientMessage.g2;
+    destination->clientMessage.b2 = source->clientMessage.b2; destination->clientMessage.a2 = source->clientMessage.a2;
+    destination->clientMessage.x = source->clientMessage.x;
+    destination->clientMessage.y = source->clientMessage.y;
+    destination->clientMessage.fadein = source->clientMessage.fadein;
+    destination->clientMessage.fadeout = source->clientMessage.fadeout;
+    destination->clientMessage.holdtime = source->clientMessage.holdtime;
+    destination->clientMessage.fxtime = source->clientMessage.fxtime;
+    destination->textChannel = source->textChannel;
+    if (destination->speakerName) free(destination->speakerName);
+    destination->speakerName = Seq_CopyString(source->speakerName);
+    if (destination->listenerName) free(destination->listenerName);
+    destination->listenerName = Seq_CopyString(source->listenerName);
+}
