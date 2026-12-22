@@ -147,6 +147,15 @@ model_t *Mod_FindName(const char *name, int trackCRC) W5O(Mod_FindName); /* 048E
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC) W5O(Mod_LoadModel); /* 048F30 (eax = mod) */
 int ModelFrameCount(model_t *mod) W5O(ModelFrameCount); /* 08BF20 (ecx = mod) */
 void Sys_Error(const char *fmt, ...) W5O(Sys_Error); /* 0AC090 */
+typedef struct mspriteframe_s { int width, height; } mspriteframe_t;  /* (first fields) */
+typedef struct msprite_s msprite_t;
+mspriteframe_t *R_GetSpriteFrame(msprite_t *psprite, int frame) W5O(R_GetSpriteFrame); /* 03B3A0 (esi, eax) */
+void Draw_SpriteFrame(mspriteframe_t *f, const void *prc, int x, int y) W5O(Draw_SpriteFrame); /* 047470 (ecx, eax) */
+void Draw_SpriteFrameHoles(mspriteframe_t *f, int x, int y, const void *prc); /* 047600 */
+void Draw_SpriteFrameGeneric(mspriteframe_t *f, int width, int height, int x, int y, const void *prc, int src, int dst)
+    W5O(Draw_SpriteFrameGeneric);         /* 047670 (esi, eax, ecx): width/height are stored into the frame first */
+void Draw_EnableScissor(int x, int y, int w, int h) W5O(Draw_EnableScissor); /* 0472B0 (eax, esi, edi, ebx) */
+void Mod_UnloadSpriteTextures(model_t *mod) W5O(Mod_UnloadSpriteTextures); /* 04B140 (ebx) */
 char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */

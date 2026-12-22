@@ -43,3 +43,23 @@ void w5_buflog(int size, unsigned char *b) { put('B'); putint(size); put(':'); f
 int w5_cdata_cb(unsigned char *cdata, float time) { put('C'); puthex(*(unsigned *)&time, 8); put('|'); return *(int *)0x0C006F00; }
 /* an engine-destination hook (pointers to the arguments): logs the first five pointed-to dwords */
 void w5_hook_log(unsigned *a, unsigned *b, unsigned *c, unsigned *d, unsigned *e) { put('H'); puthex(*a, 8); put('|'); }
+/* w5_reglog_gen: a stand-in for an original register-argument function (tests/w5util.py patch_reglog jumps the
+ * original to a trampoline "push mask; push n; jmp w5_reglog_gen").  Writes the registers in mask (bits: eax ecx edx
+ * ebx esi edi) and n stack arguments to the transcript; returns the value at 0x0C005FF8. */
+void w5_reglog_c(unsigned *r)
+{
+    static const int order[6] = { 7, 6, 5, 4, 1, 0 };   /* pushal: edi esi ebp esp ebx edx ecx eax */
+    unsigned n = r[8], mask = r[9];
+    put('R');
+    for (int i = 0; i < 6; i++) if (mask & (1 << i)) { puthex(r[order[i]], 8); put(' '); }
+    for (unsigned i = 0; i < n; i++) { puthex(r[11 + i], 8); put(' '); }
+    put('|');
+}
+__asm__(".globl w5_reglog_gen\nw5_reglog_gen:\n pushal\n push %esp\n call w5_reglog_c\n add $4, %esp\n popal\n add $8, %esp\n"
+        " mov 0x0C005FF8, %eax\n ret\n");
+/* qglColor4f (stdcall pointer 6A8DE0) -> the transcript */
+void __attribute__((stdcall)) w5_color4f(float r, float g, float b, float a)
+{
+    put('G'); puthex(*(unsigned *)&r, 8); puthex(*(unsigned *)&g, 8); puthex(*(unsigned *)&b, 8); puthex(*(unsigned *)&a, 8); put('|');
+}
+void w5_hook0_log(void) { put('H'); put('|'); }

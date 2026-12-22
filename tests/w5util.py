@@ -34,3 +34,13 @@ def patch_strlog(u, addr, nargs):
     jmp(u, addr, sym('w5_strlog%d' % nargs))
 def printout(u):
     n = struct.unpack('<I', bytes(u.mem_read(0x0C010FFC, 4)))[0]; return bytes(u.mem_read(0x0C010000, n)).decode('latin1')
+_tramp = {}
+REGBIT = {'eax': 1, 'ecx': 2, 'edx': 4, 'ebx': 8, 'esi': 16, 'edi': 32}
+def patch_reglog(u, addr, nargs, regs='', ret=0):
+    """an original function -> a stub that writes the registers named in regs (e.g. 'ecx,eax') and nargs stack
+    arguments to the transcript, and returns ret"""
+    k = _tramp.setdefault(addr, len(_tramp)); t = 0x0C00F800 + 16 * k
+    mask = sum(REGBIT[x] for x in regs.split(',') if x)
+    code = b'\x68' + struct.pack('<I', mask) + b'\x68' + struct.pack('<I', nargs)
+    code += b'\xe9' + struct.pack('<i', sym('w5_reglog_gen') - (t + len(code) + 5))
+    u.mem_write(t, code); jmp(u, addr, t); u.mem_write(0x0C005FF8, struct.pack('<I', ret & 0xFFFFFFFF))
