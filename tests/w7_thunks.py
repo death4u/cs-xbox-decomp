@@ -6,6 +6,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('CL_TraceLine', 0x18E020, ['ebx', 'edx', 'eax'], False),
+    ('CGrenade_ShootSatchelCharge', 0x15DFC0, ['eax'] + ['s'] * 6, False),
+    ('CBasePlayer_SetBombIcon', 0x119050, ['esi', 's'], True),
+    ('CBaseEntity_SUB_Remove', 0x14FBA0, ['ecx'], False),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

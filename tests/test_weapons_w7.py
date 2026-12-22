@@ -117,5 +117,61 @@ CASES += [std(0x1C4430, 'CShieldGun_PrimaryAttack', fire_caller, ret=None),
           std(0x1C4500, 'CShieldGun_SecondaryAttack', shield, ret=None),
           dict(std(0x1C4630, 'CShieldGun_ShieldGunFire', shield_fire, ret=None), orig_regs={}, n=300)]
 
+# C4: arming, planting (server side: messages, bots, log), the map's C4 Use
+AUTH, GRULES, BOTS, BOTSVT = SCRATCH + 0x24000, SCRATCH + 0x24100, SCRATCH + 0x24200, SCRATCH + 0x24300
+def c4_setup(r, u):
+    st = grenade_setup(r, u)
+    for k, (a, args) in enumerate(((0x527B58, ['s0', 's1', 's2', 's3']), (0x527B60, ['s0']), (0x527B78, ['s0$']), (0x527B5C, []),
+                                   (0x527B68, ['s0']), (0x527B6C, ['s0']), (0x527BBC, ['s0']), (0x527C38, ['s0', 's1']),
+                                   (0x527C64, ['s0']), (0x527CDC, ['s0']))):
+        eng(u, st, a, 10 + k, args=args, eax={0x527BBC: r.randrange(32), 0x527C64: r.randrange(1000), 0x527CDC: AUTH}.get(a, 0))
+    u.mem_write(AUTH, b'STEAM_0:1:%d\0' % r.randrange(1000))
+    wr(u, 0x5529EC, 'I', r.randrange(100))
+    st.add(0x143920, ['s0$']); st.add(0xE4D30, [])
+    st.add(0x15DFC0, ['eax', 's0', 's1', 's2', 's3', 's4', 's5'], eax=r.choice([0, SCRATCH + 0x24400]))
+    st.add(0x14BC80, ['s0$', 's1$', 's2', 's3$'])
+    st.add(0x119050, ['esi', 's0'], retn=4)
+    st.add(0x119120, ['eax', 'ebx'])
+    for i in range(0x10): wr(u, BOTSVT + 4 * i, 'I', fake(0x3C0 + i))
+    wr(u, BOTS, 'I', BOTSVT); wr(u, 0x552A8C, 'I', BOTS); st.add(fake(0x3C0 + 9), ['ecx', 's0', 's1', 's2'], retn=0xC)
+    wr(u, 0x552ADC, 'I', r.choice([0, GRULES])); wr(u, GRULES + 0x84, 'i', -5)
+    wr(u, 0x552B9C, 'B', r.randrange(2)); wr(u, PL + 0x3DC, 'I', r.randrange(8))
+    t = struct.unpack('<f', u.mem_read(GV, 4))[0]
+    wr(u, W + 0x164, 'f', r.choice([0.0, t + 1, t - 1, t + 0.5, t + 0.75, t]))
+    wr(u, WPEV + 0x1F8, 'f', r.choice([0.0, 0.0, 35.7, -3.2]))
+    wr(u, PPEV + 0x1D0, 'I', r.randrange(0x100))
+    return st
+def c4(r, u):
+    c4_setup(r, u); return [W]
+CASES += [std(0x1C2930, 'CC4_PrimaryAttack', c4, ret=None, n=500)]
+
+PL2, GRN = SCRATCH + 0x25000, SCRATCH + 0x26000   # player 1; grenades (0x400 each: object, pev at +0x200, edict at +0x300)
+def c4_use(r, u):
+    st = c4_setup(r, u)
+    wr(u, W + 0xB0, 'I', r.choice([0, 0, 0, PL]))
+    wr(u, GV + 0x90, 'i', r.choice([0, 1, 16, 16]))
+    ed1 = ED + 0x800
+    wr(u, 0x527BC0, 'I', fake(0x230)); st.add(fake(0x230), ['s0'], eax=r.choice([0, ed1, ed1, ed1]))
+    wr(u, ed1, 'i', r.choice([0, 0, 0, 1])); wr(u, ed1 + 0x7C, 'I', r.choice([0, PL2, PL2]))
+    wr(u, PL2 + 4, 'I', PPEV); wr(u, PL2 + 0x3E0, 'I', r.randrange(1 << 32))
+    t = struct.unpack('<f', u.mem_read(GV, 4))[0]
+    n = r.randrange(5); eds = []
+    for i in range(n):
+        g = GRN + 0x400 * i
+        wr(u, g + 4, 'I', g + 0x200); wr(u, g + 0x200 + 0x208, 'I', g + 0x300); wr(u, g + 0x300 + 0x7C, 'I', r.choice([g, g, g, 0]))
+        wr(u, g + 0x191, 'B', r.randrange(2)); wr(u, g + 0x1A8, 'f', r.choice([t, t + 1]))
+        wr(u, g + 0x200 + 0x1C8, 'ii', -1, -1); eds.append(g + 0x300)
+    def find(uc, rg, esp):
+        start = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        if start == 0: return eds[0] if eds else 0
+        return eds[eds.index(start) + 1] if start in eds and eds.index(start) + 1 < len(eds) else 0
+    wr(u, 0x527AD8, 'I', fake(0x231)); st.add(fake(0x231), ['s0', 's1$', 's2$'], fn=find)
+    wr(u, 0x527BB8, 'I', fake(0x232)); st.add(fake(0x232), ['s0'], eax=r.choice([1, 1, 1, 0]))
+    st.add(0x14FBA0, ['ecx'])
+    wr(u, WPEV + 0x1C8, 'I', r.randrange(1000)); wr(u, WPEV + 0x1EC, 'I', r.randrange(1000))
+    return [W, 0, 0, 0, 0]
+CASES += [dict(std(0x1C3020, 'CC4_Use', c4_use, ret=None, n=400,
+                   out=OBJ + [(PL2, 0x400, 'bytes'), (GRN, 0x1400, 'bytes'), (GRULES, 0x100, 'bytes')]))]
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]

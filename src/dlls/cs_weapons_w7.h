@@ -81,4 +81,45 @@ GLOBAL(CLagCompensation *, g_pLagCompensation);   /* 552B08 */
 #define LagComp_Finish() VFN(g_pLagCompensation, 0x10, void)(g_pLagCompensation)
 float TEXTURETYPE_PlaySound(TraceResult *ptr, Vector3 vecSrc, Vector3 vecEnd, int iBulletType);   /* 152DD0 */
 #define BULLET_PLAYER_CROWBAR 5
+#define WRITE_SHORT(v) ENGFN(pfnWriteShort, void, int)(v)
+#define WRITE_LONG(v) ENGFN(pfnWriteLong, void, int)(v)
+#define ENTINDEX(e) ENGFN(pfnIndexOfEdict, int, edict_t *)(e)
+#define INDEXENT(i) ENGFN(pfnPEntityOfEntIndex, edict_t *, int)(i)
+#define SET_CLIENT_MAXSPEED(e, s) ENGFN(pfnSetClientMaxspeed, void, edict_t *, float)(e, s)
+#define GETPLAYERUSERID(e) ENGFN(pfnGetPlayerUserId, int, edict_t *)(e)
+/* the Xbox engine table has GetPlayerAuthId at 0x23C (slot 143; the hlsdk layout above names that slot differently) */
+#define GETPLAYERAUTHID(e) ENGFN(pfnVoice_GetClientListening, const char *, edict_t *)(e)
+#define FIND_ENTITY_BY_STRING(start, field, value) ENGFN(pfnFindEntityByString, edict_t *, edict_t *, const char *, const char *)(start, field, value)
+#define OFFSET(e) ENGFN(pfnEntOffsetOfPEntity, int, edict_t *)(e)
+#define FNullEnt(e) (!(e) || !OFFSET(e))
+#define MSG_BROADCAST 0
+#define MSG_ALL 2
+#define MSG_SPEC 9
+#define SVC_DIRECTOR 51
+#define DRC_CMD_EVENT 2
+#define DRC_FLAG_FACEPLAYER 128
+/* bots and game rules (only the parts the weapons touch) */
+typedef struct CBotManager { void **vtbl; } CBotManager;
+GLOBAL(CBotManager *, TheBots);             /* 552A8C */
+#define EVENT_BOMB_PLANTED 0x11
+#define Bots_OnEvent(ev, a, b) VFN(TheBots, 0x24, void, int, void *, void *)(TheBots, ev, a, b)
+typedef struct CHalfLifeMultiplay { PADTO(0x00, 0x84); int m_iC4Timer; /* 084 */ } CHalfLifeMultiplay;
+GLOBAL(CHalfLifeMultiplay *, g_pGameRules); /* 552ADC */
+/* the client side's bomb zone flag (prediction) */
+GLOBAL(unsigned char, g_bClientInBombZone); /* 552B9C */
+/* CGrenade (the parts the C4 touches) */
+typedef struct CGrenade {
+    CBASEENTITY_FIELDS
+    PADTO(0x088, 0x191);
+    unsigned char m_bIsC4;      /* 191 */
+    PADTO(0x192, 0x1A8);
+    float m_flNextFreq;         /* 1A8 */
+} CGrenade;
+/* not decompiled here (other ranges) */
+void *CGrenade_ShootSatchelCharge(entvars_t *pevOwner, float ox, float oy, float oz, float ax, float ay, float az); /* 15DFC0 */
+void Broadcast(const char *sentence);       /* 143920 */
+void Training_BombPlanted(void);            /* 0E4D30: something for the training map only */
+void UTIL_LogPrintf(const char *fmt, ...);  /* 14BC80 */
+void CBasePlayer_SetBombIcon(CBasePlayer *p, int bFlash);   /* 119050 */
+void CBaseEntity_SUB_Remove(void *e);       /* 14FBA0 */
 #endif

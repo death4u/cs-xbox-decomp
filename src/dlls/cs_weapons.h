@@ -146,7 +146,8 @@ typedef struct entvars_s {
 CHECKOFF(entvars_t, flags, 0x1A4); CHECKOFF(entvars_t, fov, 0x214); CHECKOFF(entvars_t, effects, 0x118);
 
 typedef struct edict_s {
-    PADTO(0x00, 0x7C);
+    int free;                   /* 000 */
+    PADTO(0x04, 0x7C);
     void *pvPrivateData;        /* 07C */
     entvars_t v;                /* 080 */
 } edict_t;
@@ -180,7 +181,12 @@ typedef struct CBasePlayer {
     float m_flEjectBrass;       /* 1D4 */
     PADTO(0x1D8, 0x1E0);
     int m_iTeam;                /* 1E0 */
-    PADTO(0x1E4, 0x3EC);
+    PADTO(0x1E4, 0x31D);
+    unsigned char m_bHasC4;     /* 31D */
+    PADTO(0x31E, 0x3DC);
+    int m_signals_state;        /* 3DC: CUnifiedSignals state (2: in a bomb zone) */
+    struct edict_s *m_pentCurBombTarget; /* 3E0 */
+    PADTO(0x3E4, 0x3EC);
     int m_iWeaponVolume;        /* 3EC */
     PADTO(0x3F0, 0x3F4);
     int m_iWeaponFlash;         /* 3F4 */
@@ -255,7 +261,10 @@ typedef struct ItemInfo {
 
 /* globals */
 typedef struct globalvars_s { float time, frametime, force_retouch; int mapname, startspot; float deathmatch, coop, teamplay, serverflags, found_secrets;
-    float v_forward[3], v_up[3], v_right[3]; /* 28 */ } globalvars_t;
+    float v_forward[3], v_up[3], v_right[3]; /* 28 */
+    int trace_allsolid, trace_startsolid; float trace_fraction, trace_endpos[3], trace_plane_normal[3], trace_plane_dist;
+    struct edict_s *trace_ent; float trace_inopen, trace_inwater; int trace_hitgroup, trace_flags;
+    int msg_entity, cdAudioTrack, maxClients;   /* 88 */ } globalvars_t;
 GLOBAL(globalvars_t *, gpGlobals);      /* 527CE8 */
 GLOBAL(const char *, g_pStringBase);    /* 3791EC: STRING(x) = g_pStringBase + x */
 GLOBAL(int, g_bClientWeapons);          /* 7D6D4C: nonzero when the weapon code runs as client prediction */
