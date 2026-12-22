@@ -25,3 +25,19 @@ def keyvalue(e, keys, values=('0', '1', '7', '-3', '2.5', 'abc', '')):
 def libc(e):
     """malloc / free of the C library as logged stubs with real memory"""
     e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], lambda a: e.alloc(max(a[0], 4))); e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')])
+def toggle(e, o, cls, **kw):
+    """arguments of a Use function"""
+    if kw: e.set(o, cls, **kw)
+    return [o, 0, 0, e.r.randrange(0, 4), 0.0]
+def trace(e, ents=(), frac=(0.0, 0.3, 0.7, 1.0), s=1000):
+    """TraceLine / ClientSide_TraceLine / TraceHull with a random result"""
+    def tr(e, a, k=-1):
+        hit = e.edict(e.rs.choice(ents)) if ents and e.rs.random() < 0.85 else 0
+        e.u.mem_write(a[k], struct.pack('<4i8fIi', 0, 0, 1, 0, e.rs.choice(frac), *[e.rs.uniform(-s, s) for _ in range(3)], e.rs.uniform(-9, 9), *[e.rs.uniform(-1, 1) for _ in range(3)], hit, e.rs.randrange(8)))
+    e.engine('TraceLine', fn=tr); e.engine('TraceHull', fn=tr); e.stub('ClientSide_TraceLine', fn=tr)
+def saverest(cls):
+    """cases for the Save and Restore of a class"""
+    def st(e):
+        for f in ('CSave_WriteFields', 'CRestore_ReadFields'): e.stub(f, [min(1, e.r.randrange(4)) for _ in range(5)])
+        return [e.ent(), e.alloc(16)]
+    return [case(cls + '_Save', st, n=60), case(cls + '_Restore', st, n=60)]

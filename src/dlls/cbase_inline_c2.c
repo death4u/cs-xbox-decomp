@@ -183,5 +183,5 @@ float CHalfLifeMultiplay_GetRoundRemainingTime(CHalfLifeMultiplay *self)
     return left;
 }
 
-/* 116A80: CCSBot_IsX950Pending (some CCSBot timer that has not run out) */
-int CCSBot_IsX950Pending(CCSBot *self) { return gpGlobals->time < self->m_x950; }
+/* 116A80: CCSBot_IsBlind */
+int CCSBot_IsBlind(CCSBot *self) { return gpGlobals->time < self->m_blindUntilTime; }

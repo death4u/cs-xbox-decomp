@@ -29,7 +29,7 @@ def _toggle(e): o = ents(e); e.set(o, 'CBaseMonster', m_toggle_state=e.r.randran
 def _c4(e): o = e.ent('CGrenade'); e.set(o, 'CGrenade', m_bIsC4=B(e), m_bStartDefuse=B(e)); return [o]
 def _round(e):
     g = e.gamerules(); t = e.rf(e.globals); e.set(g, 'CHalfLifeMultiplay', m_iRoundTimeSecs=e.r.randrange(0, 300), m_fRoundStartTime=t - e.r.uniform(0, 300), m_bRoundTimerStopped=B(e, 0.3)); return [g]
-def _botpend(e): o = e.player('CCSBot'); e.set(o, 'CCSBot', m_x950=e.rf(e.globals) + e.r.choice([-1.0, 0.0, 1.0])); return [o]
+def _botpend(e): o = e.player('CCSBot'); e.set(o, 'CCSBot', m_blindUntilTime=e.rf(e.globals) + e.r.choice([-1.0, 0.0, 1.0])); return [o]
 CASES = [case('Vector_Divide', lambda e: [V(e), e.alloc(12), e.r.uniform(0.1, 9)]), case('Vector_Length', lambda e: [V(e)]),
     case('Vector_Normalize', lambda e: [V(e), e.alloc(12)]), case('VARS_EntOffset', _eoff), case('FNullEnt', _nullent), case('FStrEq_', _streq),
     case('FClassnameIs', _class), case('EMIT_SOUND', _emit), case('CBaseEntity_KeyValue', lambda e: [ents(e), (lambda a: (e.wi(a + 12, 7), a)[1])(e.alloc(16))]),
@@ -44,4 +44,4 @@ CASES = [case('Vector_Divide', lambda e: [V(e), e.alloc(12), e.r.uniform(0.1, 9)
     case('CBaseMonster_IsAlive', self1), case('CBaseMonster_BloodColor', _toggle), case('CGrenade_ObjectCaps', _c4),
     case('CBasePlayer_BodyTarget', _body), case('CBasePlayer_StartSneaking', self1), case('CBasePlayer_StopSneaking', self1),
     case('CBaseEntity_IsAlive', self1), case('CBasePlayer_IsPlayer', self1), case('CHalfLifeMultiplay_GetRoundRemainingTime', _round),
-    case('CCSBot_IsX950Pending', _botpend)]
+    case('CCSBot_IsBlind', _botpend)]
