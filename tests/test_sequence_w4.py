@@ -79,3 +79,40 @@ def _rcd(r, u):
     u.mem_write(CL1, bytes(r.randrange(256) for _ in range(0x5C)))
     return [cmd, CL1]
 CASES += [dict(orig=0x01A350, new='Sequence_ReadCommandData', args=_rcd, orig_regs={'esi': 1}, out=SCAN + DEST, n=400)]
+CMDS = {'pause': 'f', 'text': 'q', 'sound': 's', 'firetargets': 'q', 'killtargets': 'q', 'gosub': 's', 'sentence': 's', 'repeat': 'i'}
+MODS = {'effect': 'i', 'position': 'ff', 'color': 'iii', 'color2': 'iii', 'fadein': 'f', 'fadeout': 'f', 'holdtime': 'f', 'fxtime': 'f', 'speaker': 's', 'listener': 's', 'channel': 'i'}
+def item(r, table):
+    name = r.choice(list(table)); s = r.choice([name, name.upper()]) + rstr(r, ' \t', 0, 2) + '=' 
+    for k in table[name]:
+        s += rstr(r, ' \t', 1, 3)
+        if k == 'q': s += '"' + rstr(r, NV + ' ', 1, 12) + '"'
+        elif k == 's': s += rstr(r, NV, 1, 10)
+        else: s += num(r, k == 'f')
+    return s
+def line(r, table, n=None):
+    n = n or r.randrange(1, 4)
+    return (rstr(r, ' \t', 0, 2) + ',' + rstr(r, ' \t', 0, 2)).join(item(r, table) for _ in range(n)) + rstr(r, ' \t', 0, 2) + '\n' + rstr(r, ' \t', 0, 2) + r.choice(['#', '$', '}', 'x'])
+ENT = SCRATCH + 0x3800
+def mk_entry(r, u):
+    # entry with 0..3 command lines already
+    prev = 0
+    for i in range(r.randrange(4)):
+        a = SCRATCH + 0x3900 + i * 0x60; u.mem_write(a, b'\0' * 0x5C); u.mem_write(a + 0x58, struct.pack('<I', prev)); prev = a
+    u.mem_write(ENT, struct.pack('<5I', 0, 0, prev, 0, 0))
+def _pmod(r, u):
+    patch_heap(u); setscan(u, item(r, MODS) + rstr(r, ' \t', 0, 2) + r.choice([',', '\n', '\n,']) + ' x'); rand_cmd(r, u, CL1, False); return [CL1]
+def _pmodline(r, u):
+    patch_heap(u); mk_entry(r, u); setscan(u, line(r, MODS)); return [ENT, r.randrange(2)]
+def _pcmd(r, u):
+    patch_heap(u); mk_entry(r, u); setscan(u, item(r, dict(CMDS, **MODS)) + r.choice([' , x', '\n x', ' }']))
+    a = SCRATCH + 0x3900; u.mem_write(a, b'\0' * 0x5C); return [a]
+def _pcmdline(r, u):
+    patch_heap(u); mk_entry(r, u); setscan(u, line(r, dict(CMDS, **MODS))); return [ENT]
+HEAP = [(SCRATCH + 0xC000, 0x800, 'bytes')]
+ENTOUT = [(ENT, 20, 'bytes'), (SCRATCH + 0x3900, 0x200, 'bytes'), (0x7D6DC0, 0x5C, 'bytes')]
+CASES += [
+    dict(orig=0x01A6F0, new='Sequence_ParseModifier', args=_pmod, out=SCAN + DEST, ret='eax_lo8', n=300),
+    dict(orig=0x01A830, new='Sequence_ParseModifierLine', args=_pmodline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, n=300),
+    dict(orig=0x01A8B0, new='Sequence_ParseCommand', args=_pcmd, orig_regs={'ecx': 0}, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
+    dict(orig=0x01A9D0, new='Sequence_ParseCommandLine', args=_pcmdline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, n=300),
+]

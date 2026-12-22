@@ -352,3 +352,106 @@ void Sequence_ReadCommandData(int commandEnum, sequenceCommandLine_s *commandLin
         Sys_Error("Internal error caused by line %d of %s.seq: unknown command enum = %d\n", g_lineNum, g_sequenceParseFileName, commandEnum);
     }
 }
+
+GLOBAL(sequenceCommandLine_s, g_blockScopeDefaults); /* 7D6D60 */
+GLOBAL(sequenceCommandLine_s, g_fileScopeDefaults);  /* 7D6DC0 */
+
+/* Sequence_GetSymbol, inlined by the original */
+static char Sequence_GetSymbol(void)
+{
+    Sequence_SkipWhitespace();
+    char ch = *g_scan;
+    if (ch) g_scan++;
+    return ch;
+}
+
+/* Sequence_ConfirmCarriageReturnOrSymbol, inlined by the original */
+static int Sequence_ConfirmCarriageReturnOrSymbol(char symbol)
+{
+    if (Sequence_SkipWhitespace()) return 1;
+    return *g_scan == symbol;
+}
+
+/* 01A6F0: Sequence_ParseModifier - "$name = value(s)", returns the delimiter after it */
+char Sequence_ParseModifier(sequenceCommandLine_s *defaults)
+{
+    char modifierName[256];
+    Sequence_GetNameValueString(modifierName);
+    int modifierEnum = Sequence_GetCommandEnumForName(modifierName);
+    if (modifierEnum == SEQUENCE_COMMAND_ERROR)
+        Sys_Error("Parsing error on line %d of %s.seq: unknown modifier \"%s\"\n", g_lineNum, g_sequenceParseFileName, modifierName);
+    if (!Sequence_IsCommandAModifier(modifierEnum))
+        Sys_Error("Parsing error on line %d of %s.seq: \"%s\" is a #command, not a $modifier\n", g_lineNum, g_sequenceParseFileName, modifierName);
+    char delimiter = Sequence_GetSymbol();
+    if (delimiter != '=')
+        Sys_Error("Parsing error on or after line %d of %s.seq: after modifier \"%s\", expected '=', found '%c'\n", g_lineNum, g_sequenceParseFileName, modifierName, delimiter);
+    Sequence_ReadCommandData(modifierEnum, defaults);
+    if (!Sequence_ConfirmCarriageReturnOrSymbol(','))
+        Sys_Error("Parsing error on line %d of %s.seq: after value(s) for modifier \"%s\", expected ',' or End-Of-Line; found '%c'\n", g_lineNum, g_sequenceParseFileName, modifierName, *g_scan);
+    return Sequence_GetSymbol();
+}
+
+static sequenceCommandLine_s *Sequence_NewCommandLine(int commandType)
+{
+    sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
+    unsigned int *p = (unsigned int *)cl;
+    for (int i = 0; i < 0x17; i++) p[i] = 0;
+    cl->commandType = commandType;
+    return cl;
+}
+
+static void Sequence_AppendCommandLine(sequenceEntry_s *entry, sequenceCommandLine_s *cl)
+{
+    sequenceCommandLine_s *last = entry->firstCommand;
+    if (!last) entry->firstCommand = cl;
+    else { while (last->nextCommandLine) last = last->nextCommandLine; last->nextCommandLine = cl; }
+    cl->nextCommandLine = 0;
+}
+
+/* 01A830: Sequence_ParseModifierLine (ebx = entry) - modifierType 0 sets the file scope defaults, 1 adds a modifier
+ * command to the entry (any other value never returns) */
+void Sequence_ParseModifierLine(sequenceEntry_s *entry, int modifierType)
+{
+    char delimiter = ',';
+    while (delimiter == ',') {
+        if (modifierType == 0) delimiter = Sequence_ParseModifier(&g_fileScopeDefaults);
+        else if (modifierType == 1) {
+            sequenceCommandLine_s *cl = Sequence_NewCommandLine(SEQUENCE_COMMAND_MODIFIER);
+            Sequence_AppendCommandLine(entry, cl);
+            delimiter = Sequence_ParseModifier(cl);
+        }
+    }
+}
+
+/* 01A8B0: Sequence_ParseCommand (ecx = newCommandLine) - "name = value(s)"; a modifier given in a command line becomes
+ * a post-modifier command appended after it.  Returns the delimiter after it. */
+char Sequence_ParseCommand(sequenceCommandLine_s *newCommandLine)
+{
+    char commandName[256];
+    Sequence_GetNameValueString(commandName);
+    int commandEnum = Sequence_GetCommandEnumForName(commandName);
+    if (commandEnum == SEQUENCE_COMMAND_ERROR)
+        Sys_Error("Parsing error on line %d of %s.seq: unknown command \"%s\"\n", g_lineNum, g_sequenceParseFileName, commandName);
+    else if (Sequence_IsCommandAModifier(commandEnum)) {
+        sequenceCommandLine_s *modifier = Sequence_NewCommandLine(SEQUENCE_COMMAND_POSTMODIFIER);
+        while (newCommandLine->nextCommandLine) newCommandLine = newCommandLine->nextCommandLine;
+        newCommandLine->nextCommandLine = modifier;
+        newCommandLine = modifier;
+    }
+    char delimiter = Sequence_GetSymbol();
+    if (delimiter != '=')
+        Sys_Error("Parsing error on or before line %d of %s.seq: after command \"%s\", expected '=', found '%c'\n", g_lineNum, g_sequenceParseFileName, commandName, delimiter);
+    Sequence_ReadCommandData(commandEnum, newCommandLine);
+    return Sequence_GetSymbol();
+}
+
+/* 01A9D0: Sequence_ParseCommandLine (ebx = entry) - "#command = value, command = value ..." */
+void Sequence_ParseCommandLine(sequenceEntry_s *entry)
+{
+    sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
+    unsigned int *p = (unsigned int *)cl;
+    for (int i = 0; i < 0x17; i++) p[i] = 0;
+    Sequence_ResetDefaults(cl, &g_blockScopeDefaults);
+    Sequence_AppendCommandLine(entry, cl);
+    while (Sequence_ParseCommand(cl) == ',') ;
+}

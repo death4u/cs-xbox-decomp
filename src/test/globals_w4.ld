@@ -20,3 +20,5 @@ g_lineNum = 0x371228;
 g_scan = 0x551830;
 g_lineScan = 0x551834;
 g_sequenceParseFileName = 0x7D6E20;
+g_blockScopeDefaults = 0x7D6D60;
+g_fileScopeDefaults = 0x7D6DC0;
