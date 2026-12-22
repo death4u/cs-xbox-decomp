@@ -36,7 +36,7 @@ BOOL Xbox_IsSinglePlayer(void);
 BOOL Xbox_IsTraining(void);
 void Xbox_StartRoundEndFade(int iWinStatus, float flTime);
 void NetGame_SendRoundEnd(void *self);
-void GameEvents_Fire(void *self, int event);
+void CCareerTaskManager_HandleEvent(void *self, int event);
 void VoiceManager_Update(void *self);
 char *Xbox_GetMapPath(char *buffer, int size);
 void Xbox_PlayMapAmbience(const char *map);
@@ -455,9 +455,9 @@ void TerminateRound(int iWinStatus, float tmDelay)
     }
     if (g_pGameEvents) {
         switch (iWinStatus) {
-        case WINSTATUS_CTS: GameEvents_Fire(g_pGameEvents, 13); break;
-        case WINSTATUS_TERRORISTS: GameEvents_Fire(g_pGameEvents, 14); break;
-        case WINSTATUS_DRAW: GameEvents_Fire(g_pGameEvents, 15); break;
+        case WINSTATUS_CTS: CCareerTaskManager_HandleEvent(g_pGameEvents, 13); break;
+        case WINSTATUS_TERRORISTS: CCareerTaskManager_HandleEvent(g_pGameEvents, 14); break;
+        case WINSTATUS_DRAW: CCareerTaskManager_HandleEvent(g_pGameEvents, 15); break;
         }
     }
     NetGame_SendRoundEnd(&g_NetGame);
