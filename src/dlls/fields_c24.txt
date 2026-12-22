@@ -3,8 +3,9 @@
 class CBasePlayer
   0x1E0 int m_iTeam
   0x3D2 bool m_x3D2
-  0x3D8 int m_x3D8
-  0x3DC int m_x3DC
+  0x1D0 bool m_bResumeZoom
+  0x3D8 int m_signalFlags
+  0x3DC int m_signalState             # which zones we are in (SIGNAL_xxx)
   0x5F0 int m_x5F0
   0x5F4 int m_x5F4
   0x5F8 float m_x5F8
@@ -189,7 +190,7 @@ class CCSBot : CBot
   0x27D8 void *m_navNodeList
   0x27DC void *m_currentNode
   0x27E0 int m_generationDir
-  0x27E4 int m_processMode
+  0x27E4 CNavArea *m_analyzeIter
 
 class CBasePlayer
   0x8B2 bool m_bShieldDrawn
@@ -205,13 +206,13 @@ typedef struct { void **vtbl; } IdleState;
 typedef struct { void **vtbl; void *m_huntArea; } HuntState;
 typedef struct { void **vtbl; int m_dodgeState; float m_nextDodgeStateTimestamp; CountdownTimer m_repathTimer; float m_scopeTimestamp; bool m_haveSeenEnemy, m_isEnemyHidden; float m_reacquireTimestamp, m_shieldToggleTimestamp; bool m_shieldForceOpen; float m_pinnedDownTimestamp; bool m_crouchAndHold, m_didAmbushCheck, m_dodge, m_firstDodge; bool m_isCoward; CountdownTimer m_retreatTimer; } AttackState;
 typedef struct { void **vtbl; vec3_t m_checkNoisePosition; } InvestigateNoiseState;
-typedef struct { void **vtbl; int m_x04, m_x08; } BuyState;
+typedef struct { void **vtbl; int m_retries; bool m_doneBuying, m_buyDefuseKit, m_buyGrenade, m_buyShield; } BuyState;
 typedef struct { void **vtbl; vec3_t m_goalPosition; int m_routeType; bool m_radioedPlan, m_askedForCover; } MoveToState;
 typedef struct { void **vtbl; void *m_searchFromArea; float m_range; vec3_t m_hidingSpot; bool m_isAtSpot; float m_duration; bool m_isHoldingPosition; float m_holdPositionTime; bool m_heardEnemy; float m_firstHeardEnemyTime; int m_retry; } HideState;
 typedef struct { float t; void *spot; } SpotOrder;
 typedef struct { void *here, *prev; int prevToHereHow; void *next; int hereToNextHow; } ApproachInfo;
 typedef struct { int m_alloc; void **begin, **end, **cap; } LadderList;
-typedef struct { void **vtbl; EHANDLE m_leader; int m_x0C, m_x10; } FollowState;
+typedef struct { void **vtbl; EHANDLE m_leader; bool m_isStopped; float m_stoppedTimestamp; } FollowState;
 typedef struct { void **vtbl; EHANDLE m_entity; } UseEntityState;
 
 class CCSBot : CBot
@@ -234,7 +235,7 @@ class CCSBot : CBot
   0x22FC CNavArea *m_noiseArea
   0x2300 float m_noiseCheckTimestamp
   0x2304 int m_noisePriority
-  0x27E8 int m_x27E8
+  0x27E8 int m_processMode           # PROCESS_xxx: normal play or analysis of the map
   0x22E8 float m_hostageEscortCountTimestamp
   0x26A4 int m_nearbyFriendCount
   0x26A8 EHANDLE m_enemyQueue[20]
@@ -307,6 +308,8 @@ class CNavArea
 
 typedef struct { void *m_entity; void *m_area[16]; int m_areaCount; vec3_t m_center; bool m_isLegacy; int m_index; vec3_t m_lo, m_hi; } BotZone;
 class CCSBotManager : CBotManager
+  0xC CNavArea *m_looseBombArea
+  0x2CC bool m_isDefenseRushing
   0x1C int m_gameScenario
   0x20 BotZone m_zone[4]
   0x1F0 int m_zoneCount

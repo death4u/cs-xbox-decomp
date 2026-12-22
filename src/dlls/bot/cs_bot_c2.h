@@ -77,6 +77,24 @@ void CCSBotManager_DetermineMapScenario(CCSBotManager *self);
 BotZone *CCSBotManager_GetRandomZone(CCSBotManager *self);
 bool CCSBotManager_AllowFriendlyFireDamage(void);
 
+CBaseEntity *CCSBotManager_GetLooseBomb(CCSBotManager *self);
+bool CCSBotManager_IsBombPlantTime(CCSBotManager *self);
+BotZone *CCSBotManager_GetClosestZone(CCSBotManager *self, const float *pos);
+BotZone *CCSBotManager_GetClosestZoneByTravel(CCSBotManager *self, CNavArea *startArea, CCSBot *me, int route);
+float *BotZone_GetRandomPosition(BotZone *self);
+CNavArea *BotZone_GetRandomArea(BotZone *self);
+
+/* --- cs_bot_learn.cpp */
+enum { PROCESS_NORMAL, PROCESS_LEARN, PROCESS_ANALYZE_ALPHA, PROCESS_ANALYZE_BETA, PROCESS_SAVE };
+typedef struct { const float *pos; } FarAwayFromPositionFunctor;
+CNavArea *FindMinimumCostArea_FarAway(FarAwayFromPositionFunctor *costFunc);
+void drawProgressMeter(const char *title, float progress);
+void CCSBot_StartAnalyzeAlphaProcess(CCSBot *self);
+void CCSBot_UpdateAnalyzeAlphaProcess(CCSBot *self);
+void CCSBot_StartAnalyzeBetaProcess(CCSBot *self);
+void CCSBot_UpdateAnalyzeBetaProcess(CCSBot *self);
+void CCSBot_UpdateSaveProcess(CCSBot *self);
+
 /* --- cs_bot_statemachine.cpp */
 void CCSBot_SetState(CCSBot *self, void *state);
 void CCSBot_Idle(CCSBot *self);
@@ -87,6 +105,9 @@ void CCSBot_HideNearArea(CCSBot *self, CNavArea *searchFromArea, float duration,
 void CCSBot_HideAtSpot(CCSBot *self, const float *hidingSpot, float duration, bool holdPosition);
 bool CCSBot_TryToRetreat(CCSBot *self);
 void CCSBot_Attack(CCSBot *self, CBasePlayer *victim);
+void CCSBot_StopAttacking(CCSBot *self);
+void CBot_PushPostureContext(CBot *self);
+void CBot_PopPostureContext(CBot *self);
 bool CCSBot_IsAtHidingSpot(CCSBot *self);
 void CCSBot_MoveTo(CCSBot *self, const float *pos, int route);
 bool CCSBot_GuardRandomZone(CCSBot *self, float range);
@@ -114,6 +135,12 @@ bool CCSBot_IsUsingKnife(CCSBot *self);
 bool CCSBot_IsUsingPistol(CCSBot *self);
 bool CCSBot_IsUsingGrenade(CCSBot *self);
 void CCSBot_ThrowGrenade(CCSBot *self, const float *target);
+/* --- small ones the behaviour states share */
+bool CBasePlayer_IsReloading(CBasePlayer *self);
+void CCSBot_SetGoalEntity(CCSBot *self, void *entity);
+CBaseEntity *CCSBot_GetGoalEntity(CCSBot *self);
+float *CCSBot_GetNoisePosition(CCSBot *self);
+bool CHostage_IsFollowingSomeone(CHostage *self);
 /* --- cs_bot_vision.cpp */
 void CCSBot_UpdateLookAt(CCSBot *self);
 void CCSBot_SetLookAt(CCSBot *self, const char *desc, const float *pos, int pri, float duration, bool clearIfClose, float angleTolerance);
@@ -203,6 +230,16 @@ static inline void ClearLookAt(CCSBot *self)
     self->m_lookAtDesc = NULL;
 }
 static inline void DestroyPath(CCSBot *self) { self->m_pathLength = 0; self->m_pathLadder = NULL; }
+static inline void SetDisposition(CCSBot *self, int disposition)
+{
+    self->m_disposition = disposition;
+    self->m_ignoreEnemiesTimer.m_timestamp = -1.0f;
+}
+enum { SIGNAL_BUY = 1, SIGNAL_BOMB = 2 };
+static inline bool IsInBombZone(const CCSBot *self) { return (self->m_signalState & SIGNAL_BOMB) != 0; }
+/* seconds since a teammate last sent this radio message */
+static inline xreal GetRadioMessageInterval(const CCSBot *self, int event) { return (xreal)gpGlobals->time - TheBots->m_radioMsgTimestamp[event - EVENT_START_RADIO_1][self->m_iTeam - 1]; }
+static inline bool HasShield(const CCSBot *self) { return g_fClientSide ? g_bClientShield : self->pev && (self->pev->weapons >> 2 & 1); }
 static inline bool IsSurprised(CCSBot *self) { return gpGlobals->time - self->m_surpriseTimestamp < 5.0f; }
 enum { MORALE_TERRIBLE = -3, MORALE_POSITIVE = 1, MORALE_EXCELLENT = 3 };
 enum { HOSTAGE_FOLLOW = 0 };                      /* CHostage::m_State */

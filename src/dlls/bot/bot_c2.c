@@ -25,8 +25,8 @@ void CBot_Walk(CBot *self) { self->m_isRunning = false; }
 CBot *CBot_CBot(CBot *self)
 {
     self->m_x3D2 = false;
-    self->m_x3D8 = 0;
-    self->m_x3DC = 0;
+    self->m_signalFlags = 0;
+    self->m_signalState = 0;
     self->m_x5F0 = 0;
     self->m_x5F4 = 0;
     self->m_x5F8 = 1.0f;
