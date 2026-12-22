@@ -146,7 +146,7 @@ void CUSP_USPFire(CUSP *this, float flSpread, float flCycleTime)
     w->m_pPlayer->m_iWeaponFlash = DIM_GUN_FLASH;
     int silenced = w->m_iWeaponState & WPNSTATE_USP_SILENCED;
     if (!silenced) w->m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
-    W_ShootBulletEx(w, flSpread, silenced ? 30.0f : 34.0f, 9.0f, 1, 0.79f, this->m_usFireUSP, w->m_iClip == 0, silenced, 1.0, 4096.0f);
+    W_ShootBulletEx(w, flSpread, silenced ? 30.0f : 34.0f, 9.0f, 1, 0.79f, this->m_usFireUSP, w->m_iClip == 0, silenced, 1.0, 4096.0f, 1);
     w->m_flTimeWeaponIdle = 2.0f;
     if (!g_bClientWeapons) w->m_pPlayer->pev->punchangle[0] -= 2.0f;
 }

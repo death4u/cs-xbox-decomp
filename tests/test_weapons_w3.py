@@ -13,6 +13,11 @@ def w_fields(r, u):
     t = struct.unpack('<f', u.mem_read(GV, 4))[0]
     wr(u, W + 0xD0, 'ii', r.randrange(12), r.randrange(12))
     wr(u, W + 0x14C, 'i', r.randrange(32))
+    wr(u, PPEV + 0x1C0, 'i', r.choice([0, 0, 1, 3]))
+    wr(u, W + 0xE8, 'i', r.randrange(3))
+    wr(u, W + 0xC4, 'f', r.choice([0.0, -0.1, 0.3, r.uniform(-2, 2)]))
+    if r.random() < 0.5: wr(u, W + 0x164, 'f', r.choice([0.0, -0.3, 0.4]))
+    if r.random() < 0.3: wr(u, W + 0xD8, 'i', r.choice([0, 8, 7]))
     wr(u, PL + 0x620, '32i', *[r.choice([0, 0, 1, 2, 30]) for _ in range(32)])
     wr(u, W + 0x78, 'ff', r.choice([0.0, 0.0, r.uniform(-5, 5)]), r.choice([0.0, -1.0, r.uniform(-5, 5)]))
     wr(u, W + 0xCC, 'f', r.choice([0.0, -0.5, r.uniform(-2, 2)]))
@@ -134,6 +139,7 @@ def grenade_setup(r, u):
     st.add(fake(0x180 // 4), ['ecx', 's0', 's1'], retn=8)
     st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
     st.add(fake(0x1A0 // 4), ['ecx'])
+    st.add(fake(0x198 // 4), ['ecx'])
     return st
 def grenade(r, u):
     grenade_setup(r, u); return [W]
@@ -177,3 +183,8 @@ def rifle2(cls, pa, fire_, rel, idle=None):
     return out
 CASES += weapon_basics('CUSP', 0x1C02A0, 0x1C0490, 0x1C04F0, 0x1C0560, 0x1C0D70, 0x1C0310) + rifle2('CUSP', 0x1C0680, 0x1C07E0, 0x1C0CA0, 0x1C0D00) + [
     std(0x1C05C0, 'CUSP_SecondaryAttack', grenade, ret=None)]
+
+CASES += weapon_basics('CM3', 0x1C0DD0, 0x1C0F80, 0x1C0FE0, 0x1C1010, 0x1C15D0, 0x1C0E70) + [
+    std(0x1C1030, 'CM3_PrimaryAttack', grenade, ret=None, n=300),
+    std(0x1C13A0, 'CM3_Reload', grenade, ret=None, n=300),
+    std(0x1C14C0, 'CM3_WeaponIdle', grenade, ret=None, n=300)]
