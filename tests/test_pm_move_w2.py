@@ -41,3 +41,25 @@ def _world(r, u):
 def _flymove(r, u): _world(r, u); return []
 MOVEOUT = PMOUT + [(PM + 0x41940, 4, 'bytes'), (PM + 0x41944, 0x44 * 3, 'f32')]
 CASES += [dict(orig=0x1A1FF0, new='PM_FlyMove', args=_flymove, out=MOVEOUT, ret='eax', n=600)]
+def _accel(r, u):
+    e = _pm(r, u, False); e.w(0xD0, 'i', r.choice([0, 0, 0, 1]))
+    n = [r.uniform(-1, 1) for _ in range(3)]; l = math.sqrt(sum(x * x for x in n)); n = [x / l for x in n]
+    u.mem_write(VEC, struct.pack('<3f', *n))
+    return [f2i(r.choice([r.uniform(0, 400), 250.0, 0.0])), f2i(r.choice([5.5, 10.0, 100.0])), VEC]
+CASES += [dict(orig=0x1A2570, new='PM_Accelerate', args=_accel, orig_regs={'edx': 2}, out=PMOUT, n=400)]
+def _walk(r, u):
+    e = _world(r, u)
+    e.w(0x20C, 'f', r.choice([0, 0, 500, 1300]))
+    e.w(0x4190C + 0x10, 'ff', r.choice([0, 250, -250, 400]), r.choice([0, 250, -250]))
+    a = r.uniform(0, 6.28); p = r.uniform(-1, 1)
+    e.w(0x14, '6f', math.cos(a) * math.cos(p), math.sin(a) * math.cos(p), math.sin(p), math.sin(a), -math.cos(a), r.uniform(-0.3, 0.3))
+    e.w(0x1F4, 'f', r.choice([250, 230, 100]))
+    e.w(0xE4, 'i', r.choice([0, 0, 1])); e.w(0xD0, 'i', 0)
+    if r.random() < 0.3: e.w(0x5C, '3f', *[r.uniform(-1, 1) for _ in range(3)])
+    return []
+WALKOUT = MOVEOUT + [(PM + 0x14, 0x24, 'f32')]
+def _vn(r, u):
+    v = [r.choice([0.0, r.uniform(-500, 500)]) for _ in range(3)]
+    u.mem_write(VEC, struct.pack('<3f', *v)); return [VEC]
+CASES += [dict(orig=0x1A2600, new='PM_WalkMove', args=_walk, out=WALKOUT, n=600),
+          dict(orig=0x1BA870, new='VectorNormalize', args=_vn, orig_regs={'ecx': 0}, out=[(VEC, 12, 'f32')], n=200)]

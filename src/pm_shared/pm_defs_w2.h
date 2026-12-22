@@ -19,6 +19,12 @@
 #define STUDIO_TRACE_HITBOX 0x200
 
 typedef unsigned char byte;
+/* square root of an x87 intermediate without rounding it to double first */
+#ifdef XREAL_X87
+static inline xreal xsqrt(xreal x) { __asm__("fsqrt" : "+t"(x)); return x; }
+#else
+#define xsqrt(x) sqrt(x)
+#endif
 /* functions returning pmtrace_t by value: the Xbox (MSVC) caller pops the hidden return pointer */
 #if defined(__i386__) && defined(__GNUC__)
 #define PMRET __attribute__((callee_pop_aggregate_return(0)))

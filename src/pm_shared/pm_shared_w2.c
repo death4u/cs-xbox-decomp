@@ -1,3 +1,5 @@
+/* round floats on assignment like the original's x87 code (gcc's default "fast" keeps them in registers) */
+#pragma GCC optimize ("excess-precision=standard")
 /* pm_shared_w2.c - the game's shared player movement (hlsdk pm_shared.c; decompiled from default.xbe) */
 #include "pm_defs_w2.h"
 
@@ -207,7 +209,7 @@ void PM_UpdateStepSound(void)
     int step;
     if (pmove->flTimeStepSound > 0) return;
     if (pmove->flags & FL_FROZEN) return;
-    xreal speed = sqrt(((xreal)pmove->velocity[0] * pmove->velocity[0] + (xreal)pmove->velocity[1] * pmove->velocity[1]) + (xreal)pmove->velocity[2] * pmove->velocity[2]);
+    xreal speed = xsqrt(((xreal)pmove->velocity[0] * pmove->velocity[0] + (xreal)pmove->velocity[1] * pmove->velocity[1]) + (xreal)pmove->velocity[2] * pmove->velocity[2]);
     if (speed <= 150.0f) { pmove->flTimeStepSound = 400; return; }
     int fLadder = pmove->movetype == MOVETYPE_FLY;
     if (!fLadder && pmove->onground == -1) return;
@@ -385,4 +387,97 @@ int PM_FlyMove(void)
         pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
     }
     return blocked;
+}
+
+/* 1A2570: PM_Accelerate (edx = wishdir) */
+void PM_Accelerate(float wishspeed, float accel, float *wishdir)
+{
+    if (pmove->dead) return;
+    if (pmove->waterjumptime != 0.0f) return;
+    xreal currentspeed = ((xreal)pmove->velocity[1] * wishdir[1] + (xreal)wishdir[2] * pmove->velocity[2]) + (xreal)pmove->velocity[0] * wishdir[0];
+    float addspeed = (float)(wishspeed - currentspeed);
+    if (addspeed <= 0.0f) return;
+    xreal accelspeed = (xreal)pmove->friction * pmove->frametime * wishspeed * accel;
+    if (accelspeed > addspeed) accelspeed = addspeed;
+    for (int i = 0; i < 3; i++) pmove->velocity[i] = (float)(accelspeed * wishdir[i] + pmove->velocity[i]);
+}
+
+xreal VectorNormalize(float *v);
+
+/* 1A2600: PM_WalkMove: ground movement with stepping up and down stairs.  Stamina (20C) slows the
+ * horizontal velocity first. */
+void PM_WalkMove(void)
+{
+    float wishvel[3], wishdir[3], dest[3], original[3], originalvel[3], down[3], downvel[3];
+    pmtrace_t trace;
+    if (pmove->fuser1 > 0.0f) {   /* stamina: 20C, fuser2 in the PC game */
+        xreal flRatio = (100.0 - pmove->fuser1 * 0.001 * 19.0) * 0.01;
+        pmove->velocity[0] = (float)(flRatio * pmove->velocity[0]);
+        pmove->velocity[1] = (float)(flRatio * pmove->velocity[1]);
+    }
+    float fmove = pmove->cmd.forwardmove, smove = pmove->cmd.sidemove;
+    pmove->forward[2] = 0;
+    pmove->right[2] = 0;
+    VectorNormalize(pmove->forward);
+    VectorNormalize(pmove->right);
+    wishvel[0] = fmove * pmove->forward[0] + smove * pmove->right[0];
+    wishvel[1] = smove * pmove->right[1] + fmove * pmove->forward[1];
+    wishdir[0] = wishvel[0]; wishdir[1] = wishvel[1]; wishdir[2] = 0;
+    xreal len = xsqrt((xreal)wishvel[1] * wishvel[1] + (xreal)wishvel[0] * wishvel[0]);
+    if (len != 0.0f) {
+        xreal il = 1.0f / len;
+        wishdir[0] = (float)(wishvel[0] * il);
+        wishdir[1] = (float)(wishvel[1] * il);
+        wishdir[2] = (float)(il * 0.0f);
+    }
+    float wishspeed = (float)len;
+    if (!(len <= pmove->maxspeed)) wishspeed = pmove->maxspeed;
+    pmove->velocity[2] = 0;
+    PM_Accelerate(wishspeed, pmove->movevars->accelerate, wishdir);
+    xreal v0 = (xreal)pmove->basevelocity[0] + pmove->velocity[0];
+    pmove->velocity[2] = pmove->basevelocity[2];
+    pmove->velocity[0] = (float)v0;
+    pmove->velocity[1] = pmove->basevelocity[1] + pmove->velocity[1];
+    xreal spd = xsqrt(((xreal)pmove->velocity[0] * pmove->velocity[0] + (xreal)pmove->velocity[1] * pmove->velocity[1]) + (xreal)pmove->velocity[2] * pmove->velocity[2]);
+    if (!(spd >= 1.0f)) {
+        pmove->velocity[0] = 0; pmove->velocity[1] = 0; pmove->velocity[2] = 0;
+        return;
+    }
+    int oldonground = pmove->onground;
+    dest[0] = (float)(v0 * pmove->frametime + pmove->origin[0]);
+    dest[1] = pmove->frametime * pmove->velocity[1] + pmove->origin[1];
+    dest[2] = pmove->origin[2];
+    trace = pmove->PM_PlayerTrace(pmove->origin, dest, PM_NORMAL, -1);
+    if (trace.fraction == 1.0f) {
+        pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+        return;
+    }
+    if (oldonground == -1 && pmove->waterlevel == 0) return;
+    if (pmove->waterjumptime != 0.0f) return;
+    for (int i = 0; i < 3; i++) { original[i] = pmove->origin[i]; originalvel[i] = pmove->velocity[i]; }
+    PM_FlyMove();
+    for (int i = 0; i < 3; i++) { down[i] = pmove->origin[i]; downvel[i] = pmove->velocity[i]; }
+    for (int i = 0; i < 3; i++) { pmove->origin[i] = original[i]; pmove->velocity[i] = originalvel[i]; }
+    dest[0] = original[0]; dest[1] = pmove->origin[1]; dest[2] = pmove->origin[2];
+    dest[2] = dest[2] + pmove->movevars->stepsize;
+    trace = pmove->PM_PlayerTrace(pmove->origin, dest, PM_NORMAL, -1);
+    if (!trace.startsolid && !trace.allsolid) {
+        pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+    }
+    PM_FlyMove();
+    dest[0] = pmove->origin[0]; dest[1] = pmove->origin[1]; dest[2] = pmove->origin[2];
+    dest[2] = dest[2] - pmove->movevars->stepsize;
+    trace = pmove->PM_PlayerTrace(pmove->origin, dest, PM_NORMAL, -1);
+    if (!(trace.plane.normal[2] < 0.7)) {
+        if (!trace.startsolid && !trace.allsolid) {
+            pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+        }
+        pmove->up[0] = pmove->origin[0]; pmove->up[2] = pmove->origin[2]; pmove->up[1] = pmove->origin[1];
+        float d1 = down[1] - original[1], d0 = down[0] - original[0];
+        xreal u1 = (xreal)pmove->origin[1] - original[1], u0 = (xreal)pmove->origin[0] - original[0];
+        xreal downdist = (xreal)d0 * d0 + (xreal)d1 * d1;
+        xreal updist = u0 * u0 + u1 * u1;
+        if (updist >= downdist) { pmove->velocity[2] = downvel[2]; return; }
+    }
+    for (int i = 0; i < 3; i++) { pmove->origin[i] = down[i]; pmove->velocity[i] = downvel[i]; }
 }

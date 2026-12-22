@@ -1,3 +1,5 @@
+/* round floats on assignment like the original's x87 code (gcc's default "fast" keeps them in registers) */
+#pragma GCC optimize ("excess-precision=standard")
 /* pm_trace_w2.c - the engine's player-movement tracing (decompiled from default.xbe, 074000-076700) */
 #include "pm_defs_w2.h"
 
