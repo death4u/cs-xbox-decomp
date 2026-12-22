@@ -3,6 +3,10 @@
 /* cs_weapons.h: game DLL types used by the weapon code (agent w3).  Layouts are the Xbox build's, worked out from the
  * field offsets the code uses; unknown fields are padding (_xNNN = offset).  Candidates for a shared dlls header. */
 #include "mathlib.h"
+#ifdef XREAL_X87
+/* x87 test build: round float-typed results to float where the C says so (as the original's stores do) */
+#pragma GCC optimize("excess-precision=standard")
+#endif
 
 #if defined(DECOMP_TEST) && defined(__i386__)
 #define THISCALL __attribute__((thiscall))
@@ -176,6 +180,8 @@ typedef struct CBasePlayer {
     int m_iWeaponFlash;         /* 3F4 */
     PADTO(0x3F8, 0x5E0);
     int m_iFOV;                 /* 5E0 */
+    PADTO(0x5E4, 0x620);
+    int m_rgAmmo[32];           /* 620 */
 } CBasePlayer;
 CHECKOFF(CBasePlayer, ammo_556nato, 0x3C); CHECKOFF(CBasePlayer, m_iFOV, 0x5E0);
 
@@ -199,7 +205,9 @@ typedef struct CBasePlayerWeapon {
     int m_fInReload;            /* 0E4 */
     int m_fInSpecialReload;     /* 0E8 */
     int m_iDefaultAmmo;         /* 0EC */
-    PADTO(0x0F0, 0x110);
+    int m_iShellId;             /* 0F0 */
+    float m_fMaxSpeed;          /* 0F4 */
+    PADTO(0x0F8, 0x110);
     unsigned char m_bDelayFire; /* 110 */
     int m_iDirection;           /* 114 */
     int m_bSecondarySilencerOn; /* 118 */
@@ -294,6 +302,10 @@ unsigned short CL_PrecacheEvent(int type, const char *name);   /* 01D4D0 */
 #define UseDecrement(w) VFN(w, 0x1AC, int)(w)
 #define PlayEmptySound(w) VFN(w, 0x170, int)(w)
 #define SecondaryAttack(w) VFN(w, 0x194, void)(w)
+#define Kill(e) VFN(e, 0x144, void)(e)
+#define SendWeaponAnim(w, anim, skiplocal) VFN(w, 0x180, void, int, int)(w, anim, skiplocal)
+#define RetireWeapon(w) VFN(w, 0x1A0, void)(w)
+#define RemovePlayerItem(p, item) VFN(p, 0x6C, int, void *)(p, item)
 
 /* not decompiled yet (original functions; see tests/w3_thunks.py for their conventions) */
 int CBasePlayerWeapon_DefaultDeploy(CBasePlayerWeapon *w, const char *szViewModel, const char *szWeaponModel, int iAnim, const char *szAnimExt, int skiplocal);
@@ -301,6 +313,17 @@ int CBasePlayerWeapon_DefaultDeployViewModel(CBasePlayerWeapon *w, const char *s
 int CBasePlayerWeapon_DefaultReload(CBasePlayerWeapon *w, int iClipSize, int iAnim, float fDelay);
 void CBasePlayer_SetAnimation(CBasePlayer *p, int playerAnim);
 void CBasePlayerWeapon_FallInit(CBasePlayerWeapon *w);   /* 1372B0 (esi = w) */
+void CBasePlayer_Radio(CBasePlayer *p, const char *msg_id, const char *msg_verbose, int pitch);    /* 117250 */
+void *CGrenade_ShootTimed(entvars_t *pevOwner, float sx, float sy, float sz, float vx, float vy, float vz, float time); /* 15DB90 */
+void EMIT_SOUND_DYN(edict_t *e, int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 152960 */
+#define EMIT_SOUND(e, chan, sample, vol, att) EMIT_SOUND_DYN(e, chan, sample, vol, att, 0, PITCH_NORM)
+#define PITCH_NORM 100
+#define CHAN_WEAPON 1
+#define ATTN_NORM 0.8f
+#define RANDOM_FLOAT(lo, hi) ENGFN(pfnRandomFloat, float, float, float)(lo, hi)
+#define RANDOM_LONG(lo, hi) ENGFN(pfnRandomLong, int, int, int)(lo, hi)
+/* the client side's local player (prediction) */
+GLOBAL(CBasePlayer *, g_pClientPlayer);     /* 3808E8 */
 
 /* the client side's globals and engine interface (the Xbox DLL holds both sides) */
 GLOBAL(globalvars_t *, g_pClientGlobals);   /* 552B94 */

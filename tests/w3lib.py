@@ -27,7 +27,7 @@ if hasattr(_main, 'Machine') and not getattr(_main.Machine, '_w3', False):
     _reset = _main.Machine.reset
     def reset(self):
         while _hooks: self.u.hook_del(_hooks.pop())
-        for a, b in _patched.items(): self.u.mem_write(a, b)
+        for a, b in _patched.items(): self.u.mem_write(a, b); flush(self.u, a, 5)
         _patched.clear()
         _reset(self)
     _call = _main.Machine.call
@@ -50,6 +50,9 @@ def canon(u, *addrs):
     for a in addrs:
         v = struct.unpack('<I', u.mem_read(a, 4))[0]
         u.mem_write(a, struct.pack('<I', zlib.crc32(cstr(u, v)) if v else 0))
+def flush(u, a, n):
+    """drop translated code of [a, a+n) (unicorn may keep running stale translations of rewritten code)"""
+    u.ctl_remove_cache(a & ~0xFFF, (a + n + 0xFFF) & ~0xFFF)
 _syms = None
 def sym(name):
     global _syms
@@ -72,9 +75,9 @@ class Stubs:
         code = b'\xa1' + struct.pack('<I', t + 0x1C)                       # mov eax, [t+1C]
         if st0 is not None: code += b'\xd9\x05' + struct.pack('<I', t + 0x18)  # fld dword [t+18]
         code += (b'\xc2' + struct.pack('<H', retn)) if retn else b'\xc3'
-        u.mem_write(t, code); u.mem_write(t + 0x18, struct.pack('<fI', st0 or 0.0, eax & 0xFFFFFFFF))
+        u.mem_write(t, code); u.mem_write(t + 0x18, struct.pack('<fI', st0 or 0.0, eax & 0xFFFFFFFF)); flush(u, t, 0x20)
         if addr not in _patched: _patched[addr] = bytes(u.mem_read(addr, 5))
-        u.mem_write(addr, b'\xe9' + struct.pack('<i', t - (addr + 5)))      # jmp t
+        u.mem_write(addr, b'\xe9' + struct.pack('<i', t - (addr + 5))); flush(u, addr, 5)   # jmp t
         def cb(uc, address, size, ud):
             esp = uc.reg_read(UC_X86_REG_ESP)
             rec = struct.pack('<I', k + 1)
@@ -102,7 +105,7 @@ def ftramp(u, orig, new):
     rel = orig - (FT_O + 6 + 5)
     code = b'\x8f\x05' + struct.pack('<I', SAVE) + b'\xe8' + struct.pack('<i', rel) + b'\xd9\x1d' + struct.pack('<I', OUTF) \
         + b'\xff\x35' + struct.pack('<I', SAVE) + b'\xc3'
-    u.mem_write(FT_O, code); wr(u, TGT, 'I', sym(new))
+    u.mem_write(FT_O, code); flush(u, FT_O, len(code)); wr(u, TGT, 'I', sym(new))
 
 def canon_s(u, addr, base):
     """string_t at addr (offset from base) -> CRC32 of the string"""

@@ -17,6 +17,9 @@ T = [
     ('CBasePlayer_GetAutoaimVector', 0x122950, ['eax', 'ebx', 's'], True),
     ('PLAYBACK_EVENT_FULL', 0x18E0F0, ['s', 's', 's', 's', 'ebx', 'edi', 's', 's', 'esi', 'edx', 's', 's'], False),
     ('CBasePlayerWeapon_KickBack', 0x137C30, ['esi'] + ['s'] * 7, True),
+    ('CBasePlayer_Radio', 0x117250, ['ebx', 's', 's', 's'], True),
+    ('CGrenade_ShootTimed', 0x15DB90, ['edi'] + ['s'] * 7, False),
+    ('EMIT_SOUND_DYN', 0x152960, ['s', 's', 'esi', 's', 's', 'ebx', 'edi'], False),
     ('UTIL_SharedRandomFloat', 0x14AB30, ['edx', 's', 's'], False),
 ]
 def thunk(name, addr, locs, pops):

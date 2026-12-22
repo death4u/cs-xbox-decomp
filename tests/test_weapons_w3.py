@@ -11,6 +11,13 @@ def w_fields(r, u):
     wr(u, W + 0xD8, 'i', r.choice([0, 0, 1, 5, 30]))
     wr(u, W + 0x110, 'Bxxxiiffi', r.randrange(2), r.randrange(3), r.randrange(2), r.uniform(0, 1.2), r.uniform(-5, 5), r.randrange(-1, 20))
     t = struct.unpack('<f', u.mem_read(GV, 4))[0]
+    wr(u, W + 0xD0, 'ii', r.randrange(12), r.randrange(12))
+    wr(u, PL + 0x620, '32i', *[r.choice([0, 0, 1, 2, 30]) for _ in range(32)])
+    wr(u, W + 0x78, 'ff', r.choice([0.0, 0.0, r.uniform(-5, 5)]), r.choice([0.0, -1.0, r.uniform(-5, 5)]))
+    wr(u, W + 0xCC, 'f', r.choice([0.0, -0.5, r.uniform(-2, 2)]))
+    wr(u, PPEV + 0x8, '3f', *[r.uniform(-3000, 3000) for _ in range(3)])
+    wr(u, PPEV + 0x174, '3f', *[r.uniform(-30, 60) for _ in range(3)])
+    wr(u, 0x3A23E8, 'i', r.randrange(12))
     wr(u, W + 0x120, 'f', r.choice([0.0, t - r.uniform(0, 2), t - r.uniform(0, 0.3), r.uniform(-5, 5)]))
     wr(u, W + 0x160, 'iii', r.randrange(100), r.randrange(100), r.randrange(65536))
     wr(u, PL + 0x28, '20i', *[r.choice([0, 0, 1, 30, 90]) for _ in range(20)])
@@ -112,4 +119,32 @@ CASES += [
     std(0x1BD4E0, 'CSG550_Reload', reload_zoom, ret=None),
     maxspeed(0x1BD570, 'CSG550_GetMaxSpeed'),
     fact(0x1BD590, 'weapon_sg550'),
+]
+
+def grenade_setup(r, u):
+    st = fire_setup(r, u)
+    st.add(fake(0x80 + 0x6C // 4), ['ecx', 's0'], retn=4)
+    st.add(fake(0x144 // 4), ['ecx'])
+    st.add(0x152960, ['s0', 's1', 'esi$', 's2', 's3', 'ebx', 'edi'])
+    st.add(0x117250, ['ebx', 's0$', 's1$', 's2'], retn=0xC)
+    st.add(0x15DB90, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6'])
+    st.add(fake(0x180 // 4), ['ecx', 's0', 's1'], retn=8)
+    st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
+    st.add(fake(0x1A0 // 4), ['ecx'])
+    return st
+def grenade(r, u):
+    grenade_setup(r, u); return [W]
+def grenade_arg(r, u):
+    grenade_setup(r, u); return [W, r.randrange(2)]
+def weapon_basics(cls, spawn_a, gii, dep, dvm, fac, pre=None):
+    out = [std(spawn_a, cls + '_Spawn', spawn(cls), ret=None), std(gii, cls + '_GetItemInfo', iteminfo, out=OBJ + [II]),
+           std(dep, cls + '_Deploy', deploy), fact(fac, 'weapon_' + cls[1:].lower())]
+    if dvm: out.append(std(dvm, cls + '_DeployViewModel', deploy))
+    if pre: out.append(std(pre, cls + '_Precache', precache, ret=None))
+    return out
+CASES += [fact(0x1BDCD0, 'weapon_ump45')]
+CASES += weapon_basics('CFlashbang', 0x1BDD30, 0x1BDE10, 0x1BDE80, 0x1BDEC0, 0x1BE390, 0x1BDDB0) + [
+    std(0x1BDF00, 'CFlashbang_Holster', grenade_arg, ret=None),
+    std(0x1BDFA0, 'CFlashbang_WeaponIdle', grenade, ret=None, n=300),
+    std(0x1BE340, 'CFlashbang_CanDeploy', grenade),
 ]

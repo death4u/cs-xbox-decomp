@@ -8,3 +8,7 @@ cl_pfnAngleVectors = 0x543148;
 g_vecZero = 0x552EC8;
 sv_bulletassist = 0x37C6DC;
 CSG550_vtable = 0x35BD88;
+CUMP45_vtable = 0x35C960;
+g_pClientPlayer = 0x3808E8;
+CFlashbang_vtable = 0x35BBD0;
+g_clFlashbang = 0x3A2318;

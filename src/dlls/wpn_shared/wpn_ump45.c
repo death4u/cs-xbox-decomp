@@ -13,7 +13,7 @@ typedef struct CUMP45 {
 #define UMP45_WEIGHT 25
 #define MAX_AMMO_45ACP 100
 enum { UMP45_IDLE1, UMP45_RELOAD, UMP45_DRAW, UMP45_SHOOT1, UMP45_SHOOT2, UMP45_SHOOT3 };
-extern void *CUMP45_vtable[];   /* 35BE.. (see weapon_ump45) */
+GLOBAL(void *, CUMP45_vtable[]);    /* 35C960 */
 
 /* 1BD5F0: CUMP45_Spawn.  The Xbox build also sets the classname. */
 void CUMP45_Spawn(CUMP45 *this)
@@ -150,4 +150,10 @@ void CUMP45_Reload(CUMP45 *this)
         w->m_flAccuracy = 0.0f;
         w->m_iShotsFired = 0;
     }
+}
+
+/* 1BDCD0: weapon_ump45 (LINK_ENTITY_TO_CLASS; pev in eax) */
+void *weapon_ump45(entvars_t *pev)
+{
+    LINK_ENTITY_TO_CLASS_BODY(CUMP45, CUMP45_vtable)
 }
