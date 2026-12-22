@@ -807,7 +807,7 @@ char *PF_GetInfoKeyBuffer_I(edict_t *e)
     if (!e) return localinfo;
     int e1 = NUM_FOR_EDICT(e);
     if (!e1) return serverinfo;
-    if (e1 > 17) return "";
+    if (e1 > 17) return (char *)g_szEmpty;
     return svs_clients[e1 - 1].userinfo;
 }
 
@@ -1313,4 +1313,176 @@ int RandomLong(int lLow, int lHigh)
         n = ran1();
     } while (n > maxAcceptable);
     return lLow + (n % x);
+}
+
+/* 07ABA0: PF_FadeVolume (pfnFadeClientVolume) */
+void PF_FadeVolume(const edict_t *clientent, int fadePercent, int fadeOutSeconds, int holdTime, int fadeInSeconds)
+{
+    int entnum = NUM_FOR_EDICT(clientent);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_FadeVolume a non-client\n");
+        return;
+    }
+    client_t *client = &svs_clients[entnum - 1];
+    if (client->fakeclient) return;
+    MSG_WriteByte(&client->netchan_message, svc_soundfade);
+    MSG_WriteByte(&client->netchan_message, fadePercent);
+    MSG_WriteByte(&client->netchan_message, holdTime);
+    MSG_WriteByte(&client->netchan_message, fadeOutSeconds);
+    MSG_WriteByte(&client->netchan_message, fadeInSeconds);
+}
+
+/* 07AC60: PF_SetClientMaxspeed (pfnSetClientMaxspeed) */
+void PF_SetClientMaxspeed(edict_t *clientent, float fNewMaxspeed)
+{
+    int entnum = NUM_FOR_EDICT(clientent);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_SetClientMaxspeed a non-client\n");
+        return;
+    }
+    clientent->v.maxspeed = fNewMaxspeed;
+}
+
+/* 07ACC0: PF_GetPlayerUserId (pfnGetPlayerUserId) */
+int PF_GetPlayerUserId(edict_t *e)
+{
+    if (!sv_active || !e) return -1;
+    client_t *cl = svs_clients;
+    for (int i = 0; i < svs_maxclients; i++, cl++)
+        if (cl->edict == e) return cl->userid;
+    return -1;
+}
+
+/* 07AD10: PF_GetPlayerEdictByUserID (esi = userid) */
+edict_t *PF_GetPlayerEdictByUserID(int userid)
+{
+    if (!sv_active) return 0;
+    client_t *cl = svs_clients;
+    for (int i = 0; i < svs_maxclients; i++, cl++)
+        if (cl->userid == userid) return cl->edict;
+    return 0;
+}
+
+/* 07AD50: PF_GetPlayerWONId (pfnGetPlayerWONId) */
+unsigned int PF_GetPlayerWONId(edict_t *e)
+{
+    if (!sv_active || !e) return -1;
+    client_t *cl = svs_clients;
+    for (int i = 0; i < svs_maxclients; i++, cl++)
+        if (cl->edict == e && cl->network_userid_idtype == 0) return cl->network_userid_id;
+    return -1;
+}
+
+/* 07ADB0: PF_GetPlayerAuthId (pfnGetPlayerAuthId): "BOT", the WON id or the id string, in one of 5 rotating buffers */
+const char *PF_GetPlayerAuthId(edict_t *e)
+{
+    szAuthID_count = (szAuthID_count + 1) % 5;
+    szAuthID[szAuthID_count][0] = 0;
+    if (!sv_active || !e) return szAuthID[szAuthID_count];
+    client_t *cl = svs_clients;
+    for (int i = 0; i < svs_maxclients; i++, cl++) {
+        if (cl->edict != e) continue;
+        if (cl->fakeclient) snprintf(szAuthID[szAuthID_count], 63, "%s", "BOT");
+        else if (cl->network_userid_idtype == 0) snprintf(szAuthID[szAuthID_count], 63, "%u", cl->network_userid_id);
+        else if (cl->network_userid_idtype == 1) snprintf(szAuthID[szAuthID_count], 63, "%s", SV_GetClientIDString(cl));
+    }
+    szAuthID[szAuthID_count][63] = 0;
+    return szAuthID[szAuthID_count];
+}
+
+/* 07AEA0: PF_BuildSoundMsg_I (pfnBuildSoundMsg) */
+void PF_BuildSoundMsg_I(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags,
+                        int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed)
+{
+    PF_MessageBegin_I(msg_dest, msg_type, pOrigin, ed);
+    SV_BuildSoundMsg(entity, channel, sample, Q_ftol(volume), attenuation, fFlags, pitch, pOrigin, &gMsgBuffer);
+    PF_MessageEnd_I();
+}
+
+/* 07AF00: PF_IsDedicatedServer (pfnIsDedicatedServer) */
+int PF_IsDedicatedServer(void)
+{
+    return isDedicated;
+}
+
+/* 07AF10: PF_GetPhysicsInfoString (pfnGetPhysicsInfoString) */
+const char *PF_GetPhysicsInfoString(const edict_t *pClient)
+{
+    int entnum = NUM_FOR_EDICT(pClient);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_GetPhysicsInfoString a non-client\n");
+        return (char *)g_szEmpty;
+    }
+    return svs_clients[entnum - 1].physinfo;
+}
+
+/* 07AF80: PF_GetPhysicsKeyValue (pfnGetPhysicsKeyValue) */
+const char *PF_GetPhysicsKeyValue(const edict_t *pClient, const char *key)
+{
+    int entnum = NUM_FOR_EDICT(pClient);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_GetPhysicsKeyValue a non-client\n");
+        return (char *)g_szEmpty;
+    }
+    return Info_ValueForKey(svs_clients[entnum - 1].physinfo, key);
+}
+
+/* 07B000: PF_SetPhysicsKeyValue (pfnSetPhysicsKeyValue) (Info_SetValueForKey inlined) */
+void PF_SetPhysicsKeyValue(const edict_t *pClient, const char *key, const char *value)
+{
+    int entnum = NUM_FOR_EDICT(pClient);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_SetPhysicsKeyValue a non-client\n");
+        return;
+    }
+    if (key[0] == '*') {
+        Con_Printf("Can't set * keys\n");
+        return;
+    }
+    Info_SetValueForStarKey(svs_clients[entnum - 1].physinfo, key, value, 256);
+}
+
+/* 07B0A0: PF_GetCurrentPlayer (pfnGetCurrentPlayer) */
+int PF_GetCurrentPlayer(void)
+{
+    int idx = host_client - svs_clients;
+    if (idx < 0 || idx >= svs_maxclients) return -1;
+    return idx;
+}
+
+/* 07B0D0: PF_CanSkipPlayer (pfnCanSkipPlayer): the client predicts its own weapons */
+int PF_CanSkipPlayer(const edict_t *player)
+{
+    int entnum = NUM_FOR_EDICT(player);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to PF_CanSkipPlayer a non-client\n");
+        return 0;
+    }
+    return svs_clients[entnum - 1].lw != 0;
+}
+
+/* 07B140: PF_SetGroupMask (pfnSetGroupMask) */
+void PF_SetGroupMask(int mask, int op)
+{
+    g_groupmask = mask;
+    g_groupop = op;
+}
+
+/* 07B160: PF_CreateInstancedBaseline (pfnCreateInstancedBaseline): the new number of instanced baselines, 0 when
+ * full */
+int PF_CreateInstancedBaseline(int classname, const void *baseline)
+{
+    int *number = (int *)sv_instance_baselines;
+    if (*number >= 63) return 0;
+    number[1 + *number] = classname;
+    byte *dst = sv_instance_baselines + 0x104 + *number * 251;
+    for (int i = 0; i < 251; i++) dst[i] = ((const byte *)baseline)[i];
+    ++*(int *)sv_instance_baselines;
+    return *(int *)sv_instance_baselines;
+}
+
+/* 07B1B0: PF_Cvar_DirectSet (pfnCvar_DirectSet) */
+void PF_Cvar_DirectSet(void *var, const char *value)
+{
+    Cvar_DirectSet(var, value);
 }

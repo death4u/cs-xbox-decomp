@@ -17,3 +17,53 @@ CASES = [
     dict(orig=FT_O, new='w3_ftramp', name='RandomFloat', args=_rfloat, out=[(OUTF, 4, 'bytes')] + RAN_OUT, n=300),
     dict(orig=0x07AB40, new='RandomLong', args=_rlong, ret='eax', out=RAN_OUT, n=300),
 ]
+from test_pr_cmds_w6 import CL_OUT2
+def _cl(r, u, n=4):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', n); wr(u, 0x5EF7C0, 'i', r.choice([0, 1, 1, 1]))
+    for i in range(NCL):
+        wr(u, cl(i) + 0x4B9C, 'IiiiI', ed(i + 1), 100 + i, r.choice([0, 0, 1, 2]), 0, r.randrange(1 << 32))
+        wr(u, cl(i) + 0x4EFC, 'i', r.choice([0, 1]))
+def _fade(r, u): _cl(r, u); return [ed(r.randrange(0, 6))] + [r.randrange(256) for _ in range(4)]
+def _maxspeed(r, u): _cl(r, u); return [ed(r.randrange(0, 6)), F(r.uniform(0, 400))]
+def _userid(r, u): _cl(r, u); return [r.choice([0, ed(1), ed(3), ed(5)])]
+def _byuserid(r, u): _cl(r, u); return [r.choice([99, 100, 102, 103, 104])]
+def _authid(r, u):
+    _cl(r, u); wr(u, 0x3789C4, 'i', r.randrange(5)); u.mem_write(0x49EF38, b'\x55' * 320)
+    Stubs(u).add(0x0A2B90, ['ebx'], eax=0x333A74)
+    return [r.choice([0, ed(1), ed(2), ed(3), ed(4), ed(5)])]
+AUTH_OUT = [(0x49EF38, 320, 'bytes'), (0x3789C4, 4, 'bytes'), logout(2)]
+def _buildsound(r, u):
+    edicts(r, u); s = Strs(u); wr(u, 0x551EBC, 'i', 0)
+    sizebuf(u, 0x3789B0, BUF + 0x600, 0x100, 0, 0); sizebuf(u, 0x62C3E4, BUF + 0xE00, 0x100, 0); sizebuf(u, G_SIGNON, BUF + 0xF00, 0x100, 0)
+    def fn(uc, regs, esp): wr(uc, BUF + 0x600, 'I', 0xABCDEF01); wr(uc, 0x3789C0, 'i', 4)
+    Stubs(u).add(0x095E10, ['s0', 's1', 'ecx$', 's2', 's3', 'eax', 's4', 's5', 's6'], fn=fn)
+    return [ed(2), r.randrange(8), s.add('a.wav'), F(r.uniform(0, 255)), F(r.uniform(0, 4)), r.randrange(512), r.randrange(256), r.choice([2, 3]), r.randrange(1, 50), r.choice([0, V]), 0]
+BS_OUT = [(BUF + 0xE00, 0x10, 'bytes'), (BUF + 0xF00, 0x10, 'bytes'), (0x62C3E4, 0x14, 'bytes'), (G_SIGNON, 0x14, 'bytes'), (0x551EB0, 0x10, 'bytes'), logout(2)]
+def _physinfo(r, u):
+    _cl(r, u); s = Strs(u)
+    for i in range(NCL): u.mem_write(cl(i) + 0x4F04, b'\\a\\1\\b\\2\0')
+    Stubs(u).add(0x040790, ['s0$']).add(0x065760, ['s0', 's1$', 's2$', 's3'])
+    return [ed(r.randrange(0, 6)), s.add(r.choice(['a', 'b', '*x'])), s.add('v')]
+def _curplayer(r, u):
+    _cl(r, u); wr(u, 0x6CDFEC, 'I', r.choice([cl(0), cl(2), cl(3), CLIENTS - 0x5010, cl(4), 0])); return []
+def _baseline(r, u):
+    b = SCRATCH + 0xA0000 - 0x8000; wr(u, 0x62B428, 'I', b); u.mem_write(b, b'\0' * 0x4100); wr(u, b, 'i', r.choice([0, 5, 62, 63, 70]))
+    u.mem_write(V, bytes(r.randrange(256) for _ in range(251))); return [r.randrange(1000), V]
+CASES += [
+    dict(orig=0x07ABA0, new='PF_FadeVolume', args=_fade, out=CL_OUT2, n=50),
+    dict(orig=0x07AC60, new='PF_SetClientMaxspeed', args=_maxspeed, out=edict_out(0, 6), n=50),
+    dict(orig=0x07ACC0, new='PF_GetPlayerUserId', args=_userid, ret='eax', n=50),
+    dict(orig=0x07AD10, new='PF_GetPlayerEdictByUserID', args=_byuserid, orig_regs={'esi': 0}, ret='eax', n=50),
+    dict(orig=0x07AD50, new='PF_GetPlayerWONId', args=_userid, ret='eax', n=50),
+    dict(orig=0x07ADB0, new='PF_GetPlayerAuthId', args=_authid, ret='eax', out=AUTH_OUT, n=100),
+    dict(orig=0x07AEA0, new='PF_BuildSoundMsg_I', args=_buildsound, out=BS_OUT, n=30),
+    dict(orig=0x07AF00, new='PF_IsDedicatedServer', args=lambda r, u: (wr(u, 0x5EF670, 'i', r.randrange(3)), [])[1], ret='eax', n=5),
+    dict(orig=0x07AF10, new='PF_GetPhysicsInfoString', args=_physinfo, ret='eax', out=[logout(1)], n=30),
+    dict(orig=0x07AF80, new='PF_GetPhysicsKeyValue', args=_physinfo, ret='eax', out=[logout(1)], n=50),
+    dict(orig=0x07B000, new='PF_SetPhysicsKeyValue', args=_physinfo, out=[logout(1)], n=50),
+    dict(orig=0x07B0A0, new='PF_GetCurrentPlayer', args=_curplayer, ret='eax', n=30),
+    dict(orig=0x07B0D0, new='PF_CanSkipPlayer', args=_physinfo, ret='eax', out=[logout(1)], n=30),
+    dict(orig=0x07B140, new='PF_SetGroupMask', args=lambda r, u: [r.randrange(100), r.randrange(3)], out=[(0x551EC8, 8, 'bytes')], n=5),
+    dict(orig=0x07B160, new='PF_CreateInstancedBaseline', args=_baseline, ret='eax', out=[(SCRATCH + 0x98000, 0x4100, 'bytes')], n=30),
+    dict(orig=0x07B1B0, new='PF_Cvar_DirectSet', args=lambda r, u: (Stubs(u).add(0x041F90, ['s0', 's1']), [5, 6])[1], out=[logout(1)], n=3),
+]

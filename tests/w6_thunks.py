@@ -31,6 +31,8 @@ T = [
     ('SV_PointContents', 0x0B7DC0, ['eax'], False),
     ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
     ('SV_Multicast', 0x096330, ['s', 'ecx', 's', 's'], False),
+    ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),
+    ('SV_BuildSoundMsg', 0x095E10, ['s', 's', 'ecx', 's', 's', 'eax', 's', 's', 's'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

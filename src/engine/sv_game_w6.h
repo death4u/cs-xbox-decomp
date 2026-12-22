@@ -206,7 +206,10 @@ typedef struct client_s {
     edict_t *edict;                 /* +4B9C */
     edict_t *pViewEntity;           /* +4BA0 */
     int userid;                     /* +4BA4 */
-    PADTO(0x4BA8, 0x4BC8);
+    int network_userid_idtype;      /* +4BA8 network_userid.idtype */
+    int _x4BAC;
+    unsigned int network_userid_id; /* +4BB0 the WON id */
+    PADTO(0x4BB4, 0x4BC8);
     char userinfo[256];             /* +4BC8 */
     qboolean sendinfo;              /* +4CC8 */
     float sendinfo_time;            /* +4CCC */
@@ -215,7 +218,11 @@ typedef struct client_s {
     PADTO(0x4D30, 0x4D3C);
     resource_t resourcesonhand;     /* +4D3C */
     resource_t resourcesneeded;     /* +4DC4 */
-    PADTO(0x4E4C, 0x5010);
+    PADTO(0x4E4C, 0x4EFC);
+    int lw;                         /* +4EFC */
+    PADTO(0x4F00, 0x4F04);
+    char physinfo[256];             /* +4F04 */
+    PADTO(0x5004, 0x5010);
 } client_t;
 CHECKOFF(client_t, fakeclient, 0x2548); CHECKOFF(client_t, resourcesneeded, 0x4DC4); CHECKOFF(client_t, svtimebase, 0x25B8);
 _Static_assert(sizeof(client_t) == 0x5010, "client_t");
@@ -274,7 +281,15 @@ GLOBAL(char, localinfo[]);                  /* 6399E0 */
 GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
+GLOBAL(const char, g_szEmpty[]);            /* 329F2B "" */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(qboolean, sv_active);                /* 5EF7C0 sv.active */
+GLOBAL(int, isDedicated);                   /* 5EF670 */
+GLOBAL(char, szAuthID[5][64]);              /* 49EF38 GetPlayerAuthId's rotating buffers */
+GLOBAL(int, szAuthID_count);                /* 3789C4 */
+GLOBAL(int, g_groupmask);                   /* 551EC8 */
+GLOBAL(int, g_groupop);                     /* 551ECC */
+GLOBAL(byte *, sv_instance_baselines);      /* 62B428: int number; string_t classname[64]; entity_state_t (251 bytes) baseline[] at +104 */
 GLOBAL(int, idum);                          /* 551EC0 ran1 state */
 GLOBAL(int, ran1_iy);                       /* 551EC4 */
 GLOBAL(int, ran1_iv[32]);                   /* 49EEB8 */
@@ -307,6 +322,7 @@ GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 /* svc_ messages */
 #define svc_setview 5
 #define svc_print 8
+#define svc_soundfade 48
 #define svc_spawnstatic 20
 #define svc_temp_entity 23
 #define TE_BSPDECAL 13
@@ -382,6 +398,10 @@ void SV_Multicast(edict_t *ent, const float *origin, int to, int reliable);   /*
 void ResolveRandomMapName(char *map);                       /* 0E7040: replaces a "random..." map name (Xbox) */
 void SV_SkipUpdates(void);                                  /* 09E390 */
 char *va(const char *fmt, ...);                             /* 03F300 */
+const char *SV_GetClientIDString(client_t *cl);            /* 0A2B90 (ebx = cl) */
+void SV_BuildSoundMsg(edict_t *entity, int channel, const char *sample, int volume, float attenuation, int fFlags,
+                      int pitch, const float *origin, sizebuf_t *buffer);   /* 095E10 (ecx = sample, eax = fFlags) */
+void Cvar_DirectSet(void *var, const char *value);         /* 041F90 */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
