@@ -5,7 +5,7 @@
   in xdata (the original .rdata/.data contents, port/gen/xdata.S); functions named there get a named stub
 - protos.h: prototypes of the stubs
 A function counts as decompiled when a `/* XXXXXX: Name` header in src/ names it."""
-import os, re, csv, json
+import subprocess, sys, os, re, csv, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = ROOT + '/port/gen'; os.makedirs(out, exist_ok=True)
 done = {}
@@ -34,6 +34,13 @@ for f in os.listdir(ROOT + '/tests'):
         for m in re.finditer(r"\(\s*'(\w+)'\s*,\s*0x([0-9A-Fa-f]+)", open(ROOT + '/tests/' + f).read()): named.setdefault(m.group(1), int(m.group(2), 16))
 for l in open(ROOT + '/docs/extern_funcs.tsv'):
     if l.strip() and not l.startswith('#'): n, a = l.split()[:2]; named.setdefault(n, int(a, 16))
+# chat2's signature lists: ADDR NAME ... in src/test/sigs_c2*.txt (tools/gen_c2.py)
+import glob as _g
+for f in _g.glob(ROOT + '/src/test/sigs_c2*.txt'):
+    for l in open(f):
+        l = l.split('#')[0].split()
+        if len(l) >= 2 and re.fullmatch(r'[0-9A-Fa-f]{5,8}', l[0]): named.setdefault(l[1], int(l[0], 16))
+if os.path.exists(ROOT + '/tools/gen_c2.py'): subprocess.call([sys.executable, ROOT + '/tools/gen_c2.py'])
 dnames = set(done.values())
 libc = set(open(ROOT + '/port/libc_symbols.txt').read().split()) | set(open(ROOT + '/src/platform/provided.txt').read().split())
 with open(out + '/stubs.c', 'w') as w:

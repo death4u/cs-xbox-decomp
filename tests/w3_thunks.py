@@ -29,7 +29,7 @@ T = [
 ]
 def thunk(name, addr, locs, pops):
     st = [i for i, l in enumerate(locs) if l == 's']; regs = [(l, i) for i, l in enumerate(locs) if l != 's']
-    o = ['.globl %s' % name, '%s:' % name, ' pushl %ebx', ' pushl %esi', ' pushl %edi', ' pushl %ebp']
+    o = ['.globl w3o_%s' % name, 'w3o_%s:' % name, ' pushl %ebx', ' pushl %esi', ' pushl %edi', ' pushl %ebp']
     for j, i in enumerate(reversed(st)): o.append(' pushl %d(%%esp)' % (20 + 4 * i + 4 * j))
     for l, i in regs: o.append(' movl %d(%%esp), %%%s' % (20 + 4 * i + 4 * len(st), l))
     o += [' movl $0x%X, %%ebp' % addr, ' call *%ebp']

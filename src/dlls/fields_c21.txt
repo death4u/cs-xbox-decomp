@@ -1,0 +1,259 @@
+# fields_c21.txt: CBaseMonster / CBasePlayer members identified while decompiling player.cpp (0x110000-0x126000)
+class CBaseMonster : CBaseToggle
+  0x138 int m_LastHitGroup
+  0x13C int m_bitsDamageType
+  0x170 int m_bloodColor
+
+class CBasePlayer : CBaseMonster
+  0x1D8 int m_iKevlar
+  0x1E0 int m_iTeam
+  0x210 int m_iModelName
+  0x31C unsigned char m_bIgnoreRadio
+  0x440 float m_flRadioFloodTime
+
+class CHalfLifeMultiplay
+  0x30 float m_fRoundStartTime
+  0x38 int m_iRoundTimeSecs
+  0xA1 unsigned char m_bRoundTimerStopped
+
+class CBot : CBasePlayer
+class CCSBot : CBot
+  0x950 float m_blindUntilTime
+virtual CBasePlayer 86 i IsBot
+
+typedef struct { int m_count, m_head, m_tail; float m_flNextMessageTime; const char *m_messages[8]; } CHintMessageQueue
+class CBaseMonster : CBaseToggle
+  0x140 unsigned char m_rgbTimeBasedDamage[8]
+class CBasePlayer : CBaseMonster
+  0x1C4 unsigned char m_bHighDamage
+  0x1C8 float m_flVelocityModifier
+  0x1E8 unsigned char m_bHasPrimary
+  0x31D unsigned char m_bHasC4
+  0x31E unsigned char m_bHasDefuser
+  0x31F unsigned char m_bKilledByBomb
+  0x320 vec3_t m_vBlastVector
+  0x32C unsigned char m_bKilledByGrenade
+  0x330 CHintMessageQueue m_hintMessageQueue
+  0x375 unsigned char m_bIsVIP
+  0x3A4 float m_flLastAttackedTeammate
+  0x5E4 int m_iClientFOV
+  0x720 int m_fOnTarget
+  0x728 int m_iWeaponsLeft
+  0x8B1 unsigned char m_bShowHints
+class CGrenade : CBaseMonster
+  0x1C0 int m_iTeam
+class CShotStats
+  0x0 void **vtbl
+virtual CShotStats 1 v RemovePlayer p
+virtual CShotStats 2 v BeginShot p p
+virtual CShotStats 3 v AddHit p i
+virtual CShotStats 4 v EndShot
+virtual CHalfLifeMultiplay 6 i IsMultiplayer
+virtual CHalfLifeMultiplay 16 i FPlayerCanTakeDamage p p
+virtual CHalfLifeMultiplay 48 i DeadPlayerWeapons p
+virtual CHalfLifeMultiplay 49 i DeadPlayerAmmo p
+virtual CBasePlayer 87 v UpdateClientData
+virtual CBasePlayerItem 66 i GetItemInfo p
+virtual CBasePlayerItem 74 v Holster i
+virtual CBasePlayerItem 80 v Drop
+virtual CBasePlayerItem 83 i PrimaryAmmoIndex
+virtual CBasePlayerItem 88 i iItemSlot
+
+typedef struct { unsigned short duration, holdTime; short fadeFlags; unsigned char r, g, b, a; } ScreenFade
+typedef struct { vec3_t m_vecOrigin; int m_iType; int m_iVolume; float m_flExpireTime; int m_iNext; int m_iNextAudible; } CSound
+class CBaseMonster : CBaseToggle
+  0x130 int m_Activity
+  0x134 int m_IdealActivity
+class CBasePlayer : CBaseMonster
+  0x1A0 EHANDLE m_hObserverTarget
+  0x1BC float m_flFlinchTime
+  0x1DC unsigned char m_bNotKilled
+  0x1EC float m_flDeathThrowTime
+  0x1F0 int m_iThrowDirection
+  0x21D unsigned char m_bNightVisionOn
+  0x3A0 float m_flLastFired
+  0x3A8 unsigned char m_bHeadshotKilled
+  0x3A9 unsigned char m_bPunishedForTK
+  0x3D1 unsigned char m_bIsDefusing
+  0x5D0 int m_iClientHealth
+  0x868 char m_szAnimExtention[32]
+  0x8B2 unsigned char m_bShieldDrawn
+class CHEGrenade : CBasePlayerWeapon
+  0x160 unsigned short m_usCreateExplosion
+class CSmokeGrenade : CBasePlayerWeapon
+  0x160 unsigned short m_usCreateSmoke
+class CHalfLifeMultiplay
+  0x278 int m_iBombsExplode
+  0x280 int m_iBombMagnitude
+class CCareerTaskManager
+virtual CBaseMonster 68 v GibMonster
+virtual CBasePlayer 17 v ClientKilled p i
+virtual CBotManager 9 v OnEvent i p p
+class CBasePlayer : CBaseMonster
+  0x1A8 float m_flNextObserverInput
+  0x1AC int m_iObserverWeapon
+  0x1B0 int m_iObserverC4State
+  0x1B4 unsigned char m_bObserverHasDefuser
+  0x1B8 int m_iObserverLastMode
+  0x1E4 int m_iAccount
+  0x1F8 unsigned char m_bJustConnected
+  0x200 CBaseEntity *m_pIntroCamera
+  0x204 float m_fIntroCamTime
+  0x208 float m_fLastMovement
+  0x20C unsigned char m_bMissionBriefing
+  0x214 int m_iTeamKills
+  0x218 int m_iIgnoreGlobalChat
+  0x390 unsigned char m_bJustKilledTeammate
+  0x5BC float m_fDeadTime
+  0x724 int m_iDeaths
+class CBasePlayerWeapon : CBasePlayerItem
+  0x14C int m_iWeaponState
+class CHalfLifeMultiplay
+  0x28 float m_flRestartRoundTime
+  0x76 unsigned char m_bMapHasBombTarget
+  0x7A unsigned char m_bMapHasEscapeZone
+  0xA8 int m_iNumEscapers
+  0xB8 int m_iConsecutiveVIP
+  0x290 CBasePlayer *m_pVIP
+virtual CBasePlayer 74 v ResetMaxSpeed
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 70 i Deploy
+virtual CBasePlayerWeapon 101 v SecondaryAttack
+typedef struct { int m_flSignal; int m_flState; } CUnifiedSignals
+class CBasePlayer : CBaseMonster
+  0x3D2 unsigned char m_bShowBuyMenu
+  0x3D8 CUnifiedSignals m_signals
+class CFuncVehicle : CBaseDelay
+  0x160 CBaseEntity *m_pDriver
+class CHalfLifeMultiplay
+  0xB0 unsigned char m_bCTCantBuy
+  0xB1 unsigned char m_bTCantBuy
+virtual CBaseEntity 9 b CanBeUsedBy p
+virtual CBaseEntity 46 f GetUseMinDot
+virtual CBaseEntity 47 f GetUseMaxDistance
+class CBaseMonster : CBaseToggle
+  0x158 float m_flNextAttack
+  0x15C EHANDLE m_hEnemy
+class CBasePlayer : CBaseMonster
+  0x310 float m_flIdleCheckTime
+  0x3F8 float m_flStopExtraSoundTime
+  0x578 float m_flgeigerRange
+  0x57C float m_flgeigerDelay
+  0x580 int m_igeigerRangePrev
+  0x5C0 int m_fNoPlayerSound
+class CHalfLifeMultiplay
+  0x98 float m_fMaxIdlePeriod
+virtual CBasePlayer 81 v Jump
+virtual CBasePlayer 82 v Duck
+virtual CBasePlayerItem 77 v ItemPreFrame
+virtual CBasePlayerItem 78 v ItemPostFrame
+class CBasePlayer : CBaseMonster
+  0x198 int random_seed
+  0x430 int m_fKnownItem
+  0x5B0 int m_fWeapon
+  0x5CC int m_iUpdateTime
+  0x5D4 int m_iClientBattery
+  0x6A0 int m_rgAmmoLast[32]
+  0x850 int m_nCustomSprayFrames
+  0x858 char m_szTeamName[16]
+  0x888 int m_iGaitsequence
+virtual CBasePlayerItem 73 i CanHolster
+virtual CBasePlayerItem 76 v UpdateItemInfo
+virtual CBasePlayerItem 86 p GetWeaponPtr
+virtual CBasePlayerWeapon 107 i UseDecrement
+virtual CBasePlayer 88 v ImpulseCommands
+class CBaseMonster : CBaseToggle
+  0x16C float m_flFieldOfView
+  0x174 vec3_t m_HackedGunPos
+class CBasePlayer : CBaseMonster
+  0x1CC int m_iLastZoom
+  0x1F4 float m_flLastTalk
+  0x21C unsigned char m_bHasNightVision
+  0x220 vec3_t m_vRecentPath[20]
+  0x314 float m_flRadioTime
+  0x318 int m_iRadioMessages
+  0x368 int m_iChaseTarget
+  0x370 float m_fCamSwitch
+  0x374 unsigned char m_bEscaped
+  0x378 float m_tmNextRadarUpdate
+  0x37C vec3_t m_vLastOrigin
+  0x388 int m_iCurrentKickVote
+  0x38C float m_flNextVoteTime
+  0x39C unsigned char m_bCanShoot
+  0x3B0 unsigned char m_bHasChangedName
+  0x3B1 char m_szNewName[32]
+  0x3D4 float m_tmHandleSignals
+  0x3E0 edict_t *m_pentCurBombTarget
+  0x3E4 int m_iPlayerSound
+  0x584 int m_iStepLeft
+  0x5DC int m_iClientHideHUD
+  0x5E8 int m_iNumSpawns
+  0x618 void *m_pClientActiveItem
+  0x748 char m_SbarString0[128]
+  0x7C8 char m_SbarString1[128]
+  0x848 int m_lastx
+  0x84C int m_lasty
+  0x854 float m_flNextDecalTime
+  0x88C float m_flGaitframe
+  0x890 float m_flGaityaw
+  0x894 vec3_t m_prevgaitorigin
+  0x8A0 float m_flPitch
+  0x8A4 float m_flYaw
+  0x8A8 float m_flGaitMovement
+class CHalfLifeMultiplay
+  0x288 float m_flTerroristHealthScale
+  0x28C float m_flCTHealthScale
+virtual CBasePlayer 1 v ClientSpawn
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+  0x44 int ammo_556natobox
+  0x4C int ammo_762nato
+  0x54 int ammo_45acp
+  0x5C int ammo_50ae
+  0x64 int ammo_338mag
+  0x6C int ammo_57mm
+  0x74 int ammo_357sig
+class CBasePlayer : CBaseMonster
+  0x88 vec3_t m_vecAutoAim
+class CHalfLifeMultiplay
+  0x77 unsigned char m_bMapHasBombZone
+  0x78 unsigned char m_bMapHasBuyZone
+  0x79 unsigned char m_bMapHasRescueZone
+class CHostage : CBaseMonster
+  0x7AC int m_iHostageIndex
+virtual CBasePlayerItem 64 i AddToPlayer p
+virtual CBasePlayerItem 65 i AddDuplicate p
+virtual CBasePlayerItem 81 v Kill
+virtual CBaseMonster 75 v ReportAIState
+class CBasePlayer : CBaseMonster
+  0x19C unsigned char m_bObserverAutoDirector
+  0x5A8 int m_fGameHUDInitialized
+  0x730 int m_izSBarState[4]
+  0x740 float m_flNextSBarUpdateTime
+  0x744 float m_flStatusBarDisappearDelay
+class CHalfLifeMultiplay
+  0x70 short m_iNumCTWins
+  0x72 short m_iNumTerroristWins
+virtual CBasePlayerItem 72 i IsWeapon
+virtual CBasePlayerItem 85 i UpdateClientData p
+virtual CBasePlayerItem 87 f GetMaxSpeed
+class CBasePlayer : CBaseMonster
+  0x5F0 void *m_pAutoaimTarget
+  0x5F4 int m_iAutoaimShotsFired
+  0x5F8 float m_flAutoaimScale
+  0x720 int m_fOnTarget
+class CBasePlayerWeapon : CBasePlayerItem
+  0x124 int m_iShotsFired
+virtual CBasePlayer 85 p GetGunPosition o
+virtual CBasePlayerItem 69 i CanDrop
+class CDeadHEV : CBaseMonster
+  0x190 int m_iPose
+class CRevertSaved : CBaseEntity
+  0x94 float m_messageTime
+  0x98 float m_loadTime
+virtual CBaseMonster 76 v MonsterInitDead
+class CBasePlayer : CBaseMonster
+  0x8AC int m_iAutoWepSwitch
+  0x8B0 unsigned char m_bVGUIMenus

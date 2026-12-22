@@ -2,6 +2,7 @@
 #define CS_WEAPONS_H
 /* cs_weapons.h: game DLL types used by the weapon code (agent w3).  Layouts are the Xbox build's, worked out from the
  * field offsets the code uses; unknown fields are padding (_xNNN = offset).  Candidates for a shared dlls header. */
+#include "w3_test_redirect.h"
 #include "mathlib.h"
 #ifdef XREAL_X87
 /* x87 test build: round float-typed results to float where the C says so (as the original's stores do) */

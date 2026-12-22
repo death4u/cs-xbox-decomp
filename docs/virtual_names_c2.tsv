@@ -1,0 +1,719 @@
+# functions used as virtuals: address, entity::method (several = shared or folded code)
+013520	cycler_weapon::v86 weapon_ak47::v86 weapon_aug::v86 weapon_awp::v86 weapon_c4::v86 weapon_deagle::v86 weapon_elite::v86 weapon_famas::v86 (+23)
+06EBE0	func_monsterclip::Use
+06EC40	cycler_weapon::v66
+10C990	cycler::v63 cycler_prdroid::v63 cycler_weapon::v63 cycler_wreckage::v63 env_explosion::v63 env_rain::v63 env_snow::v63 func_bomb_target::v63 (+64)
+1141E0	DelayedUse::Spawn bodyque::Spawn cycler::v73 cycler::v74 cycler::v75 cycler_prdroid::v73 cycler_prdroid::v74 cycler_prdroid::v75 (+111)
+116760	DelayedUse::Think ambient_generic::Think ammo_338magnum::Think ammo_357sig::Think ammo_45acp::Think ammo_50ae::Think ammo_556nato::Think ammo_556natobox::Think (+138)
+1168C0	cycler::GetToggleState cycler_prdroid::GetToggleState cycler_wreckage::GetToggleState env_explosion::GetToggleState env_rain::GetToggleState env_snow::GetToggleState func_bomb_target::GetToggleState func_button::GetToggleState (+33)
+1168D0	cycler::GetDelay cycler_prdroid::GetDelay cycler_wreckage::GetDelay env_explosion::GetDelay env_rain::GetDelay env_snow::GetDelay func_bomb_target::GetDelay func_button::GetDelay (+33)
+1168E0	cycler_wreckage::IsAlive env_explosion::IsAlive grenade::IsAlive hostage_entity::IsAlive monster_hevsuit_dead::IsAlive monster_scientist::IsAlive
+116900	cycler::v18 cycler_prdroid::v18 cycler_wreckage::v18 env_explosion::v18 monster_hevsuit_dead::v18 player::v18
+116910	grenade::ObjectCaps
+116920	player::BodyTarget
+116990	player::StartSneaking
+1169B0	player::StopSneaking
+1169D0	player::IsSneaking
+116A20	player::IsPlayer
+1177C0	player::TakeHealth
+1177E0	player::v85
+117880	player::TraceAttack
+117EB0	player::TakeDamage
+1198F0	player::Killed
+11D130	player::v81
+11D2F0	player::v82
+11D320	player::Classify
+11D340	player::AddPoints
+11D530	player::AddPointsToTeam
+11D930	player::v83
+11E5C0	player::v84
+11F040	player::Spawn
+11FC70	player::Precache
+11FD00	player::Save
+11FDD0	player::Restore
+1202D0	player::TeamID
+120AE0	player::v88
+121800	player::AddPlayerItem
+1219E0	player::RemovePlayerItem
+121AB0	player::GiveAmmo
+121DE0	player::v87
+122840	player::FBecomeProne
+122860	player::Illumination
+1228A0	player::v74
+124A90	monster_hevsuit_dead::KeyValue
+124AF0	monster_hevsuit_dead::Spawn
+124C00	player_weaponstrip::Use
+124C70	player_loadsaved::Save
+124CD0	player_loadsaved::Restore
+124D00	player_loadsaved::KeyValue
+124E00	player_loadsaved::Use
+12AAD0	world_items::KeyValue
+12AB20	world_items::Spawn
+12AD70	item_antidote::Respawn item_assaultsuit::Respawn item_battery::Respawn item_kevlar::Respawn item_longjump::Respawn item_security::Respawn item_suit::Respawn item_thighpack::Respawn
+12AE60	item_kevlar::Spawn item_suit::Spawn
+12AEA0	item_suit::Precache
+12AED0	item_suit::v63
+12AF60	item_battery::Spawn
+12AFA0	item_battery::Precache
+12AFD0	item_battery::v63
+12B140	item_antidote::Spawn
+12B180	item_antidote::Precache
+12B1A0	item_antidote::v63
+12B1D0	item_security::Spawn
+12B210	item_security::Precache
+12B230	item_security::v63
+12B260	item_longjump::Spawn
+12B2A0	item_longjump::Precache
+12B2C0	item_longjump::v63
+12B370	item_kevlar::Precache
+12B390	item_kevlar::v63
+12B470	item_assaultsuit::Spawn
+12B4B0	item_assaultsuit::Precache
+12B4D0	item_assaultsuit::v63
+12B5A0	item_thighpack::Spawn
+12B5E0	item_thighpack::Precache
+12B600	item_thighpack::v63
+12B9E0	beam::ObjectCaps env_beam::ObjectCaps env_bombglow::ObjectCaps env_laser::ObjectCaps env_lightning::ObjectCaps env_sprite::ObjectCaps
+12BA50	beam::Center env_beam::Center env_laser::Center env_lightning::Center
+12BB60	env_bubbles::Save
+12BBC0	env_bubbles::Restore
+12BBF0	env_bubbles::Spawn
+12BD00	env_bubbles::Precache
+12BD30	env_bubbles::Use
+12BDA0	env_bubbles::KeyValue
+12BF80	beam::Spawn
+12BFA0	beam::Precache
+12C4F0	env_beam::Save env_lightning::Save
+12C550	env_beam::Restore env_lightning::Restore
+12C580	env_beam::Spawn env_lightning::Spawn
+12C6A0	env_beam::Precache env_lightning::Precache
+12C6F0	env_beam::Activate env_lightning::Activate
+12C720	env_beam::KeyValue env_lightning::KeyValue
+12D9E0	env_laser::Save
+12DA40	env_laser::Restore
+12DA70	env_laser::Spawn
+12DBB0	env_laser::Precache
+12DC10	env_laser::KeyValue
+12DE70	env_laser::Use
+12E030	env_glow::Save
+12E090	env_glow::Restore
+12E0C0	env_glow::Spawn
+12E1D0	env_glow::Think
+12E250	env_bombglow::Spawn
+12E300	env_bombglow::Think
+12E420	env_bombglow::Save env_sprite::Save
+12E480	env_bombglow::Restore env_sprite::Restore
+12E4B0	env_sprite::Spawn
+12E5A0	env_bombglow::Restart env_sprite::Restart
+12E600	env_bombglow::Precache env_sprite::Precache
+12E870	env_bombglow::Use env_sprite::Use
+12E8D0	env_shooter::Save gibshooter::Save
+12E900	env_shooter::Restore gibshooter::Restore
+12E960	gibshooter::Precache
+12E9B0	gibshooter::KeyValue
+12EAA0	env_shooter::Use gibshooter::Use
+12EAC0	env_shooter::Spawn gibshooter::Spawn
+12EB50	gibshooter::v63
+12EF40	env_shooter::KeyValue
+12F040	env_shooter::Precache
+12F090	env_shooter::v63
+12F180	test_effect::Spawn trigger_auto::Spawn
+12F190	test_effect::Precache
+12F470	test_effect::Use
+12F4B0	env_blood::Spawn
+12F4E0	env_blood::KeyValue
+12F680	env_blood::Use
+12F870	env_shake::Spawn
+12F8B0	env_shake::KeyValue
+12F9C0	env_shake::Use
+12FA00	env_fade::Spawn
+12FA30	env_fade::KeyValue
+12FAC0	env_fade::Use
+12FBB0	env_message::Spawn
+12FC40	env_message::Precache
+12FC70	env_message::KeyValue
+12FD30	env_message::Use
+12FE50	env_funnel::Precache
+12FE90	env_funnel::Use
+12FF20	env_funnel::Spawn
+12FF50	env_beverage::Precache
+12FF90	env_beverage::Use
+130040	env_beverage::Spawn
+1300A0	item_sodacan::Spawn
+130880	cycler_weapon::v87
+130890	cycler_weapon::v91 weapon_ak47::v91 weapon_aug::v91 weapon_awp::v91 weapon_c4::v91 weapon_deagle::v91 weapon_elite::v91 weapon_famas::v91 (+23)
+1308A0	cycler_weapon::v100 weapon_ak47::v100 weapon_aug::v100 weapon_awp::v100 weapon_c4::v100 weapon_deagle::v100 weapon_elite::v100 weapon_famas::v100 (+23)
+1308B0	cycler::Save cycler_prdroid::Save
+1308E0	cycler::Restore cycler_prdroid::Restore
+130930	cycler::Spawn
+1309A0	cycler_prdroid::Spawn
+130BA0	cycler::Think cycler_prdroid::Think
+130C40	cycler::Use cycler_prdroid::Use
+130C80	cycler::TakeDamage cycler_prdroid::TakeDamage
+130D30	cycler_sprite::ObjectCaps
+130D50	cycler_sprite::Save
+130DB0	cycler_sprite::Restore
+130DE0	cycler_sprite::Spawn
+130ED0	cycler_sprite::Think
+130F30	cycler_sprite::Use
+130F70	cycler_sprite::TakeDamage
+131000	cycler_weapon::Spawn
+131100	cycler_weapon::v70
+131150	cycler_weapon::v74 weapon_knife::v74
+131170	cycler_weapon::v99
+1311A0	cycler_weapon::v101
+131250	cycler_wreckage::Save
+131280	cycler_wreckage::Restore
+1312E0	cycler_wreckage::Spawn
+1313A0	cycler_wreckage::Precache
+1313D0	cycler_wreckage::Think
+133230	ammo_338magnum::Spawn ammo_357sig::Spawn ammo_45acp::Spawn ammo_50ae::Spawn ammo_556nato::Spawn ammo_556natobox::Spawn ammo_57mm::Spawn ammo_762nato::Spawn (+1)
+133270	ammo_9mm::v63
+133320	ammo_buckshot::Spawn
+133360	ammo_buckshot::Precache
+133390	ammo_buckshot::v63
+133440	ammo_556nato::v63
+1334F0	ammo_556natobox::v63
+1335A0	ammo_762nato::v63
+133650	ammo_45acp::v63
+133700	ammo_50ae::v63
+1337B0	ammo_338magnum::v63
+133860	ammo_57mm::v63
+133910	ammo_338magnum::Precache ammo_357sig::Precache ammo_45acp::Precache ammo_50ae::Precache ammo_556nato::Precache ammo_556natobox::Precache ammo_57mm::Precache ammo_762nato::Precache (+1)
+133940	ammo_357sig::v63
+133D20	light::Save light_environment::Save light_spot::Save
+133D80	light::Restore light_environment::Restore light_spot::Restore
+133DB0	light::KeyValue light_spot::KeyValue
+133E60	light::Spawn light_spot::Spawn
+133EE0	light::Restart light_environment::Restart light_spot::Restart
+133F60	light::Use light_environment::Use light_spot::Use
+134020	light_environment::KeyValue
+1341D0	light_environment::Spawn
+1343B0	func_door::ObjectCaps func_door_rotating::ObjectCaps func_water::ObjectCaps
+1343C0	func_door::Save func_door_rotating::Save func_water::Save
+1343F0	func_door::Restore func_door_rotating::Restore func_water::Restore
+134670	func_door::KeyValue func_door_rotating::KeyValue func_water::KeyValue
+134890	func_door::Spawn func_water::Spawn
+134AA0	func_door::Restart func_water::Restart
+134AE0	func_door::SetToggleState func_water::SetToggleState
+134B20	func_door::Precache func_door_rotating::Precache func_water::Precache
+1351E0	func_door::Use func_door_rotating::Use func_water::Use
+1359D0	func_door::Blocked func_door_rotating::Blocked func_water::Blocked
+135C10	func_door_rotating::Restart
+135D60	func_door_rotating::Spawn
+135FA0	func_door_rotating::SetToggleState
+136020	momentary_door::Save
+136050	momentary_door::Restore
+1360A0	momentary_door::Spawn
+136270	momentary_door::Precache
+136460	momentary_door::KeyValue
+1364E0	momentary_door::Use
+1371A0	cycler_weapon::Save weapon_ak47::Save weapon_aug::Save weapon_awp::Save weapon_c4::Save weapon_deagle::Save weapon_elite::Save weapon_famas::Save (+23)
+1371D0	cycler_weapon::Restore weapon_ak47::Restore weapon_aug::Restore weapon_awp::Restore weapon_c4::Restore weapon_deagle::Restore weapon_elite::Restore weapon_famas::Restore (+23)
+137220	cycler_weapon::SetObjectCollisionBox weapon_ak47::SetObjectCollisionBox weapon_aug::SetObjectCollisionBox weapon_awp::SetObjectCollisionBox weapon_c4::SetObjectCollisionBox weapon_deagle::SetObjectCollisionBox weapon_elite::SetObjectCollisionBox weapon_famas::SetObjectCollisionBox (+23)
+137530	cycler_weapon::Respawn weapon_ak47::Respawn weapon_aug::Respawn weapon_awp::Respawn weapon_c4::Respawn weapon_deagle::Respawn weapon_elite::Respawn weapon_famas::Respawn (+23)
+1376C0	cycler::ObjectCaps cycler_prdroid::ObjectCaps weaponbox::ObjectCaps
+1376D0	weaponbox::v46
+1376E0	weaponbox::v47
+1376F0	weaponbox::Use
+138100	cycler_weapon::v78 weapon_ak47::v78 weapon_aug::v78 weapon_awp::v78 weapon_c4::v78 weapon_deagle::v78 weapon_elite::v78 weapon_famas::v78 (+23)
+1385E0	cycler_weapon::v80 cycler_weapon::v81 weapon_ak47::v80 weapon_ak47::v81 weapon_aug::v80 weapon_aug::v81 weapon_awp::v80 weapon_awp::v81 (+54)
+138610	cycler_weapon::v82 weapon_ak47::v82 weapon_aug::v82 weapon_awp::v82 weapon_c4::v82 weapon_deagle::v82 weapon_elite::v82 weapon_famas::v82 (+23)
+138690	cycler_weapon::v65 weapon_ak47::v65 weapon_aug::v65 weapon_awp::v65 weapon_c4::v65 weapon_deagle::v65 weapon_elite::v65 weapon_famas::v65 (+23)
+1386B0	cycler_weapon::v64 weapon_ak47::v64 weapon_aug::v64 weapon_awp::v64 weapon_c4::v64 weapon_deagle::v64 weapon_elite::v64 weapon_famas::v64 (+23)
+138770	cycler_weapon::v85 weapon_ak47::v85 weapon_aug::v85 weapon_awp::v85 weapon_c4::v85 weapon_deagle::v85 weapon_elite::v85 weapon_famas::v85 (+23)
+138870	cycler_weapon::v96 weapon_ak47::v96 weapon_aug::v96 weapon_awp::v96 weapon_c4::v96 weapon_deagle::v96 weapon_elite::v96 weapon_famas::v96 (+23)
+138A20	cycler_weapon::v98 weapon_ak47::v98 weapon_aug::v98 weapon_awp::v98 weapon_c4::v98 weapon_deagle::v98 weapon_elite::v98 weapon_famas::v98 (+23)
+138E00	cycler_weapon::v92 weapon_ak47::v92 weapon_aug::v92 weapon_awp::v92 weapon_c4::v92 weapon_deagle::v92 weapon_elite::v92 weapon_famas::v92 (+23)
+138E90	cycler_weapon::v94 cycler_weapon::v95 weapon_ak47::v94 weapon_ak47::v95 weapon_aug::v94 weapon_aug::v95 weapon_awp::v94 weapon_awp::v95 (+54)
+138EA0	cycler_weapon::v83 weapon_ak47::v83 weapon_aug::v83 weapon_awp::v83 weapon_c4::v83 weapon_deagle::v83 weapon_elite::v83 weapon_famas::v83 (+23)
+138EB0	cycler_weapon::v84 weapon_ak47::v84 weapon_aug::v84 weapon_awp::v84 weapon_c4::v84 weapon_deagle::v84 weapon_elite::v84 weapon_famas::v84 (+23)
+138EC0	weapon_ak47::v74 weapon_aug::v74 weapon_awp::v74 weapon_deagle::v74 weapon_elite::v74 weapon_famas::v74 weapon_fiveseven::v74 weapon_g3sg1::v74 (+17)
+139000	ammo_338magnum::Respawn ammo_357sig::Respawn ammo_45acp::Respawn ammo_50ae::Respawn ammo_556nato::Respawn ammo_556natobox::Respawn ammo_57mm::Respawn ammo_762nato::Respawn (+2)
+1391A0	cycler_weapon::v89 weapon_ak47::v89 weapon_aug::v89 weapon_awp::v89 weapon_c4::v89 weapon_deagle::v89 weapon_elite::v89 weapon_famas::v89 (+23)
+139210	cycler_weapon::v90 weapon_ak47::v90 weapon_aug::v90 weapon_awp::v90 weapon_c4::v90 weapon_deagle::v90 weapon_elite::v90 weapon_famas::v90 (+23)
+139250	cycler_weapon::v104 weapon_ak47::v104 weapon_aug::v104 weapon_awp::v104 weapon_c4::v104 weapon_deagle::v104 weapon_elite::v104 weapon_famas::v104 (+23)
+1392B0	weaponbox::Save
+139310	weaponbox::Restore
+139340	weaponbox::Precache
+139360	weaponbox::KeyValue
+1393D0	weaponbox::Spawn
+1394C0	weaponbox::Touch
+139DD0	weaponbox::SetObjectCollisionBox
+139E60	armoury_entity::Spawn
+13A140	armoury_entity::Restart
+13A280	armoury_entity::Precache
+13A850	armoury_entity::KeyValue
+1437A0	info_map_parameters::KeyValue
+14FA70	env_render::Spawn info_bomb_target::Spawn info_hostage_rescue::Spawn info_landmark::Spawn info_player_deathmatch::Spawn info_player_start::Spawn info_target::Spawn info_teleport_destination::Spawn (+3)
+14FA80	info_null::Spawn
+14FAC0	info_player_deathmatch::KeyValue info_vip_start::KeyValue
+14FB10	info_player_deathmatch::IsTriggered info_vip_start::IsTriggered
+14FBF0	DelayedUse::Save env_beverage::Save env_funnel::Save fireanddie::Save test_effect::Save
+14FC50	DelayedUse::Restore env_beverage::Restore env_funnel::Restore fireanddie::Restore test_effect::Restore
+14FC80	DelayedUse::KeyValue cycler_weapon::KeyValue env_beverage::KeyValue env_funnel::KeyValue fireanddie::KeyValue test_effect::KeyValue weapon_ak47::KeyValue weapon_aug::KeyValue (+27)
+150110	env_rain::Save env_snow::Save func_bomb_target::Save func_buyzone::Save func_escapezone::Save func_hostage_rescue::Save func_illusionary::Save func_ladder::Save (+18)
+150160	env_rain::Restore env_snow::Restore func_bomb_target::Restore func_buyzone::Restore func_escapezone::Restore func_hostage_rescue::Restore func_illusionary::Restore func_ladder::Restore (+18)
+1506B0	bodyque::ObjectCaps soundent::ObjectCaps spark_shower::ObjectCaps
+1506D0	soundent::Spawn
+150700	soundent::Think
+150B50	ambient_generic::Save
+150BB0	ambient_generic::Restore
+150BE0	ambient_generic::Spawn
+150CF0	ambient_generic::Restart
+150E70	ambient_generic::Precache
+1517F0	ambient_generic::KeyValue
+151CF0	env_sound::Save
+151D50	env_sound::Restore
+151D80	env_sound::KeyValue
+151F40	env_sound::Think
+1520E0	env_sound::Spawn
+1532D0	speaker::Save
+153330	speaker::Restore
+153360	speaker::Spawn
+153420	speaker::Precache
+1536C0	speaker::KeyValue
+154130	cycler::v65 cycler_prdroid::v65 cycler_wreckage::v65 env_explosion::v65 grenade::v65 hostage_entity::v65 monster_hevsuit_dead::v65 monster_scientist::v65 (+1)
+154160	cycler::v66 cycler_prdroid::v66 cycler_wreckage::v66 env_explosion::v66 grenade::v66 hostage_entity::v66 monster_hevsuit_dead::v66 monster_scientist::v66 (+1)
+154190	cycler::v67 cycler_prdroid::v67 cycler_wreckage::v67 env_explosion::v67 grenade::v67 hostage_entity::v67 monster_hevsuit_dead::v67 monster_scientist::v67 (+1)
+154210	cycler::v68 cycler_prdroid::v68 cycler_wreckage::v68 env_explosion::v68 grenade::v68 hostage_entity::v68 monster_hevsuit_dead::v68 monster_scientist::v68 (+1)
+154310	cycler::v69 cycler_prdroid::v69 cycler_wreckage::v69 env_explosion::v69 grenade::v69 hostage_entity::v69 monster_hevsuit_dead::v69 monster_scientist::v69 (+1)
+1545C0	cycler::v70 cycler_prdroid::v70 cycler_wreckage::v70 env_explosion::v70 grenade::v70 hostage_entity::v70 monster_hevsuit_dead::v70 monster_scientist::v70 (+1)
+1546E0	cycler::Killed cycler_prdroid::Killed cycler_wreckage::Killed env_explosion::Killed hostage_entity::Killed monster_hevsuit_dead::Killed monster_scientist::Killed
+154C90	cycler::TakeHealth cycler_prdroid::TakeHealth cycler_wreckage::TakeHealth env_explosion::TakeHealth grenade::TakeHealth hostage_entity::TakeHealth monster_hevsuit_dead::TakeHealth monster_scientist::TakeHealth
+154CE0	cycler_wreckage::TakeDamage env_explosion::TakeDamage grenade::TakeDamage monster_hevsuit_dead::TakeDamage
+155A50	cycler::v80 cycler_prdroid::v80 cycler_wreckage::v80 env_explosion::v80 grenade::v80 hostage_entity::v80 monster_hevsuit_dead::v80 monster_scientist::v80 (+1)
+155B80	cycler::v79 cycler_prdroid::v79 cycler_wreckage::v79 env_explosion::v79 grenade::v79 hostage_entity::v79 monster_hevsuit_dead::v79 monster_scientist::v79 (+1)
+155F10	cycler::TraceAttack cycler_prdroid::TraceAttack cycler_wreckage::TraceAttack env_explosion::TraceAttack grenade::TraceAttack hostage_entity::TraceAttack monster_hevsuit_dead::TraceAttack monster_scientist::TraceAttack
+156E40	spark_shower::Spawn
+156FC0	spark_shower::Think
+157090	spark_shower::Touch
+157140	env_explosion::Save
+157170	env_explosion::Restore
+1571D0	env_explosion::KeyValue
+1572E0	env_explosion::Spawn
+157350	env_explosion::Precache
+1573E0	env_explosion::Use
+158400	func_grencatch::Save
+158460	func_grencatch::Restore
+1584A0	func_grencatch::Spawn
+158510	func_grencatch::Touch
+158550	func_grencatch::Think
+158880	func_grencatch::KeyValue
+158960	func_weaponcheck::Spawn
+1589C0	func_weaponcheck::Save
+158A20	func_weaponcheck::Restore
+158A60	func_weaponcheck::Touch
+158BC0	func_weaponcheck::KeyValue
+159DE0	infodecal::Spawn
+15A090	infodecal::KeyValue
+15A670	worldspawn::Spawn
+15A780	worldspawn::Precache
+15ABD0	worldspawn::KeyValue
+15B420	cycler::v64 cycler_prdroid::v64 cycler_wreckage::v64 env_explosion::v64 grenade::v64 hostage_entity::v64 monster_hevsuit_dead::v64 monster_scientist::v64 (+1)
+15B430	cycler::v76 cycler_prdroid::v76 cycler_wreckage::v76 env_explosion::v76 grenade::v76 hostage_entity::v76 monster_hevsuit_dead::v76 monster_scientist::v76 (+1)
+15B500	cycler::KeyValue cycler_prdroid::KeyValue cycler_wreckage::KeyValue grenade::KeyValue hostage_entity::KeyValue monster_scientist::KeyValue player::KeyValue
+15B510	cycler::v72 cycler_prdroid::v72 cycler_wreckage::v72 env_explosion::v72 grenade::v72 hostage_entity::v72 monster_hevsuit_dead::v72 monster_scientist::v72 (+1)
+15B540	cycler::v77 cycler_prdroid::v77 cycler_wreckage::v77 env_explosion::v77 grenade::v77 hostage_entity::v77 monster_hevsuit_dead::v77 monster_scientist::v77 (+1)
+15B6F0	cycler::v78 cycler_prdroid::v78 cycler_wreckage::v78 env_explosion::v78 grenade::v78 hostage_entity::v78 monster_hevsuit_dead::v78 monster_scientist::v78 (+1)
+15C210	info_map_parameters::Spawn weapon_effectspoint::Spawn
+15CE20	grenade::Killed
+15D580	grenade::v81
+15D960	grenade::Spawn
+15DD10	grenade::v9
+15DD40	grenade::Use
+15E900	grenade::Save
+15E930	grenade::Restore
+15EA40	func_wall::Spawn
+15EAC0	func_wall::Use
+15EB20	func_wall_toggle::Spawn
+15EBF0	func_wall_toggle::Use
+15EC50	func_conveyor::Spawn
+15ED40	func_conveyor::Use
+15ED80	func_illusionary::KeyValue
+15EDE0	func_illusionary::Spawn
+15EE50	func_monsterclip::Spawn
+15EEA0	func_rotating::Save
+15EF00	func_rotating::Restore
+15EF40	func_rotating::KeyValue
+15F0A0	func_rotating::Spawn
+15F2F0	func_rotating::Precache
+15FBC0	func_rotating::Blocked
+15FBF0	func_pendulum::Save
+15FC50	func_pendulum::Restore
+15FC80	func_pendulum::KeyValue
+15FD10	func_pendulum::Spawn
+160030	func_pendulum::Blocked
+160220	func_pendulum::Touch
+165A00	multisource::ObjectCaps
+165A10	func_button::ObjectCaps func_rot_button::ObjectCaps
+165A40	env_global::Save
+165AA0	env_global::Restore
+165AE0	env_global::KeyValue
+165B80	env_global::Spawn
+165BF0	env_global::Use
+165C90	multisource::Save
+165CF0	multisource::Restore
+165D30	multisource::KeyValue
+165DF0	multisource::Spawn
+165E30	multisource::Use
+165F30	multisource::IsTriggered
+1660F0	func_button::Save func_rot_button::Save
+166120	func_button::Restore func_rot_button::Restore
+166170	func_button::Precache func_rot_button::Precache
+166410	func_button::KeyValue func_rot_button::KeyValue
+166570	func_button::TakeDamage func_rot_button::TakeDamage
+1666A0	func_button::Spawn
+167200	func_rot_button::Spawn
+167410	momentary_rot_button::ObjectCaps
+167430	momentary_rot_button::Save
+167460	momentary_rot_button::Restore
+1674C0	momentary_rot_button::Spawn
+1676B0	momentary_rot_button::KeyValue
+167770	momentary_rot_button::Use
+167BF0	env_debris::Save env_spark::Save
+167C50	env_debris::Restore env_spark::Restore
+167C90	env_debris::Spawn env_spark::Spawn
+167D10	env_debris::Precache env_spark::Precache
+167DA0	env_debris::KeyValue env_spark::KeyValue
+167F10	button_target::Spawn
+167F80	button_target::Use
+168020	button_target::ObjectCaps
+168040	button_target::TakeDamage
+168E50	hostage_entity::v18 monster_scientist::v18
+16A470	func_friction::Save
+16A4D0	func_friction::Restore
+16A500	func_friction::Spawn
+16A590	func_friction::KeyValue
+16A600	trigger_auto::Save
+16A630	trigger_auto::Restore
+16A680	trigger_auto::KeyValue
+16A740	trigger_auto::Precache
+16A760	trigger_auto::Think
+16A7E0	trigger_relay::Save
+16A810	trigger_relay::Restore
+16A860	trigger_relay::KeyValue
+16A8E0	trigger_relay::Use
+16A940	multi_manager::Save
+16A970	multi_manager::Restore
+16A9C0	multi_manager::KeyValue
+16AA80	multi_manager::Spawn
+16AB00	multi_manager::Restart
+16ABD0	multi_manager::HasTarget
+16AE80	env_render::Use
+16B030	env_rain::KeyValue env_snow::KeyValue func_bomb_target::KeyValue func_buyzone::KeyValue func_escapezone::KeyValue func_hostage_rescue::KeyValue func_rain::KeyValue func_snow::KeyValue (+11)
+16B110	trigger_monsterjump::Spawn
+16B180	trigger_monsterjump::Think
+16B1C0	trigger_monsterjump::Touch
+16B260	trigger_cdaudio::Touch
+16B2B0	env_rain::Spawn env_snow::Spawn func_rain::Spawn func_snow::Spawn trigger_cdaudio::Spawn
+16B2C0	trigger_cdaudio::Use
+16B3B0	target_cdaudio::KeyValue
+16B400	target_cdaudio::Spawn
+16B450	target_cdaudio::Use
+16B490	target_cdaudio::Think
+16B550	trigger_hurt::Spawn
+16BAF0	trigger_multiple::Spawn
+16BB40	trigger_once::Spawn
+16BF00	trigger_counter::Spawn
+16BF40	trigger_transition::Spawn
+16BFA0	fireanddie::ObjectCaps
+16BFC0	fireanddie::Spawn
+16BFE0	fireanddie::Precache
+16C000	fireanddie::Think
+16C050	trigger_changelevel::Save
+16C080	trigger_changelevel::Restore
+16C0D0	trigger_changelevel::KeyValue
+16C230	trigger_changelevel::Spawn
+16C9C0	func_ladder::KeyValue trigger_push::KeyValue
+16C9D0	func_ladder::Precache
+16CA40	func_ladder::Spawn
+16CAB0	trigger_push::Spawn
+16CB60	trigger_push::Touch
+16CE70	trigger_teleport::Spawn
+16CEB0	func_buyzone::Spawn
+16CF50	func_bomb_target::Spawn
+16CFD0	func_hostage_rescue::Spawn
+16D050	func_escapezone::Spawn
+16D1E0	func_vip_safetyzone::Spawn
+16D2A0	trigger_autosave::Spawn
+16D3C0	trigger_endsection::Spawn
+16D470	trigger_endsection::KeyValue
+16D4D0	trigger_gravity::Spawn
+16D530	trigger_changetarget::Save
+16D560	trigger_changetarget::Restore
+16D5B0	trigger_changetarget::KeyValue
+16D600	trigger_changetarget::Use
+16D680	trigger_camera::Save
+16D6B0	trigger_camera::Restore
+16D700	trigger_camera::Spawn
+16D780	trigger_camera::KeyValue
+16D860	trigger_camera::Use
+16E170	env_randomweather::Spawn
+16F110	hostage_entity::Spawn monster_scientist::Spawn
+16F510	hostage_entity::Precache monster_scientist::Precache
+16FEC0	hostage_entity::TakeDamage monster_scientist::TakeDamage
+170630	hostage_entity::Use monster_scientist::Use
+1709A0	hostage_entity::ObjectCaps monster_scientist::ObjectCaps
+1709B0	hostage_entity::Touch monster_scientist::Touch
+18D450	DelayedUse::ObjectCaps ammo_338magnum::ObjectCaps ammo_357sig::ObjectCaps ammo_45acp::ObjectCaps ammo_50ae::ObjectCaps ammo_556nato::ObjectCaps ammo_556natobox::ObjectCaps ammo_57mm::ObjectCaps (+66)
+18D460	cycler_weapon::v67 cycler_weapon::v68 cycler_weapon::v69 cycler_weapon::v71 cycler_weapon::v72 cycler_weapon::v73 cycler_weapon::v88 player::IsNetClient (+198)
+18D470	weapon_c4::v87 weapon_elite::v87 weapon_mac10::v87 weapon_mp5navy::v87 weapon_tmp::v87 weapon_ump45::v87
+18D480	weapon_ak47::v87
+18D490	weapon_aug::v87 weapon_famas::v87 weapon_galil::v87 weapon_xm1014::v87
+18D4A0	weapon_c4::v88
+18D4B0	monster_hevsuit_dead::Classify weapon_flashbang::v88 weapon_hegrenade::v88 weapon_smokegrenade::v88
+18D4C0	hostage_entity::Classify monster_scientist::Classify weapon_knife::v88
+18D4D0	weapon_m249::v87
+18D4E0	weapon_m3::v87 weapon_m4a1::v87
+18D4F0	weapon_p90::v87
+18D500	weapon_deagle::v87 weapon_fiveseven::v87 weapon_flashbang::v87 weapon_glock18::v87 weapon_hegrenade::v87 weapon_knife::v87 weapon_p228::v87 weapon_smokegrenade::v87 (+1)
+18D510	weapon_shieldgun::v87
+18D700	cycler_weapon::v75 weapon_ak47::v75 weapon_aug::v75 weapon_awp::v75 weapon_c4::v75 weapon_deagle::v75 weapon_elite::v75 weapon_famas::v75 (+23)
+18D840	cycler_weapon::v97 weapon_ak47::v97 weapon_aug::v97 weapon_awp::v97 weapon_c4::v97 weapon_deagle::v97 weapon_elite::v97 weapon_famas::v97 (+23)
+18DB10	cycler_weapon::v79 weapon_ak47::v79 weapon_aug::v79 weapon_awp::v79 weapon_c4::v79 weapon_deagle::v79 weapon_elite::v79 weapon_famas::v79 (+23)
+18DF30	player::BloodColor
+18DF50	player::v1
+1A7550	cycler::IsAlive cycler::v71 cycler_prdroid::IsAlive cycler_prdroid::v71 cycler_weapon::v106 cycler_weapon::v107 cycler_weapon::v93 cycler_wreckage::v71 (+71)
+1BA750	cycler_weapon::v105 weapon_ak47::v105 weapon_aug::v105 weapon_awp::v105 weapon_c4::v105 weapon_deagle::v105 weapon_elite::v105 weapon_famas::v105 (+23)
+1BBE50	weapon_m249::Spawn
+1BBEC0	weapon_m249::Precache
+1BC000	weapon_m249::v66
+1BC060	weapon_m249::v70
+1BC0B0	weapon_m249::v71
+1BC0F0	weapon_m249::v99
+1BC590	weapon_m249::v102
+1BC650	weapon_fiveseven::Spawn
+1BC6C0	weapon_fiveseven::Precache
+1BC7D0	weapon_fiveseven::v66
+1BC830	weapon_fiveseven::v70
+1BC870	weapon_fiveseven::v71
+1BC8B0	weapon_fiveseven::v99
+1BCCD0	weapon_fiveseven::v102
+1BCD80	weapon_sg550::Spawn
+1BCDE0	weapon_sg550::Precache
+1BCEF0	weapon_sg550::v66
+1BCF50	weapon_sg550::v70
+1BCF90	weapon_sg550::v71
+1BCFC0	weapon_g3sg1::v101 weapon_scout::v101 weapon_sg550::v101
+1BD090	weapon_sg550::v99
+1BD4E0	weapon_sg550::v102
+1BD570	weapon_awp::v87 weapon_g3sg1::v87 weapon_sg550::v87
+1BD5F0	weapon_ump45::Spawn
+1BD660	weapon_ump45::Precache
+1BD750	weapon_ump45::v66
+1BD7B0	weapon_ump45::v70
+1BD800	weapon_ump45::v71
+1BD840	weapon_ump45::v99
+1BDC70	weapon_ump45::v102
+1BDD30	weapon_flashbang::Spawn
+1BDDB0	weapon_flashbang::Precache
+1BDE10	weapon_flashbang::v66
+1BDE80	weapon_flashbang::v70
+1BDEC0	weapon_flashbang::v71
+1BDF00	weapon_flashbang::v74
+1BDFA0	weapon_flashbang::v103
+1BE340	weapon_flashbang::v67
+1BE3F0	weapon_g3sg1::Spawn
+1BE450	weapon_g3sg1::Precache
+1BE560	weapon_g3sg1::v66
+1BE5C0	weapon_g3sg1::v70
+1BE600	weapon_g3sg1::v71
+1BE630	weapon_g3sg1::v99
+1BEA80	weapon_g3sg1::v102
+1BEB10	weapon_awp::v103 weapon_g3sg1::v103 weapon_scout::v103 weapon_sg550::v103
+1BEBD0	weapon_smokegrenade::Spawn
+1BEC50	weapon_smokegrenade::Precache
+1BECE0	weapon_smokegrenade::v66
+1BED50	weapon_smokegrenade::v70
+1BED90	weapon_smokegrenade::v71
+1BEDD0	weapon_smokegrenade::v74
+1BEE70	weapon_flashbang::v99 weapon_hegrenade::v99 weapon_smokegrenade::v99
+1BEEE0	weapon_smokegrenade::v103
+1BF280	weapon_smokegrenade::v67
+1BF330	weapon_scout::Spawn
+1BF3D0	weapon_scout::Precache
+1BF4E0	weapon_scout::v66
+1BF540	weapon_scout::v70
+1BF570	weapon_scout::v71
+1BF590	weapon_scout::v99
+1BF930	weapon_scout::v102
+1BF9A0	weapon_scout::v87
+1BFA20	weapon_aug::Spawn
+1BFA90	weapon_aug::Precache
+1BFBC0	weapon_aug::v66
+1BFC20	weapon_aug::v70
+1BFC70	weapon_aug::v71
+1BFCB0	weapon_aug::v101 weapon_sg552::v101
+1BFD20	weapon_aug::v99
+1C01D0	weapon_aug::v102
+1C02A0	weapon_usp::Spawn
+1C0310	weapon_usp::Precache
+1C0490	weapon_usp::v66
+1C04F0	weapon_usp::v70
+1C0560	weapon_usp::v71
+1C05C0	weapon_usp::v101
+1C0680	weapon_usp::v99
+1C0CA0	weapon_usp::v102
+1C0D00	weapon_usp::v103
+1C0DD0	weapon_m3::Spawn
+1C0E70	weapon_m3::Precache
+1C0F80	weapon_m3::v66
+1C0FE0	weapon_m3::v70
+1C1010	weapon_m3::v71
+1C1030	weapon_m3::v99
+1C13A0	weapon_m3::v102
+1C14C0	weapon_m3::v103
+1C1630	weapon_awp::Spawn
+1C16D0	weapon_awp::Precache
+1C1830	weapon_awp::v66
+1C1890	weapon_awp::v70
+1C18C0	weapon_awp::v71
+1C18E0	weapon_awp::v101
+1C19B0	weapon_awp::v99
+1C1DB0	weapon_awp::v102
+1C1EA0	weapon_xm1014::Spawn
+1C1F00	weapon_xm1014::Precache
+1C1FE0	weapon_xm1014::v66
+1C2040	weapon_xm1014::v70
+1C2070	weapon_xm1014::v71
+1C2090	weapon_xm1014::v99
+1C23A0	weapon_xm1014::v102
+1C2500	weapon_xm1014::v103
+1C2670	weapon_c4::Spawn
+1C2740	weapon_c4::Precache
+1C2790	weapon_c4::v66
+1C2800	weapon_c4::v70
+1C2850	weapon_c4::v71
+1C2890	weapon_c4::v74
+1C2930	weapon_c4::v99
+1C2E70	weapon_c4::v103
+1C2F60	weapon_c4::KeyValue
+1C3020	weapon_c4::Use
+1C3260	weapon_sg552::Spawn
+1C32D0	weapon_sg552::Precache
+1C33E0	weapon_sg552::v66
+1C3440	weapon_sg552::v70
+1C3490	weapon_sg552::v71
+1C34D0	weapon_sg552::v99
+1C3980	weapon_sg552::v102
+1C3A00	weapon_sg552::v87
+1C3A80	weapon_tmp::Spawn
+1C3B00	weapon_tmp::Precache
+1C3BC0	weapon_tmp::v66
+1C3C20	weapon_tmp::v70
+1C3C70	weapon_tmp::v71
+1C3CC0	weapon_tmp::v99
+1C40D0	weapon_tmp::v102
+1C4190	weapon_shieldgun::Spawn
+1C4210	weapon_shieldgun::Precache
+1C4320	weapon_shieldgun::v66
+1C4390	weapon_shieldgun::v70
+1C43F0	weapon_shieldgun::v71
+1C4430	weapon_shieldgun::v99
+1C4500	weapon_shieldgun::v101
+1C4A10	weapon_shieldgun::v102
+1C4A70	weapon_shieldgun::v103
+1C4B20	weapon_ak47::Spawn
+1C4B90	weapon_ak47::Precache
+1C4CA0	weapon_ak47::v66
+1C4D00	weapon_ak47::v70
+1C4D50	weapon_ak47::v71
+1C4D90	weapon_ak47::v99
+1C5220	weapon_ak47::v102
+1C52E0	weapon_p228::Spawn
+1C5350	weapon_p228::Precache
+1C5460	weapon_p228::v66
+1C54C0	weapon_p228::v70
+1C5500	weapon_p228::v71
+1C5540	weapon_p228::v99
+1C5960	weapon_p228::v102
+1C59B0	weapon_fiveseven::v103 weapon_p228::v103
+1C5A70	weapon_mac10::Spawn
+1C5AE0	weapon_mac10::Precache
+1C5BD0	weapon_mac10::v66
+1C5C30	weapon_mac10::v70
+1C5C80	weapon_mac10::v71
+1C5CC0	weapon_mac10::v99
+1C6100	weapon_mac10::v102
+1C6160	weapon_ak47::v103 weapon_aug::v103 weapon_famas::v103 weapon_galil::v103 weapon_m249::v103 weapon_mac10::v103 weapon_mp5navy::v103 weapon_sg552::v103 (+2)
+1C6210	weapon_glock18::Spawn
+1C6290	weapon_glock18::Precache
+1C6410	weapon_glock18::v66
+1C6470	weapon_glock18::v70
+1C6500	weapon_glock18::v71
+1C6580	weapon_glock18::v101
+1C6640	weapon_glock18::v99
+1C6B30	weapon_glock18::v102
+1C6B90	weapon_glock18::v103
+1C6CA0	weapon_hegrenade::Spawn
+1C6D10	weapon_hegrenade::Precache
+1C6DD0	weapon_hegrenade::v66
+1C6E40	weapon_hegrenade::v70
+1C6E80	weapon_hegrenade::v71
+1C6EC0	weapon_hegrenade::v73
+1C6EE0	weapon_hegrenade::v74
+1C6F80	weapon_hegrenade::v103
+1C7310	weapon_hegrenade::v67
+1C73C0	weapon_famas::Spawn
+1C7440	weapon_famas::Precache
+1C75A0	weapon_famas::v66
+1C7600	weapon_famas::v70
+1C7660	weapon_famas::v71
+1C76B0	weapon_famas::v101
+1C7770	weapon_famas::v99
+1C7CB0	weapon_famas::v102
+1C7D80	weapon_m4a1::Spawn
+1C7E00	weapon_m4a1::Precache
+1C7F80	weapon_m4a1::v66
+1C7FE0	weapon_m4a1::v70
+1C8060	weapon_m4a1::v71
+1C80D0	weapon_m4a1::v101
+1C8160	weapon_m4a1::v99
+1C8820	weapon_m4a1::v102
+1C8890	weapon_m4a1::v103
+1C8960	weapon_deagle::Spawn
+1C89D0	weapon_deagle::Precache
+1C8AE0	weapon_deagle::v66
+1C8B40	weapon_deagle::v71
+1C8B80	weapon_deagle::v70
+1C8BC0	weapon_deagle::v99
+1C8FE0	weapon_deagle::v102
+1C9030	weapon_deagle::v103
+1C90C0	weapon_knife::Spawn
+1C9120	weapon_knife::Precache
+1C9280	weapon_knife::v66
+1C92D0	weapon_knife::v70
+1C9350	weapon_knife::v71
+1C95C0	weapon_knife::v99
+1C95D0	weapon_knife::v101
+1CA220	weapon_mp5navy::Spawn
+1CA290	weapon_mp5navy::Precache
+1CA3A0	weapon_mp5navy::v66
+1CA400	weapon_mp5navy::v70
+1CA450	weapon_mp5navy::v71
+1CA490	weapon_mp5navy::v99
+1CA8B0	weapon_mp5navy::v102
+1CA970	weapon_elite::Spawn
+1CA9E0	weapon_elite::Precache
+1CAB50	weapon_elite::v66
+1CABB0	weapon_elite::v70
+1CAC10	weapon_elite::v71
+1CAC60	weapon_elite::v99
+1CB250	weapon_elite::v102
+1CB2A0	weapon_elite::v103
+1CB360	weapon_p90::Spawn
+1CB3E0	weapon_p90::Precache
+1CB4F0	weapon_p90::v66
+1CB550	weapon_p90::v70
+1CB5A0	weapon_p90::v71
+1CB5F0	weapon_p90::v99
+1CBA60	weapon_p90::v102
+1CBAC0	weapon_p90::v103
+1CBB90	weapon_galil::Spawn
+1CBBF0	weapon_galil::Precache
+1CBD00	weapon_galil::v66
+1CBD60	weapon_galil::v70
+1CBDB0	weapon_galil::v71
+1CBDF0	weapon_galil::v99
+1CC2A0	weapon_galil::v102
