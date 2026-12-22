@@ -251,3 +251,21 @@
 124F90 CInfoIntermission_Think v c ecx:p:self
 150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
 131750 LookupSequence i c esi:p:pmodel s:s:label
+115AE0 CUtlSymbol_Initialize v c
+115B70 CUtlSymbol_Construct p r esi:p:self s:s:pStr
+115BA0 CUtlSymbolTable_SymLess b c s:p:a s:p:b
+115C20 CUtlSymbolTable_SymLessi b c s:p:a s:p:b
+115C70 CUtlSymbolTable_Construct p r esi:p:self eax:i:initSize ecx:b:caseInsensitive s:i:growSize
+115CE0 CUtlSymbolTable_Destruct v c edi:p:self
+115D10 CUtlSymbolTable_AddString p r ebx:p:self s:p:result eax:s:string
+115DC0 SymbolTree_Find h r edi:p:self s:p:search
+115E40 SymbolTree_InsertNode h c edi:p:self eax:p:insert
+115EC0 SymbolTree_Links p r s:p:self eax:h:i
+115F20 SymbolTree_InsertAt h r eax:p:self ebx:h:parent s:b:leftchild
+115FC0 SymbolTree_NewNode h c esi:p:self
+116050 SymbolTree_InsertRebalance v r eax:p:self s:h:elem
+116210 SymbolTree_RotateLeft v c esi:p:self edi:h:elem
+1162F0 SymbolTree_RotateRight v c esi:p:self ebx:h:elem
+113460 StringPool_InsertMultiple i c ecx:p:self eax:i:num
+113A40 StringPool_GrowVector v c esi:p:self edi:i:num
+1139F0 CUtlVector_PurgeBytes v c esi:p:self
