@@ -175,3 +175,16 @@ CASES += [dict(orig=0x1A4490, new='PM_Physics_Toss', args=_toss, out=MOVEOUT + [
 def _bunny(r, u):
     e = _pm(r, u, False); e.w(0x1F4, 'f', r.choice([250, 0, 100, -5])); return []
 CASES += [dict(orig=0x1A47F0, new='PM_PreventMegaBunnyJumping', args=_bunny, out=PMOUT, n=300)]
+def _jump(r, u):
+    e = _pm(r, u, False); env_sounds(e)
+    e.w(0xD0, 'i', r.choice([0, 0, 0, 0, 1])); e.w(0xCC, 'f', r.choice([0, 0, 0, 0, 30, 5]))
+    e.w(0x4190E, 'B', r.randrange(0, 60)); e.w(0xE4, 'ii', r.choice([0, 0, 0, 1, 2, 3]), r.choice([-3, -4, -5]))
+    e.w(0xAC, 'f', r.choice([0, 10, -1])); e.w(0xE0, 'i', r.choice([-1, 0, 0, 0]))
+    e.w(0xC8, 'i', r.choice([0, 0, 2, 4])); e.w(0x1F4, 'f', r.choice([250, 100]))
+    e.w(0x1F0, 'B', ord(r.choice('CMDVGTS'))); e.w(0x20C, 'f', r.choice([0, 0, 500, 1300]))
+    e.w(0x4B8A4, '8s', r.choice([b'\\slj\\1\0', b'\\slj\\0\0', b'\0']))
+    e.w(0x4BA08, 'I', 0x065290)
+    e.w(0x90, 'i', r.choice([0, 1])); e.w(0xB8, 'i', r.choice([0, 0x4000])); e.w(0x4190C + 0x1E, 'H', r.choice([0, 4]))
+    e.w(0x8C, 'f', r.choice([0, 100])); e.w(0x14, '3f', 0.6, 0.8, 0)
+    return []
+CASES += [dict(orig=0x1A4870, new='PM_Jump', args=_jump, out=PMOUT + [(PM + 0x94, 4, 'bytes'), (PM + 0xA0, 16, 'f32'), (PM + 0xC8, 8, 'bytes'), (PM + 0xE0, 4, 'bytes'), (PM + 0x20C, 4, 'f32')] + REC_OUT, n=600)]

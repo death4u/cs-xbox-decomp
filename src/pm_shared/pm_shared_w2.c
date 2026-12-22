@@ -1127,3 +1127,62 @@ void PM_PreventMegaBunnyJumping(void)
     v[1] = (float)(fraction * v[1]);
     v[2] = (float)(fraction * v[2]);
 }
+
+#define CONTENTS_SLIME -4
+xreal Length(const float *v);
+int atoi(const char *s);
+
+/* 1A4870: PM_Jump.  This build has no texture categorizing, duck-jump block or long-jump cooldown here. */
+void PM_Jump(void)
+{
+    char sample[260];
+    if (pmove->dead) { pmove->oldbuttons |= IN_JUMP; return; }
+    if (pmove->waterjumptime != 0.0f) {
+        xreal w = pmove->waterjumptime - (xreal)pmove->cmd.msec;
+        pmove->waterjumptime = (float)w;
+        if (w < 0.0f) pmove->waterjumptime = 0;
+        return;
+    }
+    if (pmove->waterlevel >= 2) {
+        pmove->onground = -1;
+        if (pmove->watertype == CONTENTS_WATER) pmove->velocity[2] = 100.0f;
+        else if (pmove->watertype == CONTENTS_SLIME) pmove->velocity[2] = 80.0f;
+        else pmove->velocity[2] = 50.0f;
+        if (pmove->flSwimTime <= 0.0f) {
+            pmove->flSwimTime = 1000.0f;
+            switch (pmove->RandomLong(0, 3)) {
+            case 0: pmove->PM_PlaySound(CHAN_BODY, "player/pl_wade1.wav", 1.0f, 0.8f, 0, 100); break;
+            case 1: pmove->PM_PlaySound(CHAN_BODY, "player/pl_wade2.wav", 1.0f, 0.8f, 0, 100); break;
+            case 2: pmove->PM_PlaySound(CHAN_BODY, "player/pl_wade3.wav", 1.0f, 0.8f, 0, 100); break;
+            case 3: pmove->PM_PlaySound(CHAN_BODY, "player/pl_wade4.wav", 1.0f, 0.8f, 0, 100); break;
+            }
+        }
+        return;
+    }
+    if (pmove->onground == -1) { pmove->oldbuttons |= IN_JUMP; return; }
+    if (pmove->oldbuttons & IN_JUMP) return;
+    pmove->onground = -1;
+    PM_PreventMegaBunnyJumping();
+    if (Length(pmove->velocity) > 150.0f) {
+        sample[0] = 0;
+        PM_GetStepSoundName(PM_MapTextureTypeStepType(pmove->chtexturetype), sample, 0x104);
+        PM_PlayStepSound(1.0f, sample);
+        pmove->flTimeStepSound = 300;
+    }
+    int cansuperjump = atoi(pmove->PM_Info_ValueForKey(pmove->physinfo, "slj")) == 1;
+    if ((pmove->bInDuck || (pmove->flags & FL_DUCKING)) && cansuperjump && (pmove->cmd.buttons & IN_DUCK) &&
+        pmove->flDuckTime > 0.0f && Length(pmove->velocity) > 50.0f) {
+        pmove->punchangle[0] = -5.0f;
+        pmove->velocity[0] = (float)((xreal)pmove->forward[0] * 350.0f * D(1.6));
+        pmove->velocity[1] = (float)((xreal)pmove->forward[1] * 350.0f * D(1.6));
+        pmove->velocity[2] = (float)xsqrt(2 * 800 * 56.0);
+    } else
+        pmove->velocity[2] = (float)xsqrt(2 * 800 * 45.0);
+    if (pmove->fuser2 > 0.0f) {
+        xreal flRatio = (100.0 - pmove->fuser2 * D(0.001) * 19.0) * D(0.01);
+        pmove->velocity[2] = (float)(flRatio * pmove->velocity[2]);
+    }
+    pmove->fuser2 = 1315.789429f;
+    PM_FixupGravityVelocity();
+    pmove->oldbuttons |= IN_JUMP;
+}

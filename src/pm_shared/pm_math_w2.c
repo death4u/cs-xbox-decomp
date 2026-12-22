@@ -43,3 +43,9 @@ xreal VectorNormalize(float *v)
     }
     return length;
 }
+
+/* 1BA770: Length (eax = v): unrounded, on the x87 stack */
+xreal Length(const float *v)
+{
+    return xsqrt(((xreal)v[0] * v[0] + (xreal)v[1] * v[1]) + (xreal)v[2] * v[2]);
+}
