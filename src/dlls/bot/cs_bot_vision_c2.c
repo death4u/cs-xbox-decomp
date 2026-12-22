@@ -408,7 +408,7 @@ static inline xreal CosineOf(xreal angle)
 {
     while (angle < 0) angle += 360.0f;
     while (angle >= 360.0f) angle -= 360.0f;
-    return cosTable[(int)(angle * (255.0f / 360.0f))];
+    return cosTable[(int)(angle * (float)(255.0f / 360.0f))];
 }
 
 /* 1791F0: CCSBot_BendLineOfSight - find a point visible from the eye that sees the target point (at eye height) */

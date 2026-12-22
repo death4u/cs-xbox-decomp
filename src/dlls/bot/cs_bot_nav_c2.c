@@ -62,7 +62,7 @@ void CCSBot_StrafeAwayFromPosition(CCSBot *self, const float *pos)
     float cosYaw = BotCOS(yaw);
     xreal perpX = -BotCOS(yaw - 90.0f);         /* unit vector to the left of the view */
     xreal toX = (xreal)pos[0] - self->pev->origin[0], toY = (xreal)pos[1] - self->pev->origin[1];
-    xreal len = sqrt(toX * toX + toY * toY);
+    xreal len = xsqrt(toX * toX + toY * toY);
     if (len > 0) {
         toX /= len;
         toY /= len;

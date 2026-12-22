@@ -211,9 +211,7 @@
 17FCE0 GetSimpleGroundHeight b c eax:v:pos s:p:height esi:p:normal
 180B60 CNavAreaGrid_GetNavArea p r eax:p:self edi:v:pos s:f:beneathLimit
 180CB0 CNavAreaGrid_GetNearestNavArea p c eax:p:self ecx:v:pos ebx:b:anyZ
-18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:o:trace
 103820 Vector_LengthSquared f c eax:v:v
-102CE0 ENTINDEX_Entity i c eax:p:entity
 1627F0 CCSBotManager_DetermineMapScenario v c esi:p:self
 1725D0 CCSBot_CCSBot p c esi:p:self
 172820 CCSBot_ResetValues v c eax:p:self

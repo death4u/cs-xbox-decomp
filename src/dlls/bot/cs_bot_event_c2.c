@@ -8,7 +8,7 @@ static inline void DecreaseMorale(CCSBot *self) { if (self->m_morale > MORALE_TE
 static inline void OnPlayerDied(CCSBot *self, CBasePlayer *player, CBaseEntity *pOther)
 {
     CBaseEntity *killer = V_CBaseEntity_IsPlayer(pOther) ? pOther : NULL;
-    if ((void *)killer == self) self->m_lastVictimID = ENTINDEX_Entity(player);
+    if ((void *)killer == self) self->m_lastVictimID = ENTINDEX_short(player);
     if (player->m_iTeam != self->m_iTeam) return;
 
     /* a friend: reconsider what we are doing */

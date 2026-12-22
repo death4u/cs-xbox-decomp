@@ -17,11 +17,11 @@ void CCSBot_ReloadCheck(CCSBot *self)
     } else {
         const float safeReloadTime = 3.0f, reloadAmmoRatio = 0.6f;
         if (!(gpGlobals->time - self->m_lastSawEnemyTimestamp > safeReloadTime)) return;
-        if (!(CBot_GetActiveWeaponAmmoRatio(self) <= reloadAmmoRatio)) return;
+        if (!(CBot_GetActiveWeaponAmmoRatio((CBot *)self) <= reloadAmmoRatio)) return;
         if (self->m_skill > 0.5f && self->m_isAttacking) return;
     }
     /* the AWP is never reloaded before it is empty: it takes too long */
-    if (weapon && weapon->m_iId == WEAPON_AWP && !CBot_IsActiveWeaponClipEmpty(self)) return;
+    if (weapon && weapon->m_iId == WEAPON_AWP && !CBot_IsActiveWeaponClipEmpty((CBot *)self)) return;
     V_CBot_Reload(self);
 
     /* move to cover to reload if there are enemies nearby */
@@ -84,7 +84,7 @@ void CCSBot_SetAimOffset(CCSBot *self, float accuracy)
     }
     CBot_PrintIfWatched(self, "Accuracy = %4.3f\n", accuracy);
 
-    xreal range = Distance(self->m_lastEnemyPosition, self->pev->origin) * (self->m_iFOV * (xreal)(1.0f / 90.0f));
+    xreal range = Distance(self->m_lastEnemyPosition, self->pev->origin) * (self->m_iFOV * (float)(1.0f / 90.0f));
     float maxOffset = (1.0f - (xreal)accuracy) * (range * 0.1f) * cv_bot_aim_error.value;
     self->m_aimOffsetGoal[0] = g_engfuncs.pfnRandomFloat(-maxOffset, maxOffset);
     self->m_aimOffsetGoal[1] = g_engfuncs.pfnRandomFloat(-maxOffset, maxOffset);
@@ -113,7 +113,7 @@ void CCSBot_FireWeaponAtEnemy(CCSBot *self)
     self->m_surpriseTimestamp = 0;
 
     if (CBasePlayer_IsProtectedByShield(enemy) && CBot_IsPlayerFacingMe(self, enemy)) return;
-    if (CBot_IsActiveWeaponReloading(self) || CBot_IsActiveWeaponClipEmpty(self) || !self->m_isEnemyVisible) return;
+    if (CBot_IsActiveWeaponReloading((CBot *)self) || CBot_IsActiveWeaponClipEmpty((CBot *)self) || !self->m_isEnemyVisible) return;
 
     /* is the aim spot within a small angle of the view direction? */
     toAimSpot[0] = self->m_aimSpot[0] - self->pev->origin[0];

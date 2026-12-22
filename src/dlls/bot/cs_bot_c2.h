@@ -89,7 +89,7 @@ float *FindNearbyRetreatSpot(CCSBot *me, float maxRange);
 
 float Vector_LengthSquared(const float *v);
 float Vector_Length(const float *v);
-int ENTINDEX_Entity(void *entity);
+int ENTINDEX_short(void *entity);
 void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
 GLOBAL(bool, m_isLearningMap);                    /* 552B10: CCSBotManager::m_isLearningMap */
 GLOBAL(bool, m_isAnalysisRequested);              /* 552B11 */

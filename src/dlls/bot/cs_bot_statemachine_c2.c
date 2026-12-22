@@ -125,7 +125,7 @@ bool CCSBot_TryToRetreat(CCSBot *self)
 void CCSBot_Attack(CCSBot *self, CBasePlayer *victim)
 {
     vec3_t toEnemy, idealAngle;
-    if (!victim || CBot_IsActiveWeaponReloading(self)) return;
+    if (!victim || CBot_IsActiveWeaponReloading((CBot *)self)) return;
     if (!self->m_isAttacking) self->m_firstSawEnemyTimestamp = gpGlobals->time;
     CCSBot_SetEnemy(self, victim);
     if (self->m_isAttacking) return;
@@ -147,7 +147,7 @@ void CCSBot_Attack(CCSBot *self, CBasePlayer *victim)
     xreal deltaYaw = fabs_((xreal)self->m_lookYaw - idealAngle[YAW]);
     while (deltaYaw > 180.0f) deltaYaw -= 360.0f;
     if (deltaYaw < 0) deltaYaw = -deltaYaw;
-    float turn = deltaYaw * (1.0f / 180.0f);
+    float turn = deltaYaw * (float)(1.0f / 180.0f);
     CCSBot_SetAimOffset(self, self->m_skill / (turn + 1.0f));
     self->m_aimOffsetTimestamp = g_engfuncs.pfnRandomFloat(turn + 0.25f, 1.5f) + gpGlobals->time;
 }
