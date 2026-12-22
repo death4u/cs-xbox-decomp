@@ -51,3 +51,6 @@ few functions: keep going until your context is nearly used up. Then finish with
   geometry on the GPU, skins models on the GPU, batches particles, re-encodes lightmaps from surf->samples and only
   rebuilds the gamma table (0BEB70) when its inputs change. Decompile faithfully first; these changes come after,
   behind the same function names.
+- A call by name to an original function you have not decompiled must still link in the Vita build: declare it in a
+  header with its address comment (`void Foo(int x);   /* 123456 */`), list it in a tests/*thunks*.py table, or add
+  it to docs/extern_funcs.tsv. Check with `python3 tools/gen_skeleton.py && make -C port/vita`.

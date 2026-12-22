@@ -32,6 +32,8 @@ for dp, _, fs in os.walk(ROOT + '/src'):
 for f in os.listdir(ROOT + '/tests'):
     if 'thunk' in f and f.endswith('.py'):
         for m in re.finditer(r"\(\s*'(\w+)'\s*,\s*0x([0-9A-Fa-f]+)", open(ROOT + '/tests/' + f).read()): named.setdefault(m.group(1), int(m.group(2), 16))
+for l in open(ROOT + '/docs/extern_funcs.tsv'):
+    if l.strip() and not l.startswith('#'): n, a = l.split()[:2]; named.setdefault(n, int(a, 16))
 dnames = set(done.values())
 libc = set(open(ROOT + '/port/libc_symbols.txt').read().split()) | set(open(ROOT + '/src/platform/provided.txt').read().split())
 with open(out + '/stubs.c', 'w') as w:
