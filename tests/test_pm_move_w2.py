@@ -69,3 +69,9 @@ def _fric(r, u):
     return []
 CASES += [dict(orig=0x1A2A90, new='PM_Friction', args=_fric, out=MOVEOUT, n=500),
           dict(orig=0x1A2C30, new='PM_AirAccelerate', args=lambda r, u: (lambda a: [f2i(r.choice([10.0, 29.0, 30.0, 250.0, 0.0])), a[1], a[2]])(_accel(r, u)), orig_regs={'edx': 2}, out=PMOUT, n=400)]
+def _water(r, u):
+    _walk(r, u); e = None
+    u.mem_write(PM + 0x4190C + 0x18, struct.pack('<f', r.choice([0, 0, 200, -100])))
+    if r.random() < 0.3: u.mem_write(PM + 0x4190C + 0x10, struct.pack('<3f', 0, 0, 0))
+    return []
+CASES += [dict(orig=0x1A2CF0, new='PM_WaterMove', args=_water, out=WALKOUT, n=500)]

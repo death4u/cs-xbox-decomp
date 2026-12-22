@@ -530,3 +530,70 @@ void PM_AirAccelerate(float wishspeed, float accel, float *wishdir)
     if (!(accelspeed <= addspeed)) accelspeed = addspeed;
     for (int i = 0; i < 3; i++) pmove->velocity[i] = (float)(accelspeed * wishdir[i] + pmove->velocity[i]);
 }
+
+/* 1A2CF0: PM_WaterMove: swimming; sinks at 60 units/s without input.  The wish velocity's z stays unrounded,
+ * as in the original. */
+void PM_WaterMove(void)
+{
+    float wv0, wv1, start[3], dest[3];
+    pmtrace_t trace;
+    usercmd_t *cmd = &pmove->cmd;
+    wv0 = pmove->forward[0] * cmd->forwardmove + pmove->right[0] * cmd->sidemove;
+    wv1 = pmove->forward[1] * cmd->forwardmove + pmove->right[1] * cmd->sidemove;
+    xreal wv2 = (xreal)pmove->forward[2] * cmd->forwardmove + (xreal)pmove->right[2] * cmd->sidemove;
+    if (cmd->forwardmove == 0.0f && cmd->sidemove == 0.0f && cmd->upmove == 0.0f) wv2 -= 60.0f;
+    else wv2 += cmd->upmove;
+    xreal ws = xsqrt(((xreal)wv1 * wv1 + (xreal)wv0 * wv0) + wv2 * wv2);
+    if (!(ws <= pmove->maxspeed)) {
+        xreal scale = pmove->maxspeed / ws;
+        wv0 = (float)(wv0 * scale);
+        wv1 = (float)(wv1 * scale);
+        wv2 = wv2 * scale;
+        ws = pmove->maxspeed;
+    }
+    float wishspeed = (float)(ws * 0.8);
+    xreal v0 = (xreal)pmove->basevelocity[0] + pmove->velocity[0];
+    xreal v1 = (xreal)pmove->basevelocity[1] + pmove->velocity[1];
+    pmove->velocity[0] = (float)v0;
+    pmove->velocity[1] = (float)v1;
+    pmove->velocity[2] = pmove->basevelocity[2] + pmove->velocity[2];
+    float t0 = (float)v0;
+    float speed = (float)xsqrt(((xreal)pmove->velocity[2] * pmove->velocity[2] + v1 * v1) + (xreal)t0 * t0);
+    xreal newspeed;
+    if (speed != 0.0f) {
+        newspeed = speed - (xreal)pmove->movevars->friction * pmove->friction * pmove->frametime * speed;
+        if (newspeed < 0.0f) newspeed = 0;
+        xreal ratio = newspeed / speed;
+        pmove->velocity[0] = (float)(ratio * pmove->velocity[0]);
+        pmove->velocity[1] = (float)(ratio * pmove->velocity[1]);
+        pmove->velocity[2] = (float)(ratio * pmove->velocity[2]);
+    } else newspeed = 0;
+    if (wishspeed < 0.1f) return;
+    xreal add = wishspeed - newspeed;
+    float addspeed = (float)add;
+    if (add > 0.0f) {
+        xreal len = xsqrt(((xreal)wv1 * wv1 + (xreal)wv0 * wv0) + wv2 * wv2);
+        if (len != 0.0f) {
+            xreal il = 1.0f / len;
+            wv0 = (float)(wv0 * il);
+            wv1 = (float)(wv1 * il);
+            wv2 = wv2 * il;
+        }
+        xreal accelspeed = (xreal)pmove->movevars->accelerate * pmove->friction * pmove->frametime * wishspeed;
+        if (!(accelspeed <= addspeed)) accelspeed = addspeed;
+        pmove->velocity[0] = (float)(wv0 * accelspeed + pmove->velocity[0]);
+        pmove->velocity[1] = (float)(wv1 * accelspeed + pmove->velocity[1]);
+        pmove->velocity[2] = (float)(accelspeed * wv2 + pmove->velocity[2]);
+    }
+    dest[0] = pmove->frametime * pmove->velocity[0] + pmove->origin[0];
+    dest[1] = pmove->frametime * pmove->velocity[1] + pmove->origin[1];
+    dest[2] = pmove->frametime * pmove->velocity[2] + pmove->origin[2];
+    start[0] = dest[0]; start[1] = dest[1];
+    start[2] = (float)(((xreal)dest[2] + pmove->movevars->stepsize) + 1.0f);
+    trace = pmove->PM_PlayerTrace(start, dest, PM_NORMAL, -1);
+    if (!trace.startsolid && !trace.allsolid) {
+        pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+        return;
+    }
+    PM_FlyMove();
+}
