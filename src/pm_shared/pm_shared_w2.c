@@ -982,3 +982,62 @@ void PM_LadderMove(physent_t *pLadder)
         pmove->velocity[2] = (float)((xreal)n[2] * MAX_CLIMB_SPEED + pmove->velocity[2]);
     }
 }
+
+#define CONTENTS_LADDER -16
+#define FL_WATERJUMP 0x800
+
+/* 1A4210: PM_Ladder: the ladder brush (from the move entities) the player is touching, if any */
+physent_t *PM_Ladder(void)
+{
+    float test[3];
+    for (int i = 0; i < pmove->nummoveent; i++) {
+        physent_t *pe = &pmove->moveents[i];
+        if (!pe->model || pmove->PM_GetModelType(pe->model) != 0 || pe->skin != CONTENTS_LADDER) continue;
+        hull_t *hull = pmove->PM_HullForBsp(pe, test);
+        test[0] = pmove->origin[0] - test[0];
+        test[1] = pmove->origin[1] - test[1];
+        test[2] = pmove->origin[2] - test[2];
+        if (pmove->PM_HullPointContents(hull, hull->firstclipnode, test) != CONTENTS_EMPTY) return pe;
+    }
+    return 0;
+}
+
+/* 1A42E0: PM_WaterJump: counts down the water jump (at most 10 s) and keeps the horizontal jump velocity */
+void PM_WaterJump(void)
+{
+    if (!(pmove->waterjumptime <= 10000.0f)) pmove->waterjumptime = 10000.0f;
+    if (pmove->waterjumptime == 0.0f) return;
+    xreal w = pmove->waterjumptime - (xreal)pmove->cmd.msec;
+    pmove->waterjumptime = (float)w;
+    if (w < 0.0f || !pmove->waterlevel) {
+        pmove->waterjumptime = 0;
+        pmove->flags &= ~FL_WATERJUMP;
+    }
+    pmove->velocity[0] = pmove->movedir[0];
+    pmove->velocity[1] = pmove->movedir[1];
+}
+
+/* 1A4380: PM_AddGravity: a whole frame of gravity plus the base velocity's z */
+void PM_AddGravity(void)
+{
+    float ent_gravity = pmove->gravity != 0.0f ? pmove->gravity : 1.0f;
+    xreal v = pmove->velocity[2] - (xreal)ent_gravity * pmove->movevars->gravity * pmove->frametime;
+    xreal bz = (xreal)pmove->basevelocity[2] * pmove->frametime;
+    pmove->basevelocity[2] = 0;
+    pmove->velocity[2] = (float)(v + bz);
+    PM_CheckVelocity();
+}
+
+/* 1A43D0: PM_PushEntity (ecx = push, ebx = result): moves the player by push, stopping at what it hits */
+pmtrace_t *PM_PushEntity(pmtrace_t *result, float *push)
+{
+    float end[3];
+    end[0] = push[0] + pmove->origin[0];
+    end[1] = pmove->origin[1] + push[1];
+    end[2] = pmove->origin[2] + push[2];
+    pmtrace_t trace = pmove->PM_PlayerTrace(pmove->origin, end, PM_NORMAL, -1);
+    pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+    if (trace.fraction < 1.0 && !trace.allsolid) PM_AddToTouched(trace, pmove->velocity);
+    *result = trace;
+    return result;
+}

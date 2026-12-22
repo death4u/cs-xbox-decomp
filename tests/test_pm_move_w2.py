@@ -146,3 +146,22 @@ def _ladder(r, u):
     if struct.unpack('<i', u.mem_read(PM + 0x240, 4))[0] < 2: e.w(0x240, 'i', 2)
     return [PHYSENTS + 0xD4]
 CASES += [dict(orig=0x1A3E40, new='PM_LadderMove', args=_ladder, orig_regs={'edi': 0}, out=PMOUT + [(PM + 0xC0, 4, 'f32'), (PM + 0xDC, 4, 'bytes')], n=600)]
+MOVEENTS = PM + 0x1F328
+def _ladderfind(r, u):
+    e = _world(r, u)
+    e.w(0x4BA44, 'II', 0x074E80, 0x074E50); e.w(0x4BA4C, 'I', 0x075290); e.w(0x4BA30, 'I', 0x074F70)
+    n = r.randrange(0, 4); e.w(0x1F324, 'i', n)
+    for i in range(n):
+        e.physent(MOVEENTS, i, model=e.model(r.choice([0, 0, 0, 3])) if r.random() < 0.9 else 0, origin=tuple(r.uniform(-50, 50) for _ in range(3)), solid=0, skin=r.choice([-16, -16, -3]))
+    return []
+def _wj(r, u):
+    e = _pm(r, u, False)
+    e.w(0xCC, 'f', r.choice([0, 20000, 10000, 3, 50, 9999.5])); e.w(0x4190E, 'B', r.randrange(0, 60))
+    e.w(0xE4, 'i', r.choice([0, 1, 2])); e.w(0xB8, 'i', r.choice([0x800, 0xFFFF])); e.w(0x68, '3f', *[r.uniform(-100, 100) for _ in range(3)])
+    return []
+def _push(r, u):
+    e = _world(r, u); u.mem_write(VEC, struct.pack('<3f', *[r.uniform(-60, 60) for _ in range(3)])); return [OUT, VEC]
+CASES += [dict(orig=0x1A4210, new='PM_Ladder', args=_ladderfind, ret='eax', n=400),
+          dict(orig=0x1A42E0, new='PM_WaterJump', args=_wj, out=PMOUT + [(PM + 0xB8, 4, 'bytes'), (PM + 0xCC, 4, 'f32')], n=300),
+          dict(orig=0x1A4380, new='PM_AddGravity', args=_noargs, out=PMOUT, n=300),
+          dict(orig=0x1A43D0, new='PM_PushEntity', args=_push, orig_regs={'ebx': 0, 'ecx': 1}, out=MOVEOUT + TRACE_OUT(OUT), ret='eax', n=400)]
