@@ -109,7 +109,7 @@
 119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
 120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
 121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
-123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:x
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
 124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
 124390 CBasePlayer_SwitchTeam v r s:p:self
 126790 GameEvents_Fire v r ebx:p:self s:i:event
