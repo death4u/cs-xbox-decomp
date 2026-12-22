@@ -556,3 +556,51 @@ void SV_Physics_Noclip(edict_t *ent)
     for (int i = 0; i < 3; i++) ent->v.origin[i] = (float)(ft * ent->v.velocity[i] + ent->v.origin[i]);
     SV_LinkEdict(ent, 0);
 }
+
+void SV_StartSound(int recipients, edict_t *entity, int channel, const char *sample, int volume, float attenuation, int fFlags, int pitch);
+
+/* 0A56E0: SV_CheckWaterTransition (eax = ent) */
+void SV_CheckWaterTransition(edict_t *ent)
+{
+    float point[3];
+    int cont;
+    g_groupmask = ent->v.groupinfo;
+    point[0] = (float)(((xreal)ent->v.absmax[0] + ent->v.absmin[0]) * 0.5);
+    point[1] = (float)(((xreal)ent->v.absmax[1] + ent->v.absmin[1]) * 0.5);
+    point[2] = ent->v.absmin[2] + 1.0f;
+    cont = SV_PointContents(point);
+    if (!ent->v.watertype) {   /* just spawned here */
+        ent->v.watertype = cont;
+        ent->v.waterlevel = 1;
+        return;
+    }
+    if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+        if (ent->v.watertype == CONTENTS_EMPTY) {   /* just crossed into water */
+            SV_StartSound(0, ent, 0, "player/pl_wade1.wav", 255, 1.0f, 0, 100);
+            ent->v.velocity[2] = (float)(ent->v.velocity[2] * 0.5);
+        }
+        ent->v.watertype = cont;
+        ent->v.waterlevel = 1;
+        if (ent->v.absmin[2] == ent->v.absmax[2]) {   /* a point entity */
+            ent->v.waterlevel = 3;
+            return;
+        }
+        g_groupmask = ent->v.groupinfo;
+        point[2] = (float)(((xreal)ent->v.absmin[2] + ent->v.absmax[2]) * 0.5);
+        cont = SV_PointContents(point);
+        if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+            ent->v.waterlevel = 2;
+            g_groupmask = ent->v.groupinfo;
+            point[0] = point[0] + ent->v.view_ofs[0];
+            point[1] = point[1] + ent->v.view_ofs[1];
+            point[2] = point[2] + ent->v.view_ofs[2];
+            cont = SV_PointContents(point);
+            if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) ent->v.waterlevel = 3;
+        }
+    } else {
+        if (ent->v.watertype != CONTENTS_EMPTY)   /* just crossed into open */
+            SV_StartSound(0, ent, 0, "player/pl_wade2.wav", 255, 1.0f, 0, 100);
+        ent->v.watertype = CONTENTS_EMPTY;
+        ent->v.waterlevel = 0;
+    }
+}

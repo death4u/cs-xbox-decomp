@@ -212,3 +212,12 @@ CASES += [
     dict(orig=0x0A55B0, new='SV_Physics_Follow', args=_follow, orig_regs={'eax': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=300),
     dict(orig=0x0A5640, new='SV_Physics_Noclip', args=_follow, orig_regs={'eax': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=300),
 ]
+def _wtrans(r, u):
+    e = _waterent(r, u)
+    wr_i(u, e + V + 0x1C4, r.choice([0, -1, -1, -3, -4]))
+    wr_f(u, e + O['velocity'], *[r.uniform(-300, 300) for _ in range(3)])
+    return [e]
+CASES += [
+    dict(orig=0x0A56E0, new='SV_CheckWaterTransition', args=_wtrans, orig_regs={'eax': 0},
+         out=[(ENT + V + 0x1C0, 8, 'bytes'), (ENT + 0xA0, 12, 'bytes'), (0x551EC8, 4, 'bytes')], n=400),
+]

@@ -31,3 +31,12 @@ __attribute__((weak)) void ED_Free(struct edict_s *ed)
     int d0, d1, d2;
     __asm__ volatile("call *%[f]" : "=a"(d0), "=c"(d1), "=d"(d2) : "S"(ed), [f]"r"(0x7B4D0) : "memory", "cc");
 }
+/* 095CF0: SV_StartSound (ebx = recipients, esi = entity, eax = flags?, ecx = pitch; channel?, sample, volume,
+ * attenuation on the stack).  Every call in sv_phys passes 0 for both the eax and the first stack argument. */
+__attribute__((weak, naked)) void SV_StartSound(int recipients, struct edict_s *entity, int channel, const char *sample, int volume, float attenuation, int fFlags, int pitch)
+{
+    __asm__("push %ebx\n\tpush %esi\n\t"
+            "mov 12(%esp), %ebx\n\tmov 16(%esp), %esi\n\tmov 36(%esp), %eax\n\tmov 40(%esp), %ecx\n\t"
+            "push 32(%esp)\n\tpush 32(%esp)\n\tpush 32(%esp)\n\tpush 32(%esp)\n\t"
+            "mov $0x95CF0, %edx\n\tcall *%edx\n\tadd $16, %esp\n\tpop %esi\n\tpop %ebx\n\tret");
+}
