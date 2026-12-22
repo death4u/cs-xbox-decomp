@@ -1335,3 +1335,109 @@ void PM_ReduceTimers(void)
     PM_ReduceTimer(&pmove->flSwimTime, pmove->cmd.msec);
     PM_ReduceTimer(&pmove->fuser2, pmove->cmd.msec);
 }
+
+#define MOVETYPE_NONE 0
+#define MOVETYPE_TOSS 6
+#define DEAD_DEAD 2
+GLOBAL(int, g_onladder);   /* 552C3C */
+
+static void PM_SubtractBaseVelocity(void)
+{
+    pmove->velocity[0] = pmove->velocity[0] - pmove->basevelocity[0];
+    pmove->velocity[1] = pmove->velocity[1] - pmove->basevelocity[1];
+    pmove->velocity[2] = pmove->velocity[2] - pmove->basevelocity[2];
+}
+
+/* 1A5490: PM_PlayerMove (ecx = server): one usercmd of player movement */
+void PM_PlayerMove(int server)
+{
+    physent_t *pLadder = 0;
+    pmove->server = server;
+    PM_CheckParameters();
+    pmove->numtouch = 0;
+    pmove->frametime = (float)((xreal)pmove->cmd.msec * D(0.001));
+    PM_ReduceTimers();
+    AngleVectors(pmove->angles, pmove->forward, pmove->right, pmove->up);
+    /* PM_ShouldDoSpectMode, with an Xbox-only flag */
+    if ((pmove->spectator || pmove->iuser1 > 0) &&
+        (!pm_spectator_jump_enabled || pmove->iuser3 <= 0 || pmove->deadflag == DEAD_DEAD)) {
+        PM_SpectatorMove();
+        PM_CategorizePosition();
+        return;
+    }
+    if (pmove->movetype != MOVETYPE_NOCLIP && pmove->movetype != MOVETYPE_NONE && PM_CheckStuck()) return;
+    PM_CategorizePosition();
+    pmove->oldwaterlevel = pmove->waterlevel;
+    if (pmove->onground == -1) pmove->flFallVelocity = -pmove->velocity[2];
+    g_onladder = 0;
+    if (!pmove->dead && !(pmove->flags & FL_ONTRAIN)) {
+        pLadder = PM_Ladder();
+        if (pLadder) g_onladder = 1;
+    }
+    PM_UpdateStepSound();
+    PM_Duck();
+    if (!pmove->dead && !(pmove->flags & FL_ONTRAIN)) {
+        if (pLadder) PM_LadderMove(pLadder);
+        else if (pmove->movetype != MOVETYPE_WALK && pmove->movetype != MOVETYPE_NOCLIP) pmove->movetype = MOVETYPE_WALK;
+    }
+    switch (pmove->movetype) {
+    case MOVETYPE_NONE:
+        break;
+    case MOVETYPE_NOCLIP:
+        PM_NoClip();
+        break;
+    case MOVETYPE_TOSS:
+    case MOVETYPE_BOUNCE:
+        PM_Physics_Toss();
+        break;
+    case MOVETYPE_FLY:
+        PM_CheckWater();
+        if (pmove->cmd.buttons & IN_JUMP) { if (!pLadder) PM_Jump(); }
+        else pmove->oldbuttons &= ~IN_JUMP;
+        pmove->velocity[0] = pmove->basevelocity[0] + pmove->velocity[0];
+        pmove->velocity[1] = pmove->basevelocity[1] + pmove->velocity[1];
+        pmove->velocity[2] = pmove->basevelocity[2] + pmove->velocity[2];
+        PM_FlyMove();
+        PM_SubtractBaseVelocity();
+        break;
+    case MOVETYPE_WALK:
+        if (pmove->waterlevel < 2) PM_AddCorrectGravity();
+        if (pmove->waterjumptime != 0.0f) {
+            PM_WaterJump();
+            PM_FlyMove();
+            PM_CheckWater();
+            return;
+        }
+        if (pmove->waterlevel >= 2) {
+            if (pmove->waterlevel == 2) PM_CheckWaterJump();
+            if (pmove->velocity[2] < 0.0f && pmove->waterjumptime != 0.0f) pmove->waterjumptime = 0;
+            if (pmove->cmd.buttons & IN_JUMP) PM_Jump();
+            else pmove->oldbuttons &= ~IN_JUMP;
+            PM_WaterMove();
+            PM_SubtractBaseVelocity();
+            PM_CategorizePosition();
+            PM_PlayWaterSounds();
+            return;
+        }
+        if (pmove->cmd.buttons & IN_JUMP) { if (!pLadder) PM_Jump(); }
+        else pmove->oldbuttons &= ~IN_JUMP;
+        if (pmove->onground != -1) {
+            pmove->velocity[2] = 0;
+            PM_Friction();
+        }
+        PM_CheckVelocity();
+        if (pmove->onground == -1) PM_AirMove();
+        else PM_WalkMove();
+        PM_CategorizePosition();
+        PM_SubtractBaseVelocity();
+        PM_CheckVelocity();
+        if (pmove->waterlevel < 2) PM_FixupGravityVelocity();
+        if (pmove->onground != -1) pmove->velocity[2] = 0;
+        PM_CheckFalling();
+        PM_PlayWaterSounds();
+        break;
+    default:
+        pmove->Con_DPrintf("Bogus pmove player movetype %i on (%i) 0=cl 1=sv\n", pmove->movetype, pmove->server);
+        break;
+    }
+}

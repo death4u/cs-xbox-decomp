@@ -44,3 +44,4 @@ iJumpSpectator = 0x5D8EBC;
 vJumpOrigin = 0x543AA0;
 vJumpAngles = 0x543A94;
 atoi = 0x22C9B6;
+g_onladder = 0x552C3C;

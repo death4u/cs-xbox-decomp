@@ -222,3 +222,27 @@ def _timers(r, u):
     e.w(0x94, 'i', r.choice([0, -5, 10, 100])); e.w(0x8C, 'f', r.choice([0, 10.5, 1000])); e.w(0xAC, 'f', r.choice([0, 3, 50]))
     e.w(0x20C, 'f', r.choice([0, 1315.789429, 20.25])); return []
 CASES += [dict(orig=0x1A53A0, new='PM_ReduceTimers', args=_timers, out=[(PM + 0x8C, 4, 'f32'), (PM + 0x94, 4, 'bytes'), (PM + 0xAC, 4, 'f32'), (PM + 0x20C, 4, 'f32')], n=300)]
+def _full(r, u):
+    _stuck(r, u); e = Env.__new__(Env); e.u = u; e.r = r; e.clip = SCRATCH + 0x60000; e.nmodels = 20
+    _cat_like = None
+    env_sounds(e)
+    stub = (b'\x57\x8b\x7c\x24\x14\x31\xc0\xb9\x0e\x00\x00\x00\xf3\xab\x8b\x7c\x24\x14\xc7\x07\x01\x00\x00\x00'
+            b'\xc7\x47\x10\x00\x00\x80\x3f\x5f\xb8\xa0\x4d\x07\x00\xff\xe0')
+    u.mem_write(SCRATCH + 0xFB00, stub)
+    e.w(0x4BA44, 'III', 0x074E80, 0x074E50, 0x075290); e.w(0x4BA50, 'I', SCRATCH + 0xFB00); e.w(0x4BA30, 'I', 0x074F70)
+    e.w(0x4BA08, 'I', 0x065290); ret_stub(u, SCRATCH + 0xFD00, 0); e.w(0x4BA70, 'I', SCRATCH + 0xFD00)
+    e.w(0x4BA64, 'i', 1)
+    e.w(0x4190C + 2, 'B', r.choice([10, 16, 33, 50]))
+    e.w(0x4190C + 4, '3f', r.uniform(-60, 60), r.uniform(-180, 180), 0)
+    e.w(0x4190C + 0x10, '3f', r.choice([0, 250, -250]), r.choice([0, 250]), r.choice([0, 100]))
+    e.w(0x4190C + 0x1E, 'H', r.choice([0, 2, 4, 8, 0x10, 2 | 8]))
+    e.w(0xDC, 'i', r.choice([3, 3, 3, 3, 5, 6, 8, 10, 0, 7])); e.w(0xD0, 'i', r.choice([0, 0, 0, 1]))
+    e.w(0xD8, 'i', r.choice([0, 0, 0, 1])); e.w(0x1FC, 'iii', r.choice([0, 0, 3]), r.choice([0, 3]), r.choice([0, 1]))
+    e.w(0xE4, 'i', r.choice([0, 0, 1, 2, 3])); e.w(0xCC, 'f', r.choice([0, 0, 0, 300]))
+    e.w(0x1F4, 'ff', 250, r.choice([0, 250])); e.w(0xC0, 'ff', r.choice([0, 1]), 1)
+    e.w(0x8C, 'fi', r.choice([0, 1000, 500]), r.choice([0, 1])); e.w(0xB8, 'i', r.choice([0, 0x4000, 0x200]))
+    e.w(0x1F324, 'i', 0)
+    return []
+FULLOUT = [(PM + 0x10, 4, 'f32'), (PM + 0x38, 0x48, 'f32'), (PM + 0x80, 16, 'f32'), (PM + 0x90, 12, 'bytes'), (PM + 0x9C, 0x14, 'f32'),
+           (PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 4, 'bytes'), (PM + 0xCC, 4, 'f32'), (PM + 0xDC, 0x14, 'bytes'), (PM + 0x41940, 4, 'bytes')] + REC_OUT
+CASES += [dict(orig=0x1A5490, new='PM_PlayerMove', args=lambda r, u: (_full(r, u), [r.choice([0, 1])])[1], orig_regs={'ecx': 0}, out=FULLOUT, n=800)]
