@@ -904,3 +904,30 @@ void SV_Physics(void)
     }
     if (gGlobalVariables.force_retouch != 0.0f) gGlobalVariables.force_retouch = gGlobalVariables.force_retouch - 1.0f;
 }
+
+/* 0A6700: SV_Trace_Toss (ecx = ent, ebx = ignore): where a tossed copy of ent first hits something other than
+ * ignore, in 0.05 s steps.  SV_AddGravity inlined. */
+trace_t SV_Trace_Toss(edict_t *ent, edict_t *ignore)
+{
+    edict_t tempent, *tent = &tempent;
+    trace_t trace;
+    float end[3];
+    double save_frametime = host_frametime;
+    host_frametime = 0.05;
+    Q_memcpy(&tempent, ent, sizeof(edict_t));
+    do {
+        SV_CheckVelocity(tent);
+        SV_AddGravity(tent);
+        xreal ft = host_frametime;
+        for (int i = 0; i < 3; i++) tent->v.angles[i] = (float)(ft * tent->v.avelocity[i] + tent->v.angles[i]);
+        xreal move0 = (xreal)tent->v.velocity[0] * ft;
+        float move1 = (float)(tent->v.velocity[1] * ft), move2 = (float)(tent->v.velocity[2] * ft);
+        end[0] = (float)(tent->v.origin[0] + move0);
+        end[1] = tent->v.origin[1] + move1;
+        end[2] = tent->v.origin[2] + move2;
+        trace = SV_Move(tent->v.origin, tent->v.mins, tent->v.maxs, end, MOVE_NORMAL, tent, 0);
+        tent->v.origin[0] = trace.endpos[0]; tent->v.origin[1] = trace.endpos[1]; tent->v.origin[2] = trace.endpos[2];
+    } while (!trace.ent || trace.ent == ignore);
+    host_frametime = save_frametime;
+    return trace;
+}

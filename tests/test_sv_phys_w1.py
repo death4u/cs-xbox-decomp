@@ -305,3 +305,17 @@ def _physics(r, u):
 CASES += [
     dict(orig=0x0A6470, new='SV_Physics', args=_physics, out=EDICTS_OUT + [(GV_TIME, 0x10, 'bytes')], n=400),
 ]
+def _tracetoss(r, u):
+    p = _pushworld(r, u)
+    step_world(r, u, MOD, CN, PL)
+    u.mem_write(SCRATCH + 0x4000 + 0xD0, bytes(u.mem_read(MOD + 0xD0, 0xA0)))
+    wr_f(u, 0x379A04, 800.0); wr_f(u, 0x379A18, 2000.0)
+    u.mem_write(0x6CE0E0, struct.pack('<d', 0.1))
+    e = ED[r.randrange(2, 7)]
+    wr_f(u, e + O['velocity'], *[r.uniform(-300, 300) for _ in range(3)])
+    wr_f(u, e + O['avelocity'], *[r.uniform(-300, 300) for _ in range(3)])
+    wr_f(u, e + V + 0x11C, r.choice([0.0, 1.0, 0.5]))
+    return [TR, e, 0]   # (an ignore entity the toss keeps hitting loops forever, in the original too)
+CASES += [
+    dict(orig=0x0A6700, new='SV_Trace_Toss', args=_tracetoss, orig_regs={'ecx': 1, 'ebx': 2}, out=TRACE_OUT(TR) + [(0x6CE0E0, 8, 'bytes'), (0x63B074, 4, 'bytes')], n=300),
+]
