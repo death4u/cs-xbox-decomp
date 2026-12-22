@@ -1,0 +1,4 @@
+stricmp
+Q_snprintf
+Sys_Error
+decomp_missing
