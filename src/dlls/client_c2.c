@@ -7,7 +7,7 @@ GLOBAL(char, g_szConnectedName[128]);           /* 5CC540 */
 GLOBAL(void *, CWeaponBox_vtbl[]);              /* 34C528 */
 GLOBAL(void *, CArmoury_vtbl[]);                /* 34C428 */
 GLOBAL(unsigned char, g_bClientShield);         /* 552BA8: client side prediction: the local player has a shield */
-GLOBAL(CHostageManager *, g_pHostages);         /* 552B08 */
+GLOBAL(CShotStats *, g_pShotStats);         /* 552B08 */
 char *_itoa(int, char *, int);
 int isprint(int);
 int isspace(int);
@@ -88,7 +88,7 @@ void ClientDisconnect(edict_t *pEntity)
     pEntity->v.flags = DORMANT_ONLY;
     CBasePlayer *pPlayer = pEntity->pvPrivateData;
     if (pPlayer) {
-        V_CHostageManager_OnClientDisconnect(g_pHostages, pPlayer);
+        V_CShotStats_RemovePlayer(g_pShotStats, pPlayer);
         pPlayer->m_pfnThink = NULL;
     }
     UTIL_SetOrigin(&pEntity->v, pEntity->v.origin);

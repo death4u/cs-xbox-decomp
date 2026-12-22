@@ -404,3 +404,59 @@
 153710 GetClassPtr_CAmbientGeneric p c eax:p:pev
 153760 GetClassPtr_CEnvSound p c eax:p:pev
 1537B0 GetClassPtr_CSpeaker p c eax:p:pev
+# --- combat.cpp
+153800 CShotStats_BeginShot v r ecx:p:self s:p:pShooter s:p:pWeapon
+153890 CShotStats_AddHit v r ecx:p:self s:p:pVictim s:i:damage
+1538E0 CShotStats_EndShot v r ecx:p:self
+1539F0 CShotStats_RemovePlayer v r ecx:p:self s:p:pPlayer
+153A30 CGib_LimitVelocity v c eax:p:self
+153AC0 CGib_SpawnHeadGib v c edi:p:pevVictim
+153DD0 CGib_SpawnRandomGibs v c edi:p:pevVictim eax:i:cGibs s:i:human
+154130 CBaseMonster_HasHumanGibs i r ecx:p:self
+154160 CBaseMonster_HasAlienGibs i r ecx:p:self
+154190 CBaseMonster_FadeMonster v r ecx:p:self
+154210 CBaseMonster_GibMonster v r ecx:p:self
+154310 CBaseMonster_GetDeathActivity i r ecx:p:self
+1545C0 CBaseMonster_BecomeDead v r ecx:p:self
+154600 CBaseMonster_CallGibMonster v c esi:p:self
+1546E0 CBaseMonster_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+154820 CBaseEntity_SUB_StartFadeOut v r ecx:p:self
+154890 CBaseEntity_SUB_FadeOut v r ecx:p:self
+154900 CGib_WaitTillLand v r ecx:p:self
+1549D0 CGib_BounceGibTouch v r ecx:p:self s:p:pOther
+154B80 CGib_Spawn v r esi:p:self s:s:szGibModel
+154C90 CBaseMonster_TakeHealth i r ecx:p:self s:f:flHealth s:i:bitsDamageType
+154CE0 CBaseMonster_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+155020 CBaseMonster_DeadTakeDamage i r eax:p:self edi:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+155170 RadiusFlash v c s:f:srcx s:f:srcy s:f:srcz s:p:pevInflictor s:f:flDamage
+155510 RadiusDamage v c s:f:srcx s:f:srcy s:f:srcz s:p:pevInflictor eax:p:pevAttacker s:f:flDamage s:f:flRadius s:i:iClassIgnore s:i:bitsDamageType
+155680 RadiusDamage2 v c s:f:srcx s:f:srcy s:f:srcz edi:p:pevInflictor s:p:pevAttacker s:f:flDamage s:f:flRadius s:i:iClassIgnore s:i:bitsDamageType
+1559A0 CBaseMonster_RadiusDamage v r ebx:p:self s:p:pevInflictor esi:p:pevAttacker s:f:flDamage edx:i:iClassIgnore ecx:i:bitsDamageType
+155A50 CBaseMonster_FInViewConeEntity i r ecx:p:self s:p:pEntity
+155B80 CBaseMonster_FInViewCone i r ecx:p:self s:v:pOrigin
+155CA0 CBaseEntity_FVisible i r ecx:p:self s:p:pEntity
+155DA0 CBaseEntity_FVisibleVec i r ecx:p:self s:v:vecOrigin
+155E20 CBaseEntity_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+155F10 CBaseMonster_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+156040 GetShotDirection p r edi:p:pShooter ebx:o:result esi:o:vecSpread s:f:dirx s:f:diry s:f:dirz s:f:flSpread
+156310 FireBullets v r eax:i:cShots s:p:pShooter s:p:info
+156BA0 CBaseEntity_TraceBleed v r ecx:p:self s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+156DB0 CBaseMonster_BloodSplat v r esi:v:vecSrc edi:v:vecDir eax:i:HitLocation s:i:iVelocity
+130560 GetClassPtr_CGib p c eax:p:pev
+163990 CBreakable_MaterialSoundRandom v c s:p:pEdict edx:i:soundMaterial s:f:volume
+# --- explode.cpp
+156E30 spark_shower v c s:p:pev
+156E40 CShower_Spawn v r ecx:p:self
+156FC0 CShower_Think v r ecx:p:self
+157090 CShower_Touch v r ecx:p:self s:p:pOther
+157140 CEnvExplosion_Save i r ecx:p:self s:p:save
+157170 CEnvExplosion_Restore i r ecx:p:self s:p:restore
+1571C0 env_explosion v c s:p:pev
+1571D0 CEnvExplosion_KeyValue v r ecx:p:self s:p:pkvd
+1572E0 CEnvExplosion_Spawn v r ecx:p:self
+157350 CEnvExplosion_Precache v r ecx:p:self
+1573E0 CEnvExplosion_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1576D0 CEnvExplosion_Smoke v r ecx:p:self
+157780 ExplosionCreate v c ebx:v:center edi:v:angles s:p:pOwner s:i:magnitude s:i:doDamage s:f:flScale
+157870 GetClassPtr_CShower p c eax:p:pev
+1578C0 GetClassPtr_CEnvExplosion p c eax:p:pev
