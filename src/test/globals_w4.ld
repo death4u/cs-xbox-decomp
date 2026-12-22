@@ -70,3 +70,5 @@ S_StartStaticSound = 0x1011C0;
 CL_QueueEvent = 0x031390;
 cls_demoheader = 0x785470;
 g_currentDemoInfo = 0x7D6600;
+cls_demorecording = 0x785454;
+cls_demomessages = 0x785580;

@@ -54,3 +54,7 @@ def _wstart(r, u):
     u.mem_write(SCRATCH, struct.pack('<5I', 0, 0, SCRATCH + 0x100, 0x100, n))
     return [r.randrange(0, 0x100), SCRATCH]
 CASES += [dict(orig=0x020B80, new='CL_WriteDemoStartup', args=_wstart, orig_regs={'ebx': 1}, out=FSOUT[:1] + [(0x0C007000, 0x600, 'bytes')], n=100)]
+def _wmsg(r, u):
+    a = _wstart(r, u); u.mem_write(0x785454, struct.pack('<I', r.choice([0, 1, 1]))); u.mem_write(0x785580, struct.pack('<I', r.randrange(100)))
+    return a
+CASES += [dict(orig=0x020D20, new='CL_WriteDemoMessage', args=_wmsg, orig_regs={'ebx': 1}, out=FSOUT[:1] + [(0x0C007000, 0x600, 'bytes'), (0x785580, 4, 'bytes')], n=100)]

@@ -271,3 +271,20 @@ void CL_WriteDemoStartup(int start, sizebuf_t *msg)
     FS_Write(&len, 4, cls_demoheader);
     FS_Write(msg->data + start, len, cls_demoheader);
 }
+
+GLOBAL(int, cls_demorecording);           /* 785454 */
+GLOBAL(int, cls_demomessages);            /* 785580: messages recorded */
+
+/* 020D20: CL_WriteDemoMessage (ebx = msg) - a network message (from start on) into the demo */
+void CL_WriteDemoMessage(int start, sizebuf_t *msg)
+{
+    if (!cls_demorecording || !cls_demofile) return;
+    int len = msg->cursize - start;
+    if (len < 0) return;
+    cls_demomessages++;
+    CL_WriteDemoCmdHeader(dem_norewind);
+    FS_Write(&g_currentDemoInfo, sizeof(demo_info_t), cls_demofile);
+    CL_WriteDemoSequence(cls_demofile);
+    FS_Write(&len, 4, cls_demofile);
+    FS_Write(msg->data + start, len, cls_demofile);
+}
