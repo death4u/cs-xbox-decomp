@@ -3,7 +3,7 @@ __attribute__((weak)) int Q_strlen(const char *s) { int n = 0; while (s[n]) n++;
 __attribute__((weak)) void Q_memcpy(void *d, const void *s, int n) { for (int i = 0; i < n; i++) ((char *)d)[i] = ((const char *)s)[i]; }
 __attribute__((weak)) void Q_memset(void *d, int c, int n) { for (int i = 0; i < n; i++) ((char *)d)[i] = (char)c; }
 /* thunks into original functions not decompiled yet (register calls), weak so a decompiled version replaces them */
-struct hull_s; struct edict_s;
+struct hull_s; struct edict_s; struct trace_s;
 /* 08BAE0: SV_HullForStudioModel (ecx = maxs, edx = mins, eax = offset; ent, &numhulls on the stack) */
 __attribute__((weak)) struct hull_s *SV_HullForStudioModel(struct edict_s *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls)
 {
@@ -13,7 +13,7 @@ __attribute__((weak)) struct hull_s *SV_HullForStudioModel(struct edict_s *ent, 
     return r;
 }
 /* 077530: SV_SetGlobalTrace (eax = trace) */
-__attribute__((weak)) void SV_SetGlobalTrace(void *trace)
+__attribute__((weak)) void SV_SetGlobalTrace(struct trace_s *trace)
 {
     int d0, d1, d2;
     __asm__ volatile("call *%[f]" : "=a"(d0), "=c"(d1), "=d"(d2) : "0"(trace), [f]"r"(0x77530) : "memory", "cc");

@@ -29,7 +29,7 @@ GLOBAL(model_t *, sv_models[512]);              /* 620110: sv.models */
 GLOBAL(model_t *, sv_worldmodel);               /* 5EF8F0: sv.worldmodel */
 GLOBAL(edict_t *, sv_edicts);                   /* 62B420: sv.edicts */
 GLOBAL(double, sv_time);                        /* 5EF7D0: sv.time */
-GLOBAL(float, gGlobalVariables_time);           /* 63B000: gGlobalVariables.time */
+GLOBAL(globalvars_t, gGlobalVariables);        /* 63B000 */
 GLOBAL(char *, pr_strings);                     /* 3791EC */
 GLOBAL(int, g_groupop);                         /* 551ECC */
 GLOBAL(int, sv_touchlinks_busy);                /* 55203C */
@@ -141,7 +141,7 @@ void SV_TouchLinks(edict_t *ent, areanode_t *node)
                 test[2] = ent->v.origin[2] - offset[2];
                 if (SV_HullPointContents(hull, hull->firstclipnode, test) != CONTENTS_SOLID) continue;
             }
-            gGlobalVariables_time = (float)sv_time;
+            gGlobalVariables.time = (float)sv_time;
             gEntityInterface.pfnTouch(touch, ent);
         }
         if (node->axis == -1) return;
@@ -365,4 +365,172 @@ trace_t SV_ClipMoveToEntity(edict_t *ent, const float *start, const float *mins,
     trace_t goodtrace;
     SV_SingleClipMoveToEntity(ent, start, mins, maxs, end, &goodtrace);
     return goodtrace;
+}
+
+/* the game DLL's NEW_DLL_FUNCTIONS */
+typedef struct {
+    void (*pfnOnFreeEntPrivateData)(edict_t *);
+    void (*pfnGameShutdown)(void);
+    int (*pfnShouldCollide)(edict_t *, edict_t *);
+} NEW_DLL_FUNCTIONS_w1;
+GLOBAL(NEW_DLL_FUNCTIONS_w1, gNewDLLFunctions); /* 5EF4C0 */
+
+#define kRenderNormal 0
+
+/* 0B8760: SV_ClipToLinks: mins and maxs enclose the entire area swept by the move */
+void SV_ClipToLinks(areanode_t *node, moveclip_t *clip)
+{
+    for (;;) {
+        link_t *l, *next;
+        for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next) {
+            next = l->next;
+            edict_t *touch = EDICT_FROM_AREA(l);
+            if (touch->v.groupinfo && clip->passedict && clip->passedict->v.groupinfo) {
+                if (g_groupop == 0) { if (!(touch->v.groupinfo & clip->passedict->v.groupinfo)) continue; }
+                else if (g_groupop == 1 && (touch->v.groupinfo & clip->passedict->v.groupinfo)) continue;
+            }
+            if (touch->v.solid == SOLID_NOT || touch == clip->passedict) continue;
+            if (touch->v.solid == SOLID_TRIGGER) Sys_Error("Trigger in clipping list");
+            if (gNewDLLFunctions.pfnShouldCollide && !gNewDLLFunctions.pfnShouldCollide(touch, clip->passedict)) return;
+            if (touch->v.solid == SOLID_BSP) {
+                if ((touch->v.flags & FL_MONSTERCLIP) && !clip->monsterClipBrush) continue;
+            } else if (clip->type == MOVE_NOMONSTERS && touch->v.movetype != MOVETYPE_PUSHSTEP) continue;
+            if (clip->ignoretrans && touch->v.rendermode != kRenderNormal && !(touch->v.flags & FL_WORLDBRUSH)) continue;
+            if (clip->boxmins[0] > touch->v.absmax[0] || clip->boxmins[1] > touch->v.absmax[1] ||
+                clip->boxmins[2] > touch->v.absmax[2] || clip->boxmaxs[0] < touch->v.absmin[0] ||
+                clip->boxmaxs[1] < touch->v.absmin[1] || clip->boxmaxs[2] < touch->v.absmin[2]) continue;
+            if (clip->passedict && clip->passedict->v.size[0] != 0.0f && touch->v.size[0] == 0.0f) continue;
+            if (clip->trace.allsolid) return;
+            if (clip->passedict && (touch->v.owner == clip->passedict || clip->passedict->v.owner == touch)) continue;
+            trace_t trace;
+            if (touch->v.flags & FL_MONSTER) trace = SV_ClipMoveToEntity(touch, clip->start, clip->mins2, clip->maxs2, clip->end);
+            else trace = SV_ClipMoveToEntity(touch, clip->start, clip->mins, clip->maxs, clip->end);
+            if (trace.allsolid || trace.startsolid || trace.fraction < clip->trace.fraction) {
+                int startsolid = clip->trace.startsolid;
+                trace.ent = touch;
+                clip->trace = trace;
+                if (startsolid) clip->trace.startsolid = 1;
+            }
+        }
+        if (node->axis == -1) return;
+        if (clip->boxmaxs[node->axis] > node->dist) SV_ClipToLinks(node->children[0], clip);
+        if (!(clip->boxmins[node->axis] < node->dist)) return;
+        node = node->children[1];
+    }
+}
+
+/* 0B8A40: SV_ClipToWorldbrush: like SV_ClipToLinks for the FL_WORLDBRUSH bmodels only */
+void SV_ClipToWorldbrush(areanode_t *node, moveclip_t *clip)
+{
+    for (;;) {
+        link_t *l, *next;
+        for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next) {
+            next = l->next;
+            edict_t *touch = EDICT_FROM_AREA(l);
+            if (touch->v.solid != SOLID_BSP || touch == clip->passedict || !(touch->v.flags & FL_WORLDBRUSH)) continue;
+            if (clip->boxmins[0] > touch->v.absmax[0] || clip->boxmins[1] > touch->v.absmax[1] ||
+                clip->boxmins[2] > touch->v.absmax[2] || clip->boxmaxs[0] < touch->v.absmin[0] ||
+                clip->boxmaxs[1] < touch->v.absmin[1] || clip->boxmaxs[2] < touch->v.absmin[2]) continue;
+            if (clip->trace.allsolid) return;
+            trace_t trace = SV_ClipMoveToEntity(touch, clip->start, clip->mins, clip->maxs, clip->end);
+            if (trace.allsolid || trace.startsolid || trace.fraction < clip->trace.fraction) {
+                int startsolid = clip->trace.startsolid;
+                trace.ent = touch;
+                clip->trace = trace;
+                if (startsolid) clip->trace.startsolid = 1;
+            }
+        }
+        if (node->axis == -1) return;
+        if (clip->boxmaxs[node->axis] > node->dist) SV_ClipToWorldbrush(node->children[0], clip);
+        if (!(clip->boxmins[node->axis] < node->dist)) return;
+        node = node->children[1];
+    }
+}
+
+/* 0B8BF0: SV_MoveBounds (ecx = end, ebx = maxs, edi = boxmins, esi = boxmaxs; start, mins on the stack) */
+void SV_MoveBounds(const float *start, const float *mins, const float *maxs, const float *end, float *boxmins, float *boxmaxs)
+{
+    for (int i = 0; i < 3; i++) {
+        if (end[i] > start[i]) {
+            boxmins[i] = (float)((xreal)start[i] + mins[i] - 1.0f);
+            boxmaxs[i] = (float)((xreal)end[i] + maxs[i] + 1.0f);
+        } else {
+            boxmins[i] = (float)((xreal)end[i] + mins[i] - 1.0f);
+            boxmaxs[i] = (float)((xreal)start[i] + maxs[i] + 1.0f);
+        }
+    }
+}
+
+/* 0B8CC0: SV_MoveNoEnts: the world and the FL_WORLDBRUSH bmodels only (edx = end; the rest on the stack) */
+trace_t SV_MoveNoEnts(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict)
+{
+    moveclip_t clip;
+    float worldEndPoint[3], worldFraction;
+    Q_memset(&clip, 0, sizeof(clip));
+    SV_SingleClipMoveToEntity(sv_edicts, start, mins, maxs, end, &clip.trace);
+    if (clip.trace.fraction != 0.0f) {
+        worldEndPoint[0] = clip.trace.endpos[0]; worldEndPoint[1] = clip.trace.endpos[1]; worldEndPoint[2] = clip.trace.endpos[2];
+        worldFraction = clip.trace.fraction;
+        clip.trace.fraction = 1.0f;
+        clip.start = start;
+        clip.end = worldEndPoint;
+        clip.mins = mins;
+        clip.maxs = maxs;
+        clip.type = type & 0xFF;
+        clip.ignoretrans = type >> 8;
+        clip.passedict = passedict;
+        clip.monsterClipBrush = 0;
+        for (int i = 0; i < 3; i++) { clip.mins2[i] = mins[i]; clip.maxs2[i] = maxs[i]; }
+        SV_MoveBounds(start, clip.mins2, clip.maxs2, worldEndPoint, clip.boxmins, clip.boxmaxs);
+        SV_ClipToWorldbrush(sv_areanodes, &clip);
+        gGlobalVariables.trace_ent = clip.trace.ent;
+        clip.trace.fraction = worldFraction * clip.trace.fraction;
+    }
+    return clip.trace;
+}
+
+/* 0B8EF0: SV_Move (edx = end; the rest on the stack) */
+trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush)
+{
+    moveclip_t clip;
+    float worldEndPoint[3], worldFraction;
+    Q_memset(&clip, 0, sizeof(clip));
+    SV_SingleClipMoveToEntity(sv_edicts, start, mins, maxs, end, &clip.trace);
+    if (clip.trace.fraction != 0.0f) {
+        worldEndPoint[0] = clip.trace.endpos[0]; worldEndPoint[1] = clip.trace.endpos[1]; worldEndPoint[2] = clip.trace.endpos[2];
+        worldFraction = clip.trace.fraction;
+        clip.trace.fraction = 1.0f;
+        clip.start = start;
+        clip.end = worldEndPoint;
+        clip.mins = mins;
+        clip.maxs = maxs;
+        clip.type = type & 0xFF;
+        clip.ignoretrans = type >> 8;
+        clip.passedict = passedict;
+        clip.monsterClipBrush = monsterClipBrush;
+        if (type == MOVE_MISSILE) {
+            for (int i = 0; i < 3; i++) { clip.mins2[i] = -15.0f; clip.maxs2[i] = 15.0f; }
+        } else {
+            for (int i = 0; i < 3; i++) { clip.mins2[i] = mins[i]; clip.maxs2[i] = maxs[i]; }
+        }
+        SV_MoveBounds(start, clip.mins2, clip.maxs2, worldEndPoint, clip.boxmins, clip.boxmaxs);
+        SV_ClipToLinks(sv_areanodes, &clip);
+        gGlobalVariables.trace_ent = clip.trace.ent;
+        clip.trace.fraction = worldFraction * clip.trace.fraction;
+    }
+    return clip.trace;
+}
+
+void SV_SetGlobalTrace(trace_t *trace);
+
+/* 0B7E10: SV_TestEntityPosition (eax = ent): the entity it is stuck in, if any */
+edict_t *SV_TestEntityPosition(edict_t *ent)
+{
+    trace_t trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, ent->v.origin, MOVE_NORMAL, ent,
+                            (ent->v.flags & FL_MONSTERCLIP) != 0);
+    if (trace.startsolid) {
+        SV_SetGlobalTrace(&trace);
+        return trace.ent;
+    }
+    return 0;
 }

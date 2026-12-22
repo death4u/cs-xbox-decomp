@@ -143,6 +143,43 @@ _Static_assert(__builtin_offsetof(entvars_t, groupinfo) == 0x240, "groupinfo");
 _Static_assert(__builtin_offsetof(model_t, hulls) == 0xD0, "hulls");
 _Static_assert(sizeof(mnode_t) == 0x34 && sizeof(mleaf_t) == 0x3C, "bsp nodes");
 
+typedef struct moveclip_s {
+    vec3_t boxmins, boxmaxs;        /* enclose the test object along the entire move */
+    float *mins, *maxs;             /* size of the moving object */
+    vec3_t mins2, maxs2;            /* size when clipping against monsters */
+    const float *start, *end;
+    trace_t trace;                  /* +40 */
+    short type, ignoretrans;        /* +78 */
+    edict_t *passedict;             /* +7C */
+    qboolean monsterClipBrush;      /* +80 */
+} moveclip_t;
+_Static_assert(sizeof(moveclip_t) == 0x84, "moveclip");
+
+#define MOVE_NORMAL 0
+#define MOVE_NOMONSTERS 1
+#define MOVE_MISSILE 2
+#define FL_MONSTER (1 << 5)
+#define FL_MONSTERCLIP (1 << 23)
+#define FL_WORLDBRUSH (1 << 25)
+
+typedef struct globalvars_s {
+    float time, frametime, force_retouch;
+    string_t mapname, startspot;
+    float deathmatch, coop, teamplay, serverflags, found_secrets;
+    vec3_t v_forward, v_up, v_right;
+    float trace_allsolid, trace_startsolid, trace_fraction;     /* +4C */
+    vec3_t trace_endpos, trace_plane_normal;
+    float trace_plane_dist;
+    edict_t *trace_ent;                                         /* +74 */
+    float trace_inopen, trace_inwater;
+    int trace_hitgroup, trace_flags;
+    int msg_entity, cdAudioTrack, maxClients, maxEntities;
+    const char *pStringBase;
+    void *pSaveData;
+    vec3_t vecLandmarkOffset;
+} globalvars_t;
+_Static_assert(__builtin_offsetof(globalvars_t, trace_ent) == 0x74, "globalvars");
+
 /* utilities of the original (common.c), register calls there */
 int Q_strlen(const char *s);
 void Q_memcpy(void *dst, const void *src, int n);
