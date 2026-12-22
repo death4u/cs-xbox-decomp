@@ -7,3 +7,4 @@ gMultiDamage = 0x5283D8;
 g_pLagCompensation = 0x552B08;
 TEXTURETYPE_PlaySound = 0x152DD0;
 CMP5N_vtable = 0x35BF38;
+CELITE_vtable = 0x35B868;

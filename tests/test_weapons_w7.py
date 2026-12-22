@@ -5,6 +5,10 @@ from test_weapons_w3 import (eng, w_fields, OBJ, spawn, precache, iteminfo, depl
                              fact, maxspeed, reload_zoom, grenade_setup, grenade, grenade_arg, weapon_basics, rifle, rifle2,
                              deploy_rnd, msg_setup)
 CASES = []
+def fire_semi(r, u):
+    """fire() with the shot counter mostly at 0 (semi-automatic weapons fire only the first shot of a pull)"""
+    a = fire(r, u); wr(u, W + 0x124, 'i', r.choice([-1, 0, 0, 0, 3])); wr(u, W + 0xD8, 'i', r.choice([0, 1, 2, 7])); return a
+def semi(c): return dict(c, args=fire_semi, n=300)
 def fire4(r, u):
     fire_setup(r, u)
     return [W, f2i(r.uniform(0, 0.5)), f2i(r.choice([0.1, 0.0825, 0.25])), r.choice([0, 1, 1, 2])]
@@ -20,6 +24,7 @@ CASES += weapon_basics('CM4A1', 0x1C7D80, 0x1C7F80, 0x1C7FE0, 0x1C8060, 0x1C8900
     std(0x1C80D0, 'CM4A1_SecondaryAttack', grenade, ret=None), std(0x1C8890, 'CM4A1_WeaponIdle', grenade, ret=None)]
 
 CASES += weapon_basics('CDEAGLE', 0x1C8960, 0x1C8AE0, 0x1C8B80, 0x1C8B40, 0x1C9060, 0x1C89D0) + rifle2('CDEAGLE', 0x1C8BC0, 0x1C8C70, 0x1C8FE0, 0x1C9030)
+CASES += [semi(c) for c in CASES if c['new'] == 'CDEAGLE_DEAGLEFire']
 
 # knife: traces, the hit entity, lag compensation, multi-damage
 ENT, ENTVT, LAG, LAGVT, ED2 = SCRATCH + 0x20000, SCRATCH + 0x20800, SCRATCH + 0x21000, SCRATCH + 0x21800, SCRATCH + 0x22000
@@ -85,6 +90,10 @@ CASES += [
 
 CASES += weapon_basics('CMP5N', 0x1CA220, 0x1CA3A0, 0x1CA400, 0x1CA450, 0x1CA910, 0x1CA290)[:3] + [fact(0x1CA910, 'weapon_mp5navy'),
     std(0x1CA450, 'CMP5N_DeployViewModel', deploy), std(0x1CA290, 'CMP5N_Precache', precache, ret=None)] + rifle('CMP5N', 0x1CA490, 0x1CA4D0, 0x1CA8B0)
+
+CASES += weapon_basics('CELITE', 0x1CA970, 0x1CAB50, 0x1CABB0, 0x1CAC10, 0x1CB300, 0x1CA9E0) + rifle2('CELITE', 0x1CAC60, 0x1CAD10, 0x1CB250) + [
+    std(0x1CB2A0, 'CELITE_WeaponIdle', grenade, ret=None)]
+CASES += [semi(c) for c in CASES if c['new'] == 'CELITE_ELITEFire']
 
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]
