@@ -2,7 +2,7 @@
 #include "player_c2.h"
 
 GLOBAL(cvar_c2_t, cv_mp_logdetail);              /* 37D63C */
-GLOBAL(ItemInfo, g_ItemInfoArray[32]);           /* 527D40 */
+
 GLOBAL(short, g_sModelIndexRadio);               /* 527D30 */
 
 /* 116AA0: LinkUserMessages */
@@ -374,4 +374,199 @@ void LogAttack(CBasePlayer *pAttacker, CBasePlayer *pVictim, int teamAttack, int
     UTIL_LogPrintf("\"%s<%i><%s><%s>\" attacked \"%s<%i><%s><%s>\" with \"%s\" (damage \"%d\") (damage_armor \"%d\") (health \"%d\") (armor \"%d\")\n",
         STRING(pAttacker->pev->netname), attackerId, attackerAuth, attackerTeam, victimName, victimId, victimAuth, victimTeam,
         weaponName, healthHit, armorHit, newHealth, newArmor);
+}
+
+/* the damage event for HLTV and spectators, and the new health for HLTV */
+static void TakeDamageMessages(CBasePlayer *self, entvars_t *pevInflictor)
+{
+    MESSAGE_BEGIN(MSG_SPEC, SVC_DIRECTOR, NULL, NULL);
+    WRITE_BYTE(9);
+    WRITE_BYTE(DRC_CMD_EVENT);
+    WRITE_SHORT(g_engfuncs.pfnIndexOfEdict(ENT(self->pev)));
+    WRITE_SHORT(g_engfuncs.pfnIndexOfEdict(ENT(pevInflictor)));
+    WRITE_LONG(5);
+    MESSAGE_END();
+    MESSAGE_BEGIN(MSG_SPEC, gmsgHLTV, NULL, NULL);
+    WRITE_BYTE(g_engfuncs.pfnIndexOfEdict(ENT(self->pev)));
+    WRITE_BYTE((int)(self->pev->health > 0 ? self->pev->health : 0) | 0x80);
+    MESSAGE_END();
+}
+
+/* damage-over-time countdowns restart for every type of damage taken */
+static void ResetTimeBasedDamage(CBasePlayer *self, int bitsDamageType)
+{
+    for (int i = 0; i < 8; i++)
+        if (bitsDamageType & (DMG_PARALYZE << i)) self->m_rgbTimeBasedDamage[i] = 0;
+}
+
+/* 117EB0: CBasePlayer_TakeDamage */
+int CBasePlayer_TakeDamage(CBasePlayer *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType)
+{
+    entvars_t *pev = self->pev;
+    float flRatio = 0.5f, flBonus = 0.5f, flShieldRatio = 0;
+    int bTeamAttack = FALSE, armorHit = 0, damage;
+    CBasePlayer *pAttack = NULL;
+
+    if (g_fClientSide) return 0;
+    if (self->m_LastHitGroup == HITGROUP_SHIELD && !(bitsDamageType & (DMG_EXPLOSION | DMG_BLAST))) return 0;
+    if (bitsDamageType & (DMG_EXPLOSION | DMG_BLAST | DMG_FALL)) self->m_LastHitGroup = HITGROUP_GENERIC;
+    if (pev->weapons & (1 << WEAPON_SHIELDGUN)) flShieldRatio = 0.2f;
+    if (self->m_bIsVIP == TRUE) flRatio = 0.25f;
+
+    if (bitsDamageType & (DMG_EXPLOSION | DMG_BLAST)) {
+        if (!V_CBaseEntity_IsAlive(self)) return 0;
+        if ((bitsDamageType & DMG_EXPLOSION) && FStrEq(STRING(GetClassPtr_CBaseEntity(pevInflictor)->pev->classname), "grenade")) {
+            CGrenade *pGrenade = GetClassPtr_CGrenade(pevInflictor);
+            if (g_engfuncs.pfnCVarGetFloat("mp_friendlyfire") != 0) {
+                if (pGrenade->m_iTeam == self->m_iTeam) bTeamAttack = TRUE;
+                pAttack = (CBasePlayer *)CBaseEntity_InstanceVars(pevAttacker);
+            } else if (pGrenade->m_iTeam == self->m_iTeam && VARS(ENT(pev)) != pevAttacker) return 0;
+        }
+        if (!FNullEnt(ENT(pevInflictor)))
+            for (int i = 0; i < 3; i++) self->m_vBlastVector[i] = pev->origin[i] - pevInflictor->origin[i];
+
+        if (pev->armorvalue != 0 && CBasePlayer_IsArmored(self, self->m_LastHitGroup)) {
+            xreal flNew = (xreal)flRatio * flDamage;
+            float flArmor = (flDamage - flNew) * 0.5f;
+            if (flArmor > pev->armorvalue) {     /* more than the armor can take */
+                armorHit = (int)flArmor;
+                flNew = (xreal)flDamage - pev->armorvalue;
+                pev->armorvalue = 0;
+            } else {
+                int oldArmor = (int)pev->armorvalue;
+                pev->armorvalue = (xreal)pev->armorvalue - flArmor;
+                armorHit = oldArmor - (int)pev->armorvalue;
+            }
+            flDamage = flNew;
+            if (pev->armorvalue <= 0) self->m_iKevlar = ARMOR_NONE;
+            CBasePlayer_Pain(self, self->m_LastHitGroup, TRUE);
+        } else CBasePlayer_Pain(self, self->m_LastHitGroup, FALSE);
+
+        damage = (int)flDamage;
+        self->m_lastDamageAmount = damage;
+        if (damage < pev->health) {
+            CBasePlayer_SetAnimation(PLAYER_FLINCH, self);
+            CBasePlayer_Pain(self, self->m_LastHitGroup, FALSE);
+        } else if (bitsDamageType & DMG_BLAST) self->m_bKilledByBomb = TRUE;
+        else if (bitsDamageType & DMG_EXPLOSION) self->m_bKilledByGrenade = TRUE;
+
+        const char *weapon = GetKillerWeaponName(pevInflictor, pevAttacker);
+        LogAttack(pAttack, self, bTeamAttack, damage, armorHit, (int)pev->health - damage, (int)pev->armorvalue, weapon);
+        int bTookDamage = CBaseMonster_TakeDamage((CBaseMonster *)self, pevInflictor, pevAttacker, damage, bitsDamageType);
+        ResetTimeBasedDamage(self, bitsDamageType);
+        V_CShotStats_AddHit(g_pShotStats, self, damage);
+        TakeDamageMessages(self, pevInflictor);
+        g_engfuncs.pfnAlertMessage(at_console, "EXPLOSION DAMAGE\n");
+        return bTookDamage;
+    }
+
+    CBaseEntity *pAttacker = CBaseEntity_InstanceVars(pevAttacker);
+    if (!V_CHalfLifeMultiplay_FPlayerCanTakeDamage(g_pGameRules, self, pAttacker) && !FStrEq(STRING(pevInflictor->classname), "grenade")) return 0;
+    if ((bitsDamageType & DMG_BLAST) && V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules)) flBonus = 1.0f;     /* never: handled above */
+    if (!V_CBaseEntity_IsAlive(self)) return 0;
+
+    pAttacker = GetClassPtr_CBaseEntity(pevAttacker);
+    if (pAttacker && V_CBaseEntity_IsPlayer(pAttacker)) {
+        pAttack = GetClassPtr_CBasePlayer(pevAttacker);
+        if (pAttack->m_iTeam == self->m_iTeam) {
+            if (!(self->m_flDisplayHistory & DHF_FRIEND_INJURED)) {
+                self->m_flDisplayHistory |= DHF_FRIEND_INJURED;
+                CBasePlayer_HintMessage(pAttack, "#Hint_try_not_to_injure_teammates", FALSE);
+            }
+            bTeamAttack = TRUE;
+            if (pAttack->m_flLastAttackedTeammate + 0.6 < gpGlobals->time) {
+                pAttack->m_flLastAttackedTeammate = gpGlobals->time;
+                CBaseEntity *pEntity = NULL;
+                while ((pEntity = UTIL_FindEntityByClassname(pEntity, "player")) != NULL && !FNullEnt(ENT(pEntity->pev))) {
+                    CBasePlayer *pPlayer = GetClassPtr_CBasePlayer(pEntity->pev);
+                    if (pPlayer->m_iTeam != self->m_iTeam) continue;
+                    const char *name = STRING(pAttack->pev->netname);
+                    if (g_fClientSide) continue;
+                    MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(pPlayer->pev));
+                    WRITE_BYTE(HUD_PRINTTALK);
+                    WRITE_STRING("#Game_teammate_attack");
+                    if (name) WRITE_STRING(name);
+                    MESSAGE_END();
+                }
+            }
+        }
+        if (pAttack->m_iTeam == self->m_iTeam) flDamage *= 0.35;
+
+        int iGunType = 0;    /* sic: uninitialized in the original without an active item */
+        if (pAttack->m_pActiveItem) {     /* armor penetration */
+            iGunType = ((CBasePlayerItem *)pAttack->m_pActiveItem)->m_iId;
+            flRatio += flShieldRatio;
+            switch (iGunType) {
+            case WEAPON_AUG:
+            case WEAPON_FAMAS:
+            case WEAPON_M4A1:
+            case WEAPON_SG552: flRatio *= 1.4; break;
+            case WEAPON_AWP: flRatio *= 1.95; break;
+            case WEAPON_G3SG1: flRatio *= 1.65; break;
+            case WEAPON_SG550: flRatio *= 1.45; break;
+            case WEAPON_ELITE:
+            case WEAPON_GLOCK18: flRatio *= 1.05; break;
+            case WEAPON_MAC10: flRatio *= 0.95; break;
+            case WEAPON_P228: flRatio *= 1.25; break;
+            case WEAPON_SCOUT:
+            case WEAPON_KNIFE: flRatio *= 1.7; break;
+            case WEAPON_GALIL:
+            case WEAPON_AK47: flRatio *= 1.55; break;
+            case WEAPON_SHIELDGUN:
+            case WEAPON_FIVESEVEN:
+            case WEAPON_M249:
+            case WEAPON_DEAGLE:
+            case WEAPON_P90: flRatio *= 1.5; break;
+            }
+        }
+
+        int hitgroup = self->m_LastHitGroup;
+        if (CBasePlayer_ShouldDoLargeFlinch(self, hitgroup, iGunType)) {
+            if (Vector_Length(pev->velocity) < 300.0f) {      /* knock the victim back */
+                float direction[3], push[3];
+                for (int i = 0; i < 3; i++) direction[i] = pev->origin[i] - pAttack->pev->origin[i];
+                Vector_Normalize(direction, push);
+                self->m_flVelocityModifier = 0.65f;
+                for (int i = 0; i < 3; i++) {
+                    push[i] *= 170.0f;
+                    pev->velocity[i] += push[i];
+                }
+            }
+            CBasePlayer_SetAnimation(PLAYER_LARGE_FLINCH, self);
+        } else {
+            self->m_flVelocityModifier = 0.5f;
+            self->m_bHighDamage = flDamage > (hitgroup == HITGROUP_HEAD ? 60.0f : 20.0f);
+            CBasePlayer_SetAnimation(PLAYER_FLINCH, self);
+        }
+    }
+
+    self->m_lastDamageAmount = (int)flDamage;
+    if (pev->armorvalue != 0 && !(bitsDamageType & (DMG_FALL | DMG_DROWN)) && CBasePlayer_IsArmored(self, self->m_LastHitGroup)) {
+        xreal flNew = (xreal)flRatio * flDamage;
+        float flArmor = (flDamage - flNew) * flBonus;
+        if (flArmor > pev->armorvalue) {
+            armorHit = (int)flArmor;
+            flNew = flDamage - 1.0f / (xreal)flBonus * pev->armorvalue;
+            pev->armorvalue = 0;
+        } else {
+            int oldArmor = (int)pev->armorvalue;
+            if (flArmor < 0) flArmor = 1.0f;
+            pev->armorvalue = (xreal)pev->armorvalue - flArmor;
+            armorHit = oldArmor - (int)pev->armorvalue;
+        }
+        flDamage = flNew;
+        if (pev->armorvalue <= 0) self->m_iKevlar = ARMOR_NONE;
+        CBasePlayer_Pain(self, self->m_LastHitGroup, TRUE);
+    } else CBasePlayer_Pain(self, self->m_LastHitGroup, FALSE);
+
+    damage = (int)flDamage;
+    const char *weapon = GetKillerWeaponName(pevInflictor, pevAttacker);
+    LogAttack(pAttack, self, bTeamAttack, damage, armorHit, (int)pev->health - damage, (int)pev->armorvalue, weapon);
+    int bTookDamage = CBaseMonster_TakeDamage((CBaseMonster *)self, pevInflictor, pevAttacker, damage, bitsDamageType);
+    ResetTimeBasedDamage(self, bitsDamageType);
+    TakeDamageMessages(self, pevInflictor);
+    self->m_bitsDamageType |= bitsDamageType;
+    self->m_bitsHUDDamage = -1;      /* make the health update the damage display */
+    V_CShotStats_AddHit(g_pShotStats, self, damage);
+    return bTookDamage;
 }

@@ -58,3 +58,33 @@
 14B610 UTIL_BloodDrips v c esi:v:origin ecx:i:color eax:i:amount
 14B9B0 UTIL_Sparks v c esi:v:position
 136900 AddMultiDamage v c eax:p:pevInflictor esi:p:pEntity s:f:flDamage ecx:i:bitsDamageType
+117EB0 CBasePlayer_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+118AF0 CBasePlayer_PackDeadPlayerItems v r s:p:self
+118D00 CBasePlayer_GiveDefaultItems v c eax:p:self
+118DB0 CBasePlayer_RemoveAllItems v r eax:p:self s:i:removeSuit
+119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
+119120 CBasePlayer_SetProgressBarTime v c eax:p:self ebx:i:time
+119310 BombTargetFlash_Set v c eax:p:player
+1193D0 RescueZoneIcon_Set v c esi:p:player
+1194A0 RescueZoneIcon_Clear v c esi:p:player
+119500 EscapeZoneIcon_Set v c esi:p:player
+1195D0 EscapeZoneIcon_Clear v c esi:p:player
+119630 VIP_SafetyZoneIcon_Set v c esi:p:player
+119760 VIP_SafetyZoneIcon_Clear v c esi:p:player
+1197C0 CBasePlayer_SendFOV v r esi:p:self s:i:fov
+119820 GetWeaponName s c ebx:p:pevInflictor edi:p:pevKiller
+11A340 CBasePlayer_SetAnimation v r ecx:i:playerAnim s:p:self
+125730 CBasePlayer_IsArmored i c ecx:p:self edx:i:nHitGroup
+125770 CBasePlayer_ShouldDoLargeFlinch i r ecx:p:self eax:i:nHitGroup s:i:nGunType
+125B50 GetClassPtr_CBaseEntity p c eax:p:pev
+125BA0 GetClassPtr_CGrenade p c eax:p:pev
+154CE0 CBaseMonster_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+12A750 CBaseEntity_Create p c eax:s:szName ebx:v:vecOrigin edi:v:vecAngles s:p:pentOwner
+139440 CWeaponBox_Kill v r ecx:p:self
+139B40 CWeaponBox_PackWeapon i c edi:p:self esi:p:pWeapon
+139C70 CWeaponBox_GiveAmmo i r s:p:self s:i:iCount eax:s:szName s:i:iMax s:o:pIndex
+1367F0 MaxAmmoCarry i c edx:i:iszName
+120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
+11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
+123140 CBasePlayer_ResetAutoaim v c esi:p:self
+0CA6F0 ClientUI_Command v c edx:s:command

@@ -19,3 +19,41 @@ class CHalfLifeMultiplay
 class CCSBot : CBasePlayer
   0x950 float m_x950
 virtual CBasePlayer 86 i IsBot
+
+typedef struct { int m_count, m_head, m_tail, m_x0C; const char *m_messages[8]; } CHintMessageQueue
+class CBaseMonster : CBaseToggle
+  0x140 unsigned char m_rgbTimeBasedDamage[8]
+class CBasePlayer : CBaseMonster
+  0x1C4 unsigned char m_bHighDamage
+  0x1C8 float m_flVelocityModifier
+  0x1E8 unsigned char m_bHasPrimary
+  0x31D unsigned char m_bHasC4
+  0x31E unsigned char m_bHasDefuser
+  0x31F unsigned char m_bKilledByBomb
+  0x320 vec3_t m_vBlastVector
+  0x32C unsigned char m_bKilledByGrenade
+  0x330 CHintMessageQueue m_hintMessageQueue
+  0x375 unsigned char m_bIsVIP
+  0x3A4 float m_flLastAttackedTeammate
+  0x5E4 int m_iClientFOV
+  0x720 int m_fOnTarget
+  0x728 int m_iWeaponsLeft
+  0x8B1 unsigned char m_bShowHints
+class CGrenade : CBaseMonster
+  0x1C0 int m_iTeam
+class CShotStats
+  0x0 void **vtbl
+virtual CShotStats 1 v RemovePlayer p
+virtual CShotStats 2 v BeginShot p p
+virtual CShotStats 3 v AddHit p i
+virtual CShotStats 4 v EndShot
+virtual CHalfLifeMultiplay 6 i IsMultiplayer
+virtual CHalfLifeMultiplay 16 i FPlayerCanTakeDamage p p
+virtual CHalfLifeMultiplay 48 i DeadPlayerWeapons p
+virtual CHalfLifeMultiplay 49 i DeadPlayerAmmo p
+virtual CBasePlayer 87 v UpdateClientData
+virtual CBasePlayerItem 66 i GetItemInfo p
+virtual CBasePlayerItem 74 v Holster i
+virtual CBasePlayerItem 80 v Drop
+virtual CBasePlayerItem 83 i PrimaryAmmoIndex
+virtual CBasePlayerItem 88 i iItemSlot
