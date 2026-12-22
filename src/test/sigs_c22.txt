@@ -29,7 +29,7 @@
 129D80 SaveWriteFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
 129DB0 SaveReadFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
 129DE0 EHANDLE_Get p c ecx:p:self
-129E00 EHANDLE_Set v c edx:p:self eax:p:entity
+129E00 EHANDLE_Set p c edx:p:self eax:p:entity
 129E30 EHANDLE_IsValid i c edx:p:self
 129E60 CBaseEntity_TakeHealth i r ecx:p:self s:f:health s:i:bitsDamageType
 129EE0 CBaseEntity_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType

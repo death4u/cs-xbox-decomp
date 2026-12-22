@@ -97,7 +97,7 @@ void CRestore_CRestore(CRestore *self, SAVERESTOREDATA *pdata);
 int DispatchSpawn(edict_t *pent);
 CBaseEntity *FindGlobalEntity(string_t classname, string_t globalname);
 void *EHANDLE_Get(const EHANDLE *self);
-void EHANDLE_Set(EHANDLE *self, void *entity);
+void *EHANDLE_Set(EHANDLE *self, void *entity);
 int EHANDLE_IsValid(const EHANDLE *self);
 void SetObjectCollisionBox(entvars_t *pev);
 int CBaseEntity_Save(void *self, void *save);

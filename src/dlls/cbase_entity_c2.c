@@ -240,8 +240,8 @@ void *EHANDLE_Get(const EHANDLE *self)
     return NULL;
 }
 
-/* 129E00: EHANDLE_Set (operator =) */
-void EHANDLE_Set(EHANDLE *self, void *entity)
+/* 129E00: EHANDLE_Set (operator =: returns the entity, not the handle) */
+void *EHANDLE_Set(EHANDLE *self, void *entity)
 {
     if (entity) {
         edict_t *ed = ENT(((CBaseEntity *)entity)->pev);
@@ -251,6 +251,7 @@ void EHANDLE_Set(EHANDLE *self, void *entity)
         self->m_pent = NULL;
         self->m_serialnumber = 0;
     }
+    return entity;
 }
 
 /* 129E30: EHANDLE_IsValid (operator int: compares the edict, not the object) */
