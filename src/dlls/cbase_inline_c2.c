@@ -184,4 +184,4 @@ float CHalfLifeMultiplay_GetRoundRemainingTime(CHalfLifeMultiplay *self)
 }
 
 /* 116A80: CCSBot_IsBlind */
-int CCSBot_IsBlind(CCSBot *self) { return gpGlobals->time < self->m_blindUntilTime; }
+byte CCSBot_IsBlind(CCSBot *self) { return gpGlobals->time < self->m_blindUntilTime; }

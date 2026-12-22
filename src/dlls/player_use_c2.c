@@ -230,7 +230,7 @@ void CBasePlayer_AutoShowBuyMenu(CBasePlayer *self, int bDisplay)
 }
 
 /* 11D6F0: CBasePlayer_CanPlayerBuy */
-int CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay)
+byte CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay)
 {
     if (!V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules)) return self->m_signals.m_flState & SIGNAL_BUY;
     CHalfLifeMultiplay *rules = g_pGameRules;
@@ -249,12 +249,4 @@ int CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay)
 }
 
 /* 11D8E0: PrintHostKicked */
-void PrintHostKicked(const char *playerName)
-{
-    if (g_bClientDllCall) return;
-    MESSAGE_BEGIN(MSG_ALL, gmsgTextMsg, NULL, NULL);
-    WRITE_BYTE(HUD_PRINTCONSOLE);
-    WRITE_STRING("#Game_host_has_kicked");
-    if (playerName) WRITE_STRING(playerName);
-    MESSAGE_END();
-}
+void PrintHostKicked(const char *playerName) { ClientPrintAll(HUD_PRINTCONSOLE, "#Game_host_has_kicked", playerName); }

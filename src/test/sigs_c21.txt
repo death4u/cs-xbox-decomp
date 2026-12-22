@@ -146,3 +146,15 @@
 11D8E0 PrintHostKicked v c esi:s:playerName
 14BAF0 UTIL_ClampVectorToBox p c eax:v:input ecx:v:clampSize esi:o:result
 0E4D60 Tutorial_HostageStay v c
+11D930 CBasePlayer_PreThink v r ecx:p:self
+11E090 CBasePlayer_CheckTimeBasedDamage v c esi:p:self
+11E210 CBasePlayer_UpdateGeigerCounter v c esi:p:self
+11E2B0 CBasePlayer_CheckSuitUpdate v r s:p:self
+11E3F0 CBasePlayer_UpdatePlayerSound v c eax:p:self
+14F960 CHintMessageQueue_Update v r ecx:p:self s:p:player
+0EFD80 IsIdleKickExempt i c s:s:playerName
+15BAB0 CBasePlayer_Observer_HandleButtons v c eax:p:self
+15BB50 CBasePlayer_Observer_CheckTarget v c eax:p:self
+15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
+18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:o:trace
+152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg

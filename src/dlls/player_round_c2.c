@@ -383,7 +383,7 @@ void CBasePlayer_RoundRespawn(CBasePlayer *self)
 }
 
 /* 11C670: CBasePlayer_CanBuyMoreWeapons (Xbox: mp_maxplayerweapons, mp_maxteamweapons; 0 = no limit) */
-int CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self)
+byte CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self)
 {
     if (cv_mp_maxplayerweapons.value != 0 && self->m_iWeaponsLeft < 1) return FALSE;
     if ((self->m_iTeam == TERRORIST || self->m_iTeam == CT) && cv_mp_maxteamweapons.value != 0 && g_iTeamWeaponsLeft[self->m_iTeam - 1] < 1) return FALSE;

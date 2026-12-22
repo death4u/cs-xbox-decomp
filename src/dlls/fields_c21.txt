@@ -20,7 +20,7 @@ class CCSBot : CBasePlayer
   0x950 float m_blindUntilTime
 virtual CBasePlayer 86 i IsBot
 
-typedef struct { int m_count, m_head, m_tail, m_x0C; const char *m_messages[8]; } CHintMessageQueue
+typedef struct { int m_count, m_head, m_tail; float m_flNextMessageTime; const char *m_messages[8]; } CHintMessageQueue
 class CBaseMonster : CBaseToggle
   0x140 unsigned char m_rgbTimeBasedDamage[8]
 class CBasePlayer : CBaseMonster
@@ -130,3 +130,19 @@ class CHalfLifeMultiplay
 virtual CBaseEntity 9 b CanBeUsedBy p
 virtual CBaseEntity 46 f GetUseMinDot
 virtual CBaseEntity 47 f GetUseMaxDistance
+class CBaseMonster : CBaseToggle
+  0x158 float m_flNextAttack
+  0x15C EHANDLE m_hEnemy
+class CBasePlayer : CBaseMonster
+  0x310 float m_flIdleCheckTime
+  0x3F8 float m_flStopExtraSoundTime
+  0x578 float m_flgeigerRange
+  0x57C float m_flgeigerDelay
+  0x580 int m_igeigerRangePrev
+  0x5C0 int m_fNoPlayerSound
+class CHalfLifeMultiplay
+  0x98 float m_fMaxIdlePeriod
+virtual CBasePlayer 81 v Jump
+virtual CBasePlayer 82 v Duck
+virtual CBasePlayerItem 77 v ItemPreFrame
+virtual CBasePlayerItem 78 v ItemPostFrame

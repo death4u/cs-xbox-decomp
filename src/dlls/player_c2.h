@@ -67,6 +67,10 @@ enum { FCAP_IMPULSE_USE = 8, FCAP_ONOFF_USE = 0x20, FCAP_DIRECTIONAL_USE = 0x40,
 enum { TRAIN_ACTIVE = 0x80, TRAIN_NEW = 0xC0, CLASS_PLAYER = 2, CLASS_VEHICLE = 14, GR_TEAMMATE = 1 };
 enum { FL_CONVEYOR = 1 << 2, FL_WATERJUMP = 1 << 11 };
 enum { SIGNAL_BUY = 1, SIGNAL_BOMB = 2, SIGNAL_RESCUE = 4, SIGNAL_ESCAPE = 8, SIGNAL_VIPSAFETY = 16 };
+enum { itbd_Paralyze, itbd_NerveGas, itbd_Poison, itbd_Radiation, itbd_Acid = 5, itbd_SlowBurn, itbd_SlowFreeze };
+enum { ITEM_HEALTHKIT = 1, ITEM_ANTIDOTE, ITEM_SECURITY, DMG_TIMEBASED = 0xFFC000 };
+enum { bits_SOUND_NONE = 0, bits_SOUND_COMBAT = 1, bits_SOUND_WORLD = 2, bits_SOUND_PLAYER = 4 };
+enum { IN_FORWARD = 1 << 3, IN_BACK = 1 << 4, IN_MOVELEFT = 1 << 9, IN_MOVERIGHT = 1 << 10, FL_ONTRAIN = 1 << 24, SF_TRACKTRAIN_NOCONTROL = 2 };
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -133,6 +137,13 @@ int EHANDLE_IsValid(const EHANDLE *self);
 GLOBAL(globalvars_t *, g_pClientGlobals);        /* 552B94: globals of the client side */
 GLOBAL(void, (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up));   /* 543148 */
 GLOBAL(char, g_szDtos1[32]);                     /* 5BEAA8: number buffer (UTIL_dtos1) */
+char *UTIL_VarArgs(const char *format, ...);
+void CHintMessageQueue_Update(CHintMessageQueue *self, CBasePlayer *player);
+int IsIdleKickExempt(const char *playerName);
+void ClientSide_TraceLine(const float *start, const float *end, TraceResult *trace);
+void EMIT_GROUPID_SUIT(edict_t *entity, int isentenceg);
+void EMIT_SOUND_SUIT(edict_t *entity, const char *sample);
+GLOBAL(int, g_fGameOver);                        /* 5425D4 */
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -142,7 +153,7 @@ int CBaseMonster_TakeHealth(CBaseMonster *self, float flHealth, int bitsDamageTy
 
 /* player.cpp */
 float CHalfLifeMultiplay_GetRoundRemainingTime(CHalfLifeMultiplay *self);
-int CCSBot_IsBlind(CCSBot *self);
+byte CCSBot_IsBlind(CCSBot *self);
 void LinkUserMessages(void);
 const char *GetCSModelName(int item_id);
 void CBasePlayer_SetPlayerModel(CBasePlayer *self);
@@ -191,7 +202,7 @@ void CBasePlayer_MakeVIP(CBasePlayer *self);
 void CBasePlayer_JoiningThink(CBasePlayer *self);
 void CBasePlayer_Disappear(CBasePlayer *self);
 void CBasePlayer_RoundRespawn(CBasePlayer *self);
-int CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self);
+byte CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self);
 void CBasePlayer_CountWeaponPurchase(CBasePlayer *self);
 void CBasePlayer_StartDeathCam(CBasePlayer *self);
 void CBasePlayer_StartObserver(CBasePlayer *self, float posX, float posY, float posZ, float viewX, float viewY, float viewZ);
@@ -208,7 +219,16 @@ void CBasePlayer_PlayerUse(CBasePlayer *self);
 void CBasePlayer_HostageUsed(CBasePlayer *self, int bStay);
 void CBasePlayer_SendWeatherInfo(CBasePlayer *self);
 void CBasePlayer_AutoShowBuyMenu(CBasePlayer *self, int bDisplay);
-int CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay);
+byte CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay);
+
+void CBasePlayer_PreThink(CBasePlayer *self);
+void CBasePlayer_CheckTimeBasedDamage(CBasePlayer *self);
+void CBasePlayer_UpdateGeigerCounter(CBasePlayer *self);
+void CBasePlayer_CheckSuitUpdate(CBasePlayer *self);
+void CBasePlayer_UpdatePlayerSound(CBasePlayer *self);
+void CBasePlayer_Observer_HandleButtons(CBasePlayer *self);
+void CBasePlayer_Observer_CheckTarget(CBasePlayer *self);
+void CBasePlayer_Observer_CheckProperties(CBasePlayer *self);
 
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
@@ -288,4 +308,15 @@ static inline void ClientPrintLine(entvars_t *client, int msg_dest, const char *
 }
 
 static inline int IsTrainingMap(void) { return strncmp(g_pszLevelName + 3, "training", 8) == 0; }
+
+/* a console message to everybody (UTIL_ClientPrintAll), inlined */
+static inline void ClientPrintAll(int msg_dest, const char *msg_name, const char *param1)
+{
+    if (g_bClientDllCall) return;
+    MESSAGE_BEGIN(MSG_ALL, gmsgTextMsg, NULL, NULL);
+    WRITE_BYTE(msg_dest);
+    WRITE_STRING(msg_name);
+    if (param1) WRITE_STRING(param1);
+    MESSAGE_END();
+}
 #endif
