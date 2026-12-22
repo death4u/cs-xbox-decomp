@@ -13,7 +13,7 @@ typedef struct CKnife {
 enum { KNIFE_IDLE, KNIFE_ATTACK1HIT, KNIFE_ATTACK2HIT, KNIFE_DRAW, KNIFE_STABHIT, KNIFE_STABMISS, KNIFE_MIDATTACK1HIT,
        KNIFE_MIDATTACK2HIT };
 GLOBAL(void *, CKnife_vtable[]);    /* 35B1A8 */
-void CKnife_Smack(void);            /* 1141E0: the think that decals the hit (not decompiled here) */
+void CKnife_Smack(void);            /* 1141E0 (the think; an empty function in this build) */
 
 static float VEC_DUCK_HULL_MIN[3] = { -16, -16, -18 };
 static float VEC_DUCK_HULL_MAX[3] = { 16, 16, 32 };
