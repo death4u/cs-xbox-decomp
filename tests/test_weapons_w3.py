@@ -224,3 +224,6 @@ CASES += weapon_basics('CC4', 0x1C2670, 0x1C2790, 0x1C2800, 0x1C2850, 0x1C3200, 
     std(0x1C2E70, 'CC4_WeaponIdle', grenade, ret=None, n=300),
     std(0x1C2F60, 'CC4_KeyValue', c4_kv, ret=None, out=OBJ + [(KV, 0x10, 'bytes'), logout()]),
 ]
+
+CASES += weapon_basics('CSG552', 0x1C3260, 0x1C33E0, 0x1C3440, 0x1C3490, 0x1C3A20, 0x1C32D0) + rifle('CSG552', 0x1C34D0, 0x1C3580, 0x1C3980) + [
+    maxspeed(0x1C3A00, 'CSG552_GetMaxSpeed')]
