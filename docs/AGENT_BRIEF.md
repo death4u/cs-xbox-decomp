@@ -32,3 +32,12 @@ You decompile functions of Counter-Strike (Xbox, default.xbe 2003) into readable
 Work continuously through your module in address order (callees before callers when practical). Do not stop after a
 few functions: keep going until your context is nearly used up. Then finish with a short report: functions done
 (addresses, names), anything untested, types that should move to shared headers, and where the next agent should continue.
+
+## Pitfalls found so far
+- Do not cast float to int with `(int)` in code that runs in tests: gcc reloads the x87 control word (fldcw). Use
+  `Q_ftol` from src/engine/engine_w4.h (MSVC _ftol2 semantics). difftest now resets the FPU control word per call.
+- Test helpers from w4 you may use: tests/w4util.py (patch_heap: bump allocator for the original malloc/free;
+  patch_fs: fake IFileSystem; patch_log(addr, nargs): log calls to any cdecl function). CRT addresses (strcmp, sprintf,
+  malloc, ...) are in src/test/globals_w4.ld.
+- 0x012000-0x01DB50 is not model loading: STL, DetailTexture, NewWater, profile save, sequence.c, cdll callbacks.
+  Model/BSP loading is elsewhere (find it by strings such as "Mod_" / lump errors).

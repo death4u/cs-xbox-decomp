@@ -44,6 +44,7 @@ class Machine:
         for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP): u.reg_write(r, 0)
         for k, v in (regs or {}).items(): u.reg_write(k, v & 0xFFFFFFFF)
         u.reg_write(UC_X86_REG_ESP, sp)
+        u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
         u.emu_start(addr, RET, timeout=5_000_000, count=50_000_000)
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
