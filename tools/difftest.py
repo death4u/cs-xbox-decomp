@@ -44,6 +44,8 @@ class Machine:
         for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP): u.reg_write(r, 0)
         for k, v in (regs or {}).items(): u.reg_write(k, v & 0xFFFFFFFF)
         u.reg_write(UC_X86_REG_ESP, sp)
+        u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
+        u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
         u.emu_start(addr, RET, timeout=5_000_000, count=50_000_000)
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
@@ -78,6 +80,7 @@ def run_case(m, c, rng):
     return bad
 def main():
     elf = ROOT + '/build/decomp.elf'; m = Machine(elf); total = 0
+    sys.path.insert(0, ROOT + "/tests")
     tests = sys.argv[1:] or sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
     for t in tests:
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)

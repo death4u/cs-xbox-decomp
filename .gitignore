@@ -2,3 +2,8 @@ ghidra/proj/
 ghidra/*.log
 ghidra/export/fn_*.c
 ref/*.bin
+port/vita/build/
+port/vita/*.vpk
+build/
+__pycache__/
+*.pyc

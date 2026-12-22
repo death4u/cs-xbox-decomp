@@ -32,3 +32,25 @@ You decompile functions of Counter-Strike (Xbox, default.xbe 2003) into readable
 Work continuously through your module in address order (callees before callers when practical). Do not stop after a
 few functions: keep going until your context is nearly used up. Then finish with a short report: functions done
 (addresses, names), anything untested, types that should move to shared headers, and where the next agent should continue.
+
+## Pitfalls found so far
+- Do not cast float to int with `(int)` in code that runs in tests: gcc reloads the x87 control word (fldcw). Use
+  `Q_ftol` from src/engine/engine_w4.h (MSVC _ftol2 semantics). difftest now resets the FPU control word per call.
+- Test helpers from w4 you may use: tests/w4util.py (patch_heap: bump allocator for the original malloc/free;
+  patch_fs: fake IFileSystem; patch_log(addr, nargs): log calls to any cdecl function). CRT addresses (strcmp, sprintf,
+  malloc, ...) are in src/test/globals_w4.ld.
+- 0x012000-0x01DB50 is not model loading: STL, DetailTexture, NewWater, profile save, sequence.c, cdll callbacks.
+  Model/BSP loading is elsewhere (find it by strings such as "Mod_" / lump errors).
+
+## Library calls (from docs/CARRYOVER.md)
+- Code at 0x1FE800 and above is XAPI / C runtime / libm, and 0x103800-0x107900 is the XACT sound engine: do not
+  decompile it. When a game function calls one, call the native name instead: XAPI names are in docs/xapi_names.tsv
+  and declared in src/platform/xapi/xapi.h; CRT calls use the standard C names (malloc 22D86A, free 22C609,
+  sprintf 22C5B1 ...). In tests, keep mapping them to their original addresses through src/test/*.ld.
+- Before decompiling a renderer function, read docs/CARRYOVER.md "Renderer": the decompiled renderer keeps world
+  geometry on the GPU, skins models on the GPU, batches particles, re-encodes lightmaps from surf->samples and only
+  rebuilds the gamma table (0BEB70) when its inputs change. Decompile faithfully first; these changes come after,
+  behind the same function names.
+- A call by name to an original function you have not decompiled must still link in the Vita build: declare it in a
+  header with its address comment (`void Foo(int x);   /* 123456 */`), list it in a tests/*thunks*.py table, or add
+  it to docs/extern_funcs.tsv. Check with `python3 tools/gen_skeleton.py && make -C port/vita`.
