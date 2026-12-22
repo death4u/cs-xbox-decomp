@@ -280,8 +280,8 @@ class CGrenade : CBaseMonster
   0x1B4 float m_flNextBlink
   0x1C8 edict_t *m_pentCurBombTarget
   0x1AC void *m_sBeepName
-  0x191 int m_bIsC4
-  0x190 int m_bStartDefuse
+  0x191 unsigned char m_bIsC4
+  0x190 unsigned char m_bStartDefuse
   0x1CC int m_SGSmoke
   0x1BC int m_bJustBlew
   0x1D6 int m_bLightSmoke
@@ -306,7 +306,7 @@ virtual CBaseEntity 13 v TraceAttack p f f f f p i   # Vector vecDir by value = 
 virtual CBaseEntity 14 i TakeDamage p p f i
 virtual CBaseEntity 15 i TakeHealth f i
 virtual CBaseEntity 16 v Killed p i
-virtual CBaseEntity 17 i BloodColor
+virtual CBaseEntity 18 i BloodColor
 virtual CBaseEntity 19 v TraceBleed f f f f p i
 virtual CBaseEntity 20 i IsTriggered p
 virtual CBaseEntity 21 p MyMonsterPointer
