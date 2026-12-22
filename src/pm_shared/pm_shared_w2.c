@@ -1186,3 +1186,40 @@ void PM_Jump(void)
     PM_FixupGravityVelocity();
     pmove->oldbuttons |= IN_JUMP;
 }
+
+#define WJ_HEIGHT 8.0f
+
+/* 1A4C10: PM_CheckWaterJump: jump out of water onto a ledge in front */
+void PM_CheckWaterJump(void)
+{
+    float vecStart[3], vecEnd[3], flatforward[3], flatvelocity[3], step[3];
+    pmtrace_t tr;
+    if (pmove->waterjumptime != 0.0f) return;
+    if (pmove->velocity[2] < -180.0f) return;
+    flatvelocity[0] = pmove->velocity[0]; flatvelocity[1] = pmove->velocity[1]; flatvelocity[2] = 0;
+    flatforward[0] = pmove->forward[0]; flatforward[1] = pmove->forward[1]; flatforward[2] = 0;
+    VectorNormalize(flatforward);
+    xreal curspeed = VectorNormalize(flatvelocity);
+    if (curspeed != 0.0 &&
+        ((xreal)flatforward[2] * flatvelocity[2] + (xreal)flatforward[1] * flatvelocity[1]) + (xreal)flatforward[0] * flatvelocity[0] < 0.0)
+        return;
+    vecStart[0] = pmove->origin[0]; vecStart[1] = pmove->origin[1];
+    vecStart[2] = pmove->origin[2] + WJ_HEIGHT;
+    for (int i = 0; i < 3; i++) { step[i] = flatforward[i] * 24.0f; vecEnd[i] = step[i] + vecStart[i]; }
+    int savehull = pmove->usehull;
+    pmove->usehull = 2;
+    tr = pmove->PM_PlayerTrace(vecStart, vecEnd, PM_NORMAL, -1);
+    if (tr.fraction < 1.0 && (tr.plane.normal[2] < 0 ? -(xreal)tr.plane.normal[2] : tr.plane.normal[2]) < D(F(0.1))) {
+        vecStart[2] = (float)(((xreal)pmove->player_maxs[savehull][2] - WJ_HEIGHT) + vecStart[2]);
+        for (int i = 0; i < 3; i++) vecEnd[i] = step[i] + vecStart[i];
+        for (int i = 0; i < 3; i++) pmove->movedir[i] = vec3_origin[i] - tr.plane.normal[i] * 50.0f;
+        tr = pmove->PM_PlayerTrace(vecStart, vecEnd, PM_NORMAL, -1);
+        if (tr.fraction == 1.0) {
+            pmove->waterjumptime = 2000.0f;
+            pmove->velocity[2] = 225.0f;
+            pmove->oldbuttons |= IN_JUMP;
+            pmove->flags |= FL_WATERJUMP;
+        }
+    }
+    pmove->usehull = savehull;
+}

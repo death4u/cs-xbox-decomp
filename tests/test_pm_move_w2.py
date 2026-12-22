@@ -188,3 +188,10 @@ def _jump(r, u):
     e.w(0x8C, 'f', r.choice([0, 100])); e.w(0x14, '3f', 0.6, 0.8, 0)
     return []
 CASES += [dict(orig=0x1A4870, new='PM_Jump', args=_jump, out=PMOUT + [(PM + 0x94, 4, 'bytes'), (PM + 0xA0, 16, 'f32'), (PM + 0xC8, 8, 'bytes'), (PM + 0xE0, 4, 'bytes'), (PM + 0x20C, 4, 'f32')] + REC_OUT, n=600)]
+def _cwj(r, u):
+    _walk(r, u); e = Env.__new__(Env); e.u = u
+    e.w(0xCC, 'f', r.choice([0, 0, 0, 5])); e.w(0xC8, 'i', r.choice([0, 1]))
+    if r.random() < 0.3: e.w(0x64, 'f', r.choice([-200, -180, -100]))
+    # some walls: axial planes make vertical normals likely
+    return []
+CASES += [dict(orig=0x1A4C10, new='PM_CheckWaterJump', args=_cwj, out=PMOUT + [(PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 8, 'bytes')], n=600)]
