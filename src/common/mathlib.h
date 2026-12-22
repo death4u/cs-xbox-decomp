@@ -1,5 +1,12 @@
 #ifndef MATHLIB_H
 #define MATHLIB_H
+/* xreal: intermediates the original keeps on the x87 stack (80-bit).  The test image builds with XREAL_X87 so the
+ * comparison with the original is exact; the Vita build uses double. */
+#ifdef XREAL_X87
+typedef long double xreal;
+#else
+typedef double xreal;
+#endif
 typedef float vec3_t[3];
 typedef float vec4_t[4];
 typedef struct mplane_s { float normal[3]; float dist; unsigned char type, signbits, pad[2]; } mplane_t;
