@@ -278,3 +278,24 @@
 180880 CNavAreaGrid_CountNavArea i c esi:p:self eax:p:area
 180980 CNavAreaGrid_AllocateCells v c esi:p:self eax:i:entryCount
 180A00 CNavAreaGrid_AddNavArea v c esi:p:self ebx:p:area
+# --- cs_bot_pathfind.cpp
+188040 Vector2D_IsLengthGreaterThan b r eax:v:self s:f:length
+188070 AngleDifference f c s:f:a s:f:b
+1880D0 AnglesAreEqual b c s:f:a s:f:b s:f:tolerance
+188100 IsWalkableTraceLineClear b c s:v:from s:v:to s:p:normal s:b:walkThroughDoors
+188300 CCSBot_ComputePathPositions b c eax:p:self
+188770 CCSBot_SetupLadderMovement v c eax:p:self
+1889A0 CCSBot_ComputeLadderEndpoint v c esi:p:self eax:b:isAscending
+188AE0 CCSBot_UpdateLadderMovement b r s:p:self
+189430 CCSBot_FindOurPositionOnPath i r s:p:self s:p:close s:b:local
+189720 CCSBot_IsStraightLinePathWalkable b c eax:p:self ecx:v:goal
+1898B0 CCSBot_FindPathPoint i r edi:p:self s:f:aheadRange s:p:point
+18A040 CCSBot_SetPathIndex v c edi:p:self ecx:i:newIndex
+18A0D0 CCSBot_IsNearJump b c eax:p:self
+18A120 CCSBot_IsFriendInTheWay b r ebx:p:self s:v:goalPos
+18A370 CCSBot_FeelerReflexAdjustment v c esi:p:self edi:p:goalPosition
+18A7A0 CCSBot_UpdatePathMovement i c ecx:p:self eax:b:allowSpeedChange
+18B100 CCSBot_BuildTrivialPath v c eax:p:self edi:v:goal
+18B470 CCSBot_GetPathDistanceRemaining f c edx:p:self
+18B500 CCSBot_DrawPath v c ebx:p:self
+11B6E0 CBasePlayer_IsOnLadder i r s:p:self
