@@ -158,3 +158,38 @@
 15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
 18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:o:trace
 152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg
+11E5C0 CBasePlayer_PostThink v r ecx:p:self
+11E9F0 IsSpawnPointValid i c eax:o:pDistance s:p:pPlayer s:p:pSpot
+11EA70 FNullEnt_Entity i c eax:p:pEntity
+11EAA0 EntSelectSpawnPoint p c s:p:pPlayer
+11EFB0 CBasePlayer_SendScoreAttrib v c esi:p:self ecx:p:destination
+11FC70 CBasePlayer_Precache v r ecx:p:self
+11FD00 CBasePlayer_Save i r ecx:p:self s:p:save
+11FDD0 CBasePlayer_Restore i r ecx:p:self s:p:restore
+11FFD0 CBasePlayer_Reset v c eax:p:self
+1200F0 CBasePlayer_SelectItem v r s:p:self edx:s:pstr
+120210 CBasePlayer_SelectLastItem v c eax:p:self
+1202D0 CBasePlayer_TeamID s r ecx:p:self
+120300 CSprayCan_Spawn v c eax:p:self ecx:p:pevOwner
+1203C0 CSprayCan_Think v r ecx:p:self
+120570 CBloodSplat_Spawn v c ecx:p:self eax:p:pevOwner
+120600 CBloodSplat_Spray v r ecx:p:self
+1207A0 FindEntityForward p c esi:p:pMe
+1208F0 CBasePlayer_FlashlightIsOn i r s:p:self
+120920 CBasePlayer_FlashlightTurnOn v r s:p:self
+1209F0 CBasePlayer_FlashlightTurnOff v r s:p:self
+120A90 CBasePlayer_ForceClientDllUpdate v c ecx:p:self
+121BB0 CBasePlayer_ItemPostFrame v c esi:p:self
+121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
+121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
+121C80 CBasePlayer_SendAmmoUpdate v c ebx:p:self
+125410 CBasePlayer_StudioProcessGait v c ebx:p:self
+14AD30 UTIL_FindEntityInSphere p c eax:p:pStart edi:v:center s:f:radius ebx:o:pDistSquared
+103790 Vector_Equal i c ecx:v:a edx:v:b
+14B810 UTIL_DecalTrace v c edi:p:trace eax:i:decalNumber
+14B910 UTIL_PlayerDecalTrace v c edx:p:trace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
+14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
+150110 CBaseMonster_Save i r ecx:p:self s:p:save
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:origin s:i:iVolume s:f:duration
+18DED0 ClientSide_SelectLastItem v c esi:p:player

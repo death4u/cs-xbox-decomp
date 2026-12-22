@@ -146,3 +146,18 @@ virtual CBasePlayer 81 v Jump
 virtual CBasePlayer 82 v Duck
 virtual CBasePlayerItem 77 v ItemPreFrame
 virtual CBasePlayerItem 78 v ItemPostFrame
+class CBasePlayer : CBaseMonster
+  0x198 int random_seed
+  0x430 int m_fKnownItem
+  0x5B0 int m_fWeapon
+  0x5CC int m_iUpdateTime
+  0x5D4 int m_iClientBattery
+  0x6A0 int m_rgAmmoLast[32]
+  0x850 int m_nCustomSprayFrames
+  0x858 char m_szTeamName[16]
+  0x888 int m_iGaitsequence
+virtual CBasePlayerItem 73 i CanHolster
+virtual CBasePlayerItem 76 v UpdateItemInfo
+virtual CBasePlayerItem 86 p GetWeaponPtr
+virtual CBasePlayerWeapon 107 i UseDecrement
+virtual CBasePlayer 88 v ImpulseCommands

@@ -179,17 +179,7 @@ static void EnterGame(CBasePlayer *self)
     CBasePlayer_StartObserver(self, pev->origin[0], pev->origin[1], pev->origin[2], pevSpot->angles[0], pevSpot->angles[1], pevSpot->angles[2]);
     V_CHalfLifeMultiplay_CheckWinConditions(rules);
 
-    MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo, NULL, NULL);
-    WRITE_BYTE(ENTINDEX_Entity(self));
-    WRITE_STRING(self->m_iTeam == CT ? "CT" : self->m_iTeam == TERRORIST ? "TERRORIST" : self->m_iTeam == SPECTATOR ? "SPECTATOR" : "UNASSIGNED");
-    MESSAGE_END();
-    MESSAGE_BEGIN(MSG_ALL, gmsgScoreInfo, NULL, NULL);
-    WRITE_BYTE(g_engfuncs.pfnIndexOfEdict(ENT(pev)));
-    WRITE_SHORT((int)pev->frags);
-    WRITE_SHORT(self->m_iDeaths);
-    WRITE_SHORT(0);
-    WRITE_SHORT(self->m_iTeam);
-    MESSAGE_END();
+    CBasePlayer_BroadcastTeamAndScore(self);
 }
 
 /* 11BA20: CBasePlayer_JoiningThink */

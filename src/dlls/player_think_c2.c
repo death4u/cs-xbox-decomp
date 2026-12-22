@@ -30,8 +30,7 @@ static int ControlTrain(CBasePlayer *self)
     else {      /* perhaps a small gap: look below the feet */
         TraceResult trace;
         float end[3] = { pev->origin[0], pev->origin[1], pev->origin[2] - 38.0f };
-        if (g_bClientDllCall) ClientSide_TraceLine(pev->origin, end, &trace);
-        else g_engfuncs.pfnTraceLine(pev->origin, end, TRUE, ENT(pev), &trace);
+        UTIL_TraceLineIgnoring(pev->origin, end, TRUE, ENT(pev), &trace);
         if (trace.flFraction != 1 && trace.pHit) pTrain = CBaseEntity_InstanceEdict(trace.pHit);
         lost = !pTrain || !(V_CBaseEntity_ObjectCaps(pTrain) & FCAP_DIRECTIONAL_USE) || !V_CBaseEntity_OnControls(pTrain, pev);
     }
@@ -258,4 +257,80 @@ void CBasePlayer_UpdatePlayerSound(CBasePlayer *self)
     if (self->m_iWeaponFlash < 0) self->m_iWeaponFlash = 0;
     UTIL_MakeVectors(pev->angles);
     gpGlobals->v_forward[2] = 0;
+}
+
+/* a timer counting down, but not below limit */
+static float CountDown(float timer, double limit)
+{
+    xreal left = (xreal)timer - gpGlobals->frametime;
+    return left > limit ? left : limit;
+}
+
+/* 11E5C0: CBasePlayer_PostThink */
+void CBasePlayer_PostThink(CBasePlayer *self)
+{
+    entvars_t *pev = self->pev;
+    if (g_bClientDllCall) return;
+    if (!g_fGameOver && V_CBaseEntity_IsAlive(self)) {
+        /* handle tank controlling: the gun follows as long as the player is close and has no weapon out */
+        if (EHANDLE_IsValid(&self->m_pTank)) {
+            if (V_CBaseEntity_OnControls(EHANDLE_Get(&self->m_pTank), pev) && !pev->weaponmodel)
+                V_CBaseEntity_Use(EHANDLE_Get(&self->m_pTank), self, self, USE_SET, 2);
+            else {      /* they've moved off the platform */
+                V_CBaseEntity_Use(EHANDLE_Get(&self->m_pTank), self, self, USE_OFF, 0);
+                self->m_pTank.m_pent = NULL;
+                self->m_pTank.m_serialnumber = 0;
+            }
+        }
+        CBasePlayer_ItemPostFrame(self);
+
+        /* check to see if player landed hard enough to make a sound */
+        if ((pev->flags & FL_ONGROUND) && pev->health > 0 && self->m_flFallVelocity >= 250.0f) {
+            if (pev->watertype != CONTENTS_WATER && self->m_flFallVelocity > 500.0f) {
+                float flFallDamage = V_CHalfLifeMultiplay_FlPlayerFallDamage(g_pGameRules, self);
+                if (flFallDamage > pev->health) EMIT_SOUND_DYN("common/bodysplat.wav", ENT(pev), CHAN_ITEM, 1.0f, ATTN_NORM, 0, PITCH_NORM);
+                if (flFallDamage > 0) {
+                    entvars_t *attacker = VARS_EntOffset(0), *inflictor = VARS_EntOffset(0);
+                    V_CBaseEntity_TakeDamage(self, inflictor, attacker, flFallDamage, DMG_FALL);
+                    pev->punchangle[0] = 0;
+                }
+            }
+            if (V_CBaseEntity_IsAlive(self)) CBasePlayer_SetAnimation(PLAYER_WALK, self);
+        }
+        if (pev->flags & FL_ONGROUND) {
+            if (self->m_flFallVelocity > 64.0f && !V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules)) {
+                CSoundEnt_InsertSound(bits_SOUND_PLAYER, pev->origin, (int)self->m_flFallVelocity, 0.2f);
+                V_CBotManager_OnEvent(TheBots, EVENT_PLAYER_LANDED_HARD, self, NULL);
+            }
+            self->m_flFallVelocity = 0;
+        }
+
+        /* select the proper animation for the player character */
+        if (V_CBaseEntity_IsAlive(self)) {
+            int isMoving = pev->velocity[0] != 0 || pev->velocity[1] != 0;
+            if (!isMoving) {
+                if (pev->gaitsequence != ACT_FLY) CBasePlayer_SetAnimation(PLAYER_IDLE, self);
+            } else if ((pev->flags & FL_ONGROUND) || pev->waterlevel > 1) CBasePlayer_SetAnimation(PLAYER_WALK, self);
+        }
+        CBaseAnimating_StudioFrameAdvance(self, 0);
+        if (pev->health > 0) pev->modelindex = g_ulModelIndexPlayer;
+        CBasePlayer_UpdatePlayerSound(self);
+    }
+
+    /* weapon timers count down with the frame time */
+    for (int i = 0; i < 6; i++) {
+        for (CBasePlayerItem *pItem = self->m_rgpPlayerItems[i]; pItem; pItem = pItem->m_pNext) {
+            CBasePlayerWeapon *gun = V_CBasePlayerItem_GetWeaponPtr(pItem);
+            if (!gun || !V_CBasePlayerWeapon_UseDecrement(gun)) continue;
+            gun->m_flNextPrimaryAttack = CountDown(gun->m_flNextPrimaryAttack, -1.0);
+            gun->m_flNextSecondaryAttack = CountDown(gun->m_flNextSecondaryAttack, -0.001);
+            if (gun->m_flTimeWeaponIdle != 1000.0f) gun->m_flTimeWeaponIdle = CountDown(gun->m_flTimeWeaponIdle, -0.001);
+        }
+    }
+    self->m_flNextAttack -= gpGlobals->frametime;
+    if (self->m_flNextAttack < -0.001) self->m_flNextAttack = -0.001f;
+
+    self->m_afButtonLast = pev->button;
+    self->m_iGaitsequence = pev->gaitsequence;
+    CBasePlayer_StudioProcessGait(self);
 }

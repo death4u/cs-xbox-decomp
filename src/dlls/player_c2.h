@@ -71,6 +71,12 @@ enum { itbd_Paralyze, itbd_NerveGas, itbd_Poison, itbd_Radiation, itbd_Acid = 5,
 enum { ITEM_HEALTHKIT = 1, ITEM_ANTIDOTE, ITEM_SECURITY, DMG_TIMEBASED = 0xFFC000 };
 enum { bits_SOUND_NONE = 0, bits_SOUND_COMBAT = 1, bits_SOUND_WORLD = 2, bits_SOUND_PLAYER = 4 };
 enum { IN_FORWARD = 1 << 3, IN_BACK = 1 << 4, IN_MOVELEFT = 1 << 9, IN_MOVERIGHT = 1 << 10, FL_ONTRAIN = 1 << 24, SF_TRACKTRAIN_NOCONTROL = 2 };
+enum { EVENT_PLAYER_LANDED_HARD = 10, EF_DIMLIGHT = 8, EXTRA_SCORE_DEAD = 1, EXTRA_SCORE_BOMB = 2, EXTRA_SCORE_VIP = 4 };
+enum { DHF_FORGET_ON_SPAWN = DHF_ROUND_STARTED | DHF_HOSTAGE_KILLED | DHF_FRIEND_KILLED | DHF_BOMB_RETRIEVED };
+enum { DHF_FORGET_ON_RESTORE = DHF_HOSTAGE_SEEN_FAR | DHF_HOSTAGE_SEEN_NEAR | DHF_HOSTAGE_USED | DHF_HOSTAGE_INJURED | DHF_FRIEND_SEEN | DHF_ENEMY_SEEN |
+       DHF_FRIEND_INJURED | DHF_ENEMY_KILLED | DHF_AMMO_EXHAUSTED | DHF_IN_TARGET_ZONE | DHF_IN_RESCUE_ZONE | DHF_IN_ESCAPE_ZONE | DHF_IN_VIPSAFETY_ZONE |
+       1 << 21 | DHF_HOSTAGE_CTMOVE };
+enum { DECAL_LAMBDA6 = 10, DECAL_BLOOD1 = 13, BLOOD_COLOR_RED = 247 };
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -144,6 +150,22 @@ void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tra
 void EMIT_GROUPID_SUIT(edict_t *entity, int isentenceg);
 void EMIT_SOUND_SUIT(edict_t *entity, const char *sample);
 GLOBAL(int, g_fGameOver);                        /* 5425D4 */
+void CSoundEnt_InsertSound(int iType, const float *origin, int iVolume, float duration);
+CBaseEntity *UTIL_FindEntityInSphere(void *pStart, const float *center, float radius, float *pDistSquared);
+int Vector_Equal(const float *a, const float *b);
+void *EHANDLE_Get(const EHANDLE *self);
+void UTIL_DecalTrace(TraceResult *trace, int decalNumber);
+void UTIL_PlayerDecalTrace(TraceResult *trace, int playernum, int decalNumber, int bIsCustom);
+void CBaseEntity_SUB_Remove(CBaseEntity *self);
+void CBaseEntity_UpdateOnRemove(void *self);
+int CBaseMonster_Save(void *self, CSave *save);
+int CBaseAnimating_Restore(void *self, CRestore *restore);
+int CSave_WriteFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
+int CRestore_ReadFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
+void ClientSide_SelectLastItem(CBasePlayer *player);
+GLOBAL(char *, giAmmoNames[32][2]);              /* 5282C0: AmmoInfo { pszName, iId } */
+GLOBAL(int, g_Language);                         /* 5425C8 */
+enum { LANGUAGE_ENGLISH, LANGUAGE_GERMAN };
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -229,6 +251,17 @@ void CBasePlayer_UpdatePlayerSound(CBasePlayer *self);
 void CBasePlayer_Observer_HandleButtons(CBasePlayer *self);
 void CBasePlayer_Observer_CheckTarget(CBasePlayer *self);
 void CBasePlayer_Observer_CheckProperties(CBasePlayer *self);
+
+int IsSpawnPointValid(float *pDistance, CBaseEntity *pPlayer, CBaseEntity *pSpot);
+int FNullEnt_Entity(CBaseEntity *pEntity);
+edict_t *EntSelectSpawnPoint(CBasePlayer *pPlayer);
+void CBasePlayer_SendScoreAttrib(CBasePlayer *self, CBasePlayer *destination);
+void CBasePlayer_FlashlightTurnOn(CBasePlayer *self);
+void CBasePlayer_FlashlightTurnOff(CBasePlayer *self);
+int CBasePlayer_FlashlightIsOn(CBasePlayer *self);
+void CBloodSplat_Spray(CBaseEntity *self);
+void CBasePlayer_ItemPostFrame(CBasePlayer *self);
+void CBasePlayer_StudioProcessGait(CBasePlayer *self);
 
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
@@ -318,5 +351,35 @@ static inline void ClientPrintAll(int msg_dest, const char *msg_name, const char
     WRITE_STRING(msg_name);
     if (param1) WRITE_STRING(param1);
     MESSAGE_END();
+}
+
+/* TeamInfo + ScoreInfo to everybody, inlined */
+static inline void CBasePlayer_BroadcastTeamAndScore(CBasePlayer *self)
+{
+    MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo, NULL, NULL);
+    WRITE_BYTE(g_engfuncs.pfnIndexOfEdict(ENT(self->pev)));
+    WRITE_STRING(self->m_iTeam == CT ? "CT" : self->m_iTeam == TERRORIST ? "TERRORIST" : self->m_iTeam == SPECTATOR ? "SPECTATOR" : "UNASSIGNED");
+    MESSAGE_END();
+    MESSAGE_BEGIN(MSG_ALL, gmsgScoreInfo, NULL, NULL);
+    WRITE_BYTE(g_engfuncs.pfnIndexOfEdict(ENT(self->pev)));
+    WRITE_SHORT((int)self->pev->frags);
+    WRITE_SHORT(self->m_iDeaths);
+    WRITE_SHORT(0);
+    WRITE_SHORT(self->m_iTeam);
+    MESSAGE_END();
+}
+
+/* UTIL_Remove, inlined */
+static inline void UTIL_RemoveInline(CBaseEntity *entity)
+{
+    CBaseEntity_UpdateOnRemove(entity);
+    entity->pev->flags |= FL_KILLME;
+    entity->pev->targetname = 0;
+}
+
+static inline void UTIL_TraceLineIgnoring(const float *start, const float *end, int ignoreMonsters, edict_t *ignore, TraceResult *trace)
+{
+    if (g_bClientDllCall) ClientSide_TraceLine(start, end, trace);
+    else g_engfuncs.pfnTraceLine(start, end, ignoreMonsters, ignore, trace);
 }
 #endif
