@@ -929,3 +929,21 @@ int CL_ReadDemoMessage(void)
     net_message.cursize = msglen;
     return 1;
 }
+
+typedef int (FS_THISCALL *dpreadmsg_t)(IDemoPlayer *p, unsigned char *data, int maxsize);
+typedef void (FS_THISCALL *dpgetseq_t)(IDemoPlayer *p, int *, int *, int *, int *, int *, int *, int *);
+extern int cls_netchan_sequences[7];      /* 781320 (cl_demo_w4.c) */
+
+/* 022940: CL_GetDemoMessage - the next demo message, from the demo player when one is active */
+int CL_GetDemoMessage(void)
+{
+    if (!g_pDemoPlayer || !g_demoPlayerActive) return CL_ReadDemoMessage();
+    int n = ((dpreadmsg_t)((void *const *)g_pDemoPlayer->vtbl)[0x94 / 4])(g_pDemoPlayer, net_message.data, net_message.maxsize);
+    net_message.cursize = n;
+    if (!n) return 0;
+    if (g_pDemoPlayer)
+        ((dpgetseq_t)((void *const *)g_pDemoPlayer->vtbl)[0x98 / 4])(g_pDemoPlayer, &cls_netchan_sequences[0],
+            &cls_netchan_sequences[1], &cls_netchan_sequences[2], &cls_netchan_sequences[3], &cls_netchan_sequences[4],
+            &cls_netchan_sequences[5], &cls_netchan_sequences[6]);
+    return 1;
+}

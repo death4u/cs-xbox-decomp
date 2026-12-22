@@ -236,3 +236,8 @@ def _rdm(r, u):
     u.mem_write(0x438A24, b'\0' * 4); u.mem_write(0x7D6CB0, b'\0' * 8)
     return []
 CASES += [dict(orig=0x0223E0, new='CL_ReadDemoMessage', args=_rdm, ret='eax', out=PRINTOUT + CALLLOG + FSOUT5[:1] + [(0x0C006FF8, 4, 'bytes'), (0x6BA590, 4, 'bytes'), (SCRATCH + 0x8000, 0x100, 'bytes'), (0x785440, 0x200, 'bytes'), (0x7D6600, 0x1B4, 'bytes'), (0x3AAD48, 0x1B4 * 2, 'bytes'), (0x781320, 28, 'bytes'), (0x7D67C0, 12, 'bytes'), (0x551860, 0x10, 'bytes'), (0x7D6190, 4, 'bytes'), (0x377668, 4, 'bytes'), (0x7791E0, 8, 'bytes')], n=400)]
+def _getdm(r, u):
+    a = _rdm(r, u); u.mem_write(0x438A20, struct.pack('<II', r.choice([0, 1]), r.choice([0, sym('w5_test_demoplayer')])))
+    u.mem_write(0x0C006F04, struct.pack('<I', r.choice([0, 0, 8]))); u.mem_write(0x6BA58C, struct.pack('<I', 0x4000))
+    return a
+CASES += [dict(orig=0x022940, new='CL_GetDemoMessage', args=_getdm, ret='eax', out=PRINTOUT + CALLLOG + FSOUT5[:1] + [(0x6BA590, 4, 'bytes'), (SCRATCH + 0x8000, 0x100, 'bytes'), (0x785440, 0x200, 'bytes'), (0x781320, 28, 'bytes')], n=200)]
