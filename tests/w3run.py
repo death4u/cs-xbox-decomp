@@ -22,7 +22,7 @@ def main():
                     regs = {REG[k]: args[j] for k, j in c['orig_regs'].items()}
                     args = [a for j, a in enumerate(args) if j not in c['orig_regs'].values()]
                 try: eax = m.call(addr, args, regs)
-                except Exception as e: eax = 'EXC %s at %x' % (e, m.u.reg_read(UC_X86_REG_EIP))
+                except Exception as e: eax = 'EXC %s at %x' % (e, m.u.reg_read(UC_X86_REG_EIP)); print(which, eax)
                 res.append((eax, [bytes(m.u.mem_read(a, k)) for a, k, _ in c.get('out', [])]))
             (e1, o1), (e2, o2) = res; msgs = []
             if c.get('ret') and e1 != e2: msgs.append('eax %s / %s' % (e1 if isinstance(e1, str) else hex(e1), e2 if isinstance(e2, str) else hex(e2)))

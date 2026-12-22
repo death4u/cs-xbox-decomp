@@ -78,3 +78,76 @@ int CUMP45_DeployViewModel(CUMP45 *this)
     this->iShellOn = 1;
     return CBasePlayerWeapon_DefaultDeployViewModel(w, "models/v_ump45.mdl", UMP45_DRAW, UseDecrement(w) != 0);
 }
+
+void CUMP45_UMP45Fire(CUMP45 *this, float flSpread, float flCycleTime);
+
+/* 1BD840: CUMP45_PrimaryAttack */
+void CUMP45_PrimaryAttack(CUMP45 *this)
+{
+    if (!(this->base.m_pPlayer->pev->flags & FL_ONGROUND)) CUMP45_UMP45Fire(this, (float)(0.24 * this->base.m_flAccuracy), 0.1f);
+    else CUMP45_UMP45Fire(this, (float)(0.04 * this->base.m_flAccuracy), 0.1f);
+}
+
+/* 1BD880: CUMP45_UMP45Fire.  Xbox: aim assist (sv_bulletassist), FireBullets3 through an argument structure, the event
+ * gets the shot's angles, no bot event or ammo suit sentence. */
+void CUMP45_UMP45Fire(CUMP45 *this, float flSpread, float flCycleTime)
+{
+    CBasePlayerWeapon *w = &this->base;
+    float autoaim[3], angles[3], vecAiming[3], vecSrc[3], evangles[3];
+    FireBullets3Args args;
+    w->m_iShotsFired++;
+    CBasePlayer_GetAutoaimVector(w->m_pPlayer, autoaim, (float)(sv_bulletassist.value * AUTOAIM_5DEGREES));
+    w->m_bDelayFire = 1;
+    w->m_flAccuracy = (float)((xreal)(w->m_iShotsFired * w->m_iShotsFired / 210) + 0.5);
+    if (w->m_flAccuracy > 1.0) w->m_flAccuracy = 1.0f;
+    if (w->m_iClip <= 0) {
+        if (w->m_fFireOnEmpty) {
+            PlayEmptySound(w);
+            w->m_flNextPrimaryAttack = 0.2f;
+        }
+        return;
+    }
+    w->m_iClip--;
+    w->m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
+    CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
+    entvars_t *pev = w->m_pPlayer->pev;
+    angles[0] = pev->v_angle[0] + pev->punchangle[0];
+    angles[1] = pev->punchangle[1] + pev->v_angle[1];
+    angles[2] = pev->punchangle[2] + pev->v_angle[2];
+    UTIL_MakeVectors(angles);
+    vecAiming[0] = gpGlobals->v_forward[0]; vecAiming[1] = gpGlobals->v_forward[1]; vecAiming[2] = gpGlobals->v_forward[2];
+    GetGunPosition(w->m_pPlayer, vecSrc);
+    FireBullets3Args_Init(&args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, 30.0f, 9.0f);
+    args.iPenetration = 1;
+    args.flRangeModifier = 0.82f;
+    args.pevAttacker = w->m_pPlayer->pev;
+    args.shared_rand = w->m_pPlayer->random_seed;
+    CBaseEntity_FireBullets3(1, w->m_pPlayer, &args);
+    UTIL_VecToAngles(args.vecDirOut, angles);
+    evangles[0] = angles[0] * -1.0f; evangles[1] = angles[1]; evangles[2] = angles[2];
+    pev = w->m_pPlayer->pev;
+    int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
+    PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, this->m_usFireUMP45, 0.0f, g_vecZero, evangles,
+                        args.vecSpreadRand[0], args.vecSpreadRand[1], ipx, ipy, 0, 0);
+    w->m_pPlayer->m_iWeaponVolume = 600;
+    w->m_pPlayer->m_iWeaponFlash = DIM_GUN_FLASH;
+    w->m_flNextPrimaryAttack = w->m_flNextSecondaryAttack = flCycleTime;
+    w->m_flTimeWeaponIdle = 2.0f;
+    pev = w->m_pPlayer->pev;
+    if (!(pev->flags & FL_ONGROUND)) CBasePlayerWeapon_KickBack(w, 0.125f, 0.65f, 0.55f, 0.0475f, 5.5f, 4.0f, 10);
+    else if (Length2D(pev->velocity) > 0) CBasePlayerWeapon_KickBack(w, 0.55f, 0.3f, 0.225f, 0.03f, 3.5f, 2.5f, 10);
+    else if (pev->flags & FL_DUCKING) CBasePlayerWeapon_KickBack(w, 0.25f, 0.175f, 0.125f, 0.02f, 2.25f, 1.25f, 10);
+    else CBasePlayerWeapon_KickBack(w, 0.275f, 0.2f, 0.15f, 0.0225f, 2.5f, 1.5f, 10);
+}
+
+/* 1BDC70: CUMP45_Reload */
+void CUMP45_Reload(CUMP45 *this)
+{
+    CBasePlayerWeapon *w = &this->base;
+    if (w->m_pPlayer->ammo_45acp <= 0) return;
+    if (CBasePlayerWeapon_DefaultReload(w, UMP45_MAX_CLIP, UMP45_RELOAD, 3.5f)) {
+        CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_RELOAD);
+        w->m_flAccuracy = 0.0f;
+        w->m_iShotsFired = 0;
+    }
+}

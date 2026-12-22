@@ -4,7 +4,7 @@ Callee stubs: Stubs(u).add(addr, args=[...], retn=N, eax=V, st0=F) intercepts ev
 function, or a fake vtable slot / engine function pointer in the scratch area), writes a log record of the arguments
 into the scratch LOG (compared by the test like any output) and returns.  Argument tokens: 'eax','ecx','edx','ebx',
 'esi','edi','ebp' (register), 's0','s1'.. (stack dword N after the return address), with '*n' to log n bytes at that
-pointer instead of the pointer itself ('s2*12'), '$' to log the CRC of the string at that pointer ('s0$'); 'f:s0' logs nothing but is accepted for documentation.
+pointer instead of the pointer itself ('s2*12', 's2+0x10*12' for 12 bytes at s2 + 0x10), '$' to log the CRC of the string at that pointer ('s0$'); 'f:s0' logs nothing but is accepted for documentation.
 Hooks are removed by Machine.reset, so they never leak into other tests."""
 import struct, sys, zlib
 from unicorn import UC_HOOK_CODE
@@ -21,11 +21,14 @@ TGT = SCRATCH + 0xF908           # target of w3_ftramp (C side)
 R = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX,
      'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
 _hooks = []
+_patched = {}
 _main = sys.modules['__main__']
 if hasattr(_main, 'Machine') and not getattr(_main.Machine, '_w3', False):
     _reset = _main.Machine.reset
     def reset(self):
         while _hooks: self.u.hook_del(_hooks.pop())
+        for a, b in _patched.items(): self.u.mem_write(a, b)
+        _patched.clear()
         _reset(self)
     _call = _main.Machine.call
     def call(self, *a, **k):
@@ -65,19 +68,24 @@ class Stubs:
     def add(self, addr, args=(), retn=0, eax=0, st0=None, fn=None):
         """fn(u, regs) runs before returning (side effects; may return a new eax)."""
         u = self.u; k = self.n; self.n += 1
-        t = TRAMP + 0x20 * k; code = b'\xb8' + struct.pack('<I', eax & 0xFFFFFFFF)
-        if st0 is not None:
-            u.mem_write(t + 0x18, struct.pack('<f', st0)); code += b'\xd9\x05' + struct.pack('<I', t + 0x18)
+        t = TRAMP + 0x20 * k
+        code = b'\xa1' + struct.pack('<I', t + 0x1C)                       # mov eax, [t+1C]
+        if st0 is not None: code += b'\xd9\x05' + struct.pack('<I', t + 0x18)  # fld dword [t+18]
         code += (b'\xc2' + struct.pack('<H', retn)) if retn else b'\xc3'
-        u.mem_write(t, code)
+        u.mem_write(t, code); u.mem_write(t + 0x18, struct.pack('<fI', st0 or 0.0, eax & 0xFFFFFFFF))
+        if addr not in _patched: _patched[addr] = bytes(u.mem_read(addr, 5))
+        u.mem_write(addr, b'\xe9' + struct.pack('<i', t - (addr + 5)))      # jmp t
         def cb(uc, address, size, ud):
             esp = uc.reg_read(UC_X86_REG_ESP)
             rec = struct.pack('<I', k + 1)
             for a in args:
                 if a.startswith('f:'): continue
                 n = None; st = a.endswith('$'); a = a.rstrip('$')
-                if '*' in a: a, n = a.split('*'); n = int(n)
+                if '*' in a: a, n = a.split('*'); n = int(n, 0)
+                off = 0
+                if '+' in a: a, off = a.split('+'); off = int(off, 0)
                 v = uc.reg_read(R[a]) if a in R else struct.unpack('<I', uc.mem_read(esp + 4 + 4 * int(a[1:]), 4))[0]
+                v += off
                 rec += struct.pack('<I', zlib.crc32(cstr(uc, v))) if st else bytes(uc.mem_read(v, n)) if n else struct.pack('<I', v)
             cnt = struct.unpack('<I', uc.mem_read(LOG, 4))[0]
             if cnt < 0x60:
@@ -85,9 +93,8 @@ class Stubs:
             uc.mem_write(LOG, struct.pack('<I', cnt + 1))
             if fn:
                 e = fn(uc, {r: uc.reg_read(R[r]) for r in R}, esp)
-                if e is not None: uc.mem_write(t + 1, struct.pack('<I', e & 0xFFFFFFFF))
-            uc.reg_write(UC_X86_REG_EIP, t)
-        _hooks.append(u.hook_add(UC_HOOK_CODE, cb, begin=addr, end=addr))
+                if e is not None: uc.mem_write(t + 0x1C, struct.pack('<I', e & 0xFFFFFFFF))
+        _hooks.append(u.hook_add(UC_HOOK_CODE, cb, begin=t, end=t))
         return self
 def logout(n=0x30): return (LOG, 4 + LOGSZ * n, 'bytes')
 def ftramp(u, orig, new):

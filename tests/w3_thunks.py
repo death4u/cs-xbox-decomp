@@ -11,7 +11,13 @@ T = [
     ('CBasePlayerWeapon_FallInit', 0x1372B0, ['esi'], False),
     ('CBasePlayerWeapon_DefaultReload', 0x138D60, ['ecx', 'eax', 'ebx', 's'], True),
     ('CBasePlayer_SetAnimation', 0x11A340, ['s', 'ecx'], True),
-    ('CBaseEntity_FireBullets3', 0x136740, ['s'] * 12, True),
+    ('FireBullets3Args_Init', 0x136740, ['esi'] + ['s'] * 9, True),
+    ('CBaseEntity_FireBullets3', 0x156310, ['eax', 's', 's'], True),
+    ('UTIL_VecToAngles', 0x1BA790, ['ecx', 'edx'], False),
+    ('CBasePlayer_GetAutoaimVector', 0x122950, ['eax', 'ebx', 's'], True),
+    ('PLAYBACK_EVENT_FULL', 0x18E0F0, ['s', 's', 's', 's', 'ebx', 'edi', 's', 's', 'esi', 'edx', 's', 's'], False),
+    ('CBasePlayerWeapon_KickBack', 0x137C30, ['esi'] + ['s'] * 7, True),
+    ('UTIL_SharedRandomFloat', 0x14AB30, ['edx', 's', 's'], False),
 ]
 def thunk(name, addr, locs, pops):
     st = [i for i, l in enumerate(locs) if l == 's']; regs = [(l, i) for i, l in enumerate(locs) if l != 's']

@@ -222,7 +222,8 @@ typedef struct ItemInfo {
 } ItemInfo;
 
 /* globals */
-typedef struct globalvars_s { float time; float frametime; /* ... */ } globalvars_t;
+typedef struct globalvars_s { float time, frametime, force_retouch; int mapname, startspot; float deathmatch, coop, teamplay, serverflags, found_secrets;
+    float v_forward[3], v_up[3], v_right[3]; /* 28 */ } globalvars_t;
 GLOBAL(globalvars_t *, gpGlobals);      /* 527CE8 */
 GLOBAL(const char *, g_pStringBase);    /* 3791EC: STRING(x) = g_pStringBase + x */
 GLOBAL(int, g_bClientWeapons);          /* 7D6D4C: nonzero when the weapon code runs as client prediction */
@@ -300,6 +301,60 @@ int CBasePlayerWeapon_DefaultDeployViewModel(CBasePlayerWeapon *w, const char *s
 int CBasePlayerWeapon_DefaultReload(CBasePlayerWeapon *w, int iClipSize, int iAnim, float fDelay);
 void CBasePlayer_SetAnimation(CBasePlayer *p, int playerAnim);
 void CBasePlayerWeapon_FallInit(CBasePlayerWeapon *w);   /* 1372B0 (esi = w) */
+
+/* the client side's globals and engine interface (the Xbox DLL holds both sides) */
+GLOBAL(globalvars_t *, g_pClientGlobals);   /* 552B94 */
+GLOBAL(void (*cl_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up), ); /* 543148 */
+GLOBAL(float, g_vecZero[3]);                /* 552EC8 */
+typedef struct cvar_s { const char *name; const char *string; int flags; float value; struct cvar_s *next; } cvar_t;
+GLOBAL(cvar_t, sv_bulletassist);            /* 37C6DC (Xbox aim assist) */
+#define AUTOAIM_5DEGREES 0.08726646259971647
+
+/* UTIL_MakeVectors as inlined in the weapons: the client side's globals when predicting */
+#define UTIL_MakeVectors(ang) cl_pfnAngleVectors(ang, (g_bClientWeapons ? g_pClientGlobals : gpGlobals)->v_forward, \
+    (g_bClientWeapons ? g_pClientGlobals : gpGlobals)->v_right, (g_bClientWeapons ? g_pClientGlobals : gpGlobals)->v_up)
+
+/* FireBullets3's arguments: the Xbox build passes them in a structure filled by FireBullets3Args_Init */
+typedef struct FireBullets3Args {
+    float vecSrc[3];            /* 00 */
+    float vecDirShooting[3];    /* 0C */
+    entvars_t *pevAttacker;     /* 18 */
+    float flSpread;             /* 1C */
+    float flDistance;           /* 20: 8192 */
+    float flRangeModifier;      /* 24 */
+    int iPenetration;           /* 28 */
+    int iBulletType;            /* 2C */
+    int iDamage;                /* 30 */
+    int shared_rand;            /* 34 */
+    float vecDirOut[3];         /* 38: FireBullets3's result */
+    float vecSpreadRand[3];     /* 44: RANDOM_FLOAT(-spread, spread) x3 */
+} FireBullets3Args;
+FireBullets3Args *FireBullets3Args_Init(FireBullets3Args *a, float sx, float sy, float sz, float dx, float dy, float dz,
+                                        float flSpread, float flDamage, float flBulletType);  /* 136740 */
+void CBaseEntity_FireBullets3(int iFlag, CBasePlayer *p, FireBullets3Args *a);              /* 156310 */
+void UTIL_VecToAngles(const float *v, float *angles);                                       /* 1BA790 */
+void CBasePlayer_GetAutoaimVector(CBasePlayer *p, float *out, float flDelta);               /* 122950 */
+void CBasePlayer_GetGunPosition(CBasePlayer *p, float *out);  /* player vtable 0x154 (returns the Vector by hidden pointer) */
+#define GetGunPosition(p, out) VFN(p, 0x154, void, float *)(p, out)
+void PLAYBACK_EVENT_FULL(int flags, edict_t *invoker, unsigned int eventindex, float delay, const float *origin,
+                         const float *angles, float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2); /* 18E0F0 */
+void CBasePlayerWeapon_KickBack(CBasePlayerWeapon *w, float up_base, float lateral_base, float up_modifier,
+                                float lateral_modifier, float up_max, float lateral_max, int direction_change); /* 137C30 */
+float UTIL_SharedRandomFloat(unsigned int seed, float low, float high);                     /* 14AB30 */
+#define FEV_NOTHOST 1
+#define EF_MUZZLEFLASH 2
+#define FL_ONGROUND 0x200
+#define FL_DUCKING 0x4000
+enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAYER_ATTACK1, PLAYER_ATTACK2, PLAYER_FLINCH,
+       PLAYER_LARGE_FLINCH, PLAYER_RELOAD, PLAYER_HOLDBOMB };
+#define NORMAL_GUN_VOLUME 1000
+#define LOUD_GUN_VOLUME 1000
+#define BIG_EXPLOSION_VOLUME 2048
+#define QUIET_GUN_VOLUME 200
+#define BRIGHT_GUN_FLASH 512
+#define NORMAL_GUN_FLASH 256
+#define DIM_GUN_FLASH 128
+static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
 
 /* LINK_ENTITY_TO_CLASS: the entity factory of a class (pev in eax in the original) */
 #define LINK_ENTITY_TO_CLASS_BODY(T, vtable) \

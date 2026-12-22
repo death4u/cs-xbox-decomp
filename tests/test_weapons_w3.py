@@ -54,3 +54,35 @@ CASES = [
     std(0x1BD7B0, 'CUMP45_Deploy', deploy),
     std(0x1BD800, 'CUMP45_DeployViewModel', deploy),
 ]
+
+GV2 = SCRATCH + 0x7400
+def fire_setup(r, u):
+    """state + stubs for the XXXFire functions (and the callers that end in them)"""
+    objects(r, u); w_fields(r, u); st = Stubs(u)
+    wr(u, 0x552B94, 'I', GV2)
+    for g in (GV, GV2): wr(u, g + 0x28, '9f', *[r.uniform(-1, 1) for _ in range(9)])
+    wr(u, 0x37C6E8, 'f', r.choice([0.0, 1.0, 0.5]))
+    st.add(0x122950, ['eax', 's0'], retn=4)
+    st.add(fake(0x170 // 4), ['ecx'])
+    st.add(0x11A340, ['ecx', 's0'], retn=4)
+    wr(u, 0x543148, 'I', fake(0x200)); st.add(fake(0x200), ['s0*12', 's1', 's2', 's3'])
+    gp = [r.uniform(-50, 50) for _ in range(3)]
+    st.add(fake(0x80 + 0x154 // 4), ['ecx'], retn=4, fn=lambda uc, rg, esp: wr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], '3f', *gp))
+    wr(u, 0x527C0C, 'I', fake(0x201)); st.add(fake(0x201), ['s0', 's1'], st0=r.uniform(-0.1, 0.1))
+    do = [r.uniform(-1, 1) for _ in range(3)]
+    st.add(0x156310, ['eax', 's0', 's1*0x38', 's1+0x44*12'], retn=8, fn=lambda uc, rg, esp: wr(uc, struct.unpack('<I', uc.mem_read(esp + 8, 4))[0] + 0x38, '3f', *do))
+    st.add(0x18E0F0, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'ebx*12', 'edi*12', 'esi', 'edx'])
+    st.add(0x137C30, ['esi', 's0', 's1', 's2', 's3', 's4', 's5', 's6'], retn=0x1C)
+    st.add(0x14AB30, ['edx', 's0', 's1'], st0=r.uniform(-2, 2))
+    st.add(0x138D60, ['ecx', 'eax', 'ebx', 's0'], retn=4, eax=r.choice([0, 1]))
+    return st
+def fire(r, u):
+    fire_setup(r, u)
+    return [W, f2i(r.uniform(0, 0.5)), f2i(r.choice([0.1, 0.0875, 0.25]))]
+def fire_caller(r, u):
+    fire_setup(r, u); return [W]
+CASES += [
+    dict(std(0x1BD880, 'CUMP45_UMP45Fire', fire, ret=None), orig_regs={}),
+    std(0x1BD840, 'CUMP45_PrimaryAttack', fire_caller, ret=None),
+    std(0x1BDC70, 'CUMP45_Reload', fire_caller, ret=None),
+]
