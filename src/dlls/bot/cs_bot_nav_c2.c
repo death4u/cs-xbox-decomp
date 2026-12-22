@@ -46,7 +46,7 @@ bool CCSBot_DiscontinuityJump(CCSBot *self, float ground, bool onlyJumpDown, boo
 /* 177CF0: CCSBot_GetSimpleGroundHeightWithFloor - ground height, treating the current area as part of the floor */
 bool CCSBot_GetSimpleGroundHeightWithFloor(CCSBot *self, const float *pos, float *height, float *normal)
 {
-    if (!GetGroundHeight(pos, height, normal)) return false;
+    if (!GetSimpleGroundHeight(pos, height, normal)) return false;
     CNavArea *area = self->m_lastKnownArea;
     if (area && CNavArea_IsOverlapping(area, pos)) {
         if (CNavArea_GetZ(area, pos) < *height) return true;

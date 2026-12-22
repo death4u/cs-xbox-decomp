@@ -275,3 +275,277 @@ void CCSBot_Blind(CCSBot *self, float duration)
     self->m_blindFire = g_engfuncs.pfnRandomFloat(0, 100.0f) < 10.0f;
     CCSBot_AdjustSafeTime(self);
 }
+
+static inline void ClearLookAt(CCSBot *self)
+{
+    self->m_lookAtSpotState = NOT_LOOKING_AT_SPOT;
+    self->m_lookAtDesc = NULL;
+}
+
+/* 177680: CCSBot_UpdateLookAround - choose something to look at */
+void CCSBot_UpdateLookAround(CCSBot *self)
+{
+    const float eyeHeight = 36.0f;
+    vec3_t pos;
+    if (gpGlobals->time < self->m_inhibitLookAroundTimestamp) return;
+
+    /* enemies are shooting nearby: that is most important */
+    if (!self->m_isEnemyVisible && CCSBot_CanHearNearbyEnemyGunfire(self, 1000.0f)) {
+        VectorSet(pos, self->m_noisePosition[0], self->m_noisePosition[1], self->m_noisePosition[2] + eyeHeight);
+        CCSBot_SetLookAt(self, "Check dangerous noise", pos, PRIORITY_HIGH, 0.25f, false, 5.0f);
+        self->m_inhibitLookAroundTimestamp = g_engfuncs.pfnRandomFloat(2.0f, 4.0f) + gpGlobals->time;
+        return;
+    }
+
+    /* we just lost sight of our enemy: watch the place */
+    if (!CCSBot_IsLookingAtSpot(self, PRIORITY_MEDIUM) && gpGlobals->time - self->m_lastSawEnemyTimestamp < 0.25f) {
+        ClearLookAt(self);
+        VectorCopy(self->m_lastEnemyPosition, pos);
+        if (GetSimpleGroundHeight(pos, &pos[2], NULL)) {
+            pos[2] += eyeHeight;
+            CCSBot_SetLookAt(self, "Last Enemy Position", pos, PRIORITY_MEDIUM, g_engfuncs.pfnRandomFloat(2.0f, 3.0f), true, 5.0f);
+            return;
+        }
+    }
+    if (CCSBot_UpdateLookAtNoise(self)) return;
+
+    if (CCSBot_IsNotMoving(self)) {
+        /* standing still: zoom in and look at the places enemies can come from */
+        if (CCSBot_IsUsingSniperRifle(self) && GetDifficultyLevel() != BOT_EASY) {
+            if (!CCSBot_IsViewMoving(self, 1.0f)) CCSBot_AdjustZoom(self, CCSBot_ComputeWeaponSightRange(self));
+            else if (CCSBot_GetZoomLevel(self) != NO_ZOOM) V_CBot_SecondaryAttack(self);
+        }
+        if (!self->m_lastKnownArea || gpGlobals->time < self->m_lookAroundStateTimestamp) return;
+        self->m_lookAroundStateTimestamp = (CCSBot_IsUsingSniperRifle(self) ? g_engfuncs.pfnRandomFloat(5.0f, 10.0f) : g_engfuncs.pfnRandomFloat(1.0f, 2.0f)) + gpGlobals->time;
+        if (self->m_approachPointCount == 0) {
+            ClearLookAt(self);
+            return;
+        }
+        const float *point = self->m_approachPoint[g_engfuncs.pfnRandomLong(0, self->m_approachPointCount - 1)];
+        VectorSet(pos, point[0], point[1], point[2] + eyeHeight);
+        CCSBot_SetLookAt(self, "Approach Point (Hiding)", pos, PRIORITY_LOW, -1.0f, false, 5.0f);
+        return;
+    }
+
+    /* moving through an area with known danger spots: look at those that have not been checked for a while */
+    if (!self->m_spotEncounter || CCSBot_IsSafe(self) || CCSBot_IsLookingAtSpot(self, PRIORITY_LOW) || gpGlobals->time < self->m_spotCheckTimestamp) return;
+    float asleep = (1.0f - (xreal)self->m_skill) * (1.0f - (xreal)self->m_skill);
+    self->m_spotCheckTimestamp = g_engfuncs.pfnRandomFloat(10.0f, 30.0f) * ((xreal)asleep * asleep) + gpGlobals->time;
+
+    /* how far along the path through the area are we? */
+    const SpotEncounter *encounter = self->m_spotEncounter;
+    vec3_t delta;
+    VectorSubtract(encounter->m_pathTo, encounter->m_pathFrom, delta);
+    xreal length = Vector_Length(delta), t;
+    if (fabs_(delta[1]) < fabs_(delta[0])) t = ((xreal)self->pev->origin[0] - encounter->m_pathFrom[0]) / delta[0];
+    else t = ((xreal)self->pev->origin[1] - encounter->m_pathFrom[1]) / delta[1];
+    float leadT = 50.0f / length + t;               /* look a bit ahead */
+    if (leadT < 0) leadT = 0;
+    else if (leadT > 1.0f) leadT = 1.0f;
+
+    enum { MAX_DANGER_SPOTS = 8 };
+    HidingSpot *dangerSpot[MAX_DANGER_SPOTS];
+    int dangerSpotCount = 0, dangerIndex = 0;
+    for (SpotOrder *order = encounter->m_spotListBegin; order != self->m_spotEncounter->m_spotListEnd; order++) {
+        if (gpGlobals->time - CCSBot_GetHidingSpotCheckTimestamp(self, order->spot) <= 10.0f) continue;     /* checked recently */
+        if (order->t > leadT) break;
+        dangerSpot[dangerIndex++] = order->spot;
+        if (dangerIndex >= MAX_DANGER_SPOTS) dangerIndex = 0;
+        if (dangerSpotCount < MAX_DANGER_SPOTS) dangerSpotCount++;
+    }
+    if (dangerSpotCount) {
+        HidingSpot *spot = dangerSpot[g_engfuncs.pfnRandomLong(0, dangerSpotCount - 1)];
+        VectorSet(pos, spot->m_pos[0], spot->m_pos[1], spot->m_pos[2] + eyeHeight);
+        CCSBot_SetLookAt(self, "Encounter Spot", pos, PRIORITY_LOW, 0, true, 10.0f);
+        CCSBot_SetHidingSpotCheckTimestamp(self, spot);
+    }
+}
+
+/* 1787C0: CCSBot_UpdateLookAtNoise - returns true if we decided to look towards the most recent noise */
+bool CCSBot_UpdateLookAtNoise(CCSBot *self)
+{
+    vec3_t spot;
+    if (!CCSBot_IsNoiseHeard(self) || gpGlobals->time - self->m_noiseTimestamp > 0.5f) return false;
+
+    /* if an enemy was near a moment ago, do not waste time: look straight at the noise */
+    bool nearbyEnemy = false;
+    if (gpGlobals->time - self->m_lastSawEnemyTimestamp < 5.0f) {
+        VectorSubtract(self->pev->origin, self->m_lastEnemyPosition, spot);
+        nearbyEnemy = Vector_IsLengthLessThan(spot, 750.0f);
+    }
+    if ((CCSBot_IsAtHidingSpot(self) || !nearbyEnemy) && !CCSBot_CanSeeNoisePosition(self)) {
+        /* we cannot see the noise: look at the approach point closest to it */
+        int nearest = -1;
+        xreal nearestDistSq = 9.9999998e10f;
+        for (int i = 0; i < self->m_approachPointCount; i++) {
+            const float *p = self->m_approachPoint[i], *n = self->m_noisePosition;
+            float distSq = ((xreal)p[0] - n[0]) * ((xreal)p[0] - n[0]) + ((xreal)p[1] - n[1]) * ((xreal)p[1] - n[1]) + ((xreal)p[2] - n[2]) * ((xreal)p[2] - n[2]);
+            if (distSq < nearestDistSq) {
+                nearestDistSq = distSq;
+                nearest = i;
+            }
+        }
+        if (nearest < 0 || !CCSBot_BendLineOfSight(self, self->pev->origin, self->m_approachPoint[nearest], spot)) return false;
+    } else VectorCopy(self->m_noisePosition, spot);
+    spot[2] += 36.0f;
+
+    int pri = self->m_noisePriority == PRIORITY_HIGH ? PRIORITY_HIGH : PRIORITY_MEDIUM;
+    xreal duration;
+    if (CCSBot_IsAtHidingSpot(self)) {
+        if (CBot_GetEnemiesRemaining(self) == 1) duration = g_engfuncs.pfnRandomFloat(5.0f, 15.0f);
+        else duration = g_engfuncs.pfnRandomFloat(2.0f, 5.0f);
+    } else duration = g_engfuncs.pfnRandomFloat(1.0f, 2.0f);
+    CCSBot_SetLookAt(self, "Noise", spot, pri, duration, true, 5.0f);
+    return true;
+}
+
+static inline void TraceLineIgnoringMonsters(CCSBot *self, const float *start, const float *end, TraceResult *tr)
+{
+    if (g_fClientSide) ClientSide_TraceLine(start, end, tr);
+    else UTIL_TraceLine(start, end, ignore_monsters, ENT(self->pev), tr);
+}
+static inline xreal CosineOf(xreal angle)
+{
+    while (angle < 0) angle += 360.0f;
+    while (angle >= 360.0f) angle -= 360.0f;
+    return cosTable[(int)(angle * (255.0f / 360.0f))];
+}
+
+/* 1791F0: CCSBot_BendLineOfSight - find a point visible from the eye that sees the target point (at eye height) */
+bool CCSBot_BendLineOfSight(CCSBot *self, const float *eye, const float *point, float *bend)
+{
+    TraceResult result;
+    vec3_t target, to;
+
+    /* directly visible? */
+    VectorSet(target, point[0], point[1], point[2] + 36.0f);
+    TraceLineIgnoringMonsters(self, eye, target, &result);
+    if (result.flFraction == 1.0f && !result.fStartSolid) {
+        VectorCopy(point, bend);
+        return true;
+    }
+
+    /* "bend" the ray to both sides, more and more, until a point of it sees the target */
+    VectorSubtract(point, eye, to);
+    float startAngle = g_engfuncs.pfnVecToYaw(to);
+    float length = Length2D(to);
+    const float angleInc = 10.0f, bendStepSize = 50.0f;
+    for (float angle = angleInc; angle <= 135.0f; angle += angleInc)
+        for (int side = 0; side < 2; side++) {
+            xreal actualAngle = side ? (xreal)angle + startAngle : (xreal)startAngle - angle;
+            vec3_t rotPoint, rotTarget, ray;
+            rotPoint[0] = CosineOf(actualAngle) * length + eye[0];
+            rotPoint[1] = CosineOf(actualAngle - 90.0f) * length + eye[1];
+            rotPoint[2] = point[2];
+            VectorSet(rotTarget, rotPoint[0], rotPoint[1], rotPoint[2] + 36.0f);
+            TraceLineIgnoringMonsters(self, eye, rotTarget, &result);
+            if (result.fStartSolid) continue;
+
+            VectorSubtract(rotPoint, eye, ray);
+            float visibleLength = Vector_NormalizeInPlace(ray) * result.flFraction;
+            for (float bendLength = bendStepSize; bendLength <= visibleLength; bendLength += bendStepSize) {
+                vec3_t bendPoint;
+                for (int i = 0; i < 3; i++) bendPoint[i] = (xreal)ray[i] * bendLength + eye[i];
+                VectorSet(target, point[0], point[1], point[2] + 36.0f);
+                TraceLineIgnoringMonsters(self, bendPoint, target, &result);
+                if (result.flFraction == 1.0f && !result.fStartSolid) {
+                    if (!GetGroundHeight(bendPoint, &bendPoint[2], NULL)) bendPoint[2] = point[2];
+                    VectorCopy(bendPoint, bend);
+                    return true;
+                }
+            }
+        }
+    VectorCopy(point, bend);
+    return false;
+}
+
+/* 179660: CCSBot_ComputeApproachPoints - the points where enemies can enter our area's region */
+void CCSBot_ComputeApproachPoints(CCSBot *self)
+{
+    self->m_approachPointCount = 0;
+    if (!self->m_lastKnownArea) return;
+    vec3_t eye, ap, bend;
+    float halfWidth;
+    VectorCopy(self->pev->origin, eye);
+    for (int i = 0; i < self->m_lastKnownArea->m_approachCount && self->m_approachPointCount < 16; i++) {
+        const ApproachInfo *info = &self->m_lastKnownArea->m_approach[i];
+        CNavArea *here = info->here;
+        if (!here) continue;
+        if (info->prevToHereHow <= WEST) {
+            CNavArea_ComputePortal(info->prev, here, info->prevToHereHow, ap, &halfWidth);
+            ap[2] = CNavArea_GetZ(here, ap);
+        } else VectorCopy(here->m_center, ap);          /* ladder or jump: use the area's centre */
+        if (CCSBot_BendLineOfSight(self, eye, ap, bend)) {
+            VectorCopy(bend, self->m_approachPoint[self->m_approachPointCount]);
+            self->m_approachPointCount++;
+        }
+    }
+}
+
+/* 179790: CCSBot_DrawApproachPoints */
+void CCSBot_DrawApproachPoints(CCSBot *self)
+{
+    for (int i = 0; i < self->m_approachPointCount; i++) {
+        const float *p = self->m_approachPoint[i];
+        UTIL_DrawBeamPoints(p[0], p[1], p[2], p[0], p[1], p[2] + 50.0f, 3, 0, 255, 255);
+    }
+}
+
+/* 179800: CCSBot_FindApproachPointNearestPath - the farthest point of our path that we see */
+bool CCSBot_FindApproachPointNearestPath(CCSBot *self, float *pos)
+{
+    vec3_t test, dir, last;
+    int i;
+    if (!self->m_pathLength) return false;
+    for (i = self->m_pathIndex; i < self->m_pathLength; i++) {
+        const float *p = self->m_path[i].pos;
+        VectorSet(test, p[0], p[1], p[2] + 36.0f);
+        if (!V_CBaseEntity_FVisibleVec(self, test)) break;
+    }
+    if (i == self->m_pathIndex) return false;
+
+    /* walk along the segment that leads out of view (if all is visible, the original uses the entry after the path's end) */
+    const float *prev = self->m_path[i - 1].pos;
+    VectorSubtract(self->m_path[i].pos, prev, dir);
+    float length = Vector_NormalizeInPlace(dir);
+    VectorCopy(prev, last);
+    for (float t = 0; t < length; t += 25.0f) {
+        vec3_t p;
+        for (int k = 0; k < 3; k++) p[k] = (xreal)dir[k] * t + prev[k];
+        VectorSet(test, p[0], p[1], p[2] + 36.0f);
+        if (!V_CBaseEntity_FVisibleVec(self, test)) break;
+        VectorCopy(test, last);                     /* (at eye height, unlike the start point) */
+    }
+    VectorCopy(last, pos);
+    return true;
+}
+
+/* 1799D0: CCSBot_GetHidingSpotCheckTimestamp - when we last saw the spot */
+float CCSBot_GetHidingSpotCheckTimestamp(CCSBot *self, HidingSpot *spot)
+{
+    for (int i = 0; i < self->m_checkedHidingSpotCount; i++)
+        if (((HidingSpot *)self->m_checkedHidingSpot[i].spot)->m_id == spot->m_id) return self->m_checkedHidingSpot[i].timestamp;
+    return -999999.9f;
+}
+
+/* 179A10: CCSBot_SetHidingSpotCheckTimestamp */
+void CCSBot_SetHidingSpotCheckTimestamp(CCSBot *self, HidingSpot *spot)
+{
+    int leastRecent = 0;
+    xreal leastRecentTime = (xreal)gpGlobals->time + 1.0f;
+    for (int i = 0; i < self->m_checkedHidingSpotCount; i++) {
+        HidingSpotCheckInfo *info = &self->m_checkedHidingSpot[i];
+        if (((HidingSpot *)info->spot)->m_id == spot->m_id) {
+            info->timestamp = gpGlobals->time;
+            return;
+        }
+        if (info->timestamp < leastRecentTime) {
+            leastRecentTime = info->timestamp;
+            leastRecent = i;
+        }
+    }
+    /* add it, or replace the least recently checked spot */
+    int i = self->m_checkedHidingSpotCount < 64 ? self->m_checkedHidingSpotCount++ : leastRecent;
+    self->m_checkedHidingSpot[i].spot = spot;
+    self->m_checkedHidingSpot[i].timestamp = gpGlobals->time;
+}

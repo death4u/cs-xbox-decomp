@@ -72,7 +72,7 @@ def _disc(e):
     b = csbot(e, m_isJumpCrouching=flip(e, 0.1) * 1); e.wu(b + 0x22B8, 1 if flip(e, 0.2) else 0); z = e.rv(e.pev(b) + 8)[2]; return [b, z - 27 + e.r.choice([-100, -50, -30, 0, 20, 30, 50]), flip(e, 0.3) * 1, flip(e) * 1]
 def _floor(e):
     b = csbot(e); a = navarea(e); e.wu(b + 0xA74, a if flip(e, 0.85) else 0); p = V3(e, v=[e.rf(a + 4) + uni(e, -30, 90), e.rf(a + 8) + uni(e, -30, 90), e.rf(a + 12) + uni(e, 0, 50)]); h = e.rf(a + 12)
-    e.stub('GetGroundHeight', flip(e, 0.9) * 1, lambda e, a: e.w(a[1], struct.pack('<f', h + e.rs.uniform(-5, 5)))); return [b, p, e.alloc(4), e.alloc(12) if flip(e) else 0]
+    e.stub('GetSimpleGroundHeight', flip(e, 0.9) * 1, lambda e, a: e.w(a[1], struct.pack('<f', h + e.rs.uniform(-5, 5)))); return [b, p, e.alloc(4), e.alloc(12) if flip(e) else 0]
 def _strafe(e): b = csbot(e); return [b, V3(e) if flip(e, 0.95) else V3(e, v=list(e.rv(e.pev(b) + 8)))]
 def _wig(e): return [csbot(e, m_isCrouching=flip(e, 0.1) * 1, m_wiggleTimestamp=now(e) + e.r.choice([-1, 0, 1]), m_wiggleDirection=e.r.randrange(5), m_stuckJumpTimestamp=now(e) + e.r.choice([-1, 0, 1]))]
 C = 'CCSBot_'

@@ -295,7 +295,7 @@ float *CCSBot_GetPlantedBombPosition(CCSBot *self) { return self->m_plantedBomb 
 void CCSBot_SendRadioMessage(CCSBot *self, int event)
 {
     if (event <= EVENT_START_RADIO_1 || event >= EVENT_END_RADIO) return;
-    self->m_voiceFeedbackStartTimestamp = 0;
+    self->m_radioResponse = 0;
     if (gpGlobals->time - self->m_lastRadioSentTimestamp < 2.0f) return;
     CBot_PrintIfWatched(self, "%3.1f: SendRadioMessage( %s )\n", gpGlobals->time, g_radioEventNames[event]);
     TheBots->m_radioMsgTimestamp[event - EVENT_START_RADIO_1][self->m_iTeam - 1] = gpGlobals->time;
@@ -318,8 +318,6 @@ void CCSBot_SendRadioMessage(CCSBot *self, int event)
     CBot_ClientCommand(self, "menuselect", slot, NULL, NULL);
     CBot_ClientCommand(self, "menuselect", "10", NULL, NULL);
 }
-
-static inline xreal GetElapsedRoundTime(void) { return (xreal)gpGlobals->time - TheBots->m_roundStartTimestamp; }
 
 /* 17A080: CCSBot_IsSafe - are we in the early, safe part of the round? */
 bool CCSBot_IsSafe(CCSBot *self) { return GetElapsedRoundTime() < self->m_safeTime; }

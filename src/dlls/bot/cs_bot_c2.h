@@ -73,7 +73,13 @@ bool CNavArea_IsOverlapping(CNavArea *self, const float *pos);
 float CNavArea_GetZ(CNavArea *self, const float *pos);
 void CNavArea_GetClosestPointOnArea(CNavArea *self, const float *pos, float *close);
 void IncreaseDangerNearby(int teamID, float amount, CNavArea *startArea, const float *pos, float maxRadius);
+bool GetSimpleGroundHeight(const float *pos, float *height, float *normal);
 bool GetGroundHeight(const float *pos, float *height, float *normal);
+void CNavArea_ComputePortal(CNavArea *self, CNavArea *to, int dir, float *center, float *halfWidth);
+typedef struct { CCSBot *me; int route; } PathCost;                /* cost function of the bots' path finding */
+float NavAreaTravelDistance(CNavArea *startArea, CNavArea *endArea, PathCost *costFunc);
+typedef struct { CCSBot *me; float range; float *spot[256]; int count; } RetreatSpotFunctor;
+bool RetreatSpotFunctor_Call(RetreatSpotFunctor *self, CNavArea *area);
 CNavArea *CNavAreaGrid_GetNavArea(CNavAreaGrid *self, const float *pos, float beneathLimit);
 CNavArea *CNavAreaGrid_GetNearestNavArea(CNavAreaGrid *self, const float *pos, bool anyZ);
 typedef struct { bool (*func)(void *self, CNavArea *area); } SearchFunctor;
@@ -81,7 +87,15 @@ void SearchSurroundingAreas(CNavArea *startArea, const float *startPos, void *fu
 float *FindNearbyHidingSpot(CCSBot *me, const float *pos, CNavArea *startArea, float maxRange, bool isSniper, bool useNearest);
 float *FindNearbyRetreatSpot(CCSBot *me, float maxRange);
 
+float Vector_LengthSquared(const float *v);
+float Vector_Length(const float *v);
+int ENTINDEX_Entity(void *entity);
+void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
+GLOBAL(bool, m_isLearningMap);                    /* 552B10: CCSBotManager::m_isLearningMap */
+GLOBAL(bool, m_isAnalysisRequested);              /* 552B11 */
+
 /* --- cs_bot_manager.cpp */
+void CCSBotManager_DetermineMapScenario(CCSBotManager *self);
 BotZone *CCSBotManager_GetRandomZone(CCSBotManager *self);
 bool CCSBotManager_AllowFriendlyFireDamage(void);
 
@@ -139,7 +153,15 @@ bool CCSBot_CanSeePlantedBomb(CCSBot *self);
 void CCSBot_SetHidingSpotCheckTimestamp(CCSBot *self, HidingSpot *spot);
 int CCSBot_GetDisposition(CCSBot *self);
 void CCSBot_Blind(CCSBot *self, float duration);
+void CCSBot_UpdateLookAround(CCSBot *self);
+bool CCSBot_UpdateLookAtNoise(CCSBot *self);
+bool CCSBot_BendLineOfSight(CCSBot *self, const float *eye, const float *point, float *bend);
+void CCSBot_ComputeApproachPoints(CCSBot *self);
+void CCSBot_DrawApproachPoints(CCSBot *self);
+bool CCSBot_FindApproachPointNearestPath(CCSBot *self, float *pos);
+float CCSBot_GetHidingSpotCheckTimestamp(CCSBot *self, HidingSpot *spot);
 /* --- cs_bot.cpp */
+void CCSBot_BotTouch(CCSBot *self, void *pOther);
 void CCSBot_ResetStuckMonitor(CCSBot *self);
 void CCSBot_StuckCheck(CCSBot *self);
 bool IsRadioCommand(int event);
@@ -152,6 +174,16 @@ bool CCSBot_IsWellPastSafe(CCSBot *self);
 void CCSBot_AdjustSafeTime(CCSBot *self);
 int CCSBot_HasNotSeenEnemyForLongTime(CCSBot *self);
 CBasePlayer *CCSBot_GetAttacker(CCSBot *self);
+bool CCSBot_ShouldInvestigateNoise(CCSBot *self, float *retNoiseDist);
+bool CCSBot_CanSeeNoisePosition(CCSBot *self);
+bool CCSBot_CanHearNearbyEnemyGunfire(CCSBot *self, float range);
+void CCSBot_RespondToRadioCommands(CCSBot *self);
+void CCSBot_ResetValues(CCSBot *self);
+void CCSBot_UpdateHostageEscortCount(CCSBot *self);
+CHostage *CCSBot_GetClosestFreeHostage(CCSBot *self, bool mustBeVisible);
+CHostage *GetRandomFreeHostage(void);
+bool CCSBot_IsHurrying(CCSBot *self);
+CBasePlayer *CCSBot_GetImportantEnemy(CCSBot *self, bool checkVisibility);
 /* --- cs_bot_nav.cpp, cs_bot_pathfind.cpp */
 bool CCSBot_StayOnNavMesh(CCSBot *self);
 bool CCSBot_DiscontinuityJump(CCSBot *self, float ground, bool onlyJumpDown, bool mustJump);
@@ -165,5 +197,8 @@ static inline CBasePlayerWeapon *ActiveWeapon(CCSBot *self) { return self->m_pAc
 static inline int ActiveWeaponIs(CCSBot *self, int id) { return self->m_pActiveItem && ((CBasePlayerWeapon *)self->m_pActiveItem)->m_iId == id; }
 static inline void DestroyPath(CCSBot *self) { self->m_pathLength = 0; self->m_pathLadder = NULL; }
 static inline bool IsSurprised(CCSBot *self) { return gpGlobals->time - self->m_surpriseTimestamp < 5.0f; }
+enum { MORALE_TERRIBLE = -3, MORALE_POSITIVE = 1, MORALE_EXCELLENT = 3 };
+enum { HOSTAGE_FOLLOW = 0 };                      /* CHostage::m_State */
+static inline xreal GetElapsedRoundTime(void) { return (xreal)gpGlobals->time - TheBots->m_roundStartTimestamp; }
 static inline bool IsBlind(CCSBot *self) { return gpGlobals->time < self->m_blindTimestamp; }
 #endif

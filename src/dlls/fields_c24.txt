@@ -70,6 +70,8 @@ class CLocalNav
   0x18 vec3_t m_vecStartingLoc
 
 class CHostage : CBaseMonster
+  0x164 EHANDLE m_hTargetEnt
+  0x1B4 int m_State
 
 class CCSBot : CBot
   0x8F0 char m_name[64]
@@ -182,8 +184,8 @@ class CCSBot : CBot
   0x27B8 float m_lastRadioSentTimestamp
   0x27BC EHANDLE m_radioSubject
   0x27C4 vec3_t m_radioPosition
-  0x27D0 float m_voiceFeedbackStartTimestamp
-  0x27D4 float m_voiceFeedbackEndTimestamp
+  0x27D0 int m_radioResponse              # radio message to send at m_radioResponseTimestamp
+  0x27D4 float m_radioResponseTimestamp
   0x27D8 void *m_navNodeList
   0x27DC void *m_currentNode
   0x27E0 int m_generationDir
@@ -207,6 +209,8 @@ typedef struct { void **vtbl; int m_x04, m_x08; } BuyState;
 typedef struct { void **vtbl; vec3_t m_goalPosition; int m_routeType; bool m_radioedPlan, m_askedForCover; } MoveToState;
 typedef struct { void **vtbl; void *m_searchFromArea; float m_range; vec3_t m_hidingSpot; bool m_isAtSpot; float m_duration; bool m_isHoldingPosition; float m_holdPositionTime; bool m_heardEnemy; float m_firstHeardEnemyTime; int m_retry; } HideState;
 typedef struct { float t; void *spot; } SpotOrder;
+typedef struct { void *here, *prev; int prevToHereHow; void *next; int hereToNextHow; } ApproachInfo;
+typedef struct { int m_alloc; void **begin, **end, **cap; } LadderList;
 typedef struct { void **vtbl; EHANDLE m_leader; int m_x0C, m_x10; } FollowState;
 typedef struct { void **vtbl; EHANDLE m_entity; } UseEntityState;
 
@@ -225,7 +229,12 @@ class CCSBot : CBot
   0x22C8 float m_pathLadderTimestamp
   0x22CC CBaseEntity *m_plantedBomb
   0x22D4 float m_zoneClearTimestamp[4]
+  0x22D0 int m_x22D0
   0x22E4 unsigned char m_hostageEscortCount
+  0x22FC CNavArea *m_noiseArea
+  0x2300 float m_noiseCheckTimestamp
+  0x2304 int m_noisePriority
+  0x27E8 int m_x27E8
   0x22E8 float m_hostageEscortCountTimestamp
   0x26A4 int m_nearbyFriendCount
   0x26A8 EHANDLE m_enemyQueue[20]
@@ -250,8 +259,16 @@ class CNavLadder
 
 class HidingSpot
   0x0 vec3_t m_pos
+  0xC int m_id
+  0x10 int m_marker
+  0x14 unsigned char m_flags
 
 class SpotEncounter
+  0x0 CNavArea *m_from
+  0x4 int m_fromDir
+  0x8 CNavArea *m_to
+  0xC vec3_t m_pathFrom
+  0x18 vec3_t m_pathTo
   0x28 SpotOrder *m_spotListBegin
   0x2C SpotOrder *m_spotListEnd
 
@@ -261,6 +278,28 @@ class CNavArea
   0x10 vec3_t m_hi
   0x1C vec3_t m_center
   0x28 unsigned char m_attributeFlags
+  0x2C float m_neZ
+  0x30 float m_swZ
+  0x34 float m_clearedTimestamp[2]
+  0x3C float m_danger[2]
+  0x44 float m_dangerTimestamp[2]
+  0x50 HidingSpot **m_hidingSpotBegin
+  0x54 HidingSpot **m_hidingSpotEnd
+  0x60 SpotEncounter *m_spotEncounterBegin
+  0x64 SpotEncounter *m_spotEncounterEnd
+  0x6C ApproachInfo m_approach[16]
+  0x1AC unsigned char m_approachCount
+  0x1B0 int m_marker
+  0x1B4 CNavArea *m_parent
+  0x1B8 int m_parentHow
+  0x1BC float m_totalCost
+  0x1C0 float m_costSoFar
+  0x1C4 CNavArea *m_nextOpen
+  0x1C8 CNavArea *m_prevOpen
+  0x1CC int m_openMarker
+  0x1D0 int m_connectFirst[4]           # adjacent areas: a range of TheNavConnections per direction
+  0x1E0 int m_connectCount[4]
+  0x1F0 LadderList m_ladder[2]          # ladders up, down
 
 typedef struct { void *m_entity; void *m_area[16]; int m_areaCount; vec3_t m_center; bool m_isLegacy; int m_index; vec3_t m_lo, m_hi; } BotZone;
 class CCSBotManager : CBotManager
@@ -275,6 +314,8 @@ class CCSBotManager : CBotManager
   0x2C4 float m_lastSeenEnemyTimestamp
   0x2C8 float m_roundStartTimestamp
 virtual CCSBotManager 10 i GetPlayerPriority p
+virtual CCSBotManager 11 b IsImportantPlayer p
+virtual CBaseEntity 61 i FVisibleVec v
 
 class BotState
   0x0 void **vtbl

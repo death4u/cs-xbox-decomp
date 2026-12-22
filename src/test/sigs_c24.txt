@@ -208,6 +208,48 @@
 17D2E0 CNavArea_GetZ f c ecx:p:self edx:v:pos
 17D3C0 CNavArea_GetClosestPointOnArea v c ecx:p:self eax:v:pos edx:o:close
 17EF10 IncreaseDangerNearby v c s:i:teamID s:f:amount eax:p:startArea s:v:pos s:f:maxRadius
-17FCE0 GetGroundHeight b c eax:v:pos s:p:height esi:p:normal
+17FCE0 GetSimpleGroundHeight b c eax:v:pos s:p:height esi:p:normal
 180B60 CNavAreaGrid_GetNavArea p r eax:p:self edi:v:pos s:f:beneathLimit
 180CB0 CNavAreaGrid_GetNearestNavArea p c eax:p:self ecx:v:pos ebx:b:anyZ
+18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:o:trace
+103820 Vector_LengthSquared f c eax:v:v
+102CE0 ENTINDEX_Entity i c eax:p:entity
+1627F0 CCSBotManager_DetermineMapScenario v c esi:p:self
+1725D0 CCSBot_CCSBot p c esi:p:self
+172820 CCSBot_ResetValues v c eax:p:self
+172BC0 CCSBot_SpawnBot v r ecx:p:self
+172C30 CCSBot_Upkeep v r ecx:p:self
+174D00 CCSBot_RespondToRadioCommands v c eax:p:self
+175340 CCSBot_OnEvent v r ecx:p:self s:i:event s:p:pEntity s:p:pOther
+177680 CCSBot_UpdateLookAround v r s:p:self
+1783B0 CCSBot_ShouldInvestigateNoise b c esi:p:self edi:p:retNoiseDist
+1785D0 CCSBot_CanSeeNoisePosition b c ecx:p:self
+178680 CCSBot_CanHearNearbyEnemyGunfire b r esi:p:self s:f:range
+1787C0 CCSBot_UpdateLookAtNoise b r s:p:self
+1791F0 CCSBot_BendLineOfSight b r s:p:self esi:v:eye edi:v:point s:o:bend
+179660 CCSBot_ComputeApproachPoints v r s:p:self
+179790 CCSBot_DrawApproachPoints v c ebx:p:self
+179800 CCSBot_FindApproachPointNearestPath b r edi:p:self s:o:pos
+1799D0 CCSBot_GetHidingSpotCheckTimestamp f c esi:p:self ecx:p:spot
+179AD0 CCSBot_GetClosestFreeHostage p c eax:p:self ebx:b:mustBeVisible
+179C60 GetRandomFreeHostage p c
+179D60 CCSBot_UpdateHostageEscortCount v c edi:p:self
+179E80 CCSBot_GetImportantEnemy p r s:p:self s:b:checkVisibility
+17A040 CCSBot_IsHurrying b r s:p:self
+17A240 RetreatSpotFunctor_Call b r edi:p:self s:p:area
+17A400 NavAreaTravelDistance f c ecx:p:startArea s:p:endArea s:p:costFunc
+17D500 CNavArea_ComputePortal v r s:p:self edx:p:to eax:i:dir esi:o:center edi:o:halfWidth
+17FA70 GetGroundHeight b c s:v:pos s:p:height s:p:normal
+172000 IdleState_GetName s r ecx:p:self
+172010 HuntState_GetName s r ecx:p:self
+172020 AttackState_GetName s r ecx:p:self
+172030 InvestigateNoiseState_GetName s r ecx:p:self
+172040 BuyState_GetName s r ecx:p:self
+172050 MoveToState_GetName s r ecx:p:self
+172060 FetchBombState_GetName s r ecx:p:self
+172070 PlantBombState_GetName s r ecx:p:self
+172080 DefuseBombState_GetName s r ecx:p:self
+172090 HideState_GetName s r ecx:p:self
+1720A0 EscapeFromBombState_GetName s r ecx:p:self
+1720B0 FollowState_GetName s r ecx:p:self
+1720C0 UseEntityState_GetName s r ecx:p:self
