@@ -96,3 +96,16 @@ def _catpos(r, u):
     if r.random() < 0.6: e.w(0x64, 'f', r.choice([0.0, -10.0, 100.0, 180.0, 181.0]))
     return []
 CASES += [dict(orig=0x1A32E0, new='PM_CategorizePosition', args=_catpos, out=MOVEOUT + [(PM + 0xCC, 4, 'f32'), (PM + 0xE0, 12, 'bytes')], n=500)]
+TIME = SCRATCH + 0xFC00
+def _stuck(r, u):
+    e = _world(r, u)
+    pi = r.randrange(4); e.w(0, 'i', pi); e.w(4, 'i', r.choice([0, 1]))
+    u.mem_write(TIME, struct.pack('<d', r.uniform(10, 20))); u.mem_write(TIME + 8, b'\xdd\x05' + struct.pack('<I', TIME) + b'\xc3')
+    e.w(0x4BA20, 'II', TIME + 8, STUB)
+    u.mem_write(0x545958, struct.pack('<64i', *[r.randrange(100) for _ in range(64)]))
+    u.mem_write(0x5459E0, struct.pack('<16f', *[r.choice([0, 15, 19.99, 25]) for _ in range(16)]))
+    e.w(0x4190C + 0x1E, 'H', r.choice([0, 1, 2, 4, 8]))
+    n = struct.unpack('<i', u.mem_read(PM + 0x240, 4))[0]
+    for i in range(1, n): u.mem_write(PHYSENTS + 0xD4 * i + 0x20, struct.pack('<i', r.choice([0, 1])))
+    return []
+CASES += [dict(orig=0x1A33F0, new='PM_CheckStuck', args=_stuck, out=PMOUT + [(0x545958, 0x100, 'bytes'), (0x5459E0, 0x40, 'f32')], ret='eax', n=500)]

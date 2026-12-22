@@ -36,3 +36,6 @@ pm_localorigin = 0x56D69C;
 strncpy = 0x22CA40;
 nanmask = 0x3784B8;
 current_table = 0x3809D8;
+rgv3tStuckTable = 0x5456D0;
+rgStuckLast = 0x545958;
+rgStuckCheckTime = 0x5459E0;

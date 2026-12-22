@@ -686,3 +686,70 @@ void PM_CategorizePosition(void)
     }
     if (tr.ent > 0) PM_AddToTouched(tr, pmove->velocity);
 }
+
+#define PM_CHECKSTUCK_MINTIME 0.05
+#define IN_ATTACK 1
+#define IN_JUMP 2
+#define IN_DUCK 4
+GLOBAL(float, rgv3tStuckTable[54][3]);   /* 5456D0 */
+GLOBAL(int, rgStuckLast[][2]);           /* 545958 */
+GLOBAL(float, rgStuckCheckTime[][2]);    /* 5459E0 */
+
+/* PM_GetRandomStuckOffsets / PM_ResetStuckOffsets, inlined in the original */
+static int PM_GetRandomStuckOffsets(int nIndex, int server, float *offset)
+{
+    int idx = rgStuckLast[nIndex][server]++ % 54;
+    offset[0] = rgv3tStuckTable[idx][0]; offset[1] = rgv3tStuckTable[idx][1]; offset[2] = rgv3tStuckTable[idx][2];
+    return idx;
+}
+
+/* 1A33F0: PM_CheckStuck: if the player is inside something, try the stuck table offsets (all of them at once on
+ * the client, one per call and at most every 0.05 s on the server) and finally a small grid when pressing
+ * attack, jump or duck inside another player.  Returns 1 while stuck. */
+int PM_CheckStuck(void)
+{
+    float base[3], offset[3], test[3];
+    pmtrace_t traceresult;
+    int hitent = pmove->PM_TestPlayerPosition(pmove->origin, &traceresult);
+    if (hitent == -1) { rgStuckLast[pmove->player_index][pmove->server] = 0; return 0; }
+    base[0] = pmove->origin[0]; base[1] = pmove->origin[1]; base[2] = pmove->origin[2];
+    if (!pmove->server && (hitent == 0 || pmove->physents[hitent].model)) {
+        rgStuckLast[pmove->player_index][0] = 0;
+        for (int nReps = 0; nReps < 54; nReps++) {
+            PM_GetRandomStuckOffsets(pmove->player_index, pmove->server, offset);
+            test[0] = offset[0] + base[0]; test[1] = offset[1] + base[1]; test[2] = offset[2] + base[2];
+            if (pmove->PM_TestPlayerPosition(test, &traceresult) == -1) {
+                rgStuckLast[pmove->player_index][pmove->server] = 0;
+                pmove->origin[0] = test[0]; pmove->origin[1] = test[1]; pmove->origin[2] = test[2];
+                return 0;
+            }
+        }
+    }
+    int idx = !pmove->server;
+    int player = pmove->player_index;
+    xreal fTime = pmove->Sys_FloatTime();
+    xreal a = fTime - PM_CHECKSTUCK_MINTIME;
+    if (a < rgStuckCheckTime[player][idx] || a == rgStuckCheckTime[player][idx]) return 1;
+    rgStuckCheckTime[player][idx] = (float)fTime;
+    pmove->PM_StuckTouch(hitent, &traceresult);
+    int i = PM_GetRandomStuckOffsets(pmove->player_index, pmove->server, offset);
+    test[0] = offset[0] + base[0]; test[1] = offset[1] + base[1]; test[2] = offset[2] + base[2];
+    hitent = pmove->PM_TestPlayerPosition(test, 0);
+    if (hitent == -1) {
+        rgStuckLast[pmove->player_index][pmove->server] = 0;
+        if (i >= 27) { pmove->origin[0] = test[0]; pmove->origin[1] = test[1]; pmove->origin[2] = test[2]; }
+        return 0;
+    }
+    if ((pmove->cmd.buttons & (IN_JUMP | IN_DUCK | IN_ATTACK)) && pmove->physents[hitent].player) {
+        for (float z = 0; z <= 72.0f; z += 18.0f)
+            for (float x = -8.0f; x <= 8.0f; x += 8.0f)
+                for (float y = -8.0f; y <= 8.0f; y += 8.0f) {
+                    test[0] = x + base[0]; test[1] = y + base[1]; test[2] = z + base[2];
+                    if (pmove->PM_TestPlayerPosition(test, 0) == -1) {
+                        pmove->origin[0] = test[0]; pmove->origin[1] = test[1]; pmove->origin[2] = test[2];
+                        return 0;
+                    }
+                }
+    }
+    return 1;
+}
