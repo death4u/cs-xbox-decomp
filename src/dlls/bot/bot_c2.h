@@ -1,0 +1,78 @@
+#ifndef BOT_C2_H
+#define BOT_C2_H
+/* bot_c2.h: common declarations of the bot sources (ReGameDLL bot.h, bot_util.h, cs_bot.h) */
+#include "cbase_c2.h"
+#include "bot_cvars_c2.h"
+#define true 1
+#define false 0
+#pragma GCC diagnostic ignored "-Waddress-of-packed-member"
+
+enum { UNASSIGNED, TERRORIST, CT, SPECTATOR };
+enum { FL_ONGROUND = 0x200, FL_SPECTATOR = 0x4000000, FL_CLIENT = 0x8, FL_FAKECLIENT = 0x2000 };
+enum { OBS_CHASE_LOCKED = 1, OBS_CHASE_FREE = 2, OBS_ROAMING = 3, OBS_IN_EYE = 4 };
+enum { IN_ATTACK = 1, IN_JUMP = 2, IN_DUCK = 4, IN_FORWARD = 8, IN_BACK = 0x10, IN_USE = 0x20, IN_MOVELEFT = 0x200, IN_MOVERIGHT = 0x400, IN_ATTACK2 = 0x800, IN_RELOAD = 0x2000 };
+
+GLOBAL(float, g_flBotCommandInterval);            /* 380550 */
+GLOBAL(float, g_flBotFullThinkInterval);          /* 380554 */
+GLOBAL(ItemInfo, g_ItemInfoArray[32]);            /* 527D40: CBasePlayerItem::ItemInfoArray */
+GLOBAL(int, g_bClientPrediction);                 /* 7D6D4C: running client-side prediction */
+GLOBAL(globalvars_t *, g_pClientGlobals);         /* 552B94 */
+GLOBAL(void, (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up)); /* 543148 */
+
+/* --- util.h helpers the original inlines everywhere */
+static inline CBaseEntity *UTIL_PlayerByIndex(int i)
+{
+    if (i > 0 && i <= gpGlobals->maxClients) {
+        edict_t *ed = g_engfuncs.pfnPEntityOfEntIndex(i);
+        if (ed && !ed->free) return PRIVATE(ed);
+    }
+    return NULL;
+}
+/* !FNullEnt(entity) */
+static inline int UTIL_IsValidEntity(void *entity)
+{
+    CBaseEntity *e = entity;
+    return e && e->pev && g_engfuncs.pfnEntOffsetOfPEntity(ENT(e->pev)) != 0;
+}
+static inline void UTIL_MakeVectors(const float *angles)
+{
+    globalvars_t *g = g_bClientPrediction ? g_pClientGlobals : gpGlobals;
+    g_pfnAngleVectors(angles, g->v_forward, g->v_right, g->v_up);
+}
+static inline void VectorCopy(const float *a, float *o) { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
+static inline void VectorSubtract(const float *a, const float *b, float *o) { o[0] = a[0] - b[0]; o[1] = a[1] - b[1]; o[2] = a[2] - b[2]; }
+static inline void VectorAdd(const float *a, const float *b, float *o) { o[0] = a[0] + b[0]; o[1] = a[1] + b[1]; o[2] = a[2] + b[2]; }
+static inline void VectorSet(float *o, float x, float y, float z) { o[0] = x; o[1] = y; o[2] = z; }
+static inline xreal DotProduct(const float *a, const float *b) { return (xreal)a[0] * b[0] + (xreal)a[1] * b[1] + (xreal)a[2] * b[2]; }
+
+/* --- timers (bot_util.h) */
+static inline void CountdownTimer_Start(CountdownTimer *t, float duration) { t->m_timestamp = gpGlobals->time + duration; t->m_duration = duration; }
+static inline int CountdownTimer_IsElapsed(const CountdownTimer *t) { return gpGlobals->time > t->m_timestamp; }
+
+/* --- other modules */
+void CBasePlayer_Spawn(void *self);
+int CBasePlayer_TakeDamage(void *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
+void CBasePlayer_Killed(void *self, entvars_t *pevAttacker, int iGib);
+void ClientCommand(edict_t *pEntity);
+CBaseEntity *CBaseEntity_Instance(edict_t *pent);
+void VectorAngles(const float *forward, float *angles);
+int vsprintf(char *, const char *, __builtin_va_list);
+
+/* --- bot.cpp */
+int CBot_TakeDamage(CBot *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
+void CBot_Killed(CBot *self, entvars_t *pevAttacker, int iGib);
+CBot *CBot_CBot(CBot *self);
+void CBot_BotThink(CBot *self);
+bool CBot_Jump(CBot *self, bool mustJump);
+bool CBot_IsJumping(CBot *self);
+float CBot_GetActiveWeaponAmmoRatio(CBot *self);
+bool CBot_IsActiveWeaponClipEmpty(CBot *self);
+bool CBot_IsActiveWeaponOutOfAmmo(CBot *self);
+bool CBot_IsUsingScope(CBot *self);
+void CBot_ClientCommand(void *self, const char *cmd, const char *arg1, const char *arg2, const char *arg3);
+bool CBot_IsEnemy(void *self, void *pEntity);
+int CBot_GetEnemiesRemaining(void *self);
+int CBot_GetFriendsRemaining(void *self);
+bool CBot_IsLocalPlayerWatchingMe(void *self);
+void CBot_PrintIfWatched(void *self, const char *format, ...);
+#endif

@@ -1,0 +1,62 @@
+# fields_c24.txt: bots (CBot, CCSBot, navigation mesh), hostage, func_break, buttons, triggers
+
+class CBasePlayer
+  0x1E0 int m_iTeam
+  0x3D2 bool m_x3D2
+  0x3D8 int m_x3D8
+  0x3DC int m_x3DC
+  0x5F0 int m_x5F0
+  0x5F4 int m_x5F4
+  0x5F8 float m_x5F8
+
+class edict_t
+  0x0 int free
+
+typedef _Bool bool;
+typedef struct { bool isRunning, isCrouching; } PostureContext;
+typedef struct { float m_duration, m_timestamp; } CountdownTimer;
+typedef struct { float m_timestamp; } IntervalTimer;
+typedef struct { const char *name, *string; int flags; float value; void *next; } cvar_t;
+typedef struct { int iSlot, iPosition; const char *pszAmmo1; int iMaxAmmo1; const char *pszAmmo2; int iMaxAmmo2; const char *pszName; int iMaxClip, iId, iFlags, iWeight; } ItemInfo;
+class CBot : CBasePlayer
+  0x8B4 float m_flNextBotThink
+  0x8B8 float m_flNextFullBotThink
+  0x8BC float m_flPreviousCommandTime
+  0x8C0 bool m_isRunning
+  0x8C1 bool m_isCrouching
+  0x8C4 float m_forwardSpeed
+  0x8C8 float m_strafeSpeed
+  0x8CC float m_verticalSpeed
+  0x8D0 unsigned short m_buttonFlags
+  0x8D4 int m_id
+  0x8D8 float m_jumpTimestamp
+  0x8DC PostureContext m_postureStack[8]
+  0x8EC int m_postureStackIndex
+
+virtual CBot 86 i IsBot
+virtual CBot 89 v SpawnBot
+virtual CBot 90 v Upkeep
+virtual CBot 91 v Update
+virtual CBot 92 v Run
+virtual CBot 93 v Walk
+virtual CBot 94 v Crouch
+virtual CBot 95 v StandUp
+virtual CBot 96 v MoveForward
+virtual CBot 97 v MoveBackward
+virtual CBot 98 v StrafeLeft
+virtual CBot 99 v StrafeRight
+virtual CBot 100 b Jump b
+virtual CBot 101 v UseEnvironment
+virtual CBot 102 v PrimaryAttack
+virtual CBot 103 v ClearPrimaryAttack
+virtual CBot 104 v TogglePrimaryAttack
+virtual CBot 105 v SecondaryAttack
+virtual CBot 106 v Reload
+virtual CBot 107 v TurnTowardPoint v     # face a point, level view (Xbox only)
+virtual CBot 108 v AimAtPoint v          # face a point with pitch (Xbox only)
+virtual CBot 109 v OnEvent i p p
+virtual CBot 110 v ExecuteCommand
+virtual CBot 111 v SetModel s
+virtual CBot 112 p GetAutoaimVector o f
+
+class CCSBot : CBot

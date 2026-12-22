@@ -1,0 +1,45 @@
+# sigs_c24.txt: bots, navigation mesh, hostage, func_break, buttons, triggers
+# --- callees outside 0x160000-0x18C000
+11F040 CBasePlayer_Spawn v r ecx:p:self
+117EB0 CBasePlayer_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+13F2F0 ClientCommand v c s:p:pEntity
+1167B0 CBaseEntity_Instance p c eax:p:pent
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+# --- bot.cpp
+1682B0 CBot_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1682C0 CBot_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+1682D0 CBot_Run v r ecx:p:self
+1682E0 CBot_Walk v r ecx:p:self
+1682F0 CBot_CBot p c eax:p:self
+168350 CBot_Spawn v r ecx:p:self
+1683E0 CBot_GetAutoaimVector p r ecx:p:self s:o:result s:f:flDelta
+168460 CBot_SetModel v r ecx:p:self s:s:modelName
+1684A0 CBot_BotThink v c esi:p:self
+168520 CBot_MoveForward v r ecx:p:self
+168570 CBot_MoveBackward v r ecx:p:self
+1685C0 CBot_StrafeLeft v r ecx:p:self
+168620 CBot_StrafeRight v r ecx:p:self
+168670 CBot_Jump b r ecx:p:self s:b:mustJump
+168700 CBot_IsJumping b c ecx:p:self
+168740 CBot_Crouch v r ecx:p:self
+168750 CBot_StandUp v r ecx:p:self
+168760 CBot_UseEnvironment v r ecx:p:self
+168770 CBot_PrimaryAttack v r ecx:p:self
+168780 CBot_ClearPrimaryAttack v r ecx:p:self
+168790 CBot_TogglePrimaryAttack v r ecx:p:self
+1687C0 CBot_SecondaryAttack v r ecx:p:self
+1687D0 CBot_Reload v r ecx:p:self
+1687E0 CBot_GetActiveWeaponAmmoRatio f c eax:p:self
+168820 CBot_IsActiveWeaponClipEmpty b c eax:p:self
+168840 CBot_IsActiveWeaponOutOfAmmo b c edx:p:self
+168870 CBot_IsUsingScope b c eax:p:self
+168890 CBot_TurnTowardPoint v r ecx:p:self s:v:point
+1688F0 CBot_AimAtPoint v r ecx:p:self s:v:point
+168970 CBot_ExecuteCommand v r ecx:p:self
+168A20 CBot_ClientCommand v r s:p:self eax:s:cmd ecx:s:arg1 edx:s:arg2 s:s:arg3
+168A70 CBot_IsEnemy b r s:p:self esi:p:pEntity
+168AB0 CBot_GetEnemiesRemaining i r s:p:self
+168BB0 CBot_GetFriendsRemaining i r s:p:self
+168CB0 CBot_IsLocalPlayerWatchingMe b c eax:p:self
+168D40 CBot_PrintIfWatched v c esi:p:self s:s:format
