@@ -108,3 +108,27 @@
 15E200 CGrenade_ShootSmokeGrenade p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:usEvent
 160D30 UTIL_GetLocalPlayer p c
 18DF70 UTIL_MakeVectors v c ecx:v:angles
+11B340 CBasePlayer_WaterMove v r s:p:self
+11B6E0 CBasePlayer_IsOnLadder i r s:p:self
+11B710 CBasePlayer_AddAccount v r esi:p:self eax:i:amount s:b:bTrackChange
+11B780 CBasePlayer_SyncRoundTimer v r s:p:self s:b:bStart
+11B820 ResetMenu v c eax:p:player
+11B870 MenuPrint v r edi:p:player s:s:msg
+11B960 CBasePlayer_MakeVIP v c esi:p:self
+11BA20 CBasePlayer_JoiningThink v c eax:p:self
+11BF50 CBasePlayer_Disappear v c eax:p:self
+11C460 CBasePlayer_RoundRespawn v c ebx:p:self
+11C670 CBasePlayer_CanBuyMoreWeapons b c ecx:p:self
+11C6D0 CBasePlayer_CountWeaponPurchase v c eax:p:self
+11C6F0 CBasePlayer_StartDeathCam v c edx:p:self
+11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posX s:f:posY s:f:posZ s:f:viewX s:f:viewY s:f:viewZ
+1202A0 CBasePlayer_HasWeapons i c ecx:p:self
+125550 CopyToBodyQue v c esi:p:self
+102CE0 ENTINDEX_Entity i c eax:p:entity
+13AC10 respawn v c esi:p:pevDead s:i:fCopyCorpse
+13B420 CheckStartMoney v c
+146C50 CHalfLifeMultiplay_IsThereABomber i c
+146D30 CHalfLifeMultiplay_IsThereABomb i c
+159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
+15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles

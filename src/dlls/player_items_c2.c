@@ -1,9 +1,6 @@
 /* player_items_c2.c - CBasePlayer: inventory, zone icons, progress bar (decompiled from default.xbe; ReGameDLL player.cpp) */
 #include "player_c2.h"
 
-GLOBAL(cvar_c2_t, cv_mp_maxplayerweapons);       /* 37D6B4 */
-GLOBAL(cvar_c2_t, cv_mp_maxteamweapons);         /* 37D6C8 */
-GLOBAL(int, g_iTeamWeaponsLeft[2]);              /* 55296C: weapons a team may still buy this round (Xbox) */
 GLOBAL(unsigned char, g_bTutorialBoughtAmmo);    /* 5523F4: progress of the training map */
 GLOBAL(unsigned char, g_bTutorialBoughtPrimary); /* 5523F5 */
 GLOBAL(unsigned char, g_bTutorialBoughtEquipment);   /* 5523F6 */

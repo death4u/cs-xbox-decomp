@@ -17,3 +17,5 @@ PROVIDE(TheCareerTasks = 0x552A78);
 PROVIDE(g_pevLastInflictor = 0x527A94);
 PROVIDE(g_ulModelIndexPlayer = 0x5425CC);
 PROVIDE(cv_mp_fadetoblack = 0x37D704);
+PROVIDE(cv_mp_startmoney = 0x37D650);
+PROVIDE(g_bClientHasShield = 0x552BA8);

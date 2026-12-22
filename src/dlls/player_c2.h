@@ -54,6 +54,15 @@ enum { OBS_CHASE_FREE = 2, GIB_NORMAL = 0, GIB_NEVER, GIB_ALWAYS, HITGROUP_SHIEL
 enum { EVENT_WEAPON_FIRED = 1, EVENT_WEAPON_RELOADED, EVENT_PLAYER_FOOTSTEP = 7, EVENT_PLAYER_JUMPED, EVENT_PLAYER_DIED };
 enum { USE_OFF, USE_ON, USE_SET, USE_TOGGLE };
 enum { CAREER_EVENT_DIE = 2 };
+enum { JOINED, SHOWLTEXT, READINGLTEXT, SHOWTEAMSELECT, PICKINGTEAM, GETINTOGAME };
+enum { Menu_OFF, Menu_ChooseTeam, Menu_IGChooseTeam, Menu_ChooseAppearance, Menu_Buy };
+enum { DMG_BURN = 1 << 3, DMG_DROWNRECOVER = 1 << 19, DMG_ACID = 1 << 20, itbd_DrownRecover = 4 };
+enum { CONTENTS_EMPTY = -1, CONTENTS_SOLID = -2, CONTENTS_WATER = -3, CONTENTS_SLIME = -4, CONTENTS_LAVA = -5 };
+enum { FL_INWATER = 1 << 4, FL_CUSTOMENTITY = 1 << 20, IN_JUMP = 1 << 1, IN_ATTACK2 = 1 << 11, IN_SCORE = 1 << 15 };
+enum { PFLAG_ONLADDER = 1, PFLAG_ONSWING = 2, PFLAG_ONTRAIN = 4, PFLAG_DUCKING = 8, PFLAG_USING = 16, PFLAG_OBSERVER = 32 };
+enum { HIDEHUD_WEAPONS = 1, HIDEHUD_FLASHLIGHT = 2, HIDEHUD_ALL = 4, HIDEHUD_HEALTH = 8, TE_KILLPLAYERATTACHMENTS = 125 };
+enum { WPNSTATE_SHIELD_DRAWN = 1 << 5 };
+#define MAX_ACCOUNT 16000
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -107,6 +116,13 @@ GLOBAL(CBotManager *, TheBots);                  /* 552A8C */
 GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
 GLOBAL(entvars_t *, g_pevLastInflictor);         /* 527A94 */
 GLOBAL(int, g_ulModelIndexPlayer);               /* 5425CC */
+void VectorAngles(const float *forward, float *angles);
+int ENTINDEX_Entity(void *entity);
+int CHalfLifeMultiplay_IsThereABomber(void);
+int CHalfLifeMultiplay_IsThereABomb(void);
+void CheckStartMoney(void);
+void respawn(entvars_t *pevDead, int fCopyCorpse);
+float CBaseAnimating_StudioFrameAdvance(void *self, float flInterval);
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -155,6 +171,28 @@ int IsBombCarrier(CBasePlayer *player);
 void CBasePlayer_PlayerDeathThink(CBasePlayer *self);
 void CBasePlayer_DropPlayerItem(const char *pszItemName, CBasePlayer *self, int bForced);
 
+void CBasePlayer_WaterMove(CBasePlayer *self);
+int CBasePlayer_IsOnLadder(CBasePlayer *self);
+void CBasePlayer_AddAccount(CBasePlayer *self, int amount, int bTrackChange);
+void CBasePlayer_SyncRoundTimer(CBasePlayer *self, int bStart);
+void ResetMenu(CBasePlayer *player);
+void MenuPrint(CBasePlayer *player, const char *msg);
+void CBasePlayer_MakeVIP(CBasePlayer *self);
+void CBasePlayer_JoiningThink(CBasePlayer *self);
+void CBasePlayer_Disappear(CBasePlayer *self);
+void CBasePlayer_RoundRespawn(CBasePlayer *self);
+int CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self);
+void CBasePlayer_CountWeaponPurchase(CBasePlayer *self);
+void CBasePlayer_StartDeathCam(CBasePlayer *self);
+void CBasePlayer_StartObserver(CBasePlayer *self, float posX, float posY, float posZ, float viewX, float viewY, float viewZ);
+int CBasePlayer_HasWeapons(CBasePlayer *self);
+void CopyToBodyQue(CBasePlayer *self);
+void CBasePlayer_Observer_SetMode(CBasePlayer *self, int iMode);
+GLOBAL(cvar_c2_t, cv_mp_maxplayerweapons);       /* 37D6B4 */
+GLOBAL(cvar_c2_t, cv_mp_maxteamweapons);         /* 37D6C8 */
+GLOBAL(int, g_iTeamWeaponsLeft[2]);              /* 55296C: weapons a team may still buy this round (Xbox) */
+GLOBAL(unsigned char, g_bClientHasShield);       /* 552BA8 */
+
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
 static inline void CBasePlayer_HintMessageOverride(CBasePlayer *self, const char *message)
@@ -171,5 +209,53 @@ static inline void CBasePlayer_HintMessage(CBasePlayer *self, const char *messag
 {
     if (!displayIfDead && !V_CBaseEntity_IsAlive(self)) return;
     if (self->m_bShowHints) CBasePlayer_HintMessageOverride(self, message);
+}
+
+/* CBasePlayer::HasShield, inlined */
+static inline int CBasePlayer_HasShield(CBasePlayer *self)
+{
+    if (g_bClientDllCall) return g_bClientHasShield;
+    return self->pev && (self->pev->weapons & (1 << WEAPON_SHIELDGUN));
+}
+
+/* CBasePlayer::DetachTank, inlined: let go of a mounted gun */
+static inline void CBasePlayer_DetachTank(CBasePlayer *self)
+{
+    edict_t *tank = self->m_pTank.m_pent;
+    if (!tank || tank->serialnumber != self->m_pTank.m_serialnumber) return;
+    V_CBaseEntity_Use(PRIVATE(tank), self, self, USE_OFF, 0);
+    self->m_pTank.m_pent = NULL;
+    self->m_pTank.m_serialnumber = 0;
+}
+
+/* CSound::Reset, inlined */
+static inline void CSound_Reset(CSound *sound)
+{
+    for (int i = 0; i < 3; i++) sound->m_vecOrigin[i] = g_vecZero[i];
+    sound->m_iType = 0;
+    sound->m_iVolume = 0;
+    sound->m_iNext = -1;
+}
+
+static inline void CBasePlayer_ClearCurWeapon(CBasePlayer *self)
+{
+    MESSAGE_BEGIN(MSG_ONE, gmsgCurWeapon, NULL, ENT(self->pev));
+    WRITE_BYTE(0);
+    WRITE_BYTE(0xFF);
+    WRITE_BYTE(0xFF);
+    MESSAGE_END();
+}
+
+/* a dead (or escaped) player leaves the defuse kit behind */
+static inline void CBasePlayer_DropDefuser(CBasePlayer *self)
+{
+    self->m_bHasDefuser = FALSE;
+    self->pev->body = 0;
+    CBasePlayer_GiveNamedItem(self, "item_thighpack");
+    MESSAGE_BEGIN(MSG_ONE, gmsgStatusIcon, NULL, ENT(self->pev));
+    WRITE_BYTE(STATUSICON_HIDE);
+    WRITE_STRING("defuser");
+    MESSAGE_END();
+    CBasePlayer_SetProgressBarTime(self, 0);
 }
 #endif

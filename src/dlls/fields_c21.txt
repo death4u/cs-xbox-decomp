@@ -88,3 +88,33 @@ class CCareerTaskManager
 virtual CBaseMonster 68 v GibMonster
 virtual CBasePlayer 17 v ClientKilled p i
 virtual CBotManager 9 v OnEvent i p p
+class CBasePlayer : CBaseMonster
+  0x1A8 float m_flNextObserverInput
+  0x1AC int m_iObserverWeapon
+  0x1B0 int m_iObserverC4State
+  0x1B4 unsigned char m_bObserverHasDefuser
+  0x1B8 int m_iObserverLastMode
+  0x1E4 int m_iAccount
+  0x1F8 unsigned char m_bJustConnected
+  0x200 CBaseEntity *m_pIntroCamera
+  0x204 float m_fIntroCamTime
+  0x208 float m_fLastMovement
+  0x20C unsigned char m_bMissionBriefing
+  0x214 int m_iTeamKills
+  0x218 int m_iIgnoreGlobalChat
+  0x390 unsigned char m_bJustKilledTeammate
+  0x5BC float m_fDeadTime
+  0x724 int m_iDeaths
+class CBasePlayerWeapon : CBasePlayerItem
+  0x14C int m_iWeaponState
+class CHalfLifeMultiplay
+  0x28 float m_flRestartRoundTime
+  0x76 unsigned char m_bMapHasBombTarget
+  0x7A unsigned char m_bMapHasEscapeZone
+  0xA8 int m_iNumEscapers
+  0xB8 int m_iConsecutiveVIP
+  0x290 CBasePlayer *m_pVIP
+virtual CBasePlayer 74 v ResetMaxSpeed
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 70 i Deploy
+virtual CBasePlayerWeapon 101 v SecondaryAttack

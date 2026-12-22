@@ -19,8 +19,8 @@ def _td(e):
     nade = e.ent('CGrenade', classname=e.r.choice(['grenade', 'grenade', 'grenade', 'env_explosion']), origin=vec(e)); e.set(nade, 'CGrenade', m_iTeam=e.r.choice([1, 2]))
     infl = e.r.choice([q, nade, nade, nade]) if kind & 0x1000040 else e.r.choice([q, q, q, nade]); att = e.r.choice([p, q, q, q, q, q, q, nade])
     return [p, e.pev(infl), e.pev(att), e.r.choice([5.0, 12.0, 20.0, 25.0, 33.3, 60.0, 100.0, 150.0, -8.0]), kind]
-def item(e, p, id=None):
-    it = e.ent('CBasePlayerItem'); e.set(it, 'CBasePlayerItem', m_iId=e.r.randrange(1, 31) if id is None else id, m_pPlayer=p); return it
+def item(e, p, id=None, cls='CBasePlayerItem'):
+    it = e.ent(cls, vt=e.vtable(cls, 110)); e.set(it, 'CBasePlayerItem', m_iId=e.r.randrange(1, 31) if id is None else id, m_pPlayer=p); return it
 def _pack(e):
     p = e.player(origin=vec(e), angles=vec(e, 90), velocity=vec(e)); clientside(e); g = e.gamerules()
     e.virtual(g, 'CHalfLifeMultiplay', 'DeadPlayerWeapons', e.r.choice([9, 10, 10, 10, 10])); e.virtual(g, 'CHalfLifeMultiplay', 'DeadPlayerAmmo', e.r.choice([10, 10, 12]))
