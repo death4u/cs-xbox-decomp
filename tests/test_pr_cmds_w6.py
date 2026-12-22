@@ -502,3 +502,23 @@ CASES += [
     dict(orig=0x07A690, new='PF_WriteString_I', args=_wstring, out=MB_OUT, n=20),
     dict(orig=0x07A6C0, new='PF_WriteEntity_I', args=_wlong, out=MB_OUT, n=20),
 ]
+def _signon(r, u): sizebuf(u, G_SIGNON, BUF, 0x100, r.randrange(8))
+SG_OUT = [(G_SIGNON, 0x14, 'bytes'), (BUF, 0x40, 'bytes')]
+def _makestatic(r, u):
+    edicts(r, u); _signon(r, u); s = Strs(u); wr(u, G_PRSTRINGS, 'I', STR - 0x100)
+    e = ed(r.randrange(NED)); wr(u, e + 0x138, 'i', s.add('models/x.mdl') - (STR - 0x100))
+    wr(u, e + 0x1B0, 'f', r.uniform(0, 30)); vec(r, u, e + 0x88, -3000, 3000); vec(r, u, e + 0xD0, -360, 360)
+    wr(u, e + 0x1C8, 'if3f', r.choice([0, 0, 1, 5]), r.uniform(0, 255), *[r.uniform(0, 255) for _ in range(3)])
+    Stubs(u).add(0x09EB30, ['edi$'], eax=r.randrange(600)).add(0x07B4D0, ['esi'])
+    return [e]
+def _staticdecal(r, u):
+    _signon(r, u); return [vec(r, u, V, -3000, 3000), r.randrange(300), r.choice([0, 0, 5, 300]), r.randrange(300)]
+def _changelevel(r, u):
+    s = Strs(u); wr(u, 0x636CF0, 'i', r.randrange(3)); wr(u, 0x49F678, 'i', r.randrange(3))
+    Stubs(u).add(0x0E7040, ['s0$']).add(0x09E390, []).add(0x03B970, ['edi$'])
+    return [s.add('de_dust'), r.choice([0, s.add('landmark')])]
+CASES += [
+    dict(orig=0x07A700, new='PF_makestatic_I', args=_makestatic, out=SG_OUT + [logout(2)], n=200),
+    dict(orig=0x07A8C0, new='PF_StaticDecal', args=_staticdecal, out=SG_OUT, n=100),
+    dict(orig=0x07A9B0, new='PF_changelevel_I', args=_changelevel, out=[(0x49F678, 4, 'bytes'), logout(3)], n=50),
+]

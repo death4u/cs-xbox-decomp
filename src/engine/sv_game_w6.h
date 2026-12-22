@@ -275,6 +275,7 @@ GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(int, svs_spawncount);                /* 636CF0 svs.spawncount */
 GLOBAL(sizebuf_t, sv_reliable_datagram);    /* 62C3E4 sv.reliable_datagram */
 GLOBAL(sizebuf_t, sv_multicast);            /* 62D398 sv.multicast */
 GLOBAL(sizebuf_t, sv_spectator);            /* 62D7AC sv.spectator */
@@ -299,6 +300,9 @@ GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 /* svc_ messages */
 #define svc_setview 5
 #define svc_print 8
+#define svc_spawnstatic 20
+#define svc_temp_entity 23
+#define TE_BSPDECAL 13
 #define svc_lightstyle 12
 #define svc_crosshairangle 47
 #define svc_centerprint 26
@@ -368,6 +372,9 @@ void SV_ClearFrames(void *frames);                          /* 0956E0 */
 void SV_ExtractFromUserinfo(client_t *cl);                  /* 09E6C0 */
 void SV_RunCmd(usercmd_t *ucmd, int random_seed);          /* 0A9550 */
 void SV_Multicast(edict_t *ent, const float *origin, int to, int reliable);   /* 096330 (ecx = origin) */
+void ResolveRandomMapName(char *map);                       /* 0E7040: replaces a "random..." map name (Xbox) */
+void SV_SkipUpdates(void);                                  /* 09E390 */
+char *va(const char *fmt, ...);                             /* 03F300 */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
@@ -393,6 +400,7 @@ static inline void Q_strncpy_inl(char *dest, const char *src, int count)
 
 #define MSG_WriteChar MSG_WriteByte
 static inline void SZ_Write(sizebuf_t *buf, const void *data, int length) { Q_memcpy(SZ_GetSpace(buf, length), data, length); }
+static inline void MSG_WriteAngle(sizebuf_t *sb, float f) { MSG_WriteByte(sb, Q_ftol(f * (256.0f / 360.0f))); }
 static inline void MSG_WriteCoord(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * 8.0f)); }
 
 #ifdef XREAL_X87

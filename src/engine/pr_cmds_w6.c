@@ -1205,3 +1205,53 @@ void PF_WriteEntity_I(int iValue)
     if (!gMsgStarted) Sys_Error("PF_WriteEntity_I called with no active message\n");
     MSG_WriteShort(&gMsgBuffer, iValue);
 }
+
+/* 07A700: PF_makestatic_I (pfnMakeStatic): the entity becomes a static entity of the signon, and is freed */
+void PF_makestatic_I(edict_t *ent)
+{
+    MSG_WriteByte(&sv_signon, svc_spawnstatic);
+    MSG_WriteShort(&sv_signon, SV_ModelIndex(pr_strings + ent->v.model));
+    MSG_WriteByte(&sv_signon, ent->v.sequence);
+    MSG_WriteByte(&sv_signon, Q_ftol(ent->v.frame));
+    MSG_WriteShort(&sv_signon, ent->v.colormap);
+    MSG_WriteByte(&sv_signon, ent->v.skin);
+    for (int i = 0; i < 3; i++) {
+        MSG_WriteCoord(&sv_signon, ent->v.origin[i]);
+        MSG_WriteAngle(&sv_signon, ent->v.angles[i]);
+    }
+    MSG_WriteByte(&sv_signon, ent->v.rendermode);
+    if (ent->v.rendermode) {
+        MSG_WriteByte(&sv_signon, Q_ftol(ent->v.renderamt));
+        MSG_WriteByte(&sv_signon, Q_ftol(ent->v.rendercolor[0]));
+        MSG_WriteByte(&sv_signon, Q_ftol(ent->v.rendercolor[1]));
+        MSG_WriteByte(&sv_signon, Q_ftol(ent->v.rendercolor[2]));
+        MSG_WriteByte(&sv_signon, ent->v.renderfx);
+    }
+    ED_Free(ent);
+}
+
+/* 07A8C0: PF_StaticDecal (pfnStaticDecal) */
+void PF_StaticDecal(const float *origin, int decalIndex, int entityIndex, int modelIndex)
+{
+    MSG_WriteByte(&sv_signon, svc_temp_entity);
+    MSG_WriteByte(&sv_signon, TE_BSPDECAL);
+    MSG_WriteCoord(&sv_signon, origin[0]);
+    MSG_WriteCoord(&sv_signon, origin[1]);
+    MSG_WriteCoord(&sv_signon, origin[2]);
+    MSG_WriteShort(&sv_signon, decalIndex);
+    MSG_WriteShort(&sv_signon, entityIndex);
+    if (entityIndex) MSG_WriteShort(&sv_signon, modelIndex);
+}
+
+GLOBAL(int, last_spawncount);               /* 49F678 */
+
+/* 07A9B0: PF_changelevel_I (pfnChangeLevel): once per spawn */
+void PF_changelevel_I(char *s1, char *s2)
+{
+    ResolveRandomMapName(s1);
+    if (svs_spawncount == last_spawncount) return;
+    last_spawncount = svs_spawncount;
+    SV_SkipUpdates();
+    if (!s2) Cbuf_AddText(va("changelevel %s\n", s1));
+    else Cbuf_AddText(va("changelevel2 %s %s\n", s1, s2));
+}
