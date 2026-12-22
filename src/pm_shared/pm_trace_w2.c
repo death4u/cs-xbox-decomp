@@ -10,7 +10,7 @@ GLOBAL(mplane_t, pm_boxplanes[6]);             /* 6A9480 */
 GLOBAL(movevars_t, movevars);             /* 6A9500 */
 GLOBAL(vec3_t, player_mins[4]);                /* 378890 host.player_mins */
 GLOBAL(vec3_t, player_maxs[4]);                /* 3788C0 host.player_maxs */
-GLOBAL(int, sv_num_edicts);                    /* 62B41C sv.num_edicts */
+GLOBAL(int, sv_max_edicts);                    /* 62B41C sv.max_edicts */
 GLOBAL(int, pm_lastcontents);                  /* 49EEA4: contents of the last hull PM_TestPlayerPosition checked */
 GLOBAL(pmtrace_t, pm_traceline_result);        /* 49EE60: PM_TraceLine's static result */
 GLOBAL(pmtrace_t, pm_tracelineex_result);      /* 49EE18: PM_TraceLineEx's */
@@ -59,7 +59,7 @@ void PM_StuckTouch(int hitent, pmtrace_t *tr)
 {
     if (!pmove->server) return;
     int n = pmove->physents[hitent].info;
-    if (n < 0 || n >= sv_num_edicts) Sys_Error("EDICT_NUM: bad number %i", n);
+    if (n < 0 || n >= sv_max_edicts) Sys_Error("EDICT_NUM: bad number %i", n);
     PM_AddToTouched(*tr, pmove->velocity);
 }
 

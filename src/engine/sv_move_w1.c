@@ -1,5 +1,6 @@
 /* sv_move_w1.c - monster movement (GoldSrc sv_move.c), decompiled from default.xbe */
 #include "sv_world_w1.h"
+#include "engine_w4.h"   /* Q_ftol */
 #ifdef XREAL_X87
 #pragma GCC optimize ("excess-precision=standard")
 #endif
@@ -215,13 +216,13 @@ int SV_StepDirection(edict_t *ent, float yaw, float dist)
 int RandomLong(int lLow, int lHigh);
 static int abs_i(int x) { return x < 0 ? -x : x; }
 #define DI_NODIR -1.0f
-static float anglemod_x(xreal a) { return (float)((360.0 / 65536) * ((int)(a * (65536 / 360.0)) & 65535)); }
+static float anglemod_x(xreal a) { return (float)((360.0 / 65536) * (Q_ftol(a * (65536 / 360.0)) & 65535)); }
 
 /* 0A3680: SV_NewChaseDir2 (esi = actor, eax = vecGoal; dist on the stack) */
 void SV_NewChaseDir2(edict_t *actor, const float *vecGoal, float dist)
 {
     float deltax, deltay, d[3], tdir, olddir, turnaround;
-    olddir = anglemod_x((xreal)((int)((xreal)actor->v.ideal_yaw * (1 / 45.0f)) * 45));
+    olddir = anglemod_x((xreal)(Q_ftol((xreal)actor->v.ideal_yaw * (1 / 45.0f)) * 45));
     turnaround = anglemod_x((xreal)olddir - 180.0f);
     deltax = vecGoal[0] - actor->v.origin[0];
     deltay = vecGoal[1] - actor->v.origin[1];
@@ -238,7 +239,7 @@ void SV_NewChaseDir2(edict_t *actor, const float *vecGoal, float dist)
         if (tdir != turnaround && SV_StepDirection(actor, tdir, dist)) return;
     }
     /* try other directions */
-    if (RandomLong(0, 1) || abs_i((int)deltay) > abs_i((int)deltax)) {
+    if (RandomLong(0, 1) || abs_i(Q_ftol(deltay)) > abs_i(Q_ftol(deltax))) {
         tdir = d[1]; d[1] = d[2]; d[2] = tdir;
     }
     if (d[1] != DI_NODIR && d[1] != turnaround && SV_StepDirection(actor, d[1], dist)) return;
@@ -259,7 +260,7 @@ void SV_NewChaseDir2(edict_t *actor, const float *vecGoal, float dist)
     if (!SV_CheckBottom(actor)) actor->v.flags |= FL_PARTIALGROUND;   /* SV_FixCheckBottom */
 }
 
-float VectorNormalize(float *v);
+xreal VectorNormalize(float *v);   /* 1BA870, pm_math_w2.c */
 
 /* 0A3A10: SV_MoveToOrigin_I (pfnMoveToOrigin) */
 void SV_MoveToOrigin_I(edict_t *ent, const float *pflGoal, float dist, int iStrafe)

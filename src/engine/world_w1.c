@@ -248,33 +248,7 @@ int SV_PointContents(const float *p)
     return entityContents != -1 ? entityContents : cont;
 }
 
-/* 067460: AngleVectorsTranspose (eax = angles, ecx = forward, edx = right, esi = up): the rows of AngleVectors'
- * matrix transposed.  cos(yaw) stays on the x87 stack. */
-void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up)
-{
-    xreal ay = (xreal)angles[YAW] * (M_PI * 2 / 360);
-    float sy = (float)sin(ay);
-    xreal cy = cos(ay);
-    xreal ap = (xreal)angles[PITCH] * (M_PI * 2 / 360);
-    float sp = (float)sin(ap), cp = (float)cos(ap);
-    xreal ar = (xreal)angles[ROLL] * (M_PI * 2 / 360);
-    float sr = (float)sin(ar), cr = (float)cos(ar);
-    if (forward) {
-        forward[0] = (float)(cp * cy);
-        forward[1] = (float)((xreal)sr * sp * cy - (xreal)cr * sy);
-        forward[2] = (float)((xreal)cr * sp * cy + (xreal)sr * sy);
-    }
-    if (right) {
-        right[0] = (float)((xreal)cp * sy);
-        right[1] = (float)((xreal)sr * sp * sy + (xreal)cr * cy);
-        right[2] = (float)((xreal)cr * sp * sy - (xreal)sr * cy);
-    }
-    if (up) {
-        up[0] = -sp;
-        up[1] = (float)((xreal)sr * cp);
-        up[2] = (float)((xreal)cr * cp);
-    }
-}
+void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);   /* 067460, pm_math_w2.c */
 
 hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls);
 GLOBAL(int, studio_hull_hitgroup[128]);         /* 4C7148: hitgroup of each hull SV_HullForStudioModel returned */

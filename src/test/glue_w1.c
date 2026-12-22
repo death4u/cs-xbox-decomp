@@ -18,13 +18,6 @@ __attribute__((weak)) void SV_SetGlobalTrace(struct trace_s *trace)
     int d0, d1, d2;
     __asm__ volatile("call *%[f]" : "=a"(d0), "=c"(d1), "=d"(d2) : "0"(trace), [f]"r"(0x77530) : "memory", "cc");
 }
-/* 1BA870: VectorNormalize (ecx = v), returns the length in st0 */
-__attribute__((weak)) float VectorNormalize(float *v)
-{
-    long double r; int d0, d1, d2;
-    __asm__ volatile("call *%[f]" : "=t"(r), "=a"(d0), "=c"(d1), "=d"(d2) : "2"(v), [f]"r"(0x1BA870) : "memory", "cc");
-    return (float)r;
-}
 /* 07B4D0: ED_Free (esi = ed) */
 __attribute__((weak)) void ED_Free(struct edict_s *ed)
 {
