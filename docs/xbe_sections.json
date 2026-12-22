@@ -1,0 +1,169 @@
+{
+ "base": 65536,
+ "entry_xored": 2833021847,
+ "entry_retail": 2108476,
+ "entry_debug": 1012524764,
+ "kernel_thunk_retail": 3281088,
+ "sections": [
+  {
+   "name": ".text",
+   "flags": 22,
+   "va": 73728,
+   "vsize": 2286092,
+   "raw": 8192,
+   "rawsize": 2286092
+  },
+  {
+   "name": "D3DX",
+   "flags": 7,
+   "va": 2359840,
+   "vsize": 18128,
+   "raw": 2297856,
+   "rawsize": 18120
+  },
+  {
+   "name": "DSOUND",
+   "flags": 7,
+   "va": 2377984,
+   "vsize": 124324,
+   "raw": 2318336,
+   "rawsize": 123708
+  },
+  {
+   "name": "XNET",
+   "flags": 38,
+   "va": 2502336,
+   "vsize": 76168,
+   "raw": 2445312,
+   "rawsize": 76168
+  },
+  {
+   "name": "XONLINE",
+   "flags": 22,
+   "va": 2578528,
+   "vsize": 106240,
+   "raw": 2523136,
+   "rawsize": 106240
+  },
+  {
+   "name": "XMV",
+   "flags": 7,
+   "va": 2684768,
+   "vsize": 163860,
+   "raw": 2629632,
+   "rawsize": 163844
+  },
+  {
+   "name": "WMADEC",
+   "flags": 7,
+   "va": 2848640,
+   "vsize": 102524,
+   "raw": 2797568,
+   "rawsize": 102524
+  },
+  {
+   "name": "XGRPH",
+   "flags": 7,
+   "va": 2951168,
+   "vsize": 166208,
+   "raw": 2904064,
+   "rawsize": 148192
+  },
+  {
+   "name": "XACTENG",
+   "flags": 7,
+   "va": 3117376,
+   "vsize": 42928,
+   "raw": 3055616,
+   "rawsize": 42844
+  },
+  {
+   "name": "D3D",
+   "flags": 7,
+   "va": 3160320,
+   "vsize": 84220,
+   "raw": 3100672,
+   "rawsize": 69668
+  },
+  {
+   "name": "XPP",
+   "flags": 7,
+   "va": 3244544,
+   "vsize": 36524,
+   "raw": 3174400,
+   "rawsize": 36524
+  },
+  {
+   "name": ".rdata",
+   "flags": 6,
+   "va": 3281088,
+   "vsize": 309200,
+   "raw": 3211264,
+   "rawsize": 309184
+  },
+  {
+   "name": ".data",
+   "flags": 7,
+   "va": 3590304,
+   "vsize": 4630144,
+   "raw": 3522560,
+   "rawsize": 232264
+  },
+  {
+   "name": "DOLBY",
+   "flags": 38,
+   "va": 8220448,
+   "vsize": 29056,
+   "raw": 3756032,
+   "rawsize": 29036
+  },
+  {
+   "name": "XON_RD",
+   "flags": 22,
+   "va": 8249504,
+   "vsize": 5113,
+   "raw": 3788800,
+   "rawsize": 5112
+  },
+  {
+   "name": ".data1",
+   "flags": 7,
+   "va": 8254624,
+   "vsize": 224,
+   "raw": 3796992,
+   "rawsize": 176
+  },
+  {
+   "name": "DSKERDAT",
+   "flags": 38,
+   "va": 8254848,
+   "vsize": 149504,
+   "raw": 3801088,
+   "rawsize": 149500
+  },
+  {
+   "name": "$$XTIMAGE",
+   "flags": 56,
+   "va": 8404352,
+   "vsize": 10240,
+   "raw": 3952640,
+   "rawsize": 10240
+  },
+  {
+   "name": "$$XSIMAGE",
+   "flags": 56,
+   "va": 8414592,
+   "vsize": 4096,
+   "raw": 3964928,
+   "rawsize": 4096
+  },
+  {
+   "name": ".XTLID",
+   "flags": 56,
+   "va": 8418688,
+   "vsize": 2648,
+   "raw": 3969024,
+   "rawsize": 2648
+  }
+ ]
+}
