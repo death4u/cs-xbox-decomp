@@ -304,3 +304,22 @@
 1312E0 CWreckage_Spawn v r ecx:p:self
 1313A0 CWreckage_Precache v r ecx:p:self
 1313D0 CWreckage_Think v r ecx:p:self
+# animation.cpp
+067540 AngleMatrix v c ecx:v:angles eax:o:matrix
+08ACD0 StudioCalcBonePosition v c s:i:frame s:f:s eax:p:bone s:p:anim s:p:adj s:p:pos
+1316E0 LookupActivity i c edi:p:pmodel s:i:activity
+131750 LookupSequence i c esi:p:pmodel s:s:label
+131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
+1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue
+131B20 Server_GetBlendingInterface i c s:i:version s:p:ppinterface s:p:pstudio s:p:rotationmatrix s:p:bonetransform
+131B80 AngleQuaternion v c ecx:v:angles eax:o:quaternion
+131C30 QuaternionSlerp v c edi:p:p esi:p:q s:f:t ebx:o:qt
+08A840 QuaternionMatrix v c eax:p:quaternion ecx:o:matrix
+131E60 QuaternionMatrixZXY v c eax:p:quaternion ecx:o:matrix
+131F40 StudioGetAnim p c s:p:subModel ebx:p:seqdesc
+131FD0 StudioCalcBoneAdj v c s:f:dadt s:p:adj ebx:p:pcontroller1 s:p:pcontroller2 s:i:mouthopen
+1321E0 StudioCalcBoneQuaterion v c s:i:frame s:f:s s:p:bone s:p:anim s:p:adj s:p:q
+132380 StudioSlerpBones v c s:p:q1 edx:p:pos1 s:p:q2 ecx:p:pos2 s:f:s
+1324B0 StudioCalcRotations v c s:p:bones s:p:chain s:i:chainlength s:p:adj s:p:pos s:p:q s:p:anim s:f:f s:f:s
+132540 ConcatTransforms v c s:p:in1 ecx:p:in2 edx:p:out
+132680 SV_StudioSetupBones v c s:p:model s:f:frame s:i:sequence s:v:angles s:v:origin s:p:pcontroller s:p:pblending s:i:iBone s:p:ed

@@ -199,3 +199,8 @@ virtual CBaseMonster 64 f ChangeYaw i
 virtual CBasePlayerWeapon 89 i ExtractAmmo p
 virtual CBasePlayerWeapon 96 v SendWeaponAnim i i
 virtual CBasePlayerWeapon 99 v PrimaryAttack
+# animation.cpp
+class CBasePlayer : CBaseMonster
+  0x888 int m_iGaitsequence
+  0x8A0 float m_flPitch
+  0x8A4 float m_flYaw
