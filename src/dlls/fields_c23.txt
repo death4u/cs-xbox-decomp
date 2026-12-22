@@ -94,10 +94,12 @@ virtual CHalfLifeMultiplay 57 i PlayTextureSounds
 virtual CHalfLifeMultiplay 58 i FAllowMonsters
 virtual CHalfLifeMultiplay 59 v EndMultiplayerGame
 virtual CHalfLifeMultiplay 60 i IsFreezePeriod
-virtual CHalfLifeMultiplay 61 v ServerDeactivate
-virtual CHalfLifeMultiplay 62 v CheckMapConditions
-virtual CHalfLifeMultiplay 63 v CleanUpMap
-virtual CHalfLifeMultiplay 64 v RestartRound
+virtual CHalfLifeMultiplay 61 v CheckMapConditions
+virtual CHalfLifeMultiplay 62 v CleanUpMap
+virtual CHalfLifeMultiplay 63 v RestartRound
+virtual CHalfLifeMultiplay 64 v CheckWinConditions
+virtual CHalfLifeMultiplay 65 v RemoveGuns
+virtual CHalfLifeMultiplay 66 v GiveC4
 virtual CHalfLifeMultiplay 67 v ChangeLevel
 virtual CHalfLifeMultiplay 68 v GoToIntermission
 
