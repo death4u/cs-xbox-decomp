@@ -97,7 +97,7 @@ def _retreat(e):
     def fill(e, a):
         for i in range(n): e.u.mem_write(a[2] + 8 + 4 * i, struct.pack('<I', SCR + 16 * i))
         e.u.mem_write(a[2] + 0x408, struct.pack('<I', n)); e.log.append(('functor', [('p', e.ru(a[2])), ('f', e.rf(a[2] + 4))]))
-    e.stub('SearchSurroundingAreas', 0, fill); return [b, 1000.0]
+    e.stub('SearchSurroundingAreas_Retreat', 0, fill); return [b, 1000.0]
 def _ctor(e):
     a = e.alloc(0x2800, 16); e.randomize(a, 0xA00); e.wu(a + 4, 0 if flip(e) else e.pev(player(e))); e.stub('CBot_CBot'); e.stub('CCSBot_ResetValues'); e.f(0x37BF60, e.r.choice([0.0, 1.0, 2.0, 3.0])); e.f(0x380554, e.r.choice([0.1, 0.01]))
     for i, x in enumerate((0x37C0D0, 0x37C0E4, 0x37C0F8, 0x37C10C, 0x37C120, 0x37C134, 0x37C148, 0x37C15C)): e.f(x + 12, i / 4.0)

@@ -2,6 +2,7 @@
 #define CS_BOT_C2_H
 /* cs_bot_c2.h: CCSBot, the Counter-Strike bot (ReGameDLL cs_bot.h) */
 #include "bot_c2.h"
+#include "nav_area_c2.h"
 enum { NO_ZOOM, LOW_ZOOM, HIGH_ZOOM };
 enum { PRIORITY_LOW, PRIORITY_MEDIUM, PRIORITY_HIGH, PRIORITY_UNINTERRUPTABLE };
 enum { NOT_LOOKING_AT_SPOT, LOOK_TOWARDS_SPOT, LOOK_AT_SPOT };
@@ -39,23 +40,16 @@ enum { SCENARIO_DEATHMATCH, SCENARIO_DEFUSE_BOMB, SCENARIO_RESCUE_HOSTAGES, SCEN
 enum { SEEK_AND_DESTROY, PLANT_BOMB, FIND_TICKING_BOMB, DEFUSE_BOMB, GUARD_TICKING_BOMB, GUARD_BOMB_DEFUSER, GUARD_LOOSE_BOMB, GUARD_BOMB_ZONE, ESCAPE_FROM_BOMB, HOLD_POSITION, FOLLOW, VIP_ESCAPE,
        GUARD_VIP_ESCAPE_ZONE, COLLECT_HOSTAGES, RESCUE_HOSTAGES, GUARD_HOSTAGES, GUARD_HOSTAGE_RESCUE_ZONE, MOVE_TO_LAST_KNOWN_ENEMY_POSITION, MOVE_TO_SNIPER_SPOT, SNIPING };
 enum { ENGAGE_AND_INVESTIGATE, OPPORTUNITY_FIRE, SELF_DEFENSE, IGNORE_ENEMIES };
-enum { FASTEST_ROUTE, SAFEST_ROUTE };
 enum { FORWARD, RIGHT, BACKWARD, LEFT };                /* NavRelativeDirType */
 enum { CHEST = 1, HEAD = 2, LEFT_SIDE = 4, RIGHT_SIDE = 8, FEET = 0x10 };
 enum { WEAPON_SLOT_PRIMARY = 1, WEAPON_SLOT_PISTOL, WEAPON_SLOT_KNIFE, WEAPON_SLOT_GRENADE };
 enum { APPROACH_ASCENDING_LADDER, APPROACH_DESCENDING_LADDER, FACE_ASCENDING_LADDER, FACE_DESCENDING_LADDER, MOUNT_ASCENDING_LADDER, MOUNT_DESCENDING_LADDER, ASCEND_LADDER, DESCEND_LADDER,
        DISMOUNT_ASCENDING_LADDER, DISMOUNT_DESCENDING_LADDER, MOVE_TO_DESTINATION };
 #define FL_DUCKING 0x4000
-#define StepHeight 18.0f
-#define JumpHeight 41.8f
-enum { NAV_CROUCH = 1, NAV_JUMP = 2, NAV_PRECISE = 4, NAV_NO_JUMP = 8 };
 enum { MAX_ENEMY_QUEUE = 20, MAX_VEL_SAMPLES = 5 };
-#define GO_LADDER_UP 4
 
 GLOBAL(CCSBotManager *, TheBots);                 /* 552A8C */
 GLOBAL(const char *, g_radioEventNames[64]);      /* 37F888: names of the GameEventTypes */
-typedef struct { float m_cellSize; void *m_grid; int m_gridSizeX, m_gridSizeY; float m_minX, m_minY; int m_areaCount; CNavArea *m_hashTable[256]; } CNavAreaGrid;
-GLOBAL(CNavAreaGrid, TheNavAreaGrid);             /* 3A0698 */
 
 /* --- other modules */
 void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
@@ -65,32 +59,16 @@ void CBasePlayer_SelectItem(void *self, const char *name);
 CBaseEntity *GetClassPtr_CBaseEntity(entvars_t *pev);
 int FStrEq_(const char *a, const char *b);
 
-/* --- navigation mesh */
-void CrossProduct(const float *a, const float *b, float *out);
-void AddDirectionVector(float *v, int dir, float amount);
-void DirectionToVector2D(int dir, float *v);
-bool CNavArea_IsOverlapping(CNavArea *self, const float *pos);
-float CNavArea_GetZ(CNavArea *self, const float *pos);
-void CNavArea_GetClosestPointOnArea(CNavArea *self, const float *pos, float *close);
-void IncreaseDangerNearby(int teamID, float amount, CNavArea *startArea, const float *pos, float maxRadius);
-bool GetSimpleGroundHeight(const float *pos, float *height, float *normal);
-bool GetGroundHeight(const float *pos, float *height, float *normal);
-void CNavArea_ComputePortal(CNavArea *self, CNavArea *to, int dir, float *center, float *halfWidth);
-typedef struct { CCSBot *me; int route; } PathCost;                /* cost function of the bots' path finding */
-float NavAreaTravelDistance(CNavArea *startArea, CNavArea *endArea, PathCost *costFunc);
+/* --- cs_bot_pathfind.cpp, cs_gamestate.cpp */
 typedef struct { CCSBot *me; float range; float *spot[256]; int count; } RetreatSpotFunctor;
 bool RetreatSpotFunctor_Call(RetreatSpotFunctor *self, CNavArea *area);
-CNavArea *CNavAreaGrid_GetNavArea(CNavAreaGrid *self, const float *pos, float beneathLimit);
-CNavArea *CNavAreaGrid_GetNearestNavArea(CNavAreaGrid *self, const float *pos, bool anyZ);
-typedef struct { bool (*func)(void *self, CNavArea *area); } SearchFunctor;
-void SearchSurroundingAreas(CNavArea *startArea, const float *startPos, void *functor, float maxRange);
-float *FindNearbyHidingSpot(CCSBot *me, const float *pos, CNavArea *startArea, float maxRange, bool isSniper, bool useNearest);
+void SearchSurroundingAreas_Retreat(CNavArea *startArea, const float *startPos, RetreatSpotFunctor *func, float maxRange);
 float *FindNearbyRetreatSpot(CCSBot *me, float maxRange);
 
 float Vector_LengthSquared(const float *v);
 float Vector_Length(const float *v);
 int ENTINDEX_short(void *entity);
-void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
+
 GLOBAL(bool, m_isLearningMap);                    /* 552B10: CCSBotManager::m_isLearningMap */
 GLOBAL(bool, m_isAnalysisRequested);              /* 552B11 */
 

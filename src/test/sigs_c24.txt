@@ -199,7 +199,7 @@
 18B1D0 CCSBot_ComputePath b r ecx:p:self eax:p:goalArea s:v:goal s:i:route
 17A390 FindNearbyRetreatSpot p c eax:p:me s:f:maxRange
 17F390 FindNearbyHidingSpot p c ecx:p:me esi:v:pos eax:p:startArea s:f:maxRange s:b:isSniper s:b:useNearest
-17A800 SearchSurroundingAreas v c edx:p:startArea s:v:startPos s:p:func s:f:maxRange
+17A800 SearchSurroundingAreas_Retreat v c edx:p:startArea s:v:startPos s:p:func s:f:maxRange
 # --- nav
 17ADE0 CrossProduct v c edx:v:a ecx:v:b eax:o:out
 17AE10 AddDirectionVector v c eax:p:v ecx:i:dir s:f:amount
@@ -251,3 +251,30 @@
 1720A0 EscapeFromBombState_GetName s r ecx:p:self
 1720B0 FollowState_GetName s r ecx:p:self
 1720C0 UseEntityState_GetName s r ecx:p:self
+# --- nav_area.cpp
+1723B0 PathCost_Call f c ebx:p:self edi:p:area ecx:p:fromArea eax:p:ladder
+17A9F0 NavAreaBuildPath b c ecx:p:startArea s:p:goalArea eax:v:goalPos s:p:costFunc s:p:closestArea
+17B330 CNavArea_IsConnected b r s:p:self edx:p:area ecx:i:dir
+17D210 CNavArea_Contains b c edi:p:self edx:v:pos
+17D680 CNavArea_ComputeClosestPointInPortal v r ecx:p:self edx:p:to eax:i:dir s:v:fromPos s:o:closePos
+17D900 CNavArea_IsEdge b c edx:p:self ebx:i:dir
+17DE10 CNavArea_AddToOpenList v c edx:p:self
+17DEB0 CNavArea_UpdateOnOpenList v c ecx:p:self
+17DF30 CNavArea_RemoveFromOpenList p c eax:p:self
+17DF80 CNavArea_GetCorner p c eax:p:self ecx:i:corner
+17E000 CNavArea_IsHidingSpotCollision b c eax:p:self edx:v:pos
+17E060 IsHidingSpotInCover b c eax:v:spot
+17EA30 CNavArea_GetSpotEncounter p c ecx:p:self edx:p:from esi:p:to
+17EEA0 CNavArea_DecayDanger v c ecx:p:self
+17F110 DrawDanger v c
+17F2A0 CollectHidingSpotsFunctor_Call b r esi:p:self s:p:area
+17F550 CNavArea_DrawHidingSpots v c ebx:p:self
+17FD50 ApproachAreaCost f c edi:p:area esi:p:fromArea ebx:p:ladder
+17FDC0 IsAreaVisibleFrom b c eax:v:pos edi:p:area
+1822E0 SearchSurroundingAreas_HidingSpots v c edx:p:startArea s:v:startPos s:p:func s:f:maxRange
+# --- nav_area.cpp: CNavAreaGrid
+180760 CNavAreaGrid_Reset v c esi:p:self
+1807C0 CNavAreaGrid_Initialize v r eax:p:self s:f:minX s:f:maxX s:f:minY s:f:maxY
+180880 CNavAreaGrid_CountNavArea i c esi:p:self eax:p:area
+180980 CNavAreaGrid_AllocateCells v c esi:p:self eax:i:entryCount
+180A00 CNavAreaGrid_AddNavArea v c esi:p:self ebx:p:area

@@ -124,7 +124,7 @@ float *FindNearbyRetreatSpot(CCSBot *me, float maxRange)
     collector.me = me;
     collector.range = maxRange;
     collector.count = 0;
-    SearchSurroundingAreas(me->m_lastKnownArea, me->pev->origin, &collector, maxRange);
+    SearchSurroundingAreas_Retreat(me->m_lastKnownArea, me->pev->origin, &collector, maxRange);
     if (!collector.count) return NULL;
     return collector.spot[g_engfuncs.pfnRandomLong(0, collector.count - 1)];
 }
