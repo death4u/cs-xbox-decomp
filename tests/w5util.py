@@ -17,16 +17,20 @@ def patch_fs5(u, data=b'', handles=(0x1234, 0x5678, 0x9ABC, 0xDEF0)):
     u.mem_write(0x438C28, struct.pack('<I', sym('w5_test_fs')))
     u.mem_write(FSIN, data); u.mem_write(0x0C006FF8, struct.pack('<I', FSIN)); u.mem_write(0x0C006FEC, struct.pack('<I', len(data)))
     u.mem_write(0x0C006FD0, struct.pack('<4I', *handles))
-STR = SCRATCH + 0xC000
+STR = SCRATCH + 0x11000
 def set_args(u, args):
-    """the console command's arguments: cmd_argc 4253E8, cmd_argv 4251A8 (strings at SCRATCH+0xC000)"""
+    """the console command's arguments: cmd_argc 4253E8, cmd_argv 4251A8 (strings at SCRATCH+0x11000)"""
     p = STR
     u.mem_write(0x4253E8, struct.pack('<I', len(args)))
     for i, a in enumerate(args):
         u.mem_write(p, a.encode() + b'\0'); u.mem_write(0x4251A8 + 4 * i, struct.pack('<I', p)); p += len(a) + 1
-PRINTOUT = [(0x0C00CFFC, 4, 'bytes'), (0x0C00D000, 0x1000, 'bytes')]
+PRINTOUT = [(0x0C010FFC, 4, 'bytes'), (0x0C010000, 0x1000, 'bytes')]
 def patch_printf(u, *addrs):
     """printf-like originals (Con_Printf 040790 by default) -> a transcript of their expanded text"""
+    u.mem_write(0x0C010000, b'\0' * 0x1000); u.mem_write(0x0C010FFC, b'\0' * 4)
     for a in addrs or (0x040790,): jmp(u, a, sym('w5_printf_log'))
+def patch_strlog(u, addr, nargs):
+    """an original cdecl function whose arguments are all strings (remove, rename, ...) -> the transcript"""
+    jmp(u, addr, sym('w5_strlog%d' % nargs))
 def printout(u):
-    n = struct.unpack('<I', bytes(u.mem_read(0x0C00CFFC, 4)))[0]; return bytes(u.mem_read(0x0C00D000, n)).decode('latin1')
+    n = struct.unpack('<I', bytes(u.mem_read(0x0C010FFC, 4)))[0]; return bytes(u.mem_read(0x0C010000, n)).decode('latin1')

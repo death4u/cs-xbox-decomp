@@ -48,6 +48,8 @@ typedef struct {
     int viewmodel;                        /* +1B0 */
 } demo_info_t;
 typedef struct sizebuf_s { const char *buffername; int flags; unsigned char *data; int maxsize; int cursize; } sizebuf_t;
+enum { dem_norewind = 1, dem_read = 2, dem_cmd = 3, dem_clientdata = 4, dem_nextsection = 5, dem_event = 6,
+       dem_weaponanim = 7, dem_sound = 8, dem_demobuffer = 9 };
 /* GoldSrc demo file: header, then the segments, then the directory (count + entries) */
 typedef struct {
     char szFileStamp[8];                  /* "HLDEMO" */

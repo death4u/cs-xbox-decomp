@@ -79,7 +79,7 @@ def _nextseg(r, u):
     u.mem_write(0x78546C, struct.pack('<I', 0x1234))
     return []
 from w5util import jmp, sym
-CBUF = [(0x0C00CFFC, 4, 'bytes'), (0x0C00D000, 0x1000, 'bytes')]
+CBUF = [(0x0C010FFC, 4, 'bytes'), (0x0C010000, 0x1000, 'bytes')]
 CASES += [
     dict(orig=0x01FEE0, new='CL_DemoSegmentEffects', args=_segfx, out=PRINTOUT + FADE, n=200),
     dict(orig=0x01FFE0, new='CL_NextDemoSegment', args=_nextseg, ret='eax', out=PRINTOUT + FSOUT5 + [(0x785460, 12, 'bytes'), (0x785580, 4, 'bytes'), (0x55185C, 4, 'bytes'), (0x7D6190, 4, 'bytes')], n=200),
@@ -88,3 +88,19 @@ def _rwa(r, u):
     patch_fs5(u, bytes(r.randrange(256) for _ in range(8))); u.mem_write(0x78546C, struct.pack('<I', 0x1234))
     u.mem_write(0x785454, struct.pack('<I', r.randrange(2))); u.mem_write(0x785460, F(1.0)); return []
 CASES += [dict(orig=0x020AF0, new='CL_ReadDemoWeaponAnim', args=_rwa, out=FSOUT5 + [(0x7791E0, 8, 'bytes'), (0x778CAE, 4, 'bytes')], n=50)]
+from w5util import patch_strlog
+def _stop(r, u):
+    patch_heap(u); patch_printf(u); patch_fs5(u, bytes(0x300)); patch_strlog(u, 0x238F72, 1); patch_strlog(u, 0x22CBBB, 2)
+    u.mem_write(0x0C006FF8, struct.pack('<I', 0x0C009000 + r.randrange(0x300)))
+    u.mem_write(0x748648, struct.pack('<I', r.choice([1, 1, 1, 0])))
+    u.mem_write(0x785454, struct.pack('<I', r.choice([1, 1, 1, 0])))
+    u.mem_write(0x78546C, struct.pack('<I', 0x1234))
+    ents = _entries(r, u, r.randrange(1, 5)); u.mem_write(0x55185C, struct.pack('<I', ents + 0x5C * r.randrange(1)))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x785460, F(r.uniform(0, 100)))
+    u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000))); u.mem_write(0x785464, struct.pack('<i', r.randrange(1000)))
+    u.mem_write(0x785580, struct.pack('<i', r.randrange(1000)))
+    u.mem_write(0x7D61A0, bytes(r.randrange(256) for _ in range(0x220)))
+    u.mem_write(0x785478, struct.pack('<I', r.randrange(2)))
+    u.mem_write(0x78547C, r.choice([b'demo1.dem', b'abc', b'x' * 200]) [:259] + b'\0')
+    return []
+CASES += [dict(orig=0x020E30, new='CL_Stop_f', args=_stop, out=PRINTOUT + FSOUT5 + [(0x785454, 0x20, 'bytes'), (0x785580, 8, 'bytes'), (0x551860, 8, 'bytes'), (SCRATCH + 0x2000, 0x200, 'bytes'), (0x0C00B000, 8, 'bytes')], n=200)]

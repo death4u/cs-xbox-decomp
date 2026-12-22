@@ -264,3 +264,74 @@ void CL_ReadDemoWeaponAnim(void)
     cl_viewent_body = b;
     if (cls_demorecording) CL_WriteDemoWeaponAnim(a, b);
 }
+
+GLOBAL(demoheader_t, g_demoHeader);       /* 7D61A0: the demo file's header */
+GLOBAL(voidfn_t, g_pfnDemoStopCallback);  /* 7D6CB4 */
+GLOBAL(int, g_inDemoStopCallback);        /* 7D6D4C */
+GLOBAL(int, cls_demoframecount);          /* 785584: host_framecount when the last recording stopped */
+GLOBAL(int, cls_demoappending);           /* 785478 */
+GLOBAL(char, cls_demofilename[260]);      /* 78547C */
+int remove(const char *path);             /* 238F72 */
+int rename(const char *from, const char *to); /* 22CBBB */
+
+/* Q_strncpy, inlined by the original */
+static void Demo_strncpy5(char *dest, const char *src, int count)
+{
+    if (*src) {
+        while (count--) {
+            *dest++ = *src++;
+            if (!*src) break;
+        }
+    }
+    if (count > 0) *dest = 0;
+}
+
+/* 020E30: CL_Stop_f - "stop": ends the recording (the last segment's length, time and frames; the directory; the
+ * header with its offset).  An appended recording was written to <name>.dm2, which then replaces the demo. */
+void CL_Stop_f(void)
+{
+    char name[260], tmp[256];
+    if (g_demoCommandsAllowed != 1) return;
+    if (!cls_demorecording) {
+        Con_Printf("Not recording a demo.\n");
+        return;
+    }
+    unsigned char c = dem_nextsection;
+    FS_Write(&c, 1, cls_demofile);
+    xreal rt = realtime;
+    float now = F32(rt);
+    float f = F32(rt - cls_demostarttime);
+    FS_Write(&f, 4, cls_demofile);
+    int frame = host_framecount - cls_demostartframe;
+    FS_Write(&frame, 4, cls_demofile);
+    g_inDemoStopCallback = 1;
+    if (g_pfnDemoStopCallback) g_pfnDemoStopCallback();
+    g_inDemoStopCallback = 0;
+    int curpos = FS_Tell(cls_demofile);
+    demoentry_t *e = g_pCurrentDemoEntry;
+    e->nFileLength = curpos - e->nOffset;
+    e->fTrackTime = (xreal)now - cls_demostarttime;
+    e->nFrames = cls_demomessages;
+    FS_Write(&g_demoBufferSize, 4, cls_demofile);
+    for (int i = 0; i < g_demoBufferSize; i++) FS_Write(&g_demoEntries[i], sizeof(demoentry_t), cls_demofile);
+    if (g_demoBuffer) free(g_demoBuffer);
+    g_demoBuffer = 0;
+    g_demoBufferSize = 0;
+    g_demoHeader.nDirectoryOffset = curpos;
+    FS_Seek(cls_demofile, 0, 0);
+    FS_Write(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
+    FS_Close(cls_demofile);
+    cls_demoframecount = host_framecount;
+    cls_demofile = 0;
+    cls_demorecording = 0;
+    if (cls_demoappending) {
+        Con_Printf("Replacing old demo with appended version.\n");
+        Demo_strncpy5(name, cls_demofilename, 259);
+        name[259] = 0;
+        remove(cls_demofilename);
+        COM_StripExtension(cls_demofilename, tmp);
+        COM_DefaultExtension(tmp, ".dm2");
+        rename(tmp, name);
+    }
+    Con_Printf("Completed demo\n");
+}
