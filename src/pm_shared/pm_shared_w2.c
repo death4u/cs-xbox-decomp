@@ -597,3 +597,33 @@ void PM_WaterMove(void)
     }
     PM_FlyMove();
 }
+
+/* 1A3010: PM_AirMove */
+void PM_AirMove(void)
+{
+    float wishvel[2], wishdir[3];
+    float fmove = pmove->cmd.forwardmove, smove = pmove->cmd.sidemove;
+    pmove->forward[2] = 0;
+    pmove->right[2] = 0;
+    VectorNormalize(pmove->forward);
+    VectorNormalize(pmove->right);
+    wishdir[2] = 0;
+    wishvel[0] = smove * pmove->right[0] + fmove * pmove->forward[0];
+    wishdir[0] = wishvel[0];
+    wishvel[1] = smove * pmove->right[1] + fmove * pmove->forward[1];
+    wishdir[1] = wishvel[1];
+    xreal len = xsqrt((xreal)wishvel[1] * wishvel[1] + (xreal)wishvel[0] * wishvel[0]);
+    if (len != 0.0f) {
+        xreal il = 1.0f / len;
+        wishdir[0] = (float)(wishvel[0] * il);
+        wishdir[1] = (float)(wishvel[1] * il);
+        wishdir[2] = (float)(il * 0.0f);
+    }
+    float wishspeed = (float)len;
+    if (!(len <= pmove->maxspeed)) wishspeed = pmove->maxspeed;
+    PM_AirAccelerate(wishspeed, pmove->movevars->airaccelerate, wishdir);
+    pmove->velocity[0] = pmove->basevelocity[0] + pmove->velocity[0];
+    pmove->velocity[1] = pmove->basevelocity[1] + pmove->velocity[1];
+    pmove->velocity[2] = pmove->basevelocity[2] + pmove->velocity[2];
+    PM_FlyMove();
+}

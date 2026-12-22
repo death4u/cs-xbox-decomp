@@ -75,3 +75,4 @@ def _water(r, u):
     if r.random() < 0.3: u.mem_write(PM + 0x4190C + 0x10, struct.pack('<3f', 0, 0, 0))
     return []
 CASES += [dict(orig=0x1A2CF0, new='PM_WaterMove', args=_water, out=WALKOUT, n=500)]
+CASES += [dict(orig=0x1A3010, new='PM_AirMove', args=_walk, out=WALKOUT, n=500)]
