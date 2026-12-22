@@ -36,3 +36,17 @@ def _movestep(r, u):
 CASES += [
     dict(orig=0x0A3240, new='SV_movestep', args=_movestep, orig_regs={'ebx': 0}, ret='eax', out=ENT_OUT + [(LOG, 0x20, 'bytes')], n=600),
 ]
+def _stepdir(r, u):
+    a = _movestep(r, u)
+    return [a[0], f2i(r.choice([0.0, 45.0, 90.0, 135.0, 180.0, 315.0, r.uniform(0, 360)])), f2i(r.uniform(0, 20))]
+def _chase(r, u):
+    a = _movestep(r, u); e = a[0]
+    wr_f(u, e + V + 0xAC, r.choice([0.0, 45.0, 270.0, r.uniform(0, 360), r.uniform(-360, 720)]))
+    wr_f(u, SCRATCH + 0x7810, *[r.uniform(-100, 100) for _ in range(3)])
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1))
+    return [e, SCRATCH + 0x7810, f2i(r.uniform(1, 20))]
+CASES += [
+    dict(orig=0x0A3610, new='SV_StepDirection', args=_stepdir, orig_regs={'eax': 0}, ret='eax', out=ENT_OUT + [(LOG, 0x20, 'bytes')], n=400),
+    dict(orig=0x0A3680, new='SV_NewChaseDir2', args=_chase, orig_regs={'esi': 0, 'eax': 1},
+         out=ENT_OUT + [(LOG, 0x80, 'bytes'), (ENT + V + 0xAC, 4, 'f32')], n=600),
+]

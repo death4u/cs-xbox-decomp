@@ -15,3 +15,4 @@ gNewDLLFunctions = 0x5EF4C0;
 sv_stepsize = 0x379A20;
 c_yes = 0x5EF7B0;
 c_no = 0x5EF7B4;
+PROVIDE(RandomLong = 0x7AB40);
