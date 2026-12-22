@@ -1,5 +1,5 @@
 /* wpn_c4.c - CC4 (decompiled from default.xbe; regamedll wpn_c4.cpp) */
-#include "cs_weapons.h"
+#include "cs_weapons_w7.h"
 
 typedef struct CC4 {
     CBasePlayerWeapon base;
@@ -106,6 +106,105 @@ void CC4_Holster(CC4 *this, int skiplocal)
     EMIT_SOUND(w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, "common/null.wav", 1.0f, ATTN_NORM);
 }
 
+/* 1C2930: CC4_PrimaryAttack (agent w7): arm while held in a bomb zone on the ground; plant when the time is up */
+void CC4_PrimaryAttack(CC4 *this)
+{
+    CBasePlayerWeapon *w = &this->base;
+    CBasePlayer *pl = w->m_pPlayer;
+    if (pl->m_rgAmmo[w->m_iPrimaryAmmoType] <= 0) return;
+    int onGround = pl->pev->flags & FL_ONGROUND;
+    int inBombZone = g_bClientWeapons ? g_bClientInBombZone : (pl->m_signals_state & 2);
+    if (!this->m_bStartedArming) {
+        if (!inBombZone) {
+            W_CenterPrint(w, "#C4_Plant_At_Bomb_Spot");
+            w->m_flNextPrimaryAttack = 1.0f;
+            return;
+        }
+        if (!onGround) {
+            W_CenterPrint(w, "#C4_Plant_Must_Be_On_Ground");
+            w->m_flNextPrimaryAttack = 1.0f;
+            return;
+        }
+        this->m_bStartedArming = 1;
+        this->m_bBombPlacedAnimation = 0;
+        this->m_fArmedTime = (float)(gpGlobals->time + 3.0);
+        SendWeaponAnim(w, C4_ARM, UseDecrement(w) != 0);
+        if (!g_bClientWeapons) {
+            SET_CLIENT_MAXSPEED(w->m_pPlayer->pev->pContainingEntity, 1.0f);
+            CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
+            CBasePlayer_SetProgressBarTime(w->m_pPlayer, 3);
+        }
+    } else {
+        if (!onGround) {
+            W_CenterPrint(w, inBombZone ? "#C4_Plant_Must_Be_On_Ground" : "#C4_Arming_Cancelled");
+            goto cancel;
+        }
+        if (!inBombZone) {
+            W_CenterPrint(w, "#C4_Arming_Cancelled");
+            goto cancel;
+        }
+        if (gpGlobals->time >= this->m_fArmedTime) {
+            if (this->m_bStartedArming == 1) {
+                this->m_bStartedArming = 0;
+                this->m_fArmedTime = 0;
+                if (!g_bClientWeapons) {
+                    Broadcast("BOMBPL");
+                    w->m_pPlayer->m_bHasC4 = 0;
+                    if (w->pev->speed != 0 && g_pGameRules) g_pGameRules->m_iC4Timer = (int)w->pev->speed;
+                    entvars_t *ppev = w->m_pPlayer->pev;
+                    void *pBomb = CGrenade_ShootSatchelCharge(ppev, ppev->origin[0], ppev->origin[1], ppev->origin[2], 0, 0, 0);
+                    MESSAGE_BEGIN(MSG_SPEC, SVC_DIRECTOR, 0, 0);
+                    WRITE_BYTE(9);
+                    WRITE_BYTE(DRC_CMD_EVENT);
+                    WRITE_SHORT(ENTINDEX(w->m_pPlayer->pev->pContainingEntity));
+                    WRITE_SHORT(0);
+                    WRITE_LONG(11 | DRC_FLAG_FACEPLAYER);
+                    MESSAGE_END();
+                    if (!g_bClientWeapons) {    /* UTIL_ClientPrintAll(HUD_PRINTCENTER, "#Bomb_Planted") */
+                        MESSAGE_BEGIN(MSG_ALL, gmsgTextMsg, 0, 0);
+                        WRITE_BYTE(HUD_PRINTCENTER);
+                        WRITE_STRING("#Bomb_Planted");
+                        MESSAGE_END();
+                    }
+                    Training_BombPlanted();
+                    Bots_OnEvent(EVENT_BOMB_PLANTED, w->m_pPlayer, pBomb);
+                    edict_t *ed = w->m_pPlayer->pev->pContainingEntity;
+                    const char *auth = GETPLAYERAUTHID(ed);
+                    int uid = GETPLAYERUSERID(ed);
+                    UTIL_LogPrintf("\"%s<%i><%s><TERRORIST>\" triggered \"Planted_The_Bomb\"\n",
+                                   STRING(w->m_pPlayer->pev->netname), uid, auth);
+                    EMIT_SOUND(w->pev->pContainingEntity, CHAN_WEAPON, "weapons/c4_plant.wav", 1.0f, ATTN_NORM);
+                    w->m_pPlayer->pev->body = 0;
+                    ResetMaxSpeed(w->m_pPlayer);
+                    CBasePlayer_SetBombIcon(w->m_pPlayer, 0);
+                }
+                w->m_pPlayer->m_rgAmmo[w->m_iPrimaryAmmoType]--;
+                if (!w->m_pPlayer->m_rgAmmo[w->m_iPrimaryAmmoType]) {
+                    RetireWeapon(w);
+                    return;
+                }
+            }
+        } else if ((xreal)this->m_fArmedTime - 0.75 <= gpGlobals->time && !this->m_bBombPlacedAnimation) {
+            this->m_bBombPlacedAnimation = 1;
+            SendWeaponAnim(w, C4_DROP, UseDecrement(w) != 0);
+            if (!g_bClientWeapons) CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_HOLDBOMB);
+        }
+    }
+    w->m_flNextPrimaryAttack = 0.3f;
+    w->m_flTimeWeaponIdle = RANDOM_FLOAT(10, 15);
+    return;
+cancel:
+    w->m_flNextPrimaryAttack = 1.5f;
+    this->m_bStartedArming = 0;
+    if (!g_bClientWeapons) {
+        ResetMaxSpeed(w->m_pPlayer);
+        CBasePlayer_SetProgressBarTime(w->m_pPlayer, 0);
+        CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_HOLDBOMB);
+    }
+    if (this->m_bBombPlacedAnimation == 1) SendWeaponAnim(w, C4_DRAW, UseDecrement(w) != 0);
+    else SendWeaponAnim(w, C4_IDLE1, UseDecrement(w) != 0);
+}
+
 /* 1C2E70: CC4_WeaponIdle */
 void CC4_WeaponIdle(CC4 *this)
 {
@@ -142,6 +241,36 @@ void CC4_KeyValue(CC4 *this, KeyValueData *pkvd)
         pkvd->fHandled = 1;
     } else pkvd->fHandled = 0;
     (void)pev;
+}
+
+/* 1C3020: CC4_Use (agent w7): a map's C4 used by a trigger: planted where it lies, as if by player 1 */
+void CC4_Use(CC4 *this, CBaseEntity *pActivator, CBaseEntity *pCaller, int useType, float value)
+{
+    CBasePlayerWeapon *w = &this->base;
+    if (w->m_pPlayer) return;
+    if (!gpGlobals || gpGlobals->maxClients < 1) return;    /* UTIL_PlayerByIndex(1) */
+    edict_t *e = INDEXENT(1);
+    if (!e || e->free) return;
+    CBasePlayer *pPlayer = (CBasePlayer *)W_Instance(e);
+    if (!pPlayer) return;
+    edict_t *m_pentOldBombTarget = pPlayer->m_pentCurBombTarget;
+    pPlayer->m_pentCurBombTarget = 0;
+    if (w->pev->speed != 0 && g_pGameRules) g_pGameRules->m_iC4Timer = (int)w->pev->speed;
+    EMIT_SOUND(w->pev->pContainingEntity, CHAN_WEAPON, "weapons/c4_plant.wav", 1.0f, ATTN_NORM);
+    CGrenade_ShootSatchelCharge(pPlayer->pev, w->pev->origin[0], w->pev->origin[1], w->pev->origin[2], 0, 0, 0);
+    edict_t *pent = FIND_ENTITY_BY_STRING(0, "classname", "grenade");
+    CGrenade *pBomb = FNullEnt(pent) ? 0 : (CGrenade *)pent->pvPrivateData;
+    while (pBomb) {
+        if (pBomb->m_bIsC4 && pBomb->m_flNextFreq == gpGlobals->time) {
+            pBomb->pev->target = w->pev->target;
+            pBomb->pev->noise1 = w->pev->noise1;
+            break;
+        }
+        pent = FIND_ENTITY_BY_STRING(pBomb->pev->pContainingEntity, "classname", "grenade");
+        pBomb = FNullEnt(pent) ? 0 : (CGrenade *)pent->pvPrivateData;
+    }
+    pPlayer->m_pentCurBombTarget = m_pentOldBombTarget;
+    CBaseEntity_SUB_Remove(this);
 }
 
 /* 1C3200: weapon_c4 (LINK_ENTITY_TO_CLASS; pev in eax) */
