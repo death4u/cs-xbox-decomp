@@ -32,9 +32,11 @@ class Machine:
                 self.u.mem_write(va, data[off:off + fsz])
         self.sym = syms(elf)
         self.snap = self.u.context_save()
-        self.mem0 = bytes(self.u.mem_read(0, 0x08200000))
+        # only writable game data is restored between cases (.data .. .XTLID), plus the scratch area
+        self.mem0 = bytes(self.u.mem_read(0x36C000, 0x808000 - 0x36C000))
     def reset(self):
-        self.u.mem_write(0, self.mem0)
+        self.u.mem_write(0x36C000, self.mem0)
+        self.u.mem_write(SCRATCH, b'\0' * 0x10000)
     def call(self, addr, args, regs=None):
         u = self.u; sp = STACK_TOP - 0x1000
         for a in reversed(args): sp -= 4; u.mem_write(sp, struct.pack('<I', a & 0xFFFFFFFF))

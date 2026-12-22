@@ -65,3 +65,31 @@ int SV_RecursiveHullCheck(hull_t *hull, int num, float p1f, float p2f, const flo
     trace->endpos[0] = mid[0]; trace->endpos[1] = mid[1]; trace->endpos[2] = mid[2];
     return 0;
 }
+
+/* box hull: a 6-plane clipping hull reshaped for each entity box (SV_HullForBox); the beam hull shares the box's
+ * clip nodes with its own planes (type 5: not axial) */
+GLOBAL(hull_t, box_hull);               /* 525740 */
+GLOBAL(dclipnode_t, box_clipnodes[6]);  /* 525710 */
+GLOBAL(mplane_t, box_planes[6]);        /* 525768 */
+GLOBAL(hull_t, beam_hull);              /* 525670 */
+GLOBAL(mplane_t, beam_planes[6]);       /* 525698 */
+
+/* 0B72C0: SV_InitBoxHull */
+void SV_InitBoxHull(void)
+{
+    box_hull.clipnodes = box_clipnodes;
+    box_hull.planes = box_planes;
+    box_hull.firstclipnode = 0;
+    box_hull.lastclipnode = 5;
+    beam_hull = box_hull;
+    beam_hull.planes = beam_planes;
+    for (int i = 0; i < 6; i++) {
+        int side = i & 1;
+        box_clipnodes[i].planenum = i;
+        box_clipnodes[i].children[side] = CONTENTS_EMPTY;
+        box_clipnodes[i].children[side ^ 1] = i != 5 ? i + 1 : CONTENTS_SOLID;
+        box_planes[i].type = i >> 1;
+        box_planes[i].normal[i >> 1] = 1.0f;
+        beam_planes[i].type = 5;
+    }
+}

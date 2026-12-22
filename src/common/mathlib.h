@@ -7,6 +7,13 @@ typedef long double xreal;
 #else
 typedef double xreal;
 #endif
+/* GLOBAL(type, decl): a global of the original game.  The test image uses the original's storage (addresses in
+ * src/test/globals.ld); the Vita build defines it. */
+#ifdef DECOMP_TEST
+#define GLOBAL(t, d) extern t d
+#else
+#define GLOBAL(t, d) t d
+#endif
 typedef float vec3_t[3];
 typedef float vec4_t[4];
 typedef struct mplane_s { float normal[3]; float dist; unsigned char type, signbits, pad[2]; } mplane_t;

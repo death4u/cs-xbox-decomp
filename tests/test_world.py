@@ -30,3 +30,7 @@ CASES = [
     dict(orig=0x0B7B80, new='SV_HullPointContents', args=_contents, orig_regs={'edi': 0, 'eax': 1, 'ebx': 2}, ret='eax', n=400),
     dict(orig=0x0B7E80, new='SV_RecursiveHullCheck', args=_trace, out=[(TR, 0x38, 'f32')], ret='eax', n=400),
 ]
+def _zero_box(r, u):
+    u.mem_write(0x525670, b'\0' * 0x180)
+    return []
+CASES += [dict(orig=0x0B72C0, new='SV_InitBoxHull', args=_zero_box, out=[(0x525670, 0x180, 'bytes')], n=3)]
