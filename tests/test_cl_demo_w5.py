@@ -84,3 +84,7 @@ CASES += [
     dict(orig=0x01FEE0, new='CL_DemoSegmentEffects', args=_segfx, out=PRINTOUT + FADE, n=200),
     dict(orig=0x01FFE0, new='CL_NextDemoSegment', args=_nextseg, ret='eax', out=PRINTOUT + FSOUT5 + [(0x785460, 12, 'bytes'), (0x785580, 4, 'bytes'), (0x55185C, 4, 'bytes'), (0x7D6190, 4, 'bytes')], n=200),
 ]
+def _rwa(r, u):
+    patch_fs5(u, bytes(r.randrange(256) for _ in range(8))); u.mem_write(0x78546C, struct.pack('<I', 0x1234))
+    u.mem_write(0x785454, struct.pack('<I', r.randrange(2))); u.mem_write(0x785460, F(1.0)); return []
+CASES += [dict(orig=0x020AF0, new='CL_ReadDemoWeaponAnim', args=_rwa, out=FSOUT5 + [(0x7791E0, 8, 'bytes'), (0x778CAE, 4, 'bytes')], n=50)]

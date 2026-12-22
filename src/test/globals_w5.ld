@@ -12,3 +12,7 @@ Con_Printf = 0x040790;
 Cmd_Argv = 0x03C5E0;
 Host_EndGame = 0x05BC40;
 V_ScreenFade = 0x0B6500;
+g_pfnDemoWeaponAnimHook = 0x3785C8;
+cl_weaponstarttime = 0x7791E0;
+cl_weaponsequence = 0x7791E4;
+cl_viewent_body = 0x778CAE;

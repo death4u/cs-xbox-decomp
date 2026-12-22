@@ -243,3 +243,24 @@ int CL_NextDemoSegment(void)
     cls_demostarttime = CL_DemoTime();
     return 1;
 }
+
+typedef void (*weaponanimhook_t)(int *anim, int *body);
+GLOBAL(weaponanimhook_t, g_pfnDemoWeaponAnimHook); /* 3785C8 (an empty function by default) */
+GLOBAL(float, cl_weaponstarttime);        /* 7791E0 */
+GLOBAL(int, cl_weaponsequence);           /* 7791E4 */
+GLOBAL(int __attribute__((aligned(1))), cl_viewent_body); /* 778CAE: cl.viewent.curstate.body (unaligned) */
+void CL_WriteDemoWeaponAnim(int anim, int body); /* 020530 */
+
+/* 020AF0: CL_ReadDemoWeaponAnim */
+void CL_ReadDemoWeaponAnim(void)
+{
+    int anim, body;
+    FS_Read(&anim, 4, cls_demofile);
+    FS_Read(&body, 4, cls_demofile);
+    int a = anim, b = body;
+    g_pfnDemoWeaponAnimHook(&a, &b);
+    cl_weaponsequence = a;
+    cl_weaponstarttime = 0;
+    cl_viewent_body = b;
+    if (cls_demorecording) CL_WriteDemoWeaponAnim(a, b);
+}
