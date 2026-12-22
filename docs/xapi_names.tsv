@@ -1,0 +1,10 @@
+addr	name	note
+1FF75E	CreateFileA	NtCreateFile, RtlNtStatusToDosError
+1FED71	ReadFile	NtReadFile, NtWaitForSingleObject
+1FEE5E	WriteFile	NtWriteFile
+1FF2F2	CloseHandle	NtClose
+200193	GetFileAttributesA	NtQueryFullAttributesFile
+200487	GetTickCount	KeTickCount
+200AA0	SleepEx	KeDelayExecutionThread
+200D7F	CreateThread	(PsCreateSystemThreadEx wrapper; used by the start-up)
+202F3A	XMemFree
