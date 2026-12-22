@@ -2,7 +2,8 @@
 116440 Vector_Normalize p c edx:v:self ecx:o:result
 14B440 UTIL_SetOrigin v c ecx:p:pev s:v:origin
 15E9D0 VecBModelOrigin p c ecx:p:pev eax:o:result
-14FB30 UTIL_Remove v c edx:p:entity
+14FB30 CBaseEntity_UpdateOnRemove v c edx:p:self
+14BBE0 UTIL_Remove v c esi:p:pEntity
 15A310 CGlobalState_Find p c edx:p:self eax:i:globalname
 15A3C0 CGlobalState_EntityAdd v r ebx:p:self s:i:globalname s:i:mapName s:i:state
 15A580 CGlobalState_EntityUpdate v r edx:p:self eax:i:globalname s:i:mapname
@@ -11,7 +12,7 @@
 14CD10 CRestore_ReadFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
 161670 CCSBotManager_CCSBotManager p r s:p:self
 # cbase.cpp
-129610 FNullEnt i c eax:p:pev
+129610 FNullEnt_pev i c eax:p:pev
 129640 CSaveRestoreBuffer_CSaveRestoreBuffer v c eax:p:self ecx:p:pdata
 129650 CRestore_CRestore v c eax:p:self ecx:p:pdata
 129670 GetEntityAPI i c s:p:pFunctionTable s:i:interfaceVersion
@@ -47,3 +48,53 @@
 12A800 InstallBotControl v c
 12A900 Bot_RegisterCvars v c
 12AA80 StdList_Clear v c esi:p:self
+12B710 GetClassPtr_CWorldItem p c eax:p:pev
+12AAC0 world_items v c s:p:pev
+12B760 GetClassPtr_CItemSuit p c eax:p:pev
+12AF50 item_suit v c s:p:pev
+12B7B0 GetClassPtr_CItemBattery p c eax:p:pev
+12B130 item_battery v c s:p:pev
+12B800 GetClassPtr_CItemAntidote p c eax:p:pev
+12B1C0 item_antidote v c s:p:pev
+12B850 GetClassPtr_CItemSecurity p c eax:p:pev
+12B250 item_security v c s:p:pev
+12B8A0 GetClassPtr_CItemLongJump p c eax:p:pev
+12B360 item_longjump v c s:p:pev
+12B8F0 GetClassPtr_CItemKevlar p c eax:p:pev
+12B460 item_kevlar v c s:p:pev
+12B940 GetClassPtr_CItemAssaultSuit p c eax:p:pev
+12B590 item_assaultsuit v c s:p:pev
+12B990 GetClassPtr_CItemThighPack p c eax:p:pev
+12B700 item_thighpack v c s:p:pev
+14FD00 CBaseEntity_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+152A00 EMIT_SOUND_SUIT v c s:p:entity esi:s:sample
+# items.cpp
+12AAD0 CWorldItem_KeyValue v r ecx:p:self s:p:pkvd
+12ABF0 CItem_Spawn v c ecx:p:self
+12ACC0 CItem_ItemTouch v r ecx:p:self s:p:other
+12AD70 CItem_Respawn p r ecx:p:self
+12ADF0 CItem_Materialize v r ecx:p:self
+12AB20 CWorldItem_Spawn v r ecx:p:self
+12AE60 CItemSuit_Spawn v r ecx:p:self
+12AEA0 CItemSuit_Precache v r ecx:p:self
+12AED0 CItemSuit_MyTouch i r ecx:p:self s:p:player
+12AF60 CItemBattery_Spawn v r ecx:p:self
+12AFA0 CItemBattery_Precache v r ecx:p:self
+12AFD0 CItemBattery_MyTouch i r ecx:p:self s:p:player
+12B140 CItemAntidote_Spawn v r ecx:p:self
+12B180 CItemAntidote_Precache v r ecx:p:self
+12B1A0 CItemAntidote_MyTouch i r ecx:p:self s:p:player
+12B1D0 CItemSecurity_Spawn v r ecx:p:self
+12B210 CItemSecurity_Precache v r ecx:p:self
+12B230 CItemSecurity_MyTouch i r ecx:p:self s:p:player
+12B260 CItemLongJump_Spawn v r ecx:p:self
+12B2A0 CItemLongJump_Precache v r ecx:p:self
+12B2C0 CItemLongJump_MyTouch i r ecx:p:self s:p:player
+12B370 CItemKevlar_Precache v r ecx:p:self
+12B390 CItemKevlar_MyTouch i r ecx:p:self s:p:player
+12B470 CItemAssaultSuit_Spawn v r ecx:p:self
+12B4B0 CItemAssaultSuit_Precache v r ecx:p:self
+12B4D0 CItemAssaultSuit_MyTouch i r ecx:p:self s:p:player
+12B5A0 CItemThighPack_Spawn v r ecx:p:self
+12B5E0 CItemThighPack_Precache v r ecx:p:self
+12B600 CItemThighPack_MyTouch i r ecx:p:self s:p:player

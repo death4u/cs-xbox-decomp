@@ -110,7 +110,7 @@ def _bots(e):
 def _lclear(e): e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')]); l = e.alloc(12); mklist(e, l, e.r.randrange(4)); return [l]
 c2lib.fsize(0); c2lib._fsize[0x12A640] = 26 + 194      # Ghidra split the function in two
 CASES = [
-    case('FNullEnt', _fnull), case('CSaveRestoreBuffer_CSaveRestoreBuffer', _ctor, n=20), case('CRestore_CRestore', _ctor, n=20), case('GetEntityAPI', _api, n=40),
+    case('FNullEnt_pev', _fnull), case('CSaveRestoreBuffer_CSaveRestoreBuffer', _ctor, n=20), case('CRestore_CRestore', _ctor, n=20), case('GetEntityAPI', _api, n=40),
     case('DispatchSpawn', _spawn), case('DispatchKeyValue', _kv), case('DispatchTouch', _touch), case('DispatchUse', two), case('DispatchThink', _think),
     case('DispatchBlocked', two), case('DispatchSave', _save), case('FindGlobalEntity', _findglobal), case('DispatchRestore', _restore),
     case('DispatchObjectCollsionBox', _ocb), case('SaveWriteFields', _wf, n=10), case('SaveReadFields', _wf, n=10), case('EHANDLE_Get', _eh, n=60),

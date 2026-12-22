@@ -1,4 +1,8 @@
 # fields_c22.txt: save/restore structures, CBaseEntity helpers, items, weapons, doors, lights, effects (agent 2)
+# (shared with fields_c23.txt, same text)
+typedef struct { int fieldType; const char *fieldName; int fieldOffset; short fieldSize; short flags; } TYPEDESCRIPTION;
+typedef struct { int id; union edict_t *pent; int location; int size; int flags; string_t classname; } ENTITYTABLE;
+typedef struct { char mapName[32]; char landmarkName[32]; union edict_t *pentLandmark; vec3_t vecLandmarkOrigin; } LEVELLIST;
 class SAVERESTOREDATA
   0x0 char *pBaseData
   0x4 char *pCurrentData
@@ -6,29 +10,26 @@ class SAVERESTOREDATA
   0xC int bufferSize
   0x10 int tokenSize
   0x14 int tokenCount
-  0x18 char **pTokens
+  0x18 const char **pTokens
   0x1C int currentIndex
   0x20 int tableCount
   0x24 int connectionCount
   0x28 ENTITYTABLE *pTable
+  0x2C LEVELLIST levelList[16]
   0x52C int fUseLandmark
   0x530 char szLandmarkName[20]
   0x544 vec3_t vecLandmarkOffset
   0x550 float time
   0x554 char szCurrentMapName[32]
-class ENTITYTABLE
-  0x0 int id
-  0x4 edict_t *pent
-  0x8 int location
-  0xC int size
-  0x10 int flags
-  0x14 string_t classname
-class CSaveRestoreBuffer
-  0x0 SAVERESTOREDATA *m_pData
+
+# CSaveRestoreBuffer; CSave adds nothing, CRestore the two flags
+class CSave
+  0x0 SAVERESTOREDATA *m_pdata
 class CRestore
-  0x0 SAVERESTOREDATA *m_pData
+  0x0 SAVERESTOREDATA *m_pdata
   0x4 int m_global
   0x8 int m_precache
+
 class globalentity_t
   0x0 char name[64]
   0x40 char levelName[32]
@@ -39,9 +40,87 @@ class CGlobalState
   0x4 int m_listCount
 class edict_t
   0x4 int serialnumber
+# game rules vtable 34E588 (order as in ReGameDLL's gamerules.h, without a destructor slot)
+virtual CHalfLifeMultiplay 0 v RefreshSkillData
+virtual CHalfLifeMultiplay 1 v Think
 virtual CHalfLifeMultiplay 2 i IsAllowedToSpawn p
+virtual CHalfLifeMultiplay 3 i FAllowFlashlight
+virtual CHalfLifeMultiplay 4 i FShouldSwitchWeapon p p
+virtual CHalfLifeMultiplay 5 i GetNextBestWeapon p p
+virtual CHalfLifeMultiplay 6 i IsMultiplayer
+virtual CHalfLifeMultiplay 7 i IsDeathmatch
+virtual CHalfLifeMultiplay 8 i IsTeamplay
+virtual CHalfLifeMultiplay 9 i IsCoOp
+virtual CHalfLifeMultiplay 10 s GetGameDescription
+virtual CHalfLifeMultiplay 11 i ClientConnected p s s p
+virtual CHalfLifeMultiplay 12 v InitHUD p
+virtual CHalfLifeMultiplay 13 v ClientDisconnected p
+virtual CHalfLifeMultiplay 14 v UpdateGameMode p
+virtual CHalfLifeMultiplay 15 f FlPlayerFallDamage p
+virtual CHalfLifeMultiplay 16 i FPlayerCanTakeDamage p p
+virtual CHalfLifeMultiplay 17 i ShouldAutoAim p p
+virtual CHalfLifeMultiplay 18 v PlayerSpawn p
+virtual CHalfLifeMultiplay 19 v PlayerThink p
+virtual CHalfLifeMultiplay 20 i FPlayerCanRespawn p
+virtual CHalfLifeMultiplay 21 f FlPlayerSpawnTime p
+virtual CHalfLifeMultiplay 22 p GetPlayerSpawnSpot p
+virtual CHalfLifeMultiplay 23 i AllowAutoTargetCrosshair
+virtual CHalfLifeMultiplay 24 i ClientCommand_DeadOrAlive p s
+virtual CHalfLifeMultiplay 25 i ClientCommand p s
+virtual CHalfLifeMultiplay 26 v ClientUserInfoChanged p s
+virtual CHalfLifeMultiplay 27 i IPointsForKill p p
+virtual CHalfLifeMultiplay 28 v PlayerKilled p p p
+virtual CHalfLifeMultiplay 29 v DeathNotice p p p
+virtual CHalfLifeMultiplay 30 i CanHavePlayerItem p p
+virtual CHalfLifeMultiplay 31 v PlayerGotWeapon p p
+virtual CHalfLifeMultiplay 32 i WeaponShouldRespawn p
+virtual CHalfLifeMultiplay 33 f FlWeaponRespawnTime p
+virtual CHalfLifeMultiplay 34 f FlWeaponTryRespawn p
+virtual CHalfLifeMultiplay 35 p VecWeaponRespawnSpot o p
+virtual CHalfLifeMultiplay 36 i CanHaveItem p p
+virtual CHalfLifeMultiplay 37 v PlayerGotItem p p
+virtual CHalfLifeMultiplay 38 i ItemShouldRespawn p
+virtual CHalfLifeMultiplay 39 f FlItemRespawnTime p
+virtual CHalfLifeMultiplay 40 p VecItemRespawnSpot o p
+virtual CHalfLifeMultiplay 41 i CanHaveAmmo p s i
+virtual CHalfLifeMultiplay 42 v PlayerGotAmmo p s i
+virtual CHalfLifeMultiplay 43 i AmmoShouldRespawn p
+virtual CHalfLifeMultiplay 44 f FlAmmoRespawnTime p
+virtual CHalfLifeMultiplay 45 p VecAmmoRespawnSpot o p
+virtual CHalfLifeMultiplay 46 f FlHealthChargerRechargeTime
+virtual CHalfLifeMultiplay 47 f FlHEVChargerRechargeTime
+virtual CHalfLifeMultiplay 48 i DeadPlayerWeapons p
+virtual CHalfLifeMultiplay 49 i DeadPlayerAmmo p
+virtual CHalfLifeMultiplay 50 s GetTeamID p
+virtual CHalfLifeMultiplay 51 i PlayerRelationship p p
+virtual CHalfLifeMultiplay 52 i GetTeamIndex s
+virtual CHalfLifeMultiplay 53 s GetIndexedTeamName i
+virtual CHalfLifeMultiplay 54 i IsValidTeam s
+virtual CHalfLifeMultiplay 55 v ChangePlayerTeam p s i i
+virtual CHalfLifeMultiplay 56 s SetDefaultPlayerTeam p
+virtual CHalfLifeMultiplay 57 i PlayTextureSounds
+virtual CHalfLifeMultiplay 58 i FAllowMonsters
+virtual CHalfLifeMultiplay 59 v EndMultiplayerGame
+virtual CHalfLifeMultiplay 60 i IsFreezePeriod
+virtual CHalfLifeMultiplay 61 v ServerDeactivate
+virtual CHalfLifeMultiplay 62 v CheckMapConditions
+virtual CHalfLifeMultiplay 63 v CleanUpMap
+virtual CHalfLifeMultiplay 64 v RestartRound
+virtual CHalfLifeMultiplay 67 v ChangeLevel
+virtual CHalfLifeMultiplay 68 v GoToIntermission
+
 typedef struct StdListNode { struct StdListNode *next, *prev; int value; } StdListNode;
 typedef struct { int allocator; StdListNode *head; int size; } StdList;
 class CBotManager
   0x0 void **vtbl
   0x10 StdList m_activeGrenadeList
+
+# items.cpp
+class CWorldItem : CBaseEntity
+  0x94 int m_iType
+class CItem : CBaseEntity
+virtual CItem 63 i MyTouch p
+class CBasePlayer : CBaseMonster
+  0x1D8 int m_iKevlar
+  0x1E0 int m_iTeam
+  0x31E unsigned char m_bHasDefuser

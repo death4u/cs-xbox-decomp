@@ -4,7 +4,6 @@
  * lights, doors, weapons). */
 #include "cbase_c2.h"
 
-typedef struct { int fieldType; const char *fieldName; int fieldOffset; short fieldSize, flags; } TYPEDESCRIPTION;
 typedef struct cvar_s { const char *name, *string; int flags; float value; struct cvar_s *next; } cvar_t;
 enum { at_notice, at_console, at_aiconsole, at_warning, at_error, at_logged };
 enum { MOVETYPE_NONE, MOVETYPE_WALK = 3, MOVETYPE_STEP, MOVETYPE_FLY, MOVETYPE_TOSS, MOVETYPE_PUSH, MOVETYPE_NOCLIP,
@@ -26,6 +25,8 @@ GLOBAL(int, g_bClientDllCall);                    /* 7D6D4C: nonzero while the c
 GLOBAL(CGlobalState, gGlobalState);               /* 562318 */
 GLOBAL(TYPEDESCRIPTION, gEntvarsDescription[87]); /* 37CE90 */
 #define ENTVARS_COUNT 87
+GLOBAL(int, gEvilImpulse101);                     /* 527A90 */
+#define WEAPON_SUIT_BIT 0x80000000
 
 static inline void VectorCopy(const float *a, float *b) { b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
 static inline void VectorSet(float *v, float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }
@@ -34,6 +35,21 @@ static inline void VectorClear(float *v) { v[0] = v[1] = v[2] = 0; }
 static inline CBaseEntity *GET_PRIVATE(edict_t *ed) { return ed ? ed->pvPrivateData : NULL; }
 static inline CBaseEntity *Instance(edict_t *ed) { if (!ed) ed = g_engfuncs.pfnPEntityOfEntOffset(0); return ed ? ed->pvPrivateData : NULL; }
 static inline int ENT_IS_NULL(edict_t *ed) { return !ed || !g_engfuncs.pfnEntOffsetOfPEntity(ed); }
+
+/* GetClassPtr<T>: the object of an entity, created on first use (pev NULL: a new edict) */
+static inline void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
+{
+    if (!pev) {
+        edict_t *ed = g_engfuncs.pfnCreateEntity();
+        if (ed) pev = VARS(ed);
+    }
+    edict_t *ed = ENT(pev);
+    if (ed && ed->pvPrivateData) return ed->pvPrivateData;
+    CBaseEntity *entity = g_engfuncs.pfnPvAllocEntPrivateData(ed, size);
+    if (entity) entity->vtbl = vtbl;
+    entity->pev = pev;
+    return entity;
+}
 
 /* engine calls that are skipped while the client DLL runs the shared code */
 static inline void PRECACHE_MODEL(const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnPrecacheModel(name); }
@@ -46,6 +62,25 @@ float *Vector_Normalize(const float *self, float *result);
 void UTIL_SetOrigin(entvars_t *pev, const float *origin);
 float *VecBModelOrigin(entvars_t *pev, float *result);
 void UTIL_Remove(void *entity);
+void CBaseEntity_UpdateOnRemove(void *self);
+/* UTIL_Remove as the compiler inlined it */
+static inline void UTIL_RemoveNow(void *entity)
+{
+    entvars_t *pev = ((CBaseEntity *)entity)->pev;
+    CBaseEntity_UpdateOnRemove(entity);
+    pev->flags |= FL_KILLME;
+    pev->targetname = 0;
+}
+
+void CBaseEntity_SUB_UseTargets(void *self, void *activator, int useType, float value);
+void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
+void EMIT_SOUND_SUIT(edict_t *entity, const char *sample);
+enum { CHAN_AUTO, CHAN_WEAPON, CHAN_VOICE, CHAN_ITEM, CHAN_BODY, CHAN_STREAM, CHAN_STATIC };
+#define VOL_NORM 1.0f
+#define ATTN_NORM 0.8f
+#define ATTN_IDLE 2.0f
+#define ATTN_STATIC 1.25f
+#define EMIT_SOUND(entity, channel, sample, volume, attenuation) EMIT_SOUND_DYN(sample, entity, channel, volume, attenuation, 0, 100)
 
 /* world.cpp, saverestore */
 globalentity_t *CGlobalState_Find(CGlobalState *self, string_t globalname);
@@ -56,8 +91,8 @@ int CSave_WriteFields(void *self, const char *pname, void *pBaseData, TYPEDESCRI
 int CRestore_ReadFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
 
 /* cbase.cpp */
-int FNullEnt(entvars_t *pev);
-void CSaveRestoreBuffer_CSaveRestoreBuffer(CSaveRestoreBuffer *self, SAVERESTOREDATA *pdata);
+int FNullEnt_pev(entvars_t *pev);
+void CSaveRestoreBuffer_CSaveRestoreBuffer(CSave *self, SAVERESTOREDATA *pdata);
 void CRestore_CRestore(CRestore *self, SAVERESTOREDATA *pdata);
 int DispatchSpawn(edict_t *pent);
 CBaseEntity *FindGlobalEntity(string_t classname, string_t globalname);

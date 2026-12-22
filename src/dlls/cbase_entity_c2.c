@@ -8,19 +8,19 @@ GLOBAL(vec3_t, g_vecAttackDir);                          /* 562304 */
 GLOBAL(int, gTouchDisabled);                             /* 552A88 */
 #define INTERFACE_VERSION 140
 
-/* 129610: FNullEnt (of an entvars_t pointer) */
-int FNullEnt(entvars_t *pev)
+/* 129610: FNullEnt_pev (FNullEnt of an entvars_t pointer) */
+int FNullEnt_pev(entvars_t *pev)
 {
     return !pev || !g_engfuncs.pfnEntOffsetOfPEntity(ENT(pev));
 }
 
 /* 129640: CSaveRestoreBuffer_CSaveRestoreBuffer (also CSave's constructor) */
-void CSaveRestoreBuffer_CSaveRestoreBuffer(CSaveRestoreBuffer *self, SAVERESTOREDATA *pdata) { self->m_pData = pdata; }
+void CSaveRestoreBuffer_CSaveRestoreBuffer(CSave *self, SAVERESTOREDATA *pdata) { self->m_pdata = pdata; }
 
 /* 129650: CRestore_CRestore */
 void CRestore_CRestore(CRestore *self, SAVERESTOREDATA *pdata)
 {
-    self->m_pData = pdata;
+    self->m_pdata = pdata;
     self->m_global = FALSE;
     self->m_precache = TRUE;
 }
@@ -124,7 +124,7 @@ void DispatchSave(edict_t *pent, SAVERESTOREDATA *pSaveData)
     table->location = pSaveData->size;
     table->classname = pev->classname;
 
-    CSaveRestoreBuffer save;
+    CSave save;
     CSaveRestoreBuffer_CSaveRestoreBuffer(&save, pSaveData);
     V_CBaseEntity_Save(entity, &save);
     table->size = pSaveData->size - table->location;
@@ -219,7 +219,7 @@ void DispatchObjectCollsionBox(edict_t *pent)
 /* 129D80: SaveWriteFields */
 void SaveWriteFields(SAVERESTOREDATA *pSaveData, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount)
 {
-    CSaveRestoreBuffer save;
+    CSave save;
     CSaveRestoreBuffer_CSaveRestoreBuffer(&save, pSaveData);
     CSave_WriteFields(&save, pname, pBaseData, pFields, fieldCount);
 }
@@ -281,7 +281,7 @@ int CBaseEntity_TakeDamage(CBaseEntity *self, entvars_t *pevInflictor, entvars_t
     VectorCopy(Vector_Normalize(dir, center), g_vecAttackDir);
 
     /* push the victim (not when hurt by brushes or other triggers) */
-    if (!FNullEnt(pevInflictor)) {
+    if (!FNullEnt_pev(pevInflictor)) {
         entvars_t *pev = self->pev;
         if ((pev->movetype == MOVETYPE_WALK || pev->movetype == MOVETYPE_STEP) && pevAttacker->solid != SOLID_TRIGGER) {
             vec3_t push;
@@ -307,7 +307,7 @@ void CBaseEntity_Killed(CBaseEntity *self, entvars_t *pevAttacker, int iGib)
 {
     self->pev->takedamage = 0;
     self->pev->deadflag = 2;            /* DEAD_DEAD */
-    UTIL_Remove(self);
+    CBaseEntity_UpdateOnRemove(self);
     self->pev->flags |= FL_KILLME;
     self->pev->targetname = 0;
 }
