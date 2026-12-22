@@ -812,3 +812,88 @@ void Sequence_ParseFile(const char *fileName, qboolean isGlobal)
     char *buffer = COM_LoadFile(filePath, 2, &fileSize);
     if (buffer) Sequence_ParseBuffer(buffer, fileSize);
 }
+
+typedef void (*seqhook2_t)(void *, void *);
+GLOBAL(seqhook2_t, g_pfnSequenceGetHook); /* 378660: called with the addresses of SequenceGet's arguments; a no-op */
+
+/* 01B930: SequenceGet - the entry of that name (any file) */
+sequenceEntry_s *SequenceGet(const char *fileName, const char *entryName)
+{
+    g_pfnSequenceGetHook(&fileName, &entryName);
+    for (sequenceEntry_s *e = g_sequenceList; e; e = e->nextEntry)
+        if (!Seq_strncasecmp(entryName, e->entryName, 99999)) return e;
+    return 0;
+}
+
+/* 01B9C0: Sequence_FreeCommand (eax = kill) - frees the strings (not killTargetNames, not the command itself) */
+void Sequence_FreeCommand(sequenceCommandLine_s *kill)
+{
+    if (kill->fireTargetNames) free(kill->fireTargetNames);
+    if (kill->speakerName) free(kill->speakerName);
+    if (kill->listenerName) free(kill->listenerName);
+    if (kill->soundFileName) free(kill->soundFileName);
+    if (kill->sentenceName) free(kill->sentenceName);
+    if (kill->clientMessage.pName) free((void *)kill->clientMessage.pName);
+    if (kill->clientMessage.pMessage) free((void *)kill->clientMessage.pMessage);
+}
+
+/* 01BA40: Sequence_PurgeSentenceGroup (ebx = group) - removes the level's sentences (all with purgeGlobals) */
+void Sequence_PurgeSentenceGroup(sentenceGroupEntry_s *group, qboolean purgeGlobals)
+{
+    sentenceEntry_s *prev = 0, *s = group->firstSentence;
+    while (s) {
+        if (!s->isGlobal || purgeGlobals) {
+            if (!prev) group->firstSentence = s->nextEntry;
+            else prev->nextEntry = s->nextEntry;
+            group->numSentences--;
+            sentenceEntry_s *next = s->nextEntry;
+            g_nonGlobalSentences--;
+            if (s->data) free(s->data);
+            free(s);
+            s = next;
+        } else {
+            prev = s;
+            s = s->nextEntry;
+        }
+    }
+}
+
+/* 01BAC0: Sequence_PurgeEntries - frees the level's entries and sentences (all with purgeGlobals); empty groups go */
+void Sequence_PurgeEntries(qboolean purgeGlobals)
+{
+    sequenceEntry_s *prev = 0, *e = g_sequenceList;
+    while (e) {
+        if (!e->isGlobal || purgeGlobals) {
+            if (!prev) g_sequenceList = e->nextEntry;
+            else prev->nextEntry = e->nextEntry;
+            sequenceEntry_s *next = e->nextEntry;
+            if (e->entryName) free(e->entryName);
+            if (e->fileName) free(e->fileName);
+            while (e->firstCommand) {
+                sequenceCommandLine_s *kill = e->firstCommand;
+                e->firstCommand = kill->nextCommandLine;
+                Sequence_FreeCommand(kill);
+            }
+            free(e);
+            e = next;
+        } else {
+            prev = e;
+            e = e->nextEntry;
+        }
+    }
+    sentenceGroupEntry_s *prevGroup = 0, *g = g_sentenceGroupList;
+    while (g) {
+        Sequence_PurgeSentenceGroup(g, purgeGlobals);
+        if (!g->numSentences) {
+            if (!prevGroup) g_sentenceGroupList = g->nextEntry;
+            else prevGroup->nextEntry = g->nextEntry;
+            sentenceGroupEntry_s *next = g->nextEntry;
+            if (g->groupName) free(g->groupName);
+            free(g);
+            g = next;
+        } else {
+            prevGroup = g;
+            g = g->nextEntry;
+        }
+    }
+}

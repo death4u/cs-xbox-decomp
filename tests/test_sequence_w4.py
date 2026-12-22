@@ -274,3 +274,35 @@ def _pbuf(r, u):
     s = seqfile(r).encode(); u.mem_write(SCRATCH + 0x8000, s + b'\0')
     return [SCRATCH + 0x8000, len(s)]
 CASES += [dict(orig=0x01B740, new='Sequence_ParseBuffer', args=_pbuf, orig_regs={'eax': 0}, out=[(0x551830, 0x18, 'bytes'), (0x7D6D60, 0xC0, 'bytes'), (SCRATCH + 0xC000, 0x3F00, 'bytes')], n=300)]
+FREED = [(SCRATCH + 0xB000, 0x200, 'bytes'), (SCRATCH + 0xBFFC, 4, 'bytes')]
+def _seqget(r, u):
+    mk_entries(r, u, gosubs=False); u.mem_write(OUT, r.choice(ENAMES + ['zz', 'ALPHA']).encode() + b'\0'); return [0, OUT]
+def _freecmd(r, u):
+    patch_heap(u); mk_cmd(r, u, EB, r.choice([None, 'gs'])); return [EB]
+def _purgegrp(r, u):
+    patch_heap(u); mk_groups(r, u)
+    g = struct.unpack('<I', u.mem_read(0x55183C, 4))[0] or GRP
+    if g == GRP: u.mem_write(GRP, b'\0' * 16)
+    s = struct.unpack('<I', u.mem_read(g + 8, 4))[0]
+    while s:
+        u.mem_write(s + 8, struct.pack('<I', r.randrange(2))); u.mem_write(s, struct.pack('<I', r.choice([0, 0x5000 + s])))
+        s = struct.unpack('<I', u.mem_read(s + 4, 4))[0]
+    u.mem_write(0x551844, struct.pack('<I', 20))
+    return [g, r.randrange(2)]
+def _purge(r, u):
+    patch_heap(u); mk_groups(r, u); mk_entries(r, u, gosubs=False)
+    e = struct.unpack('<I', u.mem_read(0x551838, 4))[0]
+    while e:
+        u.mem_write(e + 0x10, struct.pack('<I', r.randrange(2))); e = struct.unpack('<I', u.mem_read(e + 0xC, 4))[0]
+    g = struct.unpack('<I', u.mem_read(0x55183C, 4))[0]
+    while g:
+        s = struct.unpack('<I', u.mem_read(g + 8, 4))[0]
+        while s: u.mem_write(s + 8, struct.pack('<I', r.randrange(2))); s = struct.unpack('<I', u.mem_read(s + 4, 4))[0]
+        g = struct.unpack('<I', u.mem_read(g + 0xC, 4))[0]
+    return [r.randrange(2)]
+CASES += [
+    dict(orig=0x01B930, new='SequenceGet', args=_seqget, ret='eax', n=200),
+    dict(orig=0x01B9C0, new='Sequence_FreeCommand', args=_freecmd, orig_regs={'eax': 0}, out=FREED, n=100),
+    dict(orig=0x01BA40, new='Sequence_PurgeSentenceGroup', args=_purgegrp, orig_regs={'ebx': 0}, out=FREED + [(GRP, 0x800, 'bytes'), (0x551844, 4, 'bytes')], n=200),
+    dict(orig=0x01BAC0, new='Sequence_PurgeEntries', args=_purge, out=FREED + [(GRP, 0x800, 'bytes'), (EB, 0x2000, 'bytes'), (0x551838, 16, 'bytes')], n=300),
+]

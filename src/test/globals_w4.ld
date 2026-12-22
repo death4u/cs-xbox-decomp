@@ -31,3 +31,4 @@ g_pfnSequenceHook = 0x378668;
 isalpha = 0x22C7AB;
 g_nonGlobalSentences = 0x551844;
 COM_LoadFile = 0x03F540;
+g_pfnSequenceGetHook = 0x378660;

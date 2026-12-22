@@ -10,4 +10,9 @@ void *w4_test_malloc(size_t n)
     HEAP_PTR = (p + n + 15) & ~15u;
     return (void *)p;
 }
-void w4_test_free(void *p) { (void)p; }
+/* free only logs the pointer (count at 0x0C00BFFC, pointers from 0x0C00B000) so tests can compare what was freed */
+void w4_test_free(void *p)
+{
+    unsigned int *n = (unsigned int *)0x0C00BFFC;
+    if (*n < 0x3FF) ((void **)0x0C00B000)[(*n)++] = p;
+}
