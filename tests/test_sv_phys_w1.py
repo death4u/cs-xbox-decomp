@@ -221,3 +221,23 @@ CASES += [
     dict(orig=0x0A56E0, new='SV_CheckWaterTransition', args=_wtrans, orig_regs={'eax': 0},
          out=[(ENT + V + 0x1C0, 8, 'bytes'), (ENT + 0xA0, 12, 'bytes'), (0x551EC8, 4, 'bytes')], n=400),
 ]
+def _toss(r, u):
+    a = _flymove(r, u); e = a[0]
+    if r.random() < 0.3: water_world(r, u, MOD, CN, PL, -3)
+    wr_u(u, SV_WORLDMODEL, MOD)
+    wr_i(u, e + O['movetype'], r.choice([5, 6, 9, 10, 10, 11]))
+    wr_f(u, e + O['nextthink'], 0.0)
+    wr_f(u, 0x379A04, 800.0); wr_f(u, 0x379A18, 2000.0)
+    u.mem_write(0x6CE0E0, struct.pack('<d', r.choice([0.1, 0.05, 1 / 30])))
+    if r.random() < 0.5: wr_f(u, e + O['basevelocity'], *[r.choice([0.0, r.uniform(-100, 100)]) for _ in range(3)])
+    else: wr_f(u, e + O['basevelocity'], 0.0, 0.0, 0.0)
+    if r.random() < 0.2: wr_f(u, e + O['velocity'], 0.0, 0.0, 0.0)
+    wr_f(u, e + O['avelocity'], *[r.choice([0.0, r.uniform(-100, 100)]) for _ in range(3)])
+    wr_u(u, e + O['groundentity'], r.choice([0, E[0], E[2]]))
+    wr_i(u, e + V + 0x1C4, r.choice([0, -1, -3]))
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1))
+    return [e]
+TOSS_OUT = [(ENT, 0x2D0, 'bytes'), (LOG, 0x80, 'bytes'), (0x551EC8, 4, 'bytes')]
+CASES += [
+    dict(orig=0x0A58F0, new='SV_Physics_Toss', args=_toss, orig_regs={'ebx': 0}, out=TOSS_OUT, n=800),
+]

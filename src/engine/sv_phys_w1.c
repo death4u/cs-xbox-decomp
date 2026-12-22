@@ -604,3 +604,84 @@ void SV_CheckWaterTransition(edict_t *ent)
         ent->v.waterlevel = 0;
     }
 }
+
+int VectorCompare(const float *v1, const float *v2);
+GLOBAL(vec3_t, vec_origin);                     /* 551F78 */
+#define FL_MONSTER_OR_CLIENT ((1 << 5) | (1 << 3))
+#define MOVETYPE_FLY 5
+#define MOVETYPE_BOUNCE 10
+#define MOVETYPE_BOUNCEMISSILE 11
+
+/* 0A58F0: SV_Physics_Toss (ebx = ent): toss, bounce, and fly movement; when onground, do nothing */
+void SV_Physics_Toss(edict_t *ent)
+{
+    float move[3], backoff;
+    int i;
+    SV_CheckWater(ent);
+    if (!SV_RunThink(ent)) return;   /* regular thinking */
+    if (ent->v.velocity[2] > 0.0f || !ent->v.groundentity || (ent->v.groundentity->v.flags & FL_MONSTER_OR_CLIENT))
+        ent->v.flags &= ~FL_ONGROUND;
+    /* if on ground and not moving, return */
+    if ((ent->v.flags & FL_ONGROUND) && VectorCompare(ent->v.velocity, vec_origin)) {
+        ent->v.avelocity[0] = vec3_origin[0]; ent->v.avelocity[1] = vec3_origin[1]; ent->v.avelocity[2] = vec3_origin[2];
+        if (VectorCompare(ent->v.basevelocity, vec_origin)) return;
+    }
+    SV_CheckVelocity(ent);
+    /* add gravity */
+    if (ent->v.movetype != MOVETYPE_FLY && ent->v.movetype != MOVETYPE_BOUNCEMISSILE && ent->v.movetype != MOVETYPE_FLYMISSILE)
+        SV_AddGravity(ent);
+    /* move angles */
+    xreal ft = host_frametime;
+    for (i = 0; i < 3; i++) ent->v.angles[i] = (float)(ft * ent->v.avelocity[i] + ent->v.angles[i]);
+    /* move origin */
+    for (i = 0; i < 3; i++) ent->v.velocity[i] = ent->v.basevelocity[i] + ent->v.velocity[i];
+    SV_CheckVelocity(ent);
+    ft = host_frametime;
+    for (i = 0; i < 3; i++) move[i] = (float)(ft * ent->v.velocity[i]);
+    for (i = 0; i < 3; i++) ent->v.velocity[i] = ent->v.velocity[i] - ent->v.basevelocity[i];
+    trace_t trace = SV_PushEntity(ent, move);
+    SV_CheckVelocity(ent);
+    if (trace.allsolid) {   /* entity is trapped in another solid */
+        ent->v.velocity[0] = vec3_origin[0]; ent->v.velocity[1] = vec3_origin[1]; ent->v.velocity[2] = vec3_origin[2];
+        ent->v.avelocity[0] = vec3_origin[0]; ent->v.avelocity[1] = vec3_origin[1]; ent->v.avelocity[2] = vec3_origin[2];
+        return;
+    }
+    if (trace.fraction == 1.0f) { SV_CheckWaterTransition(ent); return; }
+    if (ent->free) return;
+    if (ent->v.movetype == MOVETYPE_BOUNCE) backoff = (float)(2.0 - ent->v.friction);
+    else if (ent->v.movetype == MOVETYPE_BOUNCEMISSILE) backoff = 2.0f;
+    else backoff = 1.0f;
+    ClipVelocity(ent->v.velocity, trace.plane.normal, ent->v.velocity, backoff);
+    /* stop if on ground */
+    if (trace.plane.normal[2] > 0.7) {
+        xreal m0 = (xreal)ent->v.basevelocity[0] + ent->v.velocity[0];
+        xreal m1 = (xreal)ent->v.velocity[1] + ent->v.basevelocity[1];
+        xreal m2 = (xreal)ent->v.basevelocity[2] + ent->v.velocity[2];
+        float m2f = (float)m2;
+        xreal vel = (m2 * m2f + m1 * m1) + m0 * m0;
+        if (m2f < (xreal)sv_gravity.value * host_frametime) {
+            /* we're rolling on the ground, add static friction */
+            ent->v.flags |= FL_ONGROUND;
+            ent->v.groundentity = (edict_t *)trace.ent;
+            ent->v.velocity[2] = 0;
+        }
+        if (!(vel < 900.0f) && (ent->v.movetype == MOVETYPE_BOUNCE || ent->v.movetype == MOVETYPE_BOUNCEMISSILE)) {
+            xreal scale = (1.0 - (xreal)trace.fraction) * host_frametime * 0.9;
+            xreal s2 = scale * ent->v.velocity[2];
+            move[0] = (float)(scale * ent->v.velocity[0]);
+            move[1] = (float)(scale * ent->v.velocity[1]);
+            move[0] = (float)(scale * ent->v.basevelocity[0] + move[0]);
+            move[1] = (float)(scale * ent->v.basevelocity[1] + move[1]);
+            move[2] = (float)(scale * ent->v.basevelocity[2] + s2);
+            SV_PushEntity(ent, move);
+            SV_CheckWaterTransition(ent);
+            return;
+        }
+        ent->v.groundentity = (edict_t *)trace.ent;
+        ent->v.flags |= FL_ONGROUND;
+        ent->v.velocity[0] = vec3_origin[0]; ent->v.velocity[1] = vec3_origin[1]; ent->v.velocity[2] = vec3_origin[2];
+        ent->v.avelocity[0] = vec3_origin[0]; ent->v.avelocity[1] = vec3_origin[1]; ent->v.avelocity[2] = vec3_origin[2];
+    }
+    /* check for in water */
+    SV_CheckWaterTransition(ent);
+}
