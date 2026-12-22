@@ -19,3 +19,18 @@ CASES = [
     dict(orig=0x022A40, new='pfnSetCrosshair', args=lambda r, u: (_hook(r, u, 0x3784F4), [r.randrange(100) for _ in range(8)])[1], out=PRINTOUT + [(0x7D6160, 0x30, 'bytes')], n=20),
     dict(orig=0x022AB0, new='DrawCrosshair', args=_crossdraw, orig_regs={'ecx': 0, 'eax': 1}, out=CALLLOG, n=100),
 ]
+from w4util import patch_heap
+from w5util import jmp
+SPR = SCRATCH + 0x4000
+NAMES = [b'sprites/a.spr', b'sprites/B.spr', b'sprites/c.spr', b'x']
+def _sprites(r, u):
+    patch_heap(u); patch_printf(u, 0x0AC090)
+    for a, n in ((0x048E40, 1), (0x048F30, 2), (0x08BF20, 0)): patch_log(u, a, n, ret=r.choice([0, 0x7777, 0x7777]))
+    n = r.choice([0, 1, 3, 4]); u.mem_write(0x551870, struct.pack('<Ii', r.choice([0, SPR, SPR, SPR]), n))
+    for i in range(n):
+        used = r.random() < 0.6
+        u.mem_write(SCRATCH + 0x5000 + 0x20 * i, NAMES[i] + b'\0')
+        u.mem_write(SPR + 12 * i, struct.pack('<III', 0x1000 + i if used else 0, SCRATCH + 0x5000 + 0x20 * i if used else 0, 0))
+    u.mem_write(SCRATCH + 0x6000, r.choice(NAMES + [b'sprites/b.SPR', b'zz']) + b'\0')
+    return [r.choice([0, SCRATCH + 0x6000, SCRATCH + 0x6000])]
+CASES += [dict(orig=0x022B20, new='SPR_Load', args=_sprites, ret='eax', out=PRINTOUT + CALLLOG + [(SPR, 0x30, 'bytes'), (0x371930, 4, 'bytes'), (0x0C00C000, 0x60, 'bytes')], n=300)]

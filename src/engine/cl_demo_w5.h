@@ -141,6 +141,12 @@ void Host_ShutdownServer(int crash);      /* 05C9D0 */
 void Q_memcpy(void *dest, const void *src, int count) W5O(Q_memcpy); /* 03DAA0 (eax, ecx, edx) */
 void TextMessage_SetDemoMessage(const char *text, float fadein, float fadeout, float holdtime) W5O(TextMessage_SetDemoMessage); /* 0B0E00 (edx = text) */
 void CL_HudMessage(const char *name) W5O(CL_HudMessage); /* 02B710 (ecx = name) */
+int Q_strncasecmp(const char *s1, const char *s2, int n) W5O(Q_strncasecmp); /* 03DC30 (ecx, edx, eax) */
+typedef struct model_s model_t;
+model_t *Mod_FindName(const char *name, int trackCRC) W5O(Mod_FindName); /* 048E40 (eax = name) */
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC) W5O(Mod_LoadModel); /* 048F30 (eax = mod) */
+int ModelFrameCount(model_t *mod) W5O(ModelFrameCount); /* 08BF20 (ecx = mod) */
+void Sys_Error(const char *fmt, ...) W5O(Sys_Error); /* 0AC090 */
 char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */

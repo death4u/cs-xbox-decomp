@@ -66,3 +66,42 @@ void DrawCrosshair(int x, int y)
     SPR_DrawHoles(0, x - (gCrosshairRc.right - gCrosshairRc.left) / 2, y - (gCrosshairRc.bottom - gCrosshairRc.top) / 2,
         &gCrosshairRc);
 }
+
+typedef struct { model_t *pSprite; char *name; int frames; } hudsprite_t;
+typedef void (*hookp_t)(void *a);
+GLOBAL(hookp_t, engdst_pfnSPR_Load);      /* 3784C0 */
+GLOBAL(hudsprite_t *, gpSprites);         /* 551870 */
+GLOBAL(int, nSprites);                    /* 551874: slots in gpSprites */
+GLOBAL(int, gSpriteMipMap);               /* 371930: cleared while a HUD sprite loads */
+
+/* 022B20: SPR_Load - the handle (slot + 1) of a HUD sprite, loading it into the first free slot */
+int SPR_Load(const char *name)
+{
+    engdst_pfnSPR_Load(&name);
+    if (!name) return 0;
+    if (gpSprites && nSprites > 0) {
+        for (int i = 0; i < nSprites; i++) {
+            hudsprite_t *sp = &gpSprites[i];
+            if (!sp->pSprite) {
+                int n = 0;
+                while (name[n]) n++;
+                char *d = malloc(n + 1);
+                gpSprites[i].name = d;
+                const char *s = name;
+                while (*s) *d++ = *s++;
+                *d = 0;
+            }
+            if (!Q_strncasecmp(gpSprites[i].name, name, 99999)) {
+                gSpriteMipMap = 0;
+                model_t *m = Mod_LoadModel(Mod_FindName(name, 1), 0, 1);
+                gpSprites[i].pSprite = m;
+                gSpriteMipMap = 1;
+                if (!m) return 0;
+                gpSprites[i].frames = ModelFrameCount(m);
+                return i + 1;
+            }
+        }
+        Sys_Error("cannot allocate more than %d HUD sprites\n", 128);
+    }
+    return 0;
+}
