@@ -172,3 +172,6 @@ def _toss(r, u):
     return []
 CASES += [dict(orig=0x1A4490, new='PM_Physics_Toss', args=_toss, out=MOVEOUT + [(PM + 0xE0, 12, 'bytes')], n=600),
           dict(orig=0x1A4740, new='PM_NoClip', args=_water, out=WALKOUT, n=300)]
+def _bunny(r, u):
+    e = _pm(r, u, False); e.w(0x1F4, 'f', r.choice([250, 0, 100, -5])); return []
+CASES += [dict(orig=0x1A47F0, new='PM_PreventMegaBunnyJumping', args=_bunny, out=PMOUT, n=300)]

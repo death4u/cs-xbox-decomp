@@ -1112,3 +1112,18 @@ void PM_NoClip(void)
     pmove->origin[2] = (float)((xreal)ft * w2 + pmove->origin[2]);
     pmove->velocity[0] = 0; pmove->velocity[1] = 0; pmove->velocity[2] = 0;
 }
+
+/* 1A47F0: PM_PreventMegaBunnyJumping: above 1.2x maxspeed, a jump keeps only 80% of the capped speed */
+void PM_PreventMegaBunnyJumping(void)
+{
+    xreal m = (xreal)pmove->maxspeed * F(1.2);
+    float maxscaledspeed = (float)m;
+    if (m <= 0.0f) return;
+    float *v = pmove->velocity;
+    xreal spd = xsqrt(((xreal)v[0] * v[0] + (xreal)v[1] * v[1]) + (xreal)v[2] * v[2]);
+    if (spd <= maxscaledspeed) return;
+    xreal fraction = maxscaledspeed / spd * D(0.8);
+    v[0] = (float)(fraction * v[0]);
+    v[1] = (float)(fraction * v[1]);
+    v[2] = (float)(fraction * v[2]);
+}
