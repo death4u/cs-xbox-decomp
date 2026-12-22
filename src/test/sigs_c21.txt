@@ -193,3 +193,7 @@
 1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:origin s:i:iVolume s:f:duration
 18DED0 ClientSide_SelectLastItem v c esi:p:player
+11F040 CBasePlayer_Spawn v r ecx:p:self
+0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
+0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
+0EC910 GameSession_PlayerSpawned v c eax:p:self edi:i:userId

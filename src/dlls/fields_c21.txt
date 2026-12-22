@@ -161,3 +161,45 @@ virtual CBasePlayerItem 76 v UpdateItemInfo
 virtual CBasePlayerItem 86 p GetWeaponPtr
 virtual CBasePlayerWeapon 107 i UseDecrement
 virtual CBasePlayer 88 v ImpulseCommands
+class CBaseMonster : CBaseToggle
+  0x16C float m_flFieldOfView
+  0x174 vec3_t m_HackedGunPos
+class CBasePlayer : CBaseMonster
+  0x1CC int m_iLastZoom
+  0x1F4 float m_flLastTalk
+  0x21C unsigned char m_bHasNightVision
+  0x220 vec3_t m_vRecentPath[20]
+  0x314 float m_flRadioTime
+  0x318 int m_iRadioMessages
+  0x368 int m_iChaseTarget
+  0x370 float m_fCamSwitch
+  0x374 unsigned char m_bEscaped
+  0x378 float m_tmNextRadarUpdate
+  0x37C vec3_t m_vLastOrigin
+  0x388 int m_iCurrentKickVote
+  0x38C float m_flNextVoteTime
+  0x39C unsigned char m_bCanShoot
+  0x3B0 unsigned char m_bHasChangedName
+  0x3B1 char m_szNewName[32]
+  0x3D4 float m_tmHandleSignals
+  0x3E0 edict_t *m_pentCurBombTarget
+  0x3E4 int m_iPlayerSound
+  0x584 int m_iStepLeft
+  0x5DC int m_iClientHideHUD
+  0x5E8 int m_iNumSpawns
+  0x618 void *m_pClientActiveItem
+  0x748 char m_SbarString0[128]
+  0x7C8 char m_SbarString1[128]
+  0x848 int m_lastx
+  0x84C int m_lasty
+  0x854 float m_flNextDecalTime
+  0x88C float m_flGaitframe
+  0x890 float m_flGaityaw
+  0x894 vec3_t m_prevgaitorigin
+  0x8A0 float m_flPitch
+  0x8A4 float m_flYaw
+  0x8A8 float m_flGaitMovement
+class CHalfLifeMultiplay
+  0x288 float m_flTerroristHealthScale
+  0x28C float m_flCTHealthScale
+virtual CBasePlayer 1 v ClientSpawn

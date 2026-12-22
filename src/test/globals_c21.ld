@@ -38,3 +38,7 @@ PROVIDE(WorldGraph_fGraphPresent = 0x5425E4);
 PROVIDE(WorldGraph_fGraphPointersSet = 0x5425E8);
 PROVIDE(CBasePlayer_m_playerSaveData = 0x37BAD8);
 PROVIDE(CBaseToggle_m_SaveData = 0x37EB58);
+PROVIDE(g_fOnlineGame = 0x552084);
+PROVIDE(g_fLinkGame = 0x552080);
+PROVIDE(g_iGameMode = 0x5259E0);
+PROVIDE(g_GameSession = 0x554208);
