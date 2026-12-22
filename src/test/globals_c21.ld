@@ -73,3 +73,5 @@ PROVIDE(CUtlSymbol_s_pSymbolTable = 0x552964);
 PROVIDE(s_PackFileSentinel = 0x5BDA10);
 PROVIDE(s_PackFileSentinelReady = 0x5C9638);
 PROVIDE(g_pBaseFileSystem = 0x55295C);
+PROVIDE(s_CacheSentinel = 0x5BDA24);
+PROVIDE(s_CacheSentinelReady = 0x5C9634);

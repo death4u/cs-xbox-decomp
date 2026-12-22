@@ -304,3 +304,22 @@
 113900 FindDataVector_InsertBefore i c eax:p:self ebx:i:elem
 1136E0 FindDataVector_FastRemove v c ebx:p:self eax:i:elem
 113960 FindDataVector_Destruct v c edi:p:self
+115AC0 CCacheEntry_Construct v c eax:p:self
+114D60 CCacheEntry_Destruct v c eax:p:self
+115610 CacheTree_Links p r s:p:self eax:i:i
+115860 CacheTree_NewNode i c esi:p:self
+115660 CacheTree_RotateLeft v c esi:p:self edi:i:elem
+115720 CacheTree_RotateRight v c esi:p:self ebx:i:elem
+115920 CacheTree_InsertRebalance v r eax:p:self s:i:elem
+1157F0 CacheTree_InsertAt i r eax:p:self ebx:i:parent s:b:leftchild
+115480 CacheTree_InsertNode i c edi:p:self eax:p:entry
+114EA0 CacheTree_Find i r edi:p:self s:p:entry
+1151B0 CacheTree_RemoveRebalance v r eax:p:self s:i:elem
+114F10 CacheTree_RemoveAt v c esi:p:self ebx:i:elem
+115140 CacheTree_RemoveAll v c edi:p:self
+114E70 CacheTree_Purge v c esi:p:self
+1154F0 CUtlLinkedList_AllocInternal i r esi:p:self s:b:multilist
+1155A0 CUtlLinkedList_Unlink v c ecx:p:self edx:i:elem
+114DA0 CUtlLinkedList_AddToHead i r eax:p:self s:p:src
+114E20 CUtlLinkedList_RemoveAll v c edx:p:self
+114D70 CUtlLinkedList_Destruct v c esi:p:self
