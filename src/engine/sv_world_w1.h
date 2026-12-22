@@ -1,0 +1,150 @@
+/* sv_world_w1.h - engine-side edict, entvars and brush model layout (from the access patterns of default.xbe; the
+ * Xbox build matches GoldSrc except that mnode_t/mleaf_t keep float minmaxs).  Candidates for a shared header. */
+#ifndef SV_WORLD_W1_H
+#define SV_WORLD_W1_H
+#include "bspfile.h"
+
+typedef int string_t;
+typedef int qboolean;
+typedef struct edict_s edict_t;
+
+typedef struct link_s { struct link_s *prev, *next; } link_t;
+
+typedef struct entvars_s {
+    string_t classname, globalname;
+    vec3_t origin, oldorigin, velocity, basevelocity, clbasevelocity, movedir;
+    vec3_t angles, avelocity, punchangle, v_angle;
+    vec3_t endpos, startpos;
+    float impacttime, starttime;
+    int fixangle;
+    float idealpitch, pitch_speed, ideal_yaw, yaw_speed;
+    int modelindex;                 /* +0B4 */
+    string_t model;                 /* +0B8 */
+    int viewmodel, weaponmodel;
+    vec3_t absmin, absmax;          /* +0C4, +0D0 */
+    vec3_t mins, maxs, size;        /* +0DC, +0E8, +0F4 */
+    float ltime, nextthink;
+    int movetype, solid;            /* +108, +10C */
+    int skin, body, effects;
+    float gravity, friction;
+    int light_level;
+    int sequence, gaitsequence;
+    float frame, animtime, framerate;
+    unsigned char controller[4], blending[2];
+    float scale;
+    int rendermode;
+    float renderamt;
+    vec3_t rendercolor;
+    int renderfx;
+    float health, frags;
+    int weapons;
+    float takedamage;
+    int deadflag;
+    vec3_t view_ofs;
+    int button, impulse;
+    edict_t *chain, *dmg_inflictor, *enemy, *aiment, *owner, *groundentity;
+    int spawnflags, flags;
+    int colormap, team;
+    float max_health, teleport_time, armortype, armorvalue;
+    int waterlevel, watertype;
+    string_t target, targetname, netname, message;
+    float dmg_take, dmg_save, dmg, dmgtime;
+    string_t noise, noise1, noise2, noise3;
+    float speed, air_finished, pain_finished, radsuit_finished;
+    edict_t *pContainingEntity;
+    int playerclass;
+    float maxspeed, fov;
+    int weaponanim, pushmsec;
+    int bInDuck, flTimeStepSound, flSwimTime, flDuckTime, iStepLeft;
+    float flFallVelocity;
+    int gamestate, oldbuttons, groupinfo;   /* groupinfo +240 */
+    int iuser1, iuser2, iuser3, iuser4;
+    float fuser1, fuser2, fuser3, fuser4;
+    vec3_t vuser1, vuser2, vuser3, vuser4;
+    edict_t *euser1, *euser2, *euser3, *euser4;
+} entvars_t;
+
+#define MAX_ENT_LEAFS 48
+struct edict_s {
+    qboolean free;
+    int serialnumber;
+    link_t area;
+    int headnode;
+    int num_leafs;
+    short leafnums[MAX_ENT_LEAFS];
+    float freetime;
+    void *pvPrivateData;
+    entvars_t v;                    /* +080 */
+};
+
+typedef struct mnode_s {
+    int contents, visframe;
+    float minmaxs[6];
+    struct mnode_s *parent;
+    mplane_t *plane;                /* +24 */
+    struct mnode_s *children[2];    /* +28 */
+    unsigned short firstsurface, numsurfaces;
+} mnode_t;                          /* 0x34 */
+typedef struct mleaf_s {
+    int contents, visframe;
+    float minmaxs[6];
+    struct mnode_s *parent;
+    unsigned char *compressed_vis;
+    void *efrags;
+    void **firstmarksurface;
+    int nummarksurfaces, key;
+    unsigned char ambient_sound_level[4];
+} mleaf_t;                          /* 0x3C */
+
+typedef enum { mod_brush, mod_sprite, mod_alias, mod_studio } modtype_t;
+typedef struct model_s {
+    char name[64];
+    qboolean needload;
+    modtype_t type;                 /* +44 */
+    int numframes, synctype, flags;
+    vec3_t mins, maxs;
+    float radius;
+    int firstmodelsurface, nummodelsurfaces;
+    int numsubmodels; void *submodels;
+    int numplanes; mplane_t *planes;
+    int numleafs; mleaf_t *leafs;   /* +8C */
+    int numvertexes; void *vertexes;
+    int numedges; void *edges;
+    int numnodes; mnode_t *nodes;   /* +A4 */
+    int numtexinfo; void *texinfo;
+    int numsurfaces; void *surfaces;
+    int numsurfedges; int *surfedges;
+    int numclipnodes; dclipnode_t *clipnodes;
+    int nummarksurfaces; void **marksurfaces;
+    hull_t hulls[4];                /* +D0 */
+} model_t;
+
+typedef struct areanode_s {
+    int axis;                       /* -1 = leaf node */
+    float dist;
+    struct areanode_s *children[2];
+    link_t trigger_edicts, solid_edicts;
+} areanode_t;                       /* 0x20 */
+
+#define SOLID_NOT 0
+#define SOLID_TRIGGER 1
+#define SOLID_BBOX 2
+#define SOLID_SLIDEBOX 3
+#define SOLID_BSP 4
+#define MOVETYPE_PUSH 7
+#define MOVETYPE_FOLLOW 12
+#define MOVETYPE_PUSHSTEP 13
+
+_Static_assert(__builtin_offsetof(edict_t, v) == 0x80, "edict");
+_Static_assert(__builtin_offsetof(entvars_t, modelindex) == 0xB4, "modelindex");
+_Static_assert(__builtin_offsetof(entvars_t, solid) == 0x10C, "solid");
+_Static_assert(__builtin_offsetof(entvars_t, aiment) == 0x194, "aiment");
+_Static_assert(__builtin_offsetof(entvars_t, groupinfo) == 0x240, "groupinfo");
+_Static_assert(__builtin_offsetof(model_t, hulls) == 0xD0, "hulls");
+_Static_assert(sizeof(mnode_t) == 0x34 && sizeof(mleaf_t) == 0x3C, "bsp nodes");
+
+/* utilities of the original (common.c), register calls there */
+int Q_strlen(const char *s);
+void Q_memcpy(void *dst, const void *src, int n);
+void Q_memset(void *dst, int c, int n);
+#endif

@@ -1,0 +1,93 @@
+"""w1_lib.py: builders for engine world/physics tests (edicts, brush models, BSP trees, area nodes, call recorders)."""
+from difftest import SCRATCH
+import struct, math
+EDICT_SIZE = 0x324
+SV_MODELS, SV_WORLDMODEL, SV_EDICTS, SV_TIME, GV_TIME = 0x620110, 0x5EF8F0, 0x62B420, 0x5EF7D0, 0x63B000
+PR_STRINGS, GROUPOP, AREANODES, NUMAREANODES, ENTITY_IFACE = 0x3791EC, 0x551ECC, 0x5E0F80, 0x5E1380, 0x5EF1A0
+LOGP = SCRATCH + 0xFFF0      # recorder write pointer
+LOG = SCRATCH + 0xE000       # recorder log (up to 0x1FF0 bytes)
+STUBS = SCRATCH + 0xFE00
+def f2i(x): return struct.unpack('<I', struct.pack('<f', x))[0]
+def wr_f(u, a, *v): u.mem_write(a, struct.pack('<%df' % len(v), *v))
+def wr_i(u, a, *v): u.mem_write(a, struct.pack('<%di' % len(v), *v))
+def wr_u(u, a, *v): u.mem_write(a, struct.pack('<%dI' % len(v), *[x & 0xFFFFFFFF for x in v]))
+def rd_u(u, a): return struct.unpack('<I', bytes(u.mem_read(a, 4)))[0]
+# entvars offsets (edict-relative)
+V = 0x80
+O = dict(classname=V, origin=V + 8, oldorigin=V + 0x14, velocity=V + 0x20, basevelocity=V + 0x2C, angles=V + 0x50,
+         avelocity=V + 0x5C, modelindex=V + 0xB4, model=V + 0xB8, absmin=V + 0xC4, absmax=V + 0xD0, mins=V + 0xDC,
+         maxs=V + 0xE8, size=V + 0xF4, ltime=V + 0x100, nextthink=V + 0x104, movetype=V + 0x108, solid=V + 0x10C,
+         skin=V + 0x110, aiment=V + 0x194, owner=V + 0x198, groundentity=V + 0x19C, flags=V + 0x1A4, groupinfo=V + 0x240)
+def recorder(u, nargs, idx=0):
+    """a cdecl stub that appends its nargs dword arguments to LOG; returns its address"""
+    a = STUBS + idx * 0x40
+    code = b'\xA1' + struct.pack('<I', LOGP)
+    for i in range(nargs):
+        code += bytes([0x8B, 0x4C, 0x24, 4 + 4 * i]) + bytes([0x89, 0x48, 4 * i])
+    code += bytes([0x83, 0xC0, 4 * nargs]) + b'\xA3' + struct.pack('<I', LOGP) + b'\xC3'
+    u.mem_write(a, code); wr_u(u, LOGP, LOG)
+    return a
+def rand_planes(r, u, at, n, axial_only=False):
+    for i in range(n):
+        t = r.randrange(3 if axial_only else 6)
+        if t < 3: nrm = [0.0, 0.0, 0.0]; nrm[t] = 1.0
+        else:
+            nrm = [r.uniform(-1, 1) for _ in range(3)]; l = math.sqrt(sum(x * x for x in nrm)) or 1; nrm = [x / l for x in nrm]
+        sb = sum(1 << j for j in range(3) if nrm[j] < 0)
+        u.mem_write(at + 0x14 * i, struct.pack('<4fBBxx', *nrm, r.uniform(-300, 300), t, sb))
+def rand_clip_hull(r, u, hull, cn, pl, n=30):
+    """a random clipping hull: hull_t at `hull`, clipnodes at cn, 24 planes at pl"""
+    rand_planes(r, u, pl, 24)
+    nodes = []
+    for i in range(n):
+        ch = [r.randrange(i + 1, n) if i + 1 < n and r.random() < 0.7 else r.choice([-1, -1, -2, -2, -3]) for _ in range(2)]
+        nodes.append(struct.pack('<ihh', r.randrange(24), *ch))
+    u.mem_write(cn, b''.join(nodes))
+    u.mem_write(hull, struct.pack('<IIii6f', cn, pl, 0, n - 1, *[r.uniform(-32, 0) for _ in range(3)], *[r.uniform(0, 32) for _ in range(3)]))
+def brush_model(r, u, at, cn, pl, typ=0):
+    """model_t at `at` with 4 random clip hulls sharing clipnodes/planes"""
+    u.mem_write(at, b'\0' * 0x170)
+    wr_i(u, at + 0x44, typ)
+    rand_clip_hull(r, u, at + 0xD0, cn, pl)
+    for h in range(1, 4):
+        u.mem_write(at + 0xD0 + 0x28 * h, bytes(u.mem_read(at + 0xD0, 0x10)) + struct.pack('<6f', *[r.uniform(-32, 0) for _ in range(3)], *[r.uniform(0, 32) for _ in range(3)]))
+def bsp_tree(r, u, model, nodes, leafs, planes, nnodes=25, nleafs=30):
+    """a random render BSP tree (mnode_t/mleaf_t) for sv.worldmodel; returns nothing"""
+    rand_planes(r, u, planes, 16)
+    for i in range(nnodes):
+        ch = []
+        for _ in range(2):
+            if i + 1 < nnodes and r.random() < 0.6: ch.append(nodes + 0x34 * r.randrange(i + 1, nnodes))
+            else: ch.append(leafs + 0x3C * r.randrange(nleafs))
+        u.mem_write(nodes + 0x34 * i, struct.pack('<ii6fIIII', 0, 0, *[0.0] * 6, 0, planes + 0x14 * r.randrange(16), *ch) + b'\0' * 4)
+    for i in range(nleafs):
+        u.mem_write(leafs + 0x3C * i, struct.pack('<i', r.choice([-1, -1, -2, -3])) + b'\0' * 0x38)
+    wr_u(u, model + 0x8C, leafs); wr_u(u, model + 0xA4, nodes)
+def edict(r, u, at, origin=None, size=None):
+    u.mem_write(at, b'\0' * EDICT_SIZE)
+    o = origin or [r.uniform(-300, 300) for _ in range(3)]
+    s = size or [r.uniform(4, 40) for _ in range(3)]
+    mins = [-x / 2 for x in s]; maxs = [x / 2 for x in s]
+    wr_f(u, at + O['origin'], *o); wr_f(u, at + O['mins'], *mins); wr_f(u, at + O['maxs'], *maxs)
+    wr_f(u, at + O['absmin'], *[o[i] + mins[i] for i in range(3)]); wr_f(u, at + O['absmax'], *[o[i] + maxs[i] for i in range(3)])
+    return at
+def clear_link(u, a): wr_u(u, a, a, a)
+def insert_before(u, l, before):
+    prev = rd_u(u, before)
+    wr_u(u, l, prev, before); wr_u(u, prev + 4, l); wr_u(u, before, l)
+def area_tree(r, u, base=AREANODES, depth=2, mins=(-400, -400, -400), maxs=(400, 400, 400)):
+    """area nodes like SV_CreateAreaNode builds, at sv_areanodes; returns list of node addresses"""
+    out = []
+    def mk(d, mn, mx):
+        a = base + 0x20 * len(out); out.append(a)
+        clear_link(u, a + 0x10); clear_link(u, a + 0x18)
+        if d == depth: wr_i(u, a, -1); wr_u(u, a + 8, 0, 0); return a
+        axis = 0 if mx[0] - mn[0] > mx[1] - mn[1] else 1
+        dist = (mn[axis] + mx[axis]) * 0.5
+        mn2 = list(mn); mx1 = list(mx); mn2[axis] = dist; mx1[axis] = dist
+        wr_i(u, a, axis); wr_f(u, a + 4, dist)
+        c0 = mk(d + 1, mn2, mx); c1 = mk(d + 1, mn, mx1)
+        wr_u(u, a + 8, c0, c1); return a
+    mk(0, mins, maxs)
+    wr_i(u, NUMAREANODES, len(out))
+    return out

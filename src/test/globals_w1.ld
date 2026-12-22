@@ -1,0 +1,11 @@
+gEntityInterface = 0x5EF1A0;
+sv_models = 0x620110;
+sv_worldmodel = 0x5EF8F0;
+sv_edicts = 0x62B420;
+sv_time = 0x5EF7D0;
+gGlobalVariables_time = 0x63B000;
+pr_strings = 0x3791EC;
+g_groupop = 0x551ECC;
+sv_touchlinks_busy = 0x55203C;
+sv_areanodes = 0x5E0F80;
+sv_numareanodes = 0x5E1380;
