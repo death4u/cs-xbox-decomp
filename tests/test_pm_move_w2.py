@@ -247,3 +247,5 @@ FULLOUT = [(PM + 0x10, 4, 'f32'), (PM + 0x38, 0x48, 'f32'), (PM + 0x80, 16, 'f32
            (PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 4, 'bytes'), (PM + 0xCC, 4, 'f32'), (PM + 0xDC, 0x14, 'bytes'), (PM + 0x41940, 4, 'bytes')] + REC_OUT
 CASES += [dict(orig=0x1A5490, new='PM_PlayerMove', args=lambda r, u: (_full(r, u), [r.choice([0, 1])])[1], orig_regs={'ecx': 0}, out=FULLOUT, n=800)]
 CASES += [dict(orig=0x1A5B20, new='PM_Move', args=lambda r, u: (_full(r, u), [PM, r.choice([0, 1, 5])])[1], out=FULLOUT + [(PM + 4, 8, 'bytes'), (PM + 0xC4, 4, 'f32')], n=300)]
+def _stucktable(r, u): u.mem_write(0x5456D0, bytes(r.randrange(256) for _ in range(648))); return []
+CASES += [dict(orig=0x1A5850, new='PM_CreateStuckTable', args=_stucktable, out=[(0x5456D0, 648, 'bytes')], n=3)]

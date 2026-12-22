@@ -1453,3 +1453,28 @@ void PM_Move(playermove_t *ppmove, int server)
     else pmove->flags &= ~FL_ONGROUND;
     if (!pmove->multiplayer && pmove->movetype == MOVETYPE_WALK) pmove->friction = 1.0f;
 }
+
+/* 1A5850: PM_CreateStuckTable: the 54 nudge offsets PM_CheckStuck tries */
+void PM_CreateStuckTable(void)
+{
+    float x, y, z, zi[3];
+    int idx = 0, i;
+    for (i = 0; i < 54 * 3; i++) (&rgv3tStuckTable[0][0])[i] = 0;
+#define STUCK(a, b, c) (rgv3tStuckTable[idx][0] = (a), rgv3tStuckTable[idx][1] = (b), rgv3tStuckTable[idx][2] = (c), idx++)
+    for (z = -0.125f; z <= 0.125f; z += 0.125f) STUCK(0, 0, z);
+    for (y = -0.125f; y <= 0.125f; y += 0.125f) STUCK(0, y, 0);
+    for (x = -0.125f; x <= 0.125f; x += 0.125f) STUCK(x, 0, 0);
+    for (x = -0.125f; x <= 0.125f; x += 0.25f)
+        for (y = -0.125f; y <= 0.125f; y += 0.25f)
+            for (z = -0.125f; z <= 0.125f; z += 0.25f) STUCK(x, y, z);
+    zi[0] = 0.0f; zi[1] = 1.0f; zi[2] = 6.0f;
+    for (i = 0; i < 3; i++) STUCK(0, 0, zi[i]);
+    for (y = -2.0f; y <= 2.0f; y += 2.0f) STUCK(0, y, 0);
+    for (x = -2.0f; x <= 2.0f; x += 2.0f) STUCK(x, 0, 0);
+    for (i = 0; i < 3; i++) {
+        z = zi[i];
+        for (x = -2.0f; x <= 2.0f; x += 2.0f)
+            for (y = -2.0f; y <= 2.0f; y += 2.0f) STUCK(x, y, z);
+    }
+#undef STUCK
+}
