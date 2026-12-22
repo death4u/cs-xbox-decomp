@@ -232,3 +232,5 @@ CASES += weapon_basics('CTMP', 0x1C3A80, 0x1C3BC0, 0x1C3C20, 0x1C3C70, 0x1C4130,
 
 CASES += weapon_basics('CShieldGun', 0x1C4190, 0x1C4320, 0x1C4390, 0x1C43F0, 0x1C4AC0, 0x1C4210) + [
     std(0x1C4A10, 'CShieldGun_Reload', fire_caller, ret=None), std(0x1C4A70, 'CShieldGun_WeaponIdle', grenade, ret=None)]
+
+CASES += weapon_basics('CAK47', 0x1C4B20, 0x1C4CA0, 0x1C4D00, 0x1C4D50, 0x1C5280, 0x1C4B90) + rifle('CAK47', 0x1C4D90, 0x1C4E30, 0x1C5220)

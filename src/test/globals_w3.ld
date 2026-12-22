@@ -27,3 +27,4 @@ atof = 0x22C555;
 CSG552_vtable = 0x35AFF8;
 CTMP_vtable = 0x35A420;
 CShieldGun_vtable = 0x35A5D0;
+CAK47_vtable = 0x35A780;
