@@ -212,21 +212,21 @@ BOOL Xbox_IsSinglePlayer(void);
 BOOL Xbox_IsTraining(void);
 void EMIT_SOUND(edict_t *entity, int channel, const char *sample, float volume, float attenuation);
 void CBasePlayer_ForceClientDllUpdate(CBasePlayer *self);
-void CBasePlayer_MenuPrint(CBasePlayer *self, const char *text);
+void MenuPrint(CBasePlayer *self, const char *text);
 void CBasePlayer_SelectItem(CBasePlayer *self, const char *pstr);
 void CBasePlayer_SelectLastItem(CBasePlayer *self);
 void CBasePlayer_Observer_FindNextPlayer(CBasePlayer *self, int bReverse);
 void CopyToBodyQue(entvars_t *pev);
 byte CBasePlayer_CanPlayerBuy(CBasePlayer *self, int display);
-byte CBasePlayer_HasShield(CBasePlayer *self);
-byte CBasePlayer_CanBuyWeapon(CBasePlayer *self);
-void CBasePlayer_CountBoughtWeapon(CBasePlayer *self);
+byte CBasePlayer_HasShieldFn(CBasePlayer *self);
+byte CBasePlayer_CanBuyMoreWeapons(CBasePlayer *self);
+void CBasePlayer_CountWeaponPurchase(CBasePlayer *self);
 int CBasePlayer_AmmoInventory(CBasePlayer *self, int iAmmoIndex);
 void CBasePlayer_StartObserver(CBasePlayer *self, float posx, float posy, float posz, float angx, float angy, float angz);
 void SET_MODEL_(edict_t *ed, const char *name);
 byte UTIL_KickBotFromTeam(int team);
 byte CVoiceGameMgr_PlayerHasBlockedPlayer(CVoiceGameMgr *self, CBasePlayer *pReceiver, CBasePlayer *pSender);
-void NetGame_UpdatePlayer(void *self, int userId);
+void GameSession_PlayerSpawned(void *self, int userId);
 void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
 /* soundent.cpp */
 void CSoundEnt_Spawn(CSoundEnt *self);
@@ -266,7 +266,7 @@ static inline void HintMessage(CBasePlayer *player, const char *message, BOOL bI
 }
 /* Xbox session */
 void NetGame_SendMapVote(void *self, int iVote, int iOldVote);
-void NetGame_SendPlayerState(void *self, int userId, int team, int deadflag);
-void NetGame_SetPlayer(void *self, int userId, CBasePlayer *player);
+void GameSession_SendPlayerState(void *self, int userId, int team, int deadflag);
+void GameSession_SetPlayer(void *self, int userId, CBasePlayer *player);
 void CWeaponBox_Kill(CBaseEntity *self);
 #endif

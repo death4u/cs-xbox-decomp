@@ -1724,8 +1724,8 @@ void CHalfLifeMultiplay_PlayerKilled(CHalfLifeMultiplay *self, CBasePlayer *pVic
 {
     V_CHalfLifeMultiplay_DeathNotice(self, pVictim, pKiller, pInflictor);
     int userId = g_engfuncs.pfnGetPlayerUserId(ENT(pVictim->pev)), team = pVictim->m_iTeam;
-    NetGame_SetPlayer(&g_NetGame, userId, pVictim);
-    NetGame_SendPlayerState(&g_NetGame, userId, team, DEAD_DEAD);
+    GameSession_SetPlayer(&g_NetGame, userId, pVictim);
+    GameSession_SendPlayerState(&g_NetGame, userId, team, DEAD_DEAD);
     pVictim->m_afPhysicsFlags &= ~PFLAG_ONTRAIN;
     pVictim->m_iDeaths++;
     pVictim->m_bNotKilled = FALSE;

@@ -35,7 +35,7 @@ def _dthink(e):
     p = e.player(flags=e.r.choice([8, 0x208, 0x208]), velocity=[m, m, m] if B(e) else [20.0, 0.0, 0.0], modelindex=B(e, 0.8), deadflag=e.r.choice([1, 1, 2, 2, 2, 3]), movetype=e.r.choice([0, 6]), button=e.r.choice([0, 0, 0x8000, 1]))
     e.set(p, 'CBasePlayer', m_iJoiningState=e.r.choice([0] * 9 + [3]), m_fSequenceFinished=B(e, 0.8), m_fDeadTime=t - e.r.choice([1.0, 3.0, 5.0]), m_afPhysicsFlags=e.r.choice([0, 0, 0x20]), m_iTeam=e.r.choice([0, 1, 1, 1, 2, 2, 3]))
     e.stub('CBasePlayer_HasWeapons', B(e))
-    for n in ('CBasePlayer_PackDeadPlayerItems', 'CBaseAnimating_StudioFrameAdvance', 'CopyToBodyQue', 'CBasePlayer_StartDeathCam', 'respawn'): e.stub(n)
+    for n in ('CBasePlayer_PackDeadPlayerItems', 'CBaseAnimating_StudioFrameAdvance', 'SendClientCorpse', 'CBasePlayer_StartDeathCam', 'respawn'): e.stub(n)
     return [p]
 def _respawn(e):
     clientside(e); p = e.player(deadflag=B(e), weapons=e.r.choice([0, 4]), button=5); e.b(0x552BA8, B(e)); e.f(e.globals + 0x14, float(B(e)), float(B(e, 0.3))); e.cvar(mp_tkpunish=float(B(e)))

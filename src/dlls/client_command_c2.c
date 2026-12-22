@@ -72,7 +72,7 @@ byte BuyGunAmmo(CBasePlayer *pPlayer, CBasePlayerWeapon *weapon, int bBlinkMoney
 /* 13F180: BuyAmmo (a box for every weapon in the slot) */
 byte BuyAmmo(CBasePlayer *pPlayer, int nSlot, int bBlinkMoney)
 {
-    if (!CBasePlayer_CanPlayerBuy(pPlayer, TRUE) || !(pPlayer->m_signals & SIGNAL_BUY)) return FALSE;
+    if (!CBasePlayer_CanPlayerBuy(pPlayer, TRUE) || !(pPlayer->m_signals.m_flState & SIGNAL_BUY)) return FALSE;
     if (nSlot < PRIMARY_WEAPON_SLOT || nSlot > PISTOL_SLOT) return FALSE;
     CBasePlayerItem *pItem = pPlayer->m_rgpPlayerItems[nSlot];
     pPlayer->m_iLastAmmoSlotBought = nSlot;
@@ -211,7 +211,7 @@ static void Command_TimeLeft(CBasePlayer *player)
 
 static void OpenBuyItemMenu(CHalfLifeMultiplay *rules, CBasePlayer *player)
 {
-    if (!(player->m_signals & SIGNAL_BUY)) return;
+    if (!(player->m_signals.m_flState & SIGNAL_BUY)) return;
     BOOL bCT = player->m_iTeam == CT;
     const char *menu;
     if (rules->m_bMapHasBombTarget == TRUE) menu = bCT ? "#DCT_BuyItem" : "#DT_BuyItem";
@@ -224,7 +224,7 @@ static void OpenBuyItemMenu(CHalfLifeMultiplay *rules, CBasePlayer *player)
 /* buys ammunition for a slot until it is full or the money is gone */
 static void BuyAllAmmo(CBasePlayer *player, int slot)
 {
-    if ((player->m_signals & SIGNAL_BUY) && BuyAmmo(player, slot, TRUE))
+    if ((player->m_signals.m_flState & SIGNAL_BUY) && BuyAmmo(player, slot, TRUE))
         while (BuyAmmo(player, slot, FALSE)) ;
 }
 
@@ -356,12 +356,12 @@ static void LivingPlayerCommand(CHalfLifeMultiplay *rules, edict_t *pEntity, CBa
     else if (strstr(pcmd, "weapon_") == pcmd) CBasePlayer_SelectItem(player, pcmd);
     else if (FStrEq(pcmd, "lastinv")) CBasePlayer_SelectLastItem(player);
     else if (FStrEq(pcmd, "buyammo1")) {
-        if (player->m_signals & SIGNAL_BUY) BuyAmmo(player, PRIMARY_WEAPON_SLOT, TRUE);
+        if (player->m_signals.m_flState & SIGNAL_BUY) BuyAmmo(player, PRIMARY_WEAPON_SLOT, TRUE);
     } else if (FStrEq(pcmd, "buyammo2")) {
-        if (player->m_signals & SIGNAL_BUY) BuyAmmo(player, PISTOL_SLOT, TRUE);
+        if (player->m_signals.m_flState & SIGNAL_BUY) BuyAmmo(player, PISTOL_SLOT, TRUE);
     } else if (FStrEq(pcmd, "buyequip")) OpenBuyItemMenu(rules, player);
     else if (FStrEq(pcmd, "buy")) {
-        if (player->m_signals & SIGNAL_BUY) OpenMenu(player, VGUI_Menu_Buy, Menu_Buy, 0xFF | KEY_0, "#Buy");
+        if (player->m_signals.m_flState & SIGNAL_BUY) OpenMenu(player, VGUI_Menu_Buy, Menu_Buy, 0xFF | KEY_0, "#Buy");
     } else if (!V_CHalfLifeMultiplay_ClientCommand(g_pGameRules, player, pcmd)) {
         char command[128];
         /* tell the user they entered an unknown command; check the length of the command (prevents crash), max total length is 192 ... and we're adding a string below ("Unknown command: %s\n") */
@@ -399,8 +399,8 @@ void ClientCommand(edict_t *pEntity)
     } else if (FStrEq(pcmd, "chooseteam")) Command_ChooseTeam(rules, player);
     else if (FStrEq(pcmd, "showbriefing")) {
         if (player->m_iMenu != Menu_OFF || !g_szMissionBriefing[0] || player->m_iTeam == UNASSIGNED || (player->m_afPhysicsFlags & PFLAG_OBSERVER)) return;
-        CBasePlayer_MenuPrint(player, g_szMissionBriefing);
-        player->m_bShowedBriefing = TRUE;
+        MenuPrint(player, g_szMissionBriefing);
+        player->m_bMissionBriefing = TRUE;
     } else if (FStrEq(pcmd, "ignoremsg")) {
         if (player->m_iIgnoreGlobalChat == 0) {
             player->m_iIgnoreGlobalChat = 1;

@@ -194,18 +194,18 @@
 1030E0 CVoiceGameMgr_UpdateMasks v c ebx:p:self
 118D00 CBasePlayer_GiveDefaultItems v c eax:p:self
 118DB0 CBasePlayer_RemoveAllItems v r eax:p:self s:i:removeSuit
-11B780 CBasePlayer_SyncRoundTimer v r s:p:self s:i:x
+11B780 CBasePlayer_SyncRoundTimer v r s:p:self s:b:bStart
 11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
 124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
-125660 CBasePlayer_SetPrefsFromUserinfo v r ebx:p:self s:s:infobuffer
+125660 CBasePlayer_SetPrefsFromUserinfo v r ebx:p:self s:p:infobuffer
 1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
 0E4E00 Training_OnHostagesNotRescuedInTime v c
 0E4F60 Training_OnTargetSaved v c
 0E7040 Xbox_LoadMap v c s:s:map
 0ECA00 NetGame_ChangeMap v r s:p:self s:i:x ebx:s:map
 0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
-0ECDA0 NetGame_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
-0EF610 NetGame_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
+0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
+0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
 0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
 0FBAC0 Xbox_StatsAvailable b c
 0FC690 Xbox_StatsStart v c
@@ -244,22 +244,22 @@
 150AA0 CSoundEnt_SoundPointerForIndex p c eax:i:iIndex
 15A180 CopyToBodyQue v c eax:p:pev
 11D6F0 CBasePlayer_CanPlayerBuy b c edi:p:self ebx:b:display
-124830 CBasePlayer_HasShield b r s:p:self
-11C670 CBasePlayer_CanBuyWeapon b c ecx:p:self
-11C6D0 CBasePlayer_CountBoughtWeapon v c eax:p:self
+124830 CBasePlayer_HasShieldFn b r s:p:self
+11C670 CBasePlayer_CanBuyMoreWeapons b c ecx:p:self
+11C6D0 CBasePlayer_CountWeaponPurchase v c eax:p:self
 11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posx s:f:posy s:f:posz s:f:angx s:f:angy s:f:angz
 121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
 18E0D0 SET_MODEL_ v c ecx:p:ed s:s:name
 160860 UTIL_KickBotFromTeam b c s:i:team
 102EC0 CVoiceGameMgr_PlayerHasBlockedPlayer b r s:p:self eax:p:pReceiver edi:p:pSender
-0EC910 NetGame_UpdatePlayer v c eax:p:self edi:i:userId
+0EC910 GameSession_PlayerSpawned v c eax:p:self edi:i:userId
 13E600 HandleRadioAliasCommands i c eax:p:pPlayer s:s:pszCommand
 13EF80 BuyGunAmmo b c eax:p:pPlayer s:p:weapon s:b:bBlinkMoney
 13F180 BuyAmmo b c eax:p:pPlayer s:i:nSlot s:b:bBlinkMoney
 13F1F0 EntityFromUserID p c edi:i:userID
 13F2C0 CountPlayersInServer i c
 13F2F0 ClientCommand v c s:p:pEntity
-11B870 CBasePlayer_MenuPrint v r edi:p:self s:s:text
+11B870 MenuPrint v r edi:p:player s:s:msg
 1200F0 CBasePlayer_SelectItem v r s:p:self edx:s:pstr
 120210 CBasePlayer_SelectLastItem v c eax:p:self
 120A90 CBasePlayer_ForceClientDllUpdate v c ecx:p:self

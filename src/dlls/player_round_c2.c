@@ -310,7 +310,7 @@ void CBasePlayer_PlayerDeathThink(CBasePlayer *self)
     int fAnyButtonDown = pev->button & ~IN_SCORE;
 
     if (V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules) && self->m_fDeadTime + (xreal)3.0f < gpGlobals->time && !(self->m_afPhysicsFlags & PFLAG_OBSERVER)) {
-        CopyToBodyQue(self);
+        SendClientCorpse(self);
         CBasePlayer_StartDeathCam(self);
     }
 

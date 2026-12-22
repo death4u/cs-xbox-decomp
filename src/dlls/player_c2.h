@@ -159,7 +159,7 @@ void UTIL_DecalTrace(TraceResult *trace, int decalNumber);
 void UTIL_PlayerDecalTrace(TraceResult *trace, int playernum, int decalNumber, int bIsCustom);
 void CBaseEntity_SUB_Remove(CBaseEntity *self);
 void CBaseEntity_UpdateOnRemove(void *self);
-int CBaseMonster_Save(void *self, CSave *save);
+int CBaseToggle_Save(void *self, CSave *save);
 int CBaseAnimating_Restore(void *self, CRestore *restore);
 int CSave_WriteFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
 int CRestore_ReadFields(void *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
@@ -247,7 +247,7 @@ void CBasePlayer_CountWeaponPurchase(CBasePlayer *self);
 void CBasePlayer_StartDeathCam(CBasePlayer *self);
 void CBasePlayer_StartObserver(CBasePlayer *self, float posX, float posY, float posZ, float viewX, float viewY, float viewZ);
 int CBasePlayer_HasWeapons(CBasePlayer *self);
-void CopyToBodyQue(CBasePlayer *self);
+void SendClientCorpse(CBasePlayer *self);
 void CBasePlayer_Observer_SetMode(CBasePlayer *self, int iMode);
 GLOBAL(cvar_c2_t, cv_mp_maxplayerweapons);       /* 37D6B4 */
 GLOBAL(cvar_c2_t, cv_mp_maxteamweapons);         /* 37D6C8 */

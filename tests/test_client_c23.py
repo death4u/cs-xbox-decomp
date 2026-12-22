@@ -9,7 +9,7 @@ def args(e, *a, p=.5):
     e.engine('Cmd_Argc', len(a)); al = [e.cstr(x) for x in a]; e.engine('Cmd_Argv', lambda q: al[q[0]] if q[0] < len(al) else e.late('es', '')); e.engine('Cmd_Args', e.cstr(' '.join(a[1:])))
 def _argc(e): args(e, *['a', 'b', 'c', 'd'][:e.r.randrange(5)]); return []
 def _argv(e): args(e, 'a', 'b', 'c', 'd'); return [e.r.randrange(4)]
-NET = ('NetGame_SetPlayer', 'NetGame_SendPlayerState', 'NetGame_UpdatePlayer')
+NET = ('GameSession_SetPlayer', 'GameSession_SendPlayerState', 'GameSession_PlayerSpawned')
 def st(e, *n): [e.stub(x) for x in n]
 def _tcu(e): st(e, 'CBasePlayer_SetScoreboardAttributes', *NET); p = e.player(deadflag=2); e.set(p, 'CBasePlayer', m_iTeam=e.r.randrange(4)); return [p, e.r.choice([-1, -1, 0, 1, 2, 3])]
 def _blink(e): return [e.player(), 2]
@@ -42,12 +42,12 @@ def _say(e):
     e.f(e.globals + 0x14, float(B(e, .8))); rules(e); e.stub('CVoiceGameMgr_PlayerHasBlockedPlayer', B(e, .3)); e.cvar(mp_logmessages=float(B(e, .8))); e.r.shuffle(e.ents); return [e.edict(p), ev]
 def gun(e, id): w = e.ent('CBasePlayerItem', classname='weapon_x%d' % id); e.set(w, 'CBasePlayerItem', m_iId=id); return w
 def _drop(e): p = e.player(); e.wi(p + 0x600, gun(e, 3) * B(e), gun(e, 4) * B(e)); st(e, 'CBasePlayer_DropPlayerItem'); return [p]
-def _cbm(e): client(e); e.stub('CBasePlayer_CanBuyWeapon', B(e)); return [e.player()]
+def _cbm(e): client(e); e.stub('CBasePlayer_CanBuyMoreWeapons', B(e)); return [e.player()]
 PRICES = (200, 300, 350, 400, 500, 600, 650, 750, 1000, 1250, 1400, 1500, 1700, 2000, 2200, 2250, 2350, 2500, 2750, 3000, 3100, 3500, 4200, 4750, 5000, 5750)
 def buyer(e):
-    client(e, .1); p = e.player(armorvalue=e.r.choice([0.0, 50.0, 99.0, 100.0]), weapons=e.r.choice([0, 0, 0, 4])); e.wi(p + 0x600, gun(e, 3) * B(e), gun(e, e.r.choice([4, 4, 4, 10])) * B(e)); rules(e, m_iMapHasVIPSafetyZone=e.r.choice([1, 2]), m_bMapHasBombTarget=B(e, .8)); e.stub('CBasePlayer_CanBuyWeapon', B(e, .95)); e.stub('CBasePlayer_CanPlayerBuy', B(e, .95)); e.stub('CBasePlayer_HasShield', B(e, .1))
-    e.set(p, 'CBasePlayer', m_iTeam=e.r.choice([1, 2]), m_iAccount=e.r.choice(PRICES) - B(e, .3) if B(e) else e.r.choice([16000, 16000, 100]), m_signals=e.r.choice([1, 1, 1, 1, 1, 3, 2]), m_iKevlar=e.r.randrange(3), m_bHasDefuser=B(e, .2), m_bHasNightVision=B(e, .2), m_flDisplayHistory=e.r.choice([0, 0x100000]), m_bShowHints=B(e, .8), m_iHintCount=e.r.choice([0, 7, 8]), m_iHintTail=e.r.randrange(8))
-    e.b(0x552BA8, B(e)); e.virtual(p, 'CBaseEntity', 'IsAlive', 1); st(e, 'CBasePlayer_DropPlayerItem', 'CBasePlayer_GiveNamedItem', 'CBasePlayer_AddAccount', 'CBasePlayer_CountBoughtWeapon', 'EMIT_SOUND_DYN'); e.stub('CBasePlayer_GetAmmoIndex', 11); e.stub('CBasePlayer_AmmoInventory', e.r.randrange(-1, 4)); return p
+    client(e, .1); p = e.player(armorvalue=e.r.choice([0.0, 50.0, 99.0, 100.0]), weapons=e.r.choice([0, 0, 0, 4])); e.wi(p + 0x600, gun(e, 3) * B(e), gun(e, e.r.choice([4, 4, 4, 10])) * B(e)); rules(e, m_iMapHasVIPSafetyZone=e.r.choice([1, 2]), m_bMapHasBombTarget=B(e, .8)); e.stub('CBasePlayer_CanBuyMoreWeapons', B(e, .95)); e.stub('CBasePlayer_CanPlayerBuy', B(e, .95)); e.stub('CBasePlayer_HasShieldFn', B(e, .1))
+    e.set(p, 'CBasePlayer', m_iTeam=e.r.choice([1, 2]), m_iAccount=e.r.choice(PRICES) - B(e, .3) if B(e) else e.r.choice([16000, 16000, 100]), m_signals=[0, e.r.choice([1, 1, 1, 1, 1, 3, 2])], m_iKevlar=e.r.randrange(3), m_bHasDefuser=B(e, .2), m_bHasNightVision=B(e, .2), m_flDisplayHistory=e.r.choice([0, 0x100000]), m_bShowHints=B(e, .8), m_iHintCount=e.r.choice([0, 7, 8]), m_iHintTail=e.r.randrange(8))
+    e.b(0x552BA8, B(e)); e.virtual(p, 'CBaseEntity', 'IsAlive', 1); st(e, 'CBasePlayer_DropPlayerItem', 'CBasePlayer_GiveNamedItem', 'CBasePlayer_AddAccount', 'CBasePlayer_CountWeaponPurchase', 'EMIT_SOUND_DYN'); e.stub('CBasePlayer_GetAmmoIndex', 11); e.stub('CBasePlayer_AmmoInventory', e.r.randrange(-1, 4)); return p
 def buy(n): return lambda e: [buyer(e), e.r.randrange(0, n + 2)]
 def chooser(e):
     find(e); client(e, .1); c = e.r.choice; p = e.player(netname=e.r.choice([0, e.string('Joe'), e.string('Joe')]), body=1, deadflag=c([0, 0, 2]), flags=c([8, 0x100008])); g = rules(e, m_iMapHasVIPSafetyZone=c([0, 1, 1, 2]), m_pVIP=p * B(e, .3), m_iSpawnPointCount_Terrorist=c([5, 5, 1]), m_iSpawnPointCount_CT=c([5, 5, 1]), m_iLimitTeams=c([2, 20]), m_iTotalRoundsPlayed=3)

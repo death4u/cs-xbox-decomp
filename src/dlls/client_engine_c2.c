@@ -581,7 +581,7 @@ void UpdateClientData(const edict_t *ent, int sendweapons, clientdata_t *cd)
     int iUser3 = 0;
     if (pPlayer->m_bCanShoot == TRUE && !pPlayer->m_bIsDefusing) iUser3 |= PLAYER_CAN_SHOOT;
     if (V_CHalfLifeMultiplay_IsFreezePeriod(g_pGameRules)) iUser3 |= PLAYER_FREEZE_TIME_OVER;
-    if (pPlayer->m_signals & SIGNAL_BOMB) iUser3 |= PLAYER_IN_BOMB_ZONE;
+    if (pPlayer->m_signals.m_flState & SIGNAL_BOMB) iUser3 |= PLAYER_IN_BOMB_ZONE;
     if (g_fClientSide ? g_bClientShield : pPlayer->pev && (pPlayer->pev->weapons & 1 << 2)) iUser3 |= PLAYER_HOLDING_SHIELD;   /* HasShield */
     if (!pPlayer->pev->iuser1 && !pevOrg) cd->iuser3 = iUser3;
     if (!pPlayer->m_pActiveItem) return;

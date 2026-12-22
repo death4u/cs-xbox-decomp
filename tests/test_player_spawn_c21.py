@@ -43,7 +43,7 @@ def _score(e):
     if B(e, 0.2): e.wu(e.pev(e.ents[2]) + 0x208, e.r.choice([0, e.edict(e.ents[0])]))
     return [a[0], e.r.choice([0, 0, a[1]])]
 def _prec(e): clientside(e); e.wi(0x5425E4, B(e), B(e)); e.wi(0x37BAD0, B(e)); e.wi(0x552998, 9); return [e.player()]
-def _save(e): clientside(e); e.stub('CBaseMonster_Save', B(e)); e.stub('CSave_WriteFields', 1); return [e.player(), e.alloc(16)]
+def _save(e): clientside(e); e.stub('CBaseToggle_Save', B(e)); e.stub('CSave_WriteFields', 1); return [e.player(), e.alloc(16)]
 def _rest(e):
     clientside(e); e.stub('CBaseAnimating_Restore', B(e, 0.8)); e.stub('CRestore_ReadFields', [1 if B(e, 0.8) else 0, 7]); sd = e.alloc(0x600); e.wu(e.globals + 0x9C, sd); e.wi(sd + 0x52C, B(e)); e.w(sd + 0x530, b'lmark\0'); sp = e.ent(origin=vec(e), angles=vec(e)); e.stub('EntSelectSpawnPoint', e.edict(sp)); e.stub('CBasePlayer_SetScoreboardAttributes')
     p = e.player(v_angle=vec(e), flags=e.r.choice([8, 0x4008]), modelindex=6); e.set(p, 'CBasePlayer', m_flDisplayHistory=-1); return [p, e.alloc(16)]

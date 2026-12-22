@@ -63,7 +63,7 @@ def _killed(e):
     for p in (v, k):
         e.set(p, 'CBasePlayer', m_iTeam=c([1, 2]), m_bIsVIP=B(e, .4), m_iTeamKills=c([0, 1, 2, 2, 3]), m_flDisplayHistory=c([0, 0x400, 0x800, 0]), m_bShowHints=B(e, .8), m_iHintCount=c([0, 7, 8]), m_iHintTail=e.r.randrange(8), m_afPhysicsFlags=7, m_iDeaths=2, m_bEscaped=1); e.virtual(p, 'CBaseEntity', 'IsPlayer', B(e, .95)); e.virtual(p, 'CBaseEntity', 'Classify', 2 if B(e, .95) else 0)
         e.virtual(p, 'CBasePlayer', 'IsBot', B(e, .3)); e.virtual(p, 'CBaseEntity', 'IsAlive', B(e, .8))
-    e.virtual(w, 'CBaseEntity', 'Classify', c([14, 14, 0])); g = rules(e); e.virtual(g, RULES, 'IPointsForKill', c([1, 0, 2])); [e.stub(n) for n in ('NetGame_SetPlayer', 'NetGame_SendPlayerState', 'CBasePlayer_AddAccount', 'FireTargets')]; e.cvar(mp_tkpunish=float(B(e, .8)))
+    e.virtual(w, 'CBaseEntity', 'Classify', c([14, 14, 0])); g = rules(e); e.virtual(g, RULES, 'IPointsForKill', c([1, 0, 2])); [e.stub(n) for n in ('GameSession_SetPlayer', 'GameSession_SendPlayerState', 'CBasePlayer_AddAccount', 'FireTargets')]; e.cvar(mp_tkpunish=float(B(e, .8)))
     if B(e, .2): e.engine('GetPlayerUserId', 0xFFFFFFFF)
     K = c([k, k, k, k, v, w, w]); e.engine('PEntityOfEntOffset', 0)
     if B(e, .1): K = e.ent(); e.wi(e.edict(K) + 0x7C, 0)

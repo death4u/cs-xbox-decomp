@@ -50,9 +50,9 @@ void TeamChangeUpdate(CBasePlayer *player, int iTeamId)
     MESSAGE_END();
     if (iTeam != UNASSIGNED) CBasePlayer_SetScoreboardAttributes(player, NULL);
     int userId = g_engfuncs.pfnGetPlayerUserId(ENT(player->pev));
-    NetGame_SetPlayer(&g_NetGame, userId, player);
-    NetGame_SendPlayerState(&g_NetGame, userId, iTeam, player->pev->deadflag);
-    NetGame_UpdatePlayer(&g_NetGame, userId);
+    GameSession_SetPlayer(&g_NetGame, userId, player);
+    GameSession_SendPlayerState(&g_NetGame, userId, iTeam, player->pev->deadflag);
+    GameSession_PlayerSpawned(&g_NetGame, userId);
 }
 
 /* 13AAB0: BlinkAccount */
@@ -277,7 +277,7 @@ void ClientPutInServer(edict_t *pEntity)
     pPlayer->m_iTeam = UNASSIGNED;
     pPlayer->pev->fixangle = 1;
     pPlayer->m_iModelName = MODEL_URBAN;
-    pPlayer->m_bMissionBriefing = TRUE;
+    pPlayer->m_bContextHelp = TRUE;
     pPlayer->m_bHasNightVision = FALSE;
     pPlayer->m_iMapVoteUnused = 0;
     pPlayer->m_iMapVote = 0;
@@ -409,12 +409,12 @@ void DropPrimary(CBasePlayer *pPlayer) { DropSlot(pPlayer, PRIMARY_WEAPON_SLOT);
 /* 13BE90: CanBuyMoreWeapons (Xbox: the host can limit the number of weapons per player and team) */
 byte CanBuyMoreWeapons(CBasePlayer *pPlayer)
 {
-    if (CBasePlayer_CanBuyWeapon(pPlayer)) return TRUE;
+    if (CBasePlayer_CanBuyMoreWeapons(pPlayer)) return TRUE;
     ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Too_Many_Weapons_Bought", NULL, NULL);
     return FALSE;
 }
 
-static BOOL CanBuyHere(CBasePlayer *pPlayer) { return CBasePlayer_CanPlayerBuy(pPlayer, TRUE) && (pPlayer->m_signals & SIGNAL_BUY); }
+static BOOL CanBuyHere(CBasePlayer *pPlayer) { return CBasePlayer_CanPlayerBuy(pPlayer, TRUE) && (pPlayer->m_signals.m_flState & SIGNAL_BUY); }
 
 static void NotEnoughMoney(CBasePlayer *pPlayer)
 {
@@ -448,7 +448,7 @@ static void BuyGun(CBasePlayer *pPlayer, const char *weapon, int cost, int slot)
     else DropPrimary(pPlayer);
     CBasePlayer_GiveNamedItem(pPlayer, weapon);
     CBasePlayer_AddAccount(pPlayer, -cost, TRUE);
-    CBasePlayer_CountBoughtWeapon(pPlayer);
+    CBasePlayer_CountWeaponPurchase(pPlayer);
 }
 
 static void BuyPrimary(CBasePlayer *pPlayer, const char *weapon, int cost, int forbiddenTeam, int forbiddenTeamOnVIPMaps)
@@ -459,7 +459,7 @@ static void BuyPrimary(CBasePlayer *pPlayer, const char *weapon, int cost, int f
 /* 13BEF0: BuyPistol */
 void BuyPistol(CBasePlayer *pPlayer, int iSlot)
 {
-    if (!CanBuyMoreWeapons(pPlayer) || !CanBuyHere(pPlayer) || CBasePlayer_HasShield(pPlayer)) return;
+    if (!CanBuyMoreWeapons(pPlayer) || !CanBuyHere(pPlayer) || CBasePlayer_HasShieldFn(pPlayer)) return;
     switch (iSlot) {
     case 1: BuyGun(pPlayer, "weapon_usp", 500, PISTOL_SLOT); break;
     case 2: BuyGun(pPlayer, "weapon_glock18", 400, PISTOL_SLOT); break;

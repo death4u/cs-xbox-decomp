@@ -21,12 +21,11 @@ int CBaseAnimating_Restore(void *self, CRestore *restore);
 /* 14F960: CHintMessageQueue_Update (shows the next hint every six seconds) */
 void CHintMessageQueue_Update(CHintMessageQueue *self, CBaseEntity *client)
 {
-    float *nextTime = (float *)&self->m_x0C;
-    if (!(gpGlobals->time > *nextTime) || !self->m_count) return;
+    if (!(gpGlobals->time > self->m_flNextMessageTime) || !self->m_count) return;
     self->m_messages[self->m_head] = NULL;
     self->m_count--;
     self->m_head = (self->m_head + 1) % 8;
-    *nextTime = (xreal)gpGlobals->time + 6;
+    self->m_flNextMessageTime = (xreal)gpGlobals->time + 6;
     if (!self->m_messages[self->m_head]) return;
     MESSAGE_BEGIN(MSG_ONE, gmsgHudText, NULL, ENT(client->pev));
     const char *message = self->m_messages[self->m_head];
