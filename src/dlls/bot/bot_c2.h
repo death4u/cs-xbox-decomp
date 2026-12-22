@@ -63,10 +63,15 @@ static inline void EHandle_Set(EHANDLE *h, void *entity)
     h->m_pent = e ? ENT(e->pev) : NULL;
     h->m_serialnumber = h->m_pent ? ((edict_t *)h->m_pent)->serialnumber : 0;
 }
-static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
-static inline xreal Distance2D(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1]; return sqrt(x * x + y * y); }
-static inline xreal Length(const float *v) { return sqrt(DotProduct(v, v)); }
-static inline xreal Distance(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1], z = (xreal)a[2] - b[2]; return sqrt(x * x + y * y + z * z); }
+#ifdef XREAL_X87
+#define xsqrt(x) __builtin_sqrtl(x)
+#else
+#define xsqrt(x) sqrt(x)
+#endif
+static inline xreal Length2D(const float *v) { return xsqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
+static inline xreal Distance2D(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1]; return xsqrt(x * x + y * y); }
+static inline xreal Length(const float *v) { return xsqrt(DotProduct(v, v)); }
+static inline xreal Distance(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1], z = (xreal)a[2] - b[2]; return xsqrt(x * x + y * y + z * z); }
 double tan(double); double atan2(double, double); double acos(double);
 static inline xreal fabs_(xreal x) { return x < 0 ? -x : x; }
 
@@ -125,7 +130,7 @@ void InitBotTrig(void);
 float BotSIN(float angle);
 int Extent_Contains(const Extent *self, const float *pos);
 int GetDifficultyLevel(void);
-static inline xreal BotCOS(float angle) { return cosTable[(int)(NormalizeAnglePositive(angle) * (255.0f / 360.0f))]; }
+static inline xreal BotCOS(float angle) { return cosTable[(int)(NormalizeAnglePositive(angle) * (float)(255.0f / 360.0f))]; }
 static inline void UTIL_TraceLine(const float *start, const float *end, int flags, edict_t *skip, TraceResult *tr) { g_engfuncs.pfnTraceLine(start, end, flags, skip, tr); }
 enum { DEAD_NO, DEAD_DYING, DEAD_DEAD, DEAD_RESPAWNABLE };
 enum { NORTH, EAST, SOUTH, WEST, NUM_DIRECTIONS };
