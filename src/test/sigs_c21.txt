@@ -122,7 +122,7 @@
 11C6F0 CBasePlayer_StartDeathCam v c edx:p:self
 11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posX s:f:posY s:f:posZ s:f:viewX s:f:viewY s:f:viewZ
 1202A0 CBasePlayer_HasWeapons i c ecx:p:self
-125550 CopyToBodyQue v c esi:p:self
+125550 SendClientCorpse v c esi:p:self
 13AC10 respawn v c esi:p:pevDead s:i:fCopyCorpse
 13B420 CheckStartMoney v c
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
@@ -183,7 +183,7 @@
 14B810 UTIL_DecalTrace v c edi:p:trace eax:i:decalNumber
 14B910 UTIL_PlayerDecalTrace v c edx:p:trace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
 14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
-150110 CBaseMonster_Save i r ecx:p:self s:p:save
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
 1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:origin s:i:iVolume s:f:duration
 18DED0 ClientSide_SelectLastItem v c esi:p:player

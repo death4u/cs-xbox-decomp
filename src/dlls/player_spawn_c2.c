@@ -143,7 +143,7 @@ void CBasePlayer_Precache(CBasePlayer *self)
 /* 11FD00: CBasePlayer_Save */
 int CBasePlayer_Save(CBasePlayer *self, CSave *save)
 {
-    if (g_bClientDllCall || !CBaseMonster_Save(self, save)) return 0;
+    if (g_bClientDllCall || !CBaseToggle_Save(self, save)) return 0;
     return CSave_WriteFields(save, "PLAYER", self, CBasePlayer_m_playerSaveData, 40);
 }
 

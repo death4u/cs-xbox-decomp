@@ -3,9 +3,7 @@
 
 GLOBAL(const unsigned, seed_table[256]);   /* 37CA90 */
 GLOBAL(unsigned, glSeed);                  /* 552AD0 */
-GLOBAL(const TYPEDESCRIPTION, gEntvarsDescription[87]);   /* 37CE90 */
 int vsprintf(char *, const char *, __builtin_va_list);
-#define NEXT_EDICT(ed) ((edict_t *)((char *)(ed) + 0x318))   /* sizeof(edict_t) in the engine's array */
 
 static void U_Srand(unsigned seed) { glSeed = seed_table[seed & 0xFF]; }
 static unsigned U_Random(void)
@@ -520,7 +518,7 @@ void EntvarsKeyvalue(entvars_t *pev, KeyValueData *pkvd)
 }
 
 /* 14CFB0: UTIL_TextureHit (the texture type at the end of a trace; flesh for monsters and players) */
-int UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz)
+byte UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz)
 {
     CBaseEntity *pEntity = CBaseEntity_InstanceEdict(ptr->pHit);
     if (pEntity && V_CBaseEntity_Classify(pEntity) != CLASS_NONE && V_CBaseEntity_Classify(pEntity) != CLASS_MACHINE) return CHAR_TEX_FLESH;
