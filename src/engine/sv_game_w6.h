@@ -275,6 +275,13 @@ GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(int, idum);                          /* 551EC0 ran1 state */
+GLOBAL(int, ran1_iy);                       /* 551EC4 */
+GLOBAL(int, ran1_iv[32]);                   /* 49EEB8 */
+typedef void (*pfnRandomFloatHook_t)(float *, float *);
+typedef void (*pfnRandomLongHook_t)(int *, int *);
+GLOBAL(pfnRandomFloatHook_t, g_pfnRandomFloatHook);  /* 3785CC (an empty function) */
+GLOBAL(pfnRandomLongHook_t, g_pfnRandomLongHook);       /* 3785D0 */
 GLOBAL(int, svs_spawncount);                /* 636CF0 svs.spawncount */
 GLOBAL(sizebuf_t, sv_reliable_datagram);    /* 62C3E4 sv.reliable_datagram */
 GLOBAL(sizebuf_t, sv_multicast);            /* 62D398 sv.multicast */

@@ -1255,3 +1255,62 @@ void PF_changelevel_I(char *s1, char *s2)
     if (!s2) Cbuf_AddText(va("changelevel %s\n", s1));
     else Cbuf_AddText(va("changelevel2 %s %s\n", s1, s2));
 }
+
+/* ran1 (Numerical Recipes "minimal standard" generator with a shuffle table) */
+#define IA 16807
+#define IM 2147483647
+#define IQ 127773
+#define IR 2836
+#define NTAB 32
+#define NDIV (1 + (IM - 1) / NTAB)
+#define MAX_RANDOM_RANGE 0x7FFFFFFFUL
+#define AM (1.0 / IM)
+#define EPS 1.2e-7
+#define RNMX (1.0 - EPS)
+
+/* 07AA20: ran1 */
+int ran1(void)
+{
+    int j, k;
+    if (idum <= 0 || !ran1_iy) {
+        if (-idum < 1) idum = 1;
+        else idum = -idum;
+        for (j = NTAB + 7; j >= 0; j--) {
+            k = idum / IQ;
+            idum = IA * (idum - k * IQ) - IR * k;
+            if (idum < 0) idum += IM;
+            if (j < NTAB) ran1_iv[j] = idum;
+        }
+        ran1_iy = ran1_iv[0];
+    }
+    k = idum / IQ;
+    idum = IA * (idum - k * IQ) - IR * k;
+    if (idum < 0) idum += IM;
+    j = ran1_iy / NDIV;
+    ran1_iy = ran1_iv[j];
+    ran1_iv[j] = idum;
+    return ran1_iy;
+}
+
+/* 07AAF0: RandomFloat (pfnRandomFloat), returns in st0 */
+float RandomFloat(float flLow, float flHigh)
+{
+    g_pfnRandomFloatHook(&flLow, &flHigh);
+    xreal fl = AM * ran1();
+    if (fl > RNMX) fl = (float)RNMX;
+    return fl * (flHigh - flLow) + flLow;
+}
+
+/* 07AB40: RandomLong (pfnRandomLong) */
+int RandomLong(int lLow, int lHigh)
+{
+    g_pfnRandomLongHook(&lLow, &lHigh);
+    unsigned long x = lHigh - lLow + 1;
+    if (x == 0 || x - 1 > MAX_RANDOM_RANGE) return lLow;
+    unsigned long maxAcceptable = MAX_RANDOM_RANGE - ((MAX_RANDOM_RANGE + 1) % x);
+    unsigned long n;
+    do {
+        n = ran1();
+    } while (n > maxAcceptable);
+    return lLow + (n % x);
+}
