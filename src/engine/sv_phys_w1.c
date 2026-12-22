@@ -309,3 +309,111 @@ void SV_PushMove(edict_t *pusher, float movetime)
         return;
     }
 }
+
+void AngleVectors(const float *angles, float *forward, float *right, float *up);
+void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);
+GLOBAL(int, sv_max_edicts);                     /* 62B41C: sv.max_edicts */
+static xreal Dot3(const float *a, xreal v0, xreal v1, xreal v2) { return ((xreal)a[2] * v2 + (xreal)a[1] * v1) + (xreal)a[0] * v0; }
+
+/* 0A4A30: SV_PushRotate (pusher, movetime): false when blocked */
+int SV_PushRotate(edict_t *pusher, float movetime)
+{
+    float amove[3], pushorig[3], entorig[3], move[3], org2[3];
+    float forward[3], right[3], up[3], forwardNow[3], rightNow[3], upNow[3];
+    int i, e, num_moved;
+    if (pusher->v.avelocity[0] == 0.0f && pusher->v.avelocity[1] == 0.0f && pusher->v.avelocity[2] == 0.0f) {
+        pusher->v.ltime = movetime + pusher->v.ltime;
+        return 1;
+    }
+    for (i = 0; i < 3; i++) amove[i] = movetime * pusher->v.avelocity[i];
+    AngleVectors(pusher->v.angles, forward, right, up);
+    pushorig[0] = pusher->v.angles[0]; pushorig[1] = pusher->v.angles[1]; pushorig[2] = pusher->v.angles[2];
+    for (i = 0; i < 3; i++) pusher->v.angles[i] = amove[i] + pusher->v.angles[i];
+    AngleVectorsTranspose(pusher->v.angles, forwardNow, rightNow, upNow);
+    pusher->v.ltime = movetime + pusher->v.ltime;
+    SV_LinkEdict(pusher, 0);
+    if (pusher->v.solid == SOLID_NOT) return 1;
+    /* see if any solid entities are inside the final position */
+    num_moved = 0;
+    for (e = 1; e < sv_num_edicts; e++) {
+        edict_t *check = (edict_t *)((char *)sv_edicts + e * sizeof(edict_t));
+        if (check->free) continue;
+        if (check->v.movetype == MOVETYPE_PUSH || check->v.movetype == MOVETYPE_NONE ||
+            check->v.movetype == MOVETYPE_FOLLOW || check->v.movetype == MOVETYPE_NOCLIP) continue;
+        if (!(check->v.flags & FL_ONGROUND) || check->v.groundentity != pusher) {
+            if (check->v.absmin[0] >= pusher->v.absmax[0] || check->v.absmin[1] >= pusher->v.absmax[1] ||
+                check->v.absmin[2] >= pusher->v.absmax[2] || check->v.absmax[0] <= pusher->v.absmin[0] ||
+                check->v.absmax[1] <= pusher->v.absmin[1] || check->v.absmax[2] <= pusher->v.absmin[2]) continue;
+            if (!SV_TestEntityPosition(check)) continue;
+        }
+        if (check->v.movetype != MOVETYPE_WALK) check->v.flags &= ~FL_ONGROUND;
+        entorig[0] = check->v.origin[0]; entorig[1] = check->v.origin[1]; entorig[2] = check->v.origin[2];
+        g_moved_from[num_moved][0] = check->v.origin[0];
+        g_moved_from[num_moved][1] = check->v.origin[1];
+        g_moved_from[num_moved][2] = check->v.origin[2];
+        g_moved_edict[num_moved] = check;
+        num_moved++;
+        if (num_moved >= sv_max_edicts) Sys_Error("Out of edicts in simulator!\n");
+        /* the offset from the pusher, rotated by the move (org0 and org1 stay on the x87 stack) */
+        xreal o0, o1;
+        float o2;
+        if (check->v.movetype == MOVETYPE_PUSHSTEP) {
+            xreal mid0 = ((xreal)check->v.absmax[0] + check->v.absmin[0]) * 0.5;
+            float mid1 = (float)(((xreal)check->v.absmax[1] + check->v.absmin[1]) * 0.5);
+            float mid2 = (float)(((xreal)check->v.absmax[2] + check->v.absmin[2]) * 0.5);
+            o0 = mid0 - pusher->v.origin[0];
+            o1 = (xreal)mid1 - pusher->v.origin[1];
+            o2 = (float)((xreal)mid2 - pusher->v.origin[2]);
+        } else {
+            o0 = (xreal)check->v.origin[0] - pusher->v.origin[0];
+            o1 = (xreal)check->v.origin[1] - pusher->v.origin[1];
+            o2 = (float)((xreal)check->v.origin[2] - pusher->v.origin[2]);
+        }
+        xreal t0 = Dot3(forward, o0, o1, o2);
+        xreal t1 = -Dot3(right, o0, o1, o2);
+        xreal t2 = Dot3(up, o0, o1, o2);
+        org2[0] = (float)Dot3(forwardNow, t0, t1, t2);
+        org2[1] = (float)Dot3(rightNow, t0, t1, t2);
+        org2[2] = (float)Dot3(upNow, t0, t1, t2);
+        move[0] = (float)(org2[0] - o0);
+        move[1] = (float)(org2[1] - o1);
+        move[2] = org2[2] - o2;
+        /* try moving the contacted entity */
+        pusher->v.solid = SOLID_NOT;
+        SV_PushEntity(check, move);
+        pusher->v.solid = SOLID_BSP;
+        if (check->v.movetype != MOVETYPE_PUSHSTEP) {
+            if (check->v.flags & FL_CLIENT) {
+                check->v.avelocity[1] = amove[1] + check->v.avelocity[1];
+                check->v.fixangle = 2;
+            } else check->v.angles[1] = amove[1] + check->v.angles[1];
+        }
+        /* if it is still inside the pusher, block */
+        if (!SV_TestEntityPosition(check)) continue;
+        if (check->v.mins[0] == check->v.maxs[0]) continue;
+        if (check->v.solid == SOLID_NOT || check->v.solid == SOLID_TRIGGER) {   /* corpse */
+            check->v.mins[0] = check->v.mins[1] = 0;
+            check->v.maxs[0] = check->v.maxs[1] = 0;
+            check->v.maxs[2] = check->v.mins[2];
+            continue;
+        }
+        check->v.origin[0] = entorig[0]; check->v.origin[1] = entorig[1]; check->v.origin[2] = entorig[2];
+        SV_LinkEdict(check, 1);
+        pusher->v.angles[0] = pushorig[0]; pusher->v.angles[1] = pushorig[1]; pusher->v.angles[2] = pushorig[2];
+        SV_LinkEdict(pusher, 0);
+        pusher->v.ltime = pusher->v.ltime - movetime;
+        gEntityInterface.pfnBlocked(pusher, check);
+        /* move back any entities we already moved */
+        for (i = 0; i < num_moved; i++) {
+            edict_t *moved = g_moved_edict[i];
+            moved->v.origin[0] = g_moved_from[i][0];
+            moved->v.origin[1] = g_moved_from[i][1];
+            moved->v.origin[2] = g_moved_from[i][2];
+            if (moved->v.flags & FL_CLIENT) moved->v.avelocity[1] = 0;
+            else if (moved->v.movetype != MOVETYPE_PUSHSTEP) moved->v.angles[1] = moved->v.angles[1] - amove[1];
+            SV_LinkEdict(moved, 0);
+        }
+        return 0;
+    }
+    return 1;
+}

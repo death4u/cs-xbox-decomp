@@ -139,3 +139,15 @@ EDICTS_OUT = [(EDB, 0x318 * 7, 'bytes'), (LOG, 0x100, 'bytes')]
 CASES += [
     dict(orig=0x0A4600, new='SV_PushMove', args=_pushmove, orig_regs={'eax': 0}, out=EDICTS_OUT, n=500),
 ]
+def _pushrot(r, u):
+    p = _pushworld(r, u)
+    wr_f(u, p + O['avelocity'], *[r.choice([0.0, 0.0, r.uniform(-90, 90)]) for _ in range(3)])
+    wr_f(u, p + O['angles'], *[r.choice([0.0, r.uniform(-180, 180)]) for _ in range(3)])
+    wr_i(u, 0x62B41C, 900)
+    for i in range(2, 7):
+        if r.random() < 0.3: wr_i(u, ED[i] + O['flags'], r.choice([8, 0x208]))
+        if r.random() < 0.2: wr_i(u, ED[i] + O['movetype'], 13)
+    return [p, f2i(r.choice([0.1, 0.05, r.uniform(0, 1)]))]
+CASES += [
+    dict(orig=0x0A4A30, new='SV_PushRotate', args=_pushrot, ret='eax', out=EDICTS_OUT, n=500),
+]
