@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""difftest.py: run an original function of the image and its decompiled C side by side in Unicorn (x86-32) with the
+same inputs and compare the results.  The decompiled sources are built with gcc -m32 -ffreestanding and linked flat
+at 0x10000000 in the same address space as the image (build/decomp.elf, tools/build_test.sh).
+
+A test (tests/test_*.py) defines CASES = [dict(orig=0x240220, new='Vec3TransformRowMat4', conv='stdcall',
+args=lambda rng, mem: [...], out=[(addr, nbytes, 'f32')], ret='eax'|'st0'|None, n=200)]."""
+import sys, struct, random, subprocess, importlib.util, math, os
+from unicorn import *
+from unicorn.x86_const import *
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMG = open(ROOT + '/ref/cs_image.bin', 'rb').read(); IB = 0xFFF8
+SCRATCH = 0x0C000000; STACK_TOP = 0x0E000000; RET = 0x0F000000; CODE = 0x10000000
+def syms(elf):
+    out = {}
+    for l in subprocess.run(['nm', elf], capture_output=True, text=True).stdout.split('\n'):
+        p = l.split()
+        if len(p) == 3: out[p[2].split('@')[0].lstrip('_')] = int(p[0], 16)
+    return out
+class Machine:
+    def __init__(self, elf):
+        self.u = Uc(UC_ARCH_X86, UC_MODE_32)
+        self.u.mem_map(0, 0x08200000); self.u.mem_write(IB, IMG)
+        self.u.mem_map(SCRATCH, 0x01000000); self.u.mem_map(STACK_TOP - 0x100000, 0x100000)
+        self.u.mem_map(RET, 0x1000); self.u.mem_write(RET, b'\xf4')
+        data = open(elf, 'rb').read()
+        self.u.mem_map(CODE, 0x01000000)
+        for l in subprocess.run(['readelf', '-lW', elf], capture_output=True, text=True).stdout.split('\n'):
+            p = l.split()
+            if p and p[0] == 'LOAD':
+                off, va, fsz = int(p[1], 16), int(p[2], 16), int(p[4], 16)
+                self.u.mem_write(va, data[off:off + fsz])
+        self.sym = syms(elf)
+        self.snap = self.u.context_save()
+        self.mem0 = bytes(self.u.mem_read(0, 0x08200000))
+    def reset(self):
+        self.u.mem_write(0, self.mem0)
+    def call(self, addr, args, regs=None):
+        u = self.u; sp = STACK_TOP - 0x1000
+        for a in reversed(args): sp -= 4; u.mem_write(sp, struct.pack('<I', a & 0xFFFFFFFF))
+        sp -= 4; u.mem_write(sp, struct.pack('<I', RET))
+        for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP): u.reg_write(r, 0)
+        for k, v in (regs or {}).items(): u.reg_write(k, v & 0xFFFFFFFF)
+        u.reg_write(UC_X86_REG_ESP, sp)
+        u.emu_start(addr, RET, timeout=5_000_000, count=50_000_000)
+        return u.reg_read(UC_X86_REG_EAX)
+def f32(b): return struct.unpack('<%df' % (len(b) // 4), b)
+def close(a, b, rel=2e-6):
+    if math.isnan(a) and math.isnan(b): return True
+    return a == b or abs(a - b) <= rel * max(1.0, abs(a), abs(b))
+def run_case(m, c, rng):
+    bad = 0
+    for i in range(c.get('n', 200)):
+        seed = rng.random()
+        res = []
+        for which in ('orig', 'new'):
+            m.reset(); r = random.Random(seed)
+            args = c['args'](r, m.u)
+            addr = c['orig'] if which == 'orig' else m.sym[c['new']]
+            eax = m.call(addr, args, c.get('regs', lambda r: {})(r) if which == 'orig' or c.get('same_regs') else None)
+            outs = [bytes(m.u.mem_read(a, n)) for a, n, k in c.get('out', [])]
+            res.append((eax if c.get('ret') == 'eax' else None, outs))
+        (e1, o1), (e2, o2) = res
+        ok = e1 == e2
+        for (a, n, k), x, y in zip(c.get('out', []), o1, o2):
+            if k == 'f32': ok = ok and all(close(p, q) for p, q in zip(f32(x), f32(y)))
+            else: ok = ok and x == y
+        if not ok:
+            bad += 1
+            if bad <= 3: print('  mismatch case %d: eax %s / %s, out %s / %s' % (i, e1, e2, [f32(x) if k == 'f32' else x.hex() for (a, n, k), x in zip(c.get('out', []), o1)], [f32(y) if k == 'f32' else y.hex() for (a, n, k), y in zip(c.get('out', []), o2)]))
+    return bad
+def main():
+    elf = ROOT + '/build/decomp.elf'; m = Machine(elf); total = 0
+    tests = sys.argv[1:] or sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
+    for t in tests:
+        spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        for c in mod.CASES:
+            bad = run_case(m, c, random.Random(1)); total += bad
+            print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+    sys.exit(1 if total else 0)
+if __name__ == '__main__': main()
