@@ -303,6 +303,11 @@ int CBasePlayer_HasPlayerItem(CBasePlayer *self, CBasePlayerItem *pCheckItem);
 int CBasePlayer_HasNamedPlayerItem(CBasePlayer *self, const char *pszItemName);
 void CBasePlayer_SwitchTeam(CBasePlayer *self);
 
+void CBasePlayer_StudioEstimateGait(CBasePlayer *self);
+void CBasePlayer_StudioPlayerBlend(int *pBlend, float *pPitch);
+void CBasePlayer_CalculateYawBlend(CBasePlayer *self);
+void CBasePlayer_SetPrefsFromUserinfo(CBasePlayer *self, char *infobuffer);
+
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
 static inline void CBasePlayer_HintMessageOverride(CBasePlayer *self, const char *message)

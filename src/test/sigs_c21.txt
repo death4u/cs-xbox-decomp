@@ -225,3 +225,29 @@
 159380 CCSBotManager_SetLooseBomb v c esi:p:self ecx:p:bomb
 139C20 CWeaponBox_PackAmmo i r s:p:self esi:i:iszName edi:i:iCount
 0E4D00 Tutorial_FoundHostage v c
+125060 CBasePlayer_StudioEstimateGait v c esi:p:self
+125290 CBasePlayer_StudioPlayerBlend v c edi:p:pBlend esi:p:pPitch
+125300 CBasePlayer_CalculateYawBlend v c eax:p:self
+125660 CBasePlayer_SetPrefsFromUserinfo v r ebx:p:self s:p:infobuffer
+125C60 GetClassPtr_CDeadHEV p c eax:p:pev
+125CB0 GetClassPtr_CStripWeapons p c eax:p:pev
+125D00 GetClassPtr_CRevertSaved p c eax:p:pev
+125D50 GetClassPtr_CInfoIntermission p c eax:p:pev
+116F50 player v c s:p:pev
+124AE0 monster_hevsuit_dead v c s:p:pev
+124BF0 player_weaponstrip v c s:p:pev
+124C60 player_loadsaved v c s:p:pev
+125050 info_intermission v c s:p:pev
+124A90 CDeadHEV_KeyValue v r ecx:p:self s:p:pkvd
+124AF0 CDeadHEV_Spawn v c ecx:p:self
+124C00 CStripWeapons_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+124C70 CRevertSaved_Save i r ecx:p:self s:p:save
+124CD0 CRevertSaved_Restore i r ecx:p:self s:p:restore
+124D00 CRevertSaved_KeyValue v r ecx:p:self s:p:pkvd
+124E00 CRevertSaved_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+124E60 CRevertSaved_MessageThink v c ecx:p:self
+124EE0 CRevertSaved_LoadThink v c ecx:p:self
+124F10 CInfoIntermission_Spawn v c ecx:p:self
+124F90 CInfoIntermission_Think v c ecx:p:self
+150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
+131750 LookupSequence i c esi:p:pmodel s:s:label

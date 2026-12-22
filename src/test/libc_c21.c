@@ -17,4 +17,10 @@ __attribute__((weak, optimize("no-tree-loop-distribute-patterns"))) __SIZE_TYPE_
     while (s[n]) n++;
     return n;
 }
+__attribute__((weak)) double fmod(double x, double y)
+{
+    double r;
+    __asm__("1: fprem\n fnstsw %%ax\n testb $4, %%ah\n jnz 1b" : "=t"(r) : "0"(x), "u"(y) : "ax", "cc");
+    return r;
+}
 #endif

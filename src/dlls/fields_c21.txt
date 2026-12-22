@@ -248,3 +248,12 @@ class CBasePlayerWeapon : CBasePlayerItem
   0x124 int m_iShotsFired
 virtual CBasePlayer 85 p GetGunPosition o
 virtual CBasePlayerItem 69 i CanDrop
+class CDeadHEV : CBaseMonster
+  0x190 int m_iPose
+class CRevertSaved : CBaseEntity
+  0x94 float m_messageTime
+  0x98 float m_loadTime
+virtual CBaseMonster 76 v MonsterInitDead
+class CBasePlayer : CBaseMonster
+  0x8AC int m_iAutoWepSwitch
+  0x8B0 unsigned char m_bVGUIMenus

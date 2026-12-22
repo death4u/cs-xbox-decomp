@@ -145,10 +145,10 @@ float *CBasePlayer_AutoaimDeflection(const float *vecSrc, CBasePlayer *self, flo
     float angles[3];
     VectorAngles(bestdir, angles);
     pev = self->pev;
-    result[0] = -(xreal)angles[0] - pev->punchangle[0] - pev->v_angle[0];
-    result[1] = (xreal)angles[1] - pev->punchangle[1] - pev->v_angle[1];
-    float roll = angles[2] - pev->punchangle[2];
-    result[2] = roll - pev->v_angle[2];
+    result[0] = -(xreal)angles[0] - pev->v_angle[0] - pev->punchangle[0];
+    result[1] = (xreal)angles[1] - pev->v_angle[1] - pev->punchangle[1];
+    float roll = angles[2] - pev->v_angle[2];
+    result[2] = roll - pev->punchangle[2];
     if (bestent->v.takedamage == DAMAGE_AIM) self->m_fOnTarget = TRUE;
     self->m_pAutoaimTarget = PRIVATE(bestent);
     return result;
