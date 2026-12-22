@@ -229,7 +229,32 @@ byte CVoiceGameMgr_PlayerHasBlockedPlayer(CVoiceGameMgr *self, CBasePlayer *pRec
 void NetGame_UpdatePlayer(void *self, int userId);
 void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
 /* soundent.cpp */
+void CSoundEnt_Spawn(CSoundEnt *self);
+void CSoundEnt_Think(CSoundEnt *self);
+void CSoundEnt_FreeSound(int iSound, int iPrevious);
+int CSoundEnt_IAllocSound(CSoundEnt *self);
+void CSoundEnt_InsertSound(int iType, const float *vecOrigin, int iVolume, float flDuration);
+void CSoundEnt_Initialize(CSoundEnt *self);
 CSound *CSoundEnt_SoundPointerForIndex(int iIndex);
+/* sound.cpp */
+void CAmbientGeneric_RampThink(CAmbientGeneric *self);
+void CAmbientGeneric_InitModulationParms(CAmbientGeneric *self);
+void CAmbientGeneric_ToggleUse(CAmbientGeneric *self, CBaseEntity *pActivator, CBaseEntity *pCaller, int useType, float value);
+void CSpeaker_SpeakerThink(CSpeaker *self);
+void CSpeaker_ToggleUse(CSpeaker *self, CBaseEntity *pActivator, CBaseEntity *pCaller, int useType, float value);
+void USENTENCEG_InitLRU(unsigned char *plru, int count);
+int USENTENCEG_PickSequential(int isentenceg, char *szfound, int ipick, BOOL freset);
+int USENTENCEG_Pick(int isentenceg, char *szfound);
+int SENTENCEG_GetIndex(const char *szgroupname);
+int SENTENCEG_PlayRndI(edict_t *entity, int isentenceg, float volume, float attenuation, int flags, int pitch);
+int SENTENCEG_PlayRndSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch);
+int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch, int ipick, BOOL freset);
+void SENTENCEG_Init(void);
+void EMIT_SOUND_SUIT(edict_t *entity, const char *sample);
+void EMIT_GROUPID_SUIT(edict_t *entity, int isentenceg);
+char *memfgets(byte *pMemFile, int fileSize, int *filePos, char *pBuffer, int bufferSize);
+void TEXTURETYPE_Init(void);
+float TEXTURETYPE_PlaySound(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz, int iBulletType);
 enum { CHAN_AUTO, CHAN_WEAPON, CHAN_VOICE, CHAN_ITEM, CHAN_BODY, CHAN_STREAM, CHAN_STATIC };
 /* queues a hint for the player's screen (at most 8) */
 static inline void HintMessage(CBasePlayer *player, const char *message, BOOL bIfAlive)

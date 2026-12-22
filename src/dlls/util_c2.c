@@ -3,7 +3,6 @@
 
 GLOBAL(const unsigned, seed_table[256]);   /* 37CA90 */
 GLOBAL(unsigned, glSeed);                  /* 552AD0 */
-GLOBAL(const TYPEDESCRIPTION, gEntvarsDescription[87]);   /* 37CE90 */
 int vsprintf(char *, const char *, __builtin_va_list);
 
 static void U_Srand(unsigned seed) { glSeed = seed_table[seed & 0xFF]; }

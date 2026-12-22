@@ -79,6 +79,30 @@ static inline void ClientPrint(entvars_t *client, int msg_dest, const char *msg_
     ClientPrint3(client, msg_dest, msg_name, param1, param2, NULL);
 }
 
+/* GetClassPtr<T>: the object of an entity, created on first use (pev NULL: a new edict) */
+static inline void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
+{
+    if (!pev) {
+        edict_t *ed = g_engfuncs.pfnCreateEntity();
+        if (ed) pev = VARS(ed);
+    }
+    if (ENT(pev) && ENT(pev)->pvPrivateData) return ENT(pev)->pvPrivateData;
+    CBaseEntity *p = g_engfuncs.pfnPvAllocEntPrivateData(ENT(pev), size);
+    if (p) p->vtbl = vtbl;
+    p->pev = pev;
+    return p;
+}
+/* UTIL_TraceLine: the client DLL has a version of its own that hits everything */
+void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
+static inline void UTIL_TraceLine(const float *start, const float *end, int ignoreMonsters, edict_t *ignore, TraceResult *tr)
+{
+    if (g_fClientSide) ClientSide_TraceLine(start, end, tr);
+    else g_engfuncs.pfnTraceLine(start, end, ignoreMonsters, ignore, tr);
+}
+GLOBAL(TYPEDESCRIPTION, gEntvarsDescription[87]);   /* 37CE90 */
+GLOBAL(TYPEDESCRIPTION, CBaseEntity_m_SaveData[5]);        /* 37BE78 */
+int CBaseEntity_Restore(void *self, CRestore *restore);
+
 int UTIL_SharedRandomLong(unsigned seed, int low, int high);
 float UTIL_SharedRandomFloat(unsigned seed, float low, float high);
 void UTIL_UnsetGroupTrace(void);

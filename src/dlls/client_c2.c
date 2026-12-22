@@ -12,20 +12,6 @@ char *_itoa(int, char *, int);
 int isprint(int);
 int isspace(int);
 
-/* the object of an entity, created on first use (pev NULL: a new edict) */
-static CBaseEntity *GetClassPtr(entvars_t *pev, int size, void **vtbl)
-{
-    if (!pev) {
-        edict_t *ed = g_engfuncs.pfnCreateEntity();
-        if (ed) pev = VARS(ed);
-    }
-    if (ENT(pev) && PRIVATE_(ENT(pev))) return PRIVATE_(ENT(pev));
-    CBaseEntity *p = g_engfuncs.pfnPvAllocEntPrivateData(ENT(pev), size);
-    if (p) p->vtbl = vtbl;
-    p->pev = pev;
-    return p;
-}
-
 /* 13A8E0: GetClassPtr_CWeaponBox */
 CBaseEntity *GetClassPtr_CWeaponBox(entvars_t *pev) { return GetClassPtr(pev, 0x1B0, CWeaponBox_vtbl); }
 

@@ -7,16 +7,15 @@ GLOBAL(void *, CBaseDelay_vtbl[]);         /* 345EB0 */
 GLOBAL(int, WorldGraph_m_cLinks);          /* 5425EC */
 GLOBAL(entvars_t **, WorldGraph_m_pLinkEnt);   /* 5425F0: entities that block links of the node graph */
 GLOBAL(CGlobalState, gGlobalState);        /* 562318 */
-GLOBAL(TYPEDESCRIPTION, gEntvarsDescription[87]);   /* 37CE90 */
-GLOBAL(TYPEDESCRIPTION, CBaseEntity_m_SaveData[5]);        /* 37BE78 */
 GLOBAL(TYPEDESCRIPTION, CBaseDelay_m_SaveData[2]);         /* 37EB34 */
 GLOBAL(TYPEDESCRIPTION, CBaseAnimating_m_SaveData[5]);     /* 37F968 */
 GLOBAL(TYPEDESCRIPTION, CBaseToggle_m_SaveData[19]);       /* 37EB58 */
 GLOBAL(globalvars_t *, g_pClientGlobals);  /* 552B94 */
 extern void (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up);   /* 543148 */
+CBaseEntity *GetClassPtr_CNullEntity(entvars_t *pev);
+CBaseEntity *GetClassPtr_CBaseDMStart(entvars_t *pev);
 enum { FL_GRAPHED_ = 1 << 16, GLOBAL_DEAD = 2, FCAP_DONT_SAVE = 0x80000000 };
 globalentity_t *CGlobalState_Find(CGlobalState *self, string_t globalname);
-int CBaseEntity_Restore(void *self, CRestore *restore);
 int CBaseAnimating_Restore(void *self, CRestore *restore);
 
 /* 14F960: CHintMessageQueue_Update (shows the next hint every six seconds) */
@@ -47,6 +46,12 @@ void CPointEntity_Spawn(CBaseEntity *self) { self->pev->solid = SOLID_NOT; }
 
 /* 14FA80: CNullEntity_Spawn (null entity, remove on startup) */
 void CNullEntity_Spawn(CBaseEntity *self) { g_engfuncs.pfnRemoveEntity(ENT(self->pev)); }
+
+/* 14FAA0: info_null */
+void info_null(entvars_t *pev) { GetClassPtr_CNullEntity(pev); }
+
+/* 14FAB0: info_player_deathmatch */
+void info_player_deathmatch(entvars_t *pev) { GetClassPtr_CBaseDMStart(pev); }
 
 /* 14FAC0: CBaseDMStart_KeyValue */
 void CBaseDMStart_KeyValue(CBaseEntity *self, KeyValueData *pkvd)
@@ -135,6 +140,9 @@ void FireTargets(const char *targetName, void *pActivator, void *pCaller, int us
         }
     }
 }
+
+/* 14FDE0: DelayedUse */
+void DelayedUse(entvars_t *pev) { GetClassPtr_CBaseDelay(pev); }
 
 /* 14FDF0: CBaseDelay_SUB_UseTargets (if self->m_flDelay is set, a DelayedUse entity will be created that will actually do the SUB_UseTargets after that many
  * seconds have passed.  Removes all entities with a targetname that match self->m_iszKillTarget */
@@ -299,20 +307,6 @@ void CBaseToggle_AxisDir(entvars_t *pev)
     pev->movedir[0] = x ? 1 : 0;           /* around x-axis */
     pev->movedir[1] = !x && !z ? 1 : 0;    /* around y-axis */
     pev->movedir[2] = z ? 1 : 0;           /* around z-axis */
-}
-
-/* the object of an entity, created on first use (pev NULL: a new edict) */
-static void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
-{
-    if (!pev) {
-        edict_t *ed = g_engfuncs.pfnCreateEntity();
-        if (ed) pev = VARS(ed);
-    }
-    if (ENT(pev) && ENT(pev)->pvPrivateData) return ENT(pev)->pvPrivateData;
-    CBaseEntity *p = g_engfuncs.pfnPvAllocEntPrivateData(ENT(pev), size);
-    if (p) p->vtbl = vtbl;
-    p->pev = pev;
-    return p;
 }
 
 /* 1505C0: GetClassPtr_CNullEntity */

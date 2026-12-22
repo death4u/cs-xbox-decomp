@@ -5,6 +5,8 @@ typedef struct { char mapName[32]; char landmarkName[32]; union edict_t *pentLan
 typedef struct { unsigned short duration, holdTime; short fadeFlags; unsigned char r, g, b, a; } ScreenFade;
 typedef struct { const char *name; int index; } DLL_DECALLIST;
 
+typedef struct { int preset, pitchrun, pitchstart, spinup, spindown, volrun, volstart, fadein, fadeout, lfotype, lforate, lfomodpitch, lfomodvol, cspinup, cspincount, pitch, spinupsav, spindownsav, pitchfrac, vol, fadeinsav, fadeoutsav, volfrac, lfofrac, lfomult; } dynpitchvol_t
+typedef struct { char szgroupname[16]; int count; unsigned char rgblru[32]; } SENTENCEG
 class SAVERESTOREDATA
   0x0 char *pBaseData
   0x4 char *pCurrentData
@@ -431,3 +433,23 @@ class CMapTaskInfo
 class CCareerTaskManager
   0x8 CCareerTask **m_tasksBegin
   0xC CCareerTask **m_tasksEnd
+class CSoundEnt : CBaseEntity
+  0x94 int m_iFreeSound
+  0x98 int m_iActiveSound
+  0x9C int m_cLastActiveSounds
+  0xA0 BOOL m_fShowReport
+  0xA4 CSound m_SoundPool[64]
+class CAmbientGeneric : CBaseEntity
+  0x94 float m_flAttenuation
+  0x98 dynpitchvol_t m_dpv
+  0xFC BOOL m_fActive
+  0x100 BOOL m_fLooping
+class CEnvSound : CBaseEntity
+  0x94 float m_flRadius
+  0x98 float m_flRoomtype
+class CSpeaker : CBaseEntity
+  0x94 int m_preset
+class CBasePlayer
+  0x410 edict_t *m_pentSndLast
+  0x414 float m_flSndRoomtype
+  0x418 float m_flSndRange

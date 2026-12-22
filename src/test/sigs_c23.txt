@@ -354,3 +354,53 @@
 1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 12A210 CBaseEntity_Restore i r ecx:p:self s:p:restore
 15A310 CGlobalState_Find p c edx:p:self eax:i:globalname
+14FAA0 info_null v c s:p:pev
+14FAB0 info_player_deathmatch v c s:p:pev
+14FDE0 DelayedUse v c s:p:pev
+# --- soundent.cpp, sound.cpp
+1506C0 soundent v c s:p:pev
+1506D0 CSoundEnt_Spawn v r ecx:p:self
+150700 CSoundEnt_Think v r ecx:p:self
+150840 CSoundEnt_FreeSound v c esi:i:iSound edx:i:iPrevious
+1508A0 CSoundEnt_IAllocSound i c ecx:p:self
+1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:vecOrigin s:i:iVolume s:f:flDuration
+150960 CSoundEnt_Initialize v r s:p:self
+150AF0 GetClassPtr_CSoundEnt p c eax:p:pev
+150B40 ambient_generic v c s:p:pev
+150B50 CAmbientGeneric_Save i r ecx:p:self s:p:save
+150BB0 CAmbientGeneric_Restore i r ecx:p:self s:p:restore
+150BE0 CAmbientGeneric_Spawn v r ecx:p:self
+150CF0 CAmbientGeneric_Restart v r ecx:p:self
+150E70 CAmbientGeneric_Precache v r ecx:p:self
+150F50 CAmbientGeneric_RampThink v r ecx:p:self
+151350 CAmbientGeneric_InitModulationParms v c ebx:p:self
+1515A0 CAmbientGeneric_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1517F0 CAmbientGeneric_KeyValue v r ecx:p:self s:p:pkvd
+151CE0 env_sound v c s:p:pev
+151CF0 CEnvSound_Save i r ecx:p:self s:p:save
+151D50 CEnvSound_Restore i r ecx:p:self s:p:restore
+151D80 CEnvSound_KeyValue v r ecx:p:self s:p:pkvd
+151DF0 FEnvSoundInRange i c eax:p:pev edi:p:pevTarget s:p:pflRange
+151F40 CEnvSound_Think v r ecx:p:self
+1520E0 CEnvSound_Spawn v r ecx:p:self
+152110 USENTENCEG_InitLRU v c esi:p:plru ecx:i:count
+152180 USENTENCEG_PickSequential i c ecx:i:isentenceg edx:o:szfound s:i:ipick s:i:freset
+152410 SENTENCEG_PlayRndI i c s:p:entity ecx:i:isentenceg s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch
+152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch s:i:ipick s:i:freset
+1525B0 SENTENCEG_Init v c
+152A00 EMIT_SOUND_SUIT v c s:p:entity esi:s:sample
+152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg
+152AE0 memfgets p c eax:p:pMemFile ecx:i:fileSize s:p:filePos s:p:pBuffer s:i:bufferSize
+152B80 TEXTURETYPE_Init v c
+152DD0 TEXTURETYPE_PlaySound f c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz s:i:iBulletType
+1532C0 speaker v c s:p:pev
+1532D0 CSpeaker_Save i r ecx:p:self s:p:save
+153330 CSpeaker_Restore i r ecx:p:self s:p:restore
+153360 CSpeaker_Spawn v r ecx:p:self
+153420 CSpeaker_Precache v r ecx:p:self
+153460 CSpeaker_SpeakerThink v r ecx:p:self
+153640 CSpeaker_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1536C0 CSpeaker_KeyValue v r ecx:p:self s:p:pkvd
+153710 GetClassPtr_CAmbientGeneric p c eax:p:pev
+153760 GetClassPtr_CEnvSound p c eax:p:pev
+1537B0 GetClassPtr_CSpeaker p c eax:p:pev
