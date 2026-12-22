@@ -98,5 +98,7 @@ CASES += [semi(c) for c in CASES if c['new'] == 'CELITE_ELITEFire']
 CASES += weapon_basics('CP90', 0x1CB360, 0x1CB4F0, 0x1CB550, 0x1CB5A0, 0x1CBB30, 0x1CB3E0) + rifle('CP90', 0x1CB5F0, 0x1CB680, 0x1CBA60) + [
     std(0x1CBAC0, 'CP90_WeaponIdle', grenade, ret=None)]
 
+CASES += weapon_basics('CGalil', 0x1CBB90, 0x1CBD00, 0x1CBD60, 0x1CBDB0, 0x1CC300, 0x1CBBF0) + rifle('CGalil', 0x1CBDF0, 0x1CBEB0, 0x1CC2A0)
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]

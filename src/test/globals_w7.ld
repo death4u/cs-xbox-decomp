@@ -9,3 +9,4 @@ TEXTURETYPE_PlaySound = 0x152DD0;
 CMP5N_vtable = 0x35BF38;
 CELITE_vtable = 0x35B868;
 CP90_vtable = 0x35B508;
+CGalil_vtable = 0x35AE48;
