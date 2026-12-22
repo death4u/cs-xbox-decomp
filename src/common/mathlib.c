@@ -24,3 +24,84 @@ vec4_t *__attribute__((stdcall)) Vec4TransformRowMat4(vec4_t *out, const float *
     (*out)[0] = r0; (*out)[1] = r1; (*out)[2] = r2; (*out)[3] = r3;
     return out;
 }
+
+/* 067330: AngleVectors (cdecl).  angles are pitch, yaw, roll in degrees.  (Calls an empty hook, [378520] = 1141E0.) */
+void AngleVectors(const float *angles, float *forward, float *right, float *up)
+{
+    double sy = sin(angles[YAW] * (M_PI * 2 / 360)), cy = cos(angles[YAW] * (M_PI * 2 / 360));
+    double sp = sin(angles[PITCH] * (M_PI * 2 / 360)), cp = cos(angles[PITCH] * (M_PI * 2 / 360));
+    double sr = sin(angles[ROLL] * (M_PI * 2 / 360)), cr = cos(angles[ROLL] * (M_PI * 2 / 360));
+    float fsy = (float)sy, fsp = (float)sp, fcp = (float)cp, fsr = (float)sr, fcr = (float)cr;
+    if (forward) { forward[0] = (float)(fcp * cy); forward[1] = fcp * fsy; forward[2] = -fsp; }
+    if (right) {
+        right[0] = (float)(fcr * (double)fsy - (double)fsr * fsp * cy);
+        right[1] = (float)(fcr * cy * -1.0 - (double)fsr * fsp * fsy);
+        right[2] = fsr * fcp * -1.0f;
+    }
+    if (up) {
+        up[0] = (float)((double)fsr * fsy + (double)fcr * fsp * cy);
+        up[1] = (float)((double)fcr * fsp * fsy - (double)fsr * cy);
+        up[2] = fcr * fcp;
+    }
+}
+
+/* 067600: NormalizeAngles (ecx = angles): each component into (-180, 180] */
+void NormalizeAngles(float *angles)
+{
+    for (int i = 0; i < 3; i++) {
+        if (angles[i] > 180.0) angles[i] -= 360.0f;
+        else if (angles[i] < -180.0) angles[i] += 360.0f;
+    }
+}
+
+/* 0676A0: InterpolateAngles (esi = start, edx = end, edi = output, stack = frac).  Both inputs are normalized in
+ * place first; the difference takes the short way round; the result is normalized. */
+void InterpolateAngles(float *start, float *end, float *output, float frac)
+{
+    NormalizeAngles(start);
+    NormalizeAngles(end);
+    for (int i = 0; i < 3; i++) {
+        double d = (double)end[i] - start[i];
+        if (d > 180.0f) d -= 360.0f;
+        else if (d < -180.0f) d += 360.0f;
+        output[i] = (float)(d * frac + start[i]);
+    }
+    NormalizeAngles(output);
+}
+
+/* 067780: VectorTransform (ecx = in, eax = 3x4 matrix, edx = out) */
+void VectorTransform(const float *in1, const float in2[3][4], float *out)
+{
+    out[0] = in1[0] * in2[0][0] + in2[0][2] * in1[2] + in2[0][1] * in1[1] + in2[0][3];
+    out[1] = in2[1][2] * in1[2] + in2[1][1] * in1[1] + in2[1][0] * in1[0] + in2[1][3];
+    out[2] = in2[2][2] * in1[2] + in2[2][1] * in1[1] + in2[2][0] * in1[0] + in2[2][3];
+}
+
+/* 0677D0: VectorCompare (eax, ecx): 1 when all three components are equal */
+int VectorCompare(const float *v1, const float *v2)
+{
+    for (int i = 0; i < 3; i++) if (v1[i] != v2[i]) return 0;
+    return 1;
+}
+
+/* 066AC0: BoxOnPlaneSide (ecx = emins, eax = emaxs, esi = plane): 1 front, 2 back, 3 both.  The original calls
+ * Sys_Error ("BoxOnPlaneSide:  Bad signbits") for signbits > 7, which cannot happen. */
+int BoxOnPlaneSide(const float *emins, const float *emaxs, const mplane_t *p)
+{
+    float dist1, dist2;
+    const float *n = p->normal;
+    switch (p->signbits) {
+    case 0: dist1 = emaxs[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; dist2 = emins[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; break;
+    case 1: dist1 = emins[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; dist2 = emaxs[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; break;
+    case 2: dist1 = emaxs[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; dist2 = emins[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; break;
+    case 3: dist1 = emins[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; dist2 = emaxs[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; break;
+    case 4: dist1 = emaxs[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; dist2 = emins[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; break;
+    case 5: dist1 = emins[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; dist2 = emaxs[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; break;
+    case 6: dist1 = emaxs[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; dist2 = emins[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; break;
+    case 7: dist1 = emins[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; dist2 = emaxs[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; break;
+    default: dist1 = dist2 = 0; break;
+    }
+    int sides = p->dist <= dist1;
+    if (dist2 < p->dist) sides |= 2;
+    return sides;
+}

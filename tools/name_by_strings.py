@@ -45,7 +45,7 @@ for a, ss in img.items():
         for k in c: votes[k] += w; hits[k].append(s)
     if not votes: continue
     (name, f), sc = votes.most_common(1)[0]
-    out.append((a, name, f, len(hits[(name, f)]), sc, '|'.join(hits[(name, f)])[:120]))
+    out.append((a, name, f, len(hits[(name, f)]), sc, '|'.join(hits[(name, f)])[:120].replace('\n', '\\n').replace('\t', ' ')))
 out.sort()
 with open('docs/names_strings.tsv', 'w') as w:
     w.write('addr\tname\tsource\tmatched\tscore\tstrings\n')

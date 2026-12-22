@@ -2,6 +2,20 @@
 #define MATHLIB_H
 typedef float vec3_t[3];
 typedef float vec4_t[4];
+typedef struct mplane_s { float normal[3]; float dist; unsigned char type, signbits, pad[2]; } mplane_t;
 vec4_t *__attribute__((stdcall)) Vec3TransformRowMat4(vec4_t *out, const float *v, const float *m);
 vec4_t *__attribute__((stdcall)) Vec4TransformRowMat4(vec4_t *out, const float *v, const float *m);
+#define PITCH 0
+#define YAW 1
+#define ROLL 2
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+double sin(double); double cos(double); double sqrt(double);
+void AngleVectors(const float *angles, float *forward, float *right, float *up);
+void NormalizeAngles(float *angles);
+void InterpolateAngles(float *start, float *end, float *output, float frac);
+void VectorTransform(const float *in1, const float in2[3][4], float *out);
+int VectorCompare(const float *v1, const float *v2);
+int BoxOnPlaneSide(const float *emins, const float *emaxs, const mplane_t *p);
 #endif

@@ -1,1172 +1,842 @@
 addr	name	source	matched	score	strings
-012000	GetCSModelName	regamedll/regamedll/dlls/player.cpp	2	0.67	models/w_galil.mdl|models/w_ak47.mdl
+012000	GetCSModelName	regamedll/regamedll/dlls/player.cpp	2	0.67	models/w_ak47.mdl|models/w_galil.mdl
 013C60	Mod_LoadTextureData	xash3d/engine/common/mod_bmodel.c	1	1.00	_detail.txt
 01C5D0	LinkUserMessages	hlsdk/dlls/player.cpp	2	0.40	ScreenFade|ScreenShake
 01CB40	R_StudioFillAPI	xash3d/ref/soft/r_studio.c	1	0.50	cl_righthand
 01D850	IdToDir	xash3d/filesystem/VFileSystem009.cpp	1	1.00	PLATFORM
-01FFE0	PlayCDTrack	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	cd stop
-
-020C70	PlayCDTrack	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	cd stop
-
-0242F0	SV_ExecuteClientCommand	xash3d/engine/server/sv_client.c	1	0.20	fullupdate
+01FFE0	PlayCDTrack	hlsdk/dmc/dlls/triggers.cpp	1	0.25	cd stop\n
+020C70	PlayCDTrack	hlsdk/dmc/dlls/triggers.cpp	1	0.25	cd stop\n
+0242F0	InternalCommand	regamedll/regamedll/dlls/client.cpp	1	0.20	fullupdate
 026000	CL_CopyEntityToPhysEnt	xash3d/engine/client/dll_int/cl_pmove.c	1	1.00	player %i
-026BF0	BuildNodeGraph	hlsdk/dlls/nodes.cpp	1	0.50	Done.
-
-026EB0	CHudBenchmark::MsgFunc_Bench	hlsdk/cl_dll/hud_bench.cpp	1	0.50	%i.%i.%i.%i
-0272D0	NET_StringToAdrNB	xash3d/engine/common/net_ws.c	1	0.25	loopback
-027CE0	pfnClientJoin	xash3d/engine/client/dll_int/cl_gameui.c	1	1.00	connect %s
-
-028570	CL_RegisterCustomization	xash3d/engine/client/cl_main.c	1	1.00	Unable to create custom decal for player %i
-
-0285F0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Purported:  %s
-|HPAK_AddLump called with bogus lump, md5 mismatch
-|Actual   :  %s
-
-028F20	CL_SendDisconnectMessage	xash3d/engine/client/cl_main.c	1	1.00	dropclient
-
+026BF0	BuildNodeGraph	hlsdk/dlls/nodes.cpp	1	0.50	Done.\n
+026EB0	BuildNodeGraph	hlsdk/dlls/nodes.cpp	1	0.50	Done.\n
+0272D0	NET_StringToAdrEx	xash3d/engine/common/net_ws.c	1	0.25	loopback
+027CE0	CL_ErrorMsg	xash3d/engine/client/cl_main.c	1	1.00	BADPASSWORD
+028570	CL_RegisterCustomization	xash3d/engine/client/cl_main.c	1	1.00	Unable to create custom decal for player %i\n
+0285F0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Actual   :  %s\n|Purported:  %s\n|HPAK_AddLump called with bogus lump, md5 mismatch\n
+028F20	CL_SendDisconnectMessage	xash3d/engine/client/cl_main.c	1	1.00	dropclient\n
 029310	CL_SendGoldSrcConnectPacket	xash3d/engine/client/cl_main.c	1	1.00	unique
-0298F0	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	1	0.20	localhost
+0298F0	NET_StringToAdrEx	xash3d/engine/common/net_ws.c	1	0.20	localhost
 029F20	CL_SignonReply	xash3d/engine/client/cl_main.c	1	1.00	sendents
-02AB50	SV_UserinfoChanged	xash3d/engine/server/sv_client.c	1	0.33	cl_updaterate
-02B710	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.17	HudText
-02BA10	CL_InitLocal	xash3d/engine/client/cl_main.c	9	7.50	snapshot|disconnect|upload|record|playdemo|fullserverinfo|timedemo|connect|listdemo
-02CA00	SV_FakeConnect	xash3d/engine/server/sv_client.c	1	0.17	bottomcolor
+02AB50	CL_ComputeClientInterpolationAmount	xash3d/engine/client/cl_main.c	1	0.33	cl_updaterate
+02B710	CL_HudMessage	xash3d/engine/client/dll_int/cl_game.c	1	0.17	HudText
+02BA10	CL_InitLocal	xash3d/engine/client/cl_main.c	9	7.50	disconnect|fullserverinfo|playdemo|record|snapshot|timedemo|upload|listdemo|connect
+02CA00	UI_UpdateUserinfo	xash3d/engine/client/dll_int/cl_gameui.c	1	0.17	bottomcolor
 02CBE0	SV_Init	xash3d/engine/server/sv_main.c	1	1.00	server.cfg
-02CFA0	CL_SendConsistencyInfo	xash3d/engine/client/parse/cl_parse.c	1	1.00	Unknown consistency type %i
-
+02CFA0	CL_SendConsistencyInfo	xash3d/engine/client/parse/cl_parse.c	1	1.00	Unknown consistency type %i\n
 02D350	CL_RegisterResources	xash3d/engine/client/parse/cl_parse.c	1	1.00	spawn %i %i
-02D490	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	2	1.50	Resource list corrupted.
-|Resource already linked
-
+02D490	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	2	1.50	Resource list corrupted.\n|Resource already linked\n
 02D580	SV_BatchUploadRequest	xash3d/engine/server/sv_custom.c	1	1.00	!MD5%s
 02D960	CL_SendConsistencyInfo	xash3d/engine/client/parse/cl_parse.c	1	0.50	models/
-02DC00	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	2	1.50	Resource list corrupted.
-|Resource already linked
-
-02DFE0	CL_ParseCustomization	xash3d/engine/client/parse/cl_parse.c	1	1.00	Bogus player index during customization parsing.
-
-02E0D5	CL_ParseCustomization	xash3d/engine/client/parse/cl_parse.c	1	1.00	Requesting %s from server
-
+02DC00	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	2	1.50	Resource list corrupted.\n|Resource already linked\n
+02DFE0	CL_ParseCustomization	xash3d/engine/client/parse/cl_parse.c	1	1.00	Bogus player index during customization parsing.\n
+02E0D5	CL_ParseCustomization	xash3d/engine/client/parse/cl_parse.c	1	1.00	Requesting %s from server\n
 02E780	SV_AllocPrivateData	xash3d/engine/server/sv_game.c	1	1.00	custom
-02FCC0	CL_ParseRestore	xash3d/engine/client/parse/cl_parse.c	1	1.00	Loading decals from %s
-
-0300C0	CL_WriteErrorMessage	xash3d/engine/client/cl_debug.c	2	2.00	buffer.dat|Wrote erroneous message to %s
-
-0301B0	CL_WriteMessageHistory	xash3d/engine/client/cl_debug.c	2	2.00	Last %i messages parsed.
-|%i %04i %s
-
-033C10	V_RefApplyOverview	xash3d/engine/client/cl_view.c	1	1.00	 Overview: Zoom %.2f, Map Origin (%.2f, %.2f, %.2f), Z Min %.2f, Z Max %.2f, Rotated %i
-
-033DE0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	9	5.00	player/geiger5.wav|weapons/explode5.wav|player/geiger6.wav|weapons/explode3.wav|player/geiger4.wav|player/geiger2.wav|pl
-035AC0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-035D60	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-035ED0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-0361F0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-036530	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-036880	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-036DD0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-036F00	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!
-
-038310	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.17	HudText
-03BF60	Cmd_Exec_f	xash3d/engine/common/cmd.c	2	1.00	couldn't exec %s
-|game.cfg
-03C560	Cmd_Init	xash3d/engine/common/cmd.c	2	1.50	stuffcmds|cmdlist
-03CB30	Cmd_ForwardToServer	xash3d/engine/common/cmd.c	2	1.50	setinfo|Can't "%s", not connected
-
+02FCC0	CL_ParseRestore	xash3d/engine/client/parse/cl_parse.c	1	1.00	Loading decals from %s\n
+0300C0	CL_WriteErrorMessage	xash3d/engine/client/cl_debug.c	2	2.00	Wrote erroneous message to %s\n|buffer.dat
+0301B0	CL_WriteMessageHistory	xash3d/engine/client/cl_debug.c	2	2.00	Last %i messages parsed.\n|%i %04i %s\n
+033C10	V_RefApplyOverview	xash3d/engine/client/cl_view.c	1	1.00	 Overview: Zoom %.2f, Map Origin (%.2f, %.2f, %.2f), Z Min %.2f, Z Max %.2f, Rotated %i\n
+033DE0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	9	5.00	player/geiger2.wav|player/geiger3.wav|player/geiger5.wav|weapons/explode4.wav|weapons/explode3.wav|player/geiger6.wav|we
+035AC0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+035D60	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+035ED0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+0361F0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+036530	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+036880	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+036DD0	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+036F00	R_TempSprite	xash3d/engine/client/cl_tent.c	1	1.00	No model %d!\n
+038310	CL_HudMessage	xash3d/engine/client/dll_int/cl_game.c	1	0.17	HudText
+03BF60	Cmd_Exec_f	xash3d/engine/common/cmd.c	2	1.00	couldn't exec %s\n|game.cfg
+03C560	Cmd_Init	xash3d/engine/common/cmd.c	2	1.50	cmdlist|stuffcmds
+03CB30	Cmd_ForwardToServer	xash3d/engine/common/cmd.c	2	1.50	setinfo|Can't "%s", not connected\n
 03F1B0	S_Init	xash3d/engine/client/sound/s_main.c	1	1.00	-nosound
-03FA00	Host_ValidateEngineFeatures	xash3d/engine/common/host.c	1	0.50	cstrike
+03FA00	SV_GetGameAppID	xash3d/engine/server/sv_cmds.c	1	0.50	cstrike
 03FA70	Cmd_CheckMapsList_R	xash3d/engine/common/con_utils.c	2	1.50	maps/*.bsp|maps/%s
-03FCA0	COM_Log	hlsdk/cl_dll/com_weapons.cpp	1	0.33	c:\hllog.txt
-040650	Con_Init	xash3d/engine/client/console.c	3	2.50	messagemode|toggleconsole|messagemode2
-041F90	Cvar_UpdateInfo	xash3d/engine/common/cvar.c	4	2.33	"%s" changed to "%s"
-|Server cvar "%s" = "%s"
-|fullserverinfo "%s"
-|***PROTECTED***
-042580	Cvar_CommandWithPrivilegeCheck	xash3d/engine/common/cvar.c	1	1.00	"%s" is "%s"
-
-0451E0	Delta_ParseField	xash3d/engine/common/net_encode.c	8	8.00	DT_STRING|DT_SHORT|DT_INTEGER|DT_ANGLE|DT_TIMEWINDOW_8|DT_BYTE|DT_TIMEWINDOW_BIG|DT_FLOAT
+03FCA0	COM_Log	hlsdk/ricochet/cl_dll/com_weapons.cpp	1	0.33	c:\hllog.txt
+040650	Con_Init	xash3d/engine/client/console.c	3	2.50	toggleconsole|messagemode|messagemode2
+041F90	Cvar_UpdateInfo	xash3d/engine/common/cvar.c	4	2.33	***PROTECTED***|"%s" changed to "%s"\n|fullserverinfo "%s"\n|Server cvar "%s" = "%s"\n
+042580	Cvar_CommandWithPrivilegeCheck	xash3d/engine/common/cvar.c	1	1.00	"%s" is "%s"\n
+0451E0	Delta_ParseField	xash3d/engine/common/net_encode.c	8	8.00	DT_INTEGER|DT_ANGLE|DT_STRING|DT_TIMEWINDOW_8|DT_FLOAT|DT_SHORT|DT_TIMEWINDOW_BIG|DT_BYTE
 045440	Delta_ParseTable	xash3d/engine/common/net_encode.c	2	2.00	DEFINE_DELTA_POST|DEFINE_DELTA
 046F40	Con_SetColor	xash3d/engine/client/console.c	1	1.00	%i %i %i
 04A0A0	Mod_LoadTextureData	xash3d/engine/common/mod_bmodel.c	1	1.00	scroll
-04E810	FillOutside	hlsdk/utils/qbsp2/outside.c	1	1.00	Couldn't open %s
-
+04E810	FillOutside	hlsdk/utils/qbsp2/outside.c	1	1.00	Couldn't open %s\n
 04F640	CL_InitLocal	xash3d/engine/client/cl_main.c	1	1.00	pointfile
-04FA70	SCR_TimeRefresh_f	xash3d/ref/gl/gl_backend.c	1	1.00	%f seconds (%f fps)
-
+04FA70	SCR_TimeRefresh_f	xash3d/ref/gl/gl_backend.c	1	1.00	%f seconds (%f fps)\n
 0559F0	SCR_Init	xash3d/engine/client/cl_scrn.c	2	2.00	sizeup|sizedown
-0590B0	HPAK_Extract_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file
-
-0596E0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Purported:  %s
-|HPAK_AddLump called with bogus lump, md5 mismatch
-|Actual   :  %s
-
-059D80	HPAK_RemoveLump	xash3d/engine/common/hpak.c	1	1.00	Removing %s from HPAK %s.
-
-05A380	HPAK_Extract_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file
-
-05A5E0	HPAK_Extract_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file
-
-05A880	HPAK_List_f	xash3d/engine/common/hpak.c	4	1.83	# Type Size FileName : MD5 Hash
-|%s is not an HPAK file
-|Contents for %s.
-|# of Entries:  %i
-
-05ABA0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	2	2.00	Purported:  %s
-|Actual   :  %s
-
-05B0F0	HPAK_List_f	xash3d/engine/common/hpak.c	3	1.33	# Type Size FileName : MD5 Hash
-|%s is not an HPAK file
-|# of Entries:  %i
-
-05B580	HPAK_Extract_f	xash3d/engine/common/hpak.c	4	3.33	%s is not an HPAK file
-|Extracting all lumps from %s.
-|Extracting lump %i from %s
-|Unable to extract data, size invalid:
-05BA60	HPAK_Init	xash3d/engine/common/hpak.c	4	4.00	hpklist|hpkextract|hpkremove|hpkval
-05BAB0	HPAK_CheckSize	xash3d/engine/common/hpak.c	1	1.00	Server: Size of %s > %f MB, deleting.
-
-05BC40	Host_EndGame	xash3d/engine/common/host.c	1	1.00	Host_EndGame: %s
-
-05BF00	CL_UpdateInfo	xash3d/engine/client/cl_main.c	1	0.50	setinfo "%s" "%s"
-
-05BFF0	Host_WriteConfig	xash3d/engine/common/con_utils.c	6	3.75	config.cfg|Couldn't write config.cfg.
-|+mlook
-|in_jlook|in_mlook|+jlook
-
-05C9D0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed
-
+0590B0	HPAK_List_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file\n
+0596E0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Actual   :  %s\n|Purported:  %s\n|HPAK_AddLump called with bogus lump, md5 mismatch\n
+059D80	HPAK_RemoveLump	xash3d/engine/common/hpak.c	1	1.00	Removing %s from HPAK %s.\n
+05A380	HPAK_List_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file\n
+05A5E0	HPAK_List_f	xash3d/engine/common/hpak.c	1	0.33	%s is not an HPAK file\n
+05A880	HPAK_List_f	xash3d/engine/common/hpak.c	4	1.83	Contents for %s.\n|# Type Size FileName : MD5 Hash\n|%s is not an HPAK file\n|# of Entries:  %i\n
+05ABA0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	2	2.00	Actual   :  %s\n|Purported:  %s\n
+05B0F0	HPAK_List_f	xash3d/engine/common/hpak.c	3	1.33	# Type Size FileName : MD5 Hash\n|%s is not an HPAK file\n|# of Entries:  %i\n
+05B580	HPAK_Extract_f	xash3d/engine/common/hpak.c	4	3.33	Unable to extract data, size invalid:  %s\n|Extracting lump %i from %s\n|%s is not an HPAK file\n|Extracting all lumps from
+05BA60	HPAK_Init	xash3d/engine/common/hpak.c	4	4.00	hpkextract|hpkval|hpkremove|hpklist
+05BAB0	HPAK_CheckSize	xash3d/engine/common/hpak.c	1	1.00	Server: Size of %s > %f MB, deleting.\n
+05BC40	Host_EndGame	xash3d/engine/common/host.c	1	1.00	Host_EndGame: %s\n
+05BF00	CL_UpdateInfo	xash3d/engine/client/cl_main.c	1	0.50	setinfo "%s" "%s"\n
+05BFF0	Host_WriteConfig	xash3d/engine/common/con_utils.c	6	3.75	+jlook\n|in_jlook|Couldn't write config.cfg.\n|config.cfg|+mlook\n|in_mlook
+05C9D0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed\n
 05D710	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_hblood|violence_ablood
-05D9E0	SCR_Init	xash3d/engine/client/cl_scrn.c	1	1.00	-toconsole
-05DDA0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed
-
-05E530	SV_Stats_f	xash3d/engine/server/sv_cmds.c	1	1.00	%5.2f %5.2f %5.2f %7i %5i %7.2f %7i
-
+05D9E0	Cvar_Init	xash3d/engine/common/cvar.c	1	1.00	cvarlist
+05DDA0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed\n
+05E530	SV_Stats_f	xash3d/engine/server/sv_cmds.c	1	1.00	%5.2f %5.2f %5.2f %7i %5i %7.2f %7i\n
 05F830	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	de_dust
 05FA20	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	de_dust
-05FD50	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	random
+05FD50	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	1	0.25	random
 060290	Cmd_GetSavesList	xash3d/engine/common/con_utils.c	1	1.00	%s*.sav
 0607D0	SaveBuildComment	xash3d/engine/server/sv_save.c	1	1.00	%-64.64s %02d:%02d
-060AF0	IsValidSave	xash3d/engine/server/sv_save.c	3	3.00	Can't save multiplayer games.
-|Can't savegame with a dead player
-|Not playing a local game.
-
-060D20	SaveGameSlot	xash3d/engine/server/sv_save.c	2	0.53	GameHeader|autosave
+060AF0	IsValidSave	xash3d/engine/server/sv_save.c	3	3.00	Not playing a local game.\n|Can't savegame with a dead player\n|Can't save multiplayer games.\n
+060D20	SaveGameSlot	xash3d/engine/server/sv_save.c	2	0.53	autosave|GameHeader
 061140	SV_Save_f	xash3d/engine/server/sv_cmds.c	1	1.00	GAMESAVED
-0611E0	SV_GetSaveComment	xash3d/engine/server/sv_save.c	1	0.20	autosave
-061220	SaveGameSlot	xash3d/engine/server/sv_save.c	1	0.33	GameHeader
-061450	pfnEndSection	xash3d/engine/server/sv_game.c	1	1.00	
-disconnect
-
-061680	ParseSaveTables	xash3d/engine/server/sv_save.c	4	2.00	Save Header|LIGHTSTYLE|ADJACENCY|ETABLE
-061E50	LoadSaveData	xash3d/engine/server/sv_save.c	1	0.50	Loading game from %s...
-
-062110	ParseSaveTables	xash3d/engine/server/sv_save.c	4	2.00	Save Header|LIGHTSTYLE|ADJACENCY|ETABLE
-0625A0	LoadGameState	xash3d/engine/server/sv_save.c	7	1.50	sv_skyname|sv_skycolor_r|sv_skyvec_y|sv_skyvec_x|sv_skycolor_g|sv_skyvec_z|sv_skycolor_b
-062A30	CreateEntitiesInRestoreList	xash3d/engine/server/sv_save.c	1	1.00	ENTITY IS NOT A PLAYER: %d
-
-063D10	SV_KickPlayer	xash3d/engine/server/sv_client.c	1	1.00	The local player cannot be kicked!
-
-063F70	SV_KickPlayer	xash3d/engine/server/sv_client.c	1	1.00	The local player cannot be kicked!
-
-064720	pfnEndSection	xash3d/engine/server/sv_game.c	1	1.00	
-disconnect
-
-064D80	CL_InitLocal	xash3d/engine/client/cl_main.c	5	4.00	startdemos|reconnect|setinfo|noclip|notarget
+0611E0	SaveGameSlot	xash3d/engine/server/sv_save.c	1	0.20	autosave
+061220	SV_GetSaveComment	xash3d/engine/server/sv_save.c	1	0.33	GameHeader
+061450	pfnEndSection	xash3d/engine/server/sv_game.c	1	1.00	\ndisconnect\n
+061680	SaveGameState	xash3d/engine/server/sv_save.c	4	2.00	ADJACENCY|ETABLE|Save Header|LIGHTSTYLE
+061E50	SV_LoadGame	xash3d/engine/server/sv_save.c	1	0.50	Loading game from %s...\n
+062110	SaveGameState	xash3d/engine/server/sv_save.c	4	2.00	ADJACENCY|ETABLE|Save Header|LIGHTSTYLE
+0625A0	SV_LoadFromFile	xash3d/engine/server/sv_game.c	7	1.50	sv_skyvec_x|sv_skyname|sv_skycolor_b|sv_skycolor_r|sv_skyvec_y|sv_skycolor_g|sv_skyvec_z
+062A30	CreateEntitiesInRestoreList	xash3d/engine/server/sv_save.c	1	1.00	ENTITY IS NOT A PLAYER: %d\n
+063D10	SV_KickPlayer	xash3d/engine/server/sv_client.c	1	1.00	The local player cannot be kicked!\n
+063F70	SV_KickPlayer	xash3d/engine/server/sv_client.c	1	1.00	The local player cannot be kicked!\n
+064720	pfnEndSection	xash3d/engine/server/sv_game.c	1	1.00	\ndisconnect\n
+064D80	CL_InitLocal	xash3d/engine/client/cl_main.c	5	4.00	notarget|reconnect|noclip|setinfo|startdemos
 0650D0	Mod_InitStudioAPI	xash3d/engine/common/mod_studio.c	1	1.00	Server_GetBlendingInterface
 065540	Info_IsKeyImportant	xash3d/engine/common/infostring.c	2	0.50	bottomcolor|cl_updaterate
 065760	Info_SetValueForStarKey	xash3d/engine/common/infostring.c	1	1.00	\%s\%s
 065CD0	Key_KeynumToString	xash3d/engine/client/input/in_keys.c	1	1.00	<KEY NOT FOUND>
-0661F0	Key_WriteBindings	xash3d/engine/client/input/in_keys.c	1	1.00	bind "%s" "%s"
-
+0661F0	Key_WriteBindings	xash3d/engine/client/input/in_keys.c	1	1.00	bind "%s" "%s"\n
 0662B0	Key_Init	xash3d/engine/client/input/in_keys.c	2	2.00	unbind|unbindall
-066510	Key_Event	xash3d/engine/client/input/in_keys.c	1	1.00	%s is unbound.
-
-0680F0	CL_NetRequestPlayers	xash3d/engine/client/cl_main.c	4	3.50	players|p%itime|p%iname|p%ifrags
-068510	SV_AddToMaster	xash3d/engine/server/sv_main.c	2	1.00	secure|protocol
+066510	Key_AddKeyCommands	xash3d/engine/client/input/in_keys.c	1	1.00	-%s %i\n
+0680F0	CL_NetRequestPlayers	xash3d/engine/client/cl_main.c	4	3.50	p%iname|p%itime|players|p%ifrags
+068510	SV_AddToMaster	xash3d/engine/server/sv_main.c	2	1.00	protocol|secure
 068930	NET_AdrToString	xash3d/engine/common/net_ws.c	1	1.00	%i.%i.%i.%i:%i
-0698D0	Netchan_TransmitBits	xash3d/engine/common/net_chan.c	1	1.00	 %s --> sz=%i seq=%i ack=%i rel=%i tm=%f
-
-06A2C0	Netchan_Process	xash3d/engine/common/net_chan.c	3	3.00	 %s <-- sz=%i seq=%i ack=%i rel=%i tm=%f
-|%s:duplicate packet %i at %i
-|%s:out of order packet %i at %i
-
+0698D0	Netchan_TransmitBits	xash3d/engine/common/net_chan.c	1	1.00	 %s --> sz=%i seq=%i ack=%i rel=%i tm=%f\n
+06A2C0	Netchan_Process	xash3d/engine/common/net_chan.c	3	3.00	%s:out of order packet %i at %i\n| %s <-- sz=%i seq=%i ack=%i rel=%i tm=%f\n|%s:duplicate packet %i at %i\n
 06B520	NET_AdrToString	xash3d/engine/common/net_ws.c	2	1.25	loopback|%i.%i.%i.%i:%i
-06B610	NET_BaseAdrToString	xash3d/engine/common/net_ws.c	2	0.75	%i.%i.%i.%i|loopback
-06B7F0	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	1	0.20	localhost
-06B8B0	NET_ErrorString	xash3d/engine/common/net_ws_private.h	45	45.00	WSAECONNREFUSED|WSAHOST_NOT_FOUND|WSAETOOMANYREFS|WSAEOPNOTSUPP|WSANO_DATA|WSAEFAULT|WSAEADDRINUSE|WSAEDISCON|WSAENETUNR
+06B610	NET_BaseAdrToString	xash3d/engine/common/net_ws.c	2	0.75	loopback|%i.%i.%i.%i
+06B7F0	NET_StringToAdrEx	xash3d/engine/common/net_ws.c	1	0.20	localhost
+06B8B0	NET_ErrorString	xash3d/engine/common/net_ws_private.h	45	45.00	WSAEADDRINUSE|WSAETOOMANYREFS|WSAEISCONN|WSAENETRESET|WSAECONNREFUSED|WSAESOCKTNOSUPPORT|WSAENOPROTOOPT|WSAENETUNREACH|W
 06BD50	NET_AdjustLag	xash3d/engine/common/net_ws.c	1	1.00	fakelag
 06BF20	NET_LagPacket	xash3d/engine/common/net_ws.c	1	1.00	fakeloss
-06C1A0	NET_GetLong	xash3d/engine/common/net_ws.c	2	2.00	<-- Split packet restart %i count %i seq
-|Split packet too large! %d bytes
-
-06CDE0	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	1	0.20	localhost
-06CFD0	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	1	0.20	localhost
-06D150	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	3	2.20	net_address|localhost|TCP/IP Disabled.
-
+06C1A0	NET_GetLong	xash3d/engine/common/net_ws.c	2	2.00	<-- Split packet restart %i count %i seq\n|Split packet too large! %d bytes\n
+06CDE0	NET_StringToAdrEx	xash3d/engine/common/net_ws.c	1	0.20	localhost
+06CFD0	NET_StringToAdrEx	xash3d/engine/common/net_ws.c	1	0.20	localhost
+06D150	NET_DetermineLocalAddress	xash3d/engine/common/net_ws.c	3	2.20	localhost|net_address|TCP/IP Disabled.\n
 06D530	NET_Init	xash3d/engine/common/net_ws.c	2	2.00	-clockwindow|hostport
 06DFE0	NetGraph_DrawTextFields	xash3d/engine/client/cl_netgraph.c	1	1.00	%.1f fps
 06E4B0	KB_Init	hlsdk/dmc/cl_dll/input.cpp	1	0.25	in_graph
 0728A0	le_struct_begin	xash3d/engine/common/mod_bmodel.c	2	1.25	lightmaps|models
-076970	pfnClientPrintf	xash3d/engine/server/sv_game.c	1	1.00	tried to sprint to a non-client
-
-077C50	pfnClientCommand	xash3d/engine/server/sv_game.c	1	1.00	Tried to stuff bad command %s
-
-078010	SquadRecruit	hlsdk/dlls/squadmonster.cpp	1	0.50	netname
-079D70	SV_FakeConnect	xash3d/engine/server/sv_client.c	2	1.17	bottomcolor|gordon
+076970	pfnClientPrintf	xash3d/engine/server/sv_game.c	1	1.00	tried to sprint to a non-client\n
+077C50	pfnClientCommand	xash3d/engine/server/sv_game.c	1	1.00	Tried to stuff bad command %s\n
+078010	CallForHelp	hlsdk/dlls/islave.cpp	1	0.50	netname
+079D70	SV_FakeConnect	xash3d/engine/server/sv_client.c	2	1.17	gordon|bottomcolor
 07B620	SV_AllocPrivateData	xash3d/engine/server/sv_game.c	1	1.00	custom
-07ED30	GL4ES_GetProcAddress	xash3d/ref/gl/gl_opengl.c	1	1.00	glShadeModel
-08CB50	CStudioModelRenderer::StudioSetupBones	hlsdk/dmc/cl_dll/StudioModelRenderer.cpp	1	0.17	Bip01 Spine
-08F830	BotProfileManager::Init	hlsdk/game_shared/bot/bot_profile.cpp	1	0.25	models/player/%s/%s.mdl
-090B10	CStudioModelRenderer::StudioCalcAttachments	hlsdk/cl_dll/StudioModelRenderer.cpp	1	0.33	Too many attachments on %s
-
-092880	PrintBSPFileSizes	hlsdk/utils/common/bsplib.c	1	0.25	models
-092D90	BotProfileManager::Init	hlsdk/game_shared/bot/bot_profile.cpp	1	0.25	models/player/%s/%s.mdl
+07ED30	gl_ReadPixels	xash3d/ref/gl/gnm_shim/gnm_shim.c	1	1.00	glReadPixels
+08CB50	R_StudioSetupBones	xash3d/ref/soft/r_studio.c	1	0.17	Bip01 Spine
+08F830	R_StudioSetupPlayerModel	xash3d/ref/soft/r_studio.c	1	0.25	models/player/%s/%s.mdl
+090B10	CStudioModelRenderer::StudioCalcAttachments	hlsdk/cl_dll/StudioModelRenderer.cpp	1	0.33	Too many attachments on %s\n
+092880	PrintBSPFileSizes	hlsdk/utils/common/bspfile.c	1	0.25	models
+092D90	R_StudioSetupPlayerModel	xash3d/ref/soft/r_studio.c	1	0.25	models/player/%s/%s.mdl
 094090	Log_Printf	xash3d/engine/server/sv_log.c	1	1.00	log %s
-094240	Log_PrintServerVars	xash3d/engine/server/sv_log.c	3	2.50	Server cvars end
-|Server cvars start
-|Server cvar "%s" = "%s"
-
-0942A0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed
-
-0942E0	Log_Open	xash3d/engine/server/sv_log.c	8	8.00	logsdir|*gamedir|Unable to open logfiles under %s
-Logging disabled
-|%s%03i.log|Server logging data to file %s
-|Server lo
-095A77	SV_Status_f	xash3d/engine/server/sv_cmds.c	1	0.50	%i users
-
-098200	SV_New_f	xash3d/engine/server/sv_client.c	2	1.33	fullserverinfo "%s"
-|Connection rejected by game
-
+094240	Log_PrintServerVars	xash3d/engine/server/sv_log.c	3	2.50	Server cvars start\n|Server cvars end\n|Server cvar "%s" = "%s"\n
+0942A0	Log_Close	xash3d/engine/server/sv_log.c	1	1.00	Log file closed\n
+0942E0	Log_Open	xash3d/engine/server/sv_log.c	8	8.00	*gamedir|Server logging data to file %s\n|%s%03i.log|%s/L%02i%02i|Server logging data to console.\n|Unable to open logfile
+095A77	SV_Status_f	xash3d/engine/server/sv_cmds.c	1	0.50	%i users\n
+098200	SV_New_f	xash3d/engine/server/sv_client.c	2	1.33	fullserverinfo "%s"\n|Connection rejected by game\n
 098520	SV_SendRes_f	xash3d/engine/server/sv_client.c	1	1.00	SendResources
 098610	SV_Status2_f	xash3d/engine/server/sv_cmds.c	1	1.00	Spawning
 098A40	CL_ErrorMsg	xash3d/engine/client/cl_main.c	1	1.00	BADPASSWORD
 098E70	CL_SendGoldSrcConnectPacket	xash3d/engine/client/cl_main.c	1	1.00	unique
 0991D0	SV_UserinfoChanged	xash3d/engine/server/sv_client.c	1	1.00	unnamed
-0994D0	SV_ConnectClient	xash3d/engine/server/sv_client.c	1	1.00	%s:reconnect
-
-09A480	SV_AddToMaster	xash3d/engine/server/sv_main.c	4	1.67	secure|password|players|protocol
-09BBC0	SV_RemoteCommand	xash3d/engine/server/sv_client.c	2	2.00	Rcon: "%s" from "%s"
-|Rcon from %s:
-%s
-
+0994D0	SV_ConnectClient	xash3d/engine/server/sv_client.c	1	1.00	%s:reconnect\n
+09A480	SV_AddToMaster	xash3d/engine/server/sv_main.c	4	1.67	protocol|players|secure|password
+09BBC0	SV_RemoteCommand	xash3d/engine/server/sv_client.c	2	2.00	Rcon: "%s" from "%s"\n|Rcon from %s:\n%s\n
 09BE50	CL_InitLocal	xash3d/engine/client/cl_main.c	1	1.00	connect
-09C280	SV_ProcessFile	xash3d/engine/server/sv_main.c	1	1.00	Ignoring non-customization file upload of %s
-
-09C2B0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Purported:  %s
-|HPAK_AddLump called with bogus lump, md5 mismatch
-|Actual   :  %s
-
-09C860	SV_DropTimedOutClient	xash3d/engine/server/sv_main.c	1	1.00	%s timed out
-
-09E3F0	SV_SendClientMessages	xash3d/engine/server/sv_frame.c	1	1.00	%s overflowed
-
-09E6C0	SV_UserinfoChanged	xash3d/engine/server/sv_client.c	3	2.33	console|unnamed|cl_updaterate
+09C280	SV_ProcessFile	xash3d/engine/server/sv_main.c	1	1.00	Ignoring non-customization file upload of %s\n
+09C2B0	CL_BeginUpload_f	xash3d/engine/client/cl_main.c	3	3.00	Actual   :  %s\n|Purported:  %s\n|HPAK_AddLump called with bogus lump, md5 mismatch\n
+09C860	SV_DropTimedOutClient	xash3d/engine/server/sv_main.c	1	1.00	%s timed out\n
+09E3F0	SV_SendClientMessages	xash3d/engine/server/sv_frame.c	1	1.00	%s overflowed\n
+09E6C0	SV_UserinfoChanged	xash3d/engine/server/sv_client.c	3	2.33	cl_updaterate|unnamed|console
 09FC00	SV_ActivateServer	xash3d/engine/server/sv_init.c	1	1.00	sv_newunit
-09FEF0	SV_SpawnServer	xash3d/engine/server/sv_init.c	3	1.45	maps/%s.bsp|Loading map "%s"
-|deathmatch
+09FEF0	SV_SpawnServer	xash3d/engine/server/sv_init.c	3	1.45	deathmatch|maps/%s.bsp|Loading map "%s"\n
 0A0F90	SV_BanID_f	xash3d/engine/server/sv_filter.c	1	1.00	STEAM_
-0A1350	SV_AddIP_f	xash3d/engine/server/sv_filter.c	1	1.00	The server operator has added you to banned list
-
-0A16E0	SV_ListIP_f	xash3d/engine/server/sv_filter.c	1	1.00	IP filter list:
-
-0A1960	SV_SetupClients	xash3d/engine/server/sv_init.c	1	0.25	deathmatch
-0A1B00	CL_ClientConnect	xash3d/engine/client/cl_main.c	1	0.33	challenge
-0A2090	SV_InitIPFilter	xash3d/engine/server/sv_filter.c	3	3.00	listip|removeip|writeip
+0A1350	SV_AddIP_f	xash3d/engine/server/sv_filter.c	1	1.00	The server operator has added you to banned list\n
+0A16E0	SV_ListIP_f	xash3d/engine/server/sv_filter.c	1	1.00	IP filter list:\n
+0A1960	SV_SpawnServer	xash3d/engine/server/sv_init.c	1	0.25	deathmatch
+0A1B00	SV_ConnectClient	xash3d/engine/server/sv_client.c	1	0.33	challenge
+0A2090	SV_InitIPFilter	xash3d/engine/server/sv_filter.c	3	3.00	writeip|listip|removeip
 0A2A90	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
 0A2B90	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
-0A3B00	SV_CheckVelocity	xash3d/engine/server/sv_phys.c	2	2.00	Got a NaN velocity on %s
-|Got a NaN origin on %s
-
-0A75C0	SV_CheckFile	xash3d/engine/server/sv_custom.c	1	1.00	upload "!MD5%s"
-
-0A7790	SV_CreateCustomizationList	xash3d/engine/server/sv_custom.c	2	2.00	Ignoring custom decal from %s
-|Ignoring invalid custom decal from %s
-
-0A7AE0	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	1	0.50	Resource already linked
-
-0A7CD0	SV_BatchUploadRequest	xash3d/engine/server/sv_custom.c	2	2.00	!MD5%s|Non customization in upload queue!
-
-0A7DF0	CL_AddToResourceList	xash3d/engine/client/cl_custom.c	1	0.50	Resource already linked
-
-0AA680	SV_KillOperatorCommands	xash3d/engine/server/sv_cmds.c	1	0.50	status
-0AC090	UTIL_TextureHit	regamedll/regamedll/dlls/util.cpp	1	0.50	FATAL ERROR (shutting down): %s
-
-0AC4F0	COM_FunctionFromName	xash3d/engine/platform/win32/lib_win.c	1	1.00	Can't find proc: %s
-
-0AC610	FS_ParseGenericGameInfo	xash3d/filesystem/gameinfo.c	5	3.67	secure|url_dl|url_info|fallback_dir|version
+0A3B00	SV_CheckVelocity	xash3d/engine/server/sv_phys.c	2	2.00	Got a NaN velocity on %s\n|Got a NaN origin on %s\n
+0A75C0	SV_CheckFile	xash3d/engine/server/sv_custom.c	1	1.00	upload "!MD5%s"\n
+0A7790	SV_CreateCustomizationList	xash3d/engine/server/sv_custom.c	2	2.00	Ignoring invalid custom decal from %s\n|Ignoring custom decal from %s\n
+0A7AE0	SV_AddToResourceList	xash3d/engine/server/sv_custom.c	1	0.50	Resource already linked\n
+0A7CD0	SV_BatchUploadRequest	xash3d/engine/server/sv_custom.c	2	2.00	!MD5%s|Non customization in upload queue!\n
+0A7DF0	SV_AddToResourceList	xash3d/engine/server/sv_custom.c	1	0.50	Resource already linked\n
+0AA680	SV_InitOperatorCommands	xash3d/engine/server/sv_cmds.c	1	0.50	status
+0AC090	SV_SysError	xash3d/engine/server/sv_game.c	1	0.50	FATAL ERROR (shutting down): %s\n
+0AC4F0	COM_FunctionFromName	xash3d/engine/platform/win32/lib_win.c	1	1.00	Can't find proc: %s\n
+0AC610	FS_ParseGenericGameInfo	xash3d/filesystem/gameinfo.c	5	3.67	fallback_dir|version|url_dl|url_info|secure
 0AC820	ID_ProcessFiles	xash3d/engine/client/identification.c	1	0.50	%s/%s/%s
-0AED30	Host_Main	xash3d/engine/common/host.c	1	1.00	exec config.cfg
-
+0AED30	Host_Main	xash3d/engine/common/host.c	1	1.00	exec config.cfg\n
 0AF1F0	Con_VidInit	xash3d/engine/client/console.c	1	1.00	loading
-0AFD60	TEX_InitFromWad	hlsdk/utils/qcsg/textures.c	2	2.00	TEX_InitFromWad: %s isn't a wadfile|WARNING: couldn't open %s
-
-0B0130	SafeWrite	hlsdk/utils/common/cmdlib.c	1	0.50	File read failure
+0AFD60	TEX_InitFromWad	hlsdk/utils/qcsg/textures.c	2	2.00	WARNING: couldn't open %s\n|TEX_InitFromWad: %s isn't a wadfile
+0B0130	SafeRead	hlsdk/utils/common/cmdlib.c	1	0.50	File read failure
 0B01F0	FindMiptex	hlsdk/utils/qcsg/textures.c	1	1.00	Exceeded MAX_MAP_TEXTURES
-0B07F0	CGameText::KeyValue	hlsdk/dmc/dlls/maprules.cpp	3	0.75	color2|fxtime|effect
+0B07F0	CGameText::KeyValue	regamedll/regamedll/dlls/maprules.cpp	3	0.75	fxtime|color2|effect
 0B2E10	Info_SetValueForStarKey	xash3d/engine/common/infostring.c	1	1.00	\%s\%s
-0BC900	CL_ListDemo_f	xash3d/engine/client/cl_demo.c	1	0.17	normal
-0BF340	CCSBotManager::BotAddCommand	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
-0BF470	Host_ValidateEngineFeatures	xash3d/engine/common/host.c	1	0.50	cstrike
+0BC900	BuildLadders	hlsdk/game_shared/bot/nav_area.cpp	1	0.17	normal
+0BF340	CCSBotManager::MaintainBotQuota	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
+0BF470	SV_GetGameAppID	xash3d/engine/server/sv_cmds.c	1	0.50	cstrike
 0C2710	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	2.00	cycler_sprite|env_beam
-0C3B10	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.20	info_player_coop
+0C3B10	CHudSpectator::SetSpectatorStartPosition	hlsdk/cl_dll/hud_spectator.cpp	1	0.20	info_player_coop
 0C8650	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
 0C8960	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
 0C8B10	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
 0CF890	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	Location
-0D72A0	SV_GetResourceTypeName	xash3d/engine/server/sv_init.c	1	0.50	generic
-0D8060	CStripWeapons::Use	regamedll/regamedll/dlls/player.cpp	2	0.37	item_assaultsuit|item_kevlar
+0D72A0	COM_ResourceTypeFromIndex	xash3d/engine/common/hpak.c	1	0.50	generic
+0D8060	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.37	item_assaultsuit|item_kevlar
 0DEC60	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.83	weapon_usp|weapon_glock18
-0E2B20	CCSBotManager::BotAddCommand	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
-0E2D20	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	random
-0E7040	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	random
-0F07D0	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	2.25	mp_freezetime|mp_roundtime|mp_friendlyfire
+0E2B20	CCSBotManager::MaintainBotQuota	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
+0E2D20	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	1	0.25	random
+0E7040	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	1	0.25	random
+0F07D0	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	2.25	mp_freezetime|mp_friendlyfire|mp_roundtime
 0F4CD0	CSCR_ParseHeader	xash3d/engine/common/cfgscript.c	1	1.00	VERSION
-0F5890	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	random
+0F5890	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	1	0.25	random
 0F7070	SV_StatusGetUniqueID	xash3d/engine/server/sv_cmds.c	1	0.50	UNKNOWN
-0F7130	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	random
+0F7130	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	1	0.25	random
 1013E0	Test_VOX_ParseString	xash3d/engine/client/sound/s_vox.c	2	1.50	_period|_comma
-101AE0	SENTENCEG_Init	hlsdk/dmc/dlls/sound.cpp	1	0.25	sound/sentences.txt
-102DB0	CVoiceGameMgr::Init	regamedll/regamedll/game_shared/voice_gamemgr.cpp	3	1.70	VoiceMask|sprites/voiceicon.spr|ReqState
-102F40	CVoiceGameMgr::ClientCommand	hlsdk/game_shared/voice_gamemgr.cpp	5	2.25	CVoiceGameMgr::ClientCommand: VModEnable (%d)
-|CVoiceGameMgr::ClientCommand: cmd %s from invalid client (%d)
-|CVoiceGame
+101AE0	SENTENCEG_Init	regamedll/regamedll/dlls/sound.cpp	1	0.25	sound/sentences.txt
+102DB0	CVoiceGameMgr::Init	regamedll/regamedll/game_shared/voice_gamemgr.cpp	3	1.70	VoiceMask|ReqState|sprites/voiceicon.spr
+102F40	CVoiceGameMgr::ClientCommand	regamedll/regamedll/game_shared/voice_gamemgr.cpp	5	2.25	CVoiceGameMgr::ClientCommand: VModEnable (%d)\n|CVoiceGameMgr::ClientCommand: invalid index (%d)\n|VModEnable|CVoiceGameMg
 1030E0	VoiceGameMgr_RegisterCVars	regamedll/regamedll/game_shared/voice_gamemgr.cpp	1	0.50	sv_alltalk
 110030	SV_Init	xash3d/engine/server/sv_main.c	1	1.00	listenserver.cfg
-116AA0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	49	26.55	TeamScore|Battery|ScoreAttrib|HideWeapon|AllowSpec|GameTitle|HostageK|StatusText|VGUIMenu|Geiger|CurWeapon|ScoreInfo|Rou
-116F60	GetCSModelName	regamedll/regamedll/dlls/player.cpp	31	10.75	models/w_tmp.mdl|models/w_scout.mdl|models/w_flashbang.mdl|models/w_ump45.mdl|models/w_aug.mdl|models/w_mac10.mdl|models
-117110	CBasePlayer::SetPlayerModel	regamedll/regamedll/dlls/player.cpp	3	1.00	terror|arctic|guerilla
+116AA0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	49	26.55	HudText|AmmoPickup|ServerName|AllowSpec|DeathMsg|ScreenShake|StatusValue|TeamScore|BarTime|Flashlight|ArmorType|HostageK
+116F60	GetCSModelName	regamedll/regamedll/dlls/player.cpp	31	10.75	models/w_flashbang.mdl|models/w_g3sg1.mdl|models/w_galil.mdl|models/w_smokegrenade.mdl|models/w_aug.mdl|models/w_usp.mdl
+117110	CBasePlayer::SetPlayerModel	regamedll/regamedll/dlls/player.cpp	3	1.00	guerilla|terror|arctic
 117250	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	#Game_radio
-1174D0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	8	3.67	player/bhit_flesh-2.wav|player/bhit_helmet-1.wav|player/bhit_kevlar-1.wav|player/bhit_flesh-3.wav|player/headshot1.wav|p
-1176E0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	4	2.00	player/die3.wav|player/death6.wav|player/die1.wav|player/die2.wav
-117880	CBaseEntity::HitShield	regamedll/regamedll/dlls/cbase.cpp	2	2.00	weapons/ric_metal-2.wav|weapons/ric_metal-1.wav
-117D00	CHalfLifeMultiplay::DeathNotice	hlsdk/ricochet/dlls/multiplay_gamerules.cpp	1	0.25	monster_
-117DC0	LogAttack	regamedll/regamedll/dlls/player.cpp	1	1.00	"%s<%i><%s><%s>" attacked "%s<%i><%s><%s>" with "%s" (damage "%d") (damage_armor "%d") (health "%d") (armor "%d")
-
+1174D0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	8	3.67	player/bhit_kevlar-1.wav|player/headshot1.wav|player/bhit_flesh-3.wav|player/bhit_helmet-1.wav|player/headshot3.wav|play
+1176E0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	4	2.00	player/die1.wav|player/death6.wav|player/die2.wav|player/die3.wav
+117880	CBaseEntity::HitShield	regamedll/regamedll/dlls/cbase.cpp	2	2.00	weapons/ric_metal-1.wav|weapons/ric_metal-2.wav
+117D00	CBasePlayer::GetKillerWeaponName	regamedll/regamedll/dlls/player.cpp	1	0.25	monster_
+117DC0	LogAttack	regamedll/regamedll/dlls/player.cpp	1	1.00	"%s<%i><%s><%s>" attacked "%s<%i><%s><%s>" with "%s" (damage "%d") (damage_armor "%d") (health "%d") (armor "%d")\n
 117EB0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	2.00	#Game_teammate_attack|#Hint_try_not_to_injure_teammates
-118AF0	CWeaponBox::PackAmmo	regamedll/regamedll/dlls/weapons.cpp	1	0.33	NULL String in PackAmmo!
-
-118D00	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	3	1.17	weapon_knife|weapon_usp|weapon_glock18
+118AF0	CWeaponBox::PackAmmo	hlsdk/dmc/dlls/weapons.cpp	1	0.33	NULL String in PackAmmo!\n
+118D00	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	3	1.17	weapon_usp|weapon_glock18|weapon_knife
 119250	BuyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	1	0.33	buyzone
-1192B0	BuyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.53	buyzone|slot10
-
+1192B0	BuyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.53	buyzone|slot10\n
 119310	BombTargetFlash_Set	regamedll/regamedll/dlls/player.cpp	1	1.00	#Hint_you_are_in_targetzone
 1193D0	RescueZoneIcon_Set	regamedll/regamedll/dlls/player.cpp	2	1.50	rescue|#Hint_hostage_rescue_zone
-1194A0	RescueZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.70	rescue|slot10
-
+1194A0	RescueZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.70	rescue|slot10\n
 119500	EscapeZoneIcon_Set	regamedll/regamedll/dlls/player.cpp	2	1.17	escape|#Hint_terrorist_escape_zone
-1195D0	EscapeZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.37	escape|slot10
-
-119630	VIP_SafetyZoneIcon_Set	regamedll/regamedll/dlls/player.cpp	3	2.50	#Hint_ct_vip_zone|vipsafety|#Hint_terrorist_vip_zone
-119760	VIP_SafetyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.70	slot10
-|vipsafety
-119820	CHalfLifeMultiplay::DeathNotice	hlsdk/ricochet/dlls/multiplay_gamerules.cpp	1	0.25	monster_
+1195D0	EscapeZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.37	escape|slot10\n
+119630	VIP_SafetyZoneIcon_Set	regamedll/regamedll/dlls/player.cpp	3	2.50	#Hint_terrorist_vip_zone|#Hint_ct_vip_zone|vipsafety
+119760	VIP_SafetyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	2	0.70	vipsafety|slot10\n
+119820	CBasePlayer::GetKillerWeaponName	regamedll/regamedll/dlls/player.cpp	1	0.25	monster_
 1198F0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	#Hint_cannot_play_because_tk
-11A340	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	3	3.00	gut_flinch|crouch_die|head_flinch
-11B960	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Became_VIP"
-
+11A340	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	3	3.00	gut_flinch|head_flinch|crouch_die
+11B960	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Became_VIP"\n
 11BA20	GetTeamName	regamedll/regamedll/dlls/client.h	3	1.03	TERRORIST|SPECTATOR|UNASSIGNED
-11BF50	SoundPointerForIndex	hlsdk/dlls/soundent.cpp	2	0.50	SoundPointerForIndex() - Index too large!
-|SoundPointerForIndex() - Index < 0!
-
+11BF50	SoundPointerForIndex	hlsdk/dlls/soundent.cpp	2	0.50	SoundPointerForIndex() - Index < 0!\n|SoundPointerForIndex() - Index too large!\n
 11C460	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	weapon_shieldgun
-11C9E0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	0.50	models/w_c4.mdl
-11CD10	CBasePlayer::PlayerUse	regamedll/regamedll/dlls/player.cpp	1	0.25	plats/vehicle_ignition.wav
-11CFF0	CBasePlayer::HostageUsed	regamedll/regamedll/dlls/player.cpp	2	2.00	#Hint_use_hostage_to_stop_him|#Hint_lead_hostage_to_rescue_point
-11D130	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.33	func_train
-11D430	CBasePlayer::SendWeatherInfo	regamedll/regamedll/dlls/player.cpp	4	4.00	func_rain|env_rain|func_snow|env_snow
-11D5E0	CBasePlayer::CanPlayerBuy	regamedll/regamedll/dlls/player.cpp	2	2.00	#Cant_buy|mp_buytime
-11D6F0	CBasePlayer::CanPlayerBuy	regamedll/regamedll/dlls/player.cpp	5	5.00	mp_buytime|#CT_cant_buy|#Terrorist_cant_buy|#Cant_buy|#VIP_cant_buy
-11D930	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	2.00	#Game_idle_kick|#Hint_press_buy_to_purchase
-11E3F0	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.33	Client lost reserved sound!
-
+11C9E0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.50	models/w_c4.mdl
+11CD10	ClientPrecache	hlsdk/dlls/client.cpp	1	0.25	plats/vehicle_ignition.wav
+11CFF0	CBasePlayer::HostageUsed	regamedll/regamedll/dlls/player.cpp	2	2.00	#Hint_lead_hostage_to_rescue_point|#Hint_use_hostage_to_stop_him
+11D130	CBasePlayer::Jump	hlsdk/dlls/player.cpp	1	0.33	func_train
+11D430	CBasePlayer::SendWeatherInfo	regamedll/regamedll/dlls/player.cpp	4	4.00	func_rain|func_snow|env_snow|env_rain
+11D5E0	CBasePlayer::CanPlayerBuy	regamedll/regamedll/dlls/player.cpp	2	2.00	mp_buytime|#Cant_buy
+11D6F0	CBasePlayer::CanPlayerBuy	regamedll/regamedll/dlls/player.cpp	5	5.00	#Cant_buy|#VIP_cant_buy|#Terrorist_cant_buy|#CT_cant_buy|mp_buytime
+11D930	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	2.00	#Hint_press_buy_to_purchase|#Game_idle_kick
+11E3F0	CBasePlayer::UpdatePlayerSound	regamedll/regamedll/dlls/player.cpp	1	0.33	Client lost reserved sound!\n
 11EAA0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	1.20	info_player_coop|info_vip_start
-11F040	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	6	2.67	models/v_scout.mdl|models/v_sg550.mdl|models/v_awp.mdl|#Hint_you_are_the_vip|Couldn't alloc player sound slot!
-|models/v
-11FC70	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.33	**Graph pointers were not set!
-
-11FD00	CBasePlayer::Save	regamedll/regamedll/dlls/player.cpp	1	0.17	PLAYER
-11FDD0	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	2	0.42	No Landmark:%s
-|PLAYER
-11FFD0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.50	func_escapezone
-120720	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.25	NULL Ent in GiveNamedItem!
-
+11F040	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	6	2.67	models/v_sg550.mdl|models/v_awp.mdl|Couldn't alloc player sound slot!\n|#Hint_you_are_the_vip|models/v_scout.mdl|models/v
+11FC70	Precache	hlsdk/dlls/player.cpp	1	0.33	**Graph pointers were not set!\n
+11FD00	CBasePlayer::Save	hlsdk/dlls/player.cpp	1	0.17	PLAYER
+11FDD0	CBasePlayer::Restore	regamedll/regamedll/dlls/player.cpp	2	0.42	PLAYER|No Landmark:%s\n
+11FFD0	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.50	func_escapezone
+120720	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.25	NULL Ent in GiveNamedItem!\n
 120AE0	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.33	decalfrequency
-120E30	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	12	3.07	Model: %s
-|node_viewer_large|node_viewer_fly|Globalname: %s
-|You must now restart to use Grunt-o-matic.
-|node_viewer_hum
-121560	CCSTutor::CheckForBombsiteViewable	regamedll/regamedll/dlls/tutor_cs_tutor.cpp	1	0.20	info_bomb_target
-121630	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	info_hostage_rescue
+120E30	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	12	3.07	node_viewer_large| - Targetname: %s\n| - TargetName: No Targetname\n|Model: %s\n|Player is silent\n|node_viewer_fly|Classnam
+121560	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.20	info_bomb_target
+121630	OLD_CheckRescueZone	regamedll/regamedll/dlls/player.cpp	1	0.33	info_hostage_rescue
 121DED	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	3	1.50	#Hint_out_of_ammo|game_playerspawn|game_playerjoin
-123200	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	8	7.00	1 %c1: %p2|1 %c1: %p2
-2  %h: %i3%%|#Hint_prevent_hostage_rescue|#Hint_press_use_so_hostage_will_follow|#Hint_spotted_an_
-123C00	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	4	4.00	#Game_bomb_drop|weapon_shieldgun|#Weapon_Cannot_Be_Dropped|"%s<%i><%s><TERRORIST>" triggered "Dropped_The_Bomb"
-
-124390	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	7	4.25	guerilla|terror|arctic|"%s<%i><%s><%s>" joined team "%s" (auto)
-|<unconnected>|#Game_join_ct_auto|#Game_join_terrorist_a
-1248D0	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	5	1.92	buckshot|556NatoBox|338Magnum|762Nato|357SIG
-124AF0	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.25	Dead hevsuit with bad pose
-
-125660	CBasePlayer::SetPrefsFromUserinfo	regamedll/regamedll/dlls/player.cpp	2	2.00	_vgui_menus|_cl_autowepswitch
-127160	SNDDMA_Init	xash3d/engine/platform/linux/s_alsa.c	1	0.50	default
-129950	DispatchSave	hlsdk/dmc/dlls/cbase.cpp	1	0.25	ENTITY TABLE OR INDEX IS WRONG!!!!
-
-129A10	FindGlobalEntity	hlsdk/dmc/dlls/cbase.cpp	2	0.45	Global entity found %s, wrong class %s
-|globalname
-129AA0	DispatchRestore	hlsdk/dlls/cbase.cpp	1	0.25	Global Entity %s (%s) not in table!!!
-
-12A750	CBaseEntity::Create	hlsdk/dlls/cbase.cpp	1	0.25	NULL Ent in Create!
-
-12AB20	CWorldItem::Spawn	hlsdk/dlls/items.cpp	2	0.33	item_antidote|item_security
-12AE60	CItemSuit::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_kevlar.mdl
+123200	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	8	7.00	#Hint_press_use_so_hostage_will_follow|#Hint_spotted_a_friend|1 %c1  %h: %i3%%|1 %c1: %p2|1 %c1: %p2\n2  %h: %i3%%|#Hint_
+123C00	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	4	4.00	#Weapon_Cannot_Be_Dropped|weapon_shieldgun|#Game_bomb_drop|"%s<%i><%s><TERRORIST>" triggered "Dropped_The_Bomb"\n
+124390	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	7	4.25	<unconnected>|"%s<%i><%s><%s>" joined team "%s" (auto)\n|#Game_join_ct_auto|#Game_join_terrorist_auto|guerilla|arctic|ter
+1248D0	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	5	1.92	556NatoBox|buckshot|357SIG|762Nato|338Magnum
+124AF0	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.25	Dead hevsuit with bad pose\n
+125660	CBasePlayer::SetPrefsFromUserinfo	regamedll/regamedll/dlls/player.cpp	2	2.00	_cl_autowepswitch|_vgui_menus
+127160	main	hlsdk/utils/studiomdl/studiomdl.c	1	0.50	default
+129950	DispatchSave	regamedll/regamedll/dlls/cbase.cpp	1	0.25	ENTITY TABLE OR INDEX IS WRONG!!!!\n
+129A10	FindGlobalEntity	hlsdk/dlls/cbase.cpp	2	0.45	globalname|Global entity found %s, wrong class %s\n
+129AA0	DispatchRestore	hlsdk/dlls/cbase.cpp	1	0.25	Global Entity %s (%s) not in table!!!\n
+12A750	CBaseEntity::Create	hlsdk/ricochet/dlls/cbase.cpp	1	0.25	NULL Ent in Create!\n
+12AB20	CWorldItem::Spawn	hlsdk/dlls/items.cpp	2	0.33	item_security|item_antidote
+12AE60	CItemKevlar::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_kevlar.mdl
 12AEA0	CItemSuit::Precache	regamedll/regamedll/dlls/items.cpp	2	0.75	models/w_kevlar.mdl|items/tr_kevlar.wav
 12AED0	CItemSuit::MyTouch	regamedll/regamedll/dlls/items.cpp	1	0.50	items/tr_kevlar.wav
-12AF60	CItemAmmoCells::Spawn	hlsdk/dmc/dlls/quake_items.cpp	1	0.25	models/w_battery.mdl
-12AFA0	CItemAmmoCells::Spawn	hlsdk/dmc/dlls/quake_items.cpp	1	0.25	models/w_battery.mdl
+12AF60	CItemBattery::Precache	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_battery.mdl
+12AFA0	CItemBattery::Precache	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_battery.mdl
 12AFD0	CItemBattery::MyTouch	regamedll/regamedll/dlls/items.cpp	1	1.00	!HEV_%1dP
-12B140	CItemAntidote::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_antidote.mdl
-12B180	CItemAntidote::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_antidote.mdl
-12B1D0	CItemSecurity::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_security.mdl
-12B210	CItemSecurity::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_security.mdl
-12B260	CItemLongJump::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_longjump.mdl
-12B2A0	CItemLongJump::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_longjump.mdl
+12B140	CItemAntidote::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_antidote.mdl
+12B180	CItemAntidote::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_antidote.mdl
+12B1D0	CItemSecurity::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_security.mdl
+12B210	CItemSecurity::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_security.mdl
+12B260	CItemLongJump::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_longjump.mdl
+12B2A0	CItemLongJump::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_longjump.mdl
 12B2C0	CItemLongJump::MyTouch	regamedll/regamedll/dlls/items.cpp	1	1.00	!HEV_A1
-12B370	CItemSuit::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_kevlar.mdl
-12B390	CItemKevlar::MyTouch	regamedll/regamedll/dlls/items.cpp	1	0.33	items/ammopickup2.wav
-12B470	CItemAssaultSuit::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_assault.mdl
-12B4B0	CItemAssaultSuit::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_assault.mdl
-12B4D0	CItemKevlar::MyTouch	regamedll/regamedll/dlls/items.cpp	1	0.33	items/ammopickup2.wav
-12B5A0	CItemThighPack::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_thighpack.mdl
-12B5E0	CItemThighPack::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_thighpack.mdl
+12B370	CItemKevlar::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.25	models/w_kevlar.mdl
+12B390	CItemAssaultSuit::MyTouch	regamedll/regamedll/dlls/items.cpp	1	0.33	items/ammopickup2.wav
+12B470	CItemAssaultSuit::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_assault.mdl
+12B4B0	CItemAssaultSuit::Spawn	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_assault.mdl
+12B4D0	CItemAssaultSuit::MyTouch	regamedll/regamedll/dlls/items.cpp	1	0.33	items/ammopickup2.wav
+12B5A0	CItemThighPack::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_thighpack.mdl
+12B5E0	CItemThighPack::Precache	regamedll/regamedll/dlls/items.cpp	1	0.50	models/w_thighpack.mdl
 12B600	CItemThighPack::MyTouch	regamedll/regamedll/dlls/items.cpp	2	0.83	#Got_defuser|items/kevlar.wav
-12BDA0	CBubbling::KeyValue	hlsdk/dlls/effects.cpp	1	0.20	density
-12C720	CLightning::KeyValue	hlsdk/dlls/effects.cpp	5	1.25	Radius|StrikeTime|LightningEnd|LightningStart|BoltWidth
+12BDA0	CBubbling::KeyValue	hlsdk/ricochet/dlls/effects.cpp	1	0.20	density
+12C720	CLightning::KeyValue	hlsdk/dmc/dlls/effects.cpp	5	1.25	LightningStart|LightningEnd|BoltWidth|Radius|StrikeTime
 12CAE0	IsPointEntity	regamedll/regamedll/dlls/effects.cpp	2	0.40	info_target|path_corner
-12D720	IsPointEntity	regamedll/regamedll/dlls/effects.cpp	2	0.40	info_target|path_corner
+12D720	IsPointEntity	regamedll/regamedll/dlls/effects.cpp	2	0.40	path_corner|info_target
 12DC10	CLaser::KeyValue	hlsdk/dlls/effects.cpp	2	0.50	EndSprite|LaserTarget
 12E300	CBombGlow::Think	regamedll/regamedll/dlls/effects.cpp	2	0.83	sprites/flare1.spr|weapons/c4_beep1.wav
-12E6A0	CSprite::SpriteCreate	hlsdk/dlls/effects.cpp	1	0.20	env_sprite
+12E6A0	CSprite::SpriteCreate	regamedll/regamedll/dlls/effects.cpp	1	0.20	env_sprite
 12E960	Precache	hlsdk/dlls/effects.cpp	1	0.25	models/germanygibs.mdl
-12E9B0	CGibShooter::KeyValue	hlsdk/dmc/dlls/effects.cpp	4	1.00	m_iGibs|m_flVelocity|m_flVariance|m_flGibLife
-12EB50	CreateGib	hlsdk/dlls/effects.cpp	1	0.25	GibShooter Body is <= 1!
-
-12EF40	KeyValue	hlsdk/dlls/effects.cpp	2	0.50	shootmodel|shootsounds
-12F4E0	CBlood::KeyValue	hlsdk/dlls/effects.cpp	1	0.25	amount
-12F8B0	CShake::KeyValue	hlsdk/dlls/effects.cpp	1	0.25	amplitude
-12FC70	CMessage::KeyValue	regamedll/regamedll/dlls/effects.cpp	3	0.75	messagesound|messagevolume|messageattenuation
-12FE50	Precache	hlsdk/dlls/effects.cpp	1	0.17	sprites/flare6.spr
-12FF90	CEnvBeverage::Use	hlsdk/dlls/effects.cpp	1	0.25	item_sodacan
+12E9B0	CGibShooter::KeyValue	hlsdk/dmc/dlls/effects.cpp	4	1.00	m_flVariance|m_iGibs|m_flVelocity|m_flGibLife
+12EB50	CreateGib	hlsdk/dmc/dlls/effects.cpp	1	0.25	GibShooter Body is <= 1!\n
+12EF40	KeyValue	hlsdk/dlls/effects.cpp	2	0.50	shootsounds|shootmodel
+12F4E0	CBlood::KeyValue	hlsdk/dmc/dlls/effects.cpp	1	0.25	amount
+12F8B0	CShake::KeyValue	hlsdk/dmc/dlls/effects.cpp	1	0.25	amplitude
+12FC70	CMessage::KeyValue	hlsdk/dmc/dlls/effects.cpp	3	0.75	messagevolume|messageattenuation|messagesound
+12FE50	CircleInit	hlsdk/dlls/nihilanth.cpp	1	0.17	sprites/flare6.spr
+12FF90	CEnvBeverage::Use	regamedll/regamedll/dlls/effects.cpp	1	0.25	item_sodacan
 1309A0	Spawn	hlsdk/dlls/h_cycler.cpp	1	0.33	models/prdroid.mdl
-130A10	CCycler::GenericCyclerSpawn	regamedll/regamedll/dlls/h_cycler.cpp	2	0.67	cycler at %.0f %.0f %0.f missing modelname|cycler
-130C80	TakeDamage	hlsdk/dlls/h_cycler.cpp	1	0.33	sequence: %d, frame %.0f
-
-130F30	CCyclerSprite::Use	hlsdk/dlls/h_cycler.cpp	1	0.33	Sprite: %s
-
-132680	CStudioModelRenderer::StudioSetupBones	hlsdk/cl_dll/StudioModelRenderer.cpp	2	0.42	Bip01 Pelvis|Bip01 Spine
-133320	CItemAmmoShells::Spawn	hlsdk/dmc/dlls/quake_items.cpp	1	0.20	models/w_shotbox.mdl
-133360	CItemAmmoShells::Spawn	hlsdk/dmc/dlls/quake_items.cpp	1	0.20	models/w_shotbox.mdl
-133390	CXM1014::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	1	0.17	buckshot
-1334F0	CM249::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	1	0.50	556NatoBox
+130A10	GenericCyclerSpawn	hlsdk/dlls/h_cycler.cpp	2	0.67	cycler at %.0f %.0f %0.f missing modelname|cycler
+130C80	TakeDamage	hlsdk/dlls/h_cycler.cpp	1	0.33	sequence: %d, frame %.0f\n
+130F30	CCyclerSprite::Use	hlsdk/ricochet/dlls/h_cycler.cpp	1	0.33	Sprite: %s\n
+132680	R_StudioSetupBones	xash3d/ref/soft/r_studio.c	2	0.42	Bip01 Pelvis|Bip01 Spine
+133320	CBuckShotAmmo::Precache	regamedll/regamedll/dlls/ammo.cpp	1	0.20	models/w_shotbox.mdl
+133360	CBuckShotAmmo::Precache	regamedll/regamedll/dlls/ammo.cpp	1	0.20	models/w_shotbox.mdl
+133390	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.17	buckshot
+1334F0	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.50	556NatoBox
 1335A0	CSCOUT::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	1	0.25	762Nato
-1337B0	CAWP::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	1	0.50	338Magnum
+1337B0	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.50	338Magnum
 133940	CP228::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	1	0.50	357SIG
-133DB0	CLight::KeyValue	regamedll/regamedll/dlls/lights.cpp	1	0.20	pattern
-134020	CEnvLight::KeyValue	hlsdk/dmc/dlls/lights.cpp	5	0.83	sv_skycolor_r|%d %d %d %d
-|sv_skycolor_g|_light|sv_skycolor_b
-1341D0	SV_LoadFromFile	xash3d/engine/server/sv_game.c	3	0.50	sv_skyvec_y|sv_skyvec_z|sv_skyvec_x
+133DB0	KeyValue	hlsdk/dlls/lights.cpp	1	0.20	pattern
+134020	CEnvLight::KeyValue	hlsdk/dlls/lights.cpp	5	0.83	sv_skycolor_b|sv_skycolor_r|sv_skycolor_g|_light|%d %d %d %d\n
+1341D0	SV_LoadFromFile	xash3d/engine/server/sv_game.c	3	0.50	sv_skyvec_y|sv_skyvec_x|sv_skyvec_z
 134670	CBaseDoor::KeyValue	hlsdk/ricochet/dlls/doors.cpp	1	0.25	WaveHeight
-134B20	CBaseDoor::Precache	hlsdk/ricochet/dlls/doors.cpp	10	2.00	doors/doorstop7.wav|doors/doormove9.wav|doors/doorstop5.wav|doors/doormove10.wav|doors/doorstop6.wav|doors/doorstop3.wav
-1367F0	MaxAmmoCarry	hlsdk/dlls/weapons.cpp	1	0.25	MaxAmmoCarry() doesn't recognize '%s'!
-
-136AB0	UTIL_PrecacheOtherWeapon	hlsdk/dmc/dlls/weapons.cpp	1	0.33	NULL Ent in UTIL_PrecacheOtherWeapon
-
-136B90	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	62	36.27	weapon_galil|ammo_45acp|sprites/fexplo.spr|sprites/blood.spr|weapon_ump45|ammo_50ae|weapons/debris2.wav|weapon_knife|amm
-137530	CBasePlayerItem::Respawn	hlsdk/dlls/weapons.cpp	1	0.25	Respawn failed to create %s!
-
-138B90	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.83	weapon_m3|weapon_xm1014
-138E00	CBasePlayerWeapon::PlayEmptySound	regamedll/regamedll/dlls/weapons.cpp	2	1.00	weapons/dryfire_pistol.wav|weapons/dryfire_rifle.wav
-139360	CWeaponBox::KeyValue	regamedll/regamedll/dlls/weapons.cpp	1	0.33	WeaponBox too full! only %d ammotypes allowed
-
-1394D0	CWeaponBox::Touch	regamedll/regamedll/dlls/weapons.cpp	4	3.50	#Got_bomb|"%s<%i><%s><TERRORIST>" triggered "Got_The_Bomb"
-|#Hint_you_have_the_bomb|#Game_bomb_pickup
-139C20	CWeaponBox::PackAmmo	regamedll/regamedll/dlls/weapons.cpp	1	0.33	NULL String in PackAmmo!
-
-139C70	CWeaponBox::GiveAmmo	hlsdk/dlls/weapons.cpp	1	0.33	out of named ammo slots
-
-139E60	GetCSModelName	regamedll/regamedll/dlls/player.cpp	17	5.42	models/w_tmp.mdl|models/w_scout.mdl|models/w_flashbang.mdl|models/w_aug.mdl|models/w_mac10.mdl|models/w_awp.mdl|models/w
-13A280	GetCSModelName	regamedll/regamedll/dlls/player.cpp	17	5.42	models/w_tmp.mdl|models/w_scout.mdl|models/w_flashbang.mdl|models/w_aug.mdl|models/w_mac10.mdl|models/w_awp.mdl|models/w
-13A9D0	GetTeamName	regamedll/regamedll/dlls/client.h	3	1.03	SPECTATOR|UNASSIGNED|TERRORIST
+134B20	CBaseDoor::Precache	hlsdk/dmc/dlls/doors.cpp	10	2.00	doors/doorstop6.wav|doors/doorstop8.wav|doors/doorstop3.wav|doors/doorstop7.wav|doors/doormove10.wav|doors/doorstop2.wav
+1367F0	MaxAmmoCarry	hlsdk/dlls/weapons.cpp	1	0.25	MaxAmmoCarry() doesn't recognize '%s'!\n
+136AB0	UTIL_PrecacheOtherWeapon	hlsdk/dlls/weapons.cpp	1	0.33	NULL Ent in UTIL_PrecacheOtherWeapon\n
+136B90	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	62	36.27	weapon_aug|ammo_buckshot|weapons/grenade_hit1.wav|weapon_galil|weapon_ak47|weapon_mac10|weapon_sg550|weapon_p228|ammo_55
+137530	CBasePlayerItem::Respawn	hlsdk/ricochet/dlls/weapons.cpp	1	0.25	Respawn failed to create %s!\n
+138B90	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.83	weapon_xm1014|weapon_m3
+138E00	ClientPrecache	regamedll/regamedll/dlls/client.cpp	2	1.00	weapons/dryfire_pistol.wav|weapons/dryfire_rifle.wav
+139360	KeyValue	hlsdk/dmc/dlls/weapons.cpp	1	0.33	WeaponBox too full! only %d ammotypes allowed\n
+1394D0	CWeaponBox::Touch	regamedll/regamedll/dlls/weapons.cpp	4	3.50	"%s<%i><%s><TERRORIST>" triggered "Got_The_Bomb"\n|#Hint_you_have_the_bomb|#Game_bomb_pickup|#Got_bomb
+139C20	CWeaponBox::PackAmmo	hlsdk/dmc/dlls/weapons.cpp	1	0.33	NULL String in PackAmmo!\n
+139C70	CWeaponBox::GiveAmmo	hlsdk/dmc/dlls/weapons.cpp	1	0.33	out of named ammo slots\n
+139E60	GetCSModelName	regamedll/regamedll/dlls/player.cpp	17	5.42	models/w_flashbang.mdl|models/w_g3sg1.mdl|models/w_smokegrenade.mdl|models/w_aug.mdl|models/w_mp5.mdl|models/w_tmp.mdl|m
+13A280	GetCSModelName	regamedll/regamedll/dlls/player.cpp	17	5.42	models/w_flashbang.mdl|models/w_g3sg1.mdl|models/w_smokegrenade.mdl|models/w_aug.mdl|models/w_mp5.mdl|models/w_tmp.mdl|m
+13A9D0	GetTeamName	regamedll/regamedll/dlls/client.h	3	1.03	SPECTATOR|TERRORIST|UNASSIGNED
 13AB00	ClientDisconnect	hlsdk/ricochet/dlls/client.cpp	1	0.50	#Game_disconnected
 13B0E0	ProcessKickVote	regamedll/regamedll/dlls/client.cpp	2	2.00	mp_kickpercent|#Game_kicked
 13B420	CheckStartMoney	regamedll/regamedll/dlls/client.cpp	1	0.50	mp_startmoney
-13B470	ClientPutInServer	regamedll/regamedll/dlls/client.cpp	3	0.95	<unconnected>|trigger_camera|#Game_connected
-13B910	__API_HOOK	regamedll/regamedll/dlls/client.cpp	2	2.00	 (dead)|"%s<%i><%s><%s>" %s "%s"%s
-
-13BEF0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	6	4.33	weapon_elite|weapon_p228|weapon_fiveseven|weapon_usp|weapon_glock18|weapon_deagle
+13B470	ClientPutInServer	regamedll/regamedll/dlls/client.cpp	3	0.95	<unconnected>|#Game_connected|trigger_camera
+13B910	__API_HOOK	regamedll/regamedll/dlls/client.cpp	2	2.00	 (dead)|"%s<%i><%s><%s>" %s "%s"%s\n
+13BEF0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	6	4.33	weapon_deagle|weapon_p228|weapon_elite|weapon_fiveseven|weapon_usp|weapon_glock18
 13C2B0	__API_HOOK	regamedll/regamedll/dlls/client.cpp	1	1.00	#Not_Enough_Money
-13C4E0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	5	2.83	weapon_mac10|weapon_ump45|weapon_mp5navy|weapon_p90|weapon_tmp
-13C9B0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	10	6.00	weapon_galil|weapon_sg552|weapon_m4a1|weapon_ak47|weapon_sg550|weapon_aug|weapon_famas|weapon_g3sg1|weapon_awp|weapon_sc
+13C4E0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	5	2.83	weapon_tmp|weapon_mac10|weapon_ump45|weapon_mp5navy|weapon_p90
+13C9B0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	10	6.00	weapon_aug|weapon_galil|weapon_ak47|weapon_g3sg1|weapon_scout|weapon_sg550|weapon_sg552|weapon_m4a1|weapon_famas|weapon_
 13CFA0	__API_HOOK	regamedll/regamedll/dlls/client.cpp	1	1.00	#Not_Enough_Money
-13D0F0	__API_HOOK	regamedll/regamedll/dlls/client.cpp	15	9.90	item_kevlar|#Already_Have_Kevlar_Helmet|weapon_flashbang|#Cannot_Carry_Anymore|#Already_Have_Kevlar|#Already_Have_Kevlar
-13D8E0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.50	func_vip_safetyzone
-13DB30	__API_HOOK	regamedll/regamedll/dlls/client.cpp	13	10.15	"%s<%i><%s><%s>" joined team "SPECTATOR"
-|#Cannot_Switch_From_VIP|<unconnected>|#CTs_Full|#Too_Many_CTs|#Terrorists_Full
-13E310	Radio1	regamedll/regamedll/dlls/client.cpp	12	12.00	%!MRAD_FOLLOWME|%!MRAD_TAKEPOINT|%!MRAD_POSITION|%!MRAD_COVERME|#Follow_me|#Hold_this_position|#Cover_me|#You_take_the_p
-13E3F0	Radio2	regamedll/regamedll/dlls/client.cpp	12	11.50	#Team_fall_back|%!MRAD_GO|#Get_in_position_and_wait|%!MRAD_REPORTIN|#Storm_the_front|#Report_in_team|#Stick_together_tea
-13E4D0	Radio3	regamedll/regamedll/dlls/client.cpp	20	20.00	#Enemy_spotted|#In_position|%!MRAD_CLEAR|%!MRAD_BACKUP|%!MRAD_ROGER|#Get_out_of_there|#Reporting_in|#Affirmative|%!MRAD_
-13E600	Radio3	regamedll/regamedll/dlls/client.cpp	16	16.00	#Enemy_spotted|#In_position|%!MRAD_CLEAR|%!MRAD_BACKUP|#Get_out_of_there|#Reporting_in|%!MRAD_NEGATIVE|%!MRAD_ENEMYDOWN|
-13EF80	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	10	9.25	ammo_45acp|ammo_buckshot|ammo_762nato|ammo_556natobox|ammo_50ae|ammo_556nato|ammo_9mm|ammo_357sig|ammo_57mm|ammo_338magn
-13F2F0	InternalCommand	regamedll/regamedll/dlls/client.cpp	71	62.78	radio1|#Game_vote_players_on_your_team|ignoremsg|#CT_BuyPistol|#Cannot_Vote_Need_More_People|#Ignore_Broadcast_Messages|
-140E10	ServerActivate	hlsdk/ricochet/dlls/client.cpp	1	0.25	Can't instance %s
-
-140FB0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	107	62.83	sprites/black_smoke3.spr|models/p_smokegrenade.mdl|radio/letsgo.wav|sprites/rifle_smoke1.spr|sprites/rifle_smoke2.spr|pl
-1421E0	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	1	0.17	Half-Life
-142200	PlayerCustomization	hlsdk/dmc/dlls/client.cpp	3	0.75	PlayerCustomization:  Unknown customization type!
-|PlayerCustomization:  Couldn't get player!
-|PlayerCustomization:  NUL
+13D0F0	__API_HOOK	regamedll/regamedll/dlls/client.cpp	15	9.90	#Already_Have_Kevlar_Helmet|#Already_Have_Helmet_Bought_Kevlar|items/kevlar.wav|#Already_Have_Kevlar|#Already_Have_One|w
+13D8E0	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.50	func_vip_safetyzone
+13DB30	__API_HOOK	regamedll/regamedll/dlls/client.cpp	13	10.15	#Terrorists_Full|#Game_join_terrorist|"%s<%i><%s><%s>" joined team "SPECTATOR"\n|"%s<%i><%s><%s>" joined team "%s"\n|slot1
+13E310	Radio1	regamedll/regamedll/dlls/client.cpp	12	12.00	%!MRAD_REGROUP|#Hold_this_position|#Cover_me|#Taking_fire|#You_take_the_point|%!MRAD_POSITION|#Regroup_team|%!MRAD_FOLLO
+13E3F0	Radio2	regamedll/regamedll/dlls/client.cpp	12	11.50	%!MRAD_STORMFRONT|#Get_in_position_and_wait|#Report_in_team|%!MRAD_GETINPOS|#Stick_together_team|#Team_fall_back|%!MRAD_
+13E4D0	Radio3	regamedll/regamedll/dlls/client.cpp	20	20.00	%!MRAD_AFFIRM|%!MRAD_BLOW|#Affirmative|%!MRAD_REPRTINGIN|#Enemy_down|#Reporting_in|%!MRAD_ENEMYSPOT|#Negative|#In_positi
+13E600	Radio3	regamedll/regamedll/dlls/client.cpp	16	16.00	%!MRAD_BLOW|%!MRAD_REPRTINGIN|#Enemy_down|#Reporting_in|%!MRAD_ENEMYSPOT|#Negative|#In_position|%!MRAD_BACKUP|#Get_out_o
+13EF80	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	10	9.25	ammo_buckshot|ammo_762nato|ammo_338magnum|ammo_556nato|ammo_556natobox|ammo_9mm|ammo_357sig|ammo_50ae|ammo_57mm|ammo_45a
+13F2F0	InternalCommand	regamedll/regamedll/dlls/client.cpp	71	62.78	#AS_T_BuyMachineGun|radio3|#Ignore_Broadcast_Team_Messages|become_vip|#T_BuySubMachineGun|ClientCommand(): Invalid menu 
+140E10	ServerActivate	hlsdk/dlls/client.cpp	1	0.25	Can't instance %s\n
+140FB0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	107	62.83	models/w_flashbang.mdl|player/headshot1.wav|models/p_flashbang.mdl|radio/locknload.wav|player/pl_snow5.wav|items/kevlar.
+1421E0	GetGameDescription	hlsdk/dlls/client.cpp	1	0.17	Half-Life
+142200	PlayerCustomization	regamedll/regamedll/dlls/client.cpp	3	0.75	PlayerCustomization:  Unknown customization type!\n|PlayerCustomization:  Couldn't get player!\n|PlayerCustomization:  NUL
 142D50	CGameStudioModelRenderer::SetupClientAnimation	hlsdk/cl_dll/GameStudioModelRenderer_Sample.cpp	1	1.00	sequence
-142ED0	RegisterEncoders	regamedll/regamedll/dlls/client.cpp	3	0.75	Entity_Encode|Player_Encode|Custom_Encode
-143690	InconsistentFile	regamedll/regamedll/dlls/client.cpp	2	0.50	mp_consistency|Server is enforcing file consistency for %s
-
+142ED0	RegisterEncoders	regamedll/regamedll/dlls/client.cpp	3	0.75	Entity_Encode|Custom_Encode|Player_Encode
+143690	InconsistentFile	regamedll/regamedll/dlls/client.cpp	2	0.50	mp_consistency|Server is enforcing file consistency for %s\n
 1436F0	GetGameDescription	regamedll/regamedll/dlls/client.cpp	1	0.33	Counter-Strike
-1437A0	CMapInfo::KeyValue	regamedll/regamedll/dlls/mapinfo.cpp	2	2.00	buying|bombradius
-1439C0	CHalfLifeMultiplay::ChangePlayerTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	0.53	SPECTATOR|TERRORIST
-1439F0	CHalfLifeMultiplay::EndRoundMessage	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	3.00	Team "%s" triggered "%s" (CT "%i") (T "%i")
-|World triggered "%s" (CT "%i") (T "%i")
-|World triggered "Round_End"
-
-143B00	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	4	4.00	mp_freezetime|mp_c4timer|mp_roundtime|mp_limitteams
-143CB0	CHalfLifeMultiplay	hlsdk/dmc/dlls/multiplay_gamerules.cpp	4	1.78	Executing dedicated server config file
-|lservercfgfile|Executing listen server config file
-|servercfgfile
-144240	GetTeamName	regamedll/regamedll/dlls/client.h	1	0.20	TERRORIST
-144960	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	1.50	"%s<%i><%s><TERRORIST>" triggered "Spawned_With_The_Bomb"
-|#Hint_you_have_the_bomb
-144E20	CHalfLifeMultiplay::NeededPlayersCheck	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	3.00	#Game_Commencing|#Game_scoring|World triggered "Game_Commencing"
-
-146150	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	6	2.78	func_bomb_target|func_escapezone|func_buyzone|func_hostage_rescue|func_vip_safetyzone|info_bomb_target
-1462B0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	13	6.45	func_bomb_target|#Auto_Team_Balance_Next_Round|sv_accelerate|func_buyzone|func_escapezone|mp_maxrounds|mp_timelimit|sv_s
+1437A0	CMapInfo::KeyValue	regamedll/regamedll/dlls/mapinfo.cpp	2	2.00	bombradius|buying
+1439C0	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	0.53	TERRORIST|SPECTATOR
+1439F0	CHalfLifeMultiplay::EndRoundMessage	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	3.00	World triggered "%s" (CT "%i") (T "%i")\n|World triggered "Round_End"\n|Team "%s" triggered "%s" (CT "%i") (T "%i")\n
+143B00	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	4	4.00	mp_c4timer|mp_freezetime|mp_roundtime|mp_limitteams
+143CB0	CHalfLifeMultiplay	hlsdk/dmc/dlls/multiplay_gamerules.cpp	4	1.78	Executing listen server config file\n|servercfgfile|Executing dedicated server config file\n|lservercfgfile
+144240	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.20	TERRORIST
+144960	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	1.50	#Hint_you_have_the_bomb|"%s<%i><%s><TERRORIST>" triggered "Spawned_With_The_Bomb"\n
+144E20	CHalfLifeMultiplay::NeededPlayersCheck	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	3.00	World triggered "Game_Commencing"\n|#Game_Commencing|#Game_scoring
+146150	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	6	2.78	func_bomb_target|func_escapezone|info_bomb_target|func_buyzone|func_hostage_rescue|func_vip_safetyzone
+1462B0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	13	6.45	sv_stopspeed|sv_friction|mp_winlimit|func_bomb_target|mp_timelimit|func_buyzone|func_vip_safetyzone|info_bomb_target|fun
 146FC0	CHalfLifeMultiplay::AddToVIPQueue	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	3.00	#All_VIP_Slots_Full|#Game_added_position|#Game_in_position
-147620	CHalfLifeMultiplay::RestartRoundCheck	regamedll/regamedll/dlls/multiplay_gamerules.cpp	10	8.00	SECONDS|World triggered "Restart_Round_(%i_%s)"
-|seconds|Team "TERRORIST" scored "%i" with "%i" players
-|sv_restartround
-1487A0	GetTeamName	regamedll/regamedll/dlls/client.h	1	0.20	TERRORIST
-148860	CHalfLifeMultiplay::InitHUD	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	1.20	TERRORIST|"%s<%i><%s><>" entered the game
-
-148BD0	GetTeamName	regamedll/regamedll/dlls/client.h	2	0.53	TERRORIST|SPECTATOR
-148E10	CHalfLifeTeamplay::FPlayerCanTakeDamage	hlsdk/ricochet/dlls/teamplay_gamerules.cpp	1	0.25	mp_friendlyfire
+147620	CHalfLifeMultiplay::RestartRoundCheck	regamedll/regamedll/dlls/multiplay_gamerules.cpp	10	8.00	SECONDS|sv_restartround|Team "TERRORIST" scored "%i" with "%i" players\n|seconds|World triggered "Restart_Round_(%i_%s)"\n
+1487A0	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.20	TERRORIST
+148860	CHalfLifeMultiplay::InitHUD	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	1.20	TERRORIST|"%s<%i><%s><>" entered the game\n
+148BD0	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	0.53	TERRORIST|SPECTATOR
+148E10	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.25	mp_friendlyfire
 148E60	CHalfLifeMultiplay::PlayerThink	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	1.50	#Team_Select|#Team_Select_Spect
 1490F0	AllowAutoTargetCrosshair	hlsdk/dmc/dlls/multiplay_gamerules.cpp	1	0.50	mp_autocrosshair
-149130	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	7	6.20	#Hint_careful_around_teammates|#Banned_For_Killing_Teamates|#Game_teammate_kills|game_playerdie|#Hint_reward_for_killing
-1494F6	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	2.33	game_playerkill|"%s<%i><%s><TERRORIST>" triggered "Assassinated_The_VIP"
-|#Hint_win_round_by_killing_enemy
-149740	CHalfLifeMultiplay::DeathNotice	hlsdk/dlls/multiplay_gamerules.cpp	6	1.92	"%s<%i><%s><%s>" committed suicide with "%s"
-|monster_|"%s<%i><%s><%s>" killed "%s<%i><%s><%s>" with "%s"
-|gluon gun|tau
-149D70	FAllowFlashlight	hlsdk/ricochet/dlls/multiplay_gamerules.cpp	1	0.50	mp_flashlight
+149130	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	7	6.20	game_playerdie|#Game_teammate_kills|#Killed_Teammate|#Hint_reward_for_killing_vip|#Banned_For_Killing_Teamates|#Hint_car
+1494F6	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	2.33	game_playerkill|#Hint_win_round_by_killing_enemy|"%s<%i><%s><TERRORIST>" triggered "Assassinated_The_VIP"\n
+149740	CHalfLifeMultiplay::DeathNotice	hlsdk/dlls/multiplay_gamerules.cpp	6	1.92	monster_|"%s<%i><%s><%s>" committed suicide with "%s" (world)\n|"%s<%i><%s><%s>" killed "%s<%i><%s><%s>" with "%s"\n|tau_c
+149D70	FAllowFlashlight	hlsdk/dmc/dlls/multiplay_gamerules.cpp	1	0.50	mp_flashlight
 149DB0	FAllowMonsters	hlsdk/dmc/dlls/multiplay_gamerules.cpp	1	0.50	mp_allowmonsters
-149DE0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	1.17	mp_chattime|Team "CT" scored "%i" with "%i" players
-|Team "TERRORIST" scored "%i" with "%i" players
-
-14A210	CHalfLifeMultiplay::DisplayMaps	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.17	mapcyclefile
+149DE0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	3	1.17	Team "TERRORIST" scored "%i" with "%i" players\n|mp_chattime|Team "CT" scored "%i" with "%i" players\n
+14A210	ChangeLevel	hlsdk/dmc/dlls/multiplay_gamerules.cpp	1	0.17	mapcyclefile
 14A270	CHalfLifeMultiplay::DisplayMaps	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	1.17	#Votes|mapcyclefile
-14A420	CHalfLifeMultiplay::ProcessMapVote	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	2.00	mp_mapvoteratio|#Game_required_votes
-14A690	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	5	1.17	RULES:  %s
-|PLAYER COUNT:  min %i max %i current %i
-|CHANGE LEVEL: %s
-|mapcyclefile|Unable to load map cycle file %s
-
+14A420	CHalfLifeMultiplay::ProcessMapVote	regamedll/regamedll/dlls/multiplay_gamerules.cpp	2	2.00	#Game_required_votes|mp_mapvoteratio
+14A690	ChangeLevel	hlsdk/dlls/multiplay_gamerules.cpp	5	1.17	RULES:  %s\n|Unable to load map cycle file %s\n|PLAYER COUNT:  min %i max %i current %i\n|CHANGE LEVEL: %s\n|mapcyclefile
 14A910	pfnCvar_RegisterClientVariable	xash3d/engine/client/dll_int/cl_game.c	1	0.33	motdfile
-14B4C0	UTIL_IsMasterTriggered	hlsdk/dlls/util.cpp	1	0.25	Master was null or not a master!
-
-14B530	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_hblood|violence_ablood
-14B610	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_hblood|violence_ablood
-14B790	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_hblood|violence_ablood
-14BC10	UTIL_PrecacheOther	hlsdk/dlls/util.cpp	1	0.33	NULL Ent in UTIL_PrecacheOther
-
-14BDB0	TokenHash	hlsdk/dlls/util.cpp	1	0.25	CSaveRestoreBuffer :: TokenHash() is COMPLETELY FULL!
-14BEC0	BufferData	hlsdk/dlls/util.cpp	1	0.25	Save/Restore overflow!
-14BF90	BufferData	hlsdk/dlls/util.cpp	1	0.25	Save/Restore overflow!
-14C110	CSave::BufferHeader	regamedll/regamedll/dlls/saverestore.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
-14C180	BufferData	hlsdk/dlls/util.cpp	1	0.25	Save/Restore overflow!
+14B4C0	UTIL_IsMasterTriggered	hlsdk/dmc/dlls/util.cpp	1	0.25	Master was null or not a master!\n
+14B530	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_ablood|violence_hblood
+14B610	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_ablood|violence_hblood
+14B790	UTIL_ShouldShowBlood	hlsdk/dlls/util.cpp	2	0.50	violence_ablood|violence_hblood
+14BC10	UTIL_PrecacheOther	hlsdk/dlls/util.cpp	1	0.33	NULL Ent in UTIL_PrecacheOther\n
+14BDB0	TokenHash	hlsdk/dmc/dlls/util.cpp	1	0.25	CSaveRestoreBuffer :: TokenHash() is COMPLETELY FULL!
+14BEC0	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
+14BF90	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
+14C110	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
+14C180	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
 14C2C0	WriteFunction	hlsdk/dmc/dlls/util.cpp	1	0.25	Invalid function pointer in entity!
-14C320	EntvarsKeyvalue	hlsdk/dmc/dlls/util.cpp	1	0.25	Bad field in entity!!
-
-14C430	BufferData	hlsdk/dlls/util.cpp	1	0.25	Save/Restore overflow!
-14C8C0	CSave::BufferHeader	regamedll/regamedll/dlls/saverestore.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
+14C320	EntvarsKeyvalue	hlsdk/dmc/dlls/util.cpp	1	0.25	Bad field in entity!!\n
+14C430	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
+14C8C0	BufferHeader	hlsdk/dlls/util.cpp	1	0.25	CSave :: BufferHeader() size parameter exceeds 'short'!
 14C920	BufferData	hlsdk/dlls/util.cpp	1	0.25	Save/Restore overflow!
-14CD10	CRestore::BufferReadBytes	hlsdk/dmc/dlls/util.cpp	1	0.25	Restore overflow!
-14CF40	CRestore::BufferReadBytes	hlsdk/dmc/dlls/util.cpp	1	0.25	Restore overflow!
-14D2B0	CGameRules::RefreshSkillData	hlsdk/dlls/gamerules.cpp	84	41.83	sk_hassassin_health|sk_plr_gauss|sk_monster_arm|sk_snark_health|sk_barney_health|sk_plr_buckshot|sk_12mm_bullet|sk_bigmo
-14E150	InstallGameRules	hlsdk/dlls/gamerules.cpp	1	0.25	exec game.cfg
-
-14E260	GameDLLInit	regamedll/regamedll/dlls/game.cpp	4	1.75	sv_accelerate|sv_stopspeed|mp_footsteps|sv_friction
+14CD10	CRestore::BufferReadBytes	hlsdk/ricochet/dlls/util.cpp	1	0.25	Restore overflow!
+14CF40	CRestore::BufferReadBytes	hlsdk/ricochet/dlls/util.cpp	1	0.25	Restore overflow!
+14D2B0	CGameRules::RefreshSkillData	hlsdk/ricochet/dlls/gamerules.cpp	84	41.83	sk_zombie_health|sk_nihilanth_zap|sk_leech_dmg_bite|sk_houndeye_dmg_blast|sk_hgrunt_gspeed|sk_ichthyosaur_shake|sk_bigmo
+14E150	InstallGameRules	hlsdk/dlls/gamerules.cpp	1	0.25	exec game.cfg\n
+14E260	GameDLLInit	regamedll/regamedll/dlls/game.cpp	4	1.75	sv_stopspeed|mp_footsteps|sv_friction|sv_accelerate
 14F1E0	CBasePlayer::PickFlashKillWeaponString	regamedll/regamedll/dlls/player.cpp	1	1.00	killblind
 14F660	CBasePlayer::Rebuy	regamedll/regamedll/dlls/player.cpp	1	1.00	hegrenade
-14FBA0	SUB_Remove	hlsdk/ricochet/dlls/subs.cpp	1	0.25	SUB_Remove called on entity with health > 0
-
-14FD40	FireTargets	hlsdk/ricochet/dlls/subs.cpp	2	0.50	Firing: (%s)
-|Found: %s, firing (%s)
-
-14FDF0	CBaseDelay::SUB_UseTargets	regamedll/regamedll/dlls/subs.cpp	3	0.70	DelayedUse|KillTarget: %s
-|killing %s
-
-150700	Think	hlsdk/ricochet/dlls/soundent.cpp	1	0.25	Soundlist: %d / %d  (%d)
-
-1508A0	IAllocSound	hlsdk/ricochet/dlls/soundent.cpp	1	0.25	Free Sound List is full!
-
-1508F0	CSoundEnt::InsertSound	regamedll/regamedll/dlls/soundent.cpp	1	0.25	Could not AllocSound() for InsertSound() (DLL)
-
-150960	Initialize	hlsdk/ricochet/dlls/soundent.cpp	2	0.50	displaysoundlist|Could not AllocSound() for Client Reserve! (DLL)
-
-150AA0	SoundPointerForIndex	hlsdk/dlls/soundent.cpp	2	0.50	SoundPointerForIndex() - Index too large!
-|SoundPointerForIndex() - Index < 0!
-
-150BE0	Spawn	hlsdk/dmc/dlls/sound.cpp	1	0.20	EMPTY AMBIENT AT: %f, %f, %f
-
-150CF0	Spawn	hlsdk/dmc/dlls/sound.cpp	1	0.20	EMPTY AMBIENT AT: %f, %f, %f
-
-1517F0	KeyValue	hlsdk/dmc/dlls/sound.cpp	10	2.45	volstart|lforate|cspinup|lfomodpitch|lfotype|lfomodvol|spindown|spinup|preset|pitchstart
-151D80	CEnvSound::KeyValue	regamedll/regamedll/dlls/sound.cpp	1	0.25	roomtype
-152480	SENTENCEG_PlayRndSz	regamedll/regamedll/dlls/sound.cpp	1	1.00	No such sentence group %s
-
-1525B0	SENTENCEG_Init	hlsdk/dmc/dlls/sound.cpp	4	1.00	sound/sentences.txt|Sentence %s longer than %d letters
-|Too many sentences in sentences.txt!
-|Too many sentence groups i
-152960	EMIT_SOUND_DYN	regamedll/regamedll/dlls/sound.cpp	1	1.00	Unable to find %s in sentences.txt
-
-153360	Spawn	hlsdk/dmc/dlls/sound.cpp	1	0.25	SPEAKER with no Level/Sentence! at: %f, %f, %f
-
-153460	SpeakerThink	hlsdk/dmc/dlls/sound.cpp	1	0.25	Level Design Error!
-SPEAKER has bad sentence group name: %s
-
-1536C0	CAmbientGeneric::KeyValue	regamedll/regamedll/dlls/sound.cpp	1	0.20	preset
-153DD0	CGib::__API_HOOK	regamedll/regamedll/dlls/gib.cpp	1	0.25	models/agibs.mdl
-156310	CSoundEnt::InsertSound	regamedll/regamedll/dlls/soundent.cpp	1	0.25	Could not AllocSound() for InsertSound() (DLL)
-
-1571D0	KeyValue	hlsdk/dmc/dlls/func_tank.cpp	1	0.25	spritescale
-157780	KeyValue	hlsdk/dmc/dlls/func_tank.cpp	1	0.25	spritescale
-157A00	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.17	PutClientInServer: no info_player_start on level
+14FBA0	SUB_Remove	hlsdk/dlls/subs.cpp	1	0.25	SUB_Remove called on entity with health > 0\n
+14FD40	FireTargets	hlsdk/ricochet/dlls/subs.cpp	2	0.50	Found: %s, firing (%s)\n|Firing: (%s)\n
+14FDF0	SUB_UseTargets	hlsdk/dlls/subs.cpp	3	0.70	KillTarget: %s\n|DelayedUse|killing %s\n
+150700	Think	hlsdk/ricochet/dlls/soundent.cpp	1	0.25	Soundlist: %d / %d  (%d)\n
+1508A0	CSoundEnt::IAllocSound	regamedll/regamedll/dlls/soundent.cpp	1	0.25	Free Sound List is full!\n
+1508F0	InsertSound	hlsdk/ricochet/dlls/soundent.cpp	1	0.25	Could not AllocSound() for InsertSound() (DLL)\n
+150960	Initialize	hlsdk/ricochet/dlls/soundent.cpp	2	0.50	displaysoundlist|Could not AllocSound() for Client Reserve! (DLL)\n
+150AA0	SoundPointerForIndex	hlsdk/dlls/soundent.cpp	2	0.50	SoundPointerForIndex() - Index < 0!\n|SoundPointerForIndex() - Index too large!\n
+150BE0	CAmbientGeneric::Spawn	regamedll/regamedll/dlls/sound.cpp	1	0.20	EMPTY AMBIENT AT: %f, %f, %f\n
+150CF0	CAmbientGeneric::Spawn	regamedll/regamedll/dlls/sound.cpp	1	0.20	EMPTY AMBIENT AT: %f, %f, %f\n
+1517F0	KeyValue	hlsdk/dlls/sound.cpp	10	2.45	spinup|preset|cspinup|lfomodvol|spindown|lfotype|lfomodpitch|lforate|pitchstart|volstart
+151D80	KeyValue	hlsdk/dlls/sound.cpp	1	0.25	roomtype
+152480	SENTENCEG_PlayRndSz	regamedll/regamedll/dlls/sound.cpp	1	1.00	No such sentence group %s\n
+1525B0	SENTENCEG_Init	regamedll/regamedll/dlls/sound.cpp	4	1.00	Too many sentence groups in sentences.txt!\n|sound/sentences.txt|Too many sentences in sentences.txt!\n|Sentence %s longer
+152960	EMIT_SOUND_DYN	regamedll/regamedll/dlls/sound.cpp	1	1.00	Unable to find %s in sentences.txt\n
+153360	Spawn	hlsdk/dmc/dlls/sound.cpp	1	0.25	SPEAKER with no Level/Sentence! at: %f, %f, %f\n
+153460	CSpeaker::SpeakerThink	regamedll/regamedll/dlls/sound.cpp	1	0.25	Level Design Error!\nSPEAKER has bad sentence group name: %s\n
+1536C0	KeyValue	hlsdk/dlls/sound.cpp	1	0.20	preset
+153DD0	SpawnRandomGibs	hlsdk/dmc/dlls/combat.cpp	1	0.25	models/agibs.mdl
+156310	CSoundEnt::IAllocSound	regamedll/regamedll/dlls/soundent.cpp	1	0.25	Free Sound List is full!\n
+1571D0	KeyValue	hlsdk/ricochet/dlls/func_tank.cpp	1	0.25	spritescale
+157780	KeyValue	hlsdk/ricochet/dlls/func_tank.cpp	1	0.25	spritescale
+157A00	CHalfLifeRules::GetPlayerSpawnSpot	regamedll/regamedll/dlls/singleplay_gamerules.cpp	1	0.17	PutClientInServer: no info_player_start on level
 157B50	BuyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	1	0.33	buyzone
-157F30	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	0.17	game_player_equip
-158030	PlayerKilled	hlsdk/dlls/multiplay_gamerules.cpp	1	0.20	game_playerdie
-158060	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.33	func_hostage_rescue
-158880	CBaseGrenCatch::KeyValue	regamedll/regamedll/dlls/training_gamerules.cpp	3	3.00	disableongrenade|grenadetype|triggerongrenade
-158BC0	CFuncWeaponCheck::KeyValue	regamedll/regamedll/dlls/training_gamerules.cpp	4	4.00	any_weapon|trigger_noitems|trigger_items|trigger_noitems_delay
-159C30	DispatchAnimEvents	hlsdk/ricochet/dlls/animating.cpp	1	0.25	Gibbed monster is thinking!
-
+157F30	PlayerSpawn	hlsdk/dmc/dlls/multiplay_gamerules.cpp	1	0.17	game_player_equip
+158030	PlayerKilled	hlsdk/ricochet/dlls/multiplay_gamerules.cpp	1	0.20	game_playerdie
+158060	CHalfLifeTraining::CheckWinConditions	regamedll/regamedll/dlls/training_gamerules.cpp	1	0.33	func_hostage_rescue
+158880	CBaseGrenCatch::KeyValue	regamedll/regamedll/dlls/training_gamerules.cpp	3	3.00	disableongrenade|triggerongrenade|grenadetype
+158BC0	CFuncWeaponCheck::KeyValue	regamedll/regamedll/dlls/training_gamerules.cpp	4	4.00	trigger_noitems|any_weapon|trigger_noitems_delay|trigger_items
+159C30	CBaseAnimating::DispatchAnimEvents	regamedll/regamedll/dlls/animating.cpp	1	0.25	Gibbed monster is thinking!\n
 15A110	SV_LoopPerformance_f	regamedll/regamedll/dlls/cmdhandler.cpp	1	1.00	bodyque
-15A370	CGlobalState::DumpGlobals	regamedll/regamedll/dlls/saverestore.cpp	2	2.00	-- Globals --
-|%s: %s (%s)
-
+15A370	CGlobalState::DumpGlobals	regamedll/regamedll/dlls/saverestore.cpp	2	2.00	%s: %s (%s)\n|-- Globals --\n
 15A430	CGlobalState::Restore	regamedll/regamedll/dlls/saverestore.cpp	1	0.50	GLOBAL
 15A4A0	CGlobalState::Restore	regamedll/regamedll/dlls/saverestore.cpp	1	0.50	GLOBAL
 15A780	HandleAnimEvent	hlsdk/dlls/monsters.cpp	2	2.00	common/bodydrop3.wav|common/bodydrop4.wav
-15ABD0	SV_LoadFromFile	xash3d/engine/server/sv_game.c	2	1.00	sv_skyname|sv_wateramp
-15B030	__API_HOOK	regamedll/regamedll/dlls/client.cpp	6	4.37	item_assaultsuit|#Already_Have_Kevlar|#Already_Have_Kevlar_Bought_Helmet|item_kevlar|#Already_Have_Helmet_Bought_Kevlar|
-15B7F0	__API_HOOK	regamedll/regamedll/dlls/observer.cpp	2	2.00	mp_forcechasecam|mp_forcecamera
+15ABD0	CL_InitLocal	xash3d/engine/client/cl_main.c	1	1.00	gametitle
+15B030	__API_HOOK	regamedll/regamedll/dlls/client.cpp	6	4.37	item_assaultsuit|#Already_Have_Kevlar_Helmet|#Already_Have_Helmet_Bought_Kevlar|item_kevlar|#Already_Have_Kevlar_Bought_
+15B7F0	__API_HOOK	regamedll/regamedll/dlls/observer.cpp	2	2.00	mp_forcecamera|mp_forcechasecam
 15B840	__API_HOOK	regamedll/regamedll/dlls/observer.cpp	2	2.00	mp_forcecamera|mp_forcechasecam
-15BFA0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/observer.cpp	1	0.33	#Spec_Mode%i
-15C250	CFlashbang::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	2	0.67	weapons/flashbang-1.wav|weapons/flashbang-2.wav
-15C4E0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	4	1.00	weapons/debris1.wav|weapons/c4_explode1.wav|weapons/debris2.wav|weapons/debris3.wav
-15C850	W_Precache	hlsdk/dmc/dlls/weapons.cpp	3	0.50	weapons/debris1.wav|weapons/debris3.wav|weapons/debris2.wav
+15BFA0	CBasePlayer::Observer_SetMode	hlsdk/dmc/dlls/observer.cpp	1	0.33	#Spec_Mode%i
+15C250	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	2	0.67	weapons/flashbang-2.wav|weapons/flashbang-1.wav
+15C4E0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	4	1.00	weapons/debris3.wav|weapons/debris1.wav|weapons/debris2.wav|weapons/c4_explode1.wav
+15C850	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	3	0.50	weapons/debris2.wav|weapons/debris1.wav|weapons/debris3.wav
 15CEF0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.50	weapons/sg_explode.wav
-15D580	CGrenade::BounceSound	regamedll/regamedll/dlls/ggrenade.cpp	4	1.00	weapons/he_bounce-1.wav|weapons/grenade_hit1.wav|weapons/grenade_hit2.wav|weapons/grenade_hit3.wav
-15DA30	CHEGrenade::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	1	0.25	models/w_hegrenade.mdl
-15DB90	CFlashbang::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	1	0.25	models/w_flashbang.mdl
-15DD40	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	5	4.50	#Defusing_Bomb_Without_Defuse_Kit|"%s<%i><%s><CT>" triggered "Begin_Bomb_Defuse_With_Kit"
-|#Defusing_Bomb_With_Defuse_Ki
-15DFC0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	0.50	models/w_c4.mdl
-15E200	CSmokeGrenade::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	1	0.25	models/w_smokegrenade.mdl
-15EF40	KeyValue	hlsdk/dmc/dlls/bmodels.cpp	3	0.75	Volume|spawnorigin|fanfriction
-15F2F0	Precache	hlsdk/dlls/bmodels.cpp	5	1.25	fans/fan1.wav|fans/fan3.wav|fans/fan2.wav|fans/fan4.wav|fans/fan5.wav
-160320	RopeTouch	hlsdk/ricochet/dlls/bmodels.cpp	1	0.25	Not a client
-
+15D580	CGrenade::BounceSound	regamedll/regamedll/dlls/ggrenade.cpp	4	1.00	weapons/he_bounce-1.wav|weapons/grenade_hit2.wav|weapons/grenade_hit1.wav|weapons/grenade_hit3.wav
+15DA30	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.25	models/w_hegrenade.mdl
+15DB90	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.25	models/w_flashbang.mdl
+15DD40	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	5	4.50	"%s<%i><%s><CT>" triggered "Begin_Bomb_Defuse_Without_Kit"\n|#Defusing_Bomb_Without_Defuse_Kit|weapons/c4_disarm.wav|"%s<
+15DFC0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.50	models/w_c4.mdl
+15E200	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.25	models/w_smokegrenade.mdl
+15EF40	KeyValue	hlsdk/ricochet/dlls/bmodels.cpp	3	0.75	fanfriction|spawnorigin|Volume
+15F2F0	Precache	hlsdk/dlls/bmodels.cpp	5	1.25	fans/fan3.wav|fans/fan4.wav|fans/fan2.wav|fans/fan5.wav|fans/fan1.wav
+160320	RopeTouch	hlsdk/ricochet/dlls/bmodels.cpp	1	0.25	Not a client\n
 160D70	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	sprites/smokepuff.spr
 161700	CHalfLifeMultiplay::ReadMultiplayCvars	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	mp_freezetime
-161850	CCSBotManager::AddServerCommands	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	28	14.00	bot_nav_begin_area|bot_nav_crouch|bot_add|bot_nav_split|bot_nav_precise|bot_nav_jump|bot_goto_mark|bot_knives_only|bot_n
-161AC0	CCSBotManager::ServerCommand	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	38	23.33	bot_nav_begin_area|bot_nav_crouch|bot_quota|bot_allow_machine_guns|bot_add|bot_nav_split|ERROR: Cannot save navigation m
-1624E0	CCSBotManager::BotAddCommand	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
-1627F0	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	6	2.62	func_bomb_target|Warning: Too many zones, some will be ignored.
-|info_hostage_rescue|func_hostage_rescue|func_vip_safety
-162B90	CCSBotManager::AddBot	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	3	3.00	Could not add bot to the game.
-|Could not add bot to the game: Team is full
-|Could not add bot to the game: Team is stac
-163270	CreateBot	regamedll/regamedll/game_shared/bot/bot.h	2	1.00	Unable to create bot: Server is full (%d/%d clients).
-|Unable to create bot: pfnCreateFakeClient() returned null.
-
-163390	CBreakable::KeyValue	hlsdk/ricochet/dlls/func_break.cpp	9	2.25	explosion|gibmodel|explodemagnitude|deadmodel|directed|random|spawnobject|shards|material
-1639F0	CBreakable::Precache	hlsdk/ricochet/dlls/func_break.cpp	8	2.00	models/ceilinggibs.mdl|models/woodgibs.mdl|models/glassgibs.mdl|models/cindergibs.mdl|models/metalplategibs.mdl|models/c
-165450	KeyValue	hlsdk/ricochet/dlls/func_break.cpp	1	0.25	buoyancy
-165AE0	CEnvGlobal::KeyValue	regamedll/regamedll/dlls/buttons.cpp	2	0.50	initialstate|triggermode
-165E30	CMultiSource::Use	hlsdk/ricochet/dlls/buttons.cpp	2	0.50	Multisource %s enabled (%d inputs)
-|MultiSrc:Used by non member %s.
-
-165FA0	CMultiSource::Register	hlsdk/dmc/dlls/buttons.cpp	1	0.17	multi_manager
-166930	ButtonSound	hlsdk/ricochet/dlls/buttons.cpp	17	4.25	buttons/lever1.wav|buttons/latchunlocked1.wav|buttons/button5.wav|buttons/button2.wav|buttons/button8.wav|buttons/button
-1676B0	CMomentaryRotButton::KeyValue	hlsdk/ricochet/dlls/buttons.cpp	1	0.25	returnspeed
-1677E0	CMomentaryRotButton::UpdateAllButtons	hlsdk/dmc/dlls/buttons.cpp	1	0.25	momentary_rot_button
-167DA0	CEnvSpark::KeyValue	hlsdk/dlls/buttons.cpp	1	0.25	MaxDelay
-168D40	CBot::PrintIfWatched	hlsdk/game_shared/bot/bot.cpp	2	1.00	(NULL pev)|(NULL netname)
+161850	CCSBotManager::AddServerCommands	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	28	14.00	bot_nav_merge|bot_kill|bot_nav_delete|bot_knives_only|bot_nav_jump|bot_nav_precise|bot_nav_end_area|bot_nav_crouch|bot_n
+161AC0	CCSBotManager::ServerCommand	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	38	23.33	bot_nav_merge|bot_allow_snipers|bot_kill|bot_nav_delete|bot_allow_shield|bot_knives_only|bot_quota|bot_allow_pistols|bot
+1624E0	CCSBotManager::MaintainBotQuota	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	bot_quota
+1627F0	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	6	2.62	func_bomb_target|info_hostage_rescue|info_bomb_target|func_hostage_rescue|func_vip_safetyzone|Warning: Too many zones, s
+162B90	CCSBotManager::AddBot	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	3	3.00	Could not add bot to the game.\n|Could not add bot to the game: Team is full\n|Could not add bot to the game: Team is stac
+163270	CreateBot	regamedll/regamedll/game_shared/bot/bot.h	2	1.00	Unable to create bot: pfnCreateFakeClient() returned null.\n|Unable to create bot: Server is full (%d/%d clients).\n
+163390	CBreakable::KeyValue	regamedll/regamedll/dlls/func_break.cpp	9	2.25	gibmodel|explosion|spawnobject|deadmodel|shards|random|material|explodemagnitude|directed
+1639F0	CBreakable::Precache	hlsdk/dlls/func_break.cpp	8	2.00	models/fleshgibs.mdl|models/computergibs.mdl|models/rockgibs.mdl|models/ceilinggibs.mdl|models/metalplategibs.mdl|models
+165450	KeyValue	hlsdk/dlls/func_break.cpp	1	0.25	buoyancy
+165AE0	CEnvGlobal::KeyValue	regamedll/regamedll/dlls/buttons.cpp	2	0.50	triggermode|initialstate
+165E30	CMultiSource::Use	hlsdk/dmc/dlls/buttons.cpp	2	0.50	MultiSrc:Used by non member %s.\n|Multisource %s enabled (%d inputs)\n
+165FA0	CMultiSource::Register	hlsdk/dlls/buttons.cpp	1	0.17	multi_manager
+166930	ButtonSound	hlsdk/dmc/dlls/buttons.cpp	17	4.25	buttons/lever3.wav|buttons/button2.wav|buttons/latchunlocked1.wav|buttons/button10.wav|buttons/lever5.wav|buttons/button
+1676B0	CMomentaryRotButton::KeyValue	hlsdk/dmc/dlls/buttons.cpp	1	0.25	returnspeed
+1677E0	CMomentaryRotButton::UpdateAllButtons	hlsdk/dlls/buttons.cpp	1	0.25	momentary_rot_button
+167DA0	CEnvSpark::KeyValue	hlsdk/ricochet/dlls/buttons.cpp	1	0.25	MaxDelay
+168D40	CBot::PrintIfWatched	regamedll/regamedll/game_shared/bot/bot.cpp	2	1.00	(NULL netname)|(NULL pev)
 16A1A0	GameDLLInit	regamedll/regamedll/dlls/game.cpp	1	1.00	sv_stepsize
-16A590	KeyValue	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	modifier
-16B030	KeyValue	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	damagetype
-16B300	PlayCDTrack	hlsdk/ricochet/dlls/triggers.cpp	2	0.50	cd play %3d
-|TriggerCDAudio - Track %d out of range
-
-16BBC0	ActivateMultiTrigger	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	trigger_secret
-16BFC0	CFireAndDie::Spawn	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	fireanddie
-16C0D0	KeyValue	hlsdk/ricochet/dlls/triggers.cpp	4	0.95	changedelay|Landmark name '%s' too long (32 chars)
-|landmark|Map name '%s' too long (32 chars)
-
-16C230	Spawn	hlsdk/dmc/dlls/triggers.cpp	2	0.50	a trigger_changelevel doesn't have a map|trigger_changelevel to %s doesn't have a landmark
-16C2C0	CChangeLevel::FindLandmark	regamedll/regamedll/dlls/triggers.cpp	1	0.25	Can't find landmark %s
-
-16C350	ChangeLevelNow	hlsdk/ricochet/dlls/triggers.cpp	2	0.50	CHANGE LEVEL: %s %s
-|Player isn't in the transition volume %s, aborting
-
-16C650	CChangeLevel::InTransitionVolume	hlsdk/dlls/triggers.cpp	1	0.25	trigger_transition
-16C710	CChangeLevel::ChangeList	regamedll/regamedll/dlls/triggers.cpp	1	0.25	Too many entities across a transition!
-16CEB0	CBuyZone::Spawn	regamedll/regamedll/dlls/triggers.cpp	1	1.00	Bad team number (%i) in func_buyzone
-
-16D070	CEscapeZone::EscapeTouch	regamedll/regamedll/dlls/triggers.cpp	2	2.00	"%s<%i><%s><TERRORIST>" triggered "Terrorist_Escaped"
-|#Terrorist_Escaped
-16D200	CVIP_SafetyZone::VIP_SafetyTouch	regamedll/regamedll/dlls/triggers.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Escaped_As_VIP"
-
-16D470	KeyValue	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	section
-16D5B0	CTriggerChangeTarget::KeyValue	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	m_iszNewTarget
-16D780	KeyValue	hlsdk/ricochet/dlls/triggers.cpp	3	0.67	deceleration|moveto|acceleration
-16EF70	CBaseSpectator::SpectatorImpulseCommand	hlsdk/dmc/dlls/spectator.cpp	2	0.50	Unknown spectator impulse
-|Could not find a spawn spot.
-
-16F510	CHostage::Precache	regamedll/regamedll/dlls/hostage/hostage.cpp	6	2.83	hostage/hos2.wav|hostage/hos3.wav|hostage/hos1.wav|hostage/hos4.wav|models/scientist.mdl|hostage/hos5.wav
+16A590	KeyValue	hlsdk/dlls/triggers.cpp	1	0.25	modifier
+16B030	KeyValue	hlsdk/dlls/triggers.cpp	1	0.25	damagetype
+16B300	PlayCDTrack	hlsdk/dmc/dlls/triggers.cpp	2	0.50	cd play %3d\n|TriggerCDAudio - Track %d out of range\n
+16BBC0	ActivateMultiTrigger	hlsdk/dmc/dlls/triggers.cpp	1	0.25	trigger_secret
+16BFC0	CFireAndDie::Spawn	hlsdk/dmc/dlls/triggers.cpp	1	0.25	fireanddie
+16C0D0	KeyValue	hlsdk/dlls/triggers.cpp	4	0.95	Landmark name '%s' too long (32 chars)\n|landmark|changedelay|Map name '%s' too long (32 chars)\n
+16C230	Spawn	hlsdk/ricochet/dlls/triggers.cpp	2	0.50	trigger_changelevel to %s doesn't have a landmark|a trigger_changelevel doesn't have a map
+16C2C0	FindLandmark	hlsdk/dmc/dlls/triggers.cpp	1	0.25	Can't find landmark %s\n
+16C350	ChangeLevelNow	hlsdk/dlls/triggers.cpp	2	0.50	Player isn't in the transition volume %s, aborting\n|CHANGE LEVEL: %s %s\n
+16C650	CChangeLevel::InTransitionVolume	hlsdk/dmc/dlls/triggers.cpp	1	0.25	trigger_transition
+16C710	CChangeLevel::ChangeList	hlsdk/dmc/dlls/triggers.cpp	1	0.25	Too many entities across a transition!
+16CEB0	CBuyZone::Spawn	regamedll/regamedll/dlls/triggers.cpp	1	1.00	Bad team number (%i) in func_buyzone\n
+16D070	CEscapeZone::EscapeTouch	regamedll/regamedll/dlls/triggers.cpp	2	2.00	#Terrorist_Escaped|"%s<%i><%s><TERRORIST>" triggered "Terrorist_Escaped"\n
+16D200	CVIP_SafetyZone::VIP_SafetyTouch	regamedll/regamedll/dlls/triggers.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Escaped_As_VIP"\n
+16D470	KeyValue	hlsdk/dlls/triggers.cpp	1	0.25	section
+16D5B0	CTriggerChangeTarget::KeyValue	hlsdk/dmc/dlls/triggers.cpp	1	0.25	m_iszNewTarget
+16D780	KeyValue	hlsdk/dlls/triggers.cpp	3	0.67	deceleration|acceleration|moveto
+16EF70	CBaseSpectator::SpectatorImpulseCommand	regamedll/regamedll/dlls/spectator.cpp	2	0.50	Unknown spectator impulse\n|Could not find a spawn spot.\n
+16F510	CHostage::Precache	regamedll/regamedll/dlls/hostage/hostage.cpp	6	2.83	hostage/hos5.wav|hostage/hos1.wav|hostage/hos3.wav|models/scientist.mdl|hostage/hos4.wav|hostage/hos2.wav
 16FEC0	CHostage::ApplyHostagePenalty	regamedll/regamedll/dlls/hostage/hostage.cpp	1	1.00	mp_hostagepenalty
-1701A0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	6	2.67	player/bhit_flesh-2.wav|player/bhit_flesh-3.wav|player/headshot1.wav|player/bhit_flesh-1.wav|player/headshot3.wav|player
-1704A0	CHostage::AnnounceDeath	regamedll/regamedll/dlls/hostage/hostage.cpp	3	3.00	#Killed_Hostage|#Hint_lost_money|"%s<%i><%s><%s>" triggered "Killed_A_Hostage"
-
+1701A0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	6	2.67	player/headshot1.wav|player/bhit_flesh-3.wav|player/headshot3.wav|player/headshot2.wav|player/bhit_flesh-2.wav|player/bh
+1704A0	CHostage::AnnounceDeath	regamedll/regamedll/dlls/hostage/hostage.cpp	3	3.00	#Hint_lost_money|"%s<%i><%s><%s>" triggered "Killed_A_Hostage"\n|#Killed_Hostage
 170630	CHostage::Use	regamedll/regamedll/dlls/hostage/hostage.cpp	1	1.00	#Only_CT_Can_Move_Hostages
-170830	CHostage::Precache	regamedll/regamedll/dlls/hostage/hostage.cpp	5	2.50	hostage/hos2.wav|hostage/hos3.wav|hostage/hos1.wav|hostage/hos4.wav|hostage/hos5.wav
-170930	CHostage::GiveCTTouchBonus	regamedll/regamedll/dlls/hostage/hostage.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Touched_A_Hostage"
-
-172820	CCSBot::StopAttacking	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK END
-
+170830	CHostage::PlayFollowRescueSound	regamedll/regamedll/dlls/hostage/hostage.cpp	5	2.50	hostage/hos5.wav|hostage/hos1.wav|hostage/hos3.wav|hostage/hos4.wav|hostage/hos2.wav
+170930	CHostage::GiveCTTouchBonus	regamedll/regamedll/dlls/hostage/hostage.cpp	1	1.00	"%s<%i><%s><CT>" triggered "Touched_A_Hostage"\n
+172820	CCSBot::StopAttacking	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK END\n
 173200	EditNavAreas	hlsdk/game_shared/bot/nav_area.cpp	1	0.20	buttons/bell1.wav
-173290	CCSBot::StuckCheck	regamedll/regamedll/dlls/bot/cs_bot_nav.cpp	2	1.33	STUCK
-|UN-STUCK
-
-1734D0	CCSBot::ReloadCheck	regamedll/regamedll/dlls/bot/cs_bot_weapon.cpp	1	1.00	Retreating to a safe spot to reload!
-
-1736C0	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	3	1.67	menuselect|radio3|%3.1f: SendRadioMessage( %s )
-
-174B00	CCSBot::Killed	regamedll/regamedll/dlls/bot/cs_bot.cpp	1	1.00	Killed( attacker = %s )
-
+173290	CCSBot::StuckCheck	regamedll/regamedll/dlls/bot/cs_bot_nav.cpp	2	1.33	UN-STUCK\n|STUCK\n
+1734D0	CCSBot::ReloadCheck	regamedll/regamedll/dlls/bot/cs_bot_weapon.cpp	1	1.00	Retreating to a safe spot to reload!\n
+1736C0	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	3	1.67	radio3|menuselect|%3.1f: SendRadioMessage( %s )\n
+174B00	CCSBot::Killed	regamedll/regamedll/dlls/bot/cs_bot.cpp	1	1.00	Killed( attacker = %s )\n
 174B60	CCSBot::BotTouch	regamedll/regamedll/dlls/bot/cs_bot.cpp	1	1.00	Breakable
-174D00	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	3	1.67	menuselect|radio3|%3.1f: SendRadioMessage( %s )
-
-175340	CCSBot::OnEvent	regamedll/regamedll/dlls/bot/cs_bot_event.cpp	8	7.50	MEDIUM|BOMB DEFUSE ABORTED
-|Attacking our friend's killer!
-|Trying to beat them to an escape zone!
-|Rethinking hunt due 
-1764E0	CCSBot::SetAimOffset	regamedll/regamedll/dlls/bot/cs_bot_weapon.cpp	1	1.00	Accuracy = %4.3f
-
-1766E0	CCSBot::StayOnNavMesh	regamedll/regamedll/dlls/bot/cs_bot.cpp	2	2.00	Started off the nav mesh - moving to closest nav area...
-|Getting out of NULL area...
-
-176800	CCSBot::StopAttacking	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK END
-
-1769A0	CCSBot::Hide	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	3	1.33	Can't pathfind to hiding spot
-|Hide from area is NULL.
-|No available hiding spots.
-
-176AE0	CCSBot::Hide	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	2	1.33	Hiding spot off nav mesh
-|Can't pathfind to hiding spot
-
-176BD0	CCSBot::TryToRetreat	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	Retreating to a safe spot!
-
-176C60	CCSBot::Attack	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK BEGIN (reaction time = %g (+ update time), surprise time = %g, attack delay = %g)
-
-177160	CCSBot::Panic	regamedll/regamedll/dlls/bot/cs_bot.cpp	1	1.00	Aaaah!
-
-177680	CCSBot::UpdateLookAround	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	4	4.00	Check dangerous noise|Last Enemy Position|Encounter Spot|Approach Point (Hiding)
+174D00	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	3	1.67	radio3|menuselect|%3.1f: SendRadioMessage( %s )\n
+175340	CCSBot::OnEvent	regamedll/regamedll/dlls/bot/cs_bot_event.cpp	8	7.50	Rethinking hunt due to teammate death\n|Attacking our friend's killer!\n|BOMB DEFUSE ABORTED\n|Weapon fire |  *** Noise occ
+1764E0	CCSBot::SetAimOffset	regamedll/regamedll/dlls/bot/cs_bot_weapon.cpp	1	1.00	Accuracy = %4.3f\n
+1766E0	CCSBot::StayOnNavMesh	regamedll/regamedll/dlls/bot/cs_bot.cpp	2	2.00	Getting out of NULL area...\n|Started off the nav mesh - moving to closest nav area...\n
+176800	CCSBot::SetState	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	SetState: %s -> %s\n
+1769A0	CCSBot::Hide	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	3	1.33	Hide from area is NULL.\n|No available hiding spots.\n|Can't pathfind to hiding spot\n
+176AE0	CCSBot::Hide	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	2	1.33	Hiding spot off nav mesh\n|Can't pathfind to hiding spot\n
+176BD0	CCSBot::TryToRetreat	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	Retreating to a safe spot!\n
+176C60	CCSBot::Attack	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK BEGIN (reaction time = %g (+ update time), surprise time = %g, attack delay = %g)\n
+177160	CCSBot::Panic	regamedll/regamedll/dlls/bot/cs_bot.cpp	1	1.00	Aaaah!\n
+177680	CCSBot::UpdateLookAround	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	4	4.00	Approach Point (Hiding)|Last Enemy Position|Check dangerous noise|Encounter Spot
 178DF0	CCSBot::ThrowGrenade	regamedll/regamedll/dlls/bot/cs_bot_weapon.cpp	1	1.00	GrenadeThrow
-179100	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	5	2.67	menuselect|radio1|radio2|radio3|%3.1f: SendRadioMessage( %s )
-
-17A140	CCSBot::Blind	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	1	1.00	I'm blind!
-
-17AEE0	SanityCheckNavigationMap	regamedll/regamedll/game_shared/bot/nav_file.cpp	1	0.25	maps\%s.bsp
-17BBC0	CNavArea::PostLoad	regamedll/regamedll/game_shared/bot/nav_file.cpp	4	2.00	ERROR: Corrupt navigation data. Missing "from" Navigation Area for Encounter Spot.
-|ERROR: Corrupt navigation data. Miss
-17C060	LoadNavigationMap	hlsdk/game_shared/bot/nav_file.cpp	2	0.75	ERROR: Unknown navigation file version.
-|ERROR: Invalid navigation file '%s'.
-
-17C5B0	BuildLadders	hlsdk/game_shared/bot/nav_area.cpp	3	2.50	ERROR: Unconnected ladder bottom at ( %g, %g, %g )
-|func_ladder|ERROR: Unconnected ladder top at ( %g, %g, %g )
-
-17FE50	CNavArea::ComputeApproachAreas	regamedll/regamedll/game_shared/bot/nav_area.cpp	1	0.50	Overflow computing approach areas for area #%d.
-
-183260	CBot::PushPostureContext	regamedll/regamedll/game_shared/bot/bot.h	1	0.50	PushPostureContext() overflow error!
-
-1832B0	CBot::PopPostureContext	hlsdk/game_shared/bot/bot.h	1	0.50	PopPostureContext() underflow error!
-
-183460	IdleState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_idle.cpp	12	11.00	I'm rescuing hostages
-|Sniping near hostages
-|I'm guarding a rescue zone
-|I'm guarding hostages I found
-|I'm collecting 
-1847F0	AttackState::OnEnter	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	1	1.00	Crouch and hold attack!
-
-184AD0	CCSBot::StopAttacking	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK END
-
-184B20	AttackState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	4	4.00	Nearby enemy gunfire|I want to retreat, but no safe spots nearby!
-|Checking nearby threatening enemy gunfire!
-|Switching
-185420	AttackState::OnExit	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	1	1.00	AttackState:OnExit()
-
-185580	ClientCommand	hlsdk/dmc/dlls/teamplay_gamerules.cpp	1	0.17	menuselect
-185CD0	InvestigateNoiseState::AttendCurrentNoise	regamedll/regamedll/dlls/bot/states/cs_bot_investigate_noise.cpp	1	1.00	Attending to noise...
-
-185D70	InvestigateNoiseState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_investigate_noise.cpp	1	1.00	Noise location is clear.
-
-185FE4	MoveToState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_move_to.cpp	2	2.00	Hostage|The enemy I was chasing was killed - giving up.
-
-186600	FetchBombState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_fetch_bomb.cpp	2	2.00	Fetch bomb pathfind failed
-|Bomb not loose
-
+179100	CCSBot::SendRadioMessage	regamedll/regamedll/dlls/bot/cs_bot_radio.cpp	5	2.67	radio3|menuselect|radio2|radio1|%3.1f: SendRadioMessage( %s )\n
+17A140	CCSBot::Blind	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	1	1.00	I'm blind!\n
+17AEE0	GetBspFilename	hlsdk/game_shared/bot/nav_file.cpp	1	0.25	maps\%s.bsp
+17BBC0	CNavArea::PostLoad	hlsdk/game_shared/bot/nav_file.cpp	4	2.00	ERROR: Corrupt navigation data. Missing Hiding Spot\n|ERROR: Corrupt navigation data. Cannot connect Navigation Areas.\n|E
+17C060	LoadNavigationMap	hlsdk/game_shared/bot/nav_file.cpp	2	0.75	ERROR: Invalid navigation file '%s'.\n|ERROR: Unknown navigation file version.\n
+17C5B0	BuildLadders	hlsdk/game_shared/bot/nav_area.cpp	3	2.50	func_ladder|ERROR: Unconnected ladder top at ( %g, %g, %g )\n|ERROR: Unconnected ladder bottom at ( %g, %g, %g )\n
+17FE50	CNavArea::ComputeApproachAreas	regamedll/regamedll/game_shared/bot/nav_area.cpp	1	0.50	Overflow computing approach areas for area #%d.\n
+183260	CBot::PushPostureContext	regamedll/regamedll/game_shared/bot/bot.h	1	0.50	PushPostureContext() overflow error!\n
+1832B0	CBot::PopPostureContext	hlsdk/game_shared/bot/bot.h	1	0.50	PopPostureContext() underflow error!\n
+183460	IdleState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_idle.cpp	12	11.00	Sniping!\n|I'm rescuing hostages\n|I'm guarding a bombsite\n|Sniping near hostages\n|I'm collecting hostages\n|I'm guarding h
+1847F0	AttackState::OnEnter	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	1	1.00	Crouch and hold attack!\n
+184AD0	CCSBot::StopAttacking	regamedll/regamedll/dlls/bot/cs_bot_statemachine.cpp	1	1.00	ATTACK END\n
+184B20	AttackState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	4	4.00	Nearby enemy gunfire|I want to retreat, but no safe spots nearby!\n|Checking nearby threatening enemy gunfire!\n|Switching
+185420	AttackState::OnExit	regamedll/regamedll/dlls/bot/states/cs_bot_attack.cpp	1	1.00	AttackState:OnExit()\n
+185580	ClientCommand	hlsdk/dmc/dlls/threewave_gamerules.cpp	1	0.17	menuselect
+185CD0	InvestigateNoiseState::AttendCurrentNoise	regamedll/regamedll/dlls/bot/states/cs_bot_investigate_noise.cpp	1	1.00	Attending to noise...\n
+185D70	InvestigateNoiseState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_investigate_noise.cpp	1	1.00	Noise location is clear.\n
+185FE4	MoveToState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_move_to.cpp	2	2.00	The enemy I was chasing was killed - giving up.\n|Hostage
+186600	FetchBombState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_fetch_bomb.cpp	2	2.00	Bomb not loose\n|Fetch bomb pathfind failed\n
 1866C0	PlantBombState::OnEnter	regamedll/regamedll/dlls/bot/states/cs_bot_plant_bomb.cpp	1	1.00	Plant bomb on floor
-1868E0	DefuseBombState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_defuse_bomb.cpp	3	3.00	Defuse bomb|Failed to start defuse, giving up
-|In Defuse state, but don't know where the bomb is!
-
-186AA0	HideState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_hide.cpp	6	5.33	Heard enemy, holding position for %f2.1 seconds...
-|Can't pathfind to hiding spot
-|Can't get to my hiding spot - finding
-187530	FollowState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_follow.cpp	1	1.00	Pathfind to leader failed.
-
+1868E0	DefuseBombState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_defuse_bomb.cpp	3	3.00	In Defuse state, but don't know where the bomb is!\n|Failed to start defuse, giving up\n|Defuse bomb
+186AA0	HideState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_hide.cpp	6	5.33	No available hiding spots - hiding where I'm at.\n|Can't find a free hiding spot, giving up.\n|Someone's in my hiding spot
+187530	FollowState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_follow.cpp	1	1.00	Pathfind to leader failed.\n
 1877E0	UseEntityState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_use_entity.cpp	1	1.00	Use entity
 187F80	CCSBot::UpdateSaveProcess	regamedll/regamedll/dlls/bot/cs_bot_learn.cpp	1	1.00	Navigation file '%s' saved.
-188300	CNavPath::ComputePathPositions	regamedll/regamedll/game_shared/bot/nav_path.cpp	1	0.33	ERROR: Can't find ladder in path
-
-188770	CCSBot::SetupLadderMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	3	3.00	APPROACH_ASCENDING_LADDER
-|APPROACH_DESCENDING_LADDER (face out)
-|APPROACH_DESCENDING_LADDER (face in)
-
-188AE0	CCSBot::UpdateLadderMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	13	13.00	MOUNT_DESCENDING_LADDER
-|ASCEND_LADDER
-|MOUNT_ASCENDING_LADDER
-|MOVE_TO_DESTINATION
-|FACE_DESCENDING_LADDER
-|Fell from l
-18A7A0	CCSBot::UpdatePathMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	3	3.00	Giving up trying to get to end of path
-|Giving up trying to get to area #%d
-|I fell off!
-
-18B1D0	CCSBot::ComputePath	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	1	1.00	Error building path
-
-18C150	CAM_Init	hlsdk/cl_dll/in_camera.cpp	31	10.33	+camyawleft|+cammousemove|-camout|-135.0|+camdistance|c_maxpitch|cam_contain|c_maxdistance|-camdistance|-campitchdown|+c
-18F820	KeyDown	hlsdk/dmc/cl_dll/input.cpp	1	0.33	Three keys down for a button '%c' '%c' '%c'!
-
-190690	InitInput	hlsdk/ricochet/cl_dll/input.cpp	57	17.78	-klook|-graph|+movedown|cl_sidespeed|-score|-moveleft|+jlook|cl_upspeed|cl_movespeedkey|+right|cl_backspeed|+klook|m_for
-190D80	CStudioModelRenderer::StudioSetupBones	hlsdk/cl_dll/StudioModelRenderer.cpp	2	0.42	Bip01 Pelvis|Bip01 Spine
+188300	CNavPath::ComputePathPositions	regamedll/regamedll/game_shared/bot/nav_path.cpp	1	0.33	ERROR: Can't find ladder in path\n
+188770	CCSBot::SetupLadderMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	3	3.00	APPROACH_DESCENDING_LADDER (face in)\n|APPROACH_ASCENDING_LADDER\n|APPROACH_DESCENDING_LADDER (face out)\n
+188AE0	CCSBot::UpdateLadderMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	13	13.00	MOVE_TO_DESTINATION\n|ASCEND_LADDER\n|MOUNT_DESCENDING_LADDER\n|FACE_DESCENDING_LADDER\n|Ladder traversed.\n|DESCEND_LADDER\n|
+18A7A0	CCSBot::UpdatePathMovement	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	3	3.00	Giving up trying to get to end of path\n|I fell off!\n|Giving up trying to get to area #%d\n
+18B1D0	CCSBot::ComputePath	regamedll/regamedll/dlls/bot/cs_bot_pathfind.cpp	1	1.00	Error building path\n
+18C150	CAM_Init	hlsdk/dmc/cl_dll/in_camera.cpp	31	10.33	-135.0|+campitchup|-campitchdown|+cammousemove|c_mindistance|c_minpitch|cam_contain|-cammousemove|+camin|+camdistance|+c
+18F820	KeyDown	hlsdk/dmc/cl_dll/input.cpp	1	0.33	Three keys down for a button '%c' '%c' '%c'!\n
+190690	InitInput	hlsdk/cl_dll/input.cpp	57	17.78	+score|cl_pitchdown|-mlook|-reload|-klook|+lookdown|lookstrafe|+right|cl_anglespeedkey|-moveright|+attack2|-lookdown|+re
+190D80	R_StudioSetupBones	xash3d/ref/soft/r_studio.c	2	0.42	Bip01 Pelvis|Bip01 Spine
 1938F0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
-19DF20	IN_StartupJoystick	hlsdk/dmc/cl_dll/inputw32.cpp	1	0.50	joystick found
-
-
-19E660	IN_Init	hlsdk/dmc/cl_dll/inputw32.cpp	23	7.37	joysidesensitivity|joyadvaxisr|force_centerview|joywwhack1|joystick|joypitchsensitivity|joyadvanced|joyyawsensitivity|se
-19F080	InitInput	hlsdk/ricochet/cl_dll/input.cpp	1	0.17	cl_vsmoothing
-1A08B0	V_FindViewModelByWeaponModel	hlsdk/cl_dll/view.cpp	3	1.00	models/p_gauss.mdl|models/v_egon.mdl|models/p_egon.mdl
-1A0F50	V_Init	hlsdk/dmc/cl_dll/view.cpp	10	3.10	cl_bobup|cl_bobcycle|cl_waterdist|cl_chasedist|v_centerspeed|v_centermove|scr_ofsy|scr_ofsx|scr_ofsz|cl_bob
-1A13E0	TEXTURETYPE_PlaySound	regamedll/regamedll/dlls/sound.cpp	4	1.33	player/pl_snow2.wav|player/pl_snow4.wav|player/pl_snow1.wav|player/pl_snow3.wav
-1A1D90	PM_AddToTouched	hlsdk/pm_shared/pm_shared.c	1	0.25	Too many entities were touched!
-
-1A1E30	PM_CheckVelocity	hlsdk/ricochet/pm_shared/pm_shared.c	4	1.00	PM  Got a velocity too high on %i
-|PM  Got a NaN origin on %i
-|PM  Got a NaN velocity %i
-|PM  Got a velocity too low on 
-1A5490	PM_PlayerMove	hlsdk/dmc/pm_shared/pm_shared.c	1	0.25	Bogus pmove player movetype %i on (%i) 0=cl 1=sv
-
-1A65A0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	17	10.37	TeamScore|AllowSpec|HostageK|VGUIMenu|ScoreInfo|SetFOV|BombPickup|GameMode|TeamInfo|Spectator|BombDrop|ResetHUD|HostageP
-1A6D70	VidInit	hlsdk/cl_dll/hud.cpp	3	0.83	sprites/%s.spr|number_0|sprites/hud.txt
-1A82C0	CHudSpectator::Init	hlsdk/cl_dll/hud_spectator.cpp	11	6.00	spec_drawstatus|spec_mode|ERROR! Couldn't register all spectator variables.
-|togglescores|spec_help|spec_pip|spec_autodi
-1A8470	UTIL_FindEntityInMap	hlsdk/dmc/cl_dll/hud_spectator.cpp	4	1.67	UTIL_FindEntityInMap: EOF without closing brace
-|UTIL_FindEntityInMap: closing brace without data|angles|UTIL_FindEntity
-1A8740	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	2	0.40	info_player_coop|trigger_camera
-1A8830	CHudSpectator::VidInit	hlsdk/cl_dll/hud_spectator.cpp	6	2.83	sprites/iplayerdead.spr|sprites/iplayerred.spr|sprites/tile.spr|sprites/iplayer.spr|sprites/camera.spr|sprites/iplayerbl
-1A9000	CHudSpectator::FindNextPlayer	hlsdk/dmc/cl_dll/hud_spectator.cpp	2	0.70	No observer targets.
-|follownext %i
-1A91B0	CHudSpectator::FindPlayer	hlsdk/cl_dll/hud_spectator.cpp	2	1.20	follow %s|No observer targets.
-
-1A9480	CHudSpectator::SetModes	hlsdk/cl_dll/hud_spectator.cpp	2	1.00	specmode %i|Invalid spectator mode.
-
-1AA680	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	0.50	models/w_c4.mdl
-1AAB50	LoadWeaponSprites	hlsdk/dmc/cl_dll/ammo.cpp	7	2.17	sprites/%s.spr|autoaim|weapon_s|weapon|zoom_autoaim|sprites/%s.txt|crosshair
-1AB3C0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	7	2.50	HideWeapon|Crosshair|ItemPickup|WeaponList|WeapPickup|AmmoPickup|CurWeapon
-1AB6E0	CHudAmmo::VidInit	hlsdk/cl_dll/ammo.cpp	2	0.58	selection|bucket1
-1ABA20	AddToHistory	hlsdk/cl_dll/ammohistory.cpp	1	0.17	hud_drawhistory_time
-1ABF30	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.53	weapon_knife|weapon_hegrenade
-1AC1A0	SelectSlot	hlsdk/cl_dll/ammo.cpp	1	0.17	hud_fastswitch
-1AC490	CWeaponBox::Touch	regamedll/regamedll/dlls/weapons.cpp	3	0.70	weapon_hegrenade|weapon_flashbang|weapon_smokegrenade
-1AC6E0	CWeaponBox::Touch	regamedll/regamedll/dlls/weapons.cpp	3	0.70	weapon_hegrenade|weapon_flashbang|weapon_smokegrenade
+19DF20	IN_StartupJoystick	hlsdk/dmc/cl_dll/inputw32.cpp	1	0.50	joystick found\n\n
+19E660	IN_Init	hlsdk/cl_dll/inputw32.cpp	23	7.37	joyforwardsensitivity|joyadvaxisu|joyyawthreshold|sensitivity|joyadvaxisx|joypitchthreshold|joywwhack2|joysidethreshold|
+19F080	InitInput	hlsdk/dmc/cl_dll/input.cpp	1	0.17	cl_vsmoothing
+1A08B0	V_FindViewModelByWeaponModel	hlsdk/cl_dll/view.cpp	3	1.00	models/p_egon.mdl|models/v_egon.mdl|models/p_gauss.mdl
+1A0F50	V_Init	hlsdk/dmc/cl_dll/view.cpp	10	3.10	v_centermove|v_centerspeed|cl_bobup|cl_waterdist|cl_bob|cl_bobcycle|scr_ofsy|scr_ofsx|cl_chasedist|scr_ofsz
+1A13E0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	4	1.33	player/pl_snow1.wav|player/pl_snow4.wav|player/pl_snow2.wav|player/pl_snow3.wav
+1A1D90	PM_AddToTouched	hlsdk/ricochet/pm_shared/pm_shared.c	1	0.25	Too many entities were touched!\n
+1A1E30	PM_CheckVelocity	hlsdk/pm_shared/pm_shared.c	4	1.00	PM  Got a NaN velocity %i\n|PM  Got a velocity too high on %i\n|PM  Got a velocity too low on %i\n|PM  Got a NaN origin on 
+1A5490	PM_PlayerMove	hlsdk/dmc/pm_shared/pm_shared.c	1	0.25	Bogus pmove player movetype %i on (%i) 0=cl 1=sv\n
+1A65A0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	17	10.37	ServerName|AllowSpec|TeamScore|HostageK|BombPickup|BombDrop|InitHUD|ReloadSound|ResetHUD|Spectator|GameMode|VGUIMenu|Set
+1A6D70	VidInit	hlsdk/ricochet/cl_dll/hud.cpp	3	0.83	sprites/%s.spr|sprites/hud.txt|number_0
+1A82C0	CHudSpectator::Init	hlsdk/cl_dll/hud_spectator.cpp	11	6.00	spec_decal|spec_drawcone|spec_autodirector|spec_help|togglescores|spec_mode|spec_drawnames|spec_pip|spec_menu|ERROR! Cou
+1A8470	UTIL_FindEntityInMap	hlsdk/cl_dll/hud_spectator.cpp	4	1.67	UTIL_FindEntityInMap: closing brace without data|UTIL_FindEntityInMap: EOF without closing brace\n|UTIL_FindEntityInMap: 
+1A8740	CHudSpectator::SetSpectatorStartPosition	hlsdk/cl_dll/hud_spectator.cpp	2	0.40	trigger_camera|info_player_coop
+1A8830	CHudSpectator::VidInit	hlsdk/cl_dll/hud_spectator.cpp	6	2.83	sprites/camera.spr|sprites/iplayerdead.spr|sprites/iplayerblue.spr|sprites/iplayerred.spr|sprites/tile.spr|sprites/iplay
+1A9000	CHudSpectator::FindNextPlayer	hlsdk/cl_dll/hud_spectator.cpp	2	0.70	No observer targets.\n|follownext %i
+1A91B0	CHudSpectator::FindPlayer	hlsdk/cl_dll/hud_spectator.cpp	2	1.20	follow %s|No observer targets.\n
+1A9480	CHudSpectator::SetModes	hlsdk/dmc/cl_dll/hud_spectator.cpp	2	1.00	specmode %i|Invalid spectator mode.\n
+1AA680	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.50	models/w_c4.mdl
+1AAB50	LoadWeaponSprites	hlsdk/ricochet/cl_dll/ammo.cpp	7	2.17	weapon|sprites/%s.spr|autoaim|weapon_s|sprites/%s.txt|crosshair|zoom_autoaim
+1AB3C0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	7	2.50	AmmoPickup|HideWeapon|Crosshair|CurWeapon|WeapPickup|ItemPickup|WeaponList
+1AB6E0	CHudAmmo::VidInit	hlsdk/ricochet/cl_dll/ammo.cpp	2	0.58	bucket1|selection
+1ABA20	CHudAmmo::Init	hlsdk/ricochet/cl_dll/ammo.cpp	1	0.17	hud_drawhistory_time
+1ABF30	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	2	0.53	weapon_hegrenade|weapon_knife
+1AC1A0	SelectSlot	hlsdk/dmc/cl_dll/ammo.cpp	1	0.17	hud_fastswitch
+1AC490	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	3	0.70	weapon_smokegrenade|weapon_hegrenade|weapon_flashbang
+1AC6E0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	3	0.70	weapon_smokegrenade|weapon_hegrenade|weapon_flashbang
 1ADCC0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	BlinkAcct
-1AE680	Redraw	hlsdk/dmc/cl_dll/hud_redraw.cpp	3	1.03	snapshot
-|hud_takesshots|sprites/%d_logo.spr
+1AE680	Redraw	hlsdk/cl_dll/hud_redraw.cpp	3	1.03	hud_takesshots|sprites/%d_logo.spr|snapshot\n
 1AF7A0	CCSBot::UpdateLookAround	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	1	1.00	checked
 1AFA00	CCSBot::UpdateLookAround	regamedll/regamedll/dlls/bot/cs_bot_vision.cpp	1	1.00	checked
-1B00D0	SpectatorPanel::Initialize	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	1	0.50	arrowright
-1B03B0	TeamFortressViewport::TeamFortressViewport	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	6	2.58	spectcammenu.txt|commandmenu.txt|Primary Button Text|Scoreboard Text|CommandMenu Text|spectatormenu.txt
-1B0B90	TeamFortressViewport::CreateCommandMenu	hlsdk/dmc/cl_dll/vgui_viewport.cpp	9	3.67	Too many menus in %s past '%s'
-|Error in %s file after '%s'.
-|#DetpackSet_For50Seconds|#DetpackSet_For20Seconds|Unable t
-1B1910	TeamFortressViewport::CreateCommandMenu	hlsdk/ricochet/cl_dll/vgui_TeamFortressViewport.cpp	45	20.92	sfeign|!DISGUISE|detstop|detstart 50|jointeam 5|!MAPBRIEFING|detsentry|dismantle 2|#Menu_Spectate|!CHANGECLASS|!DISGUISE
-1B4000	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	7	4.45	#Spectators|%d:%02d
-|#Spec_Auto %s|#Spec_Map| - HLTV|#Spec_Mode%d|%s: %d
-1B47C0	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	24	11.75	#Title_scout|#Title_medic|#Help_medic|#Title_demoman|#Title_sniper|classes/long_civilian.txt|#Title_pyro|#Help_soldier|#
+1B00D0	TeamFortressViewport::CreateSubMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	1	0.50	arrowright
+1B03B0	TeamFortressViewport::TeamFortressViewport	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	6	2.58	commandmenu.txt|Primary Button Text|spectatormenu.txt|CommandMenu Text|Scoreboard Text|spectcammenu.txt
+1B0B90	TeamFortressViewport::CreateCommandMenu	hlsdk/dmc/cl_dll/vgui_viewport.cpp	9	3.67	#DetpackSet_For20Seconds|file start|#DetpackSet_For50Seconds|#DetpackSet_For5Seconds|TOGGLE|Too many menus in %s past '%
+1B1910	TeamFortressViewport::CreateCommandMenu	hlsdk/ricochet/cl_dll/vgui_TeamFortressViewport.cpp	45	20.92	!DISGUISEFRIENDLY|disguise_enemy|!DETONATESENTRY|rotatesentry180|!DISMANTLEDISPENSER|detstart 50|disguise %d|detstart 20
+1B4000	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	7	4.45	#Spec_Map|#Spectators|%d:%02d\n|#Spec_Auto %s|#Spec_Mode%d|%s: %d| - HLTV
+1B47C0	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	24	11.75	#Help_scout|#Help_spy|#Spec_Help_Text|#Help_pyro|#Title_scout|#Title_spy|#Title_civilian|#Help_engineer|#Help_hwguy|#Tit
 1B4B40	TeamFortressViewport::CreateCommandMenu	hlsdk/dmc/cl_dll/vgui_viewport.cpp	2	0.75	#Spec_Help_Text|#Spec_Help_Title
-1B59D0	GetTeamName	regamedll/regamedll/dlls/client.h	1	0.20	TERRORIST
+1B59D0	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.20	TERRORIST
 1B7FA0	CVoiceGameMgr::Init	regamedll/regamedll/game_shared/voice_gamemgr.cpp	2	1.50	VoiceMask|ReqState
-1B82E0	CVoiceStatus::VidInit	hlsdk/cl_dll/voice_status.cpp	1	0.20	sprites/voiceicon.spr
-1B85F0	CVoiceStatus::UpdateSpeakerStatus	hlsdk/dmc/cl_dll/voice_status.cpp	2	0.45	CVoiceStatus::UpdateSpeakerStatus: ent %d talking = %d
-|voice_modenable 1
-1B8850	CVoiceStatus::UpdateServerState	hlsdk/ricochet/cl_dll/voice_status.cpp	5	1.17	voice_modenable|CVoiceStatus::UpdateServerState: no change
-|VModEnable %d|CVoiceStatus::UpdateServerState: Sending '%s'
-
-1B8C80	CVoiceStatus::HandleVoiceMaskMsg	hlsdk/game_shared/voice_status.cpp	3	0.75	CVoiceStatus::HandleVoiceMaskMsg
-|    - m_AudiblePlayers[%d] = %lu
-|    - m_ServerBannedPlayers[%d] = %lu
-
-1B9370	GetTeamName	regamedll/regamedll/dlls/client.h	1	0.20	TERRORIST
+1B82E0	CVoiceStatus::VidInit	hlsdk/dmc/cl_dll/voice_status.cpp	1	0.20	sprites/voiceicon.spr
+1B85F0	CVoiceStatus::UpdateSpeakerStatus	hlsdk/game_shared/voice_status.cpp	2	0.45	voice_modenable 1|CVoiceStatus::UpdateSpeakerStatus: ent %d talking = %d\n
+1B8850	CVoiceStatus::UpdateServerState	hlsdk/cl_dll/voice_status.cpp	5	1.17	CVoiceStatus::UpdateServerState: pLevelName[0]==0\n|CVoiceStatus::UpdateServerState: no change\n|CVoiceStatus::UpdateServe
+1B8C80	CVoiceStatus::HandleVoiceMaskMsg	hlsdk/game_shared/voice_status.cpp	3	0.75	CVoiceStatus::HandleVoiceMaskMsg\n|    - m_ServerBannedPlayers[%d] = %lu\n|    - m_AudiblePlayers[%d] = %lu\n
+1B9370	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.20	TERRORIST
 1B99C0	Draw	hlsdk/dmc/cl_dll/scoreboard.cpp	1	0.33	Player
 1BB070	LoadFileByResolution	hlsdk/dmc/cl_dll/vgui_SchemeManager.cpp	1	0.33	%s%d%s
 1BB140	ParseRGBAFromString	hlsdk/cl_dll/vgui_SchemeManager.cpp	1	0.33	%d %d %d %d
-1BB190	CSchemeManager::CSchemeManager	hlsdk/ricochet/cl_dll/vgui_SchemeManager.cpp	17	5.67	error parsing font scheme text file at file start - expected '=', found '%s''
-|BorderColor|BgColor|FgColor|SchemeName|Un
+1BB190	CSchemeManager::CSchemeManager	hlsdk/cl_dll/vgui_SchemeManager.cpp	17	5.67	FgColorMousedown|FgColor|SchemeName|error parsing font scheme text file at scheme '%s' - expected '=', found '%s''\n|Unab
 1BBE50	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_m249
-1BBEC0	CM249::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	10	8.83	models/w_m249.mdl|weapons/m249_boxout.wav|weapons/m249-2.wav|weapons/m249-1.wav|weapons/m249_boxin.wav|weapons/m249_cove
-1BC000	CM249::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	1	0.50	556NatoBox
-1BC060	CM249::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	2	1.00	models/p_m249.mdl|models/v_m249.mdl
+1BBEC0	CM249::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	10	8.83	weapons/m249_coverdown.wav|weapons/m249_chain.wav|weapons/m249-2.wav|weapons/m249_coverup.wav|weapons/m249-1.wav|events/
+1BC000	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.50	556NatoBox
+1BC060	CM249::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	2	1.00	models/v_m249.mdl|models/p_m249.mdl
 1BC0B0	CM249::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m249.cpp	1	0.50	models/v_m249.mdl
 1BC650	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_fiveseven
-1BC6C0	CFiveSeven::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_fiveseven.cpp	8	6.83	models/w_fiveseven.mdl|weapons/fiveseven_clipout.wav|weapons/fiveseven_clipin.wav|events/fiveseven.sc|weapons/fiveseven_
+1BC6C0	CFiveSeven::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_fiveseven.cpp	8	6.83	models/w_fiveseven.mdl|weapons/fiveseven_clipout.wav|weapons/fiveseven_slidepull.wav|weapons/fiveseven_sliderelease.wav|
 1BC870	CFiveSeven::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_fiveseven.cpp	1	0.50	models/v_fiveseven.mdl
 1BCD80	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_sg550
-1BCDE0	CSG550::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg550.cpp	7	5.67	models/w_sg550.mdl|weapons/sg550-1.wav|events/sg550.sc|models/v_sg550.mdl|weapons/sg550_clipout.wav|weapons/sg550_boltpu
+1BCDE0	CSG550::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg550.cpp	7	5.67	models/v_sg550.mdl|weapons/sg550_boltpull.wav|events/sg550.sc|weapons/sg550_clipout.wav|models/w_sg550.mdl|weapons/sg550
 1BCF50	CSG550::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_sg550.cpp	2	0.83	models/p_sg550.mdl|models/v_sg550.mdl
-1BCF90	CSG550::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg550.cpp	1	0.33	models/v_sg550.mdl
+1BCF90	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	0.33	models/v_sg550.mdl
 1BD5F0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_ump45
-1BD660	CUMP45::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ump45.cpp	7	5.83	weapons/ump45_boltslap.wav|models/w_ump45.mdl|models/v_ump45.mdl|weapons/ump45_clipout.wav|weapons/ump45_clipin.wav|weap
-1BD7B0	CUMP45::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_ump45.cpp	3	1.25	carbine|models/v_ump45.mdl|models/p_ump45.mdl
+1BD660	CUMP45::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ump45.cpp	7	5.83	weapons/ump45_boltslap.wav|models/v_ump45.mdl|weapons/ump45_clipout.wav|weapons/ump45_clipin.wav|weapons/ump45-1.wav|mod
+1BD7B0	CUMP45::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_ump45.cpp	3	1.25	models/v_ump45.mdl|carbine|models/p_ump45.mdl
 1BD800	CUMP45::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ump45.cpp	1	0.50	models/v_ump45.mdl
-1BDD30	CFlashbang::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	1	0.25	models/w_flashbang.mdl
-1BDDB0	CFlashbang::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	4	1.50	weapons/flashbang-1.wav|models/v_flashbang.mdl|weapons/pinpull.wav|weapons/flashbang-2.wav
-1BDE10	CBasePlayer::RebuyFlashbang	regamedll/regamedll/dlls/player.cpp	1	0.25	Flashbang
-1BDE80	CFlashbang::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	2	1.00	models/v_flashbang.mdl|models/p_flashbang.mdl
-1BDEC0	CFlashbang::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	1	0.50	models/v_flashbang.mdl
+1BDD30	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.25	models/w_flashbang.mdl
+1BDDB0	CFlashbang::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	4	1.50	weapons/pinpull.wav|weapons/flashbang-2.wav|models/v_flashbang.mdl|weapons/flashbang-1.wav
+1BDE10	CBasePlayer::NeedsGrenade	regamedll/regamedll/dlls/player.cpp	1	0.25	Flashbang
+1BDE80	CFlashbang::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	2	1.00	models/p_flashbang.mdl|models/v_flashbang.mdl
+1BDEC0	CFlashbang::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_flashbang.cpp	1	0.50	models/v_flashbang.mdl
 1BE3F0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_g3sg1
-1BE450	CG3SG1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	7	5.67	events/g3sg1.sc|weapons/g3sg1-1.wav|weapons/g3sg1_clipout.wav|models/w_g3sg1.mdl|weapons/g3sg1_clipin.wav|weapons/g3sg1_
+1BE450	CG3SG1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	7	5.67	models/w_g3sg1.mdl|weapons/g3sg1_clipin.wav|models/v_g3sg1.mdl|weapons/g3sg1-1.wav|events/g3sg1.sc|weapons/g3sg1_clipout
 1BE560	CSCOUT::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	1	0.25	762Nato
-1BE5C0	CG3SG1::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	2	0.83	models/v_g3sg1.mdl|models/p_g3sg1.mdl
-1BE600	CG3SG1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	1	0.33	models/v_g3sg1.mdl
-1BEBD0	CSmokeGrenade::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	1	0.25	models/w_smokegrenade.mdl
-1BEC50	CSmokeGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	4	2.33	weapons/sg_explode.wav|events/createsmoke.sc|weapons/pinpull.wav|models/v_smokegrenade.mdl
-1BECE0	CSmokeGrenade::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	1	0.25	SmokeGrenade
-1BED50	CSmokeGrenade::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	2	1.00	models/p_smokegrenade.mdl|models/v_smokegrenade.mdl
-1BED90	CSmokeGrenade::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	1	0.50	models/v_smokegrenade.mdl
+1BE5C0	CG3SG1::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	2	0.83	models/p_g3sg1.mdl|models/v_g3sg1.mdl
+1BE600	CG3SG1::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_g3sg1.cpp	1	0.33	models/v_g3sg1.mdl
+1BEBD0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.25	weapon_smokegrenade
+1BEC50	CSmokeGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	4	2.33	models/v_smokegrenade.mdl|weapons/pinpull.wav|weapons/sg_explode.wav|events/createsmoke.sc
+1BECE0	CBasePlayer::NeedsGrenade	regamedll/regamedll/dlls/player.cpp	1	0.25	SmokeGrenade
+1BED50	CSmokeGrenade::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	2	1.00	models/v_smokegrenade.mdl|models/p_smokegrenade.mdl
+1BED90	CSmokeGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_smokegrenade.cpp	1	0.50	models/v_smokegrenade.mdl
 1BEEE0	CHEGrenade::WeaponIdle	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	2	0.67	%!MRAD_FIREINHOLE|#Fire_in_the_hole
 1BF330	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_scout
-1BF3D0	CSCOUT::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	8	6.17	models/v_scout.mdl|weapons/scout_clipin.wav|models/w_scout.mdl|models/rshell_big.mdl|weapons/scout_bolt.wav|weapons/scou
+1BF3D0	CSCOUT::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	8	6.17	weapons/scout_clipout.wav|weapons/scout_bolt.wav|weapons/scout_fire-1.wav|models/v_scout.mdl|models/rshell_big.mdl|weapo
 1BF4E0	CSCOUT::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	1	0.25	762Nato
 1BF540	CSCOUT::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	2	0.83	models/v_scout.mdl|models/p_scout.mdl
-1BF570	CSCOUT::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	1	0.33	models/v_scout.mdl
+1BF570	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	0.33	models/v_scout.mdl
 1BFA20	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_aug
-1BFA90	CAUG::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_aug.cpp	9	7.83	weapons/aug_clipin.wav|models/w_aug.mdl|models/v_aug.mdl|weapons/aug_boltpull.wav|weapons/aug_clipout.wav|events/aug.sc|
-1BFC20	CAUG::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_aug.cpp	3	1.25	models/p_aug.mdl|models/v_aug.mdl|carbine
+1BFA90	CAUG::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_aug.cpp	9	7.83	weapons/aug-1.wav|weapons/aug_clipin.wav|weapons/aug_forearm.wav|weapons/aug_boltpull.wav|events/aug.sc|models/v_aug.mdl
+1BFC20	CAUG::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_aug.cpp	3	1.25	models/p_aug.mdl|carbine|models/v_aug.mdl
 1BFC70	CAUG::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_aug.cpp	1	0.50	models/v_aug.mdl
-1C02A0	GetCSModelName	regamedll/regamedll/dlls/player.cpp	1	0.33	models/w_usp.mdl
-1C0310	CUSP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_usp.cpp	12	10.83	weapons/usp_slideback.wav|weapons/usp_clipin.wav|weapons/usp_silencer_on.wav|events/usp.sc|weapons/usp_silencer_off.wav|
-1C0560	CUSP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_usp.cpp	1	0.50	models/v_usp.mdl
-1C0DD0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_m3
-1C0E70	CM3::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	9	5.43	events/m3.sc|weapons/m3_pump.wav|models/shotgunshell.mdl|weapons/m3-1.wav|models/v_m3.mdl|weapons/reload1.wav|weapons/re
-1C0F80	CXM1014::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	1	0.17	buckshot
-1C0FE0	CM3::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	3	1.33	models/v_m3.mdl|models/p_m3.mdl|shotgun
+1C02A0	CHalfLifeRules::PlayerSpawn	regamedll/regamedll/dlls/singleplay_gamerules.cpp	1	0.33	weapon_usp
+1C0310	CUSP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_usp.cpp	12	10.83	weapons/usp_sliderelease.wav|weapons/usp_clipout.wav|models/w_usp.mdl|weapons/usp_slideback.wav|weapons/usp1.wav|events/
+1C0560	CUSP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_usp.cpp	1	0.50	models/v_usp.mdl
+1C0DD0	CM3::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	1	0.33	models/w_m3.mdl
+1C0E70	CM3::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	9	5.43	weapons/reload3.wav|weapons/m3_pump.wav|models/w_m3.mdl|models/v_m3.mdl|weapons/m3-1.wav|models/shotgunshell.mdl|weapons
+1C0F80	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.17	buckshot
+1C0FE0	CM3::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	3	1.33	shotgun|models/p_m3.mdl|models/v_m3.mdl
 1C1010	CM3::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	1	0.50	models/v_m3.mdl
 1C1630	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_awp
-1C16D0	CAWP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	11	9.17	weapons/awp_clipout.wav|weapons/awp1.wav|weapons/boltdown.wav|models/v_awp.mdl|models/rshell_big.mdl|weapons/awp_clipin.
-1C1830	CAWP::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	1	0.50	338Magnum
-1C1890	CAWP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	2	0.83	models/p_awp.mdl|models/v_awp.mdl
+1C16D0	CAWP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	11	9.17	weapons/awp1.wav|models/v_awp.mdl|weapons/awp_clipout.wav|models/w_awp.mdl|events/awp.sc|weapons/boltup.wav|weapons/bolt
+1C1830	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.50	338Magnum
+1C1890	CAWP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	2	0.83	models/v_awp.mdl|models/p_awp.mdl
 1C18C0	CAWP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_awp.cpp	1	0.33	models/v_awp.mdl
 1C1EA0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_xm1014
-1C1F00	CXM1014::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	7	3.43	models/w_xm1014.mdl|models/shotgunshell.mdl|events/xm1014.sc|weapons/xm1014-1.wav|weapons/reload1.wav|weapons/reload3.wa
-1C1FE0	CXM1014::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	1	0.17	buckshot
-1C2040	CXM1014::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	2	1.00	models/p_xm1014.mdl|models/v_xm1014.mdl
+1C1F00	CXM1014::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	7	3.43	weapons/reload3.wav|models/v_xm1014.mdl|models/w_xm1014.mdl|weapons/xm1014-1.wav|models/shotgunshell.mdl|events/xm1014.s
+1C1FE0	CBasePlayer::TabulateAmmo	regamedll/regamedll/dlls/player.cpp	1	0.17	buckshot
+1C2040	CXM1014::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	2	1.00	models/v_xm1014.mdl|models/p_xm1014.mdl
 1C2070	CXM1014::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_xm1014.cpp	1	0.50	models/v_xm1014.mdl
 1C23A0	CM3::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m3.cpp	1	1.00	weapons/m3_insertshell.wav
-1C267A	CC4::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.33	models/w_backpack.mdl
-1C2740	CC4::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	3	1.83	models/v_c4.mdl|models/w_backpack.mdl|weapons/c4_click.wav
-1C2800	CC4::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	2	1.00	models/p_c4.mdl|models/v_c4.mdl
-1C2850	CC4::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.50	models/v_c4.mdl
-1C2930	CC4::PrimaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	7	6.33	weapons/c4_plant.wav|#Bomb_Planted|#C4_Plant_Must_Be_On_Ground|"%s<%i><%s><TERRORIST>" triggered "Planted_The_Bomb"
-|#C4
-1C2F60	CC4::KeyValue	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	3	3.00	detonatetarget|defusetarget|detonatedelay
-1C3020	CC4::Use	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.33	weapons/c4_plant.wav
+1C267A	CC4::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.33	models/w_backpack.mdl
+1C2740	CC4::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	3	1.83	models/w_backpack.mdl|weapons/c4_click.wav|models/v_c4.mdl
+1C2800	CC4::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	2	1.00	models/v_c4.mdl|models/p_c4.mdl
+1C2850	CC4::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.50	models/v_c4.mdl
+1C2930	CC4::PrimaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	7	6.33	"%s<%i><%s><TERRORIST>" triggered "Planted_The_Bomb"\n|#C4_Plant_Must_Be_On_Ground|weapons/c4_plant.wav|#C4_Plant_At_Bomb
+1C2F60	CC4::KeyValue	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	3	3.00	detonatedelay|defusetarget|detonatetarget
+1C3020	CC4::PrimaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_c4.cpp	1	0.33	weapons/c4_plant.wav
 1C3260	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_sg552
-1C32D0	CSG552::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg552.cpp	8	6.83	events/sg552.sc|weapons/sg552_clipin.wav|weapons/sg552_boltpull.wav|models/v_sg552.mdl|models/w_sg552.mdl|weapons/sg552_
-1C3440	CSG552::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_sg552.cpp	2	1.00	models/p_sg552.mdl|models/v_sg552.mdl
+1C32D0	CSG552::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg552.cpp	8	6.83	events/sg552.sc|weapons/sg552-1.wav|weapons/sg552_boltpull.wav|weapons/sg552-2.wav|models/w_sg552.mdl|models/v_sg552.mdl
+1C3440	CSG552::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_sg552.cpp	2	1.00	models/v_sg552.mdl|models/p_sg552.mdl
 1C3490	CSG552::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_sg552.cpp	1	0.50	models/v_sg552.mdl
 1C3A80	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_tmp
-1C3B00	CTMP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	5	3.83	models/w_tmp.mdl|models/v_tmp.mdl|weapons/tmp-1.wav|weapons/tmp-2.wav|events/tmp.sc
-1C3C20	CTMP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	2	1.00	models/v_tmp.mdl|models/p_tmp.mdl
-1C3C70	CTMP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	1	0.50	models/v_tmp.mdl
+1C3B00	CTMP::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	5	3.83	weapons/tmp-2.wav|models/w_tmp.mdl|weapons/tmp-1.wav|events/tmp.sc|models/v_tmp.mdl
+1C3C20	CTMP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	2	1.00	models/p_tmp.mdl|models/v_tmp.mdl
+1C3C70	CTMP::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_tmp.cpp	1	0.50	models/v_tmp.mdl
 1C4190	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	weapon_shieldgun
-1C4210	CFiveSeven::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_fiveseven.cpp	5	5.00	weapons/fiveseven_clipout.wav|weapons/fiveseven_clipin.wav|weapons/fiveseven_sliderelease.wav|weapons/fiveseven-1.wav|we
+1C4210	CFiveSeven::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_fiveseven.cpp	5	5.00	weapons/fiveseven_clipout.wav|weapons/fiveseven_slidepull.wav|weapons/fiveseven_sliderelease.wav|weapons/fiveseven-1.wav
 1C4390	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	models/p_shield.mdl
 1C4500	CBasePlayerWeapon::ShieldSecondaryFire	regamedll/regamedll/dlls/weapons.cpp	1	0.20	shielded
 1C4630	CBasePlayerWeapon::ShieldSecondaryFire	regamedll/regamedll/dlls/weapons.cpp	1	0.20	shielded
 1C4B20	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_ak47
-1C4B90	CAK47::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	8	6.83	weapons/ak47-2.wav|events/ak47.sc|models/w_ak47.mdl|models/v_ak47.mdl|weapons/ak47_clipin.wav|weapons/ak47_clipout.wav|w
+1C4B90	CAK47::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	8	6.83	events/ak47.sc|weapons/ak47_clipin.wav|weapons/ak47_clipout.wav|weapons/ak47-1.wav|weapons/ak47_boltpull.wav|models/w_ak
 1C4CA0	CSCOUT::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_scout.cpp	1	0.25	762Nato
-1C4D00	CAK47::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	2	1.00	models/p_ak47.mdl|models/v_ak47.mdl
-1C4D50	CAK47::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	1	0.50	models/v_ak47.mdl
+1C4D00	CAK47::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	2	1.00	models/v_ak47.mdl|models/p_ak47.mdl
+1C4D50	CAK47::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_ak47.cpp	1	0.50	models/v_ak47.mdl
 1C52E0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_p228
-1C5350	CP228::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	8	6.83	weapons/p228_slidepull.wav|weapons/p228_sliderelease.wav|models/w_p228.mdl|weapons/p228-1.wav|weapons/p228_clipout.wav|w
+1C5350	CP228::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	8	6.83	models/w_p228.mdl|weapons/p228_clipout.wav|events/p228.sc|models/v_p228.mdl|weapons/p228_sliderelease.wav|weapons/p228-1
 1C5460	CP228::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	1	0.50	357SIG
 1C54C0	CP228::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	2	1.00	models/v_p228.mdl|models/p_p228.mdl
 1C5500	CP228::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p228.cpp	1	0.50	models/v_p228.mdl
 1C5A70	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_mac10
-1C5AE0	CMAC10::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	7	5.83	weapons/mac10-1.wav|models/v_mac10.mdl|weapons/mac10_clipin.wav|models/w_mac10.mdl|events/mac10.sc|weapons/mac10_boltpul
-1C5C30	CMAC10::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	2	1.00	models/v_mac10.mdl|models/p_mac10.mdl
-1C5C80	CMAC10::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	1	0.50	models/v_mac10.mdl
+1C5AE0	CMAC10::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	7	5.83	models/v_mac10.mdl|weapons/mac10_clipout.wav|models/w_mac10.mdl|weapons/mac10_boltpull.wav|events/mac10.sc|weapons/mac10
+1C5C30	CMAC10::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	2	1.00	models/p_mac10.mdl|models/v_mac10.mdl
+1C5C80	CMAC10::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_mac10.cpp	1	0.50	models/v_mac10.mdl
 1C6210	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_glock18
-1C6290	CGLOCK18::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	11	8.83	weapons/de_clipin.wav|weapons/slideback1.wav|weapons/glock18-1.wav|weapons/sliderelease1.wav|weapons/de_clipout.wav|weap
-1C6500	CGLOCK18::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	1	0.50	models/v_glock18.mdl
-1C6580	CGLOCK18::SecondaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	2	1.50	#Switch_To_SemiAuto|#Switch_To_BurstFire
-1C6CA0	CHEGrenade::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	1	0.25	models/w_hegrenade.mdl
-1C6D10	CHEGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	6	4.33	events/createexplo.sc|weapons/he_bounce-1.wav|models/v_hegrenade.mdl|weapons/pinpull.wav|weapons/hegrenade-2.wav|weapons
-1C6DD0	CHEGrenade::GetItemInfo	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	1	0.25	HEGrenade
+1C6290	CGLOCK18::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	11	8.83	models/v_glock18.mdl|weapons/clipin1.wav|weapons/sliderelease1.wav|weapons/clipout1.wav|weapons/glock18-1.wav|models/w_g
+1C6500	CGLOCK18::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	1	0.50	models/v_glock18.mdl
+1C6580	CGLOCK18::SecondaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_glock18.cpp	2	1.50	#Switch_To_BurstFire|#Switch_To_SemiAuto
+1C6CA0	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.25	models/w_hegrenade.mdl
+1C6D10	CHEGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	6	4.33	weapons/pinpull.wav|events/createexplo.sc|weapons/he_bounce-1.wav|weapons/hegrenade-2.wav|weapons/hegrenade-1.wav|models
+1C6DD0	CBasePlayer::NeedsGrenade	regamedll/regamedll/dlls/player.cpp	1	0.25	HEGrenade
 1C6E40	CHEGrenade::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	2	1.00	models/p_hegrenade.mdl|models/v_hegrenade.mdl
 1C6E80	CHEGrenade::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	1	0.50	models/v_hegrenade.mdl
 1C6F80	CHEGrenade::WeaponIdle	regamedll/regamedll/dlls/wpn_shared/wpn_hegrenade.cpp	2	0.67	%!MRAD_FIREINHOLE|#Fire_in_the_hole
 1C73C0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_famas
-1C7440	CFamas::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	11	9.83	weapons/famas_forearm.wav|weapons/famas-burst.wav|weapons/famas_boltpull.wav|weapons/famas_clipin.wav|models/v_famas.mdl
-1C7600	CFamas::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	3	1.25	carbine|models/v_famas.mdl|models/p_famas.mdl
-1C7660	CFamas::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	1	0.50	models/v_famas.mdl
+1C7440	CFamas::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	11	9.83	weapons/famas-2.wav|weapons/famas-burst.wav|models/w_famas.mdl|models/v_famas.mdl|weapons/famas_boltpull.wav|weapons/fam
+1C7600	CFamas::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	3	1.25	models/v_famas.mdl|carbine|models/p_famas.mdl
+1C7660	CFamas::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	1	0.50	models/v_famas.mdl
 1C76B0	CFamas::SecondaryAttack	regamedll/regamedll/dlls/wpn_shared/wpn_famas.cpp	2	1.50	#Switch_To_BurstFire|#Switch_To_FullAuto
 1C7D80	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_m4a1
-1C7E00	CM4A1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m4a1.cpp	12	10.83	weapons/m4a1_clipout.wav|events/m4a1.sc|weapons/m4a1_silencer_off.wav|weapons/m4a1_silencer_on.wav|models/w_m4a1.mdl|wea
+1C7E00	CM4A1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m4a1.cpp	12	10.83	models/v_m4a1.mdl|weapons/m4a1_clipout.wav|models/w_m4a1.mdl|weapons/m4a1_silencer_off.wav|weapons/m4a1_unsil-1.wav|weap
 1C7FE0	CM4A1::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m4a1.cpp	2	1.00	models/v_m4a1.mdl|models/p_m4a1.mdl
-1C8060	CM4A1::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_m4a1.cpp	1	0.50	models/v_m4a1.mdl
+1C8060	CM4A1::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_m4a1.cpp	1	0.50	models/v_m4a1.mdl
 1C8960	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_deagle
-1C89D0	CDEAGLE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_deagle.cpp	8	5.83	weapons/de_clipin.wav|models/v_deagle.mdl|weapons/de_clipout.wav|weapons/de_deploy.wav|models/w_deagle.mdl|weapons/deagl
-1C8B40	CDEAGLE::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_deagle.cpp	1	0.50	models/v_deagle.mdl
+1C89D0	CDEAGLE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_deagle.cpp	8	5.83	weapons/deagle-2.wav|weapons/de_deploy.wav|weapons/de_clipout.wav|events/deagle.sc|weapons/de_clipin.wav|weapons/deagle-
+1C8B40	CDEAGLE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_deagle.cpp	1	0.50	models/v_deagle.mdl
 1C8B80	CDEAGLE::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_deagle.cpp	2	1.00	models/v_deagle.mdl|models/p_deagle.mdl
-1C90C0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_knife
-1C9120	CKnife::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	12	5.70	weapons/knife_hit2.wav|weapons/knife_hit1.wav|weapons/knife_hit4.wav|events/knife.sc|weapons/knife_stab.wav|weapons/knif
-1C92D0	CKnife::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	3	1.33	weapons/knife_deploy1.wav|models/v_knife.mdl|models/p_knife.mdl
-1C9350	CKnife::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	2	1.00	weapons/knife_deploy1.wav|models/v_knife.mdl
-1C95F0	CKnife::Swing	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	7	2.87	weapons/knife_hit2.wav|weapons/knife_hit1.wav|weapons/knife_hit4.wav|weapons/knife_slash2.wav|weapons/knife_hitwall1.wav
-1C9C40	CKnife::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	4	1.37	weapons/knife_slash2.wav|weapons/knife_hitwall1.wav|weapons/knife_slash1.wav|weapons/knife_stab.wav
-1CA220	CMP5N::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	1	0.33	models/w_mp5.mdl
-1CA290	CMP5N::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	8	6.83	events/mp5n.sc|models/w_mp5.mdl|weapons/mp5_clipout.wav|models/v_mp5.mdl|weapons/mp5_slideback.wav|weapons/mp5-1.wav|wea
+1C90C0	CKnife::Spawn	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	1	0.33	models/w_knife.mdl
+1C9120	CKnife::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	12	5.70	events/knife.sc|weapons/knife_hit2.wav|weapons/knife_slash2.wav|models/w_knife.mdl|weapons/knife_deploy1.wav|weapons/kni
+1C92D0	CKnife::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	3	1.33	models/p_knife.mdl|models/v_knife.mdl|weapons/knife_deploy1.wav
+1C9350	CKnife::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	2	1.00	weapons/knife_deploy1.wav|models/v_knife.mdl
+1C95F0	CKnife::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	7	2.87	weapons/knife_hit2.wav|weapons/knife_hitwall1.wav|weapons/knife_hit1.wav|weapons/knife_slash1.wav|weapons/knife_hit4.wav
+1C9C40	CKnife::Stab	regamedll/regamedll/dlls/wpn_shared/wpn_knife.cpp	4	1.37	weapons/knife_hitwall1.wav|weapons/knife_stab.wav|weapons/knife_slash1.wav|weapons/knife_slash2.wav
+1CA220	CMP5N::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	1	0.33	models/w_mp5.mdl
+1CA290	CMP5N::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	8	6.83	models/w_mp5.mdl|events/mp5n.sc|weapons/mp5-1.wav|models/v_mp5.mdl|weapons/mp5_clipout.wav|weapons/mp5-2.wav|weapons/mp5
 1CA400	CMP5N::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	2	1.00	models/v_mp5.mdl|models/p_mp5.mdl
 1CA450	CMP5N::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_mp5navy.cpp	1	0.50	models/v_mp5.mdl
 1CA970	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_elite
-1CA9E0	CELITE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_elite.cpp	11	9.83	events/elite_right.sc|weapons/elite_clipout.wav|weapons/elite_reloadstart.wav|weapons/elite_deploy.wav|models/v_elite.md
+1CA9E0	CELITE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_elite.cpp	11	9.83	weapons/elite_sliderelease.wav|events/elite_right.sc|models/w_elite.mdl|events/elite_left.sc|weapons/elite_fire.wav|weap
 1CAC10	CELITE::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_elite.cpp	1	0.50	models/v_elite.mdl
 1CB360	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_p90
-1CB3E0	CP90::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p90.cpp	8	6.83	events/p90.sc|weapons/p90_clipout.wav|models/w_p90.mdl|models/v_p90.mdl|weapons/p90_boltpull.wav|weapons/p90-1.wav|weapo
+1CB3E0	CP90::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p90.cpp	8	6.83	models/v_p90.mdl|weapons/p90-1.wav|events/p90.sc|weapons/p90_clipout.wav|weapons/p90_boltpull.wav|weapons/p90_clipreleas
 1CB550	CP90::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_p90.cpp	3	1.25	models/v_p90.mdl|models/p_p90.mdl|carbine
-1CB5A0	CP90::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_p90.cpp	1	0.50	models/v_p90.mdl
+1CB5A0	CP90::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_p90.cpp	1	0.50	models/v_p90.mdl
 1CBB90	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_galil
-1CBBF0	CGalil::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_galil.cpp	8	6.83	weapons/galil-1.wav|events/galil.sc|models/w_galil.mdl|models/v_galil.mdl|weapons/galil_clipin.wav|weapons/galil_boltpul
-1CBD60	CGalil::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_galil.cpp	2	1.00	models/p_galil.mdl|models/v_galil.mdl
+1CBBF0	CGalil::Precache	regamedll/regamedll/dlls/wpn_shared/wpn_galil.cpp	8	6.83	weapons/galil_clipout.wav|events/galil.sc|weapons/galil_boltpull.wav|weapons/galil-2.wav|weapons/galil_clipin.wav|models
+1CBD60	CGalil::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_galil.cpp	2	1.00	models/v_galil.mdl|models/p_galil.mdl
 1CBDB0	CGalil::Deploy	regamedll/regamedll/dlls/wpn_shared/wpn_galil.cpp	1	0.50	models/v_galil.mdl
-1CC410	GetTeamName	regamedll/regamedll/dlls/client.h	1	0.20	TERRORIST
-1CC730	MsgFunc_Concuss	hlsdk/cl_dll/hud_msg.cpp	1	0.33	dmg_concuss
+1CC410	GetTeam	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.20	TERRORIST
+1CC730	MsgFunc_Concuss	hlsdk/ricochet/cl_dll/hud_msg.cpp	1	0.33	dmg_concuss
 1CC7C0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapons/generic_reload.wav
 1CEB00	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
-1CEF20	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	0.50	models/w_c4.mdl
-1CF510	CStudioModelRenderer::Init	hlsdk/cl_dll/StudioModelRenderer.cpp	3	0.65	r_drawentities|cl_himodels|developer
-1CFEA0	CStudioModelRenderer::StudioGetAnim	hlsdk/dmc/cl_dll/StudioModelRenderer.cpp	1	0.25	loading %s
-
-1D0760	CStudioModelRenderer::StudioSetupBones	hlsdk/dmc/cl_dll/StudioModelRenderer.cpp	1	0.17	Bip01 Spine
+1CEF20	CGrenade::__API_HOOK	regamedll/regamedll/dlls/ggrenade.cpp	1	0.50	models/w_c4.mdl
+1CF510	CStudioModelRenderer::Init	hlsdk/dmc/cl_dll/StudioModelRenderer.cpp	3	0.65	cl_himodels|r_drawentities|developer
+1CFEA0	CStudioModelRenderer::StudioGetAnim	hlsdk/dmc/cl_dll/StudioModelRenderer.cpp	1	0.25	loading %s\n
+1D0760	R_StudioSetupBones	xash3d/ref/soft/r_studio.c	1	0.17	Bip01 Spine
 1D1270	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
-1D2460	CStudioModelRenderer::StudioCalcAttachments	hlsdk/cl_dll/StudioModelRenderer.cpp	1	0.33	Too many attachments on %s
-
+1D2460	CStudioModelRenderer::StudioCalcAttachments	hlsdk/cl_dll/StudioModelRenderer.cpp	1	0.33	Too many attachments on %s\n
 1D2870	LinkUserMessages	hlsdk/dlls/player.cpp	2	0.42	HudText|GameTitle
-1D2900	CHudMessage::VidInit	hlsdk/dmc/cl_dll/message.cpp	2	0.67	title_life|title_half
-1D36A0	CHudTrain::Draw	hlsdk/dmc/cl_dll/train.cpp	1	0.33	sprites/%d_train.spr
-1D3940	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	5	3.45	ReceiveW|ScoreAttrib|Damage|ClCorpse|Health
+1D2900	CHudMessage::VidInit	hlsdk/cl_dll/message.cpp	2	0.67	title_half|title_life
+1D36A0	CHudTrain::Draw	hlsdk/ricochet/cl_dll/train.cpp	1	0.33	sprites/%d_train.spr
+1D3940	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	5	3.45	ReceiveW|Health|ClCorpse|ScoreAttrib|Damage
 1D3AD0	CHudHealth::VidInit	hlsdk/dmc/cl_dll/health.cpp	1	0.33	dmg_bio
 1D4AB0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	RoundTime
 1D4EB0	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	BarTime
-1D5AE0	BotProfileManager::Init	hlsdk/game_shared/bot/bot_profile.cpp	1	0.25	models/player/%s/%s.mdl
+1D5AE0	R_StudioSetupPlayerModel	xash3d/ref/soft/r_studio.c	1	0.25	models/player/%s/%s.mdl
 1D6320	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	2	1.25	Battery|ArmorType
 1D63A0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	suithelmet_full
-1D6770	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.25	DeathMsg
-1D6BD0	MsgFunc_DeathMsg	hlsdk/ricochet/cl_dll/death.cpp	10	3.33	d_gluon gun|d_tau cannon|d_world| killed self|hud_deathnotice_time| killed his teammate |d_teammate| with | killed | kil
-1D72E0	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.25	Geiger
-1D7350	CHudGeiger::Draw	hlsdk/cl_dll/geiger.cpp	1	0.33	player/geiger%d.wav
+1D6770	LinkUserMessages	hlsdk/dmc/dlls/player.cpp	1	0.25	DeathMsg
+1D6BD0	MsgFunc_DeathMsg	hlsdk/ricochet/cl_dll/death.cpp	10	3.33	 killed |d_world|hud_deathnotice_time| killed self| with | killed his teammate | killed a |d_gluon gun|d_tau cannon|d_te
+1D72E0	LinkUserMessages	hlsdk/dmc/dlls/player.cpp	1	0.25	Geiger
+1D7350	CHudGeiger::Draw	hlsdk/ricochet/cl_dll/geiger.cpp	1	0.33	player/geiger%d.wav
 1D7560	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	StatusIcon
 1D7850	CHudStatusIcons::EnableIcon	hlsdk/cl_dll/status_icons.cpp	1	1.00	weapons/timer.wav
 1D79B0	BuyZoneIcon_Clear	regamedll/regamedll/dlls/player.cpp	1	0.33	buyzone
-1D7A30	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.25	ShowMenu
-1D7E00	SelectMenuItem	hlsdk/ricochet/cl_dll/menu.cpp	1	0.33	menuselect %d
-
+1D7A30	LinkUserMessages	hlsdk/dmc/dlls/player.cpp	1	0.25	ShowMenu
+1D7E00	SelectMenuItem	hlsdk/ricochet/cl_dll/menu.cpp	1	0.33	menuselect %d\n
 1D8090	LinkUserMessages	regamedll/regamedll/dlls/client.cpp	1	1.00	SendAudio
 1D8140	SayTextPrint	hlsdk/dmc/cl_dll/saytext.cpp	1	0.33	misc/talk.wav
-1D83C0	LinkUserMessages	hlsdk/dlls/player.cpp	2	0.67	StatusValue|StatusText
+1D83C0	LinkUserMessages	hlsdk/dmc/dlls/player.cpp	2	0.67	StatusText|StatusValue
 1D84D0	MoveToState::OnUpdate	regamedll/regamedll/dlls/bot/states/cs_bot_move_to.cpp	1	1.00	Hostage
-1D8E00	LinkUserMessages	hlsdk/dlls/player.cpp	1	0.25	TextMsg
-1D9740	SpectatorPanel::ActionSignal	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	1	0.50	Unknown SpectatorPanel ActionSingal %i.
-
-1D97E0	SpectatorPanel::Initialize	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	8	6.50	banner|Spectator Bottom|#SPECT_OPTIONS|arrowright|Extra Info|Team Info Text|#CAM_OPTIONS|arrowleft
-1DA6F0	TeamFortressViewport::CreateCommandMenu	hlsdk/cl_dll/vgui_TeamFortressViewport.cpp	1	0.20	#Spec_Duck
-1DA840	GetSpectatorLabel	hlsdk/cl_dll/hud_spectator.cpp	7	3.50	#OBS_CHASE_LOCKED|#OBS_CHASE_FREE|#OBS_ROAMING|#OBS_NONE|#OBS_MAP_FREE|#OBS_IN_EYE|#OBS_MAP_CHASE
-1DAAF0	GetTGANameForRes	hlsdk/ricochet/cl_dll/vgui_CustomObjects.cpp	1	0.50	gfx/vgui/%s.tga
-1DAB40	LoadTGAForRes	hlsdk/ricochet/cl_dll/vgui_CustomObjects.cpp	1	0.33	%%d_%s
-1DAD60	CommandButton::RecalculateText	hlsdk/cl_dll/vgui_CustomObjects.cpp	2	0.67	     %s|  %c  %s
-1DB440	AddToHistory	hlsdk/cl_dll/ammohistory.cpp	1	0.17	hud_drawhistory_time
-1DB4D0	AddToHistory	hlsdk/cl_dll/ammohistory.cpp	1	0.17	hud_drawhistory_time
-1DB8B0	SV_GetResourceTypeName	xash3d/engine/server/sv_init.c	1	0.50	generic
-1DBC60	TexinfoForBrushTexture	hlsdk/utils/qcsg/textures.c	1	1.00	aaatrigger
+1D8E00	LinkUserMessages	hlsdk/dmc/dlls/player.cpp	1	0.25	TextMsg
+1D9740	SpectatorPanel::ActionSignal	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	1	0.50	Unknown SpectatorPanel ActionSingal %i.\n
+1D97E0	SpectatorPanel::Initialize	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	8	6.50	Extra Info|#SPECT_OPTIONS|Spectator Bottom|banner|Team Info Text|arrowright|#CAM_OPTIONS|arrowleft
+1DA6F0	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	0.20	#Spec_Duck
+1DA840	GetSpectatorLabel	hlsdk/cl_dll/vgui_SpectatorPanel.cpp	7	3.50	#OBS_MAP_FREE|#OBS_NONE|#OBS_IN_EYE|#OBS_CHASE_LOCKED|#OBS_CHASE_FREE|#OBS_MAP_CHASE|#OBS_ROAMING
+1DAAF0	GetTGANameForRes	hlsdk/cl_dll/vgui_CustomObjects.cpp	1	0.50	gfx/vgui/%s.tga
+1DAB40	LoadTGA	hlsdk/dmc/cl_dll/vgui_CustomObjects.cpp	1	0.33	%%d_%s
+1DAD60	CommandButton::RecalculateText	hlsdk/ricochet/cl_dll/vgui_CustomObjects.cpp	2	0.67	     %s|  %c  %s
+1DB440	CHudAmmo::Init	hlsdk/ricochet/cl_dll/ammo.cpp	1	0.17	hud_drawhistory_time
+1DB4D0	CHudAmmo::Init	hlsdk/ricochet/cl_dll/ammo.cpp	1	0.17	hud_drawhistory_time
+1DB8B0	COM_ResourceTypeFromIndex	xash3d/engine/common/hpak.c	1	0.50	generic
+1DBC60	TextureContents	hlsdk/utils/qcsg/brush.c	1	1.00	translucent
 1DC2B0	SV_AllocPrivateData	xash3d/engine/server/sv_game.c	1	1.00	custom
-1DC470	SV_AllocPrivateData	xash3d/engine/server/sv_game.c	1	1.00	custom
+1DC470	SV_EntFire_f	xash3d/engine/server/sv_client.c	1	1.00	rendermode
 1DD2A0	SV_EntFire_f	xash3d/engine/server/sv_client.c	1	1.00	rendermode
-1DE3E0	Game_HookEvents	hlsdk/cl_dll/hl/hl_events.cpp	8	2.83	events/shotgun2.sc|events/shotgun1.sc|events/gauss.sc|events/glock2.sc|events/gaussspin.sc|events/mp5.sc|events/glock1.s
+1DE3E0	Game_HookEvents	hlsdk/cl_dll/hl/hl_events.cpp	8	2.83	events/glock2.sc|events/gaussspin.sc|events/glock1.sc|events/mp5.sc|events/gauss.sc|events/shotgun1.sc|events/python.sc|
 1DE6B0	CBasePlayer::SetPlayerModel	regamedll/regamedll/dlls/player.cpp	1	0.33	militia
-1DEEA0	TEXTURETYPE_PlaySound	regamedll/regamedll/dlls/sound.cpp	4	1.33	player/pl_snow2.wav|player/pl_snow4.wav|player/pl_snow1.wav|player/pl_snow3.wav
-1DF440	EV_HLDM_DamageDecal	hlsdk/cl_dll/ev_hldm.cpp	3	2.50	{shot%i|{bproof1|{break%i
-1DF710	ClientPrecache	regamedll/regamedll/dlls/client.cpp	6	3.33	player/pl_snow4.wav|player/pl_snow5.wav|player/pl_snow2.wav|player/pl_snow1.wav|player/pl_snow3.wav|player/pl_snow6.wav
+1DEEA0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	4	1.33	player/pl_snow1.wav|player/pl_snow4.wav|player/pl_snow2.wav|player/pl_snow3.wav
+1DF440	EV_HLDM_DamageDecal	hlsdk/cl_dll/ev_hldm.cpp	3	2.50	{break%i|{bproof1|{shot%i
+1DF710	ClientPrecache	regamedll/regamedll/dlls/client.cpp	6	3.33	player/pl_snow2.wav|player/pl_snow6.wav|player/pl_snow1.wav|player/pl_snow3.wav|player/pl_snow4.wav|player/pl_snow5.wav
 1E26D0	EV_HLDM_DamageDecal	hlsdk/cl_dll/ev_hldm.cpp	1	0.50	ambience/pulsemachine.wav
-1E8F90	ClientPrecache	regamedll/regamedll/dlls/client.cpp	6	6.00	sprites/pistol_smoke1.spr|sprites/wall_puff4.spr|sprites/pistol_smoke2.spr|sprites/wall_puff1.spr|sprites/wall_puff3.spr
-1EA6DE	ClientPrecache	regamedll/regamedll/dlls/client.cpp	2	2.00	sprites/pistol_smoke1.spr|sprites/pistol_smoke2.spr
+1E8F90	ClientPrecache	regamedll/regamedll/dlls/client.cpp	6	6.00	sprites/wall_puff3.spr|sprites/pistol_smoke1.spr|sprites/wall_puff2.spr|sprites/wall_puff4.spr|sprites/wall_puff1.spr|sp
+1EA6DE	ClientPrecache	regamedll/regamedll/dlls/client.cpp	2	2.00	sprites/pistol_smoke2.spr|sprites/pistol_smoke1.spr
 1F6EE0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
 1F71D0	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
 1F8210	ClientPrecache	regamedll/regamedll/dlls/client.cpp	1	1.00	sprites/gas_puff_01.spr
 2311D6	SV_ClassName	xash3d/engine/server/sv_game.c	1	0.33	(null)
 232E2B	SV_ClassName	xash3d/engine/server/sv_game.c	1	0.33	(null)
-23D2A0	CBasePlayer::StartDeathCam	hlsdk/dlls/player.cpp	1	0.33	info_intermission
+23D2A0	CBasePlayer::StartDeathCam	hlsdk/dmc/dlls/player.cpp	1	0.33	info_intermission
 23D360	CWorldItem::Spawn	hlsdk/dlls/items.cpp	1	0.17	item_antidote
 23D390	CWorldItem::Spawn	hlsdk/dlls/items.cpp	1	0.17	item_security
-23D3C0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.25	item_longjump
-23D3F0	CStripWeapons::Use	regamedll/regamedll/dlls/player.cpp	1	0.17	item_kevlar
-23D420	CStripWeapons::Use	regamedll/regamedll/dlls/player.cpp	1	0.20	item_assaultsuit
+23D3C0	CBasePlayer::CheatImpulseCommands	regamedll/regamedll/dlls/player.cpp	1	0.25	item_longjump
+23D3F0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.17	item_kevlar
+23D420	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.20	item_assaultsuit
 23D480	IsPointEntity	regamedll/regamedll/dlls/effects.cpp	1	0.20	info_target
 23D540	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	env_beam
-23D570	CFuncTankLaser::GetLaser	hlsdk/dlls/func_tank.cpp	1	0.20	env_laser
-23D600	CSprite::SpriteCreate	hlsdk/dlls/effects.cpp	1	0.20	env_sprite
+23D570	CFuncTankLaser::GetLaser	regamedll/regamedll/dlls/func_tank.cpp	1	0.20	env_laser
+23D600	CSprite::SpriteCreate	regamedll/regamedll/dlls/effects.cpp	1	0.20	env_sprite
 23D690	Precache	hlsdk/dlls/islave.cpp	1	0.50	test_effect
-23D7E0	CEnvBeverage::Use	hlsdk/dlls/effects.cpp	1	0.25	item_sodacan
-23D810	CCycler::GenericCyclerSpawn	regamedll/regamedll/dlls/h_cycler.cpp	1	0.33	cycler
+23D7E0	CEnvBeverage::Use	regamedll/regamedll/dlls/effects.cpp	1	0.25	item_sodacan
+23D810	GenericCyclerSpawn	hlsdk/dlls/h_cycler.cpp	1	0.33	cycler
 23D870	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	cycler_sprite
 23D8D0	DyingThink	hlsdk/dlls/apache.cpp	1	1.00	cycler_wreckage
 23D900	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	ammo_9mm
-23D930	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.25	ammo_buckshot
+23D930	UpdateStepSound	hlsdk/ricochet/dlls/player.cpp	1	0.25	ammo_buckshot
 23D960	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	ammo_556nato
 23D990	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	ammo_556natobox
 23D9C0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	ammo_762nato
@@ -1180,37 +850,37 @@ SPEAKER has bad sentence group name: %s
 23DBA0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	func_water
 23DC60	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	armoury_entity
 23DD70	CBasePlayer::__API_HOOK	regamedll/regamedll/dlls/player.cpp	1	1.00	info_vip_start
-23DDD0	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.33	info_hostage_rescue
-23DE00	CCSTutor::CheckForBombsiteViewable	regamedll/regamedll/dlls/tutor_cs_tutor.cpp	1	0.20	info_bomb_target
+23DDD0	OLD_CheckRescueZone	regamedll/regamedll/dlls/player.cpp	1	0.33	info_hostage_rescue
+23DE00	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.20	info_bomb_target
 23DE30	CBaseDelay::SUB_UseTargets	regamedll/regamedll/dlls/subs.cpp	1	0.20	DelayedUse
 23DE90	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	ambient_generic
 23DF50	ExplosionCreate	hlsdk/dlls/explode.cpp	1	0.20	env_explosion
 23E010	SV_LoopPerformance_f	regamedll/regamedll/dlls/cmdhandler.cpp	1	1.00	bodyque
 23E100	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	func_wall_toggle
-23E250	MultiTouch	hlsdk/dlls/triggers.cpp	1	0.20	func_pushable
-23E2B0	CBaseButton::ButtonBackHome	hlsdk/dlls/buttons.cpp	1	0.20	multisource
-23E2E0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.33	func_button
-23E310	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.33	func_rot_button
-23E340	CMomentaryRotButton::UpdateAllButtons	hlsdk/dmc/dlls/buttons.cpp	1	0.25	momentary_rot_button
+23E250	MultiTouch	hlsdk/dmc/dlls/triggers.cpp	1	0.20	func_pushable
+23E2B0	CBaseButton::ButtonBackHome	hlsdk/ricochet/dlls/buttons.cpp	1	0.20	multisource
+23E2E0	LinkEntForLink	hlsdk/dlls/nodes.cpp	1	0.33	func_button
+23E310	LinkEntForLink	hlsdk/dlls/nodes.cpp	1	0.33	func_rot_button
+23E340	CMomentaryRotButton::UpdateAllButtons	hlsdk/dlls/buttons.cpp	1	0.25	momentary_rot_button
 23E370	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	env_spark
 23E430	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	trigger_auto
-23E490	CMultiSource::Register	hlsdk/dmc/dlls/buttons.cpp	1	0.17	multi_manager
+23E490	CMultiSource::Register	hlsdk/dlls/buttons.cpp	1	0.17	multi_manager
 23E4C0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	env_render
 23E520	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	trigger_hurt
 23E5E0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	trigger_multiple
 23E610	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	trigger_once
-23E670	CChangeLevel::InTransitionVolume	hlsdk/dlls/triggers.cpp	1	0.25	trigger_transition
-23E6A0	CFireAndDie::Spawn	hlsdk/ricochet/dlls/triggers.cpp	1	0.25	fireanddie
+23E670	CChangeLevel::InTransitionVolume	hlsdk/dmc/dlls/triggers.cpp	1	0.25	trigger_transition
+23E6A0	CFireAndDie::Spawn	hlsdk/dmc/dlls/triggers.cpp	1	0.25	fireanddie
 23E700	BuildLadders	hlsdk/game_shared/bot/nav_area.cpp	1	0.50	func_ladder
 23E730	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	trigger_push
 23E760	Dmc_ProcessEnts	hlsdk/dmc/cl_dll/DMC_Teleporters.cpp	1	1.00	trigger_teleport
 23E790	Dmc_ProcessEnts	hlsdk/dmc/cl_dll/DMC_Teleporters.cpp	1	1.00	info_teleport_destination
 23E7C0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	1.00	func_buyzone
-23E7F0	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.25	func_bomb_target
-23E820	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.33	func_hostage_rescue
-23E850	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.50	func_escapezone
-23E880	CHalfLifeMultiplay::__API_HOOK	regamedll/regamedll/dlls/multiplay_gamerules.cpp	1	0.50	func_vip_safetyzone
-23E970	ClientPutInServer	regamedll/regamedll/dlls/client.cpp	1	0.20	trigger_camera
+23E7F0	CCSTutor::CheckForInBombZone	regamedll/regamedll/dlls/tutor_cs_tutor.cpp	1	0.25	func_bomb_target
+23E820	CHalfLifeTraining::CheckWinConditions	regamedll/regamedll/dlls/training_gamerules.cpp	1	0.33	func_hostage_rescue
+23E850	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.50	func_escapezone
+23E880	CCSBotManager::DetermineMapScenario	regamedll/regamedll/dlls/bot/cs_bot_manager.cpp	1	0.50	func_vip_safetyzone
+23E970	CHudSpectator::SetSpectatorStartPosition	hlsdk/cl_dll/hud_spectator.cpp	1	0.20	trigger_camera
 23E9A0	CBasePlayer::SendWeatherInfo	regamedll/regamedll/dlls/player.cpp	1	1.00	func_rain
 23E9D0	CBasePlayer::SendWeatherInfo	regamedll/regamedll/dlls/player.cpp	1	1.00	env_rain
 23EA00	CBasePlayer::SendWeatherInfo	regamedll/regamedll/dlls/player.cpp	1	1.00	func_snow
@@ -1225,7 +895,7 @@ SPEAKER has bad sentence group name: %s
 23EDE0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.25	weapon_smokegrenade
 23EE10	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_scout
 23EE40	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_aug
-23EE70	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_usp
+23EE70	CHalfLifeRules::PlayerSpawn	regamedll/regamedll/dlls/singleplay_gamerules.cpp	1	0.33	weapon_usp
 23EEA0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_m3
 23EED0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_awp
 23EF00	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_xm1014
@@ -1236,15 +906,15 @@ SPEAKER has bad sentence group name: %s
 23F020	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_p228
 23F050	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_mac10
 23F080	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_glock18
-23F0B0	CWeaponBox::Touch	regamedll/regamedll/dlls/weapons.cpp	1	0.20	weapon_hegrenade
+23F0B0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.20	weapon_hegrenade
 23F0E0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_famas
 23F110	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_m4a1
 23F140	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	1.00	weapon_deagle
-23F170	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_knife
-23F1A0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.33	weapon_mp5navy
+23F170	CHalfLifeRules::PlayerSpawn	regamedll/regamedll/dlls/singleplay_gamerules.cpp	1	0.33	weapon_knife
+23F1A0	CHalfLifeRules::PlayerSpawn	regamedll/regamedll/dlls/singleplay_gamerules.cpp	1	0.33	weapon_mp5navy
 23F1D0	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_elite
 23F200	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_p90
 23F230	WeaponsPrecache	regamedll/regamedll/dlls/weapons.cpp	1	0.50	weapon_galil
-28C323	HTTP_ParseURL	xash3d/engine/common/http/net_http_xash.c	1	0.50	http://
+28C323	HTTP_FileRedirect	xash3d/engine/common/http/net_http_xash.c	1	0.50	http://
 2D97FD	gnm_message	xash3d/ref/gl/gnm_shim/gnm_shim.c	1	0.50	warning
 2DB960	gnm_message	xash3d/ref/gl/gnm_shim/gnm_shim.c	1	0.50	warning

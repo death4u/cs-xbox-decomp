@@ -1,0 +1,9 @@
+addr	name	file
+066AC0	BoxOnPlaneSide	src/common/mathlib.c
+067330	AngleVectors	src/common/mathlib.c
+067600	NormalizeAngles	src/common/mathlib.c
+0676A0	InterpolateAngles	src/common/mathlib.c
+067780	VectorTransform	src/common/mathlib.c
+0677D0	VectorCompare	src/common/mathlib.c
+240220	out	src/common/mathlib.c
+2402AB	out	src/common/mathlib.c

@@ -44,6 +44,7 @@ class Machine:
         u.reg_write(UC_X86_REG_ESP, sp)
         u.emu_start(addr, RET, timeout=5_000_000, count=50_000_000)
         return u.reg_read(UC_X86_REG_EAX)
+REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
 def f32(b): return struct.unpack('<%df' % (len(b) // 4), b)
 def close(a, b, rel=2e-6):
     if math.isnan(a) and math.isnan(b): return True
@@ -57,9 +58,13 @@ def run_case(m, c, rng):
             m.reset(); r = random.Random(seed)
             args = c['args'](r, m.u)
             addr = c['orig'] if which == 'orig' else m.sym[c['new']]
-            eax = m.call(addr, args, c.get('regs', lambda r: {})(r) if which == 'orig' or c.get('same_regs') else None)
+            regs = None
+            if which == 'orig' and 'orig_regs' in c:   # LTCG register arguments: {register: argument index}, the rest on the stack
+                regs = {REG[k]: args[i] for k, i in c['orig_regs'].items()}
+                args = [a for i, a in enumerate(args) if i not in c['orig_regs'].values()]
+            eax = m.call(addr, args, regs)
             outs = [bytes(m.u.mem_read(a, n)) for a, n, k in c.get('out', [])]
-            res.append((eax if c.get('ret') == 'eax' else None, outs))
+            res.append((eax if c.get('ret') == 'eax' else (eax & 0xFF) if c.get('ret') == 'eax_lo8' else None, outs))
         (e1, o1), (e2, o2) = res
         ok = e1 == e2
         for (a, n, k), x, y in zip(c.get('out', []), o1, o2):
