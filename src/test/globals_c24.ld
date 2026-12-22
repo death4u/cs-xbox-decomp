@@ -2,7 +2,6 @@
 PROVIDE(g_flBotCommandInterval = 0x380550);
 PROVIDE(g_flBotFullThinkInterval = 0x380554);
 PROVIDE(g_nextBotID = 0x3A4CA4);
-PROVIDE(g_bClientPrediction = 0x7D6D4C);
 PROVIDE(g_pClientGlobals = 0x552B94);
 PROVIDE(g_pfnAngleVectors = 0x543148);
 PROVIDE(g_ItemInfoArray = 0x527D40);

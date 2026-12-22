@@ -4,7 +4,6 @@
 117EB0 CBasePlayer_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
 1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
 13F2F0 ClientCommand v c s:p:pEntity
-1167B0 CBaseEntity_Instance p c eax:p:pent
 1BA790 VectorAngles v c ecx:v:forward edx:o:angles
 # --- bot.cpp
 1682B0 CBot_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
@@ -43,12 +42,7 @@
 168BB0 CBot_GetFriendsRemaining i r s:p:self
 168CB0 CBot_IsLocalPlayerWatchingMe b c eax:p:self
 168D40 CBot_PrintIfWatched v c esi:p:self s:s:format
-116440 Vector_Normalize p c edx:v:v ecx:o:result
-116550 FClassnameIs i c eax:p:pev ecx:s:name
 14AC10 UTIL_VecToAngles p c esi:o:result ecx:v:vec
-129DE0 EHANDLE_Get p c ecx:p:self
-129E00 EHANDLE_Set p c edx:p:self eax:p:entity
-129E30 EHANDLE_IsValid i c edx:p:self
 # --- hostage_localnav.cpp
 168E60 CLocalNav_CLocalNav p c esi:p:self edi:p:pOwner
 168F00 CLocalNav_dtor p r ecx:p:self s:i:flags

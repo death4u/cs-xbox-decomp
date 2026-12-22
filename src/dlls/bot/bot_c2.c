@@ -300,7 +300,7 @@ bool CBot_IsLocalPlayerWatchingMe(void *self)
     if (!gpGlobals || gpGlobals->maxClients < 1) return false;
     edict_t *ed = g_engfuncs.pfnPEntityOfEntIndex(1);
     if (!ed || ed->free) return false;
-    CBasePlayer *local = (CBasePlayer *)CBaseEntity_Instance(ed);
+    CBasePlayer *local = (CBasePlayer *)CBaseEntity_InstanceEdict(ed);
     if (!local) return false;
     if (((local->pev->flags & FL_SPECTATOR) || local->m_iTeam == SPECTATOR) && local->pev->iuser2 == myIndex) {
         switch (local->pev->iuser1) {

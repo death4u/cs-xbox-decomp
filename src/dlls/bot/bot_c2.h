@@ -12,10 +12,11 @@ enum { FL_ONGROUND = 0x200, FL_SPECTATOR = 0x4000000, FL_CLIENT = 0x8, FL_FAKECL
 enum { OBS_CHASE_LOCKED = 1, OBS_CHASE_FREE = 2, OBS_ROAMING = 3, OBS_IN_EYE = 4 };
 enum { IN_ATTACK = 1, IN_JUMP = 2, IN_DUCK = 4, IN_FORWARD = 8, IN_BACK = 0x10, IN_USE = 0x20, IN_MOVELEFT = 0x200, IN_MOVERIGHT = 0x400, IN_ATTACK2 = 0x800, IN_RELOAD = 0x2000 };
 
+typedef struct { int iSlot, iPosition; const char *pszAmmo1; int iMaxAmmo1; const char *pszAmmo2; int iMaxAmmo2; const char *pszName; int iMaxClip, iId, iFlags, iWeight; } ItemInfo;
 GLOBAL(float, g_flBotCommandInterval);            /* 380550 */
 GLOBAL(float, g_flBotFullThinkInterval);          /* 380554 */
 GLOBAL(ItemInfo, g_ItemInfoArray[32]);            /* 527D40: CBasePlayerItem::ItemInfoArray */
-GLOBAL(int, g_bClientPrediction);                 /* 7D6D4C: running client-side prediction */
+GLOBAL(int, g_fClientSide);                       /* 7D6D4C: running client-side prediction */
 GLOBAL(globalvars_t *, g_pClientGlobals);         /* 552B94 */
 GLOBAL(void, (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up)); /* 543148 */
 
@@ -36,7 +37,7 @@ static inline int UTIL_IsValidEntity(void *entity)
 }
 static inline void UTIL_MakeVectors(const float *angles)
 {
-    globalvars_t *g = g_bClientPrediction ? g_pClientGlobals : gpGlobals;
+    globalvars_t *g = g_fClientSide ? g_pClientGlobals : gpGlobals;
     g_pfnAngleVectors(angles, g->v_forward, g->v_right, g->v_up);
 }
 static inline void VectorCopy(const float *a, float *o) { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
@@ -80,7 +81,7 @@ void CBasePlayer_Spawn(void *self);
 int CBasePlayer_TakeDamage(void *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
 void CBasePlayer_Killed(void *self, entvars_t *pevAttacker, int iGib);
 void ClientCommand(edict_t *pEntity);
-CBaseEntity *CBaseEntity_Instance(edict_t *pent);
+CBaseEntity *CBaseEntity_InstanceEdict(edict_t *pent);
 void VectorAngles(const float *forward, float *angles);
 int vsprintf(char *, const char *, __builtin_va_list);
 

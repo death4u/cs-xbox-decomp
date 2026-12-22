@@ -17,8 +17,6 @@ typedef _Bool bool;
 typedef struct { bool isRunning, isCrouching; } PostureContext;
 typedef struct { float m_duration, m_timestamp; } CountdownTimer;
 typedef struct { float m_timestamp; } IntervalTimer;
-typedef struct { const char *name, *string; int flags; float value; void *next; } cvar_t;
-typedef struct { int iSlot, iPosition; const char *pszAmmo1; int iMaxAmmo1; const char *pszAmmo2; int iMaxAmmo2; const char *pszName; int iMaxClip, iId, iFlags, iWeight; } ItemInfo;
 class CBot : CBasePlayer
   0x8B4 float m_flNextBotThink
   0x8B8 float m_flNextFullBotThink
@@ -34,7 +32,6 @@ class CBot : CBasePlayer
   0x8DC PostureContext m_postureStack[8]
   0x8EC int m_postureStackIndex
 
-virtual CBot 86 i IsBot
 virtual CBot 89 v SpawnBot
 virtual CBot 90 v Upkeep
 virtual CBot 91 v Update
