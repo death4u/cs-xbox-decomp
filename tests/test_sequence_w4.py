@@ -116,3 +116,21 @@ CASES += [
     dict(orig=0x01A8B0, new='Sequence_ParseCommand', args=_pcmd, orig_regs={'ecx': 0}, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
     dict(orig=0x01A9D0, new='Sequence_ParseCommandLine', args=_pcmdline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, n=300),
 ]
+F32 = lambda x: struct.pack('<f', x)
+def _macro(r, u):
+    patch_heap(u); mk_entry(r, u)
+    setscan(u, rstr(r, ' ', 0, 2) + rstr(r, NV, 1, 10) + r.choice(['\n x', ' }', ' , ' + line(r, dict(CMDS, **MODS))])); return [ENT]
+def _safe(r, u):
+    prev = 0
+    for i in range(r.randrange(5)):
+        a = SCRATCH + 0x3900 + i * 0x60
+        u.mem_write(a + 0x48, F32(r.choice([0.0, 0.0, -0.5, 0.5, 1.0, r.uniform(-2, 2)])) + struct.pack('<i', r.choice([0, 1, -1, -1])))
+        u.mem_write(a + 0x58, struct.pack('<I', prev)); prev = a
+    u.mem_write(ENT, struct.pack('<5I', 0, 0, prev, 0, 0)); return [ENT]
+def _defcmd(r, u):
+    patch_heap(u); mk_entry(r, u); rand_cmd(r, u, 0x7D6DC0, False); return [ENT]
+CASES += [
+    dict(orig=0x01AA30, new='Sequence_ParseMacro', args=_macro, out=SCAN + ENTOUT + HEAP, n=300),
+    dict(orig=0x01AB60, new='Sequence_IsEntrySafe', args=_safe, orig_regs={'eax': 0}, ret='eax', n=300),
+    dict(orig=0x01ABA0, new='Sequence_CreateDefaultsCommand', args=_defcmd, orig_regs={'ebx': 0}, out=ENTOUT + HEAP, n=100),
+]

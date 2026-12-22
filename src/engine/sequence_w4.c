@@ -455,3 +455,42 @@ void Sequence_ParseCommandLine(sequenceEntry_s *entry)
     Sequence_AppendCommandLine(entry, cl);
     while (Sequence_ParseCommand(cl) == ',') ;
 }
+
+/* 01AA30: Sequence_ParseMacro - "%entryname, command = value ...": a command line (type left 0) whose pName names the
+ * entry to run */
+void Sequence_ParseMacro(sequenceEntry_s *entry)
+{
+    char temp[1024];
+    sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
+    unsigned int *p = (unsigned int *)cl;
+    for (int i = 0; i < 0x17; i++) p[i] = 0;
+    Sequence_ResetDefaults(cl, &g_blockScopeDefaults);
+    Sequence_AppendCommandLine(entry, cl);
+    Sequence_ReadString(temp);
+    cl->clientMessage.pName = Seq_CopyString(temp);
+    char delimiter = Sequence_GetSymbol();
+    while (delimiter == ',') delimiter = Sequence_ParseCommand(cl);
+}
+
+/* 01AB60: Sequence_IsEntrySafe (eax = entry) - an infinite repeat needs some delay before it */
+int Sequence_IsEntrySafe(sequenceEntry_s *entry)
+{
+    xreal accumDelay = 0.0f;
+    for (sequenceCommandLine_s *cl = entry->firstCommand; cl; cl = cl->nextCommandLine) {
+        accumDelay += cl->delay;
+        if (cl->repeatCount < 0 && accumDelay <= 0.0f) return 0;
+    }
+    return 1;
+}
+
+/* 01ABA0: Sequence_CreateDefaultsCommand (ebx = entry) - appends a setdefaults command carrying the file scope defaults */
+void Sequence_CreateDefaultsCommand(sequenceEntry_s *entry)
+{
+    sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
+    unsigned int *p = (unsigned int *)cl;
+    for (int i = 0; i < 0x17; i++) p[i] = 0;
+    Sequence_ResetDefaults(cl, &g_fileScopeDefaults);
+    cl->commandType = SEQUENCE_COMMAND_SETDEFAULTS;
+    cl->modifierBitField = 0xFF;
+    Sequence_AppendCommandLine(entry, cl);
+}
