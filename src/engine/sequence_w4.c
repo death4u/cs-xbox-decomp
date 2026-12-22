@@ -409,8 +409,8 @@ static void Sequence_AppendCommandLine(sequenceEntry_s *entry, sequenceCommandLi
 }
 
 /* 01A830: Sequence_ParseModifierLine (ebx = entry) - modifierType 0 sets the file scope defaults, 1 adds a modifier
- * command to the entry (any other value never returns) */
-void Sequence_ParseModifierLine(sequenceEntry_s *entry, int modifierType)
+ * command to the entry (any other value never returns).  Returns the last delimiter. */
+char Sequence_ParseModifierLine(sequenceEntry_s *entry, int modifierType)
 {
     char delimiter = ',';
     while (delimiter == ',') {
@@ -421,6 +421,7 @@ void Sequence_ParseModifierLine(sequenceEntry_s *entry, int modifierType)
             delimiter = Sequence_ParseModifier(cl);
         }
     }
+    return delimiter;
 }
 
 /* 01A8B0: Sequence_ParseCommand (ecx = newCommandLine) - "name = value(s)"; a modifier given in a command line becomes
@@ -446,19 +447,21 @@ char Sequence_ParseCommand(sequenceCommandLine_s *newCommandLine)
 }
 
 /* 01A9D0: Sequence_ParseCommandLine (ebx = entry) - "#command = value, command = value ..." */
-void Sequence_ParseCommandLine(sequenceEntry_s *entry)
+char Sequence_ParseCommandLine(sequenceEntry_s *entry)
 {
     sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
     unsigned int *p = (unsigned int *)cl;
     for (int i = 0; i < 0x17; i++) p[i] = 0;
     Sequence_ResetDefaults(cl, &g_blockScopeDefaults);
     Sequence_AppendCommandLine(entry, cl);
-    while (Sequence_ParseCommand(cl) == ',') ;
+    char delimiter;
+    while ((delimiter = Sequence_ParseCommand(cl)) == ',') ;
+    return delimiter;
 }
 
 /* 01AA30: Sequence_ParseMacro - "%entryname, command = value ...": a command line (type left 0) whose pName names the
  * entry to run */
-void Sequence_ParseMacro(sequenceEntry_s *entry)
+char Sequence_ParseMacro(sequenceEntry_s *entry)
 {
     char temp[1024];
     sequenceCommandLine_s *cl = malloc(sizeof(sequenceCommandLine_s));
@@ -470,6 +473,7 @@ void Sequence_ParseMacro(sequenceEntry_s *entry)
     cl->clientMessage.pName = Seq_CopyString(temp);
     char delimiter = Sequence_GetSymbol();
     while (delimiter == ',') delimiter = Sequence_ParseCommand(cl);
+    return delimiter;
 }
 
 /* 01AB60: Sequence_IsEntrySafe (eax = entry) - an infinite repeat needs some delay before it */
@@ -493,4 +497,39 @@ void Sequence_CreateDefaultsCommand(sequenceEntry_s *entry)
     cl->commandType = SEQUENCE_COMMAND_SETDEFAULTS;
     cl->modifierBitField = 0xFF;
     Sequence_AppendCommandLine(entry, cl);
+}
+
+GLOBAL(sequenceEntry_s *, g_sequenceList); /* 551838 */
+GLOBAL(qboolean, g_isGlobalSequence);     /* 551840: entries parsed now survive level changes */
+
+/* 01AC10: Sequence_ParseEntry - "%name { lines }" */
+char Sequence_ParseEntry(void)
+{
+    char token[256];
+    Sequence_GetNameValueString(token);
+    char symbol = Sequence_GetSymbol();
+    if (symbol != '{')
+        Sys_Error("Parsing error on line %d of %s.seq: expected '{' to start a\n new entry block; found '%c' instead!", g_lineNum, g_sequenceParseFileName, symbol);
+    sequenceEntry_s *entry = malloc(sizeof(sequenceEntry_s));
+    Sequence_ResetDefaults(&g_blockScopeDefaults, &g_fileScopeDefaults);
+    entry->entryName = Seq_CopyString(token);
+    entry->fileName = Seq_CopyString(g_sequenceParseFileName);
+    entry->isGlobal = g_isGlobalSequence;
+    entry->firstCommand = 0;
+    Sequence_CreateDefaultsCommand(entry);
+    symbol = Sequence_GetSymbol();
+    while (symbol != '}') {
+        switch (symbol) {
+        case '$': symbol = Sequence_ParseModifierLine(entry, SEQUENCE_TYPE_MODIFIER); break;
+        case '#': symbol = Sequence_ParseCommandLine(entry); break;
+        case '@': symbol = Sequence_ParseMacro(entry); break;
+        default:
+            Sys_Error("Parsing error on line %d of %s.seq: line must begin with either '#' (command) or '$' (modifier); found '%c'\n", g_lineNum, g_sequenceParseFileName, symbol);
+        }
+    }
+    if (!Sequence_IsEntrySafe(entry))
+        Sys_Error("Logic error in file %s.seq before line %d: execution of entry \"%%%s\" would cause an infinite loop!", g_sequenceParseFileName, g_lineNum, entry->entryName);
+    entry->nextEntry = g_sequenceList;
+    g_sequenceList = entry;
+    return Sequence_GetSymbol();
 }

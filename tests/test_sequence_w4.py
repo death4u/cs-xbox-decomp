@@ -112,9 +112,9 @@ HEAP = [(SCRATCH + 0xC000, 0x800, 'bytes')]
 ENTOUT = [(ENT, 20, 'bytes'), (SCRATCH + 0x3900, 0x200, 'bytes'), (0x7D6DC0, 0x5C, 'bytes')]
 CASES += [
     dict(orig=0x01A6F0, new='Sequence_ParseModifier', args=_pmod, out=SCAN + DEST, ret='eax_lo8', n=300),
-    dict(orig=0x01A830, new='Sequence_ParseModifierLine', args=_pmodline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, n=300),
+    dict(orig=0x01A830, new='Sequence_ParseModifierLine', args=_pmodline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
     dict(orig=0x01A8B0, new='Sequence_ParseCommand', args=_pcmd, orig_regs={'ecx': 0}, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
-    dict(orig=0x01A9D0, new='Sequence_ParseCommandLine', args=_pcmdline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, n=300),
+    dict(orig=0x01A9D0, new='Sequence_ParseCommandLine', args=_pcmdline, orig_regs={'ebx': 0}, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
 ]
 F32 = lambda x: struct.pack('<f', x)
 def _macro(r, u):
@@ -130,7 +130,24 @@ def _safe(r, u):
 def _defcmd(r, u):
     patch_heap(u); mk_entry(r, u); rand_cmd(r, u, 0x7D6DC0, False); return [ENT]
 CASES += [
-    dict(orig=0x01AA30, new='Sequence_ParseMacro', args=_macro, out=SCAN + ENTOUT + HEAP, n=300),
+    dict(orig=0x01AA30, new='Sequence_ParseMacro', args=_macro, out=SCAN + ENTOUT + HEAP, ret='eax_lo8', n=300),
     dict(orig=0x01AB60, new='Sequence_IsEntrySafe', args=_safe, orig_regs={'eax': 0}, ret='eax', n=300),
     dict(orig=0x01ABA0, new='Sequence_CreateDefaultsCommand', args=_defcmd, orig_regs={'ebx': 0}, out=ENTOUT + HEAP, n=100),
 ]
+
+def block(r):
+    out = ''
+    for _ in range(r.randrange(0, 4)):
+        k = r.randrange(3)
+        if k == 0: out += '$' + line(r, MODS)[:-1]
+        elif k == 1: out += '#' + line(r, CMDS)[:-1]
+        else: out += '@' + rstr(r, NV, 1, 8) + r.choice(['\n', ', ' + line(r, CMDS)[:-1]])
+    return out
+def _entry(r, u):
+    patch_heap(u)
+    u.mem_write(0x7D6E20, rstr(r, NV, 0, 10).encode() + b'\0'); u.mem_write(0x551840, struct.pack('<i', r.randrange(2)))
+    u.mem_write(0x551838, struct.pack('<I', r.choice([0, SCRATCH + 0x3A00])))
+    s = rstr(r, NV, 1, 10) + rstr(r, ' \n', 0, 3) + '{\n' + block(r) + '}' + rstr(r, ' \n', 0, 3) + r.choice(['', '%x', '$'])
+    import re; s = re.sub(r'(repeat\s*=\s*)-', r'\1', s, flags=re.I)
+    setscan(u, s); return []
+CASES += [dict(orig=0x01AC10, new='Sequence_ParseEntry', args=_entry, out=SCAN + [(0x551838, 4, 'bytes'), (0x7D6D60, 0xC0, 'bytes')] + HEAP, ret='eax_lo8', n=300)]
