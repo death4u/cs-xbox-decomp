@@ -16,3 +16,4 @@ CG3SG1_vtable = 0x35AC98;
 CSmokeGrenade_vtable = 0x35B6B8;
 g_clSmokeGrenade = 0x3A2478;
 CSCOUT_vtable = 0x35A270;
+CAUG_vtable = 0x35C7B0;

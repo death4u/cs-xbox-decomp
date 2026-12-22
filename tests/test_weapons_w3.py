@@ -167,3 +167,5 @@ CASES += weapon_basics('CSmokeGrenade', 0x1BEBD0, 0x1BECE0, 0x1BED50, 0x1BED90, 
 
 CASES += weapon_basics('CSCOUT', 0x1BF330, 0x1BF4E0, 0x1BF540, 0x1BF570, 0x1BF9C0, 0x1BF3D0) + rifle('CSCOUT', 0x1BF590, 0x1BF600, 0x1BF930) + [
     maxspeed(0x1BF9A0, 'CSCOUT_GetMaxSpeed')]
+CASES += weapon_basics('CAUG', 0x1BFA20, 0x1BFBC0, 0x1BFC20, 0x1BFC70, 0x1C0240, 0x1BFA90) + rifle('CAUG', 0x1BFD20, 0x1BFDD0, 0x1C01D0) + [
+    std(0x1BFCB0, 'CAUG_SecondaryAttack', fire_caller, ret=None)]
