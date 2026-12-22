@@ -484,3 +484,36 @@ class CEnvExplosion : CBaseMonster
 typedef struct { union CBaseEntity *pEntity; float amount; int type; } multidamage_c2_t
 # parameters of FireBullets; the function moves the start and shortens the distance as the bullet goes through walls
 typedef struct { vec3_t vecSrc, vecDirShooting; union entvars_t *pevAttacker; float flSpread, flDistance, flRangeModifier; int iPenetration, iBulletType, iDamage, shared_rand; vec3_t vecDir, vecSpread; } bulletinfo_t
+class CHalfLifeTraining : CHalfLifeMultiplay
+  0x0 void **vtbl
+  0x2C0 float FillAccountTime
+  0x2C4 float ServerRestartTime
+  0x2C8 int fInBuyArea
+  0x2CC int fVisitedBuyArea
+  0x2D0 unsigned char fVGUIMenus
+class CGrenade : CBaseMonster
+  0x1BC unsigned char m_bJustBlew
+class CBaseGrenCatch : CBaseEntity
+  0x94 int m_NeedGrenadeType
+  0x98 string_t sTriggerOnGrenade
+  0x9C string_t sDisableOnGrenade
+  0xA0 unsigned char m_fSmokeTouching
+  0xA1 unsigned char m_fFlashTouched
+class CFuncWeaponCheck : CBaseEntity
+  0x94 string_t sTriggerWithItems
+  0x98 string_t sTriggerNoItems
+  0x9C string_t sMaster
+  0xA0 string_t sItemName[32]
+  0x120 int iItemCount
+  0x124 int iAnyWeapon
+virtual CBaseAnimating 63 v HandleAnimEvent p
+typedef struct { int event; char *options; } MonsterEvent_t
+class CBotManager
+  0x4 int m_x04
+  0x8 int m_x08
+  0xC int m_x0C
+class CCSBotManager : CBotManager
+  0x4 EHANDLE m_looseBomb
+  0xC void *m_looseBombArea
+typedef struct { int m_id; union CBaseEntity *m_entity; vec3_t m_detonationPosition; float m_dieTimestamp; } ActiveGrenade
+virtual CBotManager 2 v MaintainBotQuota       # the name is a guess

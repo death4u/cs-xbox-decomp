@@ -460,3 +460,55 @@
 157780 ExplosionCreate v c ebx:v:center edi:v:angles s:p:pOwner s:i:magnitude s:i:doDamage s:f:flScale
 157870 GetClassPtr_CShower p c eax:p:pev
 1578C0 GetClassPtr_CEnvExplosion p c eax:p:pev
+# --- training_gamerules.cpp
+1579A0 CHalfLifeMultiplay_DestroyVoiceGameMgr v c eax:p:self
+1579B0 CHalfLifeTraining_HostageDied v c
+157A00 CHalfLifeTraining_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+157B50 CHalfLifeTraining_PlayerThink v r ecx:p:self s:p:pPlayer
+157F30 CHalfLifeTraining_PlayerSpawn v r ecx:p:self s:p:pPlayer
+158020 CHalfLifeTraining_ItemShouldRespawn i r ecx:p:self s:p:pItem
+158030 CHalfLifeTraining_PlayerKilled v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+158060 CHalfLifeTraining_CheckWinConditions v r ecx:p:self
+158400 CBaseGrenCatch_Save i r ecx:p:self s:p:save
+158460 CBaseGrenCatch_Restore i r ecx:p:self s:p:restore
+158490 func_grencatch v c s:p:pev
+1584A0 CBaseGrenCatch_Spawn v r ecx:p:self
+158510 CBaseGrenCatch_Touch v r ecx:p:self s:p:pOther
+158550 CBaseGrenCatch_Think v r ecx:p:self
+158880 CBaseGrenCatch_KeyValue v r ecx:p:self s:p:pkvd
+158960 CFuncWeaponCheck_Spawn v r ecx:p:self
+1589C0 CFuncWeaponCheck_Save i r ecx:p:self s:p:save
+158A20 CFuncWeaponCheck_Restore i r ecx:p:self s:p:restore
+158A50 func_weaponcheck v c s:p:pev
+158A60 CFuncWeaponCheck_Touch v r ecx:p:self s:p:pOther
+158BC0 CFuncWeaponCheck_KeyValue v r ecx:p:self s:p:pkvd
+158D30 GetClassPtr_CBaseGrenCatch p c eax:p:pev
+158D80 GetClassPtr_CFuncWeaponCheck p c eax:p:pev
+# --- bot_manager.cpp
+158DD0 Vector_NormalizeInPlace f c ecx:p:self
+158E30 CBotManager_RestartRound v r ecx:p:self
+158E50 CBotManager_StartFrame v c ebx:p:self
+159240 CBotManager_GetNavMapFilename p c
+159270 CBotManager_OnEvent v r ecx:p:self s:i:event s:p:pEntity s:p:pOther
+159380 CCSBotManager_SetLooseBomb v c esi:p:self ecx:p:bomb
+1593C0 CCSBotManager_GetLooseBomb p c esi:p:self
+159430 CBotManager_AddGrenade v r s:p:self s:i:type eax:p:grenade
+1594B0 CBotManager_RemoveGrenade v c eax:p:self esi:p:grenade
+1594F0 CBotManager_DestroyAllGrenades v c esi:p:self
+159550 CBotManager_IsLineBlockedBySmoke b r s:p:self ebx:v:from edi:v:to
+1598D0 StdList_BuyHead p c
+1598F0 StdList_BuyNode p r s:p:next s:p:prev s:p:value
+159920 StdList_IncreaseSize v c edx:p:self ecx:i:count
+# --- animating.cpp
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
+159B30 CBaseAnimating_LookupActivity i r eax:p:self s:i:activity
+159B60 CBaseAnimating_LookupSequence i r eax:p:self s:s:label
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+159C30 CBaseAnimating_DispatchAnimEvents v c esi:p:self
+159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
+159DC0 CBaseEntity_SUB_CallUseToggle v r ecx:p:self
+131750 LookupSequence i c esi:p:pmodel s:s:label
+1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:p:pflFrameRate edx:p:pflGroundSpeed
+131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
+1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue

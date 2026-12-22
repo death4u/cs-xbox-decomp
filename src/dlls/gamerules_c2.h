@@ -195,6 +195,9 @@ CBaseEntity *GetClassPtr_CShower(entvars_t *pev);
 CEnvExplosion *GetClassPtr_CEnvExplosion(entvars_t *pev);
 void CEnvExplosion_Smoke(CEnvExplosion *self);
 void ExplosionCreate(const float *center, const float *angles, edict_t *pOwner, int magnitude, BOOL doDamage, float flScale);
+/* training_gamerules.cpp */
+CBaseGrenCatch *GetClassPtr_CBaseGrenCatch(entvars_t *pev);
+CFuncWeaponCheck *GetClassPtr_CFuncWeaponCheck(entvars_t *pev);
 /* career_tasks.cpp */
 void CCareerTaskManager_HandleEvent(void *self, int event);
 void GameEvents_OnCTsWin(void);
