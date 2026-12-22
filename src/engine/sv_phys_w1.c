@@ -193,3 +193,37 @@ int SV_FlyMove(edict_t *ent, float time, trace_t *steptrace)
     }
     return blocked;
 }
+
+GLOBAL(cvar_t, sv_gravity);                     /* 3799F8 */
+
+/* 0A4480: SV_AddGravity (eax = ent) */
+void SV_AddGravity(edict_t *ent)
+{
+    xreal ent_gravity = ent->v.gravity != 0.0f ? (xreal)ent->v.gravity : 1.0f;
+    xreal v = (xreal)ent->v.velocity[2] - (xreal)sv_gravity.value * ent_gravity * host_frametime;
+    xreal b = ent->v.basevelocity[2];
+    ent->v.basevelocity[2] = 0;
+    ent->v.velocity[2] = (float)(v + b * host_frametime);
+    SV_CheckVelocity(ent);
+}
+
+void SV_LinkEdict(edict_t *ent, int touch_triggers);
+#define MOVETYPE_FLYMISSILE 9
+
+/* 0A44F0: SV_PushEntity (ecx = push; ent on the stack): does not change the entity's velocity at all */
+trace_t SV_PushEntity(edict_t *ent, const float *push)
+{
+    float end[3];
+    int moveType, monsterClip = (ent->v.flags & FL_MONSTERCLIP) != 0;
+    end[0] = ent->v.origin[0] + push[0];
+    end[1] = push[1] + ent->v.origin[1];
+    end[2] = push[2] + ent->v.origin[2];
+    if (ent->v.movetype == MOVETYPE_FLYMISSILE) moveType = MOVE_MISSILE;
+    else if (ent->v.solid == SOLID_TRIGGER || ent->v.solid == SOLID_NOT) moveType = MOVE_NOMONSTERS;   /* only clip against bmodels */
+    else moveType = MOVE_NORMAL;
+    trace_t trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, end, moveType, ent, monsterClip);
+    if (trace.fraction != 0.0f) { ent->v.origin[0] = trace.endpos[0]; ent->v.origin[1] = trace.endpos[1]; ent->v.origin[2] = trace.endpos[2]; }
+    SV_LinkEdict(ent, 1);
+    if (trace.ent) SV_Impact(ent, (edict_t *)trace.ent, &trace);
+    return trace;
+}

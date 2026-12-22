@@ -21,3 +21,4 @@ nanmask = 0x3784B8;
 sv_maxvelocity = 0x379A0C;
 host_frametime = 0x6CE0E0;
 sv_bounce = 0x379A48;
+sv_gravity = 0x3799F8;

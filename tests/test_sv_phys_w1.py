@@ -74,3 +74,22 @@ CASES += [
          out=[(ENT + 0x88, 12, 'bytes'), (ENT + 0xA0, 12, 'bytes'), (ENT + O['flags'], 4, 'bytes'), (ENT + O['groundentity'], 4, 'bytes'),
               (TR, 0x38, 'bytes'), (LOG, 0x40, 'bytes'), GT], n=800),
 ]
+def _gravity(r, u):
+    e = _ent(r, u)
+    wr_f(u, 0x379A04, r.choice([800.0, 600.0])); wr_f(u, 0x379A18, 2000.0)
+    u.mem_write(0x6CE0E0, struct.pack('<d', r.choice([0.1, 0.05, 1 / 60, r.random()])))
+    wr_f(u, e + V + 0x11C, r.choice([0.0, 0.0, 1.0, 0.5, r.uniform(-1, 2)]))
+    wr_f(u, e + O['velocity'], *[r.uniform(-500, 500) for _ in range(3)])
+    wr_f(u, e + O['basevelocity'], *[r.choice([0.0, r.uniform(-300, 300)]) for _ in range(3)])
+    return [e]
+def _pushent(r, u):
+    a = _flymove(r, u); e = a[0]
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1))
+    wr_i(u, e + O['movetype'], r.choice([9, 3, 5])); wr_i(u, e + O['solid'], r.choice([0, 1, 2, 3]))
+    wr_f(u, SCRATCH + 0x7810, *[r.uniform(-60, 60) for _ in range(3)])
+    return [TR, e, SCRATCH + 0x7810]
+CASES += [
+    dict(orig=0x0A4480, new='SV_AddGravity', args=_gravity, orig_regs={'eax': 0}, out=[(ENT + 0xA0, 12, 'bytes'), (ENT + O['basevelocity'], 12, 'bytes')], n=400),
+    dict(orig=0x0A44F0, new='SV_PushEntity', args=_pushent, orig_regs={'ecx': 2},
+         out=[(ENT + 0x88, 12, 'bytes'), (ENT + 8, 0x10, 'bytes'), (LOG, 0x40, 'bytes')] + TRACE_OUT(TR) + [GT], n=500),
+]
