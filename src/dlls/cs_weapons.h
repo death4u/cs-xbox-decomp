@@ -329,6 +329,8 @@ void EMIT_SOUND_DYN(edict_t *e, int channel, const char *sample, float volume, f
 #define EMIT_SOUND(e, chan, sample, vol, att) EMIT_SOUND_DYN(e, chan, sample, vol, att, 0, PITCH_NORM)
 #define PITCH_NORM 100
 #define CHAN_WEAPON 1
+#define CHAN_ITEM 3
+#define ResetMaxSpeed(p) VFN(p, 0x128, void)(p)
 #define ATTN_NORM 0.8f
 #define RANDOM_FLOAT(lo, hi) ENGFN(pfnRandomFloat, float, float, float)(lo, hi)
 #define RANDOM_LONG(lo, hi) ENGFN(pfnRandomLong, int, int, int)(lo, hi)
@@ -393,7 +395,7 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
  * the spread offsets and the punch angle (x100). */
 static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
                                    float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, double fscale,
-                                   float flDistance, int cShots)
+                                   float flDistance, int cShots, int iparamsPitchOnly)
 {
     float angles[3], vecAiming[3], vecSrc[3], evangles[3];
     FireBullets3Args args;
@@ -414,12 +416,13 @@ static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float f
     UTIL_VecToAngles(args.vecDirOut, angles);
     evangles[0] = angles[0] * -1.0f; evangles[1] = angles[1]; evangles[2] = angles[2];
     pev = w->m_pPlayer->pev;
-    int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
+    int ipy = iparamsPitchOnly ? 0 : (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
+    if (iparamsPitchOnly) ipy = ipx;
     PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, usFireEvent, 0.0f, g_vecZero, evangles,
                         (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy, bparam1, bparam2);
 }
-#define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 0, 1.0, 0.0f, 1)
-#define W_ShootBulletPellets(w, n, spread, dmg, type, pen, range, ev, dist) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, 0, 0, 1.0, dist, n)
+#define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 0, 1.0, 0.0f, 1, 0)
+#define W_ShootBulletPellets(w, n, spread, dmg, type, pen, range, ev, dist) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, 0, 0, 1.0, dist, n, 0)
 /* the start of every XXXFire: count the shot, aim assist */
 static inline void W_FireStart(CBasePlayerWeapon *w)
 {

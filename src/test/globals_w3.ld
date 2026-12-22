@@ -19,3 +19,4 @@ CSCOUT_vtable = 0x35A270;
 CAUG_vtable = 0x35C7B0;
 CUSP_vtable = 0x35CCC8;
 CM3_vtable = 0x35C298;
+CAWP_vtable = 0x35BA20;

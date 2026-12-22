@@ -140,6 +140,7 @@ def grenade_setup(r, u):
     st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
     st.add(fake(0x1A0 // 4), ['ecx'])
     st.add(fake(0x198 // 4), ['ecx'])
+    st.add(fake(0x80 + 0x128 // 4), ['ecx'])
     return st
 def grenade(r, u):
     grenade_setup(r, u); return [W]
@@ -188,3 +189,6 @@ CASES += weapon_basics('CM3', 0x1C0DD0, 0x1C0F80, 0x1C0FE0, 0x1C1010, 0x1C15D0, 
     std(0x1C1030, 'CM3_PrimaryAttack', grenade, ret=None, n=300),
     std(0x1C13A0, 'CM3_Reload', grenade, ret=None, n=300),
     std(0x1C14C0, 'CM3_WeaponIdle', grenade, ret=None, n=300)]
+
+CASES += weapon_basics('CAWP', 0x1C1630, 0x1C1830, 0x1C1890, 0x1C18C0, 0x1C1E40, 0x1C16D0) + rifle('CAWP', 0x1C19B0, 0x1C1A60, 0x1C1DB0) + [
+    std(0x1C18E0, 'CAWP_SecondaryAttack', grenade, ret=None)]
