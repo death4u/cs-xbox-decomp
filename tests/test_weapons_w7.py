@@ -173,5 +173,29 @@ def c4_use(r, u):
 CASES += [dict(std(0x1C3020, 'CC4_Use', c4_use, ret=None, n=400,
                    out=OBJ + [(PL2, 0x400, 'bytes'), (GRN, 0x1400, 'bytes'), (GRULES, 0x100, 'bytes')]))]
 
+# client HUD (ammo.cpp)
+MSG, SLOTOUT = SCRATCH + 0x27000, SCRATCH + 0x28000
+def weaponlist(r, u):
+    st = Stubs(u); st.add(0x1AAB50, ['esi'])
+    name = r.choice([b'weapon_ak47', b'weapon_xyz', b'w', b''])
+    wid = r.choice([4, 6, 29, 1, 17, 31, 0])
+    body = bytes([r.randrange(256), r.choice([255, 30, 90]), r.randrange(256), r.choice([255, 1]), r.randrange(256), r.randrange(256), wid, r.randrange(256)])
+    msg = name + b'\0' + body
+    size = r.choice([len(msg)] * 4 + [len(name) + 1 + 6, len(name) + 1 + 7, len(name) + 3])
+    u.mem_write(MSG, msg)
+    sid = wid if size > len(name) + 1 + 6 else -1
+    def canon(u):
+        a = 0x545B08 + sid * 0x14C
+        b = bytearray(u.mem_read(a, 0x14C)); n = b.index(0) if 0 in b[:128] else 128
+        b[n:128] = bytes(128 - n); b[0x9C:0xA0] = bytes(4); b[0xA8:] = bytes(0x14C - 0xA8)
+        u.mem_write(SLOTOUT, bytes(b))
+    post(canon)
+    return [0, size, MSG]
+def crosshair(r, u):
+    wr(u, W + 0x4C, '4i', 1, 2, 3, r.randrange(-2, 7)); return [W]
+CASES += [dict(orig=0x1ABF30, new='CHudAmmo_MsgFunc_WeaponList', args=weaponlist, orig_regs={'edx': 1, 'ecx': 2},
+               out=[(SLOTOUT, 0x14C, 'bytes'), (0x548F3C, 16, 'bytes'), logout(4)], ret='eax', n=200),
+          dict(orig=0x1AC3F0, new='CHudCrosshair_NextColor', args=crosshair, orig_regs={'eax': 0}, out=[(W + 0x4C, 16, 'bytes')], n=50)]
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]

@@ -9,6 +9,7 @@ T = [
     ('CGrenade_ShootSatchelCharge', 0x15DFC0, ['eax'] + ['s'] * 6, False),
     ('CBasePlayer_SetBombIcon', 0x119050, ['esi', 's'], True),
     ('CBaseEntity_SUB_Remove', 0x14FBA0, ['ecx'], False),
+    ('WeaponsResource_AddWeapon', 0x1AAB50, ['esi'], False),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
