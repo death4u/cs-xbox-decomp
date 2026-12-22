@@ -213,7 +213,7 @@ int PM_TruePointContents(float *p)
     return PM_HullPointContents(hull, hull->firstclipnode, p);
 }
 
-/* 0751E0: PM_HullForStudio (edx = b78, ecx = offset): hitbox hulls of a studio model, sized by half the player's
+/* 0751E0: PM_HullForStudio (untested: needs a loaded studio model) (edx = b78, ecx = offset): hitbox hulls of a studio model, sized by half the player's
  * hull.  The Xbox passes the physent's bytes at 78 as the controllers and those at 74 as the blendings. */
 hull_t *PM_HullForStudio(model_t *mod, float frame, int sequence, float *angles, float *origin, byte *b74,
                          int *numhitboxes, byte *b78, float *offset)

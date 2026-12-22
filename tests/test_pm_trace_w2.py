@@ -68,3 +68,11 @@ def _avt(r, u):
     u.mem_write(VEC, struct.pack('<3f', *[r.uniform(-360, 360) for _ in range(3)])); u.mem_write(OUT, b'\0' * 36)
     return [VEC, OUT, OUT + 12, OUT + 24]
 CASES += [dict(orig=0x067460, new='AngleVectorsTranspose', args=_avt, orig_regs={'eax': 0, 'ecx': 1, 'edx': 2, 'esi': 3}, out=[(OUT, 36, 'f32')], n=300)]
+def _mb(r, u):
+    e = Env(r, u); m = e.model(r.randrange(4)); u.mem_write(OUT, b'\0' * 24); return [m, OUT, OUT + 12]
+CASES += [dict(orig=0x074E50, new='PM_GetModelBounds', args=_mb, out=[(OUT, 24, 'f32')], n=50),
+          dict(orig=0x074E80, new='PM_GetModelType', args=lambda r, u: _mb(r, u)[:1], ret='eax', n=50),
+          dict(orig=0x074E90, new='PM_InitBoxHull', args=lambda r, u: (u.mem_write(0x6A9400, b'\0' * 0xF8), [])[1], out=[(0x6A9400, 0xF8, 'bytes')], n=3),]
+CASES += [dict(orig=0x075690, new='PM_TestPlayerPosition', args=lambda r, u: (lambda a: [a[0], a[2]])(_testpos(r, u)), out=TRACE_OUT(OUT), ret='eax', n=100),
+          dict(orig=0x0756B0, new='PM_TestPlayerPositionEx', args=lambda r, u: (lambda a: [a[0], a[2], 0])(_testpos(r, u)), out=TRACE_OUT(OUT), ret='eax', n=100),
+          dict(orig=0x076080, new='PM_PlayerTraceEx', args=lambda r, u: (lambda a: [a[0], a[1], a[2], a[3], 0])(_trace(r, u)), out=TRACE_OUT(OUT), n=100)]
