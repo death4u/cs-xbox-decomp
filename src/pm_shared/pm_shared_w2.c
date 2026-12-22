@@ -481,3 +481,52 @@ void PM_WalkMove(void)
     }
     for (int i = 0; i < 3; i++) { pmove->origin[i] = down[i]; pmove->velocity[i] = downvel[i]; }
 }
+
+/* 1A2A90: PM_Friction: ground friction, stronger at ledges (edgefriction when nothing is 34 units below the
+ * point 16 units ahead) */
+void PM_Friction(void)
+{
+    float *vel = pmove->velocity, start[3], stop[3];
+    pmtrace_t trace;
+    if (pmove->waterjumptime != 0.0f) return;
+    float speed = (float)xsqrt(((xreal)vel[0] * vel[0] + (xreal)vel[1] * vel[1]) + (xreal)vel[2] * vel[2]);
+    if (speed < 0.1f) return;
+    xreal drop = 0;
+    if (pmove->onground != -1) {
+        xreal il = 1.0f / (xreal)speed;
+        start[0] = stop[0] = (float)(il * vel[0] * 16.0f + pmove->origin[0]);
+        start[1] = stop[1] = (float)(il * vel[1] * 16.0f + pmove->origin[1]);
+        xreal z = (xreal)pmove->player_mins[pmove->usehull][2] + pmove->origin[2];
+        start[2] = (float)z;
+        stop[2] = (float)(z - 34.0f);
+        trace = pmove->PM_PlayerTrace(start, stop, PM_NORMAL, -1);
+        xreal friction;
+        if (trace.fraction == 1.0) friction = (xreal)pmove->movevars->edgefriction * pmove->movevars->friction;
+        else friction = pmove->movevars->friction;
+        friction *= pmove->friction;
+        float control = speed < pmove->movevars->stopspeed ? pmove->movevars->stopspeed : speed;
+        drop = (xreal)control * pmove->frametime * friction;
+    }
+    xreal newspeed = speed - drop;
+    if (newspeed < 0.0f) newspeed = 0;
+    newspeed /= speed;
+    float n2 = (float)(newspeed * vel[2]);
+    vel[0] = (float)(newspeed * vel[0]);
+    vel[2] = n2;
+    vel[1] = (float)(newspeed * vel[1]);
+}
+
+/* 1A2C30: PM_AirAccelerate (edx = wishdir): like PM_Accelerate with the wish speed capped at 30 */
+void PM_AirAccelerate(float wishspeed, float accel, float *wishdir)
+{
+    if (pmove->dead) return;
+    if (pmove->waterjumptime != 0.0f) return;
+    float wishspd = wishspeed;
+    if (!(wishspd <= 30.0f)) wishspd = 30.0f;
+    xreal add = wishspd - (((xreal)wishdir[1] * pmove->velocity[1] + (xreal)wishdir[0] * pmove->velocity[0]) + (xreal)pmove->velocity[2] * wishdir[2]);
+    float addspeed = (float)add;
+    if (add <= 0.0f) return;
+    xreal accelspeed = (xreal)pmove->friction * pmove->frametime * wishspeed * accel;
+    if (!(accelspeed <= addspeed)) accelspeed = addspeed;
+    for (int i = 0; i < 3; i++) pmove->velocity[i] = (float)(accelspeed * wishdir[i] + pmove->velocity[i]);
+}

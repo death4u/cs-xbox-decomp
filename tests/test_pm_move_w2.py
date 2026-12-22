@@ -63,3 +63,9 @@ def _vn(r, u):
     u.mem_write(VEC, struct.pack('<3f', *v)); return [VEC]
 CASES += [dict(orig=0x1A2600, new='PM_WalkMove', args=_walk, out=WALKOUT, n=600),
           dict(orig=0x1BA870, new='VectorNormalize', args=_vn, orig_regs={'ecx': 0}, out=[(VEC, 12, 'f32')], n=200)]
+def _fric(r, u):
+    e = _world(r, u)
+    if r.random() < 0.2: e.w(0x5C, '3f', *[r.uniform(-0.06, 0.06) for _ in range(3)])
+    return []
+CASES += [dict(orig=0x1A2A90, new='PM_Friction', args=_fric, out=MOVEOUT, n=500),
+          dict(orig=0x1A2C30, new='PM_AirAccelerate', args=lambda r, u: (lambda a: [f2i(r.choice([10.0, 29.0, 30.0, 250.0, 0.0])), a[1], a[2]])(_accel(r, u)), orig_regs={'edx': 2}, out=PMOUT, n=400)]
