@@ -547,3 +547,83 @@ void CL_PlayDemo_f(void)
     cls_demoplaystart = realtime;
     cls_demoplayframe = -1;
 }
+
+extern IDemoPlayer *g_pDemoPlayer;        /* 438A24 (cl_demo_w4.c) */
+
+/* 021B00: CL_DemPlay_f - "dem_play" */
+void CL_DemPlay_f(void)
+{
+    if (!g_pDemoPlayer || !g_demoPlayerActive) {
+        Con_Printf("Not viewing a demo.\n");
+        return;
+    }
+    g_pDemoPlayer->vtbl->SetPaused(g_pDemoPlayer, 0);
+}
+
+/* 021B30: CL_DemPause_f - "dem_pause" */
+void CL_DemPause_f(void)
+{
+    if (!g_pDemoPlayer || !g_demoPlayerActive) {
+        Con_Printf("Not viewing a demo.\n");
+        return;
+    }
+    g_pDemoPlayer->vtbl->SetPaused(g_pDemoPlayer, 1);
+}
+
+/* 021B60: CL_DemSpeed_f - "dem_speed <replayspeed>" */
+void CL_DemSpeed_f(void)
+{
+    if (!g_pDemoPlayer || !g_demoPlayerActive) {
+        Con_Printf("Not viewing a demo.\n");
+        return;
+    }
+    if (Cmd_Argc() != 2) {
+        Con_Printf("dem_speed <replayspeed>\n");
+        return;
+    }
+    const char *s = Cmd_Argv(1);
+    if (g_pDemoPlayer) g_pDemoPlayer->vtbl->SetTimeScale(g_pDemoPlayer, Q_atof(s));
+}
+
+/* 021BF0: CL_DemStart_f - "dem_start" and "dem_back": nothing in this build beyond the check */
+void CL_DemStart_f(void)
+{
+    if (!g_pDemoPlayer || !g_demoPlayerActive) Con_Printf("Not viewing a demo.\n");
+}
+
+/* 021C10: CL_ViewDemo_f - "viewdemo <demoname>": plays a demo through the demo player */
+void CL_ViewDemo_f(void)
+{
+    char name[260];
+    if (g_demoCommandsAllowed != 1) return;
+    g_demoPlayerActive = 1;
+    if (!g_pDemoPlayer) {
+        Con_Printf("viewdemo not available.\n");
+        return;
+    }
+    if (Cmd_Argc() != 2) {
+        Con_Printf("viewdemo <demoname> : shows a demo\n");
+        return;
+    }
+    CL_Disconnect();
+    COM_FileBase(com_gamedir, name);
+    Q_strcat(name, "\\");
+    Q_strcat(name, Cmd_Argv(1));
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("Playing demo from %s.\n", name);
+    if (!g_pDemoPlayer || !(char)g_pDemoPlayer->vtbl->LoadGame(g_pDemoPlayer, name, 0)) {
+        Con_Printf("Playdemo: couldn't load demo %s.\n", name);
+        cls_demonum = -1;
+        return;
+    }
+    cls_demoplayback = 1;
+    cls_state = 3;                        /* ca_connected */
+    cls_td_unk[0] = 0;
+    cls_td_unk[1] = 0;
+    Netchan_Setup(cls_netchan, 0, net_from, -1, &cls_state, CL_GetFragmentSize);
+    if (g_netThreaded[0] && g_netThreaded[1]) pRtlEnterCriticalSection(g_netCritSec);
+    NET_ClearLagData(g_netLagData);
+    if (g_netThreaded[0] && g_netThreaded[1]) pRtlLeaveCriticalSection(g_netCritSec);
+    cls_demoplayframe = -1;
+    cls_demoplaystart = realtime;
+}

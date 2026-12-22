@@ -122,6 +122,17 @@ void Netchan_Setup(void *chan, int sock, netadr_t adr, int player_slot, void *co
 void NET_ClearLagData(void *list) W5O(NET_ClearLagData); /* 06BC20 (ebx = list) */
 void CL_Disconnect(void);                 /* 028F20 */
 int CL_GetFragmentSize(void *state);      /* 027280 */
+void Q_strcat(char *dest, const char *src) W5O(Q_strcat); /* 03DB90 (ecx, edx) */
+/* the demo player interface (viewdemo; 438A24) */
+typedef struct IDemoPlayer_s IDemoPlayer;
+typedef struct {
+    void *pad0[15];
+    void (FS_THISCALL *SetTimeScale)(IDemoPlayer *p, float scale);     /* +3C */
+    void (FS_THISCALL *SetPaused)(IDemoPlayer *p, int paused);         /* +40 */
+    void *pad1[17];
+    int (FS_THISCALL *LoadGame)(IDemoPlayer *p, const char *name, int unk); /* +88: returns a bool */
+} IDemoPlayerVtbl;
+struct IDemoPlayer_s { const IDemoPlayerVtbl *vtbl; };
 char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */

@@ -129,3 +129,17 @@ def _play(r, u):
     return []
 from w4util import patch_log, CALLLOG
 CASES += [dict(orig=0x021690, new='CL_PlayDemo_f', args=_play, out=PRINTOUT + FSOUT5 + CALLLOG + [(0x3718EC, 4, 'bytes'), (0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes'), (0x7D61A0, 0x220, 'bytes'), (0x551850, 0x20, 'bytes'), (0x7D6190, 4, 'bytes'), (0x438A20, 4, 'bytes'), (0x0C00C000, 0x400, 'bytes')], n=300)]
+def _dp(r, u, args=None):
+    patch_printf(u)
+    u.mem_write(0x438A20, struct.pack('<II', r.choice([0, 1, 1]), r.choice([0, sym('w5_test_demoplayer'), sym('w5_test_demoplayer')])))
+    set_args(u, args or r.choice([['dem_speed'], ['dem_speed', '2.5'], ['dem_speed', 'x'], ['dem_speed', '1', '2']]))
+    u.mem_write(0x0C006F00, struct.pack('<I', r.choice([0, 1, 0x100, 0x101])))
+    return []
+def _view(r, u):
+    _dp(r, u, r.choice([['viewdemo'], ['viewdemo', 'demo1'], ['viewdemo', 'a', 'b']])); patch_log(u, 0x028F20, 0)
+    u.mem_write(0x748648, struct.pack('<I', r.choice([1, 1, 1, 0]))); u.mem_write(0x7481E0, b'C:\\games\\cstrike\0')
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x6BA5E0, bytes(r.randrange(256) for _ in range(20)))
+    return []
+DPOUT = PRINTOUT + [(0x438A20, 4, 'bytes')]
+CASES += [dict(orig=a, new=n, args=_dp, out=DPOUT, n=30) for a, n in ((0x021B00, 'CL_DemPlay_f'), (0x021B30, 'CL_DemPause_f'), (0x021B60, 'CL_DemSpeed_f'), (0x021BF0, 'CL_DemStart_f'))]
+CASES += [dict(orig=0x021C10, new='CL_ViewDemo_f', args=_view, out=DPOUT + CALLLOG + [(0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes')], n=200)]
