@@ -176,3 +176,18 @@ CASES += [
     dict(orig=0x01AE90, new='Sequence_PickSentence', args=_pick, out=[(OUT + 0x40, 4, 'bytes')], ret='eax', n=200),
     dict(orig=0x01AEF0, new='Sequence_AddSentenceGroup', args=_addgrp, orig_regs={'eax': 0}, out=[(0x55183C, 4, 'bytes'), (GRP, 0x800, 'bytes')] + HEAP, ret='eax', n=200),
 ]
+def sline(r):
+    return rstr(r, ' \t', 0, 2) + r.choice(['CT_', 'T', 'host_A', 'X']) + rstr(r, '0123456789', 0, 3) + ' ' + rstr(r, NV, 1, 2) + rstr(r, NV + ' ,', 0, 30) + r.choice(['\n', '\r\n'])
+SENT = [(0x55183C, 12, 'bytes'), (GRP, 0x800, 'bytes')] + HEAP
+def _addsent(r, u):
+    patch_heap(u); mk_groups(r, u); u.mem_write(0x551844, struct.pack('<I', r.randrange(50))); u.mem_write(0x551840, struct.pack('<I', r.randrange(2)))
+    u.mem_write(OUT, r.choice(GNAMES + ['zz']).encode() + b'\0'); u.mem_write(OUT + 0x40, rstr(r, NV, 0, 20).encode() + b'\0'); return [OUT, OUT + 0x40]
+def _sline(r, u):
+    patch_heap(u); mk_groups(r, u); setscan(u, r.choice([sline(r), ' }']) + 'x'); return []
+def _sblock(r, u):
+    patch_heap(u); mk_groups(r, u); setscan(u, ' {\n' + ''.join(sline(r) for _ in range(r.randrange(5))) + '}\n' + r.choice(['', 'x'])); return []
+CASES += [
+    dict(orig=0x01AF80, new='Sequence_AddSentenceToGroup', args=_addsent, orig_regs={'ecx': 0, 'eax': 1}, out=SENT, n=200),
+    dict(orig=0x01B060, new='Sequence_ParseSentenceLine', args=_sline, out=SCAN + SENT, ret='eax', n=300),
+    dict(orig=0x01B160, new='Sequence_ParseSentenceBlock', args=_sblock, out=SCAN + SENT, n=300),
+]

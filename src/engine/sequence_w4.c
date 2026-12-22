@@ -595,3 +595,52 @@ sentenceGroupEntry_s *Sequence_AddSentenceGroup(const char *groupName)
     last->nextEntry = group;
     return group;
 }
+
+int isalpha(int c);
+GLOBAL(unsigned int, g_nonGlobalSentences); /* 551844: sentence counter, the index of the next sentence */
+
+/* 01AF80: Sequence_AddSentenceToGroup (ecx = groupName, eax = data) */
+void Sequence_AddSentenceToGroup(const char *groupName, const char *data)
+{
+    sentenceGroupEntry_s *group = Sequence_FindSentenceGroup(groupName);
+    if (!group && !(group = Sequence_AddSentenceGroup(groupName)))
+        Sys_Error("Unable to allocate sentence group %s at line %d in file %s.seq", groupName, g_lineNum, g_sequenceParseFileName);
+    sentenceEntry_s *entry = malloc(sizeof(sentenceEntry_s));
+    entry->data = Seq_CopyString(data);
+    entry->isGlobal = g_isGlobalSequence;
+    entry->index = g_nonGlobalSentences++;
+    entry->nextEntry = 0;
+    group->numSentences++;
+    sentenceEntry_s *last = group->firstSentence;
+    if (!last) { group->firstSentence = entry; return; }
+    while (last->nextEntry) last = last->nextEntry;
+    last->nextEntry = entry;
+}
+
+/* 01B060: Sequence_ParseSentenceLine - "NAME3 sentence data" adds the sentence to group NAME; returns 1 at the '}' */
+int Sequence_ParseSentenceLine(void)
+{
+    char fullName[64], groupName[64], data[1024];
+    Sequence_GetToken(fullName);
+    if (fullName[0] == '}') return 1;
+    char *p = fullName + strlen(fullName) - 1;
+    while (!isalpha(*p) && *p != '_') p--;
+    p++;
+    if (p && *p) *p = 0;
+    for (int i = 0; (groupName[i] = fullName[i]); i++) ;
+    Sequence_GetLine(data, sizeof(data));
+    char *last = data + strlen(data) - 1;
+    if (*last == '\n' || *last == '\r') *last = 0;
+    Sequence_AddSentenceToGroup(groupName, data);
+    return 0;
+}
+
+/* 01B160: Sequence_ParseSentenceBlock - "{ lines }" */
+void Sequence_ParseSentenceBlock(void)
+{
+    char symbol = Sequence_GetSymbol();
+    if (symbol != '{')
+        Sys_Error("Parsing error on line %d of %s.seq: expected '{' to start a\n new sentence block; found '%c' instead!", g_lineNum, g_sequenceParseFileName, symbol);
+    while (!Sequence_ParseSentenceLine()) ;
+    Sequence_GetSymbol();
+}
