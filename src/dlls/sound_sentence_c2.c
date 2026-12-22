@@ -4,10 +4,10 @@
 GLOBAL(int, fSentencesInit);   /* 552AF8 */
 int SENTENCEG_GetIndex(const char *szgroupname);
 int USENTENCEG_Pick(int isentenceg, char *szfound);
-void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation);
+void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
 
 /* 152480: SENTENCEG_PlayRndSz */
-int SENTENCEG_PlayRndSz(edict_t *entity, const char *szgroupname, float volume, float attenuation)
+int SENTENCEG_PlayRndSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch)
 {
     char name[64];
     if (!fSentencesInit) return -1;
@@ -18,6 +18,6 @@ int SENTENCEG_PlayRndSz(edict_t *entity, const char *szgroupname, float volume, 
         return -1;
     }
     int ipick = USENTENCEG_Pick(isentenceg, name);
-    if (ipick >= 0 && name[0]) EMIT_SOUND_DYN(name, entity, 2, volume, attenuation);
+    if (ipick >= 0 && name[0]) EMIT_SOUND_DYN(name, entity, 2, volume, attenuation, flags, pitch);
     return ipick;
 }

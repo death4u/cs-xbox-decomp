@@ -2,7 +2,9 @@
 
 Read docs/AGENT_BRIEF.md first (goal, tools show.py / disasm.py, reference sources); where this file differs, this file wins.
 You are agent N; your worktree is /home/claude/csdecomp-c2-N on branch c2-N. Only touch files there. Never run anything in
-another worktree, never push, never merge.
+another worktree, never push. Every 3-4 rounds take over the others' work: commit, `git merge chat2` into your branch, resolve, build, run your
+tests, commit. (`git checkout --ours docs/progress.tsv` if it conflicts.) The agent whose sub-range contains an address decides its name, argument
+order and return type; everybody else adapts their signature lines AND calls. Look in src/test/sigs_c2*.txt before naming a foreign function.
 
 ## Files you write
 | what | where |

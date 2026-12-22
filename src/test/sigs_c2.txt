@@ -4,7 +4,7 @@
 116850 CBaseEntity_EyePosition p r ecx:p:self s:o:result
 1168D0 CBaseToggle_GetDelay f r ecx:p:self
 1169D0 CBasePlayer_IsSneaking i r ecx:p:self
-152480 SENTENCEG_PlayRndSz i c s:p:entity ecx:s:szgroupname s:f:volume s:f:attenuation
+152480 SENTENCEG_PlayRndSz i c s:p:entity ecx:s:szgroupname s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch
 152390 SENTENCEG_GetIndex i c eax:s:szgroupname
 152290 USENTENCEG_Pick i c s:i:isentenceg s:o:szfound
-152960 EMIT_SOUND_DYN v c esi:s:sample s:p:entity s:i:channel s:f:volume s:f:attenuation
+152960 EMIT_SOUND_DYN v c esi:s:sample s:p:entity s:i:channel s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch
