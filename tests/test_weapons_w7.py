@@ -83,5 +83,8 @@ CASES += [
     std(0x1C95D0, 'CKnife_SecondaryAttack', knife, out=OBJK + [MD], ret=None),
 ]
 
+CASES += weapon_basics('CMP5N', 0x1CA220, 0x1CA3A0, 0x1CA400, 0x1CA450, 0x1CA910, 0x1CA290)[:3] + [fact(0x1CA910, 'weapon_mp5navy'),
+    std(0x1CA450, 'CMP5N_DeployViewModel', deploy), std(0x1CA290, 'CMP5N_Precache', precache, ret=None)] + rifle('CMP5N', 0x1CA490, 0x1CA4D0, 0x1CA8B0)
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]
