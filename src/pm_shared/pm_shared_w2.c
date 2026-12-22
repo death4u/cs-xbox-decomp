@@ -904,3 +904,81 @@ void PM_Duck(void)
     pmove->origin[0] = newOrigin[0]; pmove->origin[1] = newOrigin[1]; pmove->origin[2] = newOrigin[2];
     PM_CategorizePosition();
 }
+
+#define MOVETYPE_NOCLIP 8
+#define MAX_CLIMB_SPEED 200.0f
+#define IN_FORWARD 8
+#define IN_BACK 0x10
+#define IN_MOVELEFT 0x200
+#define IN_MOVERIGHT 0x400
+void AngleVectors(const float *angles, float *forward, float *right, float *up);
+
+/* 1A3E40: PM_LadderMove (edi = pLadder): climbing at 200 units/s along the ladder plane; jump pushes off at
+ * 270.  (This build has no maxspeed or duck limit on the climb speed.) */
+void PM_LadderMove(physent_t *pLadder)
+{
+    float modelmins[3], modelmaxs[3], ladderCenter[3], floor[3], vpn[3], v_right[3];
+    float velocity[3], perp[3], lateral0, t2, c2;
+    trace_t trace;
+    if (pmove->movetype == MOVETYPE_NOCLIP) return;
+    pmove->PM_GetModelBounds(pLadder->model, modelmins, modelmaxs);
+    ladderCenter[2] = modelmaxs[2] + modelmins[2];
+    ladderCenter[0] = (float)(((xreal)modelmaxs[0] + modelmins[0]) * 0.5f);
+    ladderCenter[1] = (float)(((xreal)modelmaxs[1] + modelmins[1]) * 0.5f);
+    ladderCenter[2] = ladderCenter[2] * 0.5f;
+    pmove->movetype = MOVETYPE_FLY;
+    floor[0] = pmove->origin[0]; floor[1] = pmove->origin[1]; floor[2] = pmove->origin[2];
+    floor[2] = (float)(((xreal)pmove->player_mins[pmove->usehull][2] - 1.0f) + floor[2]);
+    int onFloor = pmove->PM_PointContents(floor, 0) == CONTENTS_SOLID;
+    pmove->gravity = 0;
+    pmove->PM_TraceModel(pLadder, pmove->origin, ladderCenter, &trace);
+    if (trace.fraction == 1.0) return;
+    float forward = 0;
+    xreal right = 0;
+    AngleVectors(pmove->angles, vpn, v_right, 0);
+    unsigned short buttons = pmove->cmd.buttons;
+    if (buttons & IN_BACK) forward = -MAX_CLIMB_SPEED;
+    if (buttons & IN_FORWARD) forward = forward + MAX_CLIMB_SPEED;
+    if (buttons & IN_MOVELEFT) right = -MAX_CLIMB_SPEED;
+    if (buttons & IN_MOVERIGHT) right = right + MAX_CLIMB_SPEED;
+    if (buttons & IN_JUMP) {
+        pmove->movetype = MOVETYPE_WALK;
+        pmove->velocity[0] = trace.plane.normal[0] * 270.0f;
+        pmove->velocity[1] = trace.plane.normal[1] * 270.0f;
+        pmove->velocity[2] = trace.plane.normal[2] * 270.0f;
+        return;
+    }
+    if (forward == 0.0f && right == 0.0f) {
+        pmove->velocity[0] = 0; pmove->velocity[1] = 0; pmove->velocity[2] = 0;
+        return;
+    }
+    float *n = trace.plane.normal;
+    velocity[2] = vpn[2] * forward;
+    velocity[0] = (float)(v_right[0] * right + (xreal)vpn[0] * forward);
+    velocity[1] = (float)(v_right[1] * right + (xreal)vpn[1] * forward);
+    velocity[2] = (float)(v_right[2] * right + velocity[2]);
+    /* perp = (0, 0, 1) x normal */
+    perp[0] = (float)((xreal)n[2] * 0.0f - n[1]);
+    perp[1] = (float)(n[0] - (xreal)n[2] * 0.0f);
+    perp[2] = (float)((xreal)n[1] * 0.0f - (xreal)n[0] * 0.0f);
+    VectorNormalize(perp);
+    xreal normal = ((xreal)n[2] * velocity[2] + (xreal)n[1] * velocity[1]) + (xreal)n[0] * velocity[0];
+    xreal c0 = n[0] * normal, c1 = n[1] * normal;
+    c2 = (float)(n[2] * normal);
+    lateral0 = (float)(velocity[0] - c0);
+    xreal lateral1 = velocity[1] - c1;
+    xreal lateral2 = velocity[2] - c2;
+    /* tmp = normal x perp */
+    xreal t0 = (xreal)perp[2] * n[1] - (xreal)perp[1] * n[2];
+    xreal t1 = (xreal)perp[0] * n[2] - (xreal)perp[2] * n[0];
+    t2 = (float)((xreal)perp[1] * n[0] - (xreal)perp[0] * n[1]);
+    float negnormal = (float)-normal;
+    pmove->velocity[0] = (float)(-normal * t0 + lateral0);
+    pmove->velocity[1] = (float)(negnormal * t1 + lateral1);
+    pmove->velocity[2] = (float)((xreal)negnormal * t2 + lateral2);
+    if (onFloor && normal > 0.0f) {
+        pmove->velocity[0] = (float)((xreal)n[0] * MAX_CLIMB_SPEED + pmove->velocity[0]);
+        pmove->velocity[1] = (float)((xreal)n[1] * MAX_CLIMB_SPEED + pmove->velocity[1]);
+        pmove->velocity[2] = (float)((xreal)n[2] * MAX_CLIMB_SPEED + pmove->velocity[2]);
+    }
+}

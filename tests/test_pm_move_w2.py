@@ -131,3 +131,18 @@ def _duck(r, u):
 DUCKOUT = MOVEOUT + [(PM + 0x80, 0x18, 'f32'), (PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 4, 'bytes'), (PM + 0x4190C + 0x10, 12, 'f32')]
 CASES += [dict(orig=0x1A3A90, new='PM_FixPlayerCrouchStuck', args=lambda r, u: (_world(r, u), [r.choice([1, -1])])[1], out=PMOUT, n=200),
           dict(orig=0x1A3B20, new='PM_Duck', args=_duck, out=DUCKOUT, n=600)]
+def _ladder(r, u):
+    e = _world(r, u)
+    # PM_TraceModel leaves the trace uninitialized: wrap it with an initializer so both sides see the same trace
+    stub = (b'\x57\x8b\x7c\x24\x14\x31\xc0\xb9\x0e\x00\x00\x00\xf3\xab\x8b\x7c\x24\x14\xc7\x07\x01\x00\x00\x00'
+            b'\xc7\x47\x10\x00\x00\x80\x3f\x5f\xb8\xa0\x4d\x07\x00\xff\xe0')
+    u.mem_write(SCRATCH + 0xFB00, stub)
+    e.w(0x4BA48, 'II', 0x074E50, 0x075290); e.w(0x4BA50, 'I', SCRATCH + 0xFB00)
+    e.w(0xDC, 'i', r.choice([3, 3, 8, 5])); e.w(0xC0, 'f', 1.0)
+    e.w(0x44, '3f', r.uniform(-89, 89), r.uniform(-180, 180), 0)
+    e.w(0x4190C + 0x1E, 'H', r.choice([0, 8, 0x10, 0x18, 0x200, 0x400, 0x208, 2, 0x418]))
+    lad = e.model()
+    e.physent(PHYSENTS, 1, model=lad, origin=tuple(r.uniform(-50, 50) for _ in range(3)), solid=0, skin=-16)
+    if struct.unpack('<i', u.mem_read(PM + 0x240, 4))[0] < 2: e.w(0x240, 'i', 2)
+    return [PHYSENTS + 0xD4]
+CASES += [dict(orig=0x1A3E40, new='PM_LadderMove', args=_ladder, orig_regs={'edi': 0}, out=PMOUT + [(PM + 0xC0, 4, 'f32'), (PM + 0xDC, 4, 'bytes')], n=600)]
