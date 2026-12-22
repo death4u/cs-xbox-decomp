@@ -10,10 +10,8 @@
 #define WEAPON_NOCLIP (-1)
 #define ITEM_FLAG_NOAUTORELOAD 2
 #define WPNSTATE_SHIELD_DRAWN (1 << 5)
-enum { IN_ATTACK2 = 1 << 11, IN_RELOAD = 1 << 13 };
 enum { BULLET_NONE, BULLET_PLAYER_9MM, BULLET_PLAYER_556MM = 12 };
 enum { GR_WEAPON_RESPAWN_YES = 1, GR_WEAPON_RESPAWN_NO, GR_AMMO_RESPAWN_YES, GR_AMMO_RESPAWN_NO };
-enum { PRIMARY_WEAPON_SLOT = 1, PISTOL_SLOT, KNIFE_SLOT, GRENADE_SLOT, C4_SLOT };     /* CBasePlayer::m_rgpPlayerItems */
 typedef struct { const char *pszName; int iId; } AmmoInfo;
 /* one bullet: the arguments and results of FireBullets3 (Xbox) */
 typedef struct {
@@ -47,13 +45,9 @@ void AddAmmoNameToAmmoRegistry(const char *szAmmoname);
 void UTIL_PrecacheOtherWeapon(const char *szClassname);
 void UTIL_PrecacheOther(const char *szClassname);
 
-int CBasePlayer_HasPlayerItem(CBasePlayer *self, void *pCheckItem);
 int CBasePlayer_GetAmmoIndex(const char *psz);
-int CBasePlayer_AmmoInventory(int iAmmoIndex, CBasePlayer *self);
 void CBasePlayer_TabulateAmmo(CBasePlayer *self);
-int CBasePlayer_SwitchWeapon(CBasePlayer *self, void *pWeapon);
 void CBaseDelay_SUB_UseTargets(void *self, void *pActivator, int useType, float value);
-int CBaseAnimating_Restore(void *self, void *restore);
 
 void CBasePlayerItem_DefaultTouch(CBasePlayerItem *self, CBaseEntity *other);
 void CBasePlayerItem_FallThink(CBasePlayerItem *self);

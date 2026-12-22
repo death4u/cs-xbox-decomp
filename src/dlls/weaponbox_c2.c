@@ -425,11 +425,11 @@ void CArmoury_ArmouryTouch(CArmoury *self, CBaseEntity *other)
         const char *name = NULL;
         switch (self->m_iItem) {
         case ARMOURY_FLASHBANG:
-            if (CBasePlayer_AmmoInventory(CBasePlayer_GetAmmoIndex("Flashbang"), player) >= 2) return;
+            if (CBasePlayer_AmmoInventory(player, CBasePlayer_GetAmmoIndex("Flashbang")) >= 2) return;
             name = "weapon_flashbang";
             break;
         case ARMOURY_HEGRENADE:
-            if (CBasePlayer_AmmoInventory(CBasePlayer_GetAmmoIndex("HEGrenade"), player) >= 1) return;
+            if (CBasePlayer_AmmoInventory(player, CBasePlayer_GetAmmoIndex("HEGrenade")) >= 1) return;
             name = "weapon_hegrenade";
             break;
         case ARMOURY_KEVLAR:
@@ -441,7 +441,7 @@ void CArmoury_ArmouryTouch(CArmoury *self, CBaseEntity *other)
             name = "item_assaultsuit";
             break;
         case ARMOURY_SMOKEGRENADE:
-            if (CBasePlayer_AmmoInventory(CBasePlayer_GetAmmoIndex("SmokeGrenade"), player) >= 1) return;
+            if (CBasePlayer_AmmoInventory(player, CBasePlayer_GetAmmoIndex("SmokeGrenade")) >= 1) return;
             name = "weapon_smokegrenade";
             break;
         }

@@ -108,22 +108,11 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
     WriteByteMessage(pev, gmsgNVGToggle, 0);
     self->m_bNightVisionOn = FALSE;
 
-    edict_t *tank = self->m_pTank.m_pent;
-    if (tank && tank->serialnumber == self->m_pTank.m_serialnumber) {    /* let go of a mounted gun */
-        V_CBaseEntity_Use(PRIVATE(tank), self, self, USE_OFF, 0);
-        self->m_pTank.m_pent = NULL;
-        self->m_pTank.m_serialnumber = 0;
-    }
-
+    CBasePlayer_DetachTank(self);
     CSound *pSound = CSoundEnt_SoundPointerForIndex(g_engfuncs.pfnIndexOfEdict(ENT(pev)) - 1);
-    if (pSound) {
-        for (int i = 0; i < 3; i++) pSound->m_vecOrigin[i] = g_vecZero[i];
-        pSound->m_iType = 0;
-        pSound->m_iVolume = 0;
-        pSound->m_iNext = -1;
-    }
+    if (pSound) CSound_Reset(pSound);
 
-    CBasePlayer_SetAnimation(PLAYER_DIE, self);
+    CBasePlayer_SetAnimation(self, PLAYER_DIE);
     DropPulledGrenade(self);
 
     pev->modelindex = g_ulModelIndexPlayer;
@@ -157,11 +146,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
 
     self->m_iClientHealth = 0;
     WriteByteMessage(pev, gmsgHealth, self->m_iClientHealth);
-    MESSAGE_BEGIN(MSG_ONE, gmsgCurWeapon, NULL, ENT(pev));
-    WRITE_BYTE(0);
-    WRITE_BYTE(0xFF);
-    WRITE_BYTE(0xFF);
-    MESSAGE_END();
+    CBasePlayer_ClearCurWeapon(self);
     CBasePlayer_SendFOV(self, 0);
 
     V_CHalfLifeMultiplay_CheckWinConditions(g_pGameRules);
@@ -174,16 +159,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
             ExplosionCreate(pev->origin, pev->angles, NULL, g_pGameRules->m_iBombMagnitude, TRUE, 1.0f);
             iGib = GIB_ALWAYS;
         }
-    } else if (self->m_bHasDefuser == TRUE) {
-        self->m_bHasDefuser = FALSE;
-        pev->body = 0;
-        CBasePlayer_GiveNamedItem(self, "item_thighpack");
-        MESSAGE_BEGIN(MSG_ONE, gmsgStatusIcon, NULL, ENT(pev));
-        WRITE_BYTE(STATUSICON_HIDE);
-        WRITE_STRING("defuser");
-        MESSAGE_END();
-        CBasePlayer_SetProgressBarTime(self, 0);
-    }
+    } else if (self->m_bHasDefuser == TRUE) CBasePlayer_DropDefuser(self);
     self->m_bIsDefusing = FALSE;
     BuyZoneIcon_Clear(self);
 
@@ -318,7 +294,7 @@ static void RestartSequence(CBasePlayer *self, int sequence)
 }
 
 /* 11A340: CBasePlayer_SetAnimation */
-void CBasePlayer_SetAnimation(int playerAnim, CBasePlayer *self)
+void CBasePlayer_SetAnimation(CBasePlayer *self, int playerAnim)
 {
     entvars_t *pev = self->pev;
     const char *prefix;

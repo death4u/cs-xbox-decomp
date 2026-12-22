@@ -432,7 +432,7 @@ void CBasePlayerWeapon_FireRemaining(CBasePlayerWeapon *self, int *shotsFired, f
         PLAYBACK_EVENT_FULL(flags, ENT(pev), self->m_usFireFamas, 0, g_vecZero, g_vecZero, info.vecSpread[0], info.vecSpread[1], punchx, punchy, FALSE, FALSE);
     }
     self->m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
-    CBasePlayer_SetAnimation(5, self->m_pPlayer);       /* PLAYER_ATTACK1 */
+    CBasePlayer_SetAnimation(self->m_pPlayer, PLAYER_ATTACK1);
 
     ++*shotsFired;
     if (*shotsFired != 3) *shootTime = (xreal)self->m_flBurstInterval + gpGlobals->time;
@@ -606,7 +606,7 @@ int CBasePlayerWeapon_AddPrimaryAmmo(CBasePlayerWeapon *self, int iCount, const 
     if (iIdAmmo > 0) {
         self->m_iPrimaryAmmoType = iIdAmmo;
         /* play the "got ammo" sound only if we gave some ammo to a player that already had this gun */
-        if (CBasePlayer_HasPlayerItem(self->m_pPlayer, self)) EMIT_SOUND_NORM(ENT(self->pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
+        if (CBasePlayer_HasPlayerItem(self->m_pPlayer, (CBasePlayerItem *)self)) EMIT_SOUND_NORM(ENT(self->pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
     }
     return iIdAmmo > 0;
 }

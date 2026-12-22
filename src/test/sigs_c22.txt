@@ -276,7 +276,7 @@
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
 159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
 159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
-150110 CBaseToggle_Save i r ecx:p:self s:p:save
+150110 CBaseMonster_Save i r ecx:p:self s:p:save
 150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
 1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
 1375F0 CBasePlayerItem_DefaultTouch v r ecx:p:self s:p:other
@@ -416,7 +416,7 @@
 133320 CBuckShotAmmo_Spawn v r ecx:p:self
 133360 CBuckShotAmmo_Precache v r ecx:p:self
 # weapons.cpp: ammo base class, weaponbox, armoury_entity
-121C00 CBasePlayer_AmmoInventory i r eax:i:iAmmoIndex s:p:self
+121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
 138F30 CBasePlayerAmmo_Spawn v c ecx:p:self
 139000 CBasePlayerAmmo_Respawn p r ecx:p:self
 139080 CBasePlayerAmmo_Materialize v r ecx:p:self

@@ -58,7 +58,7 @@ GLOBAL(TYPEDESCRIPTION, CBaseDoor_m_SaveData[7]);
 /* 1343C0: CBaseDoor_Save */
 int CBaseDoor_Save(CBaseDoor *self, void *save)
 {
-    if (!CBaseToggle_Save(self, save)) return 0;
+    if (!CBaseMonster_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CBaseDoor", self, CBaseDoor_m_SaveData, 7);
 }
 
@@ -443,7 +443,7 @@ GLOBAL(TYPEDESCRIPTION, CMomentaryDoor_m_SaveData[1]);
 /* 136020: CMomentaryDoor_Save */
 int CMomentaryDoor_Save(CMomentaryDoor *self, void *save)
 {
-    if (!CBaseToggle_Save(self, save)) return 0;
+    if (!CBaseMonster_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CMomentaryDoor", self, CMomentaryDoor_m_SaveData, 1);
 }
 
