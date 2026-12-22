@@ -55,3 +55,53 @@ realcheck:
     c_yes++;
     return 1;
 }
+
+trace_t SV_MoveNoEnts(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict);
+void SV_LinkEdict(edict_t *ent, int touch_triggers);
+#define FL_ONGROUND (1 << 9)
+#define FL_PARTIALGROUND (1 << 10)
+
+/* 0A2FF0: SV_movetest (ebx = ent; move, relink on the stack): a step against the world brushes only */
+int SV_movetest(edict_t *ent, const float *move, int relink)
+{
+    float oldorg[3], neworg[3], end[3];
+    trace_t trace;
+    oldorg[0] = ent->v.origin[0]; oldorg[1] = ent->v.origin[1]; oldorg[2] = ent->v.origin[2];
+    neworg[0] = move[0] + ent->v.origin[0];
+    neworg[1] = ent->v.origin[1] + move[1];
+    neworg[2] = (float)((xreal)ent->v.origin[2] + move[2] + sv_stepsize.value);
+    end[0] = neworg[0];
+    end[1] = neworg[1];
+    end[2] = (float)(neworg[2] - ((xreal)sv_stepsize.value + sv_stepsize.value));
+    trace = SV_MoveNoEnts(neworg, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
+    if (trace.allsolid) return 0;
+    if (trace.startsolid) {
+        neworg[2] -= sv_stepsize.value;
+        trace = SV_MoveNoEnts(neworg, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
+        if (trace.allsolid || trace.startsolid) return 0;
+    }
+    if (trace.fraction == 1.0f) {
+        /* if monster had the ground pulled out, go ahead and fall */
+        if (ent->v.flags & FL_PARTIALGROUND) {
+            ent->v.origin[0] = move[0] + ent->v.origin[0];
+            ent->v.origin[1] = ent->v.origin[1] + move[1];
+            ent->v.origin[2] = ent->v.origin[2] + move[2];
+            if (relink) SV_LinkEdict(ent, 1);
+            ent->v.flags &= ~FL_ONGROUND;
+            return 1;
+        }
+        return 0;
+    }
+    ent->v.origin[0] = trace.endpos[0]; ent->v.origin[1] = trace.endpos[1]; ent->v.origin[2] = trace.endpos[2];
+    if (!SV_CheckBottom(ent)) {
+        if (!(ent->v.flags & FL_PARTIALGROUND)) {
+            ent->v.origin[0] = oldorg[0]; ent->v.origin[1] = oldorg[1]; ent->v.origin[2] = oldorg[2];
+            return 0;
+        }
+    } else {
+        if (ent->v.flags & FL_PARTIALGROUND) ent->v.flags &= ~FL_PARTIALGROUND;
+        ent->v.groundentity = trace.ent;
+    }
+    if (relink) SV_LinkEdict(ent, 1);
+    return 1;
+}

@@ -17,3 +17,14 @@ CASES = [
     dict(orig=0x0A2CD0, new='SV_CheckBottom', args=lambda r, u: [_floor_ent(r, u)], ret='eax',
          out=[(0x5EF7B0, 8, 'bytes'), (0x551EC8, 4, 'bytes')], n=500),
 ]
+ENT = SCRATCH + 0x7000
+def _movetest(r, u):
+    e = _floor_ent(r, u)
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1)); wr_u(u, ENTITY_IFACE + 0x10, recorder(u, 2, 0))
+    wr_i(u, e + O['solid'], 3); wr_i(u, e + O['flags'], r.choice([0, 0x400, 0x600, 0x800000]))
+    wr_f(u, SCRATCH + 0x7800, r.uniform(-20, 20), r.uniform(-20, 20), r.choice([0.0, 0.0, r.uniform(-10, 10)]))
+    return [e, SCRATCH + 0x7800, r.choice([0, 1])]
+ENT_OUT = [(ENT + 0x88, 12, 'f32'), (ENT + O['flags'], 4, 'bytes'), (ENT + O['groundentity'], 4, 'bytes'), (ENT + 8, 0x10, 'bytes')]
+CASES += [
+    dict(orig=0x0A2FF0, new='SV_movetest', args=_movetest, orig_regs={'ebx': 0}, ret='eax', out=ENT_OUT + [(LOG, 0x20, 'bytes')], n=500),
+]
