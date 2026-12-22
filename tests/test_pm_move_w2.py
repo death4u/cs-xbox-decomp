@@ -76,3 +76,18 @@ def _water(r, u):
     return []
 CASES += [dict(orig=0x1A2CF0, new='PM_WaterMove', args=_water, out=WALKOUT, n=500)]
 CASES += [dict(orig=0x1A3010, new='PM_AirMove', args=_walk, out=WALKOUT, n=500)]
+def _water_world(r, u):
+    e = _world(r, u)
+    # some water brush entities and current contents in the world hull
+    for i in range(1, struct.unpack('<i', u.mem_read(PM + 0x240, 4))[0]):
+        if r.random() < 0.5: u.mem_write(PHYSENTS + 0xD4 * i + 0x60, struct.pack('<ii', 0, r.choice([-3, -4, -5, -9, -12, -14])))
+    if r.random() < 0.5:
+        m = struct.unpack('<I', u.mem_read(PHYSENTS + 0x30, 4))[0]
+        cn = struct.unpack('<I', u.mem_read(m + 0xD0, 4))[0]
+        for k in range(24):
+            for s in range(2):
+                a = cn + 8 * k + 4 + 2 * s
+                if struct.unpack('<h', u.mem_read(a, 2))[0] == -3: u.mem_write(a, struct.pack('<h', r.choice([-3, -9, -10, -11, -12, -13, -14, -4])))
+    e.w(0x80, '3f', 0, 0, r.choice([17, 28, 12]))
+    return e
+CASES += [dict(orig=0x1A3130, new='PM_CheckWater', args=lambda r, u: (_water_world(r, u), [])[1], out=PMOUT + [(PM + 0xE4, 8, 'bytes')], ret='eax', n=500)]

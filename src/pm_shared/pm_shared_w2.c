@@ -627,3 +627,40 @@ void PM_AirMove(void)
     pmove->velocity[2] = pmove->basevelocity[2] + pmove->velocity[2];
     PM_FlyMove();
 }
+
+#define CONTENTS_TRANSLUCENT -15
+GLOBAL(float, current_table[6][3]);   /* 3809D8: push directions of CONTENTS_CURRENT_0 .. _DOWN */
+
+/* 1A3130: PM_CheckWater: water level 0..3 (feet, waist, eyes); currents push the base velocity */
+int PM_CheckWater(void)
+{
+    float point[3];
+    int truecont, u = pmove->usehull;
+    point[0] = (float)(((xreal)pmove->player_maxs[u][0] + pmove->player_mins[u][0]) * 0.5 + pmove->origin[0]);
+    point[1] = (float)(((xreal)pmove->player_maxs[u][1] + pmove->player_mins[u][1]) * 0.5 + pmove->origin[1]);
+    point[2] = (float)(((xreal)pmove->player_mins[u][2] + pmove->origin[2]) + 1.0f);
+    pmove->waterlevel = 0;
+    pmove->watertype = CONTENTS_EMPTY;
+    int cont = pmove->PM_PointContents(point, &truecont);
+    if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+        pmove->watertype = cont;
+        pmove->waterlevel = 1;
+        u = pmove->usehull;
+        point[2] = (float)(((xreal)pmove->player_maxs[u][2] + pmove->player_mins[u][2]) * 0.5 + pmove->origin[2]);
+        cont = pmove->PM_PointContents(point, 0);
+        if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+            point[2] = pmove->view_ofs[2] + pmove->origin[2];
+            pmove->waterlevel = 2;
+            cont = pmove->PM_PointContents(point, 0);
+            if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) pmove->waterlevel = 3;
+        }
+        if (truecont <= -9 && truecont >= -14) {
+            xreal scale = (xreal)pmove->waterlevel * 50.0;
+            float *dir = current_table[-9 - truecont];
+            pmove->basevelocity[0] = (float)(scale * dir[0] + pmove->basevelocity[0]);
+            pmove->basevelocity[1] = (float)(scale * dir[1] + pmove->basevelocity[1]);
+            pmove->basevelocity[2] = (float)(scale * dir[2] + pmove->basevelocity[2]);
+        }
+    }
+    return pmove->waterlevel > 1;
+}
