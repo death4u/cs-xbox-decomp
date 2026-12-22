@@ -197,7 +197,10 @@ typedef struct client_s {
     qboolean fakeclient;            /* +2548 */
     PADTO(0x254C, 0x2550);
     usercmd_t lastcmd;              /* +2550 */
-    PADTO(0x2584, 0x25B8);
+    PADTO(0x2584, 0x25A0);
+    float latency;                  /* +25A0 */
+    float packet_loss;              /* +25A4 */
+    PADTO(0x25A8, 0x25B8);
     double svtimebase;              /* +25B8 */
     sizebuf_t datagram;             /* +25C0 */
     PADTO(0x25D4, 0x3598);
@@ -247,6 +250,9 @@ typedef struct UserMsg_s { int iMsg, iSize; char szName[16]; struct UserMsg_s *n
 #define svc_startofusermessages 55
 #define MAX_USER_MSG_DATA 192
 
+typedef struct consistency_s { const char *filename; int issound, orig_index, value, check_type; vec3_t mins, maxs; } consistency_t;
+_Static_assert(sizeof(consistency_t) == 0x2C, "consistency_t");
+
 /* server state (sv, svs) */
 GLOBAL(globalvars_t, gGlobalVariables);     /* 63B000 */
 GLOBAL(edict_t *, sv_edicts);               /* 62B420 sv.edicts */
@@ -283,6 +289,7 @@ GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(const char, g_szEmpty[]);            /* 329F2B "" */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(consistency_t, sv_consistency_list[512]);   /* 61A10C */
 GLOBAL(qboolean, sv_active);                /* 5EF7C0 sv.active */
 GLOBAL(int, isDedicated);                   /* 5EF670 */
 GLOBAL(char, szAuthID[5][64]);              /* 49EF38 GetPlayerAuthId's rotating buffers */

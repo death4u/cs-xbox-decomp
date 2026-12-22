@@ -67,3 +67,21 @@ CASES += [
     dict(orig=0x07B160, new='PF_CreateInstancedBaseline', args=_baseline, ret='eax', out=[(SCRATCH + 0x98000, 0x4100, 'bytes')], n=30),
     dict(orig=0x07B1B0, new='PF_Cvar_DirectSet', args=lambda r, u: (Stubs(u).add(0x041F90, ['s0', 's1']), [5, 6])[1], out=[logout(1)], n=3),
 ]
+CONS = 0x61A10C
+NAMES = ['models/player.mdl', 'sprites/x.spr', 'a.wav', 'b.wav']
+def _unmod(r, u):
+    s = Strs(u); k = r.choice([0, 2, 4, 512]); wr(u, 0x62B42C, 'i', r.choice([1, 1, 2]))
+    for i in range(512): wr(u, CONS + 0x2C * i, 'I', s.add(r.choice(NAMES) + ('%d' % i if i >= 4 else '')) if i < k else 0)
+    Stubs(u).add(0x05BD30, ['s0$'])
+    nm = r.choice(NAMES + ['new.mdl', ' x']); nm = nm.upper() if r.random() < 0.2 else nm
+    vec(r, u, V); vec(r, u, V + 12)
+    return [r.randrange(3), r.choice([0, V]), r.choice([0, V + 12]), s.add(nm)]
+def _stats(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', 4)
+    for i in range(NCL): wr(u, cl(i) + 0x25A0, '2f', r.uniform(0, 1), r.uniform(0, 100))
+    Stubs(u).add(0x040790, ['s0$'])
+    return [ed(r.randrange(0, 6)), V, V + 4]
+CASES += [
+    dict(orig=0x07B1C0, new='PF_ForceUnmodified', args=_unmod, out=[(CONS, 0x2C * 8, 'bytes'), logout(2)], n=300),
+    dict(orig=0x07B310, new='PF_GetPlayerStats', args=_stats, out=[(V, 8, 'bytes'), logout(1)], n=100),
+]

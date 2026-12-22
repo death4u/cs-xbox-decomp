@@ -1486,3 +1486,42 @@ void PF_Cvar_DirectSet(void *var, const char *value)
 {
     Cvar_DirectSet(var, value);
 }
+
+/* 07B1C0: PF_ForceUnmodified (pfnForceUnmodified): a file the clients must have unmodified */
+void PF_ForceUnmodified(int type, const float *mins, const float *maxs, const char *filename)
+{
+    consistency_t *cnode;
+    int i;
+    if (sv_state != ss_loading) {
+        for (i = 0, cnode = sv_consistency_list; i < 512; i++, cnode++)
+            if (cnode->filename && !Q_strcasecmp(filename, cnode->filename)) return;
+        Host_Error("ForceUnmodified: '%s' Precache can only be done in spawn functions", filename);
+    }
+    if ((signed char)filename[0] <= ' ') Host_Error("Bad string: %s", filename);
+    for (i = 0, cnode = sv_consistency_list; i < 512; i++, cnode++) {
+        if (!cnode->filename) {
+            cnode->check_type = type;
+            cnode->filename = filename;
+            if (mins) { cnode->mins[0] = mins[0]; cnode->mins[1] = mins[1]; cnode->mins[2] = mins[2]; }
+            if (maxs) { cnode->maxs[0] = maxs[0]; cnode->maxs[1] = maxs[1]; cnode->maxs[2] = maxs[2]; }
+            return;
+        }
+        if (!Q_strcasecmp(cnode->filename, filename)) return;
+    }
+    Host_Error("ForceUnmodified: '%s' overflow", filename);
+}
+
+/* 07B310: PF_GetPlayerStats (pfnGetPlayerStats): ping in ms and packet loss */
+void PF_GetPlayerStats(const edict_t *pClient, int *ping, int *packet_loss)
+{
+    *ping = 0;
+    *packet_loss = 0;
+    int c = NUM_FOR_EDICT(pClient);
+    if (c < 1 || c > svs_maxclients) {
+        Con_Printf("tried to PF_GetPlayerStats a non-client\n");
+        return;
+    }
+    client_t *client = &svs_clients[c - 1];
+    *ping = Q_ftol(client->latency * 1000.0);
+    *packet_loss = Q_ftol(client->packet_loss);
+}
