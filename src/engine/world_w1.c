@@ -10,19 +10,6 @@ int SV_HullPointContents(hull_t *hull, int num, const float *p);
 int SV_RecursiveHullCheck(hull_t *hull, int num, float p1f, float p2f, const float *p1, const float *p2, trace_t *trace);
 int BoxOnPlaneSide(const float *emins, const float *emaxs, const mplane_t *p);
 
-/* the game DLL's exports (DLL_FUNCTIONS) */
-typedef struct {
-    void (*pfnGameInit)(void);
-    int (*pfnSpawn)(edict_t *);
-    void (*pfnThink)(edict_t *);
-    void (*pfnUse)(edict_t *, edict_t *);
-    void (*pfnTouch)(edict_t *, edict_t *);
-    void (*pfnBlocked)(edict_t *, edict_t *);
-    void (*pfnKeyValue)(edict_t *, void *);
-    void (*pfnSave)(edict_t *, void *);
-    int (*pfnRestore)(edict_t *, void *, int);
-    void (*pfnSetAbsBox)(edict_t *);
-} DLL_FUNCTIONS_w1;
 
 GLOBAL(DLL_FUNCTIONS_w1, gEntityInterface);     /* 5EF1A0 */
 GLOBAL(model_t *, sv_models[512]);              /* 620110: sv.models */

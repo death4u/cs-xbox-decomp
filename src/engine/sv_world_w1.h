@@ -182,6 +182,20 @@ _Static_assert(__builtin_offsetof(globalvars_t, trace_ent) == 0x74, "globalvars"
 
 typedef struct cvar_s { const char *name; const char *string; int flags; float value; struct cvar_s *next; } cvar_t;
 
+/* the game DLL's exports (DLL_FUNCTIONS) */
+typedef struct {
+    void (*pfnGameInit)(void);
+    int (*pfnSpawn)(edict_t *);
+    void (*pfnThink)(edict_t *);
+    void (*pfnUse)(edict_t *, edict_t *);
+    void (*pfnTouch)(edict_t *, edict_t *);
+    void (*pfnBlocked)(edict_t *, edict_t *);
+    void (*pfnKeyValue)(edict_t *, void *);
+    void (*pfnSave)(edict_t *, void *);
+    int (*pfnRestore)(edict_t *, void *, int);
+    void (*pfnSetAbsBox)(edict_t *);
+} DLL_FUNCTIONS_w1;
+
 /* utilities of the original (common.c), register calls there */
 int Q_strlen(const char *s);
 void Q_memcpy(void *dst, const void *src, int n);

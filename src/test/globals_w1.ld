@@ -16,3 +16,7 @@ sv_stepsize = 0x379A20;
 c_yes = 0x5EF7B0;
 c_no = 0x5EF7B4;
 PROVIDE(RandomLong = 0x7AB40);
+PROVIDE(Con_Printf = 0x40790);
+nanmask = 0x3784B8;
+sv_maxvelocity = 0x379A0C;
+host_frametime = 0x6CE0E0;
