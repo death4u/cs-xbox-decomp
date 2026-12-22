@@ -1,7 +1,7 @@
 """w1_lib.py: builders for engine world/physics tests (edicts, brush models, BSP trees, area nodes, call recorders)."""
 from difftest import SCRATCH
 import struct, math
-EDICT_SIZE = 0x324
+EDICT_SIZE = 0x318
 SV_MODELS, SV_WORLDMODEL, SV_EDICTS, SV_TIME, GV_TIME = 0x620110, 0x5EF8F0, 0x62B420, 0x5EF7D0, 0x63B000
 PR_STRINGS, GROUPOP, AREANODES, NUMAREANODES, ENTITY_IFACE = 0x3791EC, 0x551ECC, 0x5E0F80, 0x5E1380, 0x5EF1A0
 LOGP = SCRATCH + 0xFFF0      # recorder write pointer
@@ -112,3 +112,14 @@ def step_world(r, u, model, cn, pl):
     u.mem_write(cn, struct.pack('<ihh', 0, 1, 2) + struct.pack('<ihh', 1, -1, -2) + struct.pack('<ihh', 2, -1, -2))
     for h in range(4): u.mem_write(model + 0xD0 + 0x28 * h, struct.pack('<IIii6f', cn, pl, 0, 2, *[0.0] * 6))
     return x0, h1, h2
+def box_model(u, model, cn, pl, mins, maxs, typ=0):
+    """a brush model whose 4 clip hulls are the box mins..maxs (layout of SV_InitBoxHull)"""
+    u.mem_write(model, b'\0' * 0x170); wr_i(u, model + 0x44, typ)
+    c = b''; p = b''
+    for i in range(6):
+        side = i & 1; ch = [0, 0]; ch[side] = -1; ch[side ^ 1] = i + 1 if i != 5 else -2
+        c += struct.pack('<ihh', i, *ch)
+        nrm = [0.0] * 3; nrm[i >> 1] = 1.0
+        p += struct.pack('<4fBBxx', *nrm, maxs[i >> 1] if side == 0 else mins[i >> 1], i >> 1, 0)
+    u.mem_write(cn, c); u.mem_write(pl, p)
+    for h in range(4): u.mem_write(model + 0xD0 + 0x28 * h, struct.pack('<IIii6f', cn, pl, 0, 5, *[0.0] * 6))

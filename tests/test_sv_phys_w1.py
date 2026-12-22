@@ -93,3 +93,49 @@ CASES += [
     dict(orig=0x0A44F0, new='SV_PushEntity', args=_pushent, orig_regs={'ecx': 2},
          out=[(ENT + 0x88, 12, 'bytes'), (ENT + 8, 0x10, 'bytes'), (LOG, 0x40, 'bytes')] + TRACE_OUT(TR) + [GT], n=500),
 ]
+EDB = SCRATCH + 0x8000
+ED = [EDB + 0x318 * i for i in range(8)]
+MOVED_FROM, MOVED_EDICT = SCRATCH + 0xA000, SCRATCH + 0xA400
+PMOD, PCN, PPL, SMOD = SCRATCH + 0x5200, SCRATCH + 0x5400, SCRATCH + 0x5600, SCRATCH + 0x5000
+def _pushworld(r, u):
+    init_box_hull(u)
+    nodes = area_tree(r, u)
+    box_model(u, MOD, CN, PL, [-1000, -1000, -1000], [1000, 1000, -200])   # a floor far below
+    wr_u(u, SV_MODELS + 4, MOD)
+    bx = [r.uniform(16, 64), r.uniform(16, 64), r.uniform(4, 16)]
+    box_model(u, PMOD, PCN, PPL, [-x for x in bx], bx); wr_u(u, SV_MODELS + 12, PMOD)
+    u.mem_write(SMOD, b'\0' * 0x170); wr_i(u, SMOD + 0x44, 1); wr_u(u, SV_MODELS + 8, SMOD)
+    w = edict(r, u, ED[0], origin=[0, 0, 0], size=[0, 0, 0])
+    wr_i(u, w + O['modelindex'], 1); wr_i(u, w + O['solid'], 4); wr_i(u, w + O['movetype'], 7)
+    wr_u(u, SV_EDICTS, w); wr_i(u, 0x62B418, 7)
+    bsp_tree(r, u, SCRATCH + 0x4000, SCRATCH + 0x3000, SCRATCH + 0x3600, SCRATCH + 0x3E00); wr_u(u, SV_WORLDMODEL, SCRATCH + 0x4000)
+    p = edict(r, u, ED[1], origin=[0, 0, 0], size=[2 * x for x in bx])
+    wr_i(u, p + O['modelindex'], 3); wr_i(u, p + O['solid'], r.choice([4, 4, 4, 0])); wr_i(u, p + O['movetype'], 7)
+    wr_f(u, p + O['velocity'], *[r.choice([0.0, r.uniform(-200, 200)]) for _ in range(3)])
+    wr_f(u, p + O['ltime'], r.uniform(0, 10))
+    insert_before(u, p + 8, nodes[0] + 0x18)
+    for i in range(2, 7):
+        s = [r.uniform(8, 32), r.uniform(8, 32), r.uniform(8, 72)]
+        where = r.random()
+        if where < 0.4: o = [r.uniform(-bx[0], bx[0]), r.uniform(-bx[1], bx[1]), bx[2] + s[2] / 2 + r.choice([0.0, 0.5, 2.0])]
+        elif where < 0.7: o = [r.choice([-1, 1]) * (bx[0] + s[0] / 2 + r.uniform(-2, 6)), r.uniform(-bx[1], bx[1]), r.uniform(-10, 10)]
+        else: o = [r.uniform(-200, 200), r.uniform(-200, 200), r.uniform(-100, 100)]
+        e = edict(r, u, ED[i], origin=o, size=s)
+        sol = r.choice([3, 3, 2, 0, 1])
+        wr_i(u, e + O['modelindex'], 2); wr_i(u, e + O['solid'], sol)
+        wr_i(u, e + O['movetype'], r.choice([3, 4, 5, 6, 0, 7, 12, 8]))
+        if r.random() < 0.4: wr_i(u, e + O['flags'], 0x200); wr_u(u, e + O['groundentity'], p)
+        if r.random() < 0.1: wr_f(u, e + O['maxs'], *struct.unpack('<f', bytes(u.mem_read(e + O['mins'], 4))))
+        if r.random() < 0.05: wr_i(u, e, 1)
+        if r.choice([1, 1, 1, 0]): insert_before(u, e + 8, nodes[0] + (0x10 if sol == 1 else 0x18))
+    wr_u(u, 0x5EF7AC, MOVED_FROM); wr_u(u, 0x5EF7A8, MOVED_EDICT)
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1)); wr_u(u, ENTITY_IFACE + 0x10, recorder(u, 2, 0)); wr_u(u, ENTITY_IFACE + 0x14, recorder(u, 2, 2))
+    u.mem_write(SV_TIME, struct.pack('<d', r.uniform(0, 100)))
+    return p
+def _pushmove(r, u):
+    p = _pushworld(r, u)
+    return [p, f2i(r.choice([0.1, 0.05, r.uniform(0, 1)]))]
+EDICTS_OUT = [(EDB, 0x318 * 7, 'bytes'), (LOG, 0x100, 'bytes')]
+CASES += [
+    dict(orig=0x0A4600, new='SV_PushMove', args=_pushmove, orig_regs={'eax': 0}, out=EDICTS_OUT, n=500),
+]

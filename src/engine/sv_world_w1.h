@@ -60,7 +60,8 @@ typedef struct entvars_s {
     int gamestate, oldbuttons, groupinfo;   /* groupinfo +240 */
     int iuser1, iuser2, iuser3, iuser4;
     float fuser1, fuser2, fuser3, fuser4;
-    vec3_t vuser1, vuser2, vuser3, vuser4;
+    vec3_t vuser1, vuser2, vuser3;  /* the Xbox entvars_t is 12 bytes shorter than the SDK's (edicts are 0x318 apart):
+                                     * one vec3 of the tail is missing; which one is not verified yet */
     edict_t *euser1, *euser2, *euser3, *euser4;
 } entvars_t;
 
@@ -135,7 +136,7 @@ typedef struct areanode_s {
 #define MOVETYPE_FOLLOW 12
 #define MOVETYPE_PUSHSTEP 13
 
-_Static_assert(__builtin_offsetof(edict_t, v) == 0x80, "edict");
+_Static_assert(__builtin_offsetof(edict_t, v) == 0x80 && sizeof(edict_t) == 0x318, "edict");
 _Static_assert(__builtin_offsetof(entvars_t, modelindex) == 0xB4, "modelindex");
 _Static_assert(__builtin_offsetof(entvars_t, solid) == 0x10C, "solid");
 _Static_assert(__builtin_offsetof(entvars_t, aiment) == 0x194, "aiment");

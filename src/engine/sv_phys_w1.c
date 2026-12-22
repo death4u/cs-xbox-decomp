@@ -227,3 +227,85 @@ trace_t SV_PushEntity(edict_t *ent, const float *push)
     if (trace.ent) SV_Impact(ent, (edict_t *)trace.ent, &trace);
     return trace;
 }
+
+edict_t *SV_TestEntityPosition(edict_t *ent);
+GLOBAL(int, sv_num_edicts);                     /* 62B418: sv.num_edicts */
+typedef float vec3_arr_t[3];
+GLOBAL(vec3_arr_t *, g_moved_from);             /* 5EF7AC */
+extern edict_t *sv_edicts;
+GLOBAL(edict_t **, g_moved_edict);              /* 5EF7A8 */
+#define MOVETYPE_NONE 0
+#define MOVETYPE_NOCLIP 8
+
+/* 0A4600: SV_PushMove (eax = pusher; movetime on the stack) */
+void SV_PushMove(edict_t *pusher, float movetime)
+{
+    float move[3], mins[3], maxs[3], pushorig[3], entorig[3];
+    int i, e, num_moved;
+    if (pusher->v.velocity[0] == 0.0f && pusher->v.velocity[1] == 0.0f && pusher->v.velocity[2] == 0.0f) {
+        pusher->v.ltime = movetime + pusher->v.ltime;
+        return;
+    }
+    pushorig[0] = pusher->v.origin[0]; pushorig[1] = pusher->v.origin[1]; pushorig[2] = pusher->v.origin[2];
+    for (i = 0; i < 3; i++) {
+        xreal m = (xreal)movetime * pusher->v.velocity[i];
+        move[i] = (float)m;
+        mins[i] = (float)(m + pusher->v.absmin[i]);
+        maxs[i] = move[i] + pusher->v.absmax[i];
+        pusher->v.origin[i] = move[i] + pusher->v.origin[i];
+    }
+    pusher->v.ltime = movetime + pusher->v.ltime;
+    SV_LinkEdict(pusher, 0);
+    if (pusher->v.solid == SOLID_NOT) return;
+    /* see if any solid entities are inside the final position */
+    num_moved = 0;
+    for (e = 1; e < sv_num_edicts; e++) {
+        edict_t *check = (edict_t *)((char *)sv_edicts + e * sizeof(edict_t));
+        if (check->free) continue;
+        if (check->v.movetype == MOVETYPE_PUSH || check->v.movetype == MOVETYPE_NONE ||
+            check->v.movetype == MOVETYPE_FOLLOW || check->v.movetype == MOVETYPE_NOCLIP) continue;
+        /* if the entity is standing on the pusher, it will definately be moved */
+        if (!(check->v.flags & FL_ONGROUND) || check->v.groundentity != pusher) {
+            if (check->v.absmin[0] >= maxs[0] || check->v.absmin[1] >= maxs[1] || check->v.absmin[2] >= maxs[2] ||
+                check->v.absmax[0] <= mins[0] || check->v.absmax[1] <= mins[1] || check->v.absmax[2] <= mins[2]) continue;
+            /* see if the ent's bbox is inside the pusher's final position */
+            if (!SV_TestEntityPosition(check)) continue;
+        }
+        /* remove the onground flag for non-players */
+        if (check->v.movetype != MOVETYPE_WALK) check->v.flags &= ~FL_ONGROUND;
+        /* save original position of contacted entity */
+        entorig[0] = check->v.origin[0]; entorig[1] = check->v.origin[1]; entorig[2] = check->v.origin[2];
+        g_moved_from[num_moved][0] = check->v.origin[0];
+        g_moved_from[num_moved][1] = check->v.origin[1];
+        g_moved_from[num_moved][2] = check->v.origin[2];
+        g_moved_edict[num_moved] = check;
+        num_moved++;
+        /* try moving the contacted entity */
+        pusher->v.solid = SOLID_NOT;
+        SV_PushEntity(check, move);
+        pusher->v.solid = SOLID_BSP;
+        /* if it is still inside the pusher, block */
+        if (!SV_TestEntityPosition(check)) continue;
+        if (check->v.mins[0] == check->v.maxs[0]) continue;
+        if (check->v.solid == SOLID_NOT || check->v.solid == SOLID_TRIGGER) {   /* corpse */
+            check->v.mins[0] = check->v.mins[1] = 0;
+            check->v.maxs[0] = check->v.maxs[1] = 0;
+            check->v.maxs[2] = check->v.mins[2];
+            continue;
+        }
+        check->v.origin[0] = entorig[0]; check->v.origin[1] = entorig[1]; check->v.origin[2] = entorig[2];
+        SV_LinkEdict(check, 1);
+        pusher->v.origin[0] = pushorig[0]; pusher->v.origin[1] = pushorig[1]; pusher->v.origin[2] = pushorig[2];
+        SV_LinkEdict(pusher, 0);
+        pusher->v.ltime = pusher->v.ltime - movetime;
+        gEntityInterface.pfnBlocked(pusher, check);
+        /* move back any entities we already moved */
+        for (i = 0; i < num_moved; i++) {
+            g_moved_edict[i]->v.origin[0] = g_moved_from[i][0];
+            g_moved_edict[i]->v.origin[1] = g_moved_from[i][1];
+            g_moved_edict[i]->v.origin[2] = g_moved_from[i][2];
+            SV_LinkEdict(g_moved_edict[i], 0);
+        }
+        return;
+    }
+}
