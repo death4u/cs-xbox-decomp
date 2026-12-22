@@ -163,8 +163,8 @@ static CBaseEntity *FindZonePoint(CBasePlayer *player, const char *className, fl
         CBaseEntity *pSpot = FNullEnt(pent) ? NULL : PRIVATE(pent);
         if (!pSpot) return NULL;
         const float *a = pSpot->pev->origin, *b = player->pev->origin;
-        float delta[3] = { a[0] - b[0], a[1] - b[1], a[2] - b[2] };
-        xreal distance = sqrt((xreal)delta[2] * delta[2] + (xreal)delta[1] * delta[1] + (xreal)delta[0] * delta[0]);
+        xreal delta[3] = { (xreal)a[0] - b[0], (xreal)a[1] - b[1], (xreal)a[2] - b[2] };
+        xreal distance = sqrt(delta[2] * delta[2] + delta[1] * delta[1] + delta[0] * delta[0]);
         if (distance < radius || (orEqual && distance == radius)) return pSpot;
         pent = ENT(pSpot->pev);
     }
@@ -177,19 +177,19 @@ void OLD_CheckBuyZone(CBasePlayer *player)
     if (player->m_iTeam == TERRORIST) pszSpawnClass = "info_player_deathmatch";
     else if (player->m_iTeam == CT) pszSpawnClass = "info_player_start";
     else return;
-    if (FindZonePoint(player, pszSpawnClass, 200, TRUE)) player->m_signals.m_flSignal |= SIGNAL_BUY;
+    if (FindZonePoint(player, pszSpawnClass, 200, FALSE)) player->m_signals.m_flSignal |= SIGNAL_BUY;
 }
 
 /* 121560: OLD_CheckBombTarget */
 void OLD_CheckBombTarget(CBasePlayer *player)
 {
-    if (FindZonePoint(player, "info_bomb_target", 256, FALSE)) player->m_signals.m_flSignal |= SIGNAL_BOMB;
+    if (FindZonePoint(player, "info_bomb_target", 256, TRUE)) player->m_signals.m_flSignal |= SIGNAL_BOMB;
 }
 
 /* 121630: OLD_CheckRescueZone */
 void OLD_CheckRescueZone(CBasePlayer *player)
 {
-    if (FindZonePoint(player, "info_hostage_rescue", 256, FALSE)) player->m_signals.m_flSignal |= SIGNAL_RESCUE;
+    if (FindZonePoint(player, "info_hostage_rescue", 256, TRUE)) player->m_signals.m_flSignal |= SIGNAL_RESCUE;
 }
 
 /* 121700: CBasePlayer_HandleSignals */
