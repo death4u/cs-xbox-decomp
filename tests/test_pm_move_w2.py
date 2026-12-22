@@ -91,3 +91,8 @@ def _water_world(r, u):
     e.w(0x80, '3f', 0, 0, r.choice([17, 28, 12]))
     return e
 CASES += [dict(orig=0x1A3130, new='PM_CheckWater', args=lambda r, u: (_water_world(r, u), [])[1], out=PMOUT + [(PM + 0xE4, 8, 'bytes')], ret='eax', n=500)]
+def _catpos(r, u):
+    e = _water_world(r, u)
+    if r.random() < 0.6: e.w(0x64, 'f', r.choice([0.0, -10.0, 100.0, 180.0, 181.0]))
+    return []
+CASES += [dict(orig=0x1A32E0, new='PM_CategorizePosition', args=_catpos, out=MOVEOUT + [(PM + 0xCC, 4, 'f32'), (PM + 0xE0, 12, 'bytes')], n=500)]

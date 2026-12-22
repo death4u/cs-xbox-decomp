@@ -664,3 +664,25 @@ int PM_CheckWater(void)
     }
     return pmove->waterlevel > 1;
 }
+
+/* 1A32E0: PM_CategorizePosition: water level, then ground entity from a 2-unit trace down */
+void PM_CategorizePosition(void)
+{
+    float point[3];
+    pmtrace_t tr;
+    PM_CheckWater();
+    point[0] = pmove->origin[0];
+    point[1] = pmove->origin[1];
+    point[2] = pmove->origin[2] - 2.0f;
+    if (!(pmove->velocity[2] <= 180.0f)) { pmove->onground = -1; return; }
+    tr = pmove->PM_PlayerTrace(pmove->origin, point, PM_NORMAL, -1);
+    if (tr.plane.normal[2] < 0.7) pmove->onground = -1;
+    else pmove->onground = tr.ent;
+    if (pmove->onground != -1) {
+        pmove->waterjumptime = 0;
+        if (pmove->waterlevel < 2 && !tr.startsolid && !tr.allsolid) {
+            pmove->origin[0] = tr.endpos[0]; pmove->origin[1] = tr.endpos[1]; pmove->origin[2] = tr.endpos[2];
+        }
+    }
+    if (tr.ent > 0) PM_AddToTouched(tr, pmove->velocity);
+}
