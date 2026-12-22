@@ -33,12 +33,18 @@ if hasattr(_main, 'Machine') and not getattr(_main.Machine, '_w3', False):
     _call = _main.Machine.call
     def call(self, *a, **k):
         global _post
+        # every call starts from a clean x87 state (a stack left unbalanced by an earlier case changes the results)
+        self.u.reg_write(UC_X86_REG_FPCW, 0x37F); self.u.reg_write(UC_X86_REG_FPSW, 0); self.u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)
         e = _call(self, *a, **k)
+        if FPCHECK:
+            sw, cw = self.u.reg_read(UC_X86_REG_FPSW), self.u.reg_read(UC_X86_REG_FPCW)
+            if (sw >> 11) & 7 or cw != 0x37F: print('  x87 after call: top %d cw %x' % ((sw >> 11) & 7, cw))
         p, _post = _post, None
         if p: p(self.u)
         return e
     _main.Machine.reset = reset; _main.Machine.call = call; _main.Machine._w3 = True
 _post = None
+FPCHECK = False
 def post(fn):
     """run fn(u) after this case's call returns (e.g. canon() on string pointers in the outputs)"""
     global _post; _post = fn

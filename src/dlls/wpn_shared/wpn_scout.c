@@ -114,7 +114,7 @@ void CSCOUT_SCOUTFire(CSCOUT *this, float flSpread, float flCycleTime)
     w->m_pPlayer->m_flEjectBrass = (float)(gpGlobals->time + 0.56);
     w->m_pPlayer->m_iWeaponVolume = BIG_EXPLOSION_VOLUME;
     w->m_pPlayer->m_iWeaponFlash = NORMAL_GUN_FLASH;
-    W_ShootBulletEx(w, flSpread, 75.0f, 11.0f, 3, 0.98f, this->m_usFireScout, 0, 1000.0);
+    W_ShootBulletEx(w, flSpread, 75.0f, 11.0f, 3, 0.98f, this->m_usFireScout, 0, 0, 1000.0, 0.0f);
     w->m_flNextPrimaryAttack = w->m_flNextSecondaryAttack = flCycleTime;
     w->m_flTimeWeaponIdle = 1.8f;
     w->m_pPlayer->pev->punchangle[0] -= 2.0f;

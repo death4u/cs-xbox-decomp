@@ -186,6 +186,8 @@ typedef struct CBasePlayer {
     int m_iFOV;                 /* 5E0 */
     PADTO(0x5E4, 0x620);
     int m_rgAmmo[32];           /* 620 */
+    PADTO(0x6A0, 0x868);
+    char m_szAnimExtention[32]; /* 868 */
 } CBasePlayer;
 CHECKOFF(CBasePlayer, ammo_556nato, 0x3C); CHECKOFF(CBasePlayer, m_iFOV, 0x5E0);
 
@@ -218,7 +220,9 @@ typedef struct CBasePlayerWeapon {
     float m_flAccuracy;         /* 11C */
     float m_flLastFire;         /* 120 */
     int m_iShotsFired;          /* 124 */
-    PADTO(0x128, 0x160);
+    PADTO(0x128, 0x14C);
+    int m_iWeaponState;         /* 14C */
+    PADTO(0x150, 0x160);
 } CBasePlayerWeapon;
 CHECKOFF(CBasePlayerWeapon, m_iDefaultAmmo, 0xEC); CHECKOFF(CBasePlayerWeapon, m_iShotsFired, 0x124);
 
@@ -387,7 +391,8 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
  * FireBullets3 with the weapon's numbers, then the weapon's client event with the shot's angles (pitch negated),
  * the spread offsets and the punch angle (x100). */
 static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
-                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, double fscale)
+                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, double fscale,
+                                   float flDistance)
 {
     float angles[3], vecAiming[3], vecSrc[3], evangles[3];
     FireBullets3Args args;
@@ -401,6 +406,7 @@ static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float f
     FireBullets3Args_Init(&args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, flDamage, flBulletType);
     args.iPenetration = iPenetration;
     args.flRangeModifier = flRangeModifier;
+    if (flDistance != 0.0f) args.flDistance = flDistance;
     args.pevAttacker = w->m_pPlayer->pev;
     args.shared_rand = w->m_pPlayer->random_seed;
     CBaseEntity_FireBullets3(1, w->m_pPlayer, &args);
@@ -409,9 +415,9 @@ static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float f
     pev = w->m_pPlayer->pev;
     int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
     PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, usFireEvent, 0.0f, g_vecZero, evangles,
-                        (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy, bparam1, 0);
+                        (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy, bparam1, bparam2);
 }
-#define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 1.0)
+#define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 0, 1.0, 0.0f)
 /* the start of every XXXFire: count the shot, aim assist */
 static inline void W_FireStart(CBasePlayerWeapon *w)
 {
@@ -455,6 +461,12 @@ static inline void W_SniperPunch(CBasePlayerWeapon *w, float xlo, float xhi, flo
     r = UTIL_SharedRandomFloat(w->m_pPlayer->random_seed + 5, ylo, yhi);
     pev->punchangle[1] = (float)((xreal)r + pev->punchangle[1]);
 }
+static inline void Q_strcpy(char *d, const char *s) { while ((*d++ = *s++)) ; }
+#define WPNSTATE_USP_SILENCED 1
+#define WPNSTATE_GLOCK18_BURST_MODE 2
+#define WPNSTATE_M4A1_SILENCED 4
+#define WPNSTATE_ELITE_LEFT 8
+#define WPNSTATE_FAMAS_BURST_MODE 16
 static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
 
 /* LINK_ENTITY_TO_CLASS: the entity factory of a class (pev in eax in the original) */

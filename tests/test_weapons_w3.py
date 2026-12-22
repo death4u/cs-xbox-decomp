@@ -12,6 +12,7 @@ def w_fields(r, u):
     wr(u, W + 0x110, 'Bxxxiiffi', r.randrange(2), r.randrange(3), r.randrange(2), r.uniform(0, 1.2), r.uniform(-5, 5), r.randrange(-1, 20))
     t = struct.unpack('<f', u.mem_read(GV, 4))[0]
     wr(u, W + 0xD0, 'ii', r.randrange(12), r.randrange(12))
+    wr(u, W + 0x14C, 'i', r.randrange(32))
     wr(u, PL + 0x620, '32i', *[r.choice([0, 0, 1, 2, 30]) for _ in range(32)])
     wr(u, W + 0x78, 'ff', r.choice([0.0, 0.0, r.uniform(-5, 5)]), r.choice([0.0, -1.0, r.uniform(-5, 5)]))
     wr(u, W + 0xCC, 'f', r.choice([0.0, -0.5, r.uniform(-2, 2)]))
@@ -27,7 +28,7 @@ def w_fields(r, u):
     wr(u, PPEV + 0x68, '6f', *[r.uniform(-30, 30) for _ in range(6)])
     wr(u, PPEV + 0x214, 'f', r.choice([90.0, 90.0, 40.0, 10.0]))
     wr(u, PPEV + 0x118, 'I', r.randrange(16))
-OBJ = [(W, 0x180, 'bytes'), (WPEV, 0x2A4, 'bytes'), (PL, 0x600, 'bytes'), (PPEV, 0x2A4, 'bytes')]
+OBJ = [(W, 0x180, 'bytes'), (WPEV, 0x2A4, 'bytes'), (PL, 0x900, 'bytes'), (PPEV, 0x2A4, 'bytes')]
 
 def spawn(name):
     def a(r, u):
@@ -169,3 +170,10 @@ CASES += weapon_basics('CSCOUT', 0x1BF330, 0x1BF4E0, 0x1BF540, 0x1BF570, 0x1BF9C
     maxspeed(0x1BF9A0, 'CSCOUT_GetMaxSpeed')]
 CASES += weapon_basics('CAUG', 0x1BFA20, 0x1BFBC0, 0x1BFC20, 0x1BFC70, 0x1C0240, 0x1BFA90) + rifle('CAUG', 0x1BFD20, 0x1BFDD0, 0x1C01D0) + [
     std(0x1BFCB0, 'CAUG_SecondaryAttack', fire_caller, ret=None)]
+
+def rifle2(cls, pa, fire_, rel, idle=None):
+    out = rifle(cls, pa, fire_, rel)
+    if idle: out.append(std(idle, cls + '_WeaponIdle', grenade, ret=None))
+    return out
+CASES += weapon_basics('CUSP', 0x1C02A0, 0x1C0490, 0x1C04F0, 0x1C0560, 0x1C0D70, 0x1C0310) + rifle2('CUSP', 0x1C0680, 0x1C07E0, 0x1C0CA0, 0x1C0D00) + [
+    std(0x1C05C0, 'CUSP_SecondaryAttack', grenade, ret=None)]
