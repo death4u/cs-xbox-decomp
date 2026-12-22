@@ -17,7 +17,7 @@ class CHalfLifeMultiplay
   0xA1 unsigned char m_bRoundTimerStopped
 
 class CCSBot : CBasePlayer
-  0x950 float m_x950
+  0x950 float m_blindUntilTime
 virtual CBasePlayer 86 i IsBot
 
 typedef struct { int m_count, m_head, m_tail, m_x0C; const char *m_messages[8]; } CHintMessageQueue
@@ -57,3 +57,34 @@ virtual CBasePlayerItem 74 v Holster i
 virtual CBasePlayerItem 80 v Drop
 virtual CBasePlayerItem 83 i PrimaryAmmoIndex
 virtual CBasePlayerItem 88 i iItemSlot
+
+typedef struct { unsigned short duration, holdTime; short fadeFlags; unsigned char r, g, b, a; } ScreenFade
+typedef struct { vec3_t m_vecOrigin; int m_iType; int m_iVolume; float m_flExpireTime; int m_iNext; int m_iNextAudible; } CSound
+class CBaseMonster : CBaseToggle
+  0x130 int m_Activity
+  0x134 int m_IdealActivity
+class CBasePlayer : CBaseMonster
+  0x1A0 EHANDLE m_hObserverTarget
+  0x1BC float m_flFlinchTime
+  0x1DC unsigned char m_bNotKilled
+  0x1EC float m_flDeathThrowTime
+  0x1F0 int m_iThrowDirection
+  0x21D unsigned char m_bNightVisionOn
+  0x3A0 float m_flLastFired
+  0x3A8 unsigned char m_bHeadshotKilled
+  0x3A9 unsigned char m_bPunishedForTK
+  0x3D1 unsigned char m_bIsDefusing
+  0x5D0 int m_iClientHealth
+  0x868 char m_szAnimExtention[32]
+  0x8B2 unsigned char m_bShieldDrawn
+class CHEGrenade : CBasePlayerWeapon
+  0x160 unsigned short m_usCreateExplosion
+class CSmokeGrenade : CBasePlayerWeapon
+  0x160 unsigned short m_usCreateSmoke
+class CHalfLifeMultiplay
+  0x278 int m_iBombsExplode
+  0x280 int m_iBombMagnitude
+class CCareerTaskManager
+virtual CBaseMonster 68 v GibMonster
+virtual CBasePlayer 17 v ClientKilled p i
+virtual CBotManager 9 v OnEvent i p p

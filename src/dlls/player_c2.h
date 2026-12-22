@@ -44,6 +44,16 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
 enum { SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, OBS_IN_EYE = 4, STATUSICON_HIDE = 0, STATUSICON_SHOW, STATUSICON_FLASH };
 #define WEAPON_ALLWEAPONS_MASK 0x80000000       /* the suit bit */
 enum { GR_PLR_DROP_GUN_NO = 9, GR_PLR_DROP_AMMO_NO = 12 };
+enum { ACT_RESET, ACT_IDLE, ACT_GUARD, ACT_WALK, ACT_RUN, ACT_FLY, ACT_SWIM, ACT_HOP, ACT_LEAP, ACT_CROUCH = 17, ACT_CROUCHIDLE,
+       ACT_RANGE_ATTACK1 = 28, ACT_RANGE_ATTACK2, ACT_RELOAD = 32, ACT_DIESIMPLE = 36, ACT_DIEBACKWARD, ACT_DIEFORWARD, ACT_DIEVIOLENT,
+       ACT_HOVER = 50, ACT_DIE_HEADSHOT = 66, ACT_DIE_CHESTSHOT, ACT_DIE_GUTSHOT, ACT_DIE_BACKSHOT, ACT_FLINCH = 77, ACT_LARGE_FLINCH, ACT_HOLDBOMB };
+enum { THROW_NONE, THROW_FORWARD, THROW_BACKWARD, THROW_HITVEL, THROW_BOMB, THROW_GRENADE, THROW_HITVEL_MINUS_AIRVEL };
+enum { FL_FROZEN = 1 << 12, FL_DUCKING = 1 << 14, EF_NOINTERP = 32, EF_NODRAW = 128, IN_ATTACK = 1 << 0 };
+enum { OBS_CHASE_FREE = 2, GIB_NORMAL = 0, GIB_NEVER, GIB_ALWAYS, HITGROUP_SHIELD_DISABLED = 1, FFADE_OUT = 1, FFADE_STAYOUT = 4 };
+/* bot manager events */
+enum { EVENT_WEAPON_FIRED = 1, EVENT_WEAPON_RELOADED, EVENT_PLAYER_FOOTSTEP = 7, EVENT_PLAYER_JUMPED, EVENT_PLAYER_DIED };
+enum { USE_OFF, USE_ON, USE_SET, USE_TOGGLE };
+enum { CAREER_EVENT_DIE = 2 };
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -78,6 +88,25 @@ void ClientUI_Command(const char *command);      /* Xbox menu / tutorial command
 GLOBAL(const char *, g_pszLevelName);            /* 55209C: map name ("cs_training") */
 GLOBAL(CShotStats *, g_pShotStats);              /* 552B08 */
 GLOBAL(ItemInfo, g_ItemInfoArray[32]);           /* 527D40 */
+CBasePlayer *UTIL_PlayerByIndex(int playerIndex);
+CBasePlayer *UTIL_GetLocalPlayer(void);
+void UTIL_MakeVectors(const float *angles);
+void UTIL_ScreenFadeBuild(ScreenFade *fade, const float *color, float fadeTime, float fadeHold, int alpha, int flags);
+void UTIL_ScreenFadeWrite(ScreenFade *fade, void *pEntity);
+CSound *CSoundEnt_SoundPointerForIndex(int iIndex);
+void ExplosionCreate(const float *center, const float *angles, edict_t *pOwner, int magnitude, int doDamage, float spriteScale);
+void CGrenade_ShootTimed(entvars_t *pevOwner, float startX, float startY, float startZ, float velX, float velY, float velZ, float time);
+void CGrenade_ShootTimed2(entvars_t *pevOwner, float startX, float startY, float startZ, float velX, float velY, float velZ, float time, int iTeam, int usEvent);
+void CGrenade_ShootSmokeGrenade(entvars_t *pevOwner, float startX, float startY, float startZ, float velX, float velY, float velZ, float time, int usEvent);
+int CBaseAnimating_LookupActivity(void *self, int activity);
+int CBaseAnimating_LookupSequence(void *self, const char *label);
+void CBaseAnimating_ResetSequenceInfo(void *self);
+void CCareerTaskManager_HandleEvent(CCareerTaskManager *self, int event);
+void CareerTasks_HandleEnemyKill(int bKilledByHuman, int bWasBlind, const char *weaponName);
+GLOBAL(CBotManager *, TheBots);                  /* 552A8C */
+GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
+GLOBAL(entvars_t *, g_pevLastInflictor);         /* 527A94 */
+GLOBAL(int, g_ulModelIndexPlayer);               /* 5425CC */
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -87,7 +116,7 @@ int CBaseMonster_TakeHealth(CBaseMonster *self, float flHealth, int bitsDamageTy
 
 /* player.cpp */
 float CHalfLifeMultiplay_GetRoundRemainingTime(CHalfLifeMultiplay *self);
-int CCSBot_IsX950Pending(CCSBot *self);
+int CCSBot_IsBlind(CCSBot *self);
 void LinkUserMessages(void);
 const char *GetCSModelName(int item_id);
 void CBasePlayer_SetPlayerModel(CBasePlayer *self);
@@ -121,15 +150,26 @@ void VIP_SafetyZoneIcon_Clear(CBasePlayer *player);
 void BuyZoneIcon_Set(CBasePlayer *player);
 void BuyZoneIcon_Clear(CBasePlayer *player);
 
+void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib);
+int IsBombCarrier(CBasePlayer *player);
+void CBasePlayer_PlayerDeathThink(CBasePlayer *self);
+void CBasePlayer_DropPlayerItem(const char *pszItemName, CBasePlayer *self, int bForced);
+
 /* inline helpers */
+/* queue a hint even if the player has switched hints off */
+static inline void CBasePlayer_HintMessageOverride(CBasePlayer *self, const char *message)
+{
+    CHintMessageQueue *queue = &self->m_hintMessageQueue;
+    if (queue->m_count >= 8) return;
+    queue->m_messages[queue->m_tail] = message;
+    queue->m_tail = (queue->m_tail + 1) % 8;
+    queue->m_count++;
+}
+
 /* CBasePlayer::HintMessage, inlined everywhere: queue a "#Hint_..." message for the hint box */
 static inline void CBasePlayer_HintMessage(CBasePlayer *self, const char *message, int displayIfDead)
 {
     if (!displayIfDead && !V_CBaseEntity_IsAlive(self)) return;
-    CHintMessageQueue *queue = &self->m_hintMessageQueue;
-    if (!self->m_bShowHints || queue->m_count >= 8) return;
-    queue->m_messages[queue->m_tail] = message;
-    queue->m_tail = (queue->m_tail + 1) % 8;
-    queue->m_count++;
+    if (self->m_bShowHints) CBasePlayer_HintMessageOverride(self, message);
 }
 #endif

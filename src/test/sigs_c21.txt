@@ -36,7 +36,7 @@
 1169F0 CBaseEntity_IsAlive i r ecx:p:self
 116A20 CBasePlayer_IsPlayer i r ecx:p:self
 116A40 CHalfLifeMultiplay_GetRoundRemainingTime f c eax:p:self
-116A80 CCSBot_IsX950Pending b c ecx:p:self
+116A80 CCSBot_IsBlind b c ecx:p:self
 116AA0 LinkUserMessages v c
 116F60 GetCSModelName s c eax:i:item_id
 117110 CBasePlayer_SetPlayerModel v r s:p:self
@@ -88,3 +88,23 @@
 11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
 123140 CBasePlayer_ResetAutoaim v c esi:p:self
 0CA6F0 ClientUI_Command v c edx:s:command
+1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+11A320 IsBombCarrier i r s:p:player
+11C1F0 CBasePlayer_PlayerDeathThink v r ecx:p:self
+123C00 CBasePlayer_DropPlayerItem v r eax:s:pszItemName s:p:self s:i:bForced
+126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
+1316E0 LookupActivity i c edi:p:pmodel s:i:activity
+14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
+14B160 UTIL_ScreenFadeBuild v c esi:p:fade edi:v:color s:f:fadeTime s:f:fadeHold s:i:alpha s:i:flags
+14B1E0 UTIL_ScreenFadeWrite v c esi:p:fade edi:p:pEntity
+14F660 CareerTasks_HandleEnemyKill v c eax:i:bKilledByHuman s:i:bWasBlind s:s:weaponName
+150AA0 CSoundEnt_SoundPointerForIndex p c eax:i:iIndex
+157780 ExplosionCreate v c ebx:v:center edi:v:angles s:p:pOwner s:i:magnitude s:i:doDamage s:f:spriteScale
+159B30 CBaseAnimating_LookupActivity i r eax:p:self s:i:activity
+159B60 CBaseAnimating_LookupSequence i r eax:p:self s:s:label
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+15DA30 CGrenade_ShootTimed2 p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:iTeam s:i:usEvent
+15DB90 CGrenade_ShootTimed p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time
+15E200 CGrenade_ShootSmokeGrenade p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:usEvent
+160D30 UTIL_GetLocalPlayer p c
+18DF70 UTIL_MakeVectors v c ecx:v:angles
