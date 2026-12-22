@@ -102,4 +102,28 @@ int CBot_GetEnemiesRemaining(void *self);
 int CBot_GetFriendsRemaining(void *self);
 bool CBot_IsLocalPlayerWatchingMe(void *self);
 void CBot_PrintIfWatched(void *self, const char *format, ...);
+
+/* --- bot_util.cpp */
+enum { BOT_EASY, BOT_NORMAL, BOT_HARD, BOT_EXPERT };
+enum { dont_ignore_monsters = 0, ignore_monsters = 1, ignore_glass = 0x100 };
+enum { SVC_TEMPENTITY = 23 };
+typedef struct { vec3_t lo, hi; } Extent;
+GLOBAL(float, cosTable[256]);                     /* 542600 */
+char *UTIL_VarArgs(const char *format, ...);
+float NormalizeAnglePositive(float angle);
+int UTIL_ClientsInGame(void);
+int UTIL_HumansInGame(bool ignoreSpectators);
+int UTIL_BotsInGame(void);
+bool UTIL_KickBotFromTeam(int kickTeam);
+bool UTIL_IsTeamAllBots(int team);
+CBasePlayer *UTIL_GetClosestPlayer(const float *pos, float *distance);
+bool UTIL_IsVisibleToTeam(const float *spot, int team);
+CBaseEntity *UTIL_GetLocalPlayer(void);
+void UTIL_DrawBeamPoints(float x1, float y1, float z1, float x2, float y2, float z2, int iLifetime, byte bRed, byte bGreen, byte bBlue);
+void InitBotTrig(void);
+float BotSIN(float angle);
+int Extent_Contains(const Extent *self, const float *pos);
+int GetDifficultyLevel(void);
+static inline xreal BotCOS(float angle) { return cosTable[(int)(NormalizeAnglePositive(angle) * (255.0f / 360.0f))]; }
+static inline void UTIL_TraceLine(const float *start, const float *end, int flags, edict_t *skip, TraceResult *tr) { g_engfuncs.pfnTraceLine(start, end, flags, skip, tr); }
 #endif

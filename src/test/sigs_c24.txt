@@ -66,3 +66,19 @@
 160EF0 CONSOLE_ECHO v c s:s:format
 171110 CHostage_NavReady v c edi:p:self
 171770 CHostage_PreThink v c eax:p:self
+# --- bot_util.cpp
+1605D0 NormalizeAnglePositive f c s:f:angle
+160620 UTIL_ClientsInGame i c
+1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
+1607B0 UTIL_BotsInGame i c
+160860 UTIL_KickBotFromTeam b c s:i:kickTeam
+160A20 UTIL_IsTeamAllBots b c s:i:team
+160AE0 UTIL_GetClosestPlayer p c s:v:pos s:p:distance
+160C10 UTIL_IsVisibleToTeam b c s:v:spot s:i:team
+160D30 UTIL_GetLocalPlayer p c
+160D70 UTIL_DrawBeamPoints v c s:f:x1 s:f:y1 s:f:z1 s:f:x2 s:f:y2 s:f:z2 s:i:iLifetime s:b:bRed s:b:bGreen s:b:bBlue
+160F20 InitBotTrig v c
+160F50 BotSIN f c s:f:angle
+1615C0 Extent_Contains i c edx:v:self ecx:v:pos
+161620 GetDifficultyLevel i c
+14B4A0 UTIL_VarArgs s c s:s:format s:i s:i s:i s:i

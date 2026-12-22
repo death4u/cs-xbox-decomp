@@ -55,3 +55,7 @@ PROVIDE(m_flNextCvarCheck = 0x552B40);
 PROVIDE(m_flLastThinkTime = 0x552B44);
 PROVIDE(m_NumHostages = 0x552B48);
 PROVIDE(s_echoBuffer = 0x5BE1A0);
+PROVIDE(cosTable = 0x542600);
+PROVIDE(s_beamSprite = 0x5C9224);
+PROVIDE(s_beamSpriteInit = 0x5C9228);
+PROVIDE(mp_dedicated_server = 0x377720);
