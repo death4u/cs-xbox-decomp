@@ -1,0 +1,34 @@
+# Brief for decompilation agents
+
+You decompile functions of Counter-Strike (Xbox, default.xbe 2003) into readable C, one verified function at a time.
+
+## Your workspace
+- Your git worktree: /home/claude/csdecomp-wN (your branch wN). Work and commit only there. Never touch another
+  worktree or /home/claude/csdecomp (master); the coordinator merges your branch.
+- Original image: ref/cs_image.bin (file offset = VA - 0xFFF8). Ghidra's rough C: `python3 tools/show.py ADDR`.
+  Disassembly: `python3 tools/disasm.py ADDR [N]`. Function list: ghidra/export/functions.tsv (addr, size, name, callees).
+  Strings each function uses: ghidra/strings.tsv. Names found so far: docs/names_strings.tsv.
+- Reference sources (for names, structures and logic; the Xbox build differs in places, so the binary decides):
+  /home/claude/tools/regamedll (CS 1.6 game DLL), /home/claude/tools/hlsdk (Half-Life SDK), /home/claude/tools/xash3d (GoldSrc-like engine).
+
+## The rule: every function is checked against the original
+1. Write the C in src/<your module>/<file>.c. Header comment per function, exactly this form (tools/progress.py reads it):
+   `/* 0B7E80: SV_RecursiveHullCheck ... */` (6 hex digits, colon, name).
+2. Types: reuse src/common/mathlib.h and src/engine/bspfile.h; anything new goes in a header in your own module
+   directory (do not edit the shared headers; note in your report what should move there).
+3. Globals of the original: declare with `GLOBAL(type, name);` and put `name = 0xADDRESS;` in src/test/globals_wN.ld.
+4. Intermediates the original keeps on the x87 stack: use `xreal` (long double in the test build), match the order of
+   operations of the disassembly when a float result depends on it.
+5. LTCG register arguments: the C takes normal parameters; the test maps them with orig_regs={'ecx': 0, ...}.
+6. Test in tests/test_<module>_wN.py (see tests/test_world.py, tests/test_mathlib.py): random but meaningful inputs
+   built in memory (SCRATCH area), outputs compared (`out=[(addr, nbytes, 'f32'|'bytes')]`, `ret='eax'|'eax_lo8'`).
+   Run: `./tools/build_test.sh && cd tools && PYTHONPATH=../tests python3 difftest.py test_<module>_wN.py`.
+7. A function counts only when its test passes. Then `git add -A && git -c user.name=agent -c user.email=agent@local commit -m "..."`.
+   Commit after every verified function or two.
+8. If a function cannot be tested in isolation (needs lots of game state), you may still decompile it, but mark the
+   header `/* ADDR: Name (untested: reason) */` and keep it rare.
+
+## Pace
+Work continuously through your module in address order (callees before callers when practical). Do not stop after a
+few functions: keep going until your context is nearly used up. Then finish with a short report: functions done
+(addresses, names), anything untested, types that should move to shared headers, and where the next agent should continue.
