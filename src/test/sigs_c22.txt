@@ -1,0 +1,49 @@
+# callees outside 0x126000-0x13A800
+116440 Vector_Normalize p c edx:v:self ecx:o:result
+14B440 UTIL_SetOrigin v c ecx:p:pev s:v:origin
+15E9D0 VecBModelOrigin p c ecx:p:pev eax:o:result
+14FB30 UTIL_Remove v c edx:p:entity
+15A310 CGlobalState_Find p c edx:p:self eax:i:globalname
+15A3C0 CGlobalState_EntityAdd v r ebx:p:self s:i:globalname s:i:mapName s:i:state
+15A580 CGlobalState_EntityUpdate v r edx:p:self eax:i:globalname s:i:mapname
+14C320 EntvarsKeyvalue v c s:p:pev ebx:p:pkvd
+14C430 CSave_WriteFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+14CD10 CRestore_ReadFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+161670 CCSBotManager_CCSBotManager p r s:p:self
+# cbase.cpp
+129610 FNullEnt i c eax:p:pev
+129640 CSaveRestoreBuffer_CSaveRestoreBuffer v c eax:p:self ecx:p:pdata
+129650 CRestore_CRestore v c eax:p:self ecx:p:pdata
+129670 GetEntityAPI i c s:p:pFunctionTable s:i:interfaceVersion
+1296A0 DispatchSpawn i c s:p:pent
+129800 DispatchKeyValue v c s:p:pentKeyvalue s:p:pkvd
+129840 DispatchTouch v c s:p:pentTouched s:p:pentOther
+1298A0 DispatchUse v c s:p:pentUsed s:p:pentOther
+1298E0 DispatchThink v c s:p:pent
+129920 DispatchBlocked v c s:p:pentBlocked s:p:pentOther
+129950 DispatchSave v c s:p:pent s:p:pSaveData
+129A10 FindGlobalEntity p c s:i:classname s:i:globalname
+129AA0 DispatchRestore i c s:p:pent s:p:pSaveData s:i:globalEntity
+129D60 DispatchObjectCollsionBox v c s:p:pent
+129D80 SaveWriteFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+129DB0 SaveReadFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+129DE0 EHANDLE_Get p c ecx:p:self
+129E00 EHANDLE_Set v c edx:p:self eax:p:entity
+129E30 EHANDLE_IsValid i c edx:p:self
+129E60 CBaseEntity_TakeHealth i r ecx:p:self s:f:health s:i:bitsDamageType
+129EE0 CBaseEntity_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
+12A120 CBaseEntity_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+12A170 CBaseEntity_GetNextTarget p r ecx:p:self
+12A1C0 CBaseEntity_Save i r ecx:p:self s:p:save
+12A210 CBaseEntity_Restore i r ecx:p:self s:p:restore
+12A320 SetObjectCollisionBox v c ecx:p:pev
+12A540 CBaseEntity_SetObjectCollisionBox v r ecx:p:self
+12A550 CBaseEntity_Intersects i c edx:p:self eax:p:pOther
+12A5E0 CBaseEntity_MakeDormant v c eax:p:self
+12A640 CBaseEntity_IsInWorld i r ecx:p:self
+12A720 CBaseEntity_DamageDecal i r ecx:p:self s:i:bitsDamageType
+12A750 CBaseEntity_Create p c eax:s:szName ebx:v:origin edi:v:angles s:p:pentOwner
+12A7E0 GiveFnptrsToDll v c s:p:pengfuncsFromEngine s:p:pGlobals
+12A800 InstallBotControl v c
+12A900 Bot_RegisterCvars v c
+12AA80 StdList_Clear v c esi:p:self

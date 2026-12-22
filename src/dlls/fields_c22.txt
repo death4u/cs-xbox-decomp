@@ -1,0 +1,47 @@
+# fields_c22.txt: save/restore structures, CBaseEntity helpers, items, weapons, doors, lights, effects (agent 2)
+class SAVERESTOREDATA
+  0x0 char *pBaseData
+  0x4 char *pCurrentData
+  0x8 int size
+  0xC int bufferSize
+  0x10 int tokenSize
+  0x14 int tokenCount
+  0x18 char **pTokens
+  0x1C int currentIndex
+  0x20 int tableCount
+  0x24 int connectionCount
+  0x28 ENTITYTABLE *pTable
+  0x52C int fUseLandmark
+  0x530 char szLandmarkName[20]
+  0x544 vec3_t vecLandmarkOffset
+  0x550 float time
+  0x554 char szCurrentMapName[32]
+class ENTITYTABLE
+  0x0 int id
+  0x4 edict_t *pent
+  0x8 int location
+  0xC int size
+  0x10 int flags
+  0x14 string_t classname
+class CSaveRestoreBuffer
+  0x0 SAVERESTOREDATA *m_pData
+class CRestore
+  0x0 SAVERESTOREDATA *m_pData
+  0x4 int m_global
+  0x8 int m_precache
+class globalentity_t
+  0x0 char name[64]
+  0x40 char levelName[32]
+  0x60 int state
+  0x64 globalentity_t *pNext
+class CGlobalState
+  0x0 globalentity_t *m_pList
+  0x4 int m_listCount
+class edict_t
+  0x4 int serialnumber
+virtual CHalfLifeMultiplay 2 i IsAllowedToSpawn p
+typedef struct StdListNode { struct StdListNode *next, *prev; int value; } StdListNode;
+typedef struct { int allocator; StdListNode *head; int size; } StdList;
+class CBotManager
+  0x0 void **vtbl
+  0x10 StdList m_activeGrenadeList
