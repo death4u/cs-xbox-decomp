@@ -12,3 +12,6 @@ sv_numareanodes = 0x5E1380;
 g_groupmask = 0x551EC8;
 studio_hull_hitgroup = 0x4C7148;
 gNewDLLFunctions = 0x5EF4C0;
+sv_stepsize = 0x379A20;
+c_yes = 0x5EF7B0;
+c_no = 0x5EF7B4;

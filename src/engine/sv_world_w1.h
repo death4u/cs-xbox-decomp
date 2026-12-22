@@ -180,6 +180,8 @@ typedef struct globalvars_s {
 } globalvars_t;
 _Static_assert(__builtin_offsetof(globalvars_t, trace_ent) == 0x74, "globalvars");
 
+typedef struct cvar_s { const char *name; const char *string; int flags; float value; struct cvar_s *next; } cvar_t;
+
 /* utilities of the original (common.c), register calls there */
 int Q_strlen(const char *s);
 void Q_memcpy(void *dst, const void *src, int n);

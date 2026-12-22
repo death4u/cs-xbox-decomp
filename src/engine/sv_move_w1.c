@@ -1,0 +1,57 @@
+/* sv_move_w1.c - monster movement (GoldSrc sv_move.c), decompiled from default.xbe */
+#include "sv_world_w1.h"
+#ifdef XREAL_X87
+#pragma GCC optimize ("excess-precision=standard")
+#endif
+
+int SV_PointContents(const float *p);
+trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush);
+extern float vec3_origin[3];
+extern int g_groupmask;
+
+GLOBAL(cvar_t, sv_stepsize);                    /* 379A20 */
+GLOBAL(int, c_yes);                             /* 5EF7B0 */
+GLOBAL(int, c_no);                              /* 5EF7B4 */
+
+/* 0A2CD0: SV_CheckBottom: is there ground under every corner of the box (or close enough under the middle)? */
+int SV_CheckBottom(edict_t *ent)
+{
+    float mins[3], maxs[3], start[3], stop[3], mid, bottom;
+    int monsterClip = (ent->v.flags & FL_MONSTERCLIP) != 0;
+    int x, y;
+    for (int i = 0; i < 3; i++) mins[i] = ent->v.mins[i] + ent->v.origin[i];
+    maxs[0] = ent->v.maxs[0] + ent->v.origin[0];
+    maxs[1] = ent->v.maxs[1] + ent->v.origin[1];
+    /* if all of the points under the corners are solid world, don't bother with the tougher checks */
+    start[2] = mins[2] - 1.0f;
+    for (x = 0; x <= 1; x++)
+        for (y = 0; y <= 1; y++) {
+            start[0] = x ? maxs[0] : mins[0];
+            start[1] = y ? maxs[1] : mins[1];
+            g_groupmask = ent->v.groupinfo;
+            if (SV_PointContents(start) != CONTENTS_SOLID) goto realcheck;
+        }
+    c_yes++;
+    return 1;
+realcheck:
+    c_no++;
+    /* check it for real: the midpoint must be within a step height of the ground */
+    start[2] = sv_stepsize.value + mins[2];
+    start[0] = stop[0] = (float)(((xreal)maxs[0] + mins[0]) * 0.5);
+    start[1] = stop[1] = (float)(((xreal)maxs[1] + mins[1]) * 0.5);
+    stop[2] = (float)(start[2] - ((xreal)sv_stepsize.value + sv_stepsize.value));
+    trace_t trace = SV_Move(start, vec3_origin, vec3_origin, stop, MOVE_NOMONSTERS, ent, monsterClip);
+    if (trace.fraction == 1.0) return 0;
+    mid = bottom = trace.endpos[2];
+    /* the corners must be within 16 of the midpoint */
+    for (x = 0; x <= 1; x++)
+        for (y = 0; y <= 1; y++) {
+            start[0] = stop[0] = x ? maxs[0] : mins[0];
+            start[1] = stop[1] = y ? maxs[1] : mins[1];
+            trace = SV_Move(start, vec3_origin, vec3_origin, stop, MOVE_NOMONSTERS, ent, monsterClip);
+            if (trace.fraction != 1.0 && trace.endpos[2] > bottom) bottom = trace.endpos[2];
+            if (trace.fraction == 1.0 || (xreal)mid - trace.endpos[2] > sv_stepsize.value) return 0;
+        }
+    c_yes++;
+    return 1;
+}

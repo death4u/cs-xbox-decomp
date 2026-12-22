@@ -104,3 +104,11 @@ def init_box_hull(u):
     u.mem_write(BOX_HULL, struct.pack('<IIii6f', BOX_CN, BOX_PL, 0, 5, *[0.0] * 6))
     u.mem_write(BEAM_HULL, struct.pack('<IIii6f', BOX_CN, BEAM_PL, 0, 5, *[0.0] * 6))
 TRACE_OUT = lambda a: [(a, 0x10, 'bytes'), (a + 0x10, 0x20, 'f32'), (a + 0x30, 8, 'bytes')]
+def step_world(r, u, model, cn, pl):
+    """a world hull of two floors split at x = x0 (heights h1 for x >= x0, h2 below): all 4 hulls share it"""
+    x0, h1, h2 = r.uniform(-50, 50), r.uniform(-40, 40), r.uniform(-40, 40)
+    if r.random() < 0.3: h2 = h1
+    u.mem_write(pl, struct.pack('<4fBBxx', 1, 0, 0, x0, 0, 0) + struct.pack('<4fBBxx', 0, 0, 1, h1, 2, 0) + struct.pack('<4fBBxx', 0, 0, 1, h2, 2, 0))
+    u.mem_write(cn, struct.pack('<ihh', 0, 1, 2) + struct.pack('<ihh', 1, -1, -2) + struct.pack('<ihh', 2, -1, -2))
+    for h in range(4): u.mem_write(model + 0xD0 + 0x28 * h, struct.pack('<IIii6f', cn, pl, 0, 2, *[0.0] * 6))
+    return x0, h1, h2
