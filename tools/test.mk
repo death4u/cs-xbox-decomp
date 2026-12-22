@@ -10,8 +10,9 @@ CF := -m32 -O2 -DXREAL_X87 -DDECOMP_TEST -fno-pic -ffreestanding -fno-builtin -f
 build/decomp.elf: $(OBJ) $(LDS)
 	ld -m elf_i386 -N -Ttext=0x10000000 -e 0 --no-warn-rwx-segments -o $@ $(OBJ) $(LDS)
 define rule
-build/t/$(subst /,_,$(1)).o: $(1) tools/test.mk
-	gcc $$(CF) $$(INC) -MMD -MP -c $(1) -o $$@
+build/t/$(subst /,_,$(1)).o: $(1) tools/test.mk tools/fconst.pl
+	gcc $$(CF) $$(INC) -MMD -MP -MF $$(@:.o=.d) -MT $$@ -E $(1) -o $$@.i
+	perl -p tools/fconst.pl $$@.i | gcc $$(CF) -fpreprocessed -x cpp-output -c - -o $$@
 endef
 $(foreach s,$(SRC),$(eval $(call rule,$(s))))
 -include $(OBJ:.o=.d)
