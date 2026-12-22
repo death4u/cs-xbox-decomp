@@ -21,7 +21,7 @@ GLOBAL(unsigned char, g_x55234C);
 GLOBAL(float, g_flTimeLimit);               /* 552A94 */
 GLOBAL(float, g_flResetTime);               /* 552A98 */
 GLOBAL(unsigned char, g_bNoRoundEndDelay);  /* 552A9C */
-GLOBAL(void *, g_pGameEvents);              /* 552A78: listeners for game events (training) */
+GLOBAL(void *, TheCareerTasks);              /* 552A78: listeners for game events (training) */
 GLOBAL(int, g_iTrainingTeam);               /* 548740 */
 GLOBAL(char, g_NetGame);                    /* 554208: the Xbox session object */
 GLOBAL(char, g_VoiceManager);               /* 553ED8 */
@@ -36,7 +36,7 @@ BOOL Xbox_IsSinglePlayer(void);
 BOOL Xbox_IsTraining(void);
 void Xbox_StartRoundEndFade(int iWinStatus, float flTime);
 void NetGame_SendRoundEnd(void *self);
-void GameEvents_Fire(void *self, int event);
+void CCareerTaskManager_HandleEvent(void *self, int event);
 void VoiceManager_Update(void *self);
 char *Xbox_GetMapPath(char *buffer, int size);
 void Xbox_PlayMapAmbience(const char *map);
@@ -453,11 +453,11 @@ void TerminateRound(int iWinStatus, float tmDelay)
         g_bRoundEndPending = TRUE;
         sprintf(szDebug, "                                                                TerminateRound %d\n", iWinStatus);   /* left over from debugging */
     }
-    if (g_pGameEvents) {
+    if (TheCareerTasks) {
         switch (iWinStatus) {
-        case WINSTATUS_CTS: GameEvents_Fire(g_pGameEvents, 13); break;
-        case WINSTATUS_TERRORISTS: GameEvents_Fire(g_pGameEvents, 14); break;
-        case WINSTATUS_DRAW: GameEvents_Fire(g_pGameEvents, 15); break;
+        case WINSTATUS_CTS: CCareerTaskManager_HandleEvent(TheCareerTasks, 13); break;
+        case WINSTATUS_TERRORISTS: CCareerTaskManager_HandleEvent(TheCareerTasks, 14); break;
+        case WINSTATUS_DRAW: CCareerTaskManager_HandleEvent(TheCareerTasks, 15); break;
         }
     }
     NetGame_SendRoundEnd(&g_NetGame);

@@ -57,7 +57,7 @@ def load_classes():
             m = re.fullmatch(r'\s+0x([0-9A-Fa-f]+)\s+(.+?);?', l)
             if not m or not cur: die(w, 'bad field line: ' + l)
             nm = re.search(r'(\w+)\s*(?:\[[^\]]*\]\s*)*$', m.group(2)) or re.search(r'\(\s*\*\s*(\w+)', m.group(2))
-            nm = nm.group(1); f = (int(m.group(1), 16), m.group(2))
+            nm = nm.group(1); f = (int(m.group(1), 16), re.sub(r'^(?:bool|byte) ', 'unsigned char ', re.sub(r'\s+', ' ', m.group(2))))
             if nm in C[cur][1] and C[cur][1][nm] != f: die(w, '%s.%s declared differently before: %s' % (cur, nm, C[cur][1][nm]))
             C[cur][1][nm] = f
     return C, V, T

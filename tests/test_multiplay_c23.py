@@ -34,7 +34,7 @@ def _c4(e):
     for p in team(e, 5, teams=(1, 1, 1, 2)): e.set(p, 'CBasePlayer', m_bShowHints=B(e, .8), m_iHintCount=e.r.choice([0, 3, 7, 8]), m_iHintTail=e.r.randrange(8), m_bHasC4=0)
     return [g]
 def _stubsend(e):
-    for n in ('Xbox_StartRoundEndFade', 'NetGame_SendRoundEnd', 'GameEvents_Fire', 'NetGame_SendRoundStart', 'VoiceManager_Update', 'Xbox_PlayMapAmbience', 'Training_OnHostagesRescued', 'Training_OnTerroristsWin', 'Training_OnHostagesNotRescued', 'Training_OnTargetBombed', 'Training_OnCTsWin'): e.stub(n)
+    for n in ('Xbox_StartRoundEndFade', 'NetGame_SendRoundEnd', 'CCareerTaskManager_HandleEvent', 'NetGame_SendRoundStart', 'VoiceManager_Update', 'Xbox_PlayMapAmbience', 'Training_OnHostagesRescued', 'Training_OnTerroristsWin', 'Training_OnHostagesNotRescued', 'Training_OnTargetBombed', 'Training_OnCTsWin'): e.stub(n)
     e.wi(0x552A78, e.r.choice([0, 0x552A00])); e.b(0x552AC9, e.r.choice([0, 1, 2]))
 def _term(e): _stubsend(e); rules(e); e.b(0x37CA84, B(e, .8)); return [e.r.randrange(0, 5), e.r.choice([0.0, 3.0, 5.0])]
 def _win(e):
