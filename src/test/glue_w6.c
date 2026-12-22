@@ -9,4 +9,8 @@ __asm__(".weak SV_Move\nSV_Move:\n"
         " pushl 28(%esp)\n pushl 28(%esp)\n pushl 28(%esp)\n"     /* maxs, mins, start */
         " pushl 28(%esp)\n"                                       /* hidden return pointer */
         " mov $0xB8EF0, %eax\n call *%eax\n add $28, %esp\n mov 4(%esp), %eax\n ret $4\n");
+/* 0A6700: SV_Trace_Toss (ecx = ent, ebx = ignore; hidden return pointer on the stack, caller pops) */
+__asm__(".weak SV_Trace_Toss\nSV_Trace_Toss:\n"
+        " push %ebx\n mov 12(%esp), %ecx\n mov 16(%esp), %ebx\n pushl 8(%esp)\n"
+        " mov $0xA6700, %eax\n call *%eax\n add $4, %esp\n pop %ebx\n mov 4(%esp), %eax\n ret $4\n");
 #endif

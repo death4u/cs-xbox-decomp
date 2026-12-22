@@ -16,6 +16,9 @@ T = [
     ('SV_StartParticle', 0x095BE0, ['eax', 'edi', 's', 's'], False),
     ('SV_ModelIndex', 0x09EB30, ['edi'], False),
     ('R_StudioBodyVariations', 0x08B9E0, ['eax'], False),
+    ('Mod_PointInLeaf', 0x048DB0, ['esi', 'edi'], False),
+    ('Mod_LeafPVS', 0x03CF30, ['eax', 'edx'], False),
+    ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

@@ -151,3 +151,48 @@ CASES += [
     dict(orig=0x0770C0, new='SurfaceAtPoint', args=_surfaceatpoint, ret='eax', n=1000),
     dict(orig=0x0772E0, new='PF_TraceTexture', args=_tracetexture, ret='eax', out=[logout(2)], n=1000),
 ]
+def _tracetoss(r, u):
+    edicts(r, u, rnd=False); seed = r.randrange(1 << 30)
+    def fn(uc, regs, esp):
+        import random
+        hp = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; _rtrace(random.Random(seed), uc, hp); return hp
+    Stubs(u).add(0x0A6700, ['ecx', 'ebx'], fn=fn)
+    return [ed(r.randrange(NED)), r.choice([0, ed(2)]), MISC + 0x200]
+def _monsterhull(r, u):
+    edicts(r, u); seed = r.randrange(1 << 30); k = r.random()
+    def fn(uc, regs, esp):
+        import random
+        hp = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; rr = random.Random(seed); _rtrace(rr, uc, hp)
+        if k < 0.5: wr(uc, hp, 'i', 0)
+        if k < 0.3: wr(uc, hp + 0x10, 'f', 1.0)
+        return hp
+    Stubs(u).add(0x0B8EF0, ['s1*12', 's2*12', 's3*12', 'edx*12', 's4', 's5', 's6'], fn=fn)
+    return [ed(r.randrange(NED)), vec(r, u, V), vec(r, u, V + 12), r.randrange(3), ed(r.randrange(NED)), r.choice([0, MISC + 0x200])]
+WM = MODELS + 0x1000; LEAFS = MISC + 0x1000; PVS = MISC + 0x800
+def _world(r, u):
+    u.mem_write(WM, b'\0' * 0x200); wr(u, 0x5EF8F0, 'I', WM); wr(u, WM + 0x88, 'iI', r.randrange(0, 600), LEAFS)
+    u.mem_write(PVS, bytes(r.randrange(256) for _ in range(0x60)))
+    u.mem_write(0x6A8FE0, bytes(r.randrange(256) for _ in range(0x60)))
+def _clients_ed(r, u, nmax):
+    edicts(r, u)
+    for i in range(1, nmax + 2):
+        wr(u, ed(i), 'i', 1 if r.random() < 0.15 else 0); wr(u, ed(i) + 0x7C, 'I', 0 if r.random() < 0.15 else 0x1234)
+        wr(u, ed(i) + 0x224, 'I', r.choice([0, 0, 0x80, 0x8]))
+        vec(r, u, ed(i) + 0x88); vec(r, u, ed(i) + 0x1F4, -50, 50)
+def _leafstubs(r, u):
+    Stubs(u).add(0x048DB0, ['esi*12', 'edi'], eax=LEAFS + 0x3C * r.randrange(0, 700)).add(0x03CF30, ['eax', 'edx'], eax=PVS)
+def _newcheck(r, u):
+    n = r.randrange(1, 9); wr(u, G_MAXCLIENTS, 'i', n); _clients_ed(r, u, n); _world(r, u); _leafstubs(r, u)
+    return [r.randrange(-1, n + 3)]
+def _checkclient(r, u):
+    n = r.randrange(1, 9); wr(u, G_MAXCLIENTS, 'i', n); _clients_ed(r, u, n); _world(r, u); _leafstubs(r, u)
+    wr(u, 0x5EF7D0, 'd', r.uniform(0, 100)); wr(u, 0x5EF7E8, 'd', r.uniform(0, 100) if r.random() < 0.5 else 1e9)
+    wr(u, 0x5EF7E0, 'i', r.randrange(0, n + 1)); wr(u, 0x6A93E0, 'ii', 7, 9); wr(u, 0x6A8FC4, 'i', 11)
+    return [ed(r.randrange(NED))]
+CHK_OUT = [(0x6A8FE0, 0x60, 'bytes'), (0x5EF7E0, 16, 'bytes'), (0x6A93E0, 4, 'bytes'), (0x6A8FC4, 4, 'bytes'), logout(3)]
+CASES += [
+    dict(orig=0x0775D0, new='PF_TraceToss_DLL', args=_tracetoss, out=TL_OUT, n=100),
+    dict(orig=0x0776B0, new='TraceMonsterHull', args=_monsterhull, ret='eax', out=TL_OUT[1:], n=200),
+    dict(orig=0x0777A0, new='PF_newcheckclient', args=_newcheck, orig_regs={'ecx': 0}, ret='eax', out=CHK_OUT, n=300),
+    dict(orig=0x0778D0, new='PF_checkclient_I', args=_checkclient, ret='eax', out=CHK_OUT, n=300),
+]

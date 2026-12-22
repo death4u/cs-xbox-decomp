@@ -199,10 +199,9 @@ void PF_traceline_Shared(const float *start, const float *end, int nomonsters, e
     SV_SetGlobalTrace(&trace);
 }
 
-/* 076DE0: PF_traceline_DLL (pfnTraceLine) */
-void PF_traceline_DLL(const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr)
+/* the global trace as the game's TraceResult */
+static inline void GlobalTraceToResult(TraceResult *ptr)
 {
-    PF_traceline_Shared(v1, v2, fNoMonsters, pentToSkip ? pentToSkip : sv_edicts);
     ptr->fAllSolid = Q_ftol(gGlobalVariables.trace_allsolid);
     ptr->fStartSolid = Q_ftol(gGlobalVariables.trace_startsolid);
     ptr->fInOpen = Q_ftol(gGlobalVariables.trace_inopen);
@@ -217,6 +216,13 @@ void PF_traceline_DLL(const float *v1, const float *v2, int fNoMonsters, edict_t
     ptr->vecPlaneNormal[1] = gGlobalVariables.trace_plane_normal[1];
     ptr->vecPlaneNormal[2] = gGlobalVariables.trace_plane_normal[2];
     ptr->iHitgroup = gGlobalVariables.trace_hitgroup;
+}
+
+/* 076DE0: PF_traceline_DLL (pfnTraceLine) */
+void PF_traceline_DLL(const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr)
+{
+    PF_traceline_Shared(v1, v2, fNoMonsters, pentToSkip ? pentToSkip : sv_edicts);
+    GlobalTraceToResult(ptr);
 }
 
 /* the trace as the game's TraceResult */
@@ -348,4 +354,76 @@ const char *PF_TraceTexture(edict_t *pTextureEntity, const float *v1, const floa
         if (surf) return surf->texinfo->texture->name;
     }
     return 0;
+}
+
+/* 0775D0: PF_TraceToss_DLL (pfnTraceToss) */
+void PF_TraceToss_DLL(edict_t *pent, edict_t *pentToIgnore, TraceResult *ptr)
+{
+    trace_t trace = SV_Trace_Toss(pent, pentToIgnore ? pentToIgnore : sv_edicts);
+    SV_SetGlobalTrace(&trace);
+    GlobalTraceToResult(ptr);
+}
+
+/* 0776B0: TraceMonsterHull (pfnTraceMonsterHull): the entity's box from v1 to v2; 1 when blocked */
+int TraceMonsterHull(edict_t *pEdict, const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip,
+                     TraceResult *ptr)
+{
+    trace_t trace = SV_Move(v1, pEdict->v.mins, pEdict->v.maxs, v2, fNoMonsters, pentToSkip,
+                            (pEdict->v.flags & FL_MONSTERCLIP) ? 1 : 0);
+    if (ptr) TraceToResult(&trace, ptr);
+    if (trace.allsolid || trace.fraction != 1.0f) return 1;
+    return 0;
+}
+
+/* 0777A0: PF_newcheckclient (ecx = check): the next client after check that is in use and targetable; its PVS into
+ * checkpvs */
+int PF_newcheckclient(int check)
+{
+    int i;
+    edict_t *ent;
+    vec3_t org;
+    if (check < 1) check = 1;
+    if (check > svs_maxclients) check = svs_maxclients;
+    if (check == svs_maxclients) i = 1;
+    else i = check + 1;
+    for (;; i++) {
+        if (i == svs_maxclients + 1) i = 1;
+        ent = &sv_edicts[i];
+        if (i == check) break;
+        if (ent->free) continue;
+        if (!ent->pvPrivateData) continue;
+        if (ent->v.flags & FL_NOTARGET) continue;
+        break;
+    }
+    org[0] = ent->v.view_ofs[0] + ent->v.origin[0];
+    org[1] = ent->v.view_ofs[1] + ent->v.origin[1];
+    org[2] = ent->v.view_ofs[2] + ent->v.origin[2];
+    mleaf_t *leaf = Mod_PointInLeaf(org, sv_worldmodel);
+    byte *pvs = Mod_LeafPVS(leaf, sv_worldmodel);
+    Q_memcpy(checkpvs, pvs, (sv_worldmodel->numleafs + 7) >> 3);
+    return i;
+}
+
+/* 0778D0: PF_checkclient_I (pfnFindClientInPVS): the client picked for this 0.1 s if the entity's eye position is in
+ * its PVS, else the world */
+edict_t *PF_checkclient_I(edict_t *pEdict)
+{
+    vec3_t view;
+    if (sv_time - sv_lastchecktime >= 0.1) {
+        sv_lastcheck = PF_newcheckclient(sv_lastcheck);
+        sv_lastchecktime = sv_time;
+    }
+    edict_t *ent = &sv_edicts[sv_lastcheck];
+    if (ent->free || !ent->pvPrivateData) return sv_edicts;
+    view[0] = pEdict->v.view_ofs[0] + pEdict->v.origin[0];
+    view[1] = pEdict->v.view_ofs[1] + pEdict->v.origin[1];
+    view[2] = pEdict->v.view_ofs[2] + pEdict->v.origin[2];
+    mleaf_t *leaf = Mod_PointInLeaf(view, sv_worldmodel);
+    int l = (leaf - sv_worldmodel->leafs) - 1;
+    if (l < 0 || !(checkpvs[l >> 3] & (1 << (l & 7)))) {
+        c_notvis++;
+        return sv_edicts;
+    }
+    c_invis++;
+    return ent;
 }

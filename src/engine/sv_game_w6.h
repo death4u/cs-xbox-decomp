@@ -95,7 +95,10 @@ typedef struct model_s {
     modtype_t type;                 /* +44 */
     int numframes, synctype, flags;
     vec3_t mins, maxs;              /* +54, +60 */
-    PADTO(0x6C, 0xA4);
+    PADTO(0x6C, 0x88);
+    int numleafs;                   /* +88 */
+    struct mleaf_s *leafs;          /* +8C */
+    PADTO(0x90, 0xA4);
     struct mnode_s *nodes;          /* +A4 */
     PADTO(0xA8, 0xB4);
     struct msurface_s *surfaces;    /* +B4 */
@@ -115,6 +118,7 @@ typedef struct msurface_s {
     PADTO(0x30, 0x5C);
 } msurface_t;
 _Static_assert(sizeof(msurface_t) == 0x5C, "msurface_t");
+typedef struct mleaf_s { int contents; PADTO(0x04, 0x3C); } mleaf_t;
 typedef struct mnode_s {
     int contents, visframe;
     float minmaxs[6];
@@ -184,6 +188,12 @@ GLOBAL(int, svs_maxclients);                /* 636CE8 svs.maxclients */
 GLOBAL(char *, pr_strings);                 /* 3791EC */
 GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
 GLOBAL(model_t *, sv_worldmodel);           /* 5EF8F0 sv.worldmodel */
+GLOBAL(double, sv_time);                    /* 5EF7D0 sv.time */
+GLOBAL(int, sv_lastcheck);                  /* 5EF7E0 sv.lastcheck */
+GLOBAL(double, sv_lastchecktime);           /* 5EF7E8 sv.lastchecktime */
+GLOBAL(byte, checkpvs[1024]);               /* 6A8FE0 */
+GLOBAL(int, c_invis);                       /* 6A93E0 */
+GLOBAL(int, c_notvis);                      /* 6A8FC4 */
 GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
 GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 
@@ -194,6 +204,8 @@ GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 #define SND_SENTENCE (1 << 4)
 #define SND_SPAWNING (1 << 8)
 #define CVOXFILESENTENCEMAX 1536
+#define FL_NOTARGET (1 << 7)
+#define FL_MONSTERCLIP (1 << 23)
 #define MOVETYPE_PUSH 7
 #define SOLID_BSP 4
 
@@ -217,6 +229,10 @@ void SV_StartSound(int recipients, edict_t *entity, int channel, const char *sam
 void SV_StartParticle(const float *org, const float *dir, int color, int count);   /* 095BE0 (eax = org, edi = dir) */
 int SV_ModelIndex(const char *name);                        /* 09EB30 (edi = name) */
 int R_StudioBodyVariations(model_t *mod);                   /* 08B9E0 (eax = mod) */
+trace_t SV_Trace_Toss(edict_t *ent, edict_t *ignore);      /* 0A6700 (ecx = ent, ebx = ignore) */
+mleaf_t *Mod_PointInLeaf(const float *p, model_t *model);  /* 048DB0 (esi = p, edi = model) */
+byte *Mod_LeafPVS(mleaf_t *leaf, model_t *model);          /* 03CF30 (eax = leaf, edx = model) */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax, ecx, edx) */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
