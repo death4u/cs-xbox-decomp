@@ -153,6 +153,26 @@ int UTIL_HumansInGame(int ignoreSpectators);
 /* subs.cpp */
 void FireTargets(const char *targetName, void *pActivator, void *pCaller, int useType, float value);
 void CBaseEntity_SUB_Remove(void *self);
+void CHintMessageQueue_Update(CHintMessageQueue *self, CBaseEntity *client);
+int CBaseDelay_Save(CBaseDelay *self, CSave *save);
+int CBaseDelay_Restore(CBaseDelay *self, CRestore *restore);
+void CBaseDelay_KeyValue(CBaseDelay *self, KeyValueData *pkvd);
+void CBaseEntity_SUB_UseTargets(CBaseEntity *self, CBaseEntity *pActivator, int useType, float value);
+void CBaseDelay_SUB_UseTargets(CBaseDelay *self, CBaseEntity *pActivator, int useType, float value);
+void CBaseDelay_DelayThink(CBaseDelay *self);
+CBaseDelay *GetClassPtr_CBaseDelay(entvars_t *pev);
+void SetMovedir(entvars_t *pev);
+int CBaseToggle_Save(CBaseToggle *self, CSave *save);
+int CBaseToggle_Restore(CBaseToggle *self, CRestore *restore);
+void CBaseToggle_KeyValue(CBaseToggle *self, KeyValueData *pkvd);
+void CBaseToggle_LinearMove(CBaseToggle *self, float destx, float desty, float destz, float flSpeed);
+void CBaseToggle_LinearMoveDone(CBaseToggle *self);
+void CBaseToggle_AngularMove(CBaseToggle *self, float destx, float desty, float destz, float flSpeed);
+void CBaseToggle_AngularMoveDone(CBaseToggle *self);
+void CBaseToggle_AxisDir(entvars_t *pev);
+/* career_tasks.cpp */
+void CCareerTaskManager_HandleEvent(void *self, int event);
+void GameEvents_OnCTsWin(void);
 /* client.cpp */
 int CMD_ARGC_(void);
 const char *CMD_ARGV_(int i);

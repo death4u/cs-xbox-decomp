@@ -306,3 +306,51 @@
 1231D0 CBasePlayer_SetCustomDecalFrames v c ecx:p:self eax:i:nFrames
 16F080 CBaseSpectator_SpectatorThink v c eax:p:self
 01D4D0 CLIENT_PrecacheEvent i c s:i:type s:s:psz
+# --- game.cpp, career_tasks.cpp
+14E260 GameDLLInit v c
+14EF80 CCareerTask_Reset v r ecx:p:self
+14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
+14F0B0 CEventTask_CEventTask p r eax:p:self edx:s:taskName ecx:s:mapName s:i:event
+14F0F0 CEventTask_OnEvent v r ecx:p:self s:s:mapName s:i:event
+14F120 CRoundTask_CRoundTask p r eax:p:self edx:s:taskName ecx:s:mapName s:i:killsNeeded
+14F160 CRoundTask_OnEvent v r ecx:p:self s:s:mapName s:i:event
+14F1E0 AddTask_f v c
+14F540 SetTask_f v c
+14F620 CareerTasks_OnBombDefused v c
+14F640 CareerTasks_OnHostageRescued v c
+14F660 CareerTasks_HandleEnemyKill v c eax:i:bKilledByHuman s:i:bWasBlind s:s:weaponName
+126950 CCareerTaskManager_FindMapInfo p r s:p:self s:s:mapName s:i:x
+1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
+126720 CCareerTaskManager_SetTaskComplete v r ebx:p:self s:s:mapName s:s:taskName s:b:complete
+040790 Con_Printf v c s:s:format
+03DC80 Q_atoi i c edx:s:string
+12A900 Bot_RegisterCvars v c
+# --- subs.cpp
+14F960 CHintMessageQueue_Update v r ecx:p:self s:p:client
+14FA70 CPointEntity_Spawn v r ecx:p:self
+14FA80 CNullEntity_Spawn v r ecx:p:self
+14FAC0 CBaseDMStart_KeyValue v r ecx:p:self s:p:pkvd
+14FB10 CBaseDMStart_IsTriggered i r ecx:p:self s:p:pActivator
+14FB30 CBaseEntity_UpdateOnRemove v c edx:p:self
+14FBF0 CBaseDelay_Save i r ecx:p:self s:p:save
+14FC50 CBaseDelay_Restore i r ecx:p:self s:p:restore
+14FC80 CBaseDelay_KeyValue v r ecx:p:self s:p:pkvd
+14FD00 CBaseEntity_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+14FDF0 CBaseDelay_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+14FFC0 SetMovedir v c eax:p:pev
+1500D0 CBaseDelay_DelayThink v r ecx:p:self
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
+150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
+150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
+150270 CBaseToggle_LinearMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+150370 CBaseToggle_LinearMoveDone v r ecx:p:self
+1503E0 CBaseToggle_AngularMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+1504E0 CBaseToggle_AngularMoveDone v r ecx:p:self
+150540 CBaseToggle_AxisDir v c ecx:p:pev
+1505C0 GetClassPtr_CNullEntity p c eax:p:pev
+150610 GetClassPtr_CBaseDMStart p c eax:p:pev
+150660 GetClassPtr_CBaseDelay p c eax:p:pev
+1506B0 ObjectCaps_DontSave i r ecx:p:self
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+12A210 CBaseEntity_Restore i r ecx:p:self s:p:restore
+15A310 CGlobalState_Find p c edx:p:self eax:i:globalname

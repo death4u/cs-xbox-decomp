@@ -414,3 +414,20 @@ virtual CBotManager 0 v ServerActivate
 virtual CBotManager 1 v ServerDeactivate
 virtual CBasePlayer 83 v PreThink
 virtual CBasePlayer 84 v PostThink
+
+class CCareerTask
+  0x0 void **vtbl
+  0x4 unsigned char m_bComplete
+  0x5 unsigned char m_bJustCompleted
+  0x8 const char *m_pszName
+  0xC char m_szMapName[12]
+# CEventTask: the event; CRoundTask: kills in this round
+  0x18 int m_event
+  0x18 int m_iKills
+  0x1C int m_iKillsNeeded
+  0x20 unsigned char m_bDied
+class CMapTaskInfo
+  0xC char m_szName[12]
+class CCareerTaskManager
+  0x8 CCareerTask **m_tasksBegin
+  0xC CCareerTask **m_tasksEnd

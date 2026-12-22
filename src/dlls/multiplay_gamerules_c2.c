@@ -46,7 +46,7 @@ BOOL Xbox_IsSinglePlayer(void);
 BOOL Xbox_IsTraining(void);
 void Xbox_StartRoundEndFade(int iWinStatus, float flTime);
 void NetGame_SendRoundEnd(void *self);
-void CCareerTaskManager_HandleEvent(void *self, int event);
+
 void VoiceManager_Update(void *self);
 char *Xbox_GetMapPath(char *buffer, int size);
 void Xbox_PlayMapAmbience(const char *map);
@@ -54,7 +54,7 @@ void NetGame_SendRoundStart(void *self);
 void ClearBodyQue(void);
 void CHostage_RePosition(CBaseEntity *self);
 void CLIENT_PlaybackEvent(int flags, edict_t *invoker, int eventindex, float delay, const float *origin, const float *angles, float f1, float f2, int i1, int i2, int b1, int b2);
-void GameEvents_OnCTsWin(void);
+
 void CVoiceGameMgr_ClientConnected(edict_t *pEdict);
 byte CVoiceGameMgr_ClientCommand(CVoiceGameMgr *self, CBasePlayer *pPlayer, const char *pcmd);
 void CVoiceGameMgr_UpdateMasks(CVoiceGameMgr *self);
