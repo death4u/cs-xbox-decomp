@@ -106,7 +106,7 @@ CBasePlayer *UTIL_GetClosestPlayer(const float *pos, float *distance)
             closePlayer = player;
         }
     }
-    if (distance) *distance = sqrt(closeDistSq);
+    if (distance) *distance = xsqrt(closeDistSq);
     return closePlayer;
 }
 
