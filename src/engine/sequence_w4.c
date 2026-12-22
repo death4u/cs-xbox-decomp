@@ -635,24 +635,24 @@ int Sequence_ParseSentenceLine(void)
     return 0;
 }
 
-/* 01B160: Sequence_ParseSentenceBlock - "{ lines }" */
-void Sequence_ParseSentenceBlock(void)
+/* 01B160: Sequence_ParseSentenceBlock - "{ lines }", returns the symbol after it */
+char Sequence_ParseSentenceBlock(void)
 {
     char symbol = Sequence_GetSymbol();
     if (symbol != '{')
         Sys_Error("Parsing error on line %d of %s.seq: expected '{' to start a\n new sentence block; found '%c' instead!", g_lineNum, g_sequenceParseFileName, symbol);
     while (!Sequence_ParseSentenceLine()) ;
-    Sequence_GetSymbol();
+    return Sequence_GetSymbol();
 }
 
-/* 01B1D0: Sequence_ParseGlobalDataBlock - "!Sentences { ... }" (the original returns ParseSentenceBlock's leftover eax,
- * or 0 after the error) */
-void Sequence_ParseGlobalDataBlock(void)
+/* 01B1D0: Sequence_ParseGlobalDataBlock - "!Sentences { ... }", returns the symbol after it */
+char Sequence_ParseGlobalDataBlock(void)
 {
     char token[256];
     Sequence_GetNameValueString(token);
-    if (!stricmp(token, "Sentences")) { Sequence_ParseSentenceBlock(); return; }
+    if (!stricmp(token, "Sentences")) return Sequence_ParseSentenceBlock();
     Sys_Error("Syntax error in file %s.seq on line %d: found global data block symbol '!' with unknown data type \"%s\"", g_sequenceParseFileName, g_lineNum, token);
+    return 0;
 }
 
 /* 01B250: Sequence_GetEntryForName (ecx = entryName) */
@@ -771,4 +771,44 @@ void Sequence_FlattenEntry(sequenceEntry_s *entry)
             lastCommand = cmd;
         }
     }
+}
+
+/* 01B740: Sequence_ParseBuffer (eax = buffer) */
+void Sequence_ParseBuffer(char *buffer, int bufferSize)
+{
+    g_lineNum = 1;
+    g_scan = buffer;
+    g_lineScan = buffer;
+    Sequence_StripComments(buffer, &bufferSize);
+    Sequence_ResetDefaults(&g_fileScopeDefaults, 0);
+    char symbol = Sequence_GetSymbol();
+    while (symbol) {
+        switch (symbol) {
+        case '$':
+            do symbol = Sequence_ParseModifier(&g_fileScopeDefaults); while (symbol == ',');
+            break;
+        case '%': symbol = Sequence_ParseEntry(); break;
+        case '!': symbol = Sequence_ParseGlobalDataBlock(); break;
+        default:
+            Sys_Error("Parsing error on line %d of %s.seq: At file scope, lines must begin with '$' (modifier) or '%%' (entry block) or '!' (sentence / global data block); found '%c'\n", g_lineNum, g_sequenceParseFileName, symbol);
+        }
+    }
+    Sequence_ExpandAllGosubs();
+    for (sequenceEntry_s *e = g_sequenceList; e; e = e->nextEntry) Sequence_FlattenEntry(e);
+}
+
+void *COM_LoadFile(const char *path, int usehunk, int *pLength); /* 03F540 */
+
+/* 01B8A0: Sequence_ParseFile (esi = fileName) (untested: loads sequences/<name>.seq through the file system) */
+void Sequence_ParseFile(const char *fileName, qboolean isGlobal)
+{
+    char filePath[256];
+    int fileSize;
+    char *d = g_sequenceParseFileName;
+    while (*fileName) *d++ = *fileName++;
+    *d = 0;
+    g_isGlobalSequence = isGlobal;
+    sprintf(filePath, "sequences/%s.seq", g_sequenceParseFileName);
+    char *buffer = COM_LoadFile(filePath, 2, &fileSize);
+    if (buffer) Sequence_ParseBuffer(buffer, fileSize);
 }

@@ -189,7 +189,7 @@ def _sblock(r, u):
 CASES += [
     dict(orig=0x01AF80, new='Sequence_AddSentenceToGroup', args=_addsent, orig_regs={'ecx': 0, 'eax': 1}, out=SENT, n=200),
     dict(orig=0x01B060, new='Sequence_ParseSentenceLine', args=_sline, out=SCAN + SENT, ret='eax', n=300),
-    dict(orig=0x01B160, new='Sequence_ParseSentenceBlock', args=_sblock, out=SCAN + SENT, n=300),
+    dict(orig=0x01B160, new='Sequence_ParseSentenceBlock', args=_sblock, out=SCAN + SENT, ret='eax_lo8', n=300),
 ]
 EB = SCRATCH + 0x5000
 ENAMES = ['intro', 'Alpha', 'b2', 'loop_x', 'END']
@@ -241,7 +241,7 @@ def _flatten(r, u):
         c = struct.unpack('<I', u.mem_read(c + 0x58, 4))[0]
     return [EB]
 CASES += [
-    dict(orig=0x01B1D0, new='Sequence_ParseGlobalDataBlock', args=_gdb, out=SCAN + SENT, n=100),
+    dict(orig=0x01B1D0, new='Sequence_ParseGlobalDataBlock', args=_gdb, out=SCAN + SENT, ret='eax_lo8', n=100),
     dict(orig=0x01B250, new='Sequence_GetEntryForName', args=_gefn, orig_regs={'ecx': 0}, ret='eax', n=200),
     dict(orig=0x01B2C0, new='Sequence_CopyCommand', args=_copycmd, out=EOUT, ret='eax', n=200),
     dict(orig=0x01B590, new='Sequence_CopyCommandList', args=_copylist, orig_regs={'eax': 0}, out=EOUT, ret='eax', n=200),
@@ -249,3 +249,28 @@ CASES += [
     dict(orig=0x01B6B0, new='Sequence_ExpandAllGosubs', args=_expandall, out=EOUT, n=300),
     dict(orig=0x01B6E0, new='Sequence_FlattenEntry', args=_flatten, orig_regs={'eax': 0}, out=EOUT + [(0x7D6D60, 0x5C, 'bytes')], n=300),
 ]
+
+import re
+def seqfile(r):
+    names = r.sample(['intro', 'Alpha', 'b2', 'loop_x', 'END', 'mid'], r.randrange(0, 5)); out = []
+    parts = []
+    for i, n in enumerate(names):
+        body = block(r)
+        # gosubs only to earlier entries (no cycles, no self)
+        if i and r.random() < 0.5: body += '@' + r.choice(names[:i]) + '\n'
+        if i and r.random() < 0.3: body += '#gosub = ' + r.choice(names[:i]) + '\n'
+        body = re.sub(r'(repeat\s*=\s*)-', r'\1', body, flags=re.I)
+        body = re.sub(r'(gosub\s*=\s*)[^\s,]+', lambda m: m.group(1) + (r.choice(names[:i]) if i else 'x'), body, flags=re.I)
+        body = re.sub(r'@[^\s,]+', lambda m: '@' + (r.choice(names[:i]) if i else ''), body)
+        if not i: body = re.sub(r'gosub', 'sound', body, flags=re.I)
+        if not i: body = re.sub(r'@[^\n]*\n', '', body)
+        parts.append('%' + n + ' {\n' + body.replace('/', '_') + '}\n')
+    if r.random() < 0.5: parts.insert(0, '$' + line(r, MODS)[:-2].replace('/', '_') + '\n')
+    if r.random() < 0.5: parts.append('!Sentences {\n' + ''.join(sline(r) for _ in range(r.randrange(3))).replace('/', '_') + '}\n')
+    if r.random() < 0.5: parts.insert(r.randrange(len(parts) + 1), '// comment %x\n/* block\n comment */\n')
+    return ''.join(parts)
+def _pbuf(r, u):
+    patch_heap(u); u.mem_write(0x551838, b'\0' * 16)
+    s = seqfile(r).encode(); u.mem_write(SCRATCH + 0x8000, s + b'\0')
+    return [SCRATCH + 0x8000, len(s)]
+CASES += [dict(orig=0x01B740, new='Sequence_ParseBuffer', args=_pbuf, orig_regs={'eax': 0}, out=[(0x551830, 0x18, 'bytes'), (0x7D6D60, 0xC0, 'bytes'), (SCRATCH + 0xC000, 0x3F00, 'bytes')], n=300)]
