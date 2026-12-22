@@ -1441,3 +1441,15 @@ void PM_PlayerMove(int server)
         break;
     }
 }
+
+#define FL_ONGROUND 0x200
+
+/* 1A5B20: PM_Move: the game's entry point for one usercmd */
+void PM_Move(playermove_t *ppmove, int server)
+{
+    pmove = ppmove;
+    PM_PlayerMove(server != 0);
+    if (pmove->onground != -1) pmove->flags |= FL_ONGROUND;
+    else pmove->flags &= ~FL_ONGROUND;
+    if (!pmove->multiplayer && pmove->movetype == MOVETYPE_WALK) pmove->friction = 1.0f;
+}
