@@ -4,6 +4,7 @@ import struct
 E = [SCRATCH + 0x400 * i for i in range(8)]
 MOD, CN, PL, ARG = SCRATCH + 0x2000, SCRATCH + 0x2200, SCRATCH + 0x2400, SCRATCH + 0x2800
 NODES, LEAFS, BPL, WMOD = SCRATCH + 0x3000, SCRATCH + 0x3600, SCRATCH + 0x3E00, SCRATCH + 0x4000
+MOD2 = SCRATCH + 0x5000
 def _size(r):
     return r.choice([r.uniform(0, 8), 8.0, r.uniform(8, 36), 36.0, r.uniform(36, 80)])
 def _hullforbsp(r, u):
@@ -25,7 +26,7 @@ def _areanode(r, u):
 def _touchlinks(r, u):
     nodes = area_tree(r, u)
     brush_model(r, u, MOD, CN, PL); wr_u(u, SV_MODELS + 4, MOD)
-    wr_u(u, SV_MODELS + 8, MOD + 0x200); wr_i(u, MOD + 0x244, 3)   # a studio model
+    wr_u(u, SV_MODELS + 8, MOD2); wr_i(u, MOD2 + 0x44, 3)   # a studio model
     ent = edict(r, u, E[0], origin=[r.uniform(-150, 150) for _ in range(3)], size=[r.uniform(4, 100) for _ in range(3)])
     wr_i(u, ent + O['groupinfo'], r.choice([0, 0, 1, 2, 3]))
     wr_i(u, GROUPOP, r.choice([0, 1, 2]))
@@ -67,4 +68,47 @@ CASES = [
     dict(orig=0x0B78A0, new='SV_FindTouchedLeafs', args=_leafs, out=[(E[0] + 0x10, 0x68, 'bytes'), (ARG, 4, 'bytes')], n=400),
     dict(orig=0x0B79C0, new='SV_LinkEdict', args=_linkedict, orig_regs={'esi': 0},
          out=[(E[0], 0x80, 'bytes'), ANODES, (LOG, 0x80, 'bytes'), (0x55203C, 4, 'bytes')], n=400),
+]
+def _linkcontents(r, u):
+    nodes = area_tree(r, u)
+    brush_model(r, u, MOD, CN, PL); wr_u(u, SV_MODELS + 4, MOD)
+    wr_u(u, SV_MODELS + 8, MOD2); wr_i(u, MOD2 + 0x44, 3)
+    wr_i(u, GROUPOP, r.choice([0, 1, 2])); wr_i(u, 0x551EC8, r.choice([0, 1, 2, 3]))
+    for i in range(1, 8):
+        t = edict(r, u, E[i], origin=[r.uniform(-200, 200) for _ in range(3)], size=[r.uniform(100, 400) for _ in range(3)])
+        wr_i(u, t + O['solid'], r.choice([0, 0, 0, 2])); wr_i(u, t + O['groupinfo'], r.choice([0, 0, 1, 2, 3]))
+        wr_i(u, t + O['modelindex'], r.choice([0, 1, 1, 1, 2])); wr_i(u, t + O['skin'], r.randrange(-20, 0))
+        insert_before(u, t + 0x8, r.choice(nodes) + 0x18)
+    p = [r.uniform(-200, 200) for _ in range(3)]
+    if r.random() < 0.2: p[r.randrange(2)] = 0.0
+    wr_f(u, ARG, *p)
+    return [nodes[0], ARG]
+def _pointcontents(r, u):
+    a = _linkcontents(r, u)
+    wr_u(u, SV_WORLDMODEL, WMOD); rand_clip_hull(r, u, WMOD + 0xD0, SCRATCH + 0x4800, SCRATCH + 0x4A00)
+    cn = SCRATCH + 0x4800   # some current contents
+    for i in range(30):
+        if r.random() < 0.2: u.mem_write(cn + 8 * i + 4 + 2 * r.randrange(2), struct.pack('<h', r.randrange(-15, -8)))
+    return [ARG]
+def _clip(r, u, single):
+    init_box_hull(u)
+    brush_model(r, u, MOD, CN, PL); wr_u(u, SV_MODELS + 4, MOD)
+    wr_u(u, SV_MODELS + 8, MOD2); wr_i(u, MOD2 + 0x44, 1)    # a sprite: box hull
+    ent = edict(r, u, E[0], size=[r.uniform(10, 200) for _ in range(3)])
+    bsp = r.random() < 0.6
+    wr_i(u, ent + O['modelindex'], 1 if bsp else 2); wr_i(u, ent + O['solid'], 4 if bsp else r.choice([2, 3]))
+    wr_i(u, ent + O['movetype'], 7)
+    if r.random() < 0.6: wr_f(u, ent + O['angles'], *[r.choice([0.0, r.uniform(-180, 180)]) for _ in range(3)])
+    mins = [-r.choice([0, 2, 16, 32]) for _ in range(3)]; maxs = [-x for x in mins]
+    st = [r.uniform(-300, 300) for _ in range(3)]; en = [r.uniform(-300, 300) for _ in range(3)]
+    wr_f(u, ARG, *st, *mins, *maxs, *en)
+    if single: return [ent, ARG, ARG + 12, ARG + 24, ARG + 36, ARG + 0x40]
+    return [ARG + 0x40, ent, ARG, ARG + 12, ARG + 24, ARG + 36]
+CASES += [
+    dict(orig=0x0B7C00, new='SV_LinkContents', args=_linkcontents, ret='eax', n=400),
+    dict(orig=0x0B7DC0, new='SV_PointContents', args=_pointcontents, orig_regs={'eax': 0}, ret='eax', n=400),
+    dict(orig=0x0B8240, new='SV_SingleClipMoveToEntity', args=lambda r, u: _clip(r, u, True), orig_regs={'edx': 3, 'ebx': 5},
+         out=TRACE_OUT(ARG + 0x40), n=600),
+    dict(orig=0x0B8720, new='SV_ClipMoveToEntity', args=lambda r, u: _clip(r, u, False), orig_regs={'edx': 2, 'ecx': 3, 'eax': 5},
+         out=TRACE_OUT(ARG + 0x40), n=300),
 ]

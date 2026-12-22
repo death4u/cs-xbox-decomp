@@ -91,3 +91,16 @@ def area_tree(r, u, base=AREANODES, depth=2, mins=(-400, -400, -400), maxs=(400,
     mk(0, mins, maxs)
     wr_i(u, NUMAREANODES, len(out))
     return out
+def init_box_hull(u):
+    """what SV_InitBoxHull leaves in box_hull / box_clipnodes / box_planes / beam_hull"""
+    BOX_HULL, BOX_CN, BOX_PL, BEAM_HULL, BEAM_PL = 0x525740, 0x525710, 0x525768, 0x525670, 0x525698
+    cn = b''; pl = b''; bpl = b''
+    for i in range(6):
+        side = i & 1; ch = [0, 0]; ch[side] = -1; ch[side ^ 1] = i + 1 if i != 5 else -2
+        cn += struct.pack('<ihh', i, *ch)
+        nrm = [0.0] * 3; nrm[i >> 1] = 1.0
+        pl += struct.pack('<4fBBxx', *nrm, 0.0, i >> 1, 0); bpl += struct.pack('<4fBBxx', 0, 0, 0, 0, 5, 0)
+    u.mem_write(BOX_CN, cn); u.mem_write(BOX_PL, pl); u.mem_write(BEAM_PL, bpl)
+    u.mem_write(BOX_HULL, struct.pack('<IIii6f', BOX_CN, BOX_PL, 0, 5, *[0.0] * 6))
+    u.mem_write(BEAM_HULL, struct.pack('<IIii6f', BOX_CN, BEAM_PL, 0, 5, *[0.0] * 6))
+TRACE_OUT = lambda a: [(a, 0x10, 'bytes'), (a + 0x10, 0x20, 'f32'), (a + 0x30, 8, 'bytes')]

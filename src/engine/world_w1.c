@@ -212,3 +212,157 @@ void SV_LinkEdict(edict_t *ent, int touch_triggers)
         sv_touchlinks_busy = 0;
     }
 }
+
+GLOBAL(int, g_groupmask);                       /* 551EC8 */
+extern float vec3_origin[3];
+
+/* 0B7C00: SV_LinkContents: contents of the SOLID_NOT brush entities (func_water...) at pos, -1 when none */
+int SV_LinkContents(areanode_t *node, const float *pos)
+{
+    for (;;) {
+        link_t *l, *next;
+        for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next) {
+            next = l->next;
+            edict_t *touch = EDICT_FROM_AREA(l);
+            if (touch->v.solid != SOLID_NOT) continue;
+            if (touch->v.groupinfo) {
+                if (g_groupop == 0) { if (!(touch->v.groupinfo & g_groupmask)) continue; }
+                else if (g_groupop == 1 && (touch->v.groupinfo & g_groupmask)) continue;
+            }
+            model_t *mod = sv_models[touch->v.modelindex];
+            if (!mod || mod->type != mod_brush) continue;
+            if (pos[0] > touch->v.absmax[0] || pos[1] > touch->v.absmax[1] || pos[2] > touch->v.absmax[2] ||
+                pos[0] < touch->v.absmin[0] || pos[1] < touch->v.absmin[1] || pos[2] < touch->v.absmin[2]) continue;
+            float offset[3], test[3];
+            hull_t *hull = SV_HullForBsp(touch, vec3_origin, vec3_origin, offset);
+            test[0] = pos[0] - offset[0];
+            test[1] = pos[1] - offset[1];
+            test[2] = pos[2] - offset[2];
+            if (SV_HullPointContents(hull, hull->firstclipnode, test) != CONTENTS_EMPTY) return touch->v.skin;
+        }
+        if (node->axis == -1) return -1;
+        if (pos[node->axis] > node->dist) node = node->children[0];
+        else if (pos[node->axis] < node->dist) node = node->children[1];
+        else return -1;
+    }
+}
+
+#define CONTENTS_WATER -3
+#define CONTENTS_CURRENT_0 -9
+#define CONTENTS_CURRENT_DOWN -14
+
+/* 0B7DC0: SV_PointContents (eax = p) */
+int SV_PointContents(const float *p)
+{
+    int cont = SV_HullPointContents(&sv_worldmodel->hulls[0], 0, p);
+    if (cont <= CONTENTS_CURRENT_0 && cont >= CONTENTS_CURRENT_DOWN) cont = CONTENTS_WATER;
+    else if (cont == CONTENTS_SOLID) return CONTENTS_SOLID;
+    int entityContents = SV_LinkContents(sv_areanodes, p);
+    return entityContents != -1 ? entityContents : cont;
+}
+
+/* 067460: AngleVectorsTranspose (eax = angles, ecx = forward, edx = right, esi = up): the rows of AngleVectors'
+ * matrix transposed.  cos(yaw) stays on the x87 stack. */
+void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up)
+{
+    xreal ay = (xreal)angles[YAW] * (M_PI * 2 / 360);
+    float sy = (float)sin(ay);
+    xreal cy = cos(ay);
+    xreal ap = (xreal)angles[PITCH] * (M_PI * 2 / 360);
+    float sp = (float)sin(ap), cp = (float)cos(ap);
+    xreal ar = (xreal)angles[ROLL] * (M_PI * 2 / 360);
+    float sr = (float)sin(ar), cr = (float)cos(ar);
+    if (forward) {
+        forward[0] = (float)(cp * cy);
+        forward[1] = (float)((xreal)sr * sp * cy - (xreal)cr * sy);
+        forward[2] = (float)((xreal)cr * sp * cy + (xreal)sr * sy);
+    }
+    if (right) {
+        right[0] = (float)((xreal)cp * sy);
+        right[1] = (float)((xreal)sr * sp * sy + (xreal)cr * cy);
+        right[2] = (float)((xreal)cr * sp * sy - (xreal)sr * cy);
+    }
+    if (up) {
+        up[0] = -sp;
+        up[1] = (float)((xreal)sr * cp);
+        up[2] = (float)((xreal)cr * cp);
+    }
+}
+
+hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls);
+GLOBAL(int, studio_hull_hitgroup[128]);         /* 4C7148: hitgroup of each hull SV_HullForStudioModel returned */
+
+/* x87 order of the rotations into and out of an entity's frame */
+static void RotateIn(float *v, const float *forward, const float *right, const float *up)
+{
+    float s0 = v[0], s1 = v[1], s2 = v[2];
+    v[0] = (float)(((xreal)forward[2] * s2 + (xreal)forward[1] * s1) + (xreal)forward[0] * s0);
+    v[1] = (float)-(((xreal)right[0] * s0 + (xreal)right[2] * s2) + (xreal)right[1] * s1);
+    v[2] = (float)(((xreal)up[1] * s1 + (xreal)up[0] * s0) + (xreal)up[2] * s2);
+}
+static float Dot3x(const float *a, float n0, float n1, float n2)
+{
+    return (float)(((xreal)a[2] * n2 + (xreal)a[1] * n1) + (xreal)a[0] * n0);
+}
+
+/* 0B8240: SV_SingleClipMoveToEntity (ebx = trace, edx = maxs; ent, start, mins, end on the stack) */
+void SV_SingleClipMoveToEntity(edict_t *ent, const float *start, const float *mins, const float *maxs, const float *end, trace_t *trace)
+{
+    float offset[3], start_l[3], end_l[3], forward[3], right[3], up[3];
+    int numhulls, rotated, closest = 0;
+    hull_t *hull;
+    Q_memset(trace, 0, sizeof(*trace));
+    trace->fraction = 1.0f;
+    trace->allsolid = 1;
+    trace->endpos[0] = end[0]; trace->endpos[1] = end[1]; trace->endpos[2] = end[2];
+    if (sv_models[ent->v.modelindex]->type == mod_studio)
+        hull = SV_HullForStudioModel(ent, mins, maxs, offset, &numhulls);
+    else {
+        hull = SV_HullForEntity(ent, mins, maxs, offset);
+        numhulls = 1;
+    }
+    for (int i = 0; i < 3; i++) { start_l[i] = start[i] - offset[i]; end_l[i] = end[i] - offset[i]; }
+    if (ent->v.solid == SOLID_BSP && (ent->v.angles[0] != 0.0f || ent->v.angles[1] != 0.0f || ent->v.angles[2] != 0.0f)) {
+        rotated = 1;
+        AngleVectors(ent->v.angles, forward, right, up);
+        RotateIn(start_l, forward, right, up);
+        RotateIn(end_l, forward, right, up);
+    } else rotated = 0;
+    if (numhulls == 1) SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.0f, 1.0f, start_l, end_l, trace);
+    else {
+        for (int i = 0; i < numhulls; i++) {
+            trace_t testtrace;
+            Q_memset(&testtrace, 0, sizeof(testtrace));
+            testtrace.endpos[0] = end[0]; testtrace.endpos[1] = end[1]; testtrace.endpos[2] = end[2];
+            testtrace.fraction = 1.0f;
+            testtrace.allsolid = 1;
+            SV_RecursiveHullCheck(&hull[i], hull[i].firstclipnode, 0.0f, 1.0f, start_l, end_l, &testtrace);
+            if (i == 0 || testtrace.allsolid || testtrace.startsolid || testtrace.fraction < trace->fraction) {
+                int startsolid = trace->startsolid;
+                *trace = testtrace;
+                if (startsolid) trace->startsolid = 1;
+                closest = i;
+            }
+        }
+        trace->hitgroup = studio_hull_hitgroup[closest];
+    }
+    if (trace->fraction != 1.0) {
+        if (rotated) {
+            AngleVectorsTranspose(ent->v.angles, forward, right, up);
+            float n0 = trace->plane.normal[0], n1 = trace->plane.normal[1], n2 = trace->plane.normal[2];
+            trace->plane.normal[0] = Dot3x(forward, n0, n1, n2);
+            trace->plane.normal[1] = Dot3x(right, n0, n1, n2);
+            trace->plane.normal[2] = Dot3x(up, n0, n1, n2);
+        }
+        for (int i = 0; i < 3; i++) trace->endpos[i] = (float)(((xreal)end[i] - start[i]) * trace->fraction + start[i]);
+    }
+    if (trace->fraction < 1.0 || trace->startsolid) trace->ent = ent;
+}
+
+/* 0B8720: SV_ClipMoveToEntity (edx = start, ecx = mins, eax = end; ent, maxs on the stack; returns the trace) */
+trace_t SV_ClipMoveToEntity(edict_t *ent, const float *start, const float *mins, const float *maxs, const float *end)
+{
+    trace_t goodtrace;
+    SV_SingleClipMoveToEntity(ent, start, mins, maxs, end, &goodtrace);
+    return goodtrace;
+}

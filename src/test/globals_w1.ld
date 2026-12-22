@@ -9,3 +9,5 @@ g_groupop = 0x551ECC;
 sv_touchlinks_busy = 0x55203C;
 sv_areanodes = 0x5E0F80;
 sv_numareanodes = 0x5E1380;
+g_groupmask = 0x551EC8;
+studio_hull_hitgroup = 0x4C7148;
