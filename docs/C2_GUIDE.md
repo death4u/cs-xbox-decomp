@@ -5,6 +5,7 @@ You are agent N; your worktree is /home/claude/csdecomp-c2-N on branch c2-N. Onl
 another worktree, never push. Every 3-4 rounds take over the others' work: commit, `git merge chat2` into your branch, resolve, build, run your
 tests, commit. (`git checkout --ours docs/progress.tsv` if it conflicts.) The agent whose sub-range contains an address decides its name, argument
 order and return type; everybody else adapts their signature lines AND calls. Look in src/test/sigs_c2*.txt before naming a foreign function.
+`python3 tools/sig_clash.py` after a merge lists every disagreement at once. Do not edit another agent's files except to adapt names to the owner's.
 
 ## Files you write
 | what | where |
@@ -22,7 +23,8 @@ commit of its own, and say so in the report. Generated, never edited or committe
 with the place where the original expects them (LTCG register or `s` = next stack slot).
 Read the convention off the disassembly of the function AND a caller. The line gives you: the test's calling convention, a weak C
 entry point (thunk) so your C can call functions nobody has decompiled yet, and e.stub(). Methods: `Class_Method`, `self` first.
-Virtual methods are thiscall: `ecx:p:self`, stack arguments, `r`. Vector results: hidden result pointer (`s:o:result`), returned in eax.
+`self` comes first also when it is on the stack and another argument in a register
+(`123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced`). Virtual methods are thiscall: `ecx:p:self`, stack arguments, `r`. Vector results: hidden result pointer (`s:o:result`), returned in eax.
 A by-value Vector argument is 3 floats. Double arguments are type `d`.
 Name every function as ReGameDLL/HLSDK does (docs/names_strings.tsv is a guess by strings and often wrong for the exact method;
 docs/virtual_names_c2.tsv and docs/entities_c2.tsv come from the vtables and are reliable; "shared or folded" lists several users).
@@ -37,6 +39,8 @@ control flow, no gotos copied from Ghidra, no FUN_xxx, no magic addresses (globa
 `/* 119250: BuyZoneIcon_Set */`. Do not define functions outside your sub-range, even tiny ones; give them a signature line instead.
 strcmp/strlen/strcpy were inlined by the compiler: use strcmp_, strlen_, strcpy_, FStrEq. __ftol2 is a plain (int) cast. The stack
 cookie (call 239001) is dropped. SEH prologues (fs:[0]) are dropped. Uninlined Vector operators are written out.
+The test build rounds like C on the x87 says (-fexcess-precision=standard, tools/fconst.pl): expressions are evaluated at 80 bits, every
+assignment to `float`, cast and constant rounds to its type.
 Float math: `xreal` for intermediates that stay on the x87 stack, `float` where the original stores to memory.
 
 ## Tests (tests/c2lib.py, examples tests/test_player_c2.py, tests/test_sound_c2.py)

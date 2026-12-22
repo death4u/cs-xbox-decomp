@@ -21,7 +21,7 @@ enum { kRenderNormal, kRenderTransColor, kRenderTransTexture, kRenderGlow, kRend
 #define FCAP_MUST_SPAWN 0x4
 #define FCAP_DONT_SAVE 0x80000000
 
-GLOBAL(int, g_fClientSide);                    /* 7D6D4C: nonzero while the client DLL runs shared code: no engine side effects */
+GLOBAL(int, g_bClientDllCall);                    /* 7D6D4C: nonzero while the client DLL runs shared code: no engine side effects */
 GLOBAL(CGlobalState, gGlobalState);               /* 562318 */
 GLOBAL(TYPEDESCRIPTION, gEntvarsDescription[87]); /* 37CE90 */
 #define ENTVARS_COUNT 87
@@ -54,16 +54,16 @@ static inline void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
 }
 
 /* engine calls that are skipped while the client DLL runs the shared code */
-static inline int PRECACHE_MODEL(const char *name) { return g_fClientSide ? 0 : g_engfuncs.pfnPrecacheModel(name); }
-static inline void PRECACHE_SOUND(const char *name) { if (!g_fClientSide) g_engfuncs.pfnPrecacheSound(name); }
-static inline void SET_MODEL(edict_t *ed, const char *name) { if (!g_fClientSide) g_engfuncs.pfnSetModel(ed, name); }
-static inline void SET_ORIGIN(edict_t *ed, const float *org) { if (!g_fClientSide) g_engfuncs.pfnSetOrigin(ed, org); }
+static inline int PRECACHE_MODEL(const char *name) { return g_bClientDllCall ? 0 : g_engfuncs.pfnPrecacheModel(name); }
+static inline void PRECACHE_SOUND(const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnPrecacheSound(name); }
+static inline void SET_MODEL(edict_t *ed, const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnSetModel(ed, name); }
+static inline void SET_ORIGIN(edict_t *ed, const float *org) { if (!g_bClientDllCall) g_engfuncs.pfnSetOrigin(ed, org); }
 
 /* UTIL_TraceLine: the client DLL has a version of its own that hits everything */
 void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
 static inline void UTIL_TraceLine(const float *start, const float *end, int ignoreMonsters, edict_t *ignore, TraceResult *tr)
 {
-    if (g_fClientSide) ClientSide_TraceLine(start, end, tr);
+    if (g_bClientDllCall) ClientSide_TraceLine(start, end, tr);
     else g_engfuncs.pfnTraceLine(start, end, ignoreMonsters, ignore, tr);
 }
 /* CBaseEntity::ShouldToggle: does the use type change the current state? */

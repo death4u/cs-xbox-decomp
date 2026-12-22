@@ -1,5 +1,5 @@
 /* globals_c22.ld */
-PROVIDE(g_fClientSide = 0x7D6D4C);
+PROVIDE(g_bClientDllCall = 0x7D6D4C);
 PROVIDE(gGlobalState = 0x562318);
 PROVIDE(gEntvarsDescription = 0x37CE90);
 PROVIDE(gFunctionTable = 0x37BDB0);

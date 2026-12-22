@@ -1,0 +1,116 @@
+# sigs_c24.txt: bots, navigation mesh, hostage, func_break, buttons, triggers
+# --- callees outside 0x160000-0x18C000
+11F040 CBasePlayer_Spawn v r ecx:p:self
+117EB0 CBasePlayer_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+13F2F0 ClientCommand v c s:p:pEntity
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+# --- bot.cpp
+1682B0 CBot_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1682C0 CBot_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+1682D0 CBot_Run v r ecx:p:self
+1682E0 CBot_Walk v r ecx:p:self
+1682F0 CBot_CBot p c eax:p:self
+168350 CBot_Spawn v r ecx:p:self
+1683E0 CBot_GetAutoaimVector p r ecx:p:self s:o:result s:f:flDelta
+168460 CBot_SetModel v r ecx:p:self s:s:modelName
+1684A0 CBot_BotThink v c esi:p:self
+168520 CBot_MoveForward v r ecx:p:self
+168570 CBot_MoveBackward v r ecx:p:self
+1685C0 CBot_StrafeLeft v r ecx:p:self
+168620 CBot_StrafeRight v r ecx:p:self
+168670 CBot_Jump b r ecx:p:self s:b:mustJump
+168700 CBot_IsJumping b c ecx:p:self
+168740 CBot_Crouch v r ecx:p:self
+168750 CBot_StandUp v r ecx:p:self
+168760 CBot_UseEnvironment v r ecx:p:self
+168770 CBot_PrimaryAttack v r ecx:p:self
+168780 CBot_ClearPrimaryAttack v r ecx:p:self
+168790 CBot_TogglePrimaryAttack v r ecx:p:self
+1687C0 CBot_SecondaryAttack v r ecx:p:self
+1687D0 CBot_Reload v r ecx:p:self
+1687E0 CBot_GetActiveWeaponAmmoRatio f c eax:p:self
+168820 CBot_IsActiveWeaponClipEmpty b c eax:p:self
+168840 CBot_IsActiveWeaponOutOfAmmo b c edx:p:self
+168870 CBot_IsUsingScope b c eax:p:self
+168890 CBot_TurnTowardPoint v r ecx:p:self s:v:point
+1688F0 CBot_AimAtPoint v r ecx:p:self s:v:point
+168970 CBot_ExecuteCommand v r ecx:p:self
+168A20 CBot_ClientCommand v r s:p:self eax:s:cmd ecx:s:arg1 edx:s:arg2 s:s:arg3
+168A70 CBot_IsEnemy b r s:p:self esi:p:pEntity
+168AB0 CBot_GetEnemiesRemaining i r s:p:self
+168BB0 CBot_GetFriendsRemaining i r s:p:self
+168CB0 CBot_IsLocalPlayerWatchingMe b c eax:p:self
+168D40 CBot_PrintIfWatched v c esi:p:self s:s:format
+14AC10 UTIL_VecToAngles p c esi:o:result ecx:v:vec
+# --- hostage_localnav.cpp
+168E60 CLocalNav_CLocalNav p c esi:p:self edi:p:pOwner
+168F00 CLocalNav_dtor p r ecx:p:self s:i:flags
+168F30 CLocalNav_AddNode i r ecx:p:self s:i:nindexParent edx:v:vecLoc s:i:offsetX s:i:offsetY s:b:bDepth
+168F90 CLocalNav_AddPathNodes v c ebx:p:self edi:i:nindexSource esi:i:fNoMonsters
+169000 CLocalNav_AddPathNode v r s:p:self s:i:nindexSource s:i:offsetX s:i:offsetY s:i:fNoMonsters
+169200 CLocalNav_GetBestNode i c eax:p:self ebx:v:vecDest
+1692E0 CLocalNav_SetupPathNodes i c esi:p:self ecx:i:nindex edx:p:vecNodes
+169320 CLocalNav_GetFurthestTraversableNode i r s:p:self s:v:vecStartingLoc eax:p:vecNodes ebx:i:nTotalNodes s:i:fNoMonsters
+169360 CLocalNav_FindPath i r s:p:self eax:v:vecStart s:p:vecDest s:f:flTargetRadius s:i:fNoMonsters
+169700 CLocalNav_FindDirectPath i r esi:p:self ecx:v:vecStart eax:v:vecDest s:f:flTargetRadius s:i:fNoMonsters
+169900 CLocalNav_PathClear i r edi:p:self s:v:vecOrigin s:v:vecDest edx:i:fNoMonsters esi:p:tr
+169970 CLocalNav_PathTraversable i r s:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters
+169D50 CLocalNav_SlopeTraversable i r ecx:p:self s:v:vecSource ebx:p:vecDest s:i:fNoMonsters eax:p:tr
+169EB0 CLocalNav_StepTraversable i r edx:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters ecx:p:tr
+16A000 CLocalNav_StepJumpable i r edx:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters ecx:p:tr
+16A1A0 CLocalNav_Think v c
+16A2E0 CLocalNav_RequestNav v c eax:p:pCaller
+16A3C0 CLocalNav_HostagePrethink v c
+16A410 CHostage_GetClassPtr p c eax:p:pev
+160EF0 CONSOLE_ECHO v c s:s:format
+171110 CHostage_NavReady v c edi:p:self
+171770 CHostage_PreThink v c eax:p:self
+# --- bot_util.cpp
+1605D0 NormalizeAnglePositive f c s:f:angle
+160620 UTIL_ClientsInGame i c
+1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
+1607B0 UTIL_BotsInGame i c
+160860 UTIL_KickBotFromTeam b c s:i:kickTeam
+160A20 UTIL_IsTeamAllBots b c s:i:team
+160AE0 UTIL_GetClosestPlayer p c s:v:pos s:p:distance
+160C10 UTIL_IsVisibleToTeam b c s:v:spot s:i:team
+160D30 UTIL_GetLocalPlayer p c
+160D70 UTIL_DrawBeamPoints v c s:f:x1 s:f:y1 s:f:z1 s:f:x2 s:f:y2 s:f:z2 s:i:iLifetime s:b:bRed s:b:bGreen s:b:bBlue
+160F20 InitBotTrig v c
+160F50 BotSIN f c s:f:angle
+1615C0 Extent_Contains i c edx:v:self ecx:v:pos
+161620 GetDifficultyLevel i c
+14B4A0 UTIL_VarArgs s c s:s:format s:i s:i s:i s:i
+171A50 Vector2D_IsLengthLessThan b r eax:v:self s:f:length
+171A80 Vector2D_NormalizeInPlace f c ecx:p:self
+171AD0 Vector_IsLengthLessThan b r eax:v:self s:f:length
+171B10 Vector_IsLengthGreaterThan b r eax:v:self s:f:length
+171B50 IsSecondaryWeaponItem i c eax:p:item
+171B80 CBasePlayer_IsProtectedByShield i c ecx:p:self
+171BC0 IsNotDead b c eax:p:entity
+171BE0 OppositeDirection i c eax:i:dir
+171C20 DirectionToAngle f c eax:i:dir
+171C60 AngleToDirection i c s:f:angle
+171D10 NormalizeAngle f c s:f:angle
+171D60 VectorsAreEqual b c edx:v:a ecx:v:b s:f:tolerance
+171DA0 GetBotNameSkill f c edi:s:name
+158DD0 Vector_NormalizeInPlace f c ecx:p:self
+# --- cs_bot.h / cs_bot.cpp
+171E20 CBot_IsActiveWeaponReloading b c eax:p:self
+171E50 CBot_IsPlayerFacingMe b c eax:p:self edx:p:pOther
+171F00 CBot_IsPlayerLookingAtMe b c eax:p:self esi:p:pOther
+171FC0 CCSBotManager_GetRandomZone p c esi:p:self
+171FE0 CCSBotManager_AllowFriendlyFireDamage b c
+1720D0 CCSBot_GetSurpriseDelay f c ecx:p:self
+172100 CCSBot_SetTask v c ecx:p:self edx:i:task eax:p:pEntity
+172140 CCSBot_IsNoiseHeard b c ecx:p:self
+172180 CCSBot_GetEnemy p c ecx:p:self
+1721A0 CCSBot_IsLookingAtSpot b r eax:p:self s:i:pri
+1721C0 CCSBot_IsViewMoving b r ecx:p:self s:f:angleVelThreshold
+172220 CCSBot_IsEnemyPartVisible b r eax:p:self s:b:part
+172250 CCSBot_GetZoomLevel i c eax:p:self
+172280 CCSBot_GetFeetZ f c eax:p:self
+1722B0 CCSBot_IsAwareOfEnemyDeath b c esi:p:self
+172320 CCSBot_IsNotMoving b c eax:p:self
+172360 CCSBot_GetEyePosition p c ecx:p:self

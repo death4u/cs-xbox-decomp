@@ -206,3 +206,4 @@ class CBasePlayer : CBaseMonster
   0x888 int m_iGaitsequence
   0x8A0 float m_flPitch
   0x8A4 float m_flYaw
+class CBot : CBasePlayer
