@@ -1,0 +1,216 @@
+/* sv_game_w6.h - engine side of the game DLL interface (pr_cmds.c / pr_edict.c / sv_main.c of the Xbox engine,
+ * 0x076690-0x0A0000), agent w6.  Layouts follow GoldSrc where the code agrees with it; fields the code reaches but
+ * that are not named yet are padding (_xNNN = offset).  edict_t/entvars_t/model_t/globalvars_t are the same as in
+ * w1's sv_world_w1.h: candidates for a shared engine header. */
+#ifndef SV_GAME_W6_H
+#define SV_GAME_W6_H
+#ifdef XREAL_X87
+#pragma GCC optimize("excess-precision=standard")
+#endif
+#include "bspfile.h"
+#include "engine_w4.h"
+
+#define PADTO(cur, to) char _x##cur[(to) - (cur)]
+#define CHECKOFF(T, f, o) _Static_assert(__builtin_offsetof(T, f) == (o), #T "." #f)
+
+typedef int string_t;
+typedef int qboolean;
+typedef unsigned char byte;
+typedef struct edict_s edict_t;
+typedef struct link_s { struct link_s *prev, *next; } link_t;
+
+typedef struct entvars_s {
+    string_t classname, globalname;
+    vec3_t origin, oldorigin, velocity, basevelocity, clbasevelocity, movedir;
+    vec3_t angles, avelocity, punchangle, v_angle;
+    vec3_t endpos, startpos;
+    float impacttime, starttime;
+    int fixangle;
+    float idealpitch, pitch_speed, ideal_yaw, yaw_speed;
+    int modelindex;                 /* +0B4 */
+    string_t model;                 /* +0B8 */
+    int viewmodel, weaponmodel;
+    vec3_t absmin, absmax;          /* +0C4, +0D0 */
+    vec3_t mins, maxs, size;        /* +0DC, +0E8, +0F4 */
+    float ltime, nextthink;
+    int movetype, solid;            /* +108, +10C */
+    int skin, body, effects;
+    float gravity, friction;
+    int light_level;
+    int sequence, gaitsequence;
+    float frame, animtime, framerate;
+    unsigned char controller[4], blending[2];
+    float scale;
+    int rendermode;
+    float renderamt;
+    vec3_t rendercolor;
+    int renderfx;
+    float health, frags;
+    int weapons;
+    float takedamage;
+    int deadflag;
+    vec3_t view_ofs;
+    int button, impulse;
+    edict_t *chain, *dmg_inflictor, *enemy, *aiment, *owner, *groundentity;
+    int spawnflags, flags;
+    int colormap, team;
+    float max_health, teleport_time, armortype, armorvalue;
+    int waterlevel, watertype;
+    string_t target, targetname, netname, message;
+    float dmg_take, dmg_save, dmg, dmgtime;
+    string_t noise, noise1, noise2, noise3;
+    float speed, air_finished, pain_finished, radsuit_finished;
+    edict_t *pContainingEntity;
+    int playerclass;
+    float maxspeed, fov;
+    int weaponanim, pushmsec;
+    int bInDuck, flTimeStepSound, flSwimTime, flDuckTime, iStepLeft;
+    float flFallVelocity;
+    int gamestate, oldbuttons, groupinfo;
+    int iuser1, iuser2, iuser3, iuser4;
+    float fuser1, fuser2, fuser3, fuser4;
+    vec3_t vuser1, vuser2, vuser3;  /* the Xbox entvars_t is 12 bytes shorter than the SDK's */
+    edict_t *euser1, *euser2, *euser3, *euser4;
+} entvars_t;
+
+#define MAX_ENT_LEAFS 48
+struct edict_s {
+    qboolean free;
+    int serialnumber;
+    link_t area;
+    int headnode;
+    int num_leafs;
+    short leafnums[MAX_ENT_LEAFS];
+    float freetime;
+    void *pvPrivateData;
+    entvars_t v;                    /* +080 */
+};
+_Static_assert(__builtin_offsetof(edict_t, v) == 0x80 && sizeof(edict_t) == 0x318, "edict");
+CHECKOFF(entvars_t, modelindex, 0xB4); CHECKOFF(entvars_t, solid, 0x10C); CHECKOFF(entvars_t, groupinfo, 0x240);
+
+typedef enum { mod_brush, mod_sprite, mod_alias, mod_studio } modtype_t;
+typedef struct model_s {
+    char name[64];
+    qboolean needload;
+    modtype_t type;                 /* +44 */
+    int numframes, synctype, flags;
+    vec3_t mins, maxs;              /* +54, +60 */
+    PADTO(0x6C, 0x184);
+    void *cache_data;               /* +184 cache.data (msprite_t for sprites) */
+} model_t;
+CHECKOFF(model_t, cache_data, 0x184);
+
+typedef struct globalvars_s {
+    float time, frametime, force_retouch;
+    string_t mapname, startspot;
+    float deathmatch, coop, teamplay, serverflags, found_secrets;
+    vec3_t v_forward, v_up, v_right;
+    float trace_allsolid, trace_startsolid, trace_fraction;     /* +4C */
+    vec3_t trace_endpos, trace_plane_normal;
+    float trace_plane_dist;
+    edict_t *trace_ent;                                         /* +74 */
+    float trace_inopen, trace_inwater;
+    int trace_hitgroup, trace_flags;
+    int msg_entity, cdAudioTrack, maxClients, maxEntities;
+    const char *pStringBase;
+    void *pSaveData;
+    vec3_t vecLandmarkOffset;
+} globalvars_t;
+CHECKOFF(globalvars_t, trace_ent, 0x74);
+
+/* the game DLL's TraceResult */
+typedef struct {
+    int fAllSolid, fStartSolid, fInOpen, fInWater;
+    float flFraction;
+    vec3_t vecEndPos;
+    float flPlaneDist;
+    vec3_t vecPlaneNormal;
+    edict_t *pHit;
+    int iHitgroup;
+} TraceResult;
+
+typedef struct sizebuf_s { const char *buffername; int flags; byte *data; int maxsize; int cursize; } sizebuf_t;
+#define FSB_ALLOWOVERFLOW 1
+#define FSB_OVERFLOWED 2
+
+/* client_t (0x5010 bytes) */
+typedef struct client_s {
+    PADTO(0x000, 0x07C);
+    sizebuf_t netchan_message;      /* +07C netchan.message */
+    PADTO(0x090, 0x2548);
+    qboolean fakeclient;            /* +2548 */
+    PADTO(0x254C, 0x5010);
+} client_t;
+CHECKOFF(client_t, fakeclient, 0x2548);
+_Static_assert(sizeof(client_t) == 0x5010, "client_t");
+
+/* server state (sv, svs) */
+GLOBAL(globalvars_t, gGlobalVariables);     /* 63B000 */
+GLOBAL(edict_t *, sv_edicts);               /* 62B420 sv.edicts */
+GLOBAL(int, sv_num_edicts);                 /* 62B418 sv.num_edicts */
+GLOBAL(int, sv_max_edicts);                 /* 62B41C sv.max_edicts */
+GLOBAL(model_t *, sv_models[512]);          /* 620110 sv.models */
+GLOBAL(const char *, sv_model_precache[512]); /* 61F910 sv.model_precache */
+GLOBAL(const char *, sv_sound_precache[512]); /* 621B10 sv.sound_precache */
+GLOBAL(sizebuf_t, sv_datagram);             /* 62B430 sv.datagram */
+GLOBAL(sizebuf_t, sv_signon);               /* 62DBC0 sv.signon */
+GLOBAL(client_t *, svs_clients);            /* 636CE4 svs.clients */
+GLOBAL(int, svs_maxclients);                /* 636CE8 svs.maxclients */
+GLOBAL(char *, pr_strings);                 /* 3791EC */
+GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
+GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
+GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
+
+/* svc_ messages */
+#define svc_print 8
+#define svc_centerprint 26
+#define svc_spawnstaticsound 29
+#define SND_SENTENCE (1 << 4)
+#define SND_SPAWNING (1 << 8)
+#define CVOXFILESENTENCEMAX 1536
+#define MOVETYPE_PUSH 7
+#define SOLID_BSP 4
+
+/* original functions this code calls (test build: src/test/*.ld or tests/w6_thunks.py) */
+void Con_Printf(const char *fmt, ...);                      /* 040790 */
+void Host_Error(const char *fmt, ...);                      /* 05BD30 */
+void Sys_Error(const char *fmt, ...);                       /* 0AC090 */
+void *SZ_GetSpace(sizebuf_t *buf, int length);              /* 03ECE0 */
+void MSG_WriteString(sizebuf_t *sb, const char *s);         /* 03E030 (ecx = sb, esi = s) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
+int Q_atoi(const char *str);                                /* 03DC80 (edx = str) */
+void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
+void VectorAngles(const float *forward, float *angles);     /* 067910 (ecx, edx) */
+void SV_LinkEdict(edict_t *ent, int touch_triggers);        /* 0B79C0 (esi = ent) */
+trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict,
+                int monsterClipBrush);                      /* 0B8EF0 */
+void SV_SingleClipMoveToEntity(edict_t *ent, const float *start, const float *mins, const float *maxs,
+                               const float *end, trace_t *trace);   /* 0B8240 */
+void SV_StartSound(int recipients, edict_t *entity, int channel, const char *sample, int volume, float attenuation,
+                   int fFlags, int pitch);                  /* 095CF0 */
+void SV_StartParticle(const float *org, const float *dir, int color, int count);   /* 095BE0 (eax = org, edi = dir) */
+int SV_ModelIndex(const char *name);                        /* 09EB30 (edi = name) */
+int R_StudioBodyVariations(model_t *mod);                   /* 08B9E0 (eax = mod) */
+
+#define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
+
+/* NUM_FOR_EDICT, inlined everywhere in the original */
+static inline int NUM_FOR_EDICT(const edict_t *e)
+{
+    int b = (unsigned)((const char *)e - (const char *)sv_edicts) / sizeof(edict_t);
+    if (b < 0 || b >= sv_num_edicts) Sys_Error("NUM_FOR_EDICT: bad pointer");
+    return b;
+}
+
+/* the MSG_Write functions, inlined in the original */
+static inline void MSG_WriteByte(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
+static inline void MSG_WriteShort(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 2); buf[0] = c & 0xFF; buf[1] = c >> 8; }
+static inline void MSG_WriteCoord(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * 8.0f)); }
+
+#ifdef XREAL_X87
+static inline xreal Q_atan2(xreal y, xreal x) { xreal r; __asm__("fpatan" : "=t"(r) : "0"(x), "u"(y) : "st(1)"); return r; }
+#else
+double atan2(double, double);
+#define Q_atan2(y, x) atan2(y, x)
+#endif
+#endif

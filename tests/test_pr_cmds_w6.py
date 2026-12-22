@@ -1,0 +1,133 @@
+from w6env import *
+import struct
+F = f2i
+V = MISC
+def _makevectors(r, u):
+    return [vec(r, u, V, -720, 720)]
+def _setorigin(r, u):
+    edicts(r, u); Stubs(u).add(0x0B79C0, ['esi', 's0'])
+    return [ed(r.randrange(NED)), vec(r, u, V)]
+def _minmax(r, u):
+    edicts(r, u); Stubs(u).add(0x0B79C0, ['esi', 's0']).add(0x05BD30, ['s0$'])
+    mn = [r.uniform(-100, 100) for _ in range(3)]; mx = [x + (r.uniform(0, 50) if r.random() < 0.9 else -1) for x in mn]
+    if r.random() < 0.1: mx[1] = mn[1]
+    wr(u, V, '6f', *mn, *mx)
+    return [ed(r.randrange(NED)), V, V + 12]
+def _setmodel(r, u):
+    edicts(r, u); s = Strs(u)
+    st = Stubs(u).add(0x0B79C0, ['esi', 's0']).add(0x05BD30, ['s0$'])
+    names = ['', 'models/player.mdl', 'models/w_ak47.mdl', '*1', '*2', 'sprites/x.spr']
+    if r.random() < 0.1: names = []
+    precache(r, u, s, G_MODEL_PRECACHE, names)
+    for i in range(len(names)):
+        if r.random() < 0.3: wr(u, G_MODELS + 4 * i, 'I', 0)
+        else:
+            mn = [r.uniform(-50, 0) for _ in range(3)]
+            wr(u, G_MODELS + 4 * i, 'I', model(u, i, r.randrange(4), mn, [x + r.uniform(0, 80) for x in mn]))
+    wr(u, G_PRSTRINGS, 'I', STR - 0x1000)
+    m = r.choice(names + ['models/none.mdl']) if names else 'x'
+    if r.random() < 0.3: m = m.upper()
+    return [ed(r.randrange(NED)), s.add(m)]
+def _modelindex(r, u):
+    s = Strs(u); Stubs(u).add(0x09EB30, ['edi$'], eax=r.randrange(100))
+    return [s.add('models/x%d.mdl' % r.randrange(10))]
+def _modelframes(r, u):
+    for i in range(8):
+        t = r.randrange(5)
+        if t == 4: wr(u, G_MODELS + 4 * i, 'I', 0); continue
+        wr(u, MISC + 0x10 * i, '4i', 0, 0, 0, r.randrange(-2, 20))
+        wr(u, G_MODELS + 4 * i, 'I', model(u, i, t, data=MISC + 0x10 * i))
+    Stubs(u).add(0x08B9E0, ['eax'], eax=r.randrange(-2, 10))
+    return [r.choice([-1, 0, 1, 2, 3, 4, 5, 6, 7, 512, 600])]
+def _serverprint(r, u):
+    s = Strs(u); Stubs(u).add(0x040790, ['s0$', 's1$'])
+    return [s.add('hello %d\n' % r.randrange(100))]
+def _clientprintf(r, u):
+    edicts(r, u); clients(r, u); s = Strs(u)
+    Stubs(u).add(0x040790, ['s0$'])
+    return [ed(r.randrange(0, 7)), r.choice([0, 1, 2, 3, -1]), s.add('message %d' % r.randrange(1000))]
+CL_OUT = [(cl(i) + 0x7C, 0x14, 'bytes') for i in range(NCL)] + bufs_out(0x800) + [logout(4)]
+def _vectoyaw(r, u):
+    k = r.random()
+    v = [0.0, 0.0, r.uniform(-1, 1)] if k < 0.1 else [r.uniform(-100, 100), 0.0, 0] if k < 0.2 else [r.uniform(-100, 100) for _ in range(3)]
+    wr(u, V, '3f', *v); ftramp(u, 0x076A50, 'PF_vectoyaw_I'); return [V]
+def _vectoangles(r, u):
+    k = r.random()
+    v = [0.0, 0.0, r.uniform(-1, 1)] if k < 0.1 else [r.uniform(-100, 100) for _ in range(3)]
+    wr(u, V, '3f', *v); return [V, V + 12]
+def _particle(r, u):
+    Stubs(u).add(0x095BE0, ['eax*12', 'edi*12', 's0', 's1'])
+    return [vec(r, u, V), vec(r, u, V + 12), F(r.uniform(0, 255)), F(r.uniform(0, 300))]
+def _ambient(r, u):
+    edicts(r, u); s = Strs(u)
+    Stubs(u).add(0x040790, ['s0$', 's1$'])
+    names = ['weapons/ak47-1.wav', 'ambience/wind.wav', 'items/gunpickup2.wav']
+    if r.random() < 0.1: names = []
+    precache(r, u, s, G_SOUND_PRECACHE, names)
+    sizebuf(u, G_DATAGRAM, BUF, 0x100, r.randrange(4)); sizebuf(u, G_SIGNON, BUF + 0x200, 0x100, r.randrange(4))
+    k = r.random()
+    samp = '!%d' % r.choice([0, 5, 1535, 1536, 2000]) if k < 0.3 else r.choice(names + ['x.wav']) if names else 'y.wav'
+    if r.random() < 0.2: samp = samp.upper()
+    return [ed(r.randrange(NED)), vec(r, u, V, -4000, 4000), s.add(samp), F(r.uniform(0, 1)), F(r.uniform(0, 4)),
+            r.choice([0, 0x100, 0x2, 0x102]), r.randrange(256)]
+AMB_OUT = [(G_DATAGRAM, 0x14, 'bytes'), (G_SIGNON, 0x14, 'bytes'), (BUF, 0x300, 'bytes'), logout(4)]
+def _sound(r, u):
+    edicts(r, u); s = Strs(u)
+    Stubs(u).add(0x095CF0, ['s0', 'esi', 'eax', 's1$', 's2', 's3', 'ebx', 'ecx'])
+    return [ed(r.randrange(NED)), r.randrange(8), s.add('w%d.wav' % r.randrange(9)), F(r.uniform(0, 1)), F(r.uniform(0, 4)),
+            r.randrange(512), r.randrange(256)]
+TR = MISC + 0x100
+def _rtrace(r, u, a):
+    wr(u, a, '4i', *[r.choice([0, 1]) for _ in range(4)]); wr(u, a + 0x10, '8f', *[r.uniform(-500, 500) for _ in range(8)])
+    wr(u, a + 0x30, 'Ii', r.choice([0, ed(3), ed(5)]), r.randrange(8))
+def _setglobaltrace(r, u):
+    edicts(r, u, rnd=False); _rtrace(r, u, TR); return [TR]
+GT_OUT = [(GV + 0x4C, 0x3C, 'bytes')]
+def sv_move_stub(r, u, regs_log=True):
+    seed = r.randrange(1 << 30)
+    def fn(uc, regs, esp):
+        import random
+        hp = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        _rtrace(random.Random(seed), uc, hp); return hp
+    Stubs(u).add(0x0B8EF0, ['s1*12', 's2*12', 's3*12', 'edx*12', 's4', 's5', 's6'], fn=fn)
+def _traceline_shared(r, u):
+    edicts(r, u, rnd=False); sv_move_stub(r, u)
+    return [vec(r, u, V), vec(r, u, V + 12), r.randrange(3), ed(r.randrange(NED))]
+def _traceline(r, u):
+    edicts(r, u, rnd=False); sv_move_stub(r, u)
+    return [vec(r, u, V), vec(r, u, V + 12), r.randrange(3), r.choice([0, ed(r.randrange(NED))]), MISC + 0x200]
+TL_OUT = GT_OUT + [(MISC + 0x200, 0x38, 'bytes'), logout(2)]
+def _tracehull(r, u):
+    edicts(r, u, rnd=False); sv_move_stub(r, u)
+    return [vec(r, u, V), vec(r, u, V + 12), r.randrange(3), r.choice([-1, 0, 1, 2, 3, 4]), ed(r.randrange(NED)), MISC + 0x200]
+def _tracemodel(r, u):
+    edicts(r, u); seed = r.randrange(1 << 30)
+    for i in range(4): wr(u, G_MODELS + 4 * i, 'I', 0 if i == 3 else model(u, i, r.choice([0, 0, 1, 3])))
+    e = ed(r.randrange(NED)); wr(u, e + 0x134, 'i', r.randrange(4))
+    def fn(uc, regs, esp):
+        import random
+        _rtrace(random.Random(seed), uc, regs['ebx'])
+        uc.mem_write(MISC + 0x300, bytes(uc.mem_read(e + 0x188, 8)))   # movetype, solid during the call
+    Stubs(u).add(0x0B8240, ['s0', 's1*12', 's2*12', 'edx*12', 's3*12'], fn=fn)
+    return [vec(r, u, V), vec(r, u, V + 12), r.choice([-1, 0, 1, 2, 3, 4]), e, MISC + 0x200]
+CASES = [
+    dict(orig=0x076690, new='PF_makevectors_I', args=_makevectors, out=[(GV + 0x28, 36, 'f32')], n=200),
+    dict(orig=0x0766C0, new='PF_setorigin_I', args=_setorigin, out=edict_out(0, NED) + [logout(2)], n=30),
+    dict(orig=0x0766F0, new='SetMinMaxSize', args=_minmax, orig_regs={'eax': 0, 'edi': 2}, out=edict_out(0, NED) + [logout(5)], n=100),
+    dict(orig=0x0767D0, new='PF_setsize_I', args=_minmax, out=edict_out(0, NED) + [logout(5)], n=50),
+    dict(orig=0x0767F0, new='PF_setmodel_I', args=_setmodel, out=edict_out(0, NED) + [logout(5)], n=200),
+    dict(orig=0x0768F0, new='PF_modelindex', args=_modelindex, out=[logout(2)], ret='eax', n=20),
+    dict(orig=0x076900, new='ModelFrames', args=_modelframes, out=[logout(2)], ret='eax', n=200),
+    dict(orig=0x076950, new='ServerPrint', args=_serverprint, out=[logout(2)], n=10),
+    dict(orig=0x076970, new='ClientPrintf', args=_clientprintf, out=CL_OUT, n=200),
+    dict(orig=FT_O, new='w3_ftramp', args=_vectoyaw, out=[(OUTF, 4, 'bytes')], n=300),
+    dict(orig=0x076AB0, new='PF_vectoangles_I', args=_vectoangles, out=[(V + 12, 12, 'bytes')], n=200),
+    dict(orig=0x076AC0, new='PF_particle_I', args=_particle, out=[logout(2)], n=100),
+    dict(orig=0x076AF0, new='PF_ambientsound_I', args=_ambient, out=AMB_OUT, n=300),
+    dict(orig=0x076CA0, new='PF_sound_I', args=_sound, out=[logout(2)], n=100),
+    dict(orig=0x077530, new='SV_SetGlobalTrace', args=_setglobaltrace, orig_regs={'eax': 0}, out=GT_OUT, n=100),
+    dict(orig=0x076D90, new='PF_traceline_Shared', args=_traceline_shared, orig_regs={'edx': 0, 'ecx': 2, 'eax': 3}, out=TL_OUT[:1] + [(GV + 0x88, 4, 'bytes'), logout(2)], n=100),
+    dict(orig=0x076DE0, new='PF_traceline_DLL', args=_traceline, out=TL_OUT, n=100),
+    dict(orig=0x076EA0, new='TraceHull', args=_tracehull, out=TL_OUT[1:], n=100),
+    dict(orig=0x076F80, new='TraceModel', args=_tracemodel, out=TL_OUT[1:] + edict_out(0, NED) + [(MISC + 0x300, 8, 'bytes')], n=100),
+]

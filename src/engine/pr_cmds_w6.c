@@ -1,0 +1,274 @@
+/* pr_cmds_w6.c - the engine functions the game DLL calls through enginefuncs_t (pr_cmds.c), decompiled from
+ * default.xbe 0x076690-.  The table itself is at 379D48 (g_engfuncsExportedToDlls). */
+#include "sv_game_w6.h"
+
+/* 076690: PF_makevectors_I (pfnMakeVectors) */
+void PF_makevectors_I(const float *rgflVector)
+{
+    AngleVectors(rgflVector, gGlobalVariables.v_forward, gGlobalVariables.v_right, gGlobalVariables.v_up);
+}
+
+/* 0766C0: PF_setorigin_I (pfnSetOrigin) */
+void PF_setorigin_I(edict_t *e, const float *rgflOrigin)
+{
+    e->v.origin[0] = rgflOrigin[0];
+    e->v.origin[1] = rgflOrigin[1];
+    e->v.origin[2] = rgflOrigin[2];
+    SV_LinkEdict(e, 0);
+}
+
+/* 0766F0: SetMinMaxSize (eax = e, edi = max; min on the stack) */
+void SetMinMaxSize(edict_t *e, const float *min, const float *max)
+{
+    for (int i = 0; i < 3; i++)
+        if (!(min[i] <= max[i])) Host_Error("backwards mins/maxs");
+    e->v.mins[0] = min[0]; e->v.mins[1] = min[1]; e->v.mins[2] = min[2];
+    e->v.maxs[0] = max[0]; e->v.maxs[1] = max[1]; e->v.maxs[2] = max[2];
+    e->v.size[0] = max[0] - min[0];
+    e->v.size[1] = max[1] - min[1];
+    e->v.size[2] = max[2] - min[2];
+    SV_LinkEdict(e, 0);
+}
+
+/* 0767D0: PF_setsize_I (pfnSetSize) */
+void PF_setsize_I(edict_t *e, const float *rgflMin, const float *rgflMax)
+{
+    SetMinMaxSize(e, rgflMin, rgflMax);
+}
+
+/* 0767F0: PF_setmodel_I (pfnSetModel): an unknown model is ignored */
+void PF_setmodel_I(edict_t *e, const char *m)
+{
+    const char **check = sv_model_precache;
+    int i = 0;
+    if (!*check) return;
+    for (; *check; i++, check++)
+        if (!Q_strcasecmp(*check, m)) break;
+    if (!*check) return;
+    e->v.model = m - pr_strings;
+    e->v.modelindex = i;
+    model_t *mod = sv_models[i];
+    if (mod) SetMinMaxSize(e, mod->mins, mod->maxs);
+    else SetMinMaxSize(e, vec3_origin, vec3_origin);
+}
+
+/* 0768F0: PF_modelindex (pfnModelIndex) */
+int PF_modelindex(const char *pstr)
+{
+    return SV_ModelIndex(pstr);
+}
+
+/* 076900: ModelFrames (pfnModelFrames): frames of a sprite, body variations of a studio model, else 1 */
+int ModelFrames(int modelIndex)
+{
+    if (modelIndex <= 0 || modelIndex >= 512) return 1;
+    model_t *mod = sv_models[modelIndex];
+    if (!mod) return 1;
+    int n;
+    if (mod->type == mod_sprite) n = ((int *)mod->cache_data)[3];   /* msprite_t numframes */
+    else if (mod->type == mod_studio) n = R_StudioBodyVariations(mod);
+    else return 1;
+    if (n < 1) n = 1;
+    return n;
+}
+
+/* 076950: ServerPrint (pfnServerPrint) */
+void ServerPrint(const char *szMsg)
+{
+    Con_Printf("%s", szMsg);
+}
+
+/* 076970: ClientPrintf (pfnClientPrintf): print_console 0, print_center 1, print_chat 2 */
+void ClientPrintf(edict_t *pEdict, int ptype, const char *szMsg)
+{
+    int entnum = NUM_FOR_EDICT(pEdict);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("tried to sprint to a non-client\n");
+        return;
+    }
+    client_t *client = &svs_clients[entnum - 1];
+    if (client->fakeclient) return;
+    switch (ptype) {
+    case 1:
+        MSG_WriteByte(&client->netchan_message, svc_centerprint);
+        MSG_WriteString(&client->netchan_message, szMsg);
+        break;
+    case 0:
+    case 2:
+        MSG_WriteByte(&client->netchan_message, svc_print);
+        MSG_WriteString(&client->netchan_message, szMsg);
+        break;
+    default:
+        Con_Printf("invalid PRINT_TYPE %i\n", ptype);
+        break;
+    }
+}
+
+/* 076A50: PF_vectoyaw_I (pfnVecToYaw), returns in st0 */
+float PF_vectoyaw_I(const float *rgflVector)
+{
+    if (rgflVector[1] == 0.0f && rgflVector[0] == 0.0f) return 0.0f;
+    xreal yaw = Q_ftol(Q_atan2(rgflVector[1], rgflVector[0]) * (180.0 / M_PI));
+    if (yaw < 0.0f) yaw += 360.0f;
+    return yaw;
+}
+
+/* 076AB0: PF_vectoangles_I (pfnVecToAngles) */
+void PF_vectoangles_I(const float *rgflVectorIn, float *rgflVectorOut)
+{
+    VectorAngles(rgflVectorIn, rgflVectorOut);
+}
+
+/* 076AC0: PF_particle_I (pfnParticleEffect) */
+void PF_particle_I(const float *org, const float *dir, float color, float count)
+{
+    int c = Q_ftol(count);
+    SV_StartParticle(org, dir, Q_ftol(color), c);
+}
+
+/* 076AF0: PF_ambientsound_I (pfnEmitAmbientSound): a static sound into the signon (while spawning) or the datagram */
+void PF_ambientsound_I(edict_t *entity, const float *pos, const char *samp, float vol, float attenuation, int fFlags,
+                       int pitch)
+{
+    int soundnum;
+    if (samp[0] == '!') {
+        fFlags |= SND_SENTENCE;
+        soundnum = Q_atoi(samp + 1);
+        if (soundnum >= CVOXFILESENTENCEMAX) {
+            Con_Printf("invalid sentence number: %s", samp + 1);
+            return;
+        }
+    } else {
+        const char **check = sv_sound_precache;
+        soundnum = 0;
+        if (*check) {
+            for (; *check; check++, soundnum++)
+                if (!Q_strcasecmp(samp, *check)) break;
+        }
+        if (!*check) {
+            Con_Printf("no precache: %s\n", samp);
+            return;
+        }
+    }
+    int ent = NUM_FOR_EDICT(entity);
+    sizebuf_t *pout = (fFlags & SND_SPAWNING) ? &sv_signon : &sv_datagram;
+    MSG_WriteByte(pout, svc_spawnstaticsound);
+    for (int i = 0; i < 3; i++) MSG_WriteCoord(pout, pos[i]);
+    MSG_WriteShort(pout, soundnum);
+    MSG_WriteByte(pout, Q_ftol(vol * 255.0f));
+    MSG_WriteByte(pout, Q_ftol(attenuation * 64.0f));
+    MSG_WriteShort(pout, ent);
+    MSG_WriteByte(pout, pitch);
+    MSG_WriteByte(pout, fFlags);
+}
+
+/* 076CA0: PF_sound_I (pfnEmitSound) */
+void PF_sound_I(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch)
+{
+    if (volume < 0.0f || volume > 255.0f) Sys_Error("EMIT_SOUND: volume = %i", (double)volume);
+    if (attenuation < 0.0f || attenuation > 4.0f) Sys_Error("EMIT_SOUND: attenuation = %f", (double)attenuation);
+    if (channel < 0 || channel > 7) Sys_Error("EMIT_SOUND: channel = %i", channel);
+    if (pitch < 0 || pitch > 255) Sys_Error("EMIT_SOUND: pitch = %i", pitch);
+    SV_StartSound(0, entity, channel, sample, Q_ftol(volume * 255.0f), attenuation, fFlags, pitch);
+}
+
+/* 077530: SV_SetGlobalTrace (eax = trace): the trace into the game's globals */
+void SV_SetGlobalTrace(trace_t *trace)
+{
+    gGlobalVariables.trace_allsolid = trace->allsolid;
+    gGlobalVariables.trace_startsolid = trace->startsolid;
+    gGlobalVariables.trace_fraction = trace->fraction;
+    gGlobalVariables.trace_inwater = trace->inwater;
+    gGlobalVariables.trace_inopen = trace->inopen;
+    gGlobalVariables.trace_endpos[0] = trace->endpos[0];
+    gGlobalVariables.trace_endpos[1] = trace->endpos[1];
+    gGlobalVariables.trace_endpos[2] = trace->endpos[2];
+    gGlobalVariables.trace_plane_normal[0] = trace->plane.normal[0];
+    gGlobalVariables.trace_plane_normal[1] = trace->plane.normal[1];
+    gGlobalVariables.trace_plane_normal[2] = trace->plane.normal[2];
+    gGlobalVariables.trace_plane_dist = trace->plane.dist;
+    gGlobalVariables.trace_ent = trace->ent ? (edict_t *)trace->ent : sv_edicts;
+    gGlobalVariables.trace_hitgroup = trace->hitgroup;
+}
+
+/* 076D90: PF_traceline_Shared (edx = start, ecx = nomonsters, eax = ent; end on the stack) */
+void PF_traceline_Shared(const float *start, const float *end, int nomonsters, edict_t *ent)
+{
+    trace_t trace = SV_Move(start, vec3_origin, vec3_origin, end, nomonsters, ent, 0);
+    gGlobalVariables.trace_flags = 0;
+    SV_SetGlobalTrace(&trace);
+}
+
+/* 076DE0: PF_traceline_DLL (pfnTraceLine) */
+void PF_traceline_DLL(const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr)
+{
+    PF_traceline_Shared(v1, v2, fNoMonsters, pentToSkip ? pentToSkip : sv_edicts);
+    ptr->fAllSolid = Q_ftol(gGlobalVariables.trace_allsolid);
+    ptr->fStartSolid = Q_ftol(gGlobalVariables.trace_startsolid);
+    ptr->fInOpen = Q_ftol(gGlobalVariables.trace_inopen);
+    ptr->fInWater = Q_ftol(gGlobalVariables.trace_inwater);
+    ptr->flFraction = gGlobalVariables.trace_fraction;
+    ptr->flPlaneDist = gGlobalVariables.trace_plane_dist;
+    ptr->pHit = gGlobalVariables.trace_ent;
+    ptr->vecEndPos[0] = gGlobalVariables.trace_endpos[0];
+    ptr->vecEndPos[1] = gGlobalVariables.trace_endpos[1];
+    ptr->vecEndPos[2] = gGlobalVariables.trace_endpos[2];
+    ptr->vecPlaneNormal[0] = gGlobalVariables.trace_plane_normal[0];
+    ptr->vecPlaneNormal[1] = gGlobalVariables.trace_plane_normal[1];
+    ptr->vecPlaneNormal[2] = gGlobalVariables.trace_plane_normal[2];
+    ptr->iHitgroup = gGlobalVariables.trace_hitgroup;
+}
+
+/* the trace as the game's TraceResult */
+static inline void TraceToResult(const trace_t *trace, TraceResult *ptr)
+{
+    ptr->fAllSolid = trace->allsolid;
+    ptr->fStartSolid = trace->startsolid;
+    ptr->fInOpen = trace->inopen;
+    ptr->fInWater = trace->inwater;
+    ptr->flFraction = trace->fraction;
+    ptr->flPlaneDist = trace->plane.dist;
+    ptr->pHit = trace->ent;
+    ptr->iHitgroup = trace->hitgroup;
+    ptr->vecEndPos[0] = trace->endpos[0];
+    ptr->vecEndPos[1] = trace->endpos[1];
+    ptr->vecEndPos[2] = trace->endpos[2];
+    ptr->vecPlaneNormal[0] = trace->plane.normal[0];
+    ptr->vecPlaneNormal[1] = trace->plane.normal[1];
+    ptr->vecPlaneNormal[2] = trace->plane.normal[2];
+}
+
+/* 076EA0: TraceHull (pfnTraceHull) */
+void TraceHull(const float *v1, const float *v2, int fNoMonsters, int hullNumber, edict_t *pentToSkip, TraceResult *ptr)
+{
+    if (hullNumber < 0 || hullNumber > 3) hullNumber = 0;
+    trace_t trace = SV_Move(v1, gHullMins[hullNumber], gHullMaxs[hullNumber], v2, fNoMonsters, pentToSkip, 0);
+    TraceToResult(&trace, ptr);
+}
+
+/* 076F70: TraceSphere (pfnTraceSphere) (untested: only calls Sys_Error) */
+void TraceSphere(const float *v1, const float *v2, int fNoMonsters, float radius, edict_t *pentToSkip, TraceResult *ptr)
+{
+    Sys_Error("TraceSphere not yet implemented!\n");
+}
+
+/* 076F80: TraceModel (pfnTraceModel): a hull against one entity; brush models are traced as solid pushers */
+void TraceModel(const float *v1, const float *v2, int hullNumber, edict_t *pent, TraceResult *ptr)
+{
+    int oldSolid = 0, oldMovetype = 0;
+    trace_t trace;
+    if (hullNumber < 0 || hullNumber > 3) hullNumber = 0;
+    model_t *pmodel = sv_models[pent->v.modelindex];
+    if (pmodel && pmodel->type == mod_brush) {
+        oldSolid = pent->v.solid;
+        oldMovetype = pent->v.movetype;
+        pent->v.solid = SOLID_BSP;
+        pent->v.movetype = MOVETYPE_PUSH;
+    }
+    SV_SingleClipMoveToEntity(pent, v1, gHullMins[hullNumber], gHullMaxs[hullNumber], v2, &trace);
+    if (pmodel && pmodel->type == mod_brush) {
+        pent->v.solid = oldSolid;
+        pent->v.movetype = oldMovetype;
+    }
+    TraceToResult(&trace, ptr);
+}
