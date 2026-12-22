@@ -20,7 +20,7 @@ enum { TE_GUNSHOT = 2, TE_EXPLOSION = 3, TE_SMOKE = 5, TE_TRACER = 6, TE_SPARKS 
 enum { FCAP_CUSTOMSAVE = 1, FCAP_ACROSS_TRANSITION = 2, FCAP_MUST_SPAWN = 4, FCAP_MASTER = 0x80 };
 enum { FL_ONGROUND = 0x200, FL_CLIENT = 8, FL_FAKECLIENT = 0x2000, FL_PROXY = 0x100000, FL_GRAPHED = 0x100000, FL_KILLME = 0x40000000, FL_SPECTATOR = 1 << 26, FL_DORMANT = 1 << 31 };
 enum { SOLID_NOT, SOLID_TRIGGER, SOLID_BBOX, SOLID_SLIDEBOX, SOLID_BSP };
-enum { MOVETYPE_NONE = 0, MOVETYPE_WALK = 3, MOVETYPE_STEP, MOVETYPE_FLY, MOVETYPE_TOSS, MOVETYPE_PUSH, MOVETYPE_NOCLIP, MOVETYPE_FLYMISSILE, MOVETYPE_BOUNCE };
+enum { MOVETYPE_NONE = 0, MOVETYPE_WALK = 3, MOVETYPE_STEP, MOVETYPE_FLY, MOVETYPE_TOSS, MOVETYPE_PUSH, MOVETYPE_NOCLIP, MOVETYPE_FLYMISSILE, MOVETYPE_BOUNCE, MOVETYPE_BOUNCEMISSILE, MOVETYPE_FOLLOW };
 enum { EF_NODRAW = 128, EF_NOINTERP = 32 };
 enum { DEAD_NO, DEAD_DYING, DEAD_DEAD, DEAD_RESPAWNABLE };
 enum { SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, DRC_FLAG_SIDE = 0x10, DRC_FLAG_DRAMATIC = 0x20, DRC_FLAG_SLOWMOTION = 0x40, DRC_FLAG_FACEPLAYER = 0x80, DRC_FLAG_FINAL = 0x200 };
@@ -42,6 +42,7 @@ static inline char *strcat_(char *d, const char *s) { strcpy_(d + strlen_(d), s)
 #define FNullEnt(ed) ((ed) == NULL || g_engfuncs.pfnEntOffsetOfPEntity(ed) == 0)
 #define SetVec(d, s) ((d)[0] = (s)[0], (d)[1] = (s)[1], (d)[2] = (s)[2])
 static inline CBaseEntity *PRIVATE_(edict_t *ed) { return (CBaseEntity *)ed->pvPrivateData; }
+#define NEXT_EDICT(ed) ((edict_t *)((char *)(ed) + 0x318))   /* sizeof(edict_t) in the engine's array */
 #define EDICT_FREE(ed) ((ed)->free)
 /* EHANDLE: an edict and the serial number it had */
 static inline CBaseEntity *EHANDLE_Get(const EHANDLE *h) { edict_t *ed = h->m_pent; return ed && ed->serialnumber == h->m_serialnumber ? PRIVATE_(ed) : NULL; }

@@ -378,3 +378,39 @@ class CNetPlayer
   0x44 int m_iUserId
   0x48 unsigned char m_teamAndFlags
   0x5C int m_x5C
+
+class edict_t
+  0x10 int headnode
+  0x14 int num_leafs
+  0x18 short leafnums[48]
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+  0x44 int ammo_556natobox
+  0x4C int ammo_762nato
+  0x54 int ammo_45acp
+  0x5C int ammo_50ae
+  0x64 int ammo_338mag
+  0x6C int ammo_57mm
+  0x74 int ammo_357sig
+  0x78 float m_flStartThrow
+  0x7C float m_flReleaseThrow
+  0x80 int m_iSwing
+class CBasePlayer : CBaseMonster
+  0x158 float m_flNextAttack
+  0x190 int random_seed
+  0x3D1 unsigned char m_bIsDefusing
+class CBasePlayerWeapon : CBasePlayerItem
+  0xE4 int m_fInReload
+  0xE8 int m_fInSpecialReload
+  0x120 float m_flLastFire
+  0x124 int m_iShotsFired
+  0x150 float m_flNextReload
+virtual CBasePlayerItem 66 i GetItemInfo p
+virtual CBasePlayerItem 107 i UseDecrement
+
+virtual CBotManager 0 v ServerActivate
+virtual CBotManager 1 v ServerDeactivate
+virtual CBasePlayer 83 v PreThink
+virtual CBasePlayer 84 v PostThink

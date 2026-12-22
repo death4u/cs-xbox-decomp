@@ -264,3 +264,45 @@
 120210 CBasePlayer_SelectLastItem v c eax:p:self
 120A90 CBasePlayer_ForceClientDllUpdate v c ecx:p:self
 15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
+140DD0 ServerDeactivate v c
+140E10 ServerActivate v c s:p:pEdictList s:i:edictCount s:i:clientMax
+140EC0 PlayerPreThink v c s:p:pEntity
+140EE0 PlayerPostThink v c s:p:pEntity
+140F00 ParmsChangeLevel v c
+140F30 StartFrame v c
+140FB0 ClientPrecache v c
+1421E0 GetGameDescription s c
+142200 PlayerCustomization v c s:p:pEntity s:p:pCust
+142280 SpectatorConnect v c s:p:pEntity
+1422C0 SpectatorThink v c s:p:pEntity
+1422E0 SetupVisibility v c s:p:pViewEntity s:p:pClient s:p:pvs s:p:pas
+142440 ResetPlayerPVS v c eax:p:client edx:i:clientnum
+142480 CheckPlayerPVSLeafChanged b c edx:p:client eax:i:clientnum
+1424E0 CheckEntityRecentlyInPVS b c eax:i:clientnum ecx:i:entitynum s:f:currenttime
+142520 AddToFullPack i c s:p:state s:i:e s:p:ent s:p:host s:i:hostflags s:i:player s:p:pSet
+142950 CreateBaseline v c s:i:player s:i:eindex s:p:baseline s:p:entity s:i:playermodelindex s:f:minx s:f:miny s:f:minz s:f:maxx s:f:maxy s:f:maxz
+142AF0 Entity_FieldInit v c esi:p:pFields
+142B60 Entity_Encode v c s:p:pFields s:p:from s:p:to
+142C40 Player_Encode v c s:p:pFields s:p:from s:p:to
+142D50 Custom_Entity_FieldInit v c esi:p:pFields
+142DF0 Custom_Encode v c s:p:pFields s:p:from s:p:to
+142ED0 RegisterEncoders v c
+142F10 GetWeaponData i c s:p:player s:p:info
+1431F0 UpdateClientData v c s:p:ent s:i:sendweapons s:p:cd
+143570 CmdStart v c s:p:player s:p:cmd s:i:random_seed
+1435D0 CmdEnd v c s:p:player
+143690 InconsistentFile i c s:p:player s:s:filename s:o:disconnect_message
+1436D0 CMultiplayGameMgrHelper_scalar_delete p r ecx:p:self s:i:flags
+1437A0 CMapInfo_KeyValue v r ecx:p:self s:p:pkvd
+1438D0 IVoiceGameMgrHelper_ctor p c eax:p:self
+1438E0 IVoiceGameMgrHelper_dtor p c eax:p:self
+1438F0 IVoiceGameMgrHelper_scalar_delete p r ecx:p:self s:i:flags
+14AA80 GetClassPtr_CMapInfo p c eax:p:pev
+15C210 CMapInfo_Spawn v r ecx:p:self
+0AC090 Xbox_Error v c s:s:message s:i:fatal
+16C710 CChangeLevel_ChangeList i c s:p:pLevelList s:i:maxList
+16A1A0 CLocalNav_Think v c
+158E50 CBotManager_StartFrame v c ebx:p:self
+1231D0 CBasePlayer_SetCustomDecalFrames v c ecx:p:self eax:i:nFrames
+16F080 CBaseSpectator_SpectatorThink v c eax:p:self
+01D4D0 CLIENT_PrecacheEvent i c s:i:type s:s:psz

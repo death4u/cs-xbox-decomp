@@ -5,7 +5,6 @@ GLOBAL(const unsigned, seed_table[256]);   /* 37CA90 */
 GLOBAL(unsigned, glSeed);                  /* 552AD0 */
 GLOBAL(const TYPEDESCRIPTION, gEntvarsDescription[87]);   /* 37CE90 */
 int vsprintf(char *, const char *, __builtin_va_list);
-#define NEXT_EDICT(ed) ((edict_t *)((char *)(ed) + 0x318))   /* sizeof(edict_t) in the engine's array */
 
 static void U_Srand(unsigned seed) { glSeed = seed_table[seed & 0xFF]; }
 static unsigned U_Random(void)
