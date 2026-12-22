@@ -24,7 +24,7 @@ def _join(e):
     e.f(0x552EC8, 0.5, 1.5, 2.5)
     e.set(p, 'CBasePlayer', m_iJoiningState=e.r.choice([0, 1, 2, 2, 3, 4, 5, 5, 4, 5, 6]), m_afButtonPressed=e.r.choice([0, 1, 0x802, 0x10]), m_iTeam=e.r.choice([0, 1, 1, 2, 2, 3]), m_pIntroCamera=e.r.choice([0] + cams * 2), m_fIntroCamTime=t + e.r.choice([-1.0, 0.0, 1.0]), m_iDeaths=7, m_bHasDefuser=1, m_iAccount=5)
     e.set(g, 'CHalfLifeMultiplay', m_bMapHasEscapeZone=B(e), m_bMapHasBombTarget=B(e, 0.8), m_flRestartRoundTime=e.r.choice([0.0, 0.0, 5.0]), m_iNumEscapers=3); e.f(0x37D65C, 800.0)
-    e.virtual(g, 'CHalfLifeMultiplay', 'FPlayerCanRespawn', B(e)); e.virtual(g, 'CHalfLifeMultiplay', 'GetPlayerSpawnSpot', e.edict(spot)); e.stub('CHalfLifeMultiplay_IsThereABomber', B(e, 0.3)); e.stub('CHalfLifeMultiplay_IsThereABomb', B(e, 0.3)); e.stub('CBasePlayer_StartObserver'); return [p]
+    e.virtual(g, 'CHalfLifeMultiplay', 'FPlayerCanRespawn', B(e)); e.virtual(g, 'CHalfLifeMultiplay', 'GetPlayerSpawnSpot', e.edict(spot)); e.stub('IsThereABomber', B(e, 0.3)); e.stub('IsThereABomb', B(e, 0.3)); e.stub('CBasePlayer_StartObserver'); return [p]
 def _dis(e):
     world(e); p = e.player(angles=vec(e, 90), flags=0x208); tank(e, p); g = rules(e); e.f(0x552EC8, 1, 2, 3); e.wu(0x53811C, e.r.choice([0, e.alloc(0x1000), e.alloc(0x1000)])); e.engine('IndexOfEdict', ret=lambda a: e.r.choice([0, 1, 1, 2, 65]))
     e.set(p, 'CBasePlayer', m_bHasC4=B(e, 0.4), m_bHasDefuser=B(e), m_iMenu=5, m_bNotKilled=1)

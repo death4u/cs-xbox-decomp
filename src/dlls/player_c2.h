@@ -124,20 +124,19 @@ void CGrenade_ShootSmokeGrenade(entvars_t *pevOwner, float startX, float startY,
 int CBaseAnimating_LookupActivity(void *self, int activity);
 int CBaseAnimating_LookupSequence(void *self, const char *label);
 void CBaseAnimating_ResetSequenceInfo(void *self);
-void CCareerTaskManager_HandleEvent(CCareerTaskManager *self, int event);
+void GameEvents_Fire(CCareerTaskManager *self, int event);
 void CareerTasks_HandleEnemyKill(int bKilledByHuman, int bWasBlind, const char *weaponName);
 GLOBAL(CBotManager *, TheBots);                  /* 552A8C */
 GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
 GLOBAL(entvars_t *, g_pevLastInflictor);         /* 527A94 */
 GLOBAL(int, g_ulModelIndexPlayer);               /* 5425CC */
 void VectorAngles(const float *forward, float *angles);
-int ENTINDEX_Entity(void *entity);
-int CHalfLifeMultiplay_IsThereABomber(void);
-int CHalfLifeMultiplay_IsThereABomb(void);
+int IsThereABomber(void);
+int IsThereABomb(void);
 void CheckStartMoney(void);
 void respawn(entvars_t *pevDead, int fCopyCorpse);
 float CBaseAnimating_StudioFrameAdvance(void *self, float flInterval);
-float *UTIL_ClampVectorToBox(const float *input, const float *clampSize, float *result);
+float *UTIL_ClampVectorToBox(float *result, const float *input, const float *clampSize);
 void Tutorial_HostageStay(void);
 int EHANDLE_IsValid(const EHANDLE *self);
 GLOBAL(globalvars_t *, g_pClientGlobals);        /* 552B94: globals of the client side */

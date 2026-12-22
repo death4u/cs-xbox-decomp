@@ -92,7 +92,6 @@
 11A320 IsBombCarrier i r s:p:player
 11C1F0 CBasePlayer_PlayerDeathThink v r ecx:p:self
 123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
-126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
 1316E0 LookupActivity i c edi:p:pmodel s:i:activity
 14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
 14B160 UTIL_ScreenFadeBuild v c esi:p:fade edi:v:color s:f:fadeTime s:f:fadeHold s:i:alpha s:i:flags
@@ -124,11 +123,8 @@
 11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posX s:f:posY s:f:posZ s:f:viewX s:f:viewY s:f:viewZ
 1202A0 CBasePlayer_HasWeapons i c ecx:p:self
 125550 CopyToBodyQue v c esi:p:self
-102CE0 ENTINDEX_Entity i c eax:p:entity
 13AC10 respawn v c esi:p:pevDead s:i:fCopyCorpse
 13B420 CheckStartMoney v c
-146C50 CHalfLifeMultiplay_IsThereABomber i c
-146D30 CHalfLifeMultiplay_IsThereABomb i c
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
 15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
 1BA790 VectorAngles v c ecx:v:forward edx:o:angles
@@ -144,7 +140,6 @@
 11D5E0 CBasePlayer_AutoShowBuyMenu v r ebx:p:self s:b:bDisplay
 11D6F0 CBasePlayer_CanPlayerBuy b c edi:p:self ebx:b:bDisplay
 11D8E0 PrintHostKicked v c esi:s:playerName
-14BAF0 UTIL_ClampVectorToBox p c eax:v:input ecx:v:clampSize esi:o:result
 0E4D60 Tutorial_HostageStay v c
 11D930 CBasePlayer_PreThink v r ecx:p:self
 11E090 CBasePlayer_CheckTimeBasedDamage v c esi:p:self
@@ -156,7 +151,6 @@
 15BAB0 CBasePlayer_Observer_HandleButtons v c eax:p:self
 15BB50 CBasePlayer_Observer_CheckTarget v c eax:p:self
 15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
-18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:o:trace
 152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg
 11E5C0 CBasePlayer_PostThink v r ecx:p:self
 11E9F0 IsSpawnPointValid i c eax:o:pDistance s:p:pPlayer s:p:pSpot

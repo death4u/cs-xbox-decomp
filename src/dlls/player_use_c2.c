@@ -34,7 +34,7 @@ CBaseEntity *CBasePlayer_FindUseEntity(CBasePlayer *self)
         }
 
         for (int i = 0; i < 3; i++) halfSize[i] = pevObject->size[i] * 0.5f;
-        UTIL_ClampVectorToBox(eyeToObject, halfSize, los);
+        UTIL_ClampVectorToBox(los, eyeToObject, halfSize);
         const float *forward = (g_bClientDllCall ? g_pClientGlobals : gpGlobals)->v_forward;
         float flDot = (xreal)los[2] * forward[2] + (xreal)los[1] * forward[1] + (xreal)los[0] * forward[0];
         if (V_CBaseEntity_GetUseMinDot(pObject) < flDot && FStrEq(STRING(pevObject->model), "models/w_c4.mdl")) return pObject;   /* the bomb comes first */

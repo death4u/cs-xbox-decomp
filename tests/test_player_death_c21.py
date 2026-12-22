@@ -26,7 +26,7 @@ def _killed(e):
     e.set(q, 'CCSBot', m_blindUntilTime=5000.0) if False else e.f(p + 0x950, e.r.choice([0.0, 5000.0]))
     e.set(g, 'CHalfLifeMultiplay', m_iBombsExplode=B(e), m_iBombMagnitude=50); s = e.alloc(0x40)
     e.stub('CSoundEnt_SoundPointerForIndex', e.r.choice([0, s, s]))
-    for n in ('CCareerTaskManager_HandleEvent', 'CareerTasks_HandleEnemyKill', 'CBasePlayer_SetAnimation', 'CGrenade_ShootTimed', 'CGrenade_ShootTimed2', 'CGrenade_ShootSmokeGrenade', 'CBasePlayer_SetScoreboardAttributes', 'CBasePlayer_DropPlayerItem', 'CBasePlayer_SetProgressBarTime', 'ExplosionCreate', 'CBasePlayer_GiveNamedItem', 'EMIT_SOUND_DYN'): e.stub(n)
+    for n in ('GameEvents_Fire', 'CareerTasks_HandleEnemyKill', 'CBasePlayer_SetAnimation', 'CGrenade_ShootTimed', 'CGrenade_ShootTimed2', 'CGrenade_ShootSmokeGrenade', 'CBasePlayer_SetScoreboardAttributes', 'CBasePlayer_DropPlayerItem', 'CBasePlayer_SetProgressBarTime', 'ExplosionCreate', 'CBasePlayer_GiveNamedItem', 'EMIT_SOUND_DYN'): e.stub(n)
     if B(e, 0.1): e.set(e.pev(q), 'entvars_t', classname=e.string('func_x'))
     att = e.r.choice([e.pev(q), e.pev(q), e.pev(q), e.pev(q), e.pev(w)])
     return [p, att, e.r.choice([0, 0, 1, 2])]

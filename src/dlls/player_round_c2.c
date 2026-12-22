@@ -163,7 +163,7 @@ static void EnterGame(CBasePlayer *self)
     if (V_CHalfLifeMultiplay_FPlayerCanRespawn(g_pGameRules, self)) {
         V_CBaseEntity_Spawn(self);
         V_CHalfLifeMultiplay_CheckWinConditions(rules);
-        if (rules->m_flRestartRoundTime == 0 && rules->m_bMapHasBombTarget && !CHalfLifeMultiplay_IsThereABomber() && !CHalfLifeMultiplay_IsThereABomb())
+        if (rules->m_flRestartRoundTime == 0 && rules->m_bMapHasBombTarget && !IsThereABomber() && !IsThereABomb())
             V_CHalfLifeMultiplay_GiveC4(rules);
         if (self->m_iTeam == TERRORIST) rules->m_iNumEscapers++;
         return;

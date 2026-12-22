@@ -96,7 +96,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
 
     /* tasks of the single-player career mode */
     if (UTIL_GetLocalPlayer() && ENT(pev) == ENT(UTIL_GetLocalPlayer()->pev)) {
-        if (TheCareerTasks) CCareerTaskManager_HandleEvent(TheCareerTasks, CAREER_EVENT_DIE);
+        if (TheCareerTasks) GameEvents_Fire(TheCareerTasks, CAREER_EVENT_DIE);
     } else if (self->m_iTeam == TERRORIST && !self->m_bKilledByBomb) {
         int bKilledByHuman = UTIL_GetLocalPlayer() && UTIL_GetLocalPlayer()->pev == pevAttacker;
         int bWasBlind = V_CBasePlayer_IsBot(self) && CCSBot_IsBlind((CCSBot *)self);
