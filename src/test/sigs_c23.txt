@@ -109,10 +109,10 @@
 119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
 120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
 121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
-123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:x
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
 124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
 124390 CBasePlayer_SwitchTeam v r s:p:self
-126790 GameEvents_Fire v r ebx:p:self s:i:event
+126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
 139440 CWeaponBox_Kill v r ecx:p:self
 16FC80 CHostage_RePosition v c esi:p:self
 1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2

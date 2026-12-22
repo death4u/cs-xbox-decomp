@@ -345,13 +345,6 @@ class CHostageManager
   0x4 int m_hostageCount
 virtual CHostageManager 0 v OnRoundEnd
 
-class CSound
-  0x0 vec3_t m_vecOrigin
-  0xC int m_iType
-  0x10 int m_iVolume
-  0x14 float m_flExpireTime
-  0x18 int m_iNext
-  0x1C int m_iNextAudible
 virtual CHostageManager 1 v OnClientDisconnect p
 virtual CBotManager 3 v ClientDisconnect p
 

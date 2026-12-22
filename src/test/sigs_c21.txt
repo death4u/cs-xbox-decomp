@@ -36,7 +36,7 @@
 1169F0 CBaseEntity_IsAlive i r ecx:p:self
 116A20 CBasePlayer_IsPlayer i r ecx:p:self
 116A40 CHalfLifeMultiplay_GetRoundRemainingTime f c eax:p:self
-116A80 CCSBot_IsX950Pending b c ecx:p:self
+116A80 CCSBot_IsBlind b c ecx:p:self
 116AA0 LinkUserMessages v c
 116F60 GetCSModelName s c eax:i:item_id
 117110 CBasePlayer_SetPlayerModel v r s:p:self
@@ -58,3 +58,53 @@
 14B610 UTIL_BloodDrips v c esi:v:origin ecx:i:color eax:i:amount
 14B9B0 UTIL_Sparks v c esi:v:position
 136900 AddMultiDamage v c eax:p:pevInflictor esi:p:pEntity s:f:flDamage ecx:i:bitsDamageType
+117EB0 CBasePlayer_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+118AF0 CBasePlayer_PackDeadPlayerItems v r s:p:self
+118D00 CBasePlayer_GiveDefaultItems v c eax:p:self
+118DB0 CBasePlayer_RemoveAllItems v r eax:p:self s:i:removeSuit
+119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
+119120 CBasePlayer_SetProgressBarTime v c eax:p:self ebx:i:time
+119310 BombTargetFlash_Set v c eax:p:player
+1193D0 RescueZoneIcon_Set v c esi:p:player
+1194A0 RescueZoneIcon_Clear v c esi:p:player
+119500 EscapeZoneIcon_Set v c esi:p:player
+1195D0 EscapeZoneIcon_Clear v c esi:p:player
+119630 VIP_SafetyZoneIcon_Set v c esi:p:player
+119760 VIP_SafetyZoneIcon_Clear v c esi:p:player
+1197C0 CBasePlayer_SendFOV v r esi:p:self s:i:fov
+119820 GetWeaponName s c ebx:p:pevInflictor edi:p:pevKiller
+11A340 CBasePlayer_SetAnimation v r ecx:i:playerAnim s:p:self
+125730 CBasePlayer_IsArmored i c ecx:p:self edx:i:nHitGroup
+125770 CBasePlayer_ShouldDoLargeFlinch i r ecx:p:self eax:i:nHitGroup s:i:nGunType
+125B50 GetClassPtr_CBaseEntity p c eax:p:pev
+125BA0 GetClassPtr_CGrenade p c eax:p:pev
+154CE0 CBaseMonster_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+12A750 CBaseEntity_Create p c eax:s:szName ebx:v:vecOrigin edi:v:vecAngles s:p:pentOwner
+139440 CWeaponBox_Kill v r ecx:p:self
+139B40 CWeaponBox_PackWeapon i c edi:p:self esi:p:pWeapon
+139C70 CWeaponBox_GiveAmmo i r s:p:self s:i:iCount eax:s:szName s:i:iMax s:o:pIndex
+1367F0 MaxAmmoCarry i c edx:i:iszName
+120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
+11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
+123140 CBasePlayer_ResetAutoaim v c esi:p:self
+0CA6F0 ClientUI_Command v c edx:s:command
+1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+11A320 IsBombCarrier i r s:p:player
+11C1F0 CBasePlayer_PlayerDeathThink v r ecx:p:self
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
+126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
+1316E0 LookupActivity i c edi:p:pmodel s:i:activity
+14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
+14B160 UTIL_ScreenFadeBuild v c esi:p:fade edi:v:color s:f:fadeTime s:f:fadeHold s:i:alpha s:i:flags
+14B1E0 UTIL_ScreenFadeWrite v c esi:p:fade edi:p:pEntity
+14F660 CareerTasks_HandleEnemyKill v c eax:i:bKilledByHuman s:i:bWasBlind s:s:weaponName
+150AA0 CSoundEnt_SoundPointerForIndex p c eax:i:iIndex
+157780 ExplosionCreate v c ebx:v:center edi:v:angles s:p:pOwner s:i:magnitude s:i:doDamage s:f:spriteScale
+159B30 CBaseAnimating_LookupActivity i r eax:p:self s:i:activity
+159B60 CBaseAnimating_LookupSequence i r eax:p:self s:s:label
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+15DA30 CGrenade_ShootTimed2 p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:iTeam s:i:usEvent
+15DB90 CGrenade_ShootTimed p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time
+15E200 CGrenade_ShootSmokeGrenade p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:usEvent
+160D30 UTIL_GetLocalPlayer p c
+18DF70 UTIL_MakeVectors v c ecx:v:angles
