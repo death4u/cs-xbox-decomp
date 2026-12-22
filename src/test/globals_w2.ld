@@ -5,7 +5,6 @@ pm_boxplanes = 0x6A9480;
 movevars = 0x6A9500;
 player_mins = 0x378890;
 player_maxs = 0x3788C0;
-sv_num_edicts = 0x62B41C;
 pm_lastcontents = 0x49EEA4;
 pm_traceline_result = 0x49EE60;
 pm_tracelineex_result = 0x49EE18;

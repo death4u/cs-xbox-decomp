@@ -79,6 +79,11 @@ def run_case(m, c, rng):
             if bad <= 3: print('  mismatch case %d: eax %s / %s, out %s / %s' % (i, e1, e2, [f32(x) if k == 'f32' else x.hex() for (a, n, k), x in zip(c.get('out', []), o1)], [f32(y) if k == 'f32' else y.hex() for (a, n, k), y in zip(c.get('out', []), o2)]))
     return bad
 def main():
+    if len(sys.argv) == 1:   # whole suite: one process per test file, so no file sees another's leftover patches or state
+        tests = sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
+        rc = 0
+        for t in tests: rc |= subprocess.call([sys.executable, os.path.abspath(__file__), t])
+        sys.exit(1 if rc else 0)
     elf = ROOT + '/build/decomp.elf'; m = Machine(elf); total = 0
     sys.path.insert(0, ROOT + "/tests")
     tests = sys.argv[1:] or sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
