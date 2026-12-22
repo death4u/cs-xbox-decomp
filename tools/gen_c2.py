@@ -40,6 +40,7 @@ def load_classes():
     C = {}; V = []; T = []; cur = None
     for w, l in lines('src/dlls/fields_c2*.txt'):
         if l.startswith('typedef '):
+            l = re.sub(r'\s+', ' ', l).rstrip('; ')
             if l not in T: T.append(l)
         elif l.startswith('class '):
             m = re.fullmatch(r'class (\w+)(?:\s*:\s*(\w+))?', l) or die(w, 'bad class line')
@@ -106,9 +107,10 @@ def main():
         done.append(c)
         h.append('union %s {' % c)
         for nm, (off, d) in sorted(fl[c].items(), key=lambda x: x[1][0]):
-            h.append('    struct __attribute__((packed)) { %s%s; };' % ('char _o%s[0x%X]; ' % (nm, off) if off else '', d))
+            h.append('    struct { %s%s; };' % ('char _o%s[0x%X]; ' % (nm, off) if off else '', d))
         if not fl[c]: h.append('    char _empty[1];')
         h.append('};')
+        for nm, (off, d) in fl[c].items(): h.append('_Static_assert(__builtin_offsetof(%s, %s) == 0x%X, "%s.%s is not aligned to its type");' % (c, nm, off, c, nm))
     for c in C: dep(c)
     for cl, slot, ret, nm, at in sorted(V):
         ps = ''.join(', %s a%d' % (AT[t], i) for i, t in enumerate(at)); tys = ''.join(', ' + AT[t] for t in at)

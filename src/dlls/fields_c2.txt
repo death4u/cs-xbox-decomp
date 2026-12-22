@@ -283,8 +283,8 @@ class CGrenade : CBaseMonster
   0x191 unsigned char m_bIsC4
   0x190 unsigned char m_bStartDefuse
   0x1CC int m_SGSmoke
-  0x1BC int m_bJustBlew
-  0x1D6 int m_bLightSmoke
+  0x1BC unsigned char m_bJustBlew
+  0x1D6 unsigned char m_bLightSmoke
   0x1D4 int m_usEvent
 
 class CHalfLifeMultiplay
