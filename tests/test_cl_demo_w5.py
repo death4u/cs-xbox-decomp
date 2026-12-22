@@ -35,3 +35,52 @@ CASES = [
     dict(orig=THUNK, new='w5_st0_CL_DemoTime', args=_dtime, out=ST0OUT, n=100),
     dict(orig=0x01DEB0, new='CL_DemoInterpolateView', args=_interp, out=[(SCRATCH, 0x100, 'bytes'), (SCRATCH + 0x200, 0x14, 'bytes'), (HIST, 0x1B4 * 32, 'bytes')], n=300),
 ]
+from w5util import patch_fs5, FSOUT5, set_args, patch_printf, PRINTOUT, patch_heap
+def demofile(r, bad=False):
+    h = bytearray(0x220)
+    h[0:8] = b'HLDEMO\0\0' if r.random() > 0.1 else b'HLDEMX\0\0'
+    h[8:16] = struct.pack('<ii', 5, 46)
+    h[0x10:0x20] = b'de_dust2\0'.ljust(16, b'\0'); h[0x114:0x124] = b'cstrike\0'.ljust(16, b'\0')
+    n = r.choice([0, 1, 2, 3, 5, 2000, -1]) if bad else r.choice([1, 2, 3, 5])
+    segs = b''
+    ents = b''
+    for i in range(max(0, min(n, 8))):
+        desc = (b'Playback %d' % i).ljust(64, b'\0')
+        ents += struct.pack('<i', 0 if i == 0 else 1) + desc + struct.pack('<iifiii', r.randrange(128), r.randrange(20), r.uniform(0, 100), r.randrange(10000), 0x300 + i * 0x40, r.randrange(100000))
+    data = bytes(h) + bytes(r.randrange(256) for _ in range(0x100))
+    data = data[:0x21C] + struct.pack('<i', len(data)) + data[0x220:]
+    return data + struct.pack('<i', n) + ents
+def _listdemo(r, u):
+    patch_heap(u); patch_printf(u)
+    patch_fs5(u, demofile(r, True), handles=(r.choice([0, 0x1234, 0x1234, 0x1234]),) * 4)
+    u.mem_write(0x748648, struct.pack('<I', r.choice([1, 1, 1, 0])))
+    u.mem_write(0x785454, struct.pack('<II', r.random() < 0.1, r.random() < 0.1))
+    set_args(u, ['listdemo', r.choice(['demo1', 'x.dem', 'foo/bar'])])
+    return []
+CASES += [dict(orig=0x01FB60, new='CL_ListDemo_f', args=_listdemo, out=PRINTOUT + FSOUT5 + [(0x78546C, 4, 'bytes')], n=200)]
+def _entries(r, u, n):
+    ents = SCRATCH + 0x2000
+    for i in range(n):
+        u.mem_write(ents + i * 0x5C, struct.pack('<i', i > 0) + b'x' * 64 + struct.pack('<iifiii', r.choice([0, 4, 8, 0x10, 0x18, 0x1C, 0x7F, r.randrange(128)]), r.randrange(20), 1.0, 5, 0x300 + i, 9))
+    u.mem_write(0x551860, struct.pack('<II', n, ents))
+    return ents
+def _segfx(r, u):
+    patch_printf(u); jmp(u, 0x03B970, sym('w5_cbuf_log'))
+    ents = _entries(r, u, 4)
+    u.mem_write(0x55185C, struct.pack('<I', r.choice([0, ents, ents + 0x5C, ents + 0xB8, ents + 0x114])))
+    u.mem_write(0x74A290, F(r.uniform(0, 100)))
+    return []
+FADE = [(0x74A244, 0x18, 'bytes'), (0x7D67C0, 10, 'bytes')]
+def _nextseg(r, u):
+    _segfx(r, u); patch_fs5(u, b'')
+    patch_printf(u, 0x05BC40)
+    u.mem_write(0x7D6190, struct.pack('<i', r.randrange(-1, 5)))
+    u.mem_write(0x3718EC, F(r.choice([1.0, 2.0]))); u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000)))
+    u.mem_write(0x78546C, struct.pack('<I', 0x1234))
+    return []
+from w5util import jmp, sym
+CBUF = [(0x0C00CFFC, 4, 'bytes'), (0x0C00D000, 0x1000, 'bytes')]
+CASES += [
+    dict(orig=0x01FEE0, new='CL_DemoSegmentEffects', args=_segfx, out=PRINTOUT + FADE, n=200),
+    dict(orig=0x01FFE0, new='CL_NextDemoSegment', args=_nextseg, ret='eax', out=PRINTOUT + FSOUT5 + [(0x785460, 12, 'bytes'), (0x785580, 4, 'bytes'), (0x55185C, 4, 'bytes'), (0x7D6190, 4, 'bytes')], n=200),
+]

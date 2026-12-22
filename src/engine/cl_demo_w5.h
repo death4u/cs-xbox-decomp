@@ -3,6 +3,13 @@
 #define CL_DEMO_W5_H
 #include "engine_w4.h"
 #include "filesystem_w4.h"
+/* IFileSystem methods filesystem_w4.h does not name (vtable slots) */
+typedef FileHandle_t (FS_THISCALL *fs_open_t)(IFileSystem *fs, const char *name, const char *mode, const char *pathID);
+typedef void (FS_THISCALL *fs_seek_t)(IFileSystem *fs, FileHandle_t file, int pos, int whence);
+#define FS_Open(name, mode) ((fs_open_t)((void *const *)g_pFileSystem->vtbl)[0x2C / 4])(g_pFileSystem, (name), (mode), 0)
+#define FS_Seek(f, pos, whence) ((fs_seek_t)((void *const *)g_pFileSystem->vtbl)[0x34 / 4])(g_pFileSystem, (f), (pos), (whence))
+#define FS_Close(f) g_pFileSystem->vtbl->Close(g_pFileSystem, (f))
+#define FS_Tell(f) g_pFileSystem->vtbl->Tell(g_pFileSystem, (f))
 /* a float variable the original keeps in memory: gcc (x87, excess precision) would otherwise keep it unrounded */
 #ifdef XREAL_X87
 static inline float F32(xreal x) { volatile float f = x; return f; }
@@ -41,4 +48,65 @@ typedef struct {
     int viewmodel;                        /* +1B0 */
 } demo_info_t;
 typedef struct sizebuf_s { const char *buffername; int flags; unsigned char *data; int maxsize; int cursize; } sizebuf_t;
+/* GoldSrc demo file: header, then the segments, then the directory (count + entries) */
+typedef struct {
+    char szFileStamp[8];                  /* "HLDEMO" */
+    int nDemoProtocol;                    /* 08: 5 */
+    int nNetProtocolVersion;              /* 0C: 46 */
+    char szMapName[260];                  /* 10 */
+    char szDllDir[260];                   /* 114 */
+    unsigned int mapCRC;                  /* 218 */
+    int nDirectoryOffset;                 /* 21C */
+} demoheader_t;
+typedef struct {
+    int nEntryType;                       /* 0 = the startup segment, 1 = normal */
+    char szDescription[64];               /* 04 */
+    int nFlags;                           /* 44: FDEMO_* */
+    int nCDTrack;                         /* 48 */
+    float fTrackTime;                     /* 4C: playback time */
+    int nFrames;                          /* 50 */
+    int nOffset;                          /* 54 */
+    int nFileLength;                      /* 58 */
+} demoentry_t;
+#define FDEMO_TITLE 1
+#define FDEMO_PLAY 4
+#define FDEMO_FADE_IN_SLOW 8
+#define FDEMO_FADE_IN_FAST 0x10
+#define FDEMO_FADE_OUT_SLOW 0x20
+#define FDEMO_FADE_OUT_FAST 0x40
+typedef struct { unsigned short duration, holdTime; short fadeFlags; unsigned char r, g, b, a; } screenfade_t;
+
+/* globals of cl_demo_w4.c */
+extern FileHandle_t cls_demofile;         /* 78546C */
+extern float cls_demostarttime;           /* 785460 */
+extern int cls_demostartframe;            /* 785464 */
+extern double realtime;                   /* 6CE040 */
+extern int host_framecount;               /* 6CE048 */
+extern demo_info_t g_demoInfoHistory[32]; /* 3AAD48 */
+extern int cls_demorecording;             /* 785454 */
+extern int cls_demomessages;              /* 785580 */
+extern int cls_demoplayback;              /* 785458 */
+extern int cls_timedemo;                  /* 78545C */
+extern int cls_state;                     /* 7812E0 */
+extern void *g_demoBuffer;                /* 551864: the demo's directory (demoentry_t[g_demoBufferSize]) */
+extern int g_demoBufferSize;              /* 551860: number of directory entries */
+#define g_demoEntries ((demoentry_t *)g_demoBuffer)
+
+/* original functions the demo code calls (W5O: in the test image, through a register-argument shim) */
+#ifdef DECOMP_TEST
+#define W5O(n) __asm__("w5o_" #n)
+#else
+#define W5O(n)
+#endif
+void Con_Printf(const char *fmt, ...);    /* 040790 */
+void Con_DPrintf(const char *fmt, ...);
+char *Cmd_Argv(int i);                    /* 03C5E0 */
+int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+void COM_DefaultExtension(char *path, const char *ext) W5O(COM_DefaultExtension); /* 03EF20 (edx = path) */
+void COM_StripExtension(const char *in, char *out) W5O(COM_StripExtension);       /* 03EE10 (esi = in) */
+void Cbuf_AddText(const char *text) W5O(Cbuf_AddText);  /* 03B970 (edi = text) */
+int Q_strcmp(const char *a, const char *b) W5O(Q_strcmp); /* 03DBD0 (ecx, edx) */
+int Q_atoi(const char *s) W5O(Q_atoi);  /* 03DC80 (edx = s) */
+void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
+int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */
 #endif

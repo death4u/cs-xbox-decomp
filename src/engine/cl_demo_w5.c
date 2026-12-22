@@ -32,7 +32,6 @@ void RingBuffer_Write(const unsigned char *src, ringbuf_t *rb, int len)
 }
 
 GLOBAL(float, g_demoSpeed);               /* 3718EC: playback speed (1.0), set by playdemo */
-GLOBAL(double, realtime);                 /* 6CE040 */
 
 /* 01DE10: CL_DemoTime - realtime scaled by the playback speed (returns in st0) */
 xreal CL_DemoTime(void)
@@ -40,9 +39,6 @@ xreal CL_DemoTime(void)
     return (xreal)g_demoSpeed * realtime;
 }
 
-GLOBAL(demo_info_t, g_demoInfoHistory[32]); /* 3AAD48: newest first */
-GLOBAL(int, cls_timedemo);                /* 78545C */
-GLOBAL(float, cls_demostarttime);         /* 785460 */
 void CL_DemoInfoFixPointers(demo_info_t *info); /* 01DE20 (eax = info) */
 
 /* 067800: VectorMA (edx = start, ecx = dir, eax = dest) */
@@ -109,4 +105,141 @@ void CL_DemoInterpolateView(ref_params_t *rp, float *view, int *viewmodel)
     for (int i = 0; i < 3; i++) delta[i] = F32((xreal)prev->view[i] - cur->view[i]);
     VectorMA_(cur->view, frac, delta, view);
     *viewmodel = prev->viewmodel;
+}
+
+typedef void (*voidfn_t)(void);
+GLOBAL(voidfn_t, g_pfnCmdArgcHook);       /* 378558: an empty hook Cmd_Argc calls first */
+GLOBAL(int, cmd_argc);                    /* 4253E8 */
+GLOBAL(char *, cmd_argv[80]);             /* 4251A8 */
+GLOBAL(int, g_demoCommandsAllowed);       /* 748648: 1 when demo console commands may run (set by 03CA10) */
+GLOBAL(demoentry_t *, g_pCurrentDemoEntry); /* 55185C */
+GLOBAL(int, g_demoSegment);               /* 7D6190: index of the playing directory entry */
+GLOBAL(int, cls_forcetrack);              /* 785468 */
+GLOBAL(screenfade_t, g_demoFade);         /* 7D67C0 */
+
+/* Cmd_Argc, inlined by the original */
+static int Cmd_Argc(void)
+{
+    g_pfnCmdArgcHook();
+    return cmd_argc;
+}
+
+/* the 6-character stamp compare the original inlines (strncmp(s, "HLDEMO", 6)) */
+static int Demo_StampDiffers(const char *s)
+{
+    static const char stamp[] = "HLDEMO";
+    for (int i = 0; i < 6; i++) {
+        if (s[i] != stamp[i]) return 1;
+        if (!s[i]) break;
+    }
+    return 0;
+}
+
+/* 01FB60: CL_ListDemo_f - "listdemo <name>": the header and directory of a demo file */
+void CL_ListDemo_f(void)
+{
+    char name[256], type[32];
+    demoheader_t header;
+    int count;
+    if (g_demoCommandsAllowed != 1) return;
+    if (cls_demorecording || cls_demoplayback) {
+        Con_Printf("Listdemo only available when not running or recording.\n");
+        return;
+    }
+    Q_snprintf(name, sizeof(name), "%s", Cmd_Argv(1));
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("Demo contents for %s.\n", name);
+    cls_demofile = FS_Open(name, "rb");
+    if (!cls_demofile) {
+        Con_Printf("ERROR: couldn't open.\n");
+        return;
+    }
+    FS_Read(&header, sizeof(header), cls_demofile);
+    if (Demo_StampDiffers(header.szFileStamp)) {
+        Con_Printf("%s is not a demo file\n", name);
+        goto close;
+    }
+    Con_Printf("Demo file protocols %iN:%iD\nServer protocols at %iN:%iD\n", header.nNetProtocolVersion,
+        header.nDemoProtocol, 46, 5);
+    Con_Printf("Map name :  %s\n", header.szMapName);
+    Con_Printf("Game .dll:  %s\n", header.szDllDir);
+    FS_Seek(cls_demofile, header.nDirectoryOffset, 0);
+    FS_Read(&count, 4, cls_demofile);
+    if (count < 1 || count > 1024) {
+        Con_Printf("ERROR: demo had bogus # of directory entries:  %i\n", count);
+        goto close;
+    }
+    demoentry_t *entries = malloc(count * sizeof(demoentry_t));
+    FS_Read(entries, count * sizeof(demoentry_t), cls_demofile);
+    Con_Printf("\n");
+    for (int i = 0; i < count; ) {
+        demoentry_t *e = &entries[i];
+        Q_snprintf(type, sizeof(type), e->nEntryType ? "Normal segment" : "Start segment");
+        i++;
+        Con_Printf("%i:  %s\n  \"%20s\"\nTime:  %.2f s.\nFrames:  %i\nSize:  %.2fK\n", i, type, e->szDescription,
+            (double)e->fTrackTime, e->nFrames, e->nFileLength * (1.0 / 1024));
+        if (e->nFlags) Con_Printf("  Flags:\n");
+        if (e->nFlags & FDEMO_TITLE) Con_Printf("     Title \"%s\"\n", e->szDescription);
+        if (e->nFlags & FDEMO_PLAY) Con_Printf("     Play %i\n", e->nCDTrack);
+        if (e->nFlags & FDEMO_FADE_IN_SLOW) Con_Printf("     Fade in slow\n");
+        if (e->nFlags & FDEMO_FADE_IN_FAST) Con_Printf("     Fade in fast\n");
+        if (e->nFlags & FDEMO_FADE_OUT_SLOW) Con_Printf("     Fade out slow\n");
+        if (e->nFlags & FDEMO_FADE_OUT_FAST) Con_Printf("     Fade out fast\n");
+        Con_Printf("\n");
+    }
+    FS_Close(cls_demofile);
+    cls_demofile = 0;
+    free(entries);
+    return;
+close:
+    FS_Close(cls_demofile);
+    cls_demofile = 0;
+}
+
+/* 01FEE0: CL_DemoSegmentEffects - at the start of a segment: its cd track, and a fade in */
+void CL_DemoSegmentEffects(void)
+{
+    char cmd[128];
+    demoentry_t *e = g_pCurrentDemoEntry;
+    if (!e) return;
+    if (e->nFlags & FDEMO_PLAY) {
+        Q_snprintf(cmd, sizeof(cmd), "cd stop\ncd play %i\n", e->nCDTrack);
+        Cbuf_AddText(cmd);
+        e = g_pCurrentDemoEntry;
+    }
+    if (e->nFlags & FDEMO_FADE_IN_FAST) {
+        g_demoFade.duration = 0x800;      /* 0.5 s (1/4096 s units) */
+        g_demoFade.holdTime = 0;
+        g_demoFade.r = g_demoFade.g = g_demoFade.b = 0;
+        g_demoFade.a = 255;
+        g_demoFade.fadeFlags = 0;         /* FFADE_IN */
+        V_ScreenFade(0, 0, &g_demoFade);
+    }
+    if (e->nFlags & FDEMO_FADE_IN_SLOW) {
+        g_demoFade.duration = 0x2000;     /* 2 s */
+        g_demoFade.holdTime = 0;
+        g_demoFade.r = g_demoFade.g = g_demoFade.b = 0;
+        g_demoFade.a = 255;
+        g_demoFade.fadeFlags = 0;
+        V_ScreenFade(0, 0, &g_demoFade);
+    }
+}
+
+/* 01FFE0: CL_NextDemoSegment - moves playback to the next directory entry; 0 at the end of the demo */
+int CL_NextDemoSegment(void)
+{
+    if (g_demoSegment >= 1 && g_pCurrentDemoEntry && (g_pCurrentDemoEntry->nFlags & FDEMO_PLAY))
+        Cbuf_AddText("cd stop\n");
+    g_demoSegment++;
+    if (g_demoSegment >= g_demoBufferSize) {
+        Host_EndGame("End of demo.\n");
+        return 0;
+    }
+    g_pCurrentDemoEntry = &g_demoEntries[g_demoSegment];
+    cls_forcetrack = g_pCurrentDemoEntry->nCDTrack;
+    FS_Seek(cls_demofile, g_pCurrentDemoEntry->nOffset, 0);
+    cls_demostartframe = host_framecount;
+    cls_demomessages = 0;
+    cls_demostarttime = CL_DemoTime();
+    return 1;
 }

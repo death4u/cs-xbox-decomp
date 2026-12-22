@@ -1,2 +1,14 @@
 /* w5 */
 g_demoSpeed = 0x3718EC;
+g_pfnCmdArgcHook = 0x378558;
+cmd_argc = 0x4253E8;
+cmd_argv = 0x4251A8;
+g_demoCommandsAllowed = 0x748648;
+g_pCurrentDemoEntry = 0x55185C;
+g_demoSegment = 0x7D6190;
+cls_forcetrack = 0x785468;
+g_demoFade = 0x7D67C0;
+Con_Printf = 0x040790;
+Cmd_Argv = 0x03C5E0;
+Host_EndGame = 0x05BC40;
+V_ScreenFade = 0x0B6500;
