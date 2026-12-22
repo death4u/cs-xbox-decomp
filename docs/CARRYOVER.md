@@ -27,7 +27,8 @@ The recompile's source is gone, but its findings are in the project docs (claude
 - Xbox layout (rule: Xbox layout, no touch). Default config RStickRBut: left stick move, right stick look,
   LT +duck, RT +attack, A +jump, B +attack2, X +use, Y cycle_weapon, White drop, Black cycle_grenade,
   L3 +buymenu, R3 +fastlook, D-pad radio, Start menu, Back +showscores.
-- The Vita has no L3/R3/White/Black: open question for the user (the recompile left it open too).
+- Vita mapping (user, 2026-12-22): **holding Circle opens the buy menu** (L3's job; a tap stays B = +attack2).
+  R3 (+fastlook), White (drop) and Black (cycle_grenade) are not needed: left unmapped.
 - Look curve, aim assist and the buy menu are game code (0x19E160-0x19E652, 0x0CD470...): decompiled, not rewritten.
 
 ## Renderer (platform: the game's D3D8 calls -> GXM)
