@@ -169,10 +169,18 @@ typedef struct client_s {
     sizebuf_t netchan_message;      /* +07C netchan.message */
     PADTO(0x090, 0x2548);
     qboolean fakeclient;            /* +2548 */
-    PADTO(0x254C, 0x5010);
+    PADTO(0x254C, 0x4BC8);
+    char userinfo[256];             /* +4BC8 */
+    qboolean sendinfo;              /* +4CC8 */
+    float sendinfo_time;            /* +4CCC */
+    PADTO(0x4CD0, 0x5010);
 } client_t;
 CHECKOFF(client_t, fakeclient, 0x2548);
 _Static_assert(sizeof(client_t) == 0x5010, "client_t");
+
+typedef struct event_s { unsigned short index; const char *filename; int filesize; const char *pszScript; } event_t;
+#define ss_loading 1
+#define RES_FATALIFMISSING 1
 
 /* server state (sv, svs) */
 GLOBAL(globalvars_t, gGlobalVariables);     /* 63B000 */
@@ -199,6 +207,15 @@ GLOBAL(int, r_visframecount);               /* 6E7AEC */
 GLOBAL(model_t *, cl_worldmodel);           /* 778A68 cl.worldmodel */
 GLOBAL(mleaf_t *, r_oldviewleaf);           /* 6E7FF0 */
 GLOBAL(client_t *, host_client);            /* 6CDFEC */
+GLOBAL(int, sv_state);                      /* 62B42C sv.state (1 = ss_loading) */
+GLOBAL(int, sv_sound_precache_hashedlookup_built);  /* 622B10 */
+GLOBAL(const char *, sv_generic_precache[512]); /* 622B14 */
+GLOBAL(byte, sv_model_precache_flags[512]); /* 620910 */
+GLOBAL(event_t, sv_event_precache[256]);    /* 620B10 */
+GLOBAL(char, localinfo[]);                  /* 6399E0 */
+GLOBAL(char, serverinfo[]);                 /* 748420 */
+GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
+GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(int, g_iextdllMac);                  /* 551FD0 number of game DLLs */
 GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
 GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
@@ -250,6 +267,14 @@ edict_t *ED_Alloc(void);                                    /* 07B3B0 */
 void ED_Free(edict_t *ed);                                  /* 07B4D0 (esi = ed) */
 int tolower(int c);
 int vsnprintf(char *buf, size_t n, const char *fmt, __builtin_va_list ap);
+void Log_Printf(const char *fmt, ...);                      /* 094090 */
+model_t *Mod_FindName(const char *name, int trackCRC);      /* 048E40 (eax = name) */
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);   /* 048F30 (eax = mod) */
+const char *Info_ValueForKey(const char *s, const char *key);   /* 065290 */
+void Info_RemoveKey(char *s, const char *key);              /* 065390 */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);  /* 065760 */
+void Info_SetValueForKey(char *s, const char *key, const char *value, int maxsize);      /* 0659B0 (eax = key) */
+int snprintf(char *buf, size_t n, const char *fmt, ...);
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

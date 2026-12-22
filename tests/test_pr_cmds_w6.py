@@ -296,3 +296,81 @@ CASES += [
     dict(orig=0x078370, new='FindEntityByString', args=_findbystring, ret='eax', n=300),
     dict(orig=0x07BA60, new='NUM_FOR_EDICT', args=lambda r, u: (edicts(r, u, rnd=False), [ed(r.randrange(NED))])[1], orig_regs={'ecx': 0}, ret='eax', n=20),
 ]
+FSOBJ = SCRATCH + 0x7D000
+def fakefs(u):
+    wr(u, FSOBJ, 'I', FSOBJ + 0x10)
+    for i in range(64): wr(u, FSOBJ + 0x10 + 4 * i, 'I', fake(0x40 + i))
+    wr(u, 0x438C28, 'I', FSOBJ)
+def _illum(r, u):
+    edicts(r, u); wr(u, G_MAXCLIENTS, 'i', r.randrange(0, 5)); wr(u, 0x7812E0, 'i', r.randrange(0, 7))
+    ce = SCRATCH + 0x90000; wr(u, 0x551890, 'I', ce)
+    for i in range(NED): wr(u, ce + 0x74C * i + 0x720, '4i', *[r.randrange(0, 256) for _ in range(4)])
+    return [r.choice([0] + [ed(i) for i in range(NED)])]
+NAMES = ['weapons/ak47-1.wav', 'items/gunpickup2.wav', 'player/pl_step1.wav', 'ambience/x.wav', 'common/null.wav']
+def _ptable(r, u, s, table, n=None, empty_at=None):
+    """a precache table of up to 512 entries: some names, a NULL hole (end) or full"""
+    k = r.choice([0, 2, 5, 512]) if n is None else n
+    for i in range(512): wr(u, table + 4 * i, 'I', s.add(r.choice(NAMES) + ('%d' % i if i >= 5 else '')) if i < k else 0)
+def _psound(r, u):
+    s = Strs(u); _ptable(r, u, s, G_SOUND_PRECACHE); wr(u, 0x62B42C, 'i', r.choice([1, 2])); wr(u, 0x622B10, 'i', 1)
+    Stubs(u).add(0x05BD30, ['s0$', 's1$']).add(0x094090, ['s0$', 's1$', 's2'])
+    nm = r.choice(NAMES + ['!SENT', ' bad', '\x81', 'new.wav']); nm = nm.upper() if r.random() < 0.2 else nm
+    return [s.add(nm.encode('latin1'))]
+PS_OUT = [(G_SOUND_PRECACHE, 0x800, 'bytes'), (0x622B10, 4, 'bytes'), logout(3)]
+def _pevent(r, u):
+    s = Strs(u); fakefs(u); Stubs(u).add(0x05BD30, ['s0$']).add(fake(0x40 + 48), [])
+    k = r.choice([0, 3, 256])
+    for i in range(256): wr(u, 0x620B10 + 0x10 * i, 'HxxIiI', 0, s.add(r.choice(NAMES) + str(i)) if 0 < i < k else 0, 0, 0)
+    wr(u, 0x62B42C, 'i', r.choice([1, 1, 2]))
+    nm = r.choice([x + str(r.randrange(1, 5)) for x in NAMES] + ['events/a/b.sc', ' ']); nm = nm.upper() if r.random() < 0.2 else nm
+    return [r.choice([1, 1, 1, 2]), s.add(nm)]
+PE_OUT = [(0x620B10, 0x1000, 'bytes'), logout(3)]
+def _pmodel(r, u):
+    s = Strs(u); _ptable(r, u, s, G_MODEL_PRECACHE); wr(u, 0x62B42C, 'i', r.choice([1, 2]))
+    u.mem_write(0x620910, bytes(r.randrange(4) for _ in range(512)))
+    Stubs(u).add(0x05BD30, ['s0$', 's1$']).add(0x094090, ['s0$', 's1$', 's2']).add(0x048E40, ['eax$', 's0'], eax=0x1234).add(0x048F30, ['eax', 's0', 's1'], eax=0x5678)
+    nm = r.choice(NAMES + ['!' + NAMES[1], '!new.mdl', ' bad', 'new.mdl']); nm = nm.upper() if r.random() < 0.2 else nm
+    return [s.add(nm)]
+PM_OUT = [(G_MODEL_PRECACHE, 0x800, 'bytes'), (G_MODELS, 0x800, 'bytes'), (0x620910, 0x200, 'bytes'), logout(4)]
+def _pgeneric(r, u):
+    s = Strs(u); _ptable(r, u, s, 0x622B14); wr(u, 0x62B42C, 'i', r.choice([1, 2]))
+    Stubs(u).add(0x05BD30, ['s0$', 's1$']).add(0x094090, ['s0$', 's1$', 's2'])
+    nm = r.choice(NAMES + [' bad', 'new.txt']); nm = nm.upper() if r.random() < 0.2 else nm
+    return [s.add(nm)]
+PG_OUT = [(0x622B14, 0x800, 'bytes'), logout(3)]
+def _mapvalid(r, u):
+    s = Strs(u); fakefs(u)
+    Stubs(u).add(fake(0x40 + 9), ['s0$'], retn=4, eax=r.choice([0, 1, 0])).add(fake(0x40 + 8), ['s0$'], retn=4, eax=r.choice([0, 1, 0x100]))
+    return [s.add(r.choice(['de_dust', 'cs_italy', 'x' * 40]))]
+def _numents(r, u):
+    edicts(r, u)
+    for i in range(NED): wr(u, ed(i), 'i', r.choice([0, 0, 1]))
+    wr(u, G_SV_NUM_EDICTS, 'i', r.randrange(0, NED + 1)); return []
+def _infobuf(r, u):
+    edicts(r, u); clients(r, u); return [r.choice([0] + [ed(i) for i in range(NED)])]
+def _infovalue(r, u):
+    s = Strs(u); return [s.add('\\name\\bob\\model\\gign'), s.add(r.choice(['name', 'model', 'x']))]
+def _setkey(r, u):
+    s = Strs(u); Stubs(u).add(0x040790, ['s0$']).add(0x065760, ['s0', 's1$', 's2$', 's3'])
+    return [r.choice([0x6399E0, 0x748420, s.add('x')]), s.add(r.choice(['*ver', 'name', 'x'])), s.add('v')]
+def _removekey(r, u):
+    s = Strs(u); b = s.add('\\name\\bob\\model\\gign\\x\\1'); return [b, s.add(r.choice(['name', 'model', 'q']))]
+def _setclientkey(r, u):
+    s = Strs(u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', r.randrange(0, 5))
+    Stubs(u).add(0x0659B0, ['s0', 'eax$', 's1$', 's2'])
+    b = s.add('\\name\\bob\\model\\gign' + '\0' * 64)
+    return [r.randrange(-1, 6), r.choice([0x6399E0, 0x748420, b, b]), s.add(r.choice(['name', 'model', 'q'])), s.add(r.choice(['bob', 'gign', 'x']))]
+CASES += [
+    dict(orig=0x0783C0, new='GetEntityIllum', args=_illum, ret='eax', n=300),
+    dict(orig=0x078480, new='PF_precache_sound_I', args=_psound, ret='eax', out=PS_OUT, n=300),
+    dict(orig=0x0785A0, new='EV_Precache', args=_pevent, ret='eax', out=PE_OUT, n=300),
+    dict(orig=0x078E70, new='PF_precache_model_I', args=_pmodel, ret='eax', out=PM_OUT, n=300),
+    dict(orig=0x078FC0, new='PF_precache_generic_I', args=_pgeneric, ret='eax', out=PG_OUT, n=300),
+    dict(orig=0x0790D0, new='PF_IsMapValid_I', args=_mapvalid, ret='eax', out=[logout(3)], n=50),
+    dict(orig=0x079150, new='PF_NumberOfEntities_I', args=_numents, ret='eax', n=50),
+    dict(orig=0x079180, new='PF_GetInfoKeyBuffer_I', args=_infobuf, ret='eax', n=50),
+    dict(orig=0x0791F0, new='PF_InfoKeyValue_I', args=_infovalue, ret='eax', n=20),
+    dict(orig=0x079200, new='PF_SetKeyValue_I', args=_setkey, out=[logout(2)], n=50),
+    dict(orig=0x079260, new='PF_RemoveKey_I', args=_removekey, out=[(STR, 0x40, 'bytes')], n=20),
+    dict(orig=0x079270, new='PF_SetClientKeyValue_I', args=_setclientkey, out=[logout(2)] + [(cl(i) + 0x4CC8, 8, 'bytes') for i in range(NCL)], n=200),
+]

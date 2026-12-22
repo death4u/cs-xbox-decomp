@@ -23,6 +23,9 @@ T = [
     ('Cbuf_Execute', 0x03BB50, [], False),
     ('Q_strcmp', 0x03DBD0, ['ecx', 'edx'], False),
     ('ED_Free', 0x07B4D0, ['esi'], False),
+    ('Mod_FindName', 0x048E40, ['eax', 's'], False),
+    ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
+    ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

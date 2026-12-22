@@ -1,6 +1,7 @@
 /* pr_cmds_w6.c - the engine functions the game DLL calls through enginefuncs_t (pr_cmds.c), decompiled from
  * default.xbe 0x076690-.  The table itself is at 379D48 (g_engfuncsExportedToDlls). */
 #include "sv_game_w6.h"
+#include "filesystem_w4.h"
 
 /* 076690: PF_makevectors_I (pfnMakeVectors) */
 void PF_makevectors_I(const float *rgflVector)
@@ -663,4 +664,201 @@ edict_t *FindEntityByString(edict_t *pEdictStartSearchAfter, const char *pszFiel
     if (!pszValue) return 0;
     int e = pEdictStartSearchAfter ? NUM_FOR_EDICT(pEdictStartSearchAfter) : 0;
     return PF_find_Shared(e, iField, pszValue);
+}
+
+/* 0783C0: GetEntityIllum (pfnGetEntityIllum): a client's light level, else the floor color the client sees under
+ * the entity (128 when not connected) */
+int GetEntityIllum(edict_t *pEnt)
+{
+    if (!pEnt) return -1;
+    int index = NUM_FOR_EDICT(pEnt);
+    if (index <= svs_maxclients) return pEnt->v.light_level;
+    if (cls_state == 3 || cls_state == 4 || cls_state == 5) {
+        int *c = (int *)(cl_entities + index * 0x74C + 0x720);   /* cvFloorColor r, g, b, a */
+        return (c[0] + c[1] + c[2]) / 3;
+    }
+    return 128;
+}
+
+#define PRECACHE_LIMIT_MSG "failed to precache because the item count is over the %d limit.\nReduce the number of brush models and/or regular models in the map to correct this."
+
+/* 078480: PF_precache_sound_I (pfnPrecacheSound).  Outside of loading, a sound not precached yet is still added. */
+int PF_precache_sound_I(const char *s)
+{
+    int i;
+    if (s && s[0] == '!') {
+        Host_Error("PF_precache_sound_I: '%s' do not precache sentence names!", s);
+        return 0;
+    }
+    if (sv_state != ss_loading) {
+        for (i = 0; i < 512; i++)
+            if (sv_sound_precache[i] && !Q_strcasecmp(s, sv_sound_precache[i])) return i;
+    }
+    if ((signed char)s[0] <= ' ') Host_Error("Bad string: %s", s);
+    sv_sound_precache_hashedlookup_built = 0;
+    for (i = 0; i < 512; i++) {
+        if (!sv_sound_precache[i]) {
+            sv_sound_precache[i] = s;
+            return i;
+        }
+        if (!Q_strcasecmp(sv_sound_precache[i], s)) return i;
+    }
+    Log_Printf("PF_precache_sound_I: Sound '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    Host_Error("PF_precache_sound_I: Sound '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    return 0;
+}
+
+GLOBAL(const char, ev_placeholder_script[]);   /* 32BBFC "// Hi :+)\n" */
+
+/* 0785A0: EV_Precache (pfnPrecacheEvent): the Xbox build does not load event scripts; every event gets the same
+ * 12-byte placeholder */
+unsigned short EV_Precache(int type, const char *psz)
+{
+    char szpath[260];
+    int i;
+    if (sv_state != ss_loading) {
+        for (i = 1; i < 256; i++)
+            if (sv_event_precache[i].filename && !Q_strcasecmp(psz, sv_event_precache[i].filename)) return i;
+        Host_Error("EV_Precache: '%s' Precache can only be done in spawn functions", psz);
+    }
+    if ((signed char)psz[0] <= ' ') Host_Error("Bad string: %s", psz);
+    for (i = 1; i < 256; i++) {
+        event_t *ev = &sv_event_precache[i];
+        if (!ev->filename) {
+            if (type != 1) {
+                Host_Error("EV_Precache:  only file type 1 supported currently\n");
+                return 0;
+            }
+            snprintf(szpath, sizeof(szpath), "%s", psz);
+            for (char *p = szpath; *p; p++)
+                if (*p == '/') *p = '\\';
+            ((void (FS_THISCALL *)(IFileSystem *))((void **)g_pFileSystem->vtbl)[0xC0 / 4])(g_pFileSystem);
+            ev->filename = psz;
+            ev->index = i;
+            ev->filesize = 12;
+            ev->pszScript = ev_placeholder_script;   /* "// Hi :+)\n" */
+            return i;
+        }
+        if (!Q_strcasecmp(ev->filename, psz)) return i;
+    }
+    Host_Error("EV_Precache: '%s' overflow", psz);
+    return 0;
+}
+
+/* 078E70: PF_precache_model_I (pfnPrecacheModel): "!name" is optional (not fatal when missing) */
+int PF_precache_model_I(const char *s)
+{
+    int iOptional = 0, i;
+    if (s && *s == '!') {
+        s++;
+        iOptional = 1;
+    }
+    if (sv_state != ss_loading) {
+        for (i = 0; i < 512; i++)
+            if (sv_model_precache[i] && !Q_strcasecmp(s, sv_model_precache[i])) return i;
+    }
+    if ((signed char)*s <= ' ') Host_Error("Bad string: %s", s);
+    for (i = 0; i < 512; i++) {
+        if (!sv_model_precache[i]) {
+            sv_model_precache[i] = s;
+            sv_models[i] = Mod_LoadModel(Mod_FindName(s, 0), 1, 0);
+            if (!iOptional) sv_model_precache_flags[i] |= RES_FATALIFMISSING;
+            return i;
+        }
+        if (!Q_strcasecmp(sv_model_precache[i], s)) return i;
+    }
+    Log_Printf("PF_precache_model_I: Model '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    Host_Error("PF_precache_model_I: Model '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    return 0;
+}
+
+/* 078FC0: PF_precache_generic_I (pfnPrecacheGeneric) */
+int PF_precache_generic_I(const char *s)
+{
+    int i;
+    if (sv_state != ss_loading) {
+        for (i = 0; i < 512; i++)
+            if (sv_generic_precache[i] && !Q_strcmp(sv_generic_precache[i], s)) return i;
+        Host_Error("PF_precache_generic_I: '%s' Precache can only be done in spawn functions", s);
+    }
+    if ((signed char)*s <= ' ') Host_Error("Bad string: %s", s);
+    for (i = 0; i < 512; i++) {
+        if (!sv_generic_precache[i]) {
+            sv_generic_precache[i] = s;
+            return i;
+        }
+        if (!Q_strcasecmp(sv_generic_precache[i], s)) return i;
+    }
+    Log_Printf("PF_precache_generic_I: Generic item '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    Host_Error("PF_precache_generic_I: Generic item '%s' " PRECACHE_LIMIT_MSG, s, 512);
+    return 0;
+}
+
+/* 0790D0: PF_IsMapValid_I (pfnIsMapValid) */
+int PF_IsMapValid_I(const char *mapname)
+{
+    char cBuf[260];
+    snprintf(cBuf, sizeof(cBuf), "maps/%.32s.bsp", mapname);
+    void **vt = (void **)g_pFileSystem->vtbl;
+    int r = ((int (FS_THISCALL *)(IFileSystem *, const char *))vt[0x24 / 4])(g_pFileSystem, cBuf);   /* FileExists */
+    if (!r && !((char (FS_THISCALL *)(IFileSystem *, const char *))vt[0x20 / 4])(g_pFileSystem, cBuf)) r = -1;
+    return r > -1;
+}
+
+/* 079150: PF_NumberOfEntities_I (pfnNumberOfEntities) */
+int PF_NumberOfEntities_I(void)
+{
+    int ent_count = 0;
+    for (int i = 0; i < sv_num_edicts; i++)
+        if (!sv_edicts[i].free) ent_count++;
+    return ent_count;
+}
+
+/* 079180: PF_GetInfoKeyBuffer_I (pfnGetInfoKeyBuffer): localinfo for NULL, serverinfo for the world */
+char *PF_GetInfoKeyBuffer_I(edict_t *e)
+{
+    if (!e) return localinfo;
+    int e1 = NUM_FOR_EDICT(e);
+    if (!e1) return serverinfo;
+    if (e1 > 17) return "";
+    return svs_clients[e1 - 1].userinfo;
+}
+
+/* 0791F0: PF_InfoKeyValue_I (pfnInfoKeyValue) */
+const char *PF_InfoKeyValue_I(char *infobuffer, const char *key)
+{
+    return Info_ValueForKey(infobuffer, key);
+}
+
+/* 079200: PF_SetKeyValue_I (pfnSetKeyValue): only localinfo and serverinfo (Info_SetValueForKey inlined) */
+void PF_SetKeyValue_I(char *infobuffer, const char *key, const char *value)
+{
+    if (infobuffer != localinfo && infobuffer != serverinfo) {
+        Sys_Error("Can't set client keys with SetKeyValue");
+        return;
+    }
+    if (key[0] == '*') {
+        Con_Printf("Can't set * keys\n");
+        return;
+    }
+    Info_SetValueForStarKey(infobuffer, key, value, 512);
+}
+
+/* 079260: PF_RemoveKey_I (pfnInfo_RemoveKey) */
+void PF_RemoveKey_I(char *s, const char *key)
+{
+    Info_RemoveKey(s, key);
+}
+
+/* 079270: PF_SetClientKeyValue_I (pfnSetClientKeyValue): a changed value is sent to the clients */
+void PF_SetClientKeyValue_I(int clientIndex, char *infobuffer, const char *key, const char *value)
+{
+    if (infobuffer == localinfo || infobuffer == serverinfo) return;
+    if (clientIndex < 1 || clientIndex > svs_maxclients) return;
+    if (Q_strcmp(Info_ValueForKey(infobuffer, key), value)) {
+        Info_SetValueForKey(infobuffer, key, value, 256);
+        client_t *pClient = &svs_clients[clientIndex - 1];
+        pClient->sendinfo = 1;
+        pClient->sendinfo_time = 0.0f;
+    }
 }
