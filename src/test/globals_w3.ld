@@ -7,3 +7,4 @@ g_pClientGlobals = 0x552B94;
 cl_pfnAngleVectors = 0x543148;
 g_vecZero = 0x552EC8;
 sv_bulletassist = 0x37C6DC;
+CSG550_vtable = 0x35BD88;

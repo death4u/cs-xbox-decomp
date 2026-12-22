@@ -10,6 +10,8 @@ def w_fields(r, u):
     wr(u, W + 0xB8, 'iiiffff', r.randrange(30), r.randrange(2), r.randrange(2), *[r.uniform(-2, 2) for _ in range(4)])
     wr(u, W + 0xD8, 'i', r.choice([0, 0, 1, 5, 30]))
     wr(u, W + 0x110, 'Bxxxiiffi', r.randrange(2), r.randrange(3), r.randrange(2), r.uniform(0, 1.2), r.uniform(-5, 5), r.randrange(-1, 20))
+    t = struct.unpack('<f', u.mem_read(GV, 4))[0]
+    wr(u, W + 0x120, 'f', r.choice([0.0, t - r.uniform(0, 2), t - r.uniform(0, 0.3), r.uniform(-5, 5)]))
     wr(u, W + 0x160, 'iii', r.randrange(100), r.randrange(100), r.randrange(65536))
     wr(u, PL + 0x28, '20i', *[r.choice([0, 0, 1, 30, 90]) for _ in range(20)])
     wr(u, PL + 0x190, 'i', r.randrange(1 << 30)); wr(u, PL + 0x5E0, 'i', r.choice([90, 90, 40, 15, 10]))
@@ -85,4 +87,29 @@ CASES += [
     dict(std(0x1BD880, 'CUMP45_UMP45Fire', fire, ret=None), orig_regs={}),
     std(0x1BD840, 'CUMP45_PrimaryAttack', fire_caller, ret=None),
     std(0x1BDC70, 'CUMP45_Reload', fire_caller, ret=None),
+]
+
+OBJ_ALLOC = SCRATCH + 0x9000
+def factory(r, u):
+    objects(r, u); st = Stubs(u)
+    pev = r.choice([0, WPEV])
+    wr(u, ED + 0x7C, 'I', r.choice([0, 0, SCRATCH + 0x9800]))
+    wr(u, WPEV + 0x208, 'I', r.choice([ED, ED, 0]))
+    eng(u, st, CREATE, 3, eax=ED)   # (a failing CREATE_ENTITY makes the original read through a null pev)
+    eng(u, st, ALLOC, 4, args=['s0', 's1'], eax=OBJ_ALLOC)
+    return [pev]
+def fact(orig, new):
+    return dict(orig=orig, new=new, args=factory, orig_regs={'eax': 0}, out=[(OBJ_ALLOC, 8, 'bytes'), logout(4)], ret='eax', n=60)
+def maxspeed(orig, new):
+    def a(r, u):
+        objects(r, u); w_fields(r, u); ftramp(u, orig, new); return [W]
+    return dict(orig=FT_O, new='w3_ftramp', args=a, orig_regs={'ecx': 0}, out=[(OUTF, 4, 'bytes')], n=20)
+def reload_zoom(r, u):
+    st = fire_setup(r, u); st.add(fake(0x194 // 4), ['ecx']); return [W]
+CASES += [
+    std(0x1BD090, 'CSG550_PrimaryAttack', fire_caller, ret=None),
+    dict(std(0x1BD140, 'CSG550_SG550Fire', fire, ret=None), orig_regs={}),
+    std(0x1BD4E0, 'CSG550_Reload', reload_zoom, ret=None),
+    maxspeed(0x1BD570, 'CSG550_GetMaxSpeed'),
+    fact(0x1BD590, 'weapon_sg550'),
 ]
