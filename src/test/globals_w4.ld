@@ -32,3 +32,7 @@ isalpha = 0x22C7AB;
 g_nonGlobalSentences = 0x551844;
 COM_LoadFile = 0x03F540;
 g_pfnSequenceGetHook = 0x378660;
+g_buildDate = 0x3713A4;
+g_monthNames = 0x3713A8;
+g_monthDays = 0x3713D8;
+g_buildNumber = 0x551848;
