@@ -1258,3 +1258,58 @@ void PM_PlayWaterSounds(void)
     unsigned k = pmove->RandomLong(0, 3);
     if (k <= 3) pmove->PM_PlaySound(CHAN_BODY, pm_wade_sounds[k], 1.0f, 0.8f, 0, 100);
 }
+
+#define FL_ONTRAIN 0x1000000
+
+/* 1A5100: PM_CalcRoll (esi = velocity): view roll from sideways speed (unrounded result) */
+xreal PM_CalcRoll(float *angles, float rollangle, float rollspeed, float *velocity)
+{
+    float forward[3], right[3], up[3];
+    AngleVectors(angles, forward, right, up);
+    xreal sidex = ((xreal)right[2] * velocity[2] + (xreal)right[1] * velocity[1]) + (xreal)right[0] * velocity[0];
+    float side = (float)sidex;
+    int sign = sidex < 0.0f ? -1 : 1;
+    xreal a = side < 0 ? -(xreal)side : side;
+    if (a < rollspeed) return a / rollspeed * rollangle * sign;
+    return (xreal)sign * rollangle;
+}
+
+/* 1A5190: PM_CheckParameters (with PM_DropPunchAngle inlined): clamps the wish speed, decays the punch angle
+ * and sets the view angles with roll */
+void PM_CheckParameters(void)
+{
+    float v_angle[3];
+    usercmd_t *cmd = &pmove->cmd;
+    float spd = (float)xsqrt(((xreal)cmd->forwardmove * cmd->forwardmove + (xreal)cmd->upmove * cmd->upmove) + (xreal)cmd->sidemove * cmd->sidemove);
+    float cm = pmove->clientmaxspeed;
+    if (cm != 0.0) pmove->maxspeed = cm < pmove->maxspeed ? cm : pmove->maxspeed;
+    if (spd != 0.0 && !(spd <= pmove->maxspeed)) {
+        xreal ratio = pmove->maxspeed / (xreal)spd;
+        cmd->forwardmove = (float)(ratio * cmd->forwardmove);
+        cmd->sidemove = (float)(ratio * cmd->sidemove);
+        cmd->upmove = (float)(ratio * cmd->upmove);
+    }
+    if ((pmove->flags & (FL_FROZEN | FL_ONTRAIN)) || pmove->dead) {
+        cmd->forwardmove = 0; cmd->sidemove = 0; cmd->upmove = 0;
+    }
+    /* PM_DropPunchAngle */
+    float *punch = pmove->punchangle;
+    xreal len = VectorNormalize(punch);
+    len = len - (D(0.5) * len + D(10.0)) * pmove->frametime;
+    if (!(len > 0.0)) len = 0.0;
+    punch[0] = (float)(len * punch[0]); punch[1] = (float)(len * punch[1]); punch[2] = (float)(len * punch[2]);
+    if (!pmove->dead) {
+        v_angle[0] = cmd->viewangles[0] + punch[0];
+        v_angle[1] = cmd->viewangles[1] + punch[1];
+        v_angle[2] = cmd->viewangles[2] + punch[2];
+        pmove->angles[2] = (float)(PM_CalcRoll(v_angle, pmove->movevars->rollangle, pmove->movevars->rollspeed, pmove->velocity) * 4.0f);
+        pmove->angles[0] = v_angle[0];
+        pmove->angles[1] = v_angle[1];
+    } else {
+        pmove->angles[0] = pmove->oldangles[0];
+        pmove->angles[2] = pmove->oldangles[2];
+        pmove->angles[1] = pmove->oldangles[1];
+    }
+    if (pmove->dead) pmove->view_ofs[2] = -8.0f;
+    if (pmove->angles[1] > 180.0f) pmove->angles[1] = pmove->angles[1] - 360.0f;
+}

@@ -205,3 +205,15 @@ def _fall(r, u):
 FALLOUT = PMOUT + [(PM + 0x94, 12, 'bytes'), (PM + 0xA0, 12, 'f32')] + REC_OUT
 CASES += [dict(orig=0x1A4EB0, new='PM_CheckFalling', args=_fall, out=FALLOUT, n=500),
           dict(orig=0x1A5010, new='PM_PlayWaterSounds', args=_fall, out=REC_OUT, n=200)]
+def _params(r, u):
+    e = _pm(r, u, False)
+    e.w(0x4190C + 4, '3f', r.uniform(-89, 89), r.uniform(-180, 360), r.choice([0, r.uniform(-20, 20)]))
+    e.w(0x4190C + 0x10, '3f', *[r.choice([0, 250, -400, 800]) for _ in range(3)])
+    e.w(0x1F4, 'ff', r.choice([250, 320]), r.choice([0, 0, 100, 400]))
+    e.w(0xB8, 'i', r.choice([0, 0, 0x1000, 0x1000000])); e.w(0xD0, 'i', r.choice([0, 0, 0, 1]))
+    e.w(0xA0, '3f', *[r.choice([0, r.uniform(-15, 15)]) for _ in range(3)])
+    e.w(0x50, '3f', *[r.uniform(-90, 90) for _ in range(3)])
+    u.mem_write(0x6A9500 + 0x64, struct.pack('<ff', r.choice([0, 2]), r.choice([200, 0.5])))
+    return []
+PARAMOUT = [(PM + 0x38, 0x18, 'f32'), (PM + 0x80, 12, 'f32'), (PM + 0xA0, 12, 'f32'), (PM + 0x1F4, 8, 'f32'), (PM + 0x4190C + 0x10, 12, 'f32')]
+CASES += [dict(orig=0x1A5190, new='PM_CheckParameters', args=_params, out=PARAMOUT, n=500)]
