@@ -13,6 +13,7 @@ SHIMS = [
     ('Netchan_Setup', 0x0696A0, ['ebx'] + ['s'] * 9, False),
     ('NET_ClearLagData', 0x06BC20, ['ebx'], False),
     ('Q_strcat', 0x03DB90, ['ecx', 'edx'], False),
+    ('COM_CheckParm', 0x03F160, ['edi'], False),
     ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('COM_CopyFileChunk', 0x03F6F0, ['ebx', 'edi', 's'], False),

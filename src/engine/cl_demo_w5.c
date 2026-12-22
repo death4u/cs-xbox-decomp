@@ -268,7 +268,7 @@ void CL_ReadDemoWeaponAnim(void)
 GLOBAL(demoheader_t, g_demoHeader);       /* 7D61A0: the demo file's header */
 GLOBAL(voidfn_t, g_pfnDemoStopCallback);  /* 7D6CB4 */
 GLOBAL(int, g_inDemoStopCallback);        /* 7D6D4C */
-GLOBAL(int, cls_demoframecount);          /* 785584: host_framecount when the last recording stopped */
+GLOBAL(int, cls_td_lastframe);            /* 785584: cls.td_lastframe */
 GLOBAL(int, cls_demoappending);           /* 785478 */
 GLOBAL(char, cls_demofilename[260]);      /* 78547C */
 int remove(const char *path);             /* 238F72 */
@@ -321,7 +321,7 @@ void CL_Stop_f(void)
     FS_Seek(cls_demofile, 0, 0);
     FS_Write(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
     FS_Close(cls_demofile);
-    cls_demoframecount = host_framecount;
+    cls_td_lastframe = host_framecount;
     cls_demofile = 0;
     cls_demorecording = 0;
     if (cls_demoappending) {
@@ -345,7 +345,7 @@ void CL_DemoCallback(void)
 }
 
 GLOBAL(int, cls_demowaiting);             /* 785474 */
-GLOBAL(int, cls_demorecordframe);         /* 785588: host_framecount when recording started */
+GLOBAL(int, cls_td_startframe);         /* 785588: cls.td_startframe */
 GLOBAL(char, com_gamedir[260]);           /* 7481E0 */
 extern unsigned char *cl_worldmodel;      /* 778A68 (chase_w4.c): cl.worldmodel, its name first */
 GLOBAL(unsigned int, cl_mapCRC);          /* 7791CC */
@@ -458,8 +458,8 @@ void CL_Record_f(void)
     FS_Write(&f, 4, cls_demofile);
     frame = host_framecount - cls_demostartframe;
     FS_Write(&frame, 4, cls_demofile);
-    cls_demorecordframe = host_framecount;
-    cls_demoframecount = -1;
+    cls_td_startframe = host_framecount;
+    cls_td_lastframe = -1;
     cls_demoappending = 0;
     CL_DemoCallback();
 }
@@ -626,4 +626,95 @@ void CL_ViewDemo_f(void)
     if (g_netThreaded[0] && g_netThreaded[1]) pRtlLeaveCriticalSection(g_netCritSec);
     cls_demoplayframe = -1;
     cls_demoplaystart = realtime;
+}
+
+GLOBAL(float, cls_td_starttime);          /* 78558C */
+
+/* 021E20: CL_FinishTimeDemo */
+void CL_FinishTimeDemo(void)
+{
+    int frames = host_framecount - cls_td_startframe - 1;
+    xreal time = realtime - (xreal)cls_td_starttime;
+    cls_timedemo = 0;
+    if (time == 0.0f) time = 1.0f;
+    Con_Printf("%i frames %5.3f seconds %5.3f fps\n", frames, (double)time, (double)(frames / time));
+}
+
+/* 021E80: CL_TimeDemo_f - "timedemo <demoname>" */
+void CL_TimeDemo_f(void)
+{
+    if (g_demoCommandsAllowed != 1) return;
+    if (Cmd_Argc() != 2) {
+        Con_Printf("timedemo <demoname>: gets demo speeds\n");
+        return;
+    }
+    CL_PlayDemo_f();
+    cls_td_starttime = realtime;
+    cls_timedemo = 1;
+    cls_td_startframe = host_framecount;
+    cls_td_lastframe = -1;
+}
+
+GLOBAL(int, gg_min);                      /* 7D63C0: lowest per-second frame count */
+GLOBAL(int, gg_max);                      /* 7D63C4 */
+GLOBAL(int, gg_lastframe);                /* 7D63C8 */
+GLOBAL(int, gg_numseconds);               /* 7D67B4 */
+GLOBAL(float, gg_secondstart);            /* 7D65E0 */
+GLOBAL(int, gg_fps[1]);                   /* 7D67E0: frames of each second */
+
+/* 021EE0: CL_GG_f - "gg <demoname>": Game Gauge 99, a timedemo that keeps per-second frame counts */
+void CL_GG_f(void)
+{
+    if (g_demoCommandsAllowed != 1) return;
+    if (Cmd_Argc() != 2) {
+        Con_Printf("gg <demoname> : Game Gauge 99\n");
+        return;
+    }
+    CL_PlayDemo_f();
+    cvar_t *v = Cvar_FindVar("cl_gg");
+    if (v) Cvar_DirectSet(v, "1");
+    cls_td_starttime = realtime;
+    gg_max = 0;
+    gg_min = 0x7FFFFFFF;
+    gg_lastframe = host_framecount;
+    gg_numseconds = 0;
+    gg_secondstart = 0;
+    cls_timedemo = 1;
+    cls_td_startframe = host_framecount;
+    cls_td_lastframe = -1;
+}
+
+GLOBAL(char, gpszVersionString[32]);      /* 7481C0 */
+GLOBAL(int, giActive);                    /* 5EF7A0: DLL_ACTIVE 1, DLL_RESTART 2, DLL_CLOSE 3 */
+GLOBAL(int, giStateInfo);                 /* 551F98 */
+
+/* 021F90: CL_WriteFpsLog - the Game Gauge result, to the console and fps.txt; then quits unless -noquit */
+void CL_WriteFpsLog(void)
+{
+    cvar_t *v = Cvar_FindVar("cl_gg");
+    if (v) Cvar_DirectSet(v, "0");
+    int frames = host_framecount - cls_td_startframe - 1;
+    xreal time = realtime - (xreal)cls_td_starttime;
+    if (time == 0.0f) time = 1.0f;
+    float fps = F32(frames / time);
+    Con_Printf("%5.2f Half-Life v%s\n", (double)fps, gpszVersionString);
+    Con_Printf("%d Min\n", gg_min);
+    Con_Printf("%d Max\n", gg_max);
+    for (int i = 0; i < gg_numseconds; i++) Con_Printf("%d Second %d\n", gg_fps[i], i + 1);
+    FileHandle_t f = FS_Open("fps.txt", "w");
+    FS_FPrintf(f, "%5.2f Half-Life v%s\n", (double)fps, gpszVersionString);
+    FS_FPrintf(f, "%d Min\n", gg_min);
+    FS_FPrintf(f, "%d Max\n", gg_max);
+    for (int i = 0; i < gg_numseconds; i++) FS_FPrintf(f, "%d Second %d\n", gg_fps[i], i + 1);
+    FS_Close(f);
+    if (COM_CheckParm("-noquit")) return;
+    if (Cmd_Argc() == 1) {
+        giActive = 3;
+        if (cls_state) CL_Disconnect();
+        Host_Quit(0);
+        giActive = 3;
+    } else {
+        giActive = 2;
+        giStateInfo = 4;
+    }
 }

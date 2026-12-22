@@ -6,9 +6,8 @@
 static void put(char c) { if (POS < 0xFF0) OUT[POS++] = c; }
 static void puthex(unsigned long long v, int n) { for (int i = n - 1; i >= 0; i--) put("0123456789abcdef"[(v >> (4 * i)) & 15]); }
 static void putint(int v) { char b[12]; int n = 0; unsigned u = v < 0 ? -(unsigned)v : v; if (v < 0) put('-'); do b[n++] = '0' + u % 10; while (u /= 10); while (n) put(b[--n]); }
-void w5_printf_log(const char *fmt, ...)
+static void fmt_out(const char *fmt, unsigned int *ap)
 {
-    unsigned int *ap = (unsigned int *)&fmt + 1;
     for (const char *p = fmt; *p; p++) {
         if (*p != '%') { put(*p); continue; }
         p++;
@@ -25,9 +24,16 @@ void w5_printf_log(const char *fmt, ...)
     }
     put('\n'); put('|');
 }
+void w5_printf_log(const char *fmt, ...) { fmt_out(fmt, (unsigned int *)&fmt + 1); }
+/* FS_FPrintf (0468A0) -> the transcript, prefixed with the file handle */
+void w5_fprintf_log(void *f, const char *fmt, ...) { put('@'); puthex((unsigned)f, 8); put(':'); fmt_out(fmt, (unsigned int *)&fmt + 1); }
 /* Cbuf_AddText (03B970, edi = text) -> the same transcript, marked with '>' */
 __asm__(".globl w5_cbuf_log\nw5_cbuf_log:\n push %edi\n call w5_cbuf_log_c\n add $4, %esp\n ret\n");
 void w5_cbuf_log_c(const char *text) { put('>'); while (*text) put(*text++); put('|'); }
 /* cdecl functions taking strings (remove 238F72, rename 22CBBB, ...) -> the transcript, marked with '#' */
 int w5_strlog1(const char *a) { put('#'); while (*a) put(*a++); put('|'); return 0; }
 int w5_strlog2(const char *a, const char *b) { put('#'); while (*a) put(*a++); put(','); while (*b) put(*b++); put('|'); return 0; }
+/* the same for a one-string function that returns the value at 0x0C005FF8 (Cvar_FindVar ...) */
+int w5_strlog1_ret(const char *a) { w5_strlog1(a); return *(int *)0x0C005FF8; }
+/* Cvar_DirectSet (041F90) and the like: a pointer and a string */
+void w5_ptrstr_log(void *p, const char *s) { put('$'); puthex((unsigned)p, 8); put(','); while (*s) put(*s++); put('|'); }

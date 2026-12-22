@@ -133,6 +133,11 @@ typedef struct {
     int (FS_THISCALL *LoadGame)(IDemoPlayer *p, const char *name, int unk); /* +88: returns a bool */
 } IDemoPlayerVtbl;
 struct IDemoPlayer_s { const IDemoPlayerVtbl *vtbl; };
+int COM_CheckParm(const char *parm) W5O(COM_CheckParm); /* 03F160 (edi = parm) */
+cvar_t *Cvar_FindVar(const char *name);   /* 041F20 */
+void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
+void FS_FPrintf(FileHandle_t f, const char *fmt, ...); /* 0468A0 */
+void Host_Quit(int unused);               /* 05C9D0 */
 char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */

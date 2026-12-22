@@ -143,3 +143,29 @@ def _view(r, u):
 DPOUT = PRINTOUT + [(0x438A20, 4, 'bytes')]
 CASES += [dict(orig=a, new=n, args=_dp, out=DPOUT, n=30) for a, n in ((0x021B00, 'CL_DemPlay_f'), (0x021B30, 'CL_DemPause_f'), (0x021B60, 'CL_DemSpeed_f'), (0x021BF0, 'CL_DemStart_f'))]
 CASES += [dict(orig=0x021C10, new='CL_ViewDemo_f', args=_view, out=DPOUT + CALLLOG + [(0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes')], n=200)]
+def _td(r, u):
+    patch_printf(u)
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000)))
+    u.mem_write(0x78558C, F(r.choice([r.uniform(0, 5000), struct.unpack('<d', bytes(u.mem_read(0x6CE040, 8)))[0]])))
+    u.mem_write(0x785588, struct.pack('<i', r.randrange(100000))); u.mem_write(0x78545C, struct.pack('<I', 1))
+    return []
+def _tdcmd(r, u):
+    _play(r, u); jmp(u, 0x041F20, sym('w5_strlog1_ret')); jmp(u, 0x041F90, sym('w5_ptrstr_log')); u.mem_write(0x0C005FF8, struct.pack('<I', r.choice([0, SCRATCH + 0x3800])))
+    return []
+def _fpslog(r, u):
+    _td(r, u); patch_fs5(u, b''); jmp(u, 0x0468A0, sym('w5_fprintf_log'))
+    patch_log(u, 0x05C9D0, 1); patch_log(u, 0x028F20, 0); jmp(u, 0x041F20, sym('w5_strlog1_ret')); jmp(u, 0x041F90, sym('w5_ptrstr_log')); u.mem_write(0x0C005FF8, struct.pack('<I', r.choice([0, SCRATCH + 0x3800])))
+    u.mem_write(0x7481C0, b'1.1.2.1/Xbox\0'); u.mem_write(0x7D63C0, struct.pack('<ii', r.randrange(100), r.randrange(100)))
+    n = r.randrange(5); u.mem_write(0x7D67B4, struct.pack('<i', n)); u.mem_write(0x7D67E0, struct.pack('<5i', *[r.randrange(200) for _ in range(5)]))
+    set_args(u, ['x'] * r.randrange(3)); u.mem_write(0x7812E0, struct.pack('<I', r.randrange(2)))
+    if r.random() < 0.3:   # -noquit on the command line (com_argc 748528, com_argv 74852C)
+        u.mem_write(0x748528, struct.pack('<II', 2, SCRATCH + 0x3900)); u.mem_write(SCRATCH + 0x3900, struct.pack('<II', SCRATCH + 0x3A00, SCRATCH + 0x3A10))
+        u.mem_write(SCRATCH + 0x3A00, b'cs\0'); u.mem_write(SCRATCH + 0x3A10, b'-noquit\0')
+    return []
+TD = [(0x785580, 0x10, 'bytes'), (0x78545C, 4, 'bytes')]
+CASES += [
+    dict(orig=0x021E20, new='CL_FinishTimeDemo', args=_td, out=PRINTOUT + TD, n=100),
+    dict(orig=0x021E80, new='CL_TimeDemo_f', args=_tdcmd, out=PRINTOUT + FSOUT5 + CALLLOG + TD + [(0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes')], n=100),
+    dict(orig=0x021EE0, new='CL_GG_f', args=_tdcmd, out=PRINTOUT + FSOUT5 + CALLLOG + TD + [(0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes'), (0x7D63C0, 12, 'bytes'), (0x7D67B4, 4, 'bytes'), (0x7D65E0, 4, 'bytes')], n=100),
+    dict(orig=0x021F90, new='CL_WriteFpsLog', args=_fpslog, out=PRINTOUT + FSOUT5 + CALLLOG + [(0x5EF7A0, 4, 'bytes'), (0x551F98, 4, 'bytes')], n=200),
+]
