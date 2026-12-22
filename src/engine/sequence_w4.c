@@ -644,3 +644,131 @@ void Sequence_ParseSentenceBlock(void)
     while (!Sequence_ParseSentenceLine()) ;
     Sequence_GetSymbol();
 }
+
+/* 01B1D0: Sequence_ParseGlobalDataBlock - "!Sentences { ... }" (the original returns ParseSentenceBlock's leftover eax,
+ * or 0 after the error) */
+void Sequence_ParseGlobalDataBlock(void)
+{
+    char token[256];
+    Sequence_GetNameValueString(token);
+    if (!stricmp(token, "Sentences")) { Sequence_ParseSentenceBlock(); return; }
+    Sys_Error("Syntax error in file %s.seq on line %d: found global data block symbol '!' with unknown data type \"%s\"", g_sequenceParseFileName, g_lineNum, token);
+}
+
+/* 01B250: Sequence_GetEntryForName (ecx = entryName) */
+sequenceEntry_s *Sequence_GetEntryForName(const char *entryName)
+{
+    for (sequenceEntry_s *e = g_sequenceList; e; e = e->nextEntry)
+        if (!Seq_strncasecmp(entryName, e->entryName, 99999)) return e;
+    return 0;
+}
+
+/* 01B2C0: Sequence_CopyCommand - a deep copy (strings duplicated), unlinked */
+sequenceCommandLine_s *Sequence_CopyCommand(sequenceCommandLine_s *commandOrig)
+{
+    sequenceCommandLine_s *c = malloc(sizeof(sequenceCommandLine_s));
+    unsigned int *p = (unsigned int *)c;
+    for (int i = 0; i < 0x17; i++) p[i] = 0;
+    c->nextCommandLine = 0;
+    c->commandType = commandOrig->commandType;
+    c->modifierBitField = commandOrig->modifierBitField;
+    c->repeatCount = commandOrig->repeatCount;
+    c->delay = commandOrig->delay;
+    c->textChannel = commandOrig->textChannel;
+    c->fireTargetNames = Seq_CopyString(commandOrig->fireTargetNames);
+    c->killTargetNames = Seq_CopyString(commandOrig->killTargetNames);
+    c->listenerName = Seq_CopyString(commandOrig->listenerName);
+    c->sentenceName = Seq_CopyString(commandOrig->sentenceName);
+    c->soundFileName = Seq_CopyString(commandOrig->soundFileName);
+    c->speakerName = Seq_CopyString(commandOrig->speakerName);
+    c->clientMessage.effect = commandOrig->clientMessage.effect;
+    c->clientMessage.r1 = commandOrig->clientMessage.r1; c->clientMessage.g1 = commandOrig->clientMessage.g1;
+    c->clientMessage.b1 = commandOrig->clientMessage.b1; c->clientMessage.a1 = commandOrig->clientMessage.a1;
+    c->clientMessage.r2 = commandOrig->clientMessage.r2; c->clientMessage.g2 = commandOrig->clientMessage.g2;
+    c->clientMessage.b2 = commandOrig->clientMessage.b2; c->clientMessage.a2 = commandOrig->clientMessage.a2;
+    c->clientMessage.fadein = commandOrig->clientMessage.fadein;
+    c->clientMessage.fadeout = commandOrig->clientMessage.fadeout;
+    c->clientMessage.holdtime = commandOrig->clientMessage.holdtime;
+    c->clientMessage.fxtime = commandOrig->clientMessage.fxtime;
+    c->clientMessage.x = commandOrig->clientMessage.x;
+    c->clientMessage.y = commandOrig->clientMessage.y;
+    c->clientMessage.pMessage = Seq_CopyString(commandOrig->clientMessage.pMessage);
+    c->clientMessage.pName = Seq_CopyString(commandOrig->clientMessage.pName);
+    return c;
+}
+
+/* 01B590: Sequence_CopyCommandList (eax = list) - copies of all but the setdefaults commands */
+sequenceCommandLine_s *Sequence_CopyCommandList(sequenceCommandLine_s *list)
+{
+    sequenceCommandLine_s *first = 0, *prev = 0;
+    for (; list; list = list->nextCommandLine) {
+        if (list->commandType == SEQUENCE_COMMAND_SETDEFAULTS) continue;
+        sequenceCommandLine_s *copy = Sequence_CopyCommand(list);
+        if (prev) prev->nextCommandLine = copy;
+        else first = copy;
+        prev = copy;
+    }
+    return first;
+}
+
+/* 01B5D0: Sequence_ExpandGosubsForEntry - splices copies of the gosub'ed entries in; returns 1 if there were none */
+int Sequence_ExpandGosubsForEntry(sequenceEntry_s *entry)
+{
+    int foundGosubs = 0;
+    for (sequenceCommandLine_s *cmd = entry->firstCommand; cmd; cmd = cmd->nextCommandLine) {
+        if (!cmd->clientMessage.pName) continue;
+        if (!stricmp(cmd->clientMessage.pName, entry->entryName))
+            Sys_Error("Error in %s.seq: entry \"%s\" gosubs itself!\n", entry->fileName, entry->entryName);
+        const char *gosubName = cmd->clientMessage.pName;
+        sequenceEntry_s *gosubEntry = Sequence_GetEntryForName(gosubName);
+        if (!gosubEntry)
+            Sys_Error("Error in %s.seq: Gosub in entry \"%s\" specified unknown entry \"%s\"\n", entry->fileName, entry->entryName, gosubName);
+        foundGosubs = 1;
+        sequenceCommandLine_s *copyList = Sequence_CopyCommandList(gosubEntry->firstCommand);
+        if (copyList) {
+            sequenceCommandLine_s *last = copyList;
+            while (last->nextCommandLine) last = last->nextCommandLine;
+            last->nextCommandLine = cmd->nextCommandLine;
+            cmd->nextCommandLine = copyList;
+            free((void *)cmd->clientMessage.pName);
+            cmd->clientMessage.pName = 0;
+            cmd = last;
+        } else {
+            free((void *)cmd->clientMessage.pName);
+            cmd->clientMessage.pName = 0;
+        }
+    }
+    return !foundGosubs;
+}
+
+/* 01B6B0: Sequence_ExpandAllGosubs - until no entry has gosubs left */
+void Sequence_ExpandAllGosubs(void)
+{
+    int isComplete;
+    if (!g_sequenceList) return;
+    do {
+        isComplete = 1;
+        for (sequenceEntry_s *e = g_sequenceList; e; e = e->nextEntry)
+            if (!Sequence_ExpandGosubsForEntry(e)) isComplete = 0;
+    } while (!isComplete && g_sequenceList);
+}
+
+/* 01B6E0: Sequence_FlattenEntry (eax = entry) - bakes the running defaults into every command: setdefaults commands
+ * (turned into noops) and modifiers update the block defaults, post-modifiers update the last command */
+void Sequence_FlattenEntry(sequenceEntry_s *entry)
+{
+    sequenceCommandLine_s *lastCommand = 0;   /* the original leaves this uninitialised (first command is setdefaults) */
+    for (sequenceCommandLine_s *cmd = entry->firstCommand; cmd; cmd = cmd->nextCommandLine) {
+        switch (cmd->commandType) {
+        case SEQUENCE_COMMAND_SETDEFAULTS:
+            Sequence_WriteDefaults(cmd, &g_blockScopeDefaults);
+            cmd->commandType = SEQUENCE_COMMAND_NOOP;
+            break;
+        case SEQUENCE_COMMAND_MODIFIER: Sequence_WriteDefaults(cmd, &g_blockScopeDefaults); break;
+        case SEQUENCE_COMMAND_POSTMODIFIER: Sequence_WriteDefaults(cmd, lastCommand); break;
+        default:
+            Sequence_BakeDefaults(cmd, &g_blockScopeDefaults);
+            lastCommand = cmd;
+        }
+    }
+}

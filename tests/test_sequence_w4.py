@@ -191,3 +191,61 @@ CASES += [
     dict(orig=0x01B060, new='Sequence_ParseSentenceLine', args=_sline, out=SCAN + SENT, ret='eax', n=300),
     dict(orig=0x01B160, new='Sequence_ParseSentenceBlock', args=_sblock, out=SCAN + SENT, n=300),
 ]
+EB = SCRATCH + 0x5000
+ENAMES = ['intro', 'Alpha', 'b2', 'loop_x', 'END']
+def mk_cmd(r, u, a, gosub=None, strings=True):
+    u.mem_write(a, bytes(r.randrange(256) for _ in range(0x5C)))
+    u.mem_write(a, struct.pack('<i', r.choice([0, 3, 4, 8, 9, 10, 11, 8])))
+    for i, off in enumerate((0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44)):
+        if off == 0x28: s = gosub
+        else: s = rstr(r, NV, 0, 6) if strings and r.random() < 0.5 else None
+        if s is None: u.mem_write(a + off, b'\0' * 4)
+        else: sa = a + 0x60 + i * 8; u.mem_write(sa, s.encode()[:7] + b'\0'); u.mem_write(a + off, struct.pack('<I', sa))
+    u.mem_write(a + 0x58, b'\0' * 4)
+def mk_entries(r, u, n=None, gosubs=True, strings=True):
+    n = n if n is not None else r.randrange(1, 5)
+    names = r.sample(ENAMES, n); prev = 0
+    for i in range(n - 1, -1, -1):
+        e = EB + i * 0x800
+        u.mem_write(e + 0x20, names[i].encode() + b'\0'); u.mem_write(e + 0x30, b'file\0')
+        pc = 0
+        for c in range(r.randrange(0, 5) - 1, -1, -1):
+            a = e + 0x40 + c * 0xC0
+            g = r.choice(names[i + 1:]).upper() if gosubs and i + 1 < n and r.random() < 0.3 else None
+            mk_cmd(r, u, a, g, strings); u.mem_write(a + 0x58, struct.pack('<I', pc)); pc = a
+        u.mem_write(e, struct.pack('<5I', e + 0x30, e + 0x20, pc, prev, 0)); prev = e
+    u.mem_write(0x551838, struct.pack('<I', prev))
+    return names
+EOUT = [(EB, 0x2000, 'bytes')] + [(SCRATCH + 0xC000, 0x2000, 'bytes')]
+def _gdb(r, u):
+    patch_heap(u); mk_groups(r, u); setscan(u, ' ' + r.choice(['Sentences', 'sentences', 'SENTENCES']) + ' {\n' + ''.join(sline(r) for _ in range(r.randrange(4))) + '}\n'); return []
+def _gefn(r, u):
+    names = mk_entries(r, u, gosubs=False); u.mem_write(OUT, r.choice(ENAMES + ['zz', 'ALPHA']).encode() + b'\0'); return [OUT]
+def _copycmd(r, u):
+    patch_heap(u); mk_cmd(r, u, EB, r.choice([None, 'gs'])); return [EB]
+def _copylist(r, u):
+    patch_heap(u); mk_entries(r, u, 1); return [struct.unpack('<I', u.mem_read(EB + 8, 4))[0]]
+def _expand1(r, u):
+    patch_heap(u); mk_entries(r, u); return [EB]
+def _expandall(r, u):
+    patch_heap(u); mk_entries(r, u); return []
+def _flatten(r, u):
+    patch_heap(u); mk_entries(r, u, 1, False)
+    rand_cmd(r, u, 0x7D6D60, False)
+    c = struct.unpack('<I', u.mem_read(EB + 8, 4))[0]; seen = False; first = True
+    while c:
+        t = 8 if first else struct.unpack('<i', u.mem_read(c, 4))[0]
+        if t == 10 and not seen: t = 0
+        if t not in (8, 9, 10): seen = True
+        u.mem_write(c, struct.pack('<i', t)); first = False
+        c = struct.unpack('<I', u.mem_read(c + 0x58, 4))[0]
+    return [EB]
+CASES += [
+    dict(orig=0x01B1D0, new='Sequence_ParseGlobalDataBlock', args=_gdb, out=SCAN + SENT, n=100),
+    dict(orig=0x01B250, new='Sequence_GetEntryForName', args=_gefn, orig_regs={'ecx': 0}, ret='eax', n=200),
+    dict(orig=0x01B2C0, new='Sequence_CopyCommand', args=_copycmd, out=EOUT, ret='eax', n=200),
+    dict(orig=0x01B590, new='Sequence_CopyCommandList', args=_copylist, orig_regs={'eax': 0}, out=EOUT, ret='eax', n=200),
+    dict(orig=0x01B5D0, new='Sequence_ExpandGosubsForEntry', args=_expand1, out=EOUT, ret='eax', n=300),
+    dict(orig=0x01B6B0, new='Sequence_ExpandAllGosubs', args=_expandall, out=EOUT, n=300),
+    dict(orig=0x01B6E0, new='Sequence_FlattenEntry', args=_flatten, orig_regs={'eax': 0}, out=EOUT + [(0x7D6D60, 0x5C, 'bytes')], n=300),
+]
