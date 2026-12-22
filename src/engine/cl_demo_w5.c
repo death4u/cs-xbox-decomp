@@ -335,3 +335,131 @@ void CL_Stop_f(void)
     }
     Con_Printf("Completed demo\n");
 }
+
+/* 01CDB0: CL_DemoCallback - the client's demo callback, flagged while it runs */
+void CL_DemoCallback(void)
+{
+    g_inDemoStopCallback = 1;
+    if (g_pfnDemoStopCallback) g_pfnDemoStopCallback();
+    g_inDemoStopCallback = 0;
+}
+
+GLOBAL(int, cls_demowaiting);             /* 785474 */
+GLOBAL(int, cls_demorecordframe);         /* 785588: host_framecount when recording started */
+GLOBAL(char, com_gamedir[260]);           /* 7481E0 */
+extern unsigned char *cl_worldmodel;      /* 778A68 (chase_w4.c): cl.worldmodel, its name first */
+GLOBAL(unsigned int, cl_mapCRC);          /* 7791CC */
+
+/* 0210D0: CL_Record_f - "record <demoname> [cd track]": a new demo with the startup segment (copied from the
+ * connection's startup file) and a "Playback" segment that recording continues into */
+void CL_Record_f(void)
+{
+    char name[256], gamedir[260], mapname[260];
+    int track;
+    if (Cmd_Argc() < 2) {
+        Con_Printf("record <demoname> <cd>\n");
+        return;
+    }
+    if (cls_demorecording) {
+        Con_Printf("Already recording.\n");
+        return;
+    }
+    if (cls_demoplayback) {
+        Con_Printf("Can't record during demo playback.\n");
+        return;
+    }
+    if (!cls_demoheader || cls_state != 5) {
+        Con_Printf("You must be in an active map spawned on a machine that allows creation of files in %s\n", com_gamedir);
+        return;
+    }
+    int argc = Cmd_Argc();
+    if (argc != 2 && argc != 3) {
+        Con_Printf("record <demoname> <cd track>\n");
+        return;
+    }
+    if (strstr(Cmd_Argv(1), "..")) {
+        Con_Printf("Relative pathnames are not allowed.\n");
+        return;
+    }
+    if (argc == 3) {
+        track = Q_atoi(Cmd_Argv(2));
+        Con_Printf("Forcing CD track to %i\n", track);
+    } else
+        track = -1;
+    Q_snprintf(name, sizeof(name), "%s", Cmd_Argv(1));
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("recording to %s.\n", name);
+    cls_demofile = FS_Open(name, "wb");
+    if (!cls_demofile) {
+        Con_Printf("ERROR: couldn't open.\n");
+        return;
+    }
+    Q_memset(&g_demoHeader, 0, sizeof(g_demoHeader));
+    Demo_strncpy5(g_demoHeader.szFileStamp, "HLDEMO", 6);
+    COM_FileBase((const char *)cl_worldmodel, mapname);
+    Demo_strncpy5(g_demoHeader.szMapName, mapname, 259);
+    g_demoHeader.szMapName[259] = 0;
+    Demo_strncpy5(gamedir, com_gamedir, 259);
+    gamedir[259] = 0;
+    COM_FileBase(gamedir, g_demoHeader.szDllDir);
+    g_demoHeader.mapCRC = cl_mapCRC;
+    g_demoHeader.nDemoProtocol = 5;
+    g_demoHeader.nNetProtocolVersion = 46;
+    g_demoHeader.nDirectoryOffset = 0;
+    FS_Write(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
+
+    Q_memset(&g_demoBufferSize, 0, 8);    /* the entry count and the entries pointer */
+    g_demoBufferSize = 2;
+    g_demoBuffer = malloc(2 * sizeof(demoentry_t));
+    Q_memset(g_demoBuffer, 0, g_demoBufferSize * sizeof(demoentry_t));
+    demoentry_t *e = g_pCurrentDemoEntry = g_demoEntries;
+    {
+        const char *s = "LOADING";
+        char *d = e->szDescription;
+        while ((*d++ = *s++)) ;
+    }
+    e->nEntryType = 0;
+    e->nFlags = 0;
+    e->nCDTrack = track;
+    e->fTrackTime = 0;
+    g_pCurrentDemoEntry->nOffset = FS_Tell(cls_demofile);
+    cls_demowaiting = 1;
+    cls_demorecording = 1;
+    FS_Tell(cls_demofile);
+
+    /* the startup segment so far ends with a section marker */
+    unsigned char c = dem_nextsection;
+    FS_Write(&c, 1, cls_demoheader);
+    float f = F32(realtime - cls_demostarttime);
+    FS_Write(&f, 4, cls_demoheader);
+    int frame = host_framecount - cls_demostartframe;
+    FS_Write(&frame, 4, cls_demoheader);
+    FS_Flush(cls_demoheader);
+    int len = FS_Tell(cls_demoheader);
+    FS_Seek(cls_demoheader, 0, 0);
+    COM_CopyFileChunk(cls_demofile, cls_demoheader, len);
+    FS_Seek(cls_demoheader, len, 0);
+
+    cls_demostarttime = realtime;
+    cls_demostartframe = host_framecount;
+    cls_demomessages = 0;
+    g_pCurrentDemoEntry->nFileLength = FS_Tell(cls_demofile) - g_pCurrentDemoEntry->nOffset;
+    e = g_pCurrentDemoEntry = &g_demoEntries[1];
+    e->nEntryType = 1;
+    Q_snprintf(e->szDescription, sizeof(e->szDescription), "Playback");
+    e = g_pCurrentDemoEntry;
+    e->nFlags = 0;
+    e->nCDTrack = track;
+    e->fTrackTime = 0;
+    g_pCurrentDemoEntry->nOffset = FS_Tell(cls_demofile);
+    c = dem_read;
+    FS_Write(&c, 1, cls_demofile);
+    f = F32(realtime - cls_demostarttime);
+    FS_Write(&f, 4, cls_demofile);
+    frame = host_framecount - cls_demostartframe;
+    FS_Write(&frame, 4, cls_demofile);
+    cls_demorecordframe = host_framecount;
+    cls_demoframecount = -1;
+    cls_demoappending = 0;
+    CL_DemoCallback();
+}

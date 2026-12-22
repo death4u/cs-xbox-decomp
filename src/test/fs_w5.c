@@ -49,10 +49,11 @@ static void __attribute__((thiscall)) fs_seek(void *fs, void *file, int pos, int
     else if (whence == 1) IN_POS += pos;
     else IN_POS = IN_BASE + IN_SIZE + pos;
 }
+static void __attribute__((thiscall)) fs_flush(void *fs, void *file) { log_rec(0x48534C46, &file, 4); }
 static unsigned int __attribute__((thiscall)) fs_tell(void *fs, void *file) { return IN_POS - IN_BASE; }
 static void fs_bad(void) { for (;;) __asm__ volatile("hlt"); }
 static void *fs_vtbl[64] = {
     fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_open,
-    fs_close, fs_seek, fs_tell, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_bad, fs_read, fs_write,
+    fs_close, fs_seek, fs_tell, fs_bad, fs_bad, fs_bad, fs_bad, fs_flush, fs_bad, fs_read, fs_write,
 };
 void *w5_test_fs[1] = { fs_vtbl };

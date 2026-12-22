@@ -104,3 +104,16 @@ def _stop(r, u):
     u.mem_write(0x78547C, r.choice([b'demo1.dem', b'abc', b'x' * 200]) [:259] + b'\0')
     return []
 CASES += [dict(orig=0x020E30, new='CL_Stop_f', args=_stop, out=PRINTOUT + FSOUT5 + [(0x785454, 0x20, 'bytes'), (0x785580, 8, 'bytes'), (0x551860, 8, 'bytes'), (SCRATCH + 0x2000, 0x200, 'bytes'), (0x0C00B000, 8, 'bytes')], n=200)]
+def _record(r, u):
+    patch_heap(u); patch_printf(u); patch_fs5(u, bytes(r.randrange(256) for _ in range(0x400)), handles=(r.choice([0, 0x1234, 0x1234, 0x1234]), 0, 0, 0))
+    u.mem_write(0x0C006FF8, struct.pack('<I', 0x0C009000 + r.randrange(0x40)))
+    set_args(u, r.choice([['record'], ['record', 'demo1'], ['record', 'a/b'], ['record', '../x'], ['record', 'd', '7'], ['record', 'a', 'b', 'c']]))
+    u.mem_write(0x785454, struct.pack('<II', r.random() < 0.1, r.random() < 0.1))
+    u.mem_write(0x785470, struct.pack('<I', r.choice([0, 0x5555, 0x5555, 0x5555])))
+    u.mem_write(0x7812E0, struct.pack('<I', r.choice([5, 5, 5, 3])))
+    u.mem_write(0x7481E0, b'cstrike\0'); u.mem_write(SCRATCH + 0x3000, b'maps/de_dust2.bsp\0'); u.mem_write(0x778A68, struct.pack('<I', SCRATCH + 0x3000))
+    u.mem_write(0x7791CC, struct.pack('<I', r.randrange(1 << 32)))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x785460, F(r.uniform(0, 100)))
+    u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000))); u.mem_write(0x785464, struct.pack('<i', r.randrange(1000)))
+    return []
+CASES += [dict(orig=0x0210D0, new='CL_Record_f', args=_record, out=PRINTOUT + FSOUT5 + [(0x785454, 0x140, 'bytes'), (0x7D61A0, 0x220, 'bytes'), (0x55185C, 12, 'bytes'), (0x0C00C000, 0xB8, 'bytes')], n=300)]

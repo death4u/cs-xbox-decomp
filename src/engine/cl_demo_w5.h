@@ -9,6 +9,8 @@ typedef void (FS_THISCALL *fs_seek_t)(IFileSystem *fs, FileHandle_t file, int po
 #define FS_Open(name, mode) ((fs_open_t)((void *const *)g_pFileSystem->vtbl)[0x2C / 4])(g_pFileSystem, (name), (mode), 0)
 #define FS_Seek(f, pos, whence) ((fs_seek_t)((void *const *)g_pFileSystem->vtbl)[0x34 / 4])(g_pFileSystem, (f), (pos), (whence))
 #define FS_Close(f) g_pFileSystem->vtbl->Close(g_pFileSystem, (f))
+typedef void (FS_THISCALL *fs_flush_t)(IFileSystem *fs, FileHandle_t file);
+#define FS_Flush(f) ((fs_flush_t)((void *const *)g_pFileSystem->vtbl)[0x4C / 4])(g_pFileSystem, (f))
 #define FS_Tell(f) g_pFileSystem->vtbl->Tell(g_pFileSystem, (f))
 /* a float variable the original keeps in memory: gcc (x87, excess precision) would otherwise keep it unrounded */
 #ifdef XREAL_X87
@@ -90,6 +92,7 @@ extern int cls_demomessages;              /* 785580 */
 extern int cls_demoplayback;              /* 785458 */
 extern int cls_timedemo;                  /* 78545C */
 extern int cls_state;                     /* 7812E0 */
+extern FileHandle_t cls_demoheader;       /* 785470: the startup segment, recorded while connecting */
 extern void *g_demoBuffer;                /* 551864: the demo's directory (demoentry_t[g_demoBufferSize]) */
 extern int g_demoBufferSize;              /* 551860: number of directory entries */
 #define g_demoEntries ((demoentry_t *)g_demoBuffer)
@@ -109,6 +112,10 @@ void COM_StripExtension(const char *in, char *out) W5O(COM_StripExtension);     
 void Cbuf_AddText(const char *text) W5O(Cbuf_AddText);  /* 03B970 (edi = text) */
 int Q_strcmp(const char *a, const char *b) W5O(Q_strcmp); /* 03DBD0 (ecx, edx) */
 int Q_atoi(const char *s) W5O(Q_atoi);  /* 03DC80 (edx = s) */
+void Q_memset(void *dest, int fill, int count) W5O(Q_memset); /* 03DA50 (edx, eax, ecx) */
+void COM_FileBase(const char *in, char *out) W5O(COM_FileBase); /* 03EED0 (edi = in, ebx = out) */
+void COM_CopyFileChunk(FileHandle_t dst, FileHandle_t src, int len) W5O(COM_CopyFileChunk); /* 03F6F0 (ebx, edi) */
+char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */
 #endif

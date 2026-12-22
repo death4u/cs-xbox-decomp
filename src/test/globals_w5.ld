@@ -24,3 +24,7 @@ cls_demoappending = 0x785478;
 cls_demofilename = 0x78547C;
 remove = 0x238F72;
 rename = 0x22CBBB;
+cls_demowaiting = 0x785474;
+cls_demorecordframe = 0x785588;
+com_gamedir = 0x7481E0;
+cl_mapCRC = 0x7791CC;
