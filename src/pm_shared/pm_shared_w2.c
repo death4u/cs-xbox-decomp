@@ -217,7 +217,7 @@ void PM_UpdateStepSound(void)
     knee[0] = pmove->origin[0]; knee[1] = pmove->origin[1]; knee[2] = pmove->origin[2];
     feet[0] = pmove->origin[0]; feet[1] = pmove->origin[1]; feet[2] = pmove->origin[2];
     xreal height = (xreal)pmove->player_maxs[pmove->usehull][2] - pmove->player_mins[pmove->usehull][2];
-    knee[2] = (float)(pmove->origin[2] - height * 0.3);
+    knee[2] = (float)(pmove->origin[2] - height * D(0.3));
     feet[2] = (float)(pmove->origin[2] - height * 0.5);
     if (fLadder) { step = STEP_LADDER; fvol = 0.35f; pmove->flTimeStepSound = 350; }
     else if (pmove->PM_PointContents(knee, 0) == CONTENTS_WATER) { step = STEP_WADE; fvol = 0.65f; pmove->flTimeStepSound = 600; }
@@ -233,7 +233,7 @@ void PM_UpdateStepSound(void)
     }
     if ((pmove->flags & FL_DUCKING) || fLadder) {
         pmove->flTimeStepSound += 100;
-        if (pmove->flags & FL_DUCKING) fvol = (float)(fvol * 0.35);
+        if (pmove->flags & FL_DUCKING) fvol = (float)(fvol * D(0.35));
     }
     sample[0] = 0;
     PM_GetStepSoundName(step, sample, sizeof(sample));
@@ -250,7 +250,7 @@ void PM_UpdateStepSound(void)
 
 GLOBAL(int, nanmask);               /* 3784B8: 255 << 23 */
 #define IS_NAN(x) (((*(int *)&(x)) & nanmask) == nanmask)
-#define STOP_EPSILON 0.1
+#define STOP_EPSILON D(0.1)
 
 /* 1A1E30: PM_CheckVelocity: clears NaNs and clamps the velocity to sv_maxvelocity */
 void PM_CheckVelocity(void)
@@ -339,7 +339,7 @@ int PM_FlyMove(void)
         }
         if (trace.fraction == 1.0f) break;
         PM_AddToTouched(trace, pmove->velocity);
-        if (trace.plane.normal[2] > 0.7) blocked |= 1;
+        if (trace.plane.normal[2] > D(0.7)) blocked |= 1;
         if (trace.plane.normal[2] == 0.0f) blocked |= 2;
         time_left = time_left - trace.fraction * time_left;
         if (numplanes >= MAX_CLIP_PLANES) {
@@ -351,7 +351,7 @@ int PM_FlyMove(void)
         planes[numplanes][2] = trace.plane.normal[2];
         numplanes++;
         if (numplanes == 1 && pmove->movetype == MOVETYPE_WALK && (pmove->onground == -1 || pmove->friction != 1.0f)) {
-            float overbounce = planes[0][2] > 0.7 ? 1.0f
+            float overbounce = planes[0][2] > D(0.7) ? 1.0f
                 : (float)((1.0f - pmove->friction) * (xreal)pmove->movevars->bounce + 1.0);
             PM_ClipVelocity(original_velocity, planes[0], new_velocity, overbounce);
             for (i = 0; i < 3; i++) { pmove->velocity[i] = new_velocity[i]; original_velocity[i] = new_velocity[i]; }
@@ -411,7 +411,7 @@ void PM_WalkMove(void)
     float wishvel[3], wishdir[3], dest[3], original[3], originalvel[3], down[3], downvel[3];
     pmtrace_t trace;
     if (pmove->fuser2 > 0.0f) {
-        xreal flRatio = (100.0 - pmove->fuser2 * 0.001 * 19.0) * 0.01;
+        xreal flRatio = (100.0 - pmove->fuser2 * D(0.001) * 19.0) * D(0.01);
         pmove->velocity[0] = (float)(flRatio * pmove->velocity[0]);
         pmove->velocity[1] = (float)(flRatio * pmove->velocity[1]);
     }
@@ -468,7 +468,7 @@ void PM_WalkMove(void)
     dest[0] = pmove->origin[0]; dest[1] = pmove->origin[1]; dest[2] = pmove->origin[2];
     dest[2] = dest[2] - pmove->movevars->stepsize;
     trace = pmove->PM_PlayerTrace(pmove->origin, dest, PM_NORMAL, -1);
-    if (!(trace.plane.normal[2] < 0.7)) {
+    if (!(trace.plane.normal[2] < D(0.7))) {
         if (!trace.startsolid && !trace.allsolid) {
             pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
         }
@@ -490,7 +490,7 @@ void PM_Friction(void)
     pmtrace_t trace;
     if (pmove->waterjumptime != 0.0f) return;
     float speed = (float)xsqrt(((xreal)vel[0] * vel[0] + (xreal)vel[1] * vel[1]) + (xreal)vel[2] * vel[2]);
-    if (speed < 0.1f) return;
+    if (speed < F(0.1)) return;
     xreal drop = 0;
     if (pmove->onground != -1) {
         xreal il = 1.0f / (xreal)speed;
@@ -551,7 +551,7 @@ void PM_WaterMove(void)
         wv2 = wv2 * scale;
         ws = pmove->maxspeed;
     }
-    float wishspeed = (float)(ws * 0.8);
+    float wishspeed = (float)(ws * D(0.8));
     xreal v0 = (xreal)pmove->basevelocity[0] + pmove->velocity[0];
     xreal v1 = (xreal)pmove->basevelocity[1] + pmove->velocity[1];
     pmove->velocity[0] = (float)v0;
@@ -568,7 +568,7 @@ void PM_WaterMove(void)
         pmove->velocity[1] = (float)(ratio * pmove->velocity[1]);
         pmove->velocity[2] = (float)(ratio * pmove->velocity[2]);
     } else newspeed = 0;
-    if (wishspeed < 0.1f) return;
+    if (wishspeed < F(0.1)) return;
     xreal add = wishspeed - newspeed;
     float addspeed = (float)add;
     if (add > 0.0f) {
@@ -676,7 +676,7 @@ void PM_CategorizePosition(void)
     point[2] = pmove->origin[2] - 2.0f;
     if (!(pmove->velocity[2] <= 180.0f)) { pmove->onground = -1; return; }
     tr = pmove->PM_PlayerTrace(pmove->origin, point, PM_NORMAL, -1);
-    if (tr.plane.normal[2] < 0.7) pmove->onground = -1;
+    if (tr.plane.normal[2] < D(0.7)) pmove->onground = -1;
     else pmove->onground = tr.ent;
     if (pmove->onground != -1) {
         pmove->waterjumptime = 0;
@@ -687,7 +687,7 @@ void PM_CategorizePosition(void)
     if (tr.ent > 0) PM_AddToTouched(tr, pmove->velocity);
 }
 
-#define PM_CHECKSTUCK_MINTIME 0.05
+#define PM_CHECKSTUCK_MINTIME D(0.05)
 #define IN_ATTACK 1
 #define IN_JUMP 2
 #define IN_DUCK 4
@@ -822,4 +822,85 @@ void PM_SpectatorMove(void)
         pmove->origin[0] = pe->origin[0]; pmove->origin[1] = pe->origin[1]; pmove->origin[2] = pe->origin[2];
         pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
     }
+}
+
+#define PM_VEC_VIEW 17.0f
+#define PM_VEC_DUCK_VIEW 12.0f
+
+/* 1A3A90: PM_FixPlayerCrouchStuck: nudges the player up to 36 units along z out of whatever holds them */
+void PM_FixPlayerCrouchStuck(int direction)
+{
+    float test[3];
+    if (pmove->PM_TestPlayerPosition(pmove->origin, 0) == -1) return;
+    float d = (float)direction;
+    test[0] = pmove->origin[0]; test[1] = pmove->origin[1]; test[2] = pmove->origin[2];
+    for (int i = 0; i < 36; i++) {
+        pmove->origin[2] = d + pmove->origin[2];
+        if (pmove->PM_TestPlayerPosition(pmove->origin, 0) == -1) return;
+    }
+    pmove->origin[0] = test[0]; pmove->origin[1] = test[1]; pmove->origin[2] = test[2];
+}
+
+/* 1A3B20: PM_Duck (with PM_UnDuck inlined): ducking takes 0.4 s with a spline for the view height; unducking
+ * on the ground raises the origin by the hull difference if there is room */
+void PM_Duck(void)
+{
+    unsigned buttons = pmove->cmd.buttons;
+    int nButtonPressed = (pmove->oldbuttons ^ buttons) & buttons;
+    if (buttons & IN_DUCK) pmove->oldbuttons |= IN_DUCK;
+    else pmove->oldbuttons &= ~IN_DUCK;
+    if (pmove->dead) return;
+    int inDuck = pmove->bInDuck;
+    if (inDuck || (pmove->flags & FL_DUCKING)) {
+        pmove->cmd.forwardmove = (float)(pmove->cmd.forwardmove * D(0.333));
+        pmove->cmd.sidemove = (float)(pmove->cmd.sidemove * D(0.333));
+        pmove->cmd.upmove = (float)(pmove->cmd.upmove * D(0.333));
+    }
+    if (buttons & IN_DUCK) {
+        if ((nButtonPressed & IN_DUCK) && !(pmove->flags & FL_DUCKING)) {
+            pmove->flDuckTime = 1000.0f;
+            pmove->bInDuck = 1;
+        }
+        if (!pmove->bInDuck) return;
+        xreal tx = (xreal)pmove->flDuckTime * D(0.001);
+        double t = (double)tx;
+        if (!(tx < D(0.6) || tx == D(0.6)) && pmove->onground != -1) {
+            xreal time = 1.0 - (xreal)t;
+            if (!(0.0 < time || 0.0 == time)) time = 0.0;
+            xreal v = time * 2.5f;
+            xreal s = 3.0f * (v * v) - (v * v * v + v * v * v);
+            pmove->view_ofs[2] = (float)(s * -6.0f + (1.0f - s) * 17.0f);   /* (duck view - 18) and stand view */
+            return;
+        }
+        pmove->usehull = 1;
+        pmove->view_ofs[2] = PM_VEC_DUCK_VIEW;
+        pmove->flags |= FL_DUCKING;
+        pmove->bInDuck = 0;
+        if (pmove->onground != -1) {
+            for (int i = 0; i < 3; i++)
+                pmove->origin[i] = (float)(pmove->origin[i] - ((xreal)pmove->player_mins[1][i] - pmove->player_mins[0][i]));
+            PM_FixPlayerCrouchStuck(1);
+            PM_CategorizePosition();
+        }
+        return;
+    }
+    if (!inDuck && !(pmove->flags & FL_DUCKING)) return;
+    /* PM_UnDuck */
+    float newOrigin[3];
+    pmtrace_t trace;
+    newOrigin[0] = pmove->origin[0]; newOrigin[1] = pmove->origin[1]; newOrigin[2] = pmove->origin[2];
+    if (pmove->onground != -1)
+        for (int i = 0; i < 3; i++)
+            newOrigin[i] = (float)(((xreal)pmove->player_mins[1][i] - pmove->player_mins[0][i]) + newOrigin[i]);
+    trace = pmove->PM_PlayerTrace(newOrigin, newOrigin, PM_NORMAL, -1);
+    if (trace.startsolid) return;
+    pmove->usehull = 0;
+    trace = pmove->PM_PlayerTrace(newOrigin, newOrigin, PM_NORMAL, -1);
+    if (trace.startsolid) { pmove->usehull = 1; return; }
+    pmove->flags &= ~FL_DUCKING;
+    pmove->bInDuck = 0;
+    pmove->view_ofs[2] = PM_VEC_VIEW;
+    pmove->flDuckTime = 0;
+    pmove->origin[0] = newOrigin[0]; pmove->origin[1] = newOrigin[1]; pmove->origin[2] = newOrigin[2];
+    PM_CategorizePosition();
 }

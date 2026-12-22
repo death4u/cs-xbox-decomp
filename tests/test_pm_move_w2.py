@@ -118,3 +118,16 @@ def _spec(r, u):
     u.mem_write(0x543A94, struct.pack('<6f', *[r.uniform(-100, 100) for _ in range(6)]))
     return []
 CASES += [dict(orig=0x1A3740, new='PM_SpectatorMove', args=_spec, out=WALKOUT + [(0x5D8EBC, 4, 'bytes')], n=500)]
+def _duck(r, u):
+    e = _water_world(r, u)
+    e.w(0x4190C + 0x10, '3f', *[r.choice([0, 250, -250]) for _ in range(3)])
+    e.w(0x4190C + 0x1E, 'H', r.choice([0, 4, 4, 5, 1]))
+    e.w(0xC8, 'i', r.choice([0, 4, 1]))
+    e.w(0xB8, 'i', r.choice([0, 0x4000, 0x200]))
+    e.w(0x8C, 'fi', r.choice([1000, 700, 600, 400, 0, 999]), r.choice([0, 1]))
+    e.w(0xD0, 'i', r.choice([0, 0, 0, 1]))
+    e.w(0xE0, 'i', r.choice([-1, 0, 0]))
+    return []
+DUCKOUT = MOVEOUT + [(PM + 0x80, 0x18, 'f32'), (PM + 0xB8, 8, 'bytes'), (PM + 0xC8, 4, 'bytes'), (PM + 0x4190C + 0x10, 12, 'f32')]
+CASES += [dict(orig=0x1A3A90, new='PM_FixPlayerCrouchStuck', args=lambda r, u: (_world(r, u), [r.choice([1, -1])])[1], out=PMOUT, n=200),
+          dict(orig=0x1A3B20, new='PM_Duck', args=_duck, out=DUCKOUT, n=600)]

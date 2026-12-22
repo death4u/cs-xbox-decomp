@@ -64,3 +64,7 @@ CASES = [
     dict(orig=0x0761F0, new='PM_TraceLineEx', args=_tracelineex, out=TRACE_OUT(0x49EE18) + [(PM + 0xBC, 4, 'bytes')], n=200),
     dict(orig=0x1A1D90, new='PM_AddToTouched', args=_touched, orig_regs={'eax': 17}, out=TOUCH, ret='eax', n=100),
 ]
+def _avt(r, u):
+    u.mem_write(VEC, struct.pack('<3f', *[r.uniform(-360, 360) for _ in range(3)])); u.mem_write(OUT, b'\0' * 36)
+    return [VEC, OUT, OUT + 12, OUT + 24]
+CASES += [dict(orig=0x067460, new='AngleVectorsTranspose', args=_avt, orig_regs={'eax': 0, 'ecx': 1, 'edx': 2, 'esi': 3}, out=[(OUT, 36, 'f32')], n=300)]

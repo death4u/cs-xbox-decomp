@@ -7,12 +7,12 @@
  * (transposed) rotation of AngleVectors */
 void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up)
 {
-    xreal a = angles[YAW] * (M_PI * 2 / 360);
+    xreal a = angles[YAW] * D(M_PI * 2 / 360);
     float sy = (float)sin(a);
     xreal cy = cos(a);
-    a = angles[PITCH] * (M_PI * 2 / 360);
+    a = angles[PITCH] * D(M_PI * 2 / 360);
     float sp = (float)sin(a), cp = (float)cos(a);
-    a = angles[ROLL] * (M_PI * 2 / 360);
+    a = angles[ROLL] * D(M_PI * 2 / 360);
     float sr = (float)sin(a), cr = (float)cos(a);
     if (forward) {
         forward[0] = (float)(cp * cy);

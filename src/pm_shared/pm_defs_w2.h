@@ -19,6 +19,9 @@
 #define STUDIO_TRACE_HITBOX 0x200
 
 typedef unsigned char byte;
+/* constants exactly as the original's double/float values (gcc gives x87 constants long double precision) */
+#define D(x) ((double)(x))
+#define F(x) ((float)(x))
 /* square root of an x87 intermediate without rounding it to double first */
 #ifdef XREAL_X87
 static inline xreal xsqrt(xreal x) { __asm__("fsqrt" : "+t"(x)); return x; }
