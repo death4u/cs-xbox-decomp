@@ -442,3 +442,57 @@
 13A500 CArmoury_ArmouryTouch v r ecx:p:self s:p:other
 1392A0 weaponbox v c s:p:pev
 13A8E0 GetClassPtr_CWeaponBox p c eax:p:pev
+133D20 CLight_Save i r ecx:p:self s:p:save
+133D80 CLight_Restore i r ecx:p:self s:p:restore
+1342B0 GetClassPtr_CLight p c eax:p:pev
+133D10 light v c s:p:pev
+134300 GetClassPtr_CEnvLight p c eax:p:pev
+134010 light_environment v c s:p:pev
+1343C0 CBaseDoor_Save i r ecx:p:self s:p:save
+1343F0 CBaseDoor_Restore i r ecx:p:self s:p:restore
+136020 CMomentaryDoor_Save i r ecx:p:self s:p:save
+136050 CMomentaryDoor_Restore i r ecx:p:self s:p:restore
+136650 GetClassPtr_CBaseDoor p c eax:p:pev
+134880 func_door v c s:p:pev
+1366A0 GetClassPtr_CRotDoor p c eax:p:pev
+135C00 func_door_rotating v c s:p:pev
+1366F0 GetClassPtr_CMomentaryDoor p c eax:p:pev
+136010 momentary_door v c s:p:pev
+# lights.cpp, doors.cpp
+14B4C0 UTIL_IsMasterTriggered i c eax:i:sMaster s:p:pActivator
+14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value
+150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
+150270 CBaseToggle_LinearMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+1503E0 CBaseToggle_AngularMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+150540 CBaseToggle_AxisDir v c ecx:p:pev
+152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation s:i:ipick s:i:freset ebx:i:flags edi:i:pitch
+166930 ButtonSound s c eax:i:sound
+134350 FClassnameIs_edict i c eax:p:pent ecx:s:name
+134440 PlayLockSounds v c s:p:pev s:p:pls s:i:flocked eax:i:fbutton
+135140 CBaseDoor_DoorTouch v r ecx:p:self s:p:pOther
+135240 CBaseDoor_DoorActivate i c esi:p:self
+135330 CBaseDoor_DoorGoUp v r s:p:self
+1359D0 CBaseDoor_Blocked v r ecx:p:self s:p:pOther
+133DB0 CLight_KeyValue v r ecx:p:self s:p:pkvd
+133E60 CLight_Spawn v r ecx:p:self
+133EE0 CLight_Restart v r ecx:p:self
+133F60 CLight_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+134020 CEnvLight_KeyValue v r ecx:p:self s:p:pkvd
+1341D0 CEnvLight_Spawn v r ecx:p:self
+1343B0 CBaseDoor_ObjectCaps i r ecx:p:self
+134670 CBaseDoor_KeyValue v r ecx:p:self s:p:pkvd
+134890 CBaseDoor_Spawn v r ecx:p:self
+134AA0 CBaseDoor_Restart v r ecx:p:self
+134AE0 CBaseDoor_SetToggleState v r ecx:p:self s:i:state
+134B20 CBaseDoor_Precache v r ecx:p:self
+1351E0 CBaseDoor_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+135650 CBaseDoor_DoorHitTop v r ecx:p:self
+1357A0 CBaseDoor_DoorGoDown v r ecx:p:self
+1358C0 CBaseDoor_DoorHitBottom v r ecx:p:self
+135C10 CRotDoor_Restart v r ecx:p:self
+135D60 CRotDoor_Spawn v r ecx:p:self
+135FA0 CRotDoor_SetToggleState v r ecx:p:self s:i:state
+1360A0 CMomentaryDoor_Spawn v r ecx:p:self
+136270 CMomentaryDoor_Precache v r ecx:p:self
+136460 CMomentaryDoor_KeyValue v r ecx:p:self s:p:pkvd
+1364E0 CMomentaryDoor_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value

@@ -287,3 +287,24 @@ class CArmoury : CBaseEntity
   0xA0 unsigned char m_bAlreadyCounted
 class CBasePlayer : CBaseMonster
   0x72C int m_iWeaponSlot
+class CLight : CBaseEntity
+  0x94 int m_iStyle
+  0x98 string_t m_iszPattern
+class CBaseDoor : CBaseToggle
+  0x130 unsigned char m_bHealthValue
+  0x131 unsigned char m_bMoveSnd
+  0x132 unsigned char m_bStopSnd
+  0x158 unsigned char m_bLockedSound
+  0x159 unsigned char m_bLockedSentence
+  0x15A unsigned char m_bUnlockedSound
+  0x15B unsigned char m_bUnlockedSentence
+class CMomentaryDoor : CBaseToggle
+  0x130 unsigned char m_bMoveSnd
+# lights.cpp, doors.cpp
+typedef struct { string_t sLockedSound, sLockedSentence, sUnlockedSound, sUnlockedSentence; int iLockedSentence, iUnlockedSentence; float flwaitSound, flwaitSentence; unsigned char bEOFLocked, bEOFUnlocked; } locksound_t;
+class CLight : CBaseEntity
+  0x9C int m_iStartedOff
+class CBaseDoor : CBaseToggle
+  0x134 locksound_t m_ls
+  0x15C float m_lastBlockedTimestamp
+class CRotDoor : CBaseDoor

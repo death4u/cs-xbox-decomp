@@ -13,3 +13,13 @@ __attribute__((weak)) double acos(double x)
     __asm__("fpatan" : "=t"(r) : "0"((long double)x), "u"(s) : "st(1)");
     return r;
 }
+__attribute__((weak)) double pow(double x, double y)
+{
+    long double l, i, f;
+    if (x == 0) return 0;
+    __asm__("fyl2x" : "=t"(l) : "0"((long double)x), "u"((long double)y) : "st(1)");
+    __asm__("frndint" : "=t"(i) : "0"(l));
+    __asm__("f2xm1" : "=t"(f) : "0"(l - i));
+    __asm__("fscale" : "=t"(f) : "0"(f + 1), "u"(i));
+    return f;
+}
