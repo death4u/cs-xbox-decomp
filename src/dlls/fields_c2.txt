@@ -345,3 +345,6 @@ virtual CBaseEntity 57 p EyePosition o
 virtual CBaseEntity 58 p EarPosition o
 virtual CBaseEntity 59 p BodyTarget o v
 virtual CBaseEntity 60 i Illumination
+# random_seed is at 0x190 (every weapon reads it there)
+class CBasePlayer : CBaseMonster
+  0x190 int random_seed

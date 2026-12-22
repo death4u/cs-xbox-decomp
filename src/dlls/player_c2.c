@@ -445,7 +445,7 @@ int CBasePlayer_TakeDamage(CBasePlayer *self, entvars_t *pevInflictor, entvars_t
         damage = (int)flDamage;
         self->m_lastDamageAmount = damage;
         if (damage < pev->health) {
-            CBasePlayer_SetAnimation(PLAYER_FLINCH, self);
+            CBasePlayer_SetAnimation(self, PLAYER_FLINCH);
             CBasePlayer_Pain(self, self->m_LastHitGroup, FALSE);
         } else if (bitsDamageType & DMG_BLAST) self->m_bKilledByBomb = TRUE;
         else if (bitsDamageType & DMG_EXPLOSION) self->m_bKilledByGrenade = TRUE;
@@ -532,11 +532,11 @@ int CBasePlayer_TakeDamage(CBasePlayer *self, entvars_t *pevInflictor, entvars_t
                     pev->velocity[i] += push[i];
                 }
             }
-            CBasePlayer_SetAnimation(PLAYER_LARGE_FLINCH, self);
+            CBasePlayer_SetAnimation(self, PLAYER_LARGE_FLINCH);
         } else {
             self->m_flVelocityModifier = 0.5f;
             self->m_bHighDamage = flDamage > (hitgroup == HITGROUP_HEAD ? 60.0f : 20.0f);
-            CBasePlayer_SetAnimation(PLAYER_FLINCH, self);
+            CBasePlayer_SetAnimation(self, PLAYER_FLINCH);
         }
     }
 

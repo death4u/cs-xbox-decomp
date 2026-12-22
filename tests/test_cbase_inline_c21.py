@@ -35,7 +35,7 @@ CASES = [case('Vector_Divide', lambda e: [V(e), e.alloc(12), e.r.uniform(0.1, 9)
     case('FClassnameIs', _class), case('EMIT_SOUND', _emit), case('CBaseEntity_KeyValue', lambda e: [ents(e), (lambda a: (e.wi(a + 12, 7), a)[1])(e.alloc(16))]),
     case('CBaseEntity_GiveAmmo', lambda e: [ents(e), 5, e.cstr('x'), 90]), case('CBaseEntity_IsMoving', self1), case('CBaseEntity_IsBSPModel', self1),
     case('CBaseEntity_ReflectGauss', _refl), case('CBaseEntity_HasTarget', lambda e: [ents(e), e.string(e.r.choice(['', 'abc', 'abd']))]),
-    case('CBaseEntity_TeamID', self1), case('CBaseEntity_Slot46', self1), case('CBaseEntity_GetDelay', self1),
+    case('CBaseEntity_TeamID', self1), case('CBaseEntity_GetUseMinDot', self1), case('CBaseEntity_GetDelay', self1),
     case('CBaseEntity_Think', _cb(0x10, '', lambda e: [])), case('CBaseEntity_Touch', _cb(0x14, 'p', lambda e: [ents(e)])),
     case('CBaseEntity_Use', _cb(0x18, 'ppif', lambda e: [ents(e), ents(e), e.r.randrange(4), e.r.random()])),
     case('CBaseEntity_Blocked', _cb(0x1C, 'p', lambda e: [ents(e)])), case('SetKillMe', lambda e: [e.pev(ents(e))]),

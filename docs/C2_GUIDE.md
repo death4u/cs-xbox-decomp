@@ -5,7 +5,9 @@ You are agent N; your worktree is /home/claude/csdecomp-c2-N on branch c2-N. Onl
 another worktree, never push. Every 3-4 rounds take over the others' work: commit, `git merge chat2` into your branch, resolve, build, run your
 tests, commit. (`git checkout --ours docs/progress.tsv` if it conflicts.) The agent whose sub-range contains an address decides its name, argument
 order and return type; everybody else adapts their signature lines AND calls. Look in src/test/sigs_c2*.txt before naming a foreign function.
-`python3 tools/sig_clash.py` after a merge lists every disagreement at once. Do not edit another agent's files except to adapt names to the owner's.
+After a merge run
+`python3 tools/sig_unify.py` (renames everything to the owner's names, takes the owner's types, lists argument orders you must change by hand)
+and `python3 tools/field_clash.py` (fields declared differently: find out from the code which offset is right, do not just pick one). Do not edit another agent's files except to adapt names to the owner's.
 
 ## Files you write
 | what | where |

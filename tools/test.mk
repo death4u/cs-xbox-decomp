@@ -4,7 +4,7 @@ INC := $(shell find src -type d ! -path 'src/platform*' | sed 's/^/-I/')
 OBJ := $(foreach s,$(SRC),build/t/$(subst /,_,$(s)).o)
 LDS := $(wildcard src/test/*.ld)
 # calls stay calls: the tests intercept them by symbol, so nothing may be inlined, cloned, merged or analysed across functions
-CF := -m32 -O2 -DXREAL_X87 -DDECOMP_TEST -fno-pic -ffreestanding -fno-builtin -fno-stack-protector -fexcess-precision=standard -fno-strict-aliasing -fwrapv \
+CF := -m32 -O2 -DXREAL_X87 -DDECOMP_TEST -fno-pic -ffreestanding -fno-builtin -fno-stack-protector -Werror=int-conversion -Werror=implicit-function-declaration -fexcess-precision=standard -fno-strict-aliasing -fwrapv \
  -fno-inline-functions -fno-inline-small-functions -fno-inline-functions-called-once -fno-ipa-cp -fno-ipa-sra -fno-ipa-ra -fno-ipa-icf \
  -fno-ipa-pure-const -fno-ipa-modref -fno-ipa-reference -fno-ipa-vrp -fno-ipa-bit-cp -fno-partial-inlining
 build/decomp.elf: $(OBJ) $(LDS)
