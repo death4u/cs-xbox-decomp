@@ -90,6 +90,9 @@ def fire_setup(r, u):
     st.add(0x18E0F0, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'ebx*12', 'edi*12', 'esi', 'edx'])
     st.add(0x137C30, ['esi', 's0', 's1', 's2', 's3', 's4', 's5', 's6'], retn=0x1C)
     st.add(0x14AB30, ['edx', 's0', 's1'], st0=r.uniform(-2, 2))
+    st.add(0x14AAD0, ['ecx', 'esi', 'eax'], eax=r.randrange(3, 11))
+    wr(u, 0x527C08, 'I', fake(0x202)); st.add(fake(0x202), ['s0', 's1'], eax=r.randrange(32))
+    wr(u, W + 0x128, '3f', *[r.uniform(-1, 1) for _ in range(3)])
     st.add(0x138D60, ['ecx', 'eax', 'ebx', 's0'], retn=4, eax=r.choice([0, 1]))
     return st
 def fire(r, u):
@@ -192,3 +195,8 @@ CASES += weapon_basics('CM3', 0x1C0DD0, 0x1C0F80, 0x1C0FE0, 0x1C1010, 0x1C15D0, 
 
 CASES += weapon_basics('CAWP', 0x1C1630, 0x1C1830, 0x1C1890, 0x1C18C0, 0x1C1E40, 0x1C16D0) + rifle('CAWP', 0x1C19B0, 0x1C1A60, 0x1C1DB0) + [
     std(0x1C18E0, 'CAWP_SecondaryAttack', grenade, ret=None)]
+
+CASES += weapon_basics('CXM1014', 0x1C1EA0, 0x1C1FE0, 0x1C2040, 0x1C2070, 0x1C2610, 0x1C1F00) + [
+    std(0x1C2090, 'CXM1014_PrimaryAttack', grenade, ret=None, n=300),
+    std(0x1C23A0, 'CXM1014_Reload', grenade, ret=None, n=300),
+    std(0x1C2500, 'CXM1014_WeaponIdle', grenade, ret=None, n=300)]

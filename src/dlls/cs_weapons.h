@@ -220,7 +220,8 @@ typedef struct CBasePlayerWeapon {
     float m_flAccuracy;         /* 11C */
     float m_flLastFire;         /* 120 */
     int m_iShotsFired;          /* 124 */
-    PADTO(0x128, 0x14C);
+    float m_vVecAiming[3];      /* 128 */
+    PADTO(0x134, 0x14C);
     int m_iWeaponState;         /* 14C */
     float m_flNextReload;       /* 150 */
     PADTO(0x154, 0x160);
@@ -376,6 +377,7 @@ void PLAYBACK_EVENT_FULL(int flags, edict_t *invoker, unsigned int eventindex, f
 void CBasePlayerWeapon_KickBack(CBasePlayerWeapon *w, float up_base, float lateral_base, float up_modifier,
                                 float lateral_modifier, float up_max, float lateral_max, int direction_change); /* 137C30 */
 float UTIL_SharedRandomFloat(unsigned int seed, float low, float high);                     /* 14AB30 */
+int UTIL_SharedRandomLong(unsigned int seed, int low, int high);                            /* 14AAD0 */
 #define FEV_NOTHOST 1
 #define EF_MUZZLEFLASH 2
 #define FL_ONGROUND 0x200
@@ -393,12 +395,10 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
 /* The shot as every XXXFire function of the Xbox build does it (inlined there): aim along v_angle + punchangle,
  * FireBullets3 with the weapon's numbers, then the weapon's client event with the shot's angles (pitch negated),
  * the spread offsets and the punch angle (x100). */
-static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
-                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, double fscale,
-                                   float flDistance, int cShots, int iparamsPitchOnly)
+static inline void W_FireBullets(CBasePlayerWeapon *w, int cShots, float flSpread, float flDamage, float flBulletType,
+                                 int iPenetration, float flRangeModifier, float flDistance, FireBullets3Args *args, float *evangles)
 {
-    float angles[3], vecAiming[3], vecSrc[3], evangles[3];
-    FireBullets3Args args;
+    float angles[3], vecAiming[3], vecSrc[3];
     entvars_t *pev = w->m_pPlayer->pev;
     angles[0] = pev->v_angle[0] + pev->punchangle[0];
     angles[1] = pev->punchangle[1] + pev->v_angle[1];
@@ -406,20 +406,32 @@ static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float f
     UTIL_MakeVectors(angles);
     vecAiming[0] = gpGlobals->v_forward[0]; vecAiming[1] = gpGlobals->v_forward[1]; vecAiming[2] = gpGlobals->v_forward[2];
     GetGunPosition(w->m_pPlayer, vecSrc);
-    FireBullets3Args_Init(&args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, flDamage, flBulletType);
-    args.iPenetration = iPenetration;
-    args.flRangeModifier = flRangeModifier;
-    if (flDistance != 0.0f) args.flDistance = flDistance;
-    args.pevAttacker = w->m_pPlayer->pev;
-    args.shared_rand = w->m_pPlayer->random_seed;
-    CBaseEntity_FireBullets3(cShots, w->m_pPlayer, &args);
-    UTIL_VecToAngles(args.vecDirOut, angles);
+    FireBullets3Args_Init(args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, flDamage, flBulletType);
+    args->iPenetration = iPenetration;
+    args->flRangeModifier = flRangeModifier;
+    args->pevAttacker = w->m_pPlayer->pev;
+    args->shared_rand = w->m_pPlayer->random_seed;
+    if (flDistance != 0.0f) args->flDistance = flDistance;
+    CBaseEntity_FireBullets3(cShots, w->m_pPlayer, args);
+    UTIL_VecToAngles(args->vecDirOut, angles);
     evangles[0] = angles[0] * -1.0f; evangles[1] = angles[1]; evangles[2] = angles[2];
-    pev = w->m_pPlayer->pev;
-    int ipy = iparamsPitchOnly ? 0 : (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
-    if (iparamsPitchOnly) ipy = ipx;
-    PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, usFireEvent, 0.0f, g_vecZero, evangles,
-                        (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy, bparam1, bparam2);
+}
+/* the weapon's client event (origin zero, the shot's angles) */
+#define W_Event(w, ev, evangles, fp1, fp2, ip1, ip2, b1, b2) \
+    PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, (w)->m_pPlayer->pev->pContainingEntity, ev, 0.0f, g_vecZero, evangles, \
+                        fp1, fp2, ip1, ip2, b1, b2)
+static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
+                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, double fscale,
+                                   float flDistance, int cShots, int iparamsPitchOnly)
+{
+    FireBullets3Args args;
+    float evangles[3];
+    W_FireBullets(w, cShots, flSpread, flDamage, flBulletType, iPenetration, flRangeModifier, flDistance, &args, evangles);
+    entvars_t *pev = w->m_pPlayer->pev;
+    int ipx = (int)(pev->punchangle[0] * 100.0f);
+    int ipy = iparamsPitchOnly ? ipx : (int)(pev->punchangle[1] * 100.0f);
+    W_Event(w, usFireEvent, evangles, (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy,
+            bparam1, bparam2);
 }
 #define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 0, 1.0, 0.0f, 1, 0)
 #define W_ShootBulletPellets(w, n, spread, dmg, type, pen, range, ev, dist) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, 0, 0, 1.0, dist, n, 0)
