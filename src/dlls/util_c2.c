@@ -520,7 +520,7 @@ void EntvarsKeyvalue(entvars_t *pev, KeyValueData *pkvd)
 }
 
 /* 14CFB0: UTIL_TextureHit (the texture type at the end of a trace; flesh for monsters and players) */
-int UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz)
+byte UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz)
 {
     CBaseEntity *pEntity = CBaseEntity_InstanceEdict(ptr->pHit);
     if (pEntity && V_CBaseEntity_Classify(pEntity) != CLASS_NONE && V_CBaseEntity_Classify(pEntity) != CLASS_MACHINE) return CHAR_TEX_FLESH;

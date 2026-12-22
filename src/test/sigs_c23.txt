@@ -134,3 +134,78 @@
 14E150 InstallGameRules p c
 14E210 GetRoundTimeLeft f c
 157940 CHalfLifeTraining_CHalfLifeTraining p r s:p:self
+# --- multiplay_gamerules.cpp, second half
+1474A0 CHalfLifeMultiplay_ResetAllMapVotes v c
+147550 CHalfLifeMultiplay_ResetAllPlayers v c
+147620 CHalfLifeMultiplay_Think v r ecx:p:self
+148630 CHalfLifeMultiplay_IsCoOp i r ecx:p:self
+148640 CHalfLifeMultiplay_FShouldSwitchWeapon i r ecx:p:self s:p:pPlayer s:p:pWeapon
+1486D0 CHalfLifeMultiplay_GetNextBestWeapon i r ecx:p:self s:p:pPlayer s:p:pCurrentWeapon
+148780 CHalfLifeMultiplay_ClientCommand_DeadOrAlive i r ecx:p:self s:p:pPlayer s:s:pcmd
+1487A0 CHalfLifeMultiplay_ClientConnected i r ecx:p:self s:p:pEntity s:s:pszName s:s:pszAddress s:p:szRejectReason
+148820 CHalfLifeMultiplay_UpdateGameMode v r ecx:p:self s:p:pPlayer
+148860 CHalfLifeMultiplay_InitHUD v r ecx:p:self s:p:pl
+148BD0 CHalfLifeMultiplay_ClientDisconnected v r ecx:p:self s:p:pClient
+148DE0 CHalfLifeMultiplay_FlPlayerFallDamage f r ecx:p:self s:p:pPlayer
+148E10 CHalfLifeMultiplay_FPlayerCanTakeDamage i r ecx:p:self s:p:pPlayer s:p:pAttacker
+148E60 CHalfLifeMultiplay_PlayerThink v r ecx:p:self s:p:pPlayer
+148F50 CHalfLifeMultiplay_PlayerSpawn v r ecx:p:self s:p:pPlayer
+149000 CHalfLifeMultiplay_FPlayerCanRespawn i r ecx:p:self s:p:pPlayer
+1490E0 CHalfLifeMultiplay_FlPlayerSpawnTime f r ecx:p:self s:p:pPlayer
+1490F0 CHalfLifeMultiplay_AllowAutoTargetCrosshair i r ecx:p:self
+149130 CHalfLifeMultiplay_PlayerKilled v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+149740 CHalfLifeMultiplay_DeathNotice v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+149B40 CHalfLifeMultiplay_FlWeaponRespawnTime f r ecx:p:self s:p:pWeapon
+149B50 CHalfLifeMultiplay_FlWeaponTryRespawn f r ecx:p:self s:p:pWeapon
+149BB0 CHalfLifeMultiplay_VecWeaponRespawnSpot p r ecx:p:self s:o:result s:p:pWeapon
+149BE0 CHalfLifeMultiplay_WeaponShouldRespawn i r ecx:p:self s:p:pWeapon
+149C00 CHalfLifeMultiplay_CanHavePlayerItem i r ecx:p:self s:p:pPlayer s:p:pItem
+149C10 CHalfLifeMultiplay_CanHaveItem i r ecx:p:self s:p:pPlayer s:p:pItem
+149C20 CHalfLifeMultiplay_ItemShouldRespawn i r ecx:p:self s:p:pItem
+149C40 CHalfLifeMultiplay_FlItemRespawnTime f r ecx:p:self s:p:pItem
+149C50 CHalfLifeMultiplay_IsAllowedToSpawn i r ecx:p:self s:p:pEntity
+149C60 CHalfLifeMultiplay_AmmoShouldRespawn i r ecx:p:self s:p:pAmmo
+149C80 CHalfLifeMultiplay_FlHealthChargerRechargeTime f r ecx:p:self
+149C90 CHalfLifeMultiplay_FlHEVChargerRechargeTime f r ecx:p:self
+149CA0 CHalfLifeMultiplay_DeadPlayerWeapons i r ecx:p:self s:p:pPlayer
+149CB0 CHalfLifeMultiplay_DeadPlayerAmmo i r ecx:p:self s:p:pPlayer
+149CC0 CHalfLifeMultiplay_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+149D10 CHalfLifeMultiplay_PlayerRelationship i r ecx:p:self s:p:pPlayer s:p:pTarget
+149D70 CHalfLifeMultiplay_FAllowFlashlight i r ecx:p:self
+149DB0 CHalfLifeMultiplay_FAllowMonsters i r ecx:p:self
+149DE0 CHalfLifeMultiplay_GoToIntermission v r ecx:p:self
+149ED0 DestroyMapCycle v c edi:p:cycle
+149F10 COM_Parse p c eax:p:data
+149FF0 ReloadMapCycleFile i c ebx:p:cycle
+14A070 CountPlayers i c
+14A0D0 ExtractCommandString v c ecx:s:s s:p:szCommand
+14A210 GetMapCount i c
+14A270 CHalfLifeMultiplay_DisplayMaps v r s:p:self s:p:pPlayer s:i:iVote
+14A420 CHalfLifeMultiplay_ProcessMapVote v r s:p:self s:p:pPlayer s:i:iVote
+14A690 CHalfLifeMultiplay_ChangeLevel v r ecx:p:self
+14A910 CHalfLifeMultiplay_SendMOTDToClient v r s:p:client
+14AA60 CHalfLifeMultiplay_ClientUserInfoChanged v r ecx:p:self s:p:pPlayer s:s:infobuffer
+14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value
+14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
+15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
+13AD60 ShowVGUIMenu v c eax:p:pPlayer esi:i:bitsValidSlots s:i:menuType s:s:oldMenu
+102E30 CVoiceGameMgr_ClientConnected v c eax:p:pEdict
+102F40 CVoiceGameMgr_ClientCommand b r s:p:self eax:p:pPlayer ecx:s:pcmd
+1030E0 CVoiceGameMgr_UpdateMasks v c ebx:p:self
+118D00 CBasePlayer_GiveDefaultItems v c eax:p:self
+118DB0 CBasePlayer_RemoveAllItems v r eax:p:self s:i:removeSuit
+11B780 CBasePlayer_SyncRoundTimer v r s:p:self s:i:x
+11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
+124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
+125660 CBasePlayer_SetPrefsFromUserinfo v r ebx:p:self s:s:infobuffer
+1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
+0E4E00 Training_OnHostagesNotRescuedInTime v c
+0E4F60 Training_OnTargetSaved v c
+0E7040 Xbox_LoadRandomMap v c s:s:map
+0ECA00 NetGame_ChangeMap v r s:p:self s:i:x ebx:s:map
+0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
+0ECDA0 NetGame_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
+0EF610 NetGame_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
+0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
+0FBAC0 Xbox_StatsAvailable b c
+0FC690 Xbox_StatsStart v c

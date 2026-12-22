@@ -191,7 +191,7 @@ class CHalfLifeMultiplay
   0x2B0 int m_iEndIntermissionButtonHit
   0x2B4 float m_tmNextPeriodicThink
   0x2B8 unsigned char m_bGameStarted
-  0x2BC float m_x2BC
+  0x2BC float m_flMatchOverTime
 
 class CBasePlayer : CBaseMonster
   0x198 int m_x198
@@ -208,7 +208,7 @@ class CBasePlayer : CBaseMonster
   0x340 const char *m_pszHints[8]
   0x374 unsigned char m_bEscaped
   0x375 unsigned char m_bIsVIP
-  0x5E8 int m_iHostagesKilled
+  0x5E8 int m_iNumSpawns
   0x8B1 unsigned char m_bShowHints
 
 class CBotManager
@@ -306,3 +306,41 @@ class skilldata_t
 class CMapInfo : CBaseEntity
   0x94 int m_iBuyingStatus
   0x98 float m_flBombRadius
+
+class CBaseEntity
+  0x84 unsigned char m_bHasDisconnected
+
+class CBasePlayer : CBaseMonster
+  0x1A0 EHANDLE m_hObserverTarget
+  0x1F8 unsigned char m_bJustConnected
+  0x214 int m_iTeamKills
+  0x388 int m_iCurrentKickVote
+  0x390 unsigned char m_bJustKilledTeammate
+  0x398 int m_iMapVote
+  0x39C unsigned char m_bCanShoot
+  0x3A8 unsigned char m_bHeadshotKilled
+  0x5EC CBaseEntity *m_pObserverCorpse
+  0x724 int m_iDeaths
+  0x854 float m_flNextDecalTime
+  0x8AC int m_iAutoWepSwitch
+  0x8B0 unsigned char m_bVGUIMenus
+virtual CBasePlayer 74 v ResetMaxSpeed
+
+class CBasePlayerWeapon : CBasePlayerItem
+  0x14C int m_iWeaponState
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 72 i IsWeapon
+virtual CBasePlayerItem 73 i CanHolster
+virtual CBasePlayerItem 86 p GetWeaponPtr
+
+class CFuncVehicle
+  0x160 CBaseEntity *m_pDriver
+
+# map cycle (multiplay_gamerules.cpp)
+typedef struct mapcycle_item_s { struct mapcycle_item_s *next; char mapname[32]; int minplayers, maxplayers; char rulebuffer[1024]; } mapcycle_item_t;
+typedef struct { mapcycle_item_t *items, *next_item; } mapcycle_t;
+
+class CHostageManager
+  0x0 void **vtbl
+  0x4 int m_hostageCount
+virtual CHostageManager 0 v OnRoundEnd

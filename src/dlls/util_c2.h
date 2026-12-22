@@ -23,15 +23,21 @@ enum { SOLID_NOT, SOLID_TRIGGER, SOLID_BBOX, SOLID_SLIDEBOX, SOLID_BSP };
 enum { MOVETYPE_NONE = 0, MOVETYPE_WALK = 3, MOVETYPE_STEP, MOVETYPE_FLY, MOVETYPE_TOSS, MOVETYPE_PUSH, MOVETYPE_NOCLIP, MOVETYPE_FLYMISSILE, MOVETYPE_BOUNCE };
 enum { EF_NODRAW = 128 };
 enum { DEAD_NO, DEAD_DYING, DEAD_DEAD, DEAD_RESPAWNABLE };
-enum { SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, DRC_FLAG_FACEPLAYER = 0x80, DRC_FLAG_FINAL = 0x200 };
+enum { SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, DRC_FLAG_SIDE = 0x10, DRC_FLAG_DRAMATIC = 0x20, DRC_FLAG_SLOWMOTION = 0x40, DRC_FLAG_FACEPLAYER = 0x80, DRC_FLAG_FINAL = 0x200 };
 enum { FEV_RELIABLE = 2, FEV_GLOBAL = 4, FEV_GLOBAL_RELIABLE = 6 };
 enum { DAMAGE_NO, DAMAGE_YES, DAMAGE_AIM };
 enum { CLASS_NONE, CLASS_MACHINE, CLASS_PLAYER };
+enum { CLASS_VEHICLE = 14 };
+enum { USE_OFF, USE_ON, USE_SET, USE_TOGGLE };
+enum { FFADE_IN = 0, FFADE_OUT = 1, FFADE_MODULATE = 2, FFADE_STAYOUT = 4 };
+enum { IN_ATTACK = 1, IN_JUMP = 2, IN_DUCK = 4, IN_FORWARD = 8, IN_BACK = 0x10, IN_USE = 0x20, IN_ATTACK2 = 0x800, IN_RELOAD = 0x2000 };
+enum { SVC_INTERMISSION = 30 };
 enum { CHAR_TEX_FLESH = 'F' };
 enum { FIELD_FLOAT, FIELD_STRING, FIELD_ENTITY, FIELD_CLASSPTR, FIELD_EHANDLE, FIELD_EVARS, FIELD_EDICT, FIELD_VECTOR, FIELD_POSITION_VECTOR,
     FIELD_POINTER, FIELD_INTEGER, FIELD_FUNCTION, FIELD_BOOLEAN, FIELD_SHORT, FIELD_CHARACTER, FIELD_TIME, FIELD_MODELNAME, FIELD_SOUNDNAME };
 enum { FTYPEDESC_GLOBAL = 1 };   /* TYPEDESCRIPTION.flags: this field is masked for global entity save/restore */
 int atol(const char *);
+static inline char *strcat_(char *d, const char *s) { strcpy_(d + strlen_(d), s); return d; }
 /* the engine reports "nothing found" as the world (offset 0) */
 #define FNullEnt(ed) ((ed) == NULL || g_engfuncs.pfnEntOffsetOfPEntity(ed) == 0)
 #define SetVec(d, s) ((d)[0] = (s)[0], (d)[1] = (s)[1], (d)[2] = (s)[2])
@@ -56,7 +62,7 @@ static inline void UTIL_ClientPrintAll(int msg_dest, const char *msg_name, const
     if (param2) WRITE_STRING(param2);
     MESSAGE_END();
 }
-static inline void ClientPrint(entvars_t *client, int msg_dest, const char *msg_name, const char *param1, const char *param2)
+static inline void ClientPrint3(entvars_t *client, int msg_dest, const char *msg_name, const char *param1, const char *param2, const char *param3)
 {
     if (g_fClientSide) return;
     MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(client));
@@ -64,7 +70,12 @@ static inline void ClientPrint(entvars_t *client, int msg_dest, const char *msg_
     WRITE_STRING(msg_name);
     if (param1) WRITE_STRING(param1);
     if (param2) WRITE_STRING(param2);
+    if (param3) WRITE_STRING(param3);
     MESSAGE_END();
+}
+static inline void ClientPrint(entvars_t *client, int msg_dest, const char *msg_name, const char *param1, const char *param2)
+{
+    ClientPrint3(client, msg_dest, msg_name, param1, param2, NULL);
 }
 
 int UTIL_SharedRandomLong(unsigned seed, int low, int high);
@@ -104,7 +115,7 @@ float *UTIL_ClampVectorToBox(float *result, const float *input, const float *cla
 void UTIL_Remove(CBaseEntity *pEntity);
 void UTIL_PrecacheOther(const char *szClassname);
 void UTIL_StripToken(const char *pKey, char *pDest);
-int UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz);
+byte UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz);
 
 int CSaveRestoreBuffer_EntityIndexOffset(void *self, int eoLookup);
 int CSaveRestoreBuffer_EntityIndex(void *self, edict_t *pentLookup);
@@ -127,6 +138,6 @@ CBaseEntity *CBaseEntity_InstanceEdict(edict_t *pent);
 float *Vector_Normalize(const float *vec, float *result);
 void CBaseEntity_UpdateOnRemove(CBaseEntity *self);
 int SENTENCEG_Lookup(const char *sample, char *sentencenum);
-int TEXTURETYPE_Find(const char *name);
+byte TEXTURETYPE_Find(const char *name);
 void VectorAngles(const float *forward, float *angles);
 #endif
