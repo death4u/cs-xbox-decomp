@@ -201,6 +201,10 @@ typedef struct {
     void (*pfnSave)(edict_t *, void *);
     int (*pfnRestore)(edict_t *, void *, int);
     void (*pfnSetAbsBox)(edict_t *);
+    void *pfnSaveWriteFields, *pfnSaveReadFields, *pfnSaveGlobalState, *pfnRestoreGlobalState, *pfnResetGlobalState;
+    void *pfnClientConnect, *pfnClientDisconnect, *pfnClientKill, *pfnClientPutInServer, *pfnClientCommand;
+    void *pfnClientUserInfoChanged, *pfnServerActivate, *pfnServerDeactivate, *pfnPlayerPreThink, *pfnPlayerPostThink;
+    void (*pfnStartFrame)(void);    /* +64 */
 } DLL_FUNCTIONS_w1;
 
 /* utilities of the original (common.c), register calls there */

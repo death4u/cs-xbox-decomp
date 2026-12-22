@@ -30,3 +30,4 @@ current_table = 0x379B00;
 vec_origin = 0x551F78;
 sv_friction = 0x3799D0;
 sv_stopspeed = 0x3799E4;
+svs_maxclients = 0x636CE8;

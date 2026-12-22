@@ -275,3 +275,33 @@ def _step(r, u):
 CASES += [
     dict(orig=0x0A6060, new='SV_Physics_Step', args=_step, out=TOSS_OUT, n=800),
 ]
+def _physics(r, u):
+    p = _pushworld(r, u)
+    water_world(r, u, MOD, CN, PL, -3) if r.random() < 0.3 else step_world(r, u, MOD, CN, PL)
+    u.mem_write(SCRATCH + 0x4000 + 0xD0, bytes(u.mem_read(MOD + 0xD0, 0xA0)))   # same hulls in sv.worldmodel (which keeps its BSP tree)
+    wr_f(u, 0x379A04, 800.0); wr_f(u, 0x379A18, 2000.0); wr_f(u, 0x379A2C, 18.0); wr_f(u, 0x3799DC, 4.0); wr_f(u, 0x3799F0, 100.0)
+    u.mem_write(0x6CE0E0, struct.pack('<d', 0.1)); u.mem_write(SV_TIME, struct.pack('<d', 5.0))
+    wr_u(u, PR_STRINGS, SCRATCH + 0x7F00); u.mem_write(SCRATCH + 0x7F00, b'\0x\0')
+    wr_u(u, ENTITY_IFACE + 0x64, recorder(u, 0, 4)); wr_u(u, ENTITY_IFACE + 8, recorder(u, 1, 3))
+    wr_i(u, 0x636CE8, r.choice([0, 1, 2]))
+    wr_f(u, GV_TIME + 8, r.choice([0.0, 0.0, 2.0]))
+    wr_f(u, p + O['velocity'], *[r.choice([0.0, r.uniform(-50, 50)]) for _ in range(3)])
+    for i in range(2, 7):
+        e = ED[i]
+        mt = r.choice([0, 4, 5, 6, 8, 9, 10, 11, 12, 13, 7])
+        wr_i(u, e + O['movetype'], mt)
+        if mt == 7: wr_i(u, e + O['solid'], 0)
+        if mt == 12: wr_u(u, e + O['aiment'], r.choice([0, p]))
+        wr_f(u, e + O['nextthink'], r.choice([0.0, 0.0, 5.05]))
+        wr_f(u, e + O['velocity'], *[r.choice([0.0, r.uniform(-100, 100)]) for _ in range(3)])
+        wr_f(u, e + O['basevelocity'], *[r.choice([0.0, r.uniform(-50, 50)]) for _ in range(3)])
+        fl = r.choice([0, 0x200, 0x400000, 0x400200, 0x40000000])
+        wr_i(u, e + O['flags'], fl)
+        if fl & 0x200 and r.random() < 0.5: wr_u(u, e + O['groundentity'], p)
+        wr_f(u, e + V + 0x160, 100.0)
+    if r.random() < 0.5:
+        wr_i(u, p + O['flags'], 4); wr_f(u, p + V + 0x1F8, r.uniform(0, 200)); wr_f(u, p + V + 0x44, 1.0, 0.0, 0.0)
+    return []
+CASES += [
+    dict(orig=0x0A6470, new='SV_Physics', args=_physics, out=EDICTS_OUT + [(GV_TIME, 0x10, 'bytes')], n=400),
+]

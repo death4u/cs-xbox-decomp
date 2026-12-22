@@ -850,3 +850,57 @@ think:
     SV_RunThink(ent);
     SV_CheckWaterTransition(ent);
 }
+
+GLOBAL(int, svs_maxclients);                    /* 636CE8: svs.maxclients */
+#define FL_CONVEYOR (1 << 2)
+#define FL_BASEVELOCITY (1 << 22)
+#define MOVETYPE_TOSS 6
+#define MOVETYPE_STEP 4
+
+/* 0A6470: SV_Physics: runs one server frame of physics for every entity but the clients */
+void SV_Physics(void)
+{
+    gGlobalVariables.time = (float)sv_time;
+    gEntityInterface.pfnStartFrame();   /* let the progs know that a new frame has started */
+    for (int i = 0; i < sv_num_edicts; i++) {
+        edict_t *ent = (edict_t *)((char *)sv_edicts + i * sizeof(edict_t));
+        if (ent->free) continue;
+        if (gGlobalVariables.force_retouch != 0.0f) SV_LinkEdict(ent, 1);   /* force retouch even for stationary */
+        if (i > 0 && i <= svs_maxclients) continue;
+        if (ent->v.flags & FL_ONGROUND) {
+            edict_t *groundentity = ent->v.groundentity;
+            if (groundentity && (groundentity->v.flags & FL_CONVEYOR)) {
+                xreal speed = groundentity->v.speed;
+                if (ent->v.flags & FL_BASEVELOCITY) {
+                    for (int k = 0; k < 3; k++) ent->v.basevelocity[k] = (float)(speed * groundentity->v.movedir[k] + ent->v.basevelocity[k]);
+                } else {
+                    for (int k = 0; k < 3; k++) ent->v.basevelocity[k] = (float)(speed * groundentity->v.movedir[k]);
+                }
+                ent->v.flags |= FL_BASEVELOCITY;
+            }
+        }
+        if (!(ent->v.flags & FL_BASEVELOCITY)) {
+            /* apply momentum (add in half of the previous frame of velocity first) */
+            xreal scale = host_frametime * 0.5 + 1.0;
+            for (int k = 0; k < 3; k++) ent->v.velocity[k] = (float)(scale * ent->v.basevelocity[k] + ent->v.velocity[k]);
+            ent->v.basevelocity[0] = vec3_origin[0]; ent->v.basevelocity[1] = vec3_origin[1]; ent->v.basevelocity[2] = vec3_origin[2];
+        }
+        ent->v.flags &= ~FL_BASEVELOCITY;
+        switch (ent->v.movetype) {
+        case MOVETYPE_PUSH: SV_Physics_Pusher(ent); break;
+        case MOVETYPE_NONE: SV_RunThink(ent); break;
+        case MOVETYPE_FOLLOW: SV_Physics_Follow(ent); break;
+        case MOVETYPE_NOCLIP: SV_Physics_Noclip(ent); break;
+        case MOVETYPE_STEP:
+        case MOVETYPE_PUSHSTEP: SV_Physics_Step(ent); break;
+        case MOVETYPE_TOSS:
+        case MOVETYPE_BOUNCE:
+        case MOVETYPE_BOUNCEMISSILE:
+        case MOVETYPE_FLY:
+        case MOVETYPE_FLYMISSILE: SV_Physics_Toss(ent); break;
+        default: Sys_Error("SV_Physics: %s bad movetype %d", pr_strings + ent->v.classname, ent->v.movetype);
+        }
+        if (ent->v.flags & FL_KILLME) ED_Free(ent);
+    }
+    if (gGlobalVariables.force_retouch != 0.0f) gGlobalVariables.force_retouch = gGlobalVariables.force_retouch - 1.0f;
+}
