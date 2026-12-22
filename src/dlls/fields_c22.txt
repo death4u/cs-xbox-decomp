@@ -207,3 +207,70 @@ class CBasePlayer : CBaseMonster
   0x8A0 float m_flPitch
   0x8A4 float m_flYaw
 class CBot : CBasePlayer
+# weapons.cpp
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+class CBasePlayer : CBaseMonster
+  0x190 int random_seed
+  0x1CC int m_iLastZoom
+  0x1D0 unsigned char m_bResumeZoom
+  0x1D4 float m_flEjectBrass
+  0x39C unsigned char m_bCanShoot
+  0x5B0 int m_fWeapon
+  0x618 void *m_pClientActiveItem
+class CBasePlayerWeapon : CBasePlayerItem
+  0xBC int m_iPlayEmptySound
+  0xC0 int m_fFireOnEmpty
+  0xDC int m_iClientClip
+  0xE0 int m_iClientWeaponState
+  0xE4 int m_fInReload
+  0xE8 int m_fInSpecialReload
+  0xF0 int m_iShellId
+  0xF8 vec3_t m_vShellOffset
+  0x104 vec3_t m_vShellOffset2
+  0x110 unsigned char m_bDelayFire
+  0x114 int m_iDirection
+  0x118 unsigned char m_bSecondarySilencerOn
+  0x11C float m_flAccuracy
+  0x120 float m_flLastFire
+  0x124 int m_iShotsFired
+  0x128 vec3_t m_vVecAiming
+  0x134 string_t model_name
+  0x138 float m_flGlock18Shoot
+  0x13C int m_iGlock18ShotsFired
+  0x140 float m_flFamasShoot
+  0x144 int m_iFamasShotsFired
+  0x148 float m_fBurstSpread
+  0x14C int m_iWeaponState
+  0x150 float m_flNextReload
+  0x154 float m_flDecreaseShotsFired
+  0x158 float m_flBurstInterval
+  0x15C unsigned short m_usFireGlock18
+  0x15E unsigned short m_usFireFamas
+virtual CBasePlayer 85 p GetGunPosition o
+virtual CBasePlayerItem 64 i AddToPlayer p
+virtual CBasePlayerItem 65 i AddDuplicate p
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 70 i Deploy
+virtual CBasePlayerItem 75 v HolsterClient i
+virtual CBasePlayerItem 78 v ItemPostFrame
+virtual CBasePlayerItem 81 v Kill
+virtual CBasePlayerItem 82 v AttachToPlayer p
+virtual CBasePlayerItem 84 i SecondaryAmmoIndex
+virtual CBasePlayerItem 85 i UpdateClientData p
+virtual CBasePlayerItem 86 p GetWeaponPtr
+virtual CBasePlayerItem 87 f GetMaxSpeed
+virtual CBasePlayerWeapon 90 i ExtractClipAmmo p
+virtual CBasePlayerWeapon 91 i AddWeapon
+virtual CBasePlayerWeapon 92 i PlayEmptySound
+virtual CBasePlayerWeapon 94 v ResetEmptySound
+virtual CBasePlayerWeapon 97 v SendWeaponAnimClient i i
+virtual CBasePlayerWeapon 98 i IsUseable
+virtual CBasePlayerWeapon 101 v SecondaryAttack
+virtual CBasePlayerWeapon 102 v Reload
+virtual CBasePlayerWeapon 103 v WeaponIdle
+virtual CBasePlayerWeapon 104 v RetireWeapon
+virtual CBasePlayerWeapon 106 i ShouldWeaponIdle
+virtual CBasePlayerWeapon 107 i UseDecrement
