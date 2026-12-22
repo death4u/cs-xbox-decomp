@@ -9,7 +9,7 @@ def cvp(e, a, v): p = e.alloc(20); e.f(p + 12, v); e.wi(a, p)
 def slots(e, P): e.engine('PEntityOfEntIndex', lambda a: e.edict(P[_ix(a[0]) - 1]) if 0 < _ix(a[0]) <= len(P) else 0)
 def _think(e):
     find(e); bots(e); client(e, .1); cvars(e); _stubsend(e); singleplayer(e); hmgr(e); c = e.r.choice; t = now(e); P = team(e, 5, dormant=.2, m_iJoiningState=c([0, 0, 0, 3])); slots(e, P); maxcl(e, 6)
-    for n, r in (('CVoiceGameMgr_UpdateMasks', 0), ('Xbox_StatsAvailable', B(e)), ('Xbox_StatsStart', 0), ('UTIL_HumansInGame', B(e, .7)), ('Xbox_GetConfigString', 0), ('Xbox_LoadRandomMap', 0), ('NetGame_ChangeMap', 0), ('CHalfLifeMultiplay_ResetAllPlayers', 0),
+    for n, r in (('CVoiceGameMgr_UpdateMasks', 0), ('Xbox_StatsAvailable', B(e)), ('Xbox_StatsStart', 0), ('UTIL_HumansInGame', B(e, .7)), ('Xbox_GetConfigString', 0), ('Xbox_LoadMap', 0), ('NetGame_ChangeMap', 0), ('CHalfLifeMultiplay_ResetAllPlayers', 0),
                  ('CBasePlayer_Radio', 0), ('CBasePlayer_SyncRoundTimer', 0), ('Training_OnTargetSaved', 0), ('Training_OnHostagesNotRescuedInTime', 0)): e.stub(n, r, (lambda e, a, m=c([b'random', b'de_dust', b'random_x']): e.u.mem_write(a[0], m + b'\0')) if n == 'Xbox_GetConfigString' else None)
     e.stub('CHalfLifeMultiplay_GetRoundRemainingTime', float(c([-3, 0, 0, 0, 7.5]))); e.cvars['sv_clienttrace'] = c([1.0, 0.0]); e.cvars['mp_chattime'] = c([0.0, 1.0, 10.0, 120.0, 121.0])
     e.b(0x552AC8, B(e)); e.b(0x561690, B(e)); e.b(0x552AC0, B(e)); e.f(0x552AC4, c([0.0, t, t - 1, t + 1])); e.wi(0x5425D4, B(e, .15)); e.f(0x552A98, c([0.0, t - 600.0]))

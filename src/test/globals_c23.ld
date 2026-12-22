@@ -108,3 +108,7 @@ PROVIDE(g_bClientShield = 0x552BA8);
 PROVIDE(_itoa = 0x22D7ED);
 PROVIDE(isprint = 0x22C859);
 PROVIDE(isspace = 0x22C802);
+PROVIDE(rand = 0x22D58D);
+PROVIDE(g_szNextMap = 0x526EC0);
+PROVIDE(g_szMissionBriefing = 0x527890);
+PROVIDE(g_NetPlayers = 0x554244);

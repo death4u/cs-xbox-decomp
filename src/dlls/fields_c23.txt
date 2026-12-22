@@ -354,7 +354,7 @@ class CBasePlayer : CBaseMonster
   0x1F9 unsigned char m_bMissionBriefing
   0x200 CBaseEntity *m_pIntroCamera
   0x204 float m_fIntroCamTime
-  0x218 int m_iHostagesKilled
+  0x218 int m_iIgnoreGlobalChat
   0x21C unsigned char m_bHasNightVision
   0x314 float m_flRadioTime
   0x318 int m_iRadioMessages
@@ -365,3 +365,16 @@ class CBasePlayer : CBaseMonster
   0x5BC float m_fDeadTime
   0x728 int m_iWeaponsLeftToBuy
   0x850 int m_iGameStatsId
+
+class CBasePlayer : CBaseMonster
+  0x20C unsigned char m_bShowedBriefing
+  0x21D unsigned char m_bNightVisionOn
+  0x31C unsigned char m_bIgnoreRadio
+  0x38C float m_flNextVoteTime
+  0x3AC int m_iTimeCheckAllowed
+  0x72C int m_iLastAmmoSlotBought
+virtual CBasePlayerItem 83 i PrimaryAmmoIndex
+class CNetPlayer
+  0x44 int m_iUserId
+  0x48 unsigned char m_teamAndFlags
+  0x5C int m_x5C

@@ -57,7 +57,8 @@ GLOBAL(char, g_NetGame);                 /* 554208: the Xbox session object */
 enum { UNASSIGNED, TERRORIST, CT, SPECTATOR };
 enum { WINSTATUS_NONE, WINSTATUS_CTS, WINSTATUS_TERRORISTS, WINSTATUS_DRAW };
 enum { MODEL_UNASSIGNED, MODEL_URBAN, MODEL_TERROR, MODEL_LEET, MODEL_ARCTIC, MODEL_GSG9, MODEL_GIGN, MODEL_SAS, MODEL_GUERILLA, MODEL_VIP };
-enum { Menu_OFF, Menu_ChooseTeam, Menu_IGChooseTeam, Menu_ChooseAppearance, Menu_Buy };
+enum { Menu_OFF, Menu_ChooseTeam, Menu_IGChooseTeam, Menu_ChooseAppearance, Menu_Buy, Menu_BuyPistol, Menu_BuyRifle, Menu_BuyMachineGun, Menu_BuyShotgun,
+    Menu_BuySubMachineGun, Menu_BuyItem, Menu_Radio1, Menu_Radio2, Menu_Radio3 };
 enum { HUD_PRINTNOTIFY = 1, HUD_PRINTCONSOLE, HUD_PRINTTALK, HUD_PRINTCENTER };
 enum { DHF_ROUND_STARTED = 1 << 1, DHF_BOMB_RETRIEVED = 1 << 12 };
 #define DORMANT_ONLY ((int)0x80000000)   /* pev->flags of a client slot that is not in use */
@@ -65,6 +66,7 @@ enum { DHF_ROUND_STARTED = 1 << 1, DHF_BOMB_RETRIEVED = 1 << 12 };
 enum { ROUND_TARGET_BOMB = 1, ROUND_VIP_ESCAPED, ROUND_VIP_ASSASSINATED, ROUND_TERRORISTS_ESCAPED, ROUND_CTS_PREVENT_ESCAPE, ROUND_ESCAPING_TERRORISTS_NEUTRALIZED,
     ROUND_BOMB_DEFUSED, ROUND_CTS_WIN, ROUND_TERRORISTS_WIN, ROUND_END_DRAW, ROUND_ALL_HOSTAGES_RESCUED, ROUND_TARGET_SAVED, ROUND_HOSTAGE_NOT_RESCUED,
     ROUND_TERRORISTS_NOT_ESCAPED, ROUND_VIP_NOT_ESCAPED, ROUND_GAME_COMMENCE };
+char *strstr(const char *, const char *);
 enum { EVENT_TERRORISTS_WIN = 27, EVENT_CTS_WIN = 28, EVENT_ROUND_DRAW = 29, EVENT_START_RADIO_1 = 30, EVENT_START_RADIO_2 = 37, EVENT_START_RADIO_3 = 44 };
 enum { GIB_NORMAL, GIB_NEVER, GIB_ALWAYS };
 GLOBAL(cvar_c2_t, cv_bot_auto_vacate);   /* 37C0A8 */   /* CBotManager::OnEvent */
@@ -76,6 +78,7 @@ enum { REWARD_TARGET_BOMB = 3500, REWARD_VIP_ESCAPED = 3500, REWARD_VIP_ASSASSIN
 /* pl->m_iJoiningState */
 enum { JOINED, SHOWLTEXT, READINGLTEXT, SHOWTEAMSELECT, PICKINGTEAM, GETINTOGAME };
 enum { DHF_FRIEND_KILLED = 1 << 10, DHF_ENEMY_KILLED = 1 << 11, DHF_NIGHTVISION = 1 << 20 };
+enum { PFLAG_OBSERVER = 1 << 5 };
 enum { PFLAG_ONTRAIN = 1 << 1, TRAIN_NEW_OFF = 0xC0 };
 enum { ITEM_FLAG_LIMITINWORLD = 8, WPNSTATE_SHIELD_DRAWN = 1 << 5, SF_NORESPAWN = 1 << 30, WEAPON_SUIT = 31 };
 /* the "client slots" loop of the game: FindEntityByClassname("player") until nothing, or the world, is found */
@@ -179,6 +182,20 @@ BOOL HandleMenu_ChooseTeam(CBasePlayer *pPlayer, int slot);
 void Radio1(CBasePlayer *pPlayer, int slot);
 void Radio2(CBasePlayer *pPlayer, int slot);
 void Radio3(CBasePlayer *pPlayer, int slot);
+BOOL HandleRadioAliasCommands(CBasePlayer *pPlayer, const char *pszCommand);
+byte BuyGunAmmo(CBasePlayer *pPlayer, CBasePlayerWeapon *weapon, int bBlinkMoney);
+byte BuyAmmo(CBasePlayer *pPlayer, int nSlot, int bBlinkMoney);
+CBaseEntity *EntityFromUserID(int userID);
+int CountPlayersInServer(void);
+void Xbox_LoadMap(const char *map);
+BOOL Xbox_IsSinglePlayer(void);
+BOOL Xbox_IsTraining(void);
+void EMIT_SOUND(edict_t *entity, int channel, const char *sample, float volume, float attenuation);
+void CBasePlayer_ForceClientDllUpdate(CBasePlayer *self);
+void CBasePlayer_MenuPrint(CBasePlayer *self, const char *text);
+void CBasePlayer_SelectItem(CBasePlayer *self, const char *pstr);
+void CBasePlayer_SelectLastItem(CBasePlayer *self);
+void CBasePlayer_Observer_FindNextPlayer(CBasePlayer *self, int bReverse);
 void CopyToBodyQue(entvars_t *pev);
 byte CBasePlayer_CanPlayerBuy(CBasePlayer *self, int display);
 byte CBasePlayer_HasShield(CBasePlayer *self);

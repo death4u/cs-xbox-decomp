@@ -275,7 +275,7 @@ void ClientPutInServer(edict_t *pEntity)
         return;
     }
     pPlayer->m_bNotKilled = TRUE;
-    pPlayer->m_iHostagesKilled = 0;
+    pPlayer->m_iIgnoreGlobalChat = 0;
     pPlayer->m_iTeamKills = 0;
     pPlayer->m_bJustConnected = TRUE;
     V_CBaseEntity_Spawn(pPlayer);
@@ -783,7 +783,7 @@ BOOL HandleMenu_ChooseTeam(CBasePlayer *player, int slot)
     if (player->m_iTeam == SPECTATOR && team != SPECTATOR) {
         /* if they're switching into spectator, setup spectator properties.. */
         player->m_bNotKilled = TRUE;
-        player->m_iHostagesKilled = 0;
+        player->m_iIgnoreGlobalChat = 0;
         player->m_iTeamKills = 0;
         CheckStartMoney();
         player->m_iAccount = (int)cv_mp_startmoney.value;

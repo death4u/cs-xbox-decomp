@@ -62,7 +62,7 @@ float CHalfLifeMultiplay_GetRoundRemainingTime(CHalfLifeMultiplay *self);
 byte Xbox_StatsAvailable(void);
 void Xbox_StatsStart(void);
 void Xbox_GetConfigString(char *buffer, const char *key);
-void Xbox_LoadRandomMap(const char *map);
+void Xbox_LoadMap(const char *map);
 void NetGame_ChangeMap(void *self, int x, const char *map);
 void Training_OnHostagesNotRescuedInTime(void);
 void Training_OnTargetSaved(void);
@@ -1183,7 +1183,7 @@ static void CheckGameOver(CHalfLifeMultiplay *self)
         && !((xreal)self->m_flIntermissionStartTime + 120 < gpGlobals->time)) return;      /* the max intermission time is over */
     char map[64] = "";
     Xbox_GetConfigString(map, "map");
-    if (strstr(map, "random")) Xbox_LoadRandomMap(map);
+    if (strstr(map, "random")) Xbox_LoadMap(map);
     else NetGame_ChangeMap(&g_NetGame, 0, map);
     V_CHalfLifeMultiplay_ChangeLevel(self);   /* intermission is over */
     self->m_flIntermissionEndTime = gpGlobals->time;

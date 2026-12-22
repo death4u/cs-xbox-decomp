@@ -201,7 +201,7 @@
 1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
 0E4E00 Training_OnHostagesNotRescuedInTime v c
 0E4F60 Training_OnTargetSaved v c
-0E7040 Xbox_LoadRandomMap v c s:s:map
+0E7040 Xbox_LoadMap v c s:s:map
 0ECA00 NetGame_ChangeMap v r s:p:self s:i:x ebx:s:map
 0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
 0ECDA0 NetGame_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
@@ -253,3 +253,14 @@
 160860 UTIL_KickBotFromTeam b c s:i:team
 102EC0 CVoiceGameMgr_PlayerHasBlockedPlayer b r s:p:self eax:p:pReceiver edi:p:pSender
 0EC910 NetGame_UpdatePlayer v c eax:p:self edi:i:userId
+13E600 HandleRadioAliasCommands i c eax:p:pPlayer s:s:pszCommand
+13EF80 BuyGunAmmo b c eax:p:pPlayer s:p:weapon s:b:bBlinkMoney
+13F180 BuyAmmo b c eax:p:pPlayer s:i:nSlot s:b:bBlinkMoney
+13F1F0 EntityFromUserID p c edi:i:userID
+13F2C0 CountPlayersInServer i c
+13F2F0 ClientCommand v c s:p:pEntity
+11B870 CBasePlayer_MenuPrint v r edi:p:self s:s:text
+1200F0 CBasePlayer_SelectItem v r s:p:self edx:s:pstr
+120210 CBasePlayer_SelectLastItem v c eax:p:self
+120A90 CBasePlayer_ForceClientDllUpdate v c ecx:p:self
+15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
