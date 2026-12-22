@@ -126,3 +126,25 @@ class CBasePlayer : CBaseMonster
   0x1D8 int m_iKevlar
   0x1E0 int m_iTeam
   0x31E unsigned char m_bHasDefuser
+class CBubbling : CBaseEntity
+  0x94 int m_density
+  0x98 int m_frequency
+  0xA0 int m_state
+class CLightning : CBeam
+  0x94 int m_active
+  0x98 string_t m_iszStartEntity
+  0x9C string_t m_iszEndEntity
+  0xA0 float m_life
+  0xA4 int m_boltWidth
+  0xA8 int m_noiseAmplitude
+  0xAC int m_brightness
+  0xB0 int m_speed
+  0xB4 float m_restrike
+  0xB8 int m_spriteTexture
+  0xBC string_t m_iszSpriteName
+  0xC0 int m_frameStart
+  0xC4 float m_radius
+# effects.cpp
+class CBubbling : CBaseEntity
+  0x9C int m_bubbleModel
+class CBeam : CBaseEntity
