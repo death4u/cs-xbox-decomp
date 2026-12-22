@@ -1,5 +1,10 @@
 """botlib_c24: common setup of the bot tests"""
 from c2lib import *
+import c2lib
+_env = c2lib.Env.__init__
+def _init(e, *a):
+    _env(e, *a); e.wu(0x370670, 0x23523C, 0x234EE9, 0x234F4E, 0x234E91, 0x234F34, 0x23523C)     # what the C runtime's _cfltcvt_init does: %f in sprintf
+if c2lib.Env.__init__.__name__ != '_init': c2lib.Env.__init__ = _init
 G_BOTDEBUG = 0x37BF74
 def cv(e, name_addr, v): e.f(name_addr + 12, v)
 def flip(e, p=0.5): return e.r.random() < p

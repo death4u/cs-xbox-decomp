@@ -11,6 +11,7 @@ class CBasePlayer
 
 class edict_t
   0x0 int free
+  0x4 int serialnumber
 
 typedef _Bool bool;
 typedef struct { bool isRunning, isCrouching; } PostureContext;
@@ -60,3 +61,15 @@ virtual CBot 111 v SetModel s
 virtual CBot 112 p GetAutoaimVector o f
 
 class CCSBot : CBot
+
+typedef struct { vec3_t vecLoc; int offsetX, offsetY; unsigned char bDepth; int fSearched, nindexParent; } localnode_t;
+class CLocalNav
+  0x0 void **vtbl
+  0x4 CBaseEntity *m_pOwner
+  0x8 edict_t *m_pTargetEnt
+  0xC int m_fTargetEntHit
+  0x10 localnode_t *m_nodeArr
+  0x14 int m_nindexAvailableNode
+  0x18 vec3_t m_vecStartingLoc
+
+class CHostage : CBaseMonster

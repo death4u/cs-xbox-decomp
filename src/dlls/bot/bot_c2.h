@@ -49,7 +49,33 @@ static inline xreal DotProduct(const float *a, const float *b) { return (xreal)a
 static inline void CountdownTimer_Start(CountdownTimer *t, float duration) { t->m_timestamp = gpGlobals->time + duration; t->m_duration = duration; }
 static inline int CountdownTimer_IsElapsed(const CountdownTimer *t) { return gpGlobals->time > t->m_timestamp; }
 
+/* --- EHANDLE (inlined; the stand-alone copies are EHANDLE_Get / _Set / _IsValid in cbase.cpp) */
+static inline CBaseEntity *EHandle_Get(const EHANDLE *h)
+{
+    edict_t *ed = h->m_pent;
+    return ed && ed->serialnumber == h->m_serialnumber ? PRIVATE(ed) : NULL;
+}
+static inline void EHandle_Set(EHANDLE *h, void *entity)
+{
+    CBaseEntity *e = entity;
+    h->m_pent = e ? ENT(e->pev) : NULL;
+    h->m_serialnumber = h->m_pent ? ((edict_t *)h->m_pent)->serialnumber : 0;
+}
+static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
+static inline xreal Distance2D(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1]; return sqrt(x * x + y * y); }
+static inline xreal Length(const float *v) { return sqrt(DotProduct(v, v)); }
+static inline xreal Distance(const float *a, const float *b) { xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1], z = (xreal)a[2] - b[2]; return sqrt(x * x + y * y + z * z); }
+double tan(double); double atan2(double, double); double acos(double);
+static inline xreal fabs_(xreal x) { return x < 0 ? -x : x; }
+
 /* --- other modules */
+float *Vector_Normalize(const float *v, float *result);
+int FClassnameIs(entvars_t *pev, const char *name);
+int EHANDLE_IsValid(EHANDLE *self);
+CBaseEntity *EHANDLE_Get(EHANDLE *self);
+void EHANDLE_Set(EHANDLE *self, void *entity);
+float *UTIL_VecToAngles(float *result, const float *vec);
+void CONSOLE_ECHO(const char *format, ...);
 void CBasePlayer_Spawn(void *self);
 int CBasePlayer_TakeDamage(void *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
 void CBasePlayer_Killed(void *self, entvars_t *pevAttacker, int iGib);

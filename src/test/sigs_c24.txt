@@ -43,3 +43,32 @@
 168BB0 CBot_GetFriendsRemaining i r s:p:self
 168CB0 CBot_IsLocalPlayerWatchingMe b c eax:p:self
 168D40 CBot_PrintIfWatched v c esi:p:self s:s:format
+116440 Vector_Normalize p c edx:v:v ecx:o:result
+116550 FClassnameIs i c eax:p:pev ecx:s:name
+14AC10 UTIL_VecToAngles p c esi:o:result ecx:v:vec
+129DE0 EHANDLE_Get p c ecx:p:self
+129E00 EHANDLE_Set p c edx:p:self eax:p:entity
+129E30 EHANDLE_IsValid i c edx:p:self
+# --- hostage_localnav.cpp
+168E60 CLocalNav_CLocalNav p c esi:p:self edi:p:pOwner
+168F00 CLocalNav_dtor p r ecx:p:self s:i:flags
+168F30 CLocalNav_AddNode i r ecx:p:self s:i:nindexParent edx:v:vecLoc s:i:offsetX s:i:offsetY s:b:bDepth
+168F90 CLocalNav_AddPathNodes v c ebx:p:self edi:i:nindexSource esi:i:fNoMonsters
+169000 CLocalNav_AddPathNode v r s:p:self s:i:nindexSource s:i:offsetX s:i:offsetY s:i:fNoMonsters
+169200 CLocalNav_GetBestNode i c eax:p:self ebx:v:vecDest
+1692E0 CLocalNav_SetupPathNodes i c esi:p:self ecx:i:nindex edx:p:vecNodes
+169320 CLocalNav_GetFurthestTraversableNode i r s:p:self s:v:vecStartingLoc eax:p:vecNodes ebx:i:nTotalNodes s:i:fNoMonsters
+169360 CLocalNav_FindPath i r s:p:self eax:v:vecStart s:p:vecDest s:f:flTargetRadius s:i:fNoMonsters
+169700 CLocalNav_FindDirectPath i r esi:p:self ecx:v:vecStart eax:v:vecDest s:f:flTargetRadius s:i:fNoMonsters
+169900 CLocalNav_PathClear i r edi:p:self s:v:vecOrigin s:v:vecDest edx:i:fNoMonsters esi:p:tr
+169970 CLocalNav_PathTraversable i r s:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters
+169D50 CLocalNav_SlopeTraversable i r ecx:p:self s:v:vecSource ebx:p:vecDest s:i:fNoMonsters eax:p:tr
+169EB0 CLocalNav_StepTraversable i r edx:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters ecx:p:tr
+16A000 CLocalNav_StepJumpable i r edx:p:self eax:v:vecSource s:p:vecDest s:i:fNoMonsters ecx:p:tr
+16A1A0 CLocalNav_Think v c
+16A2E0 CLocalNav_RequestNav v c eax:p:pCaller
+16A3C0 CLocalNav_HostagePrethink v c
+16A410 CHostage_GetClassPtr p c eax:p:pev
+160EF0 CONSOLE_ECHO v c s:s:format
+171110 CHostage_NavReady v c edi:p:self
+171770 CHostage_PreThink v c eax:p:self
