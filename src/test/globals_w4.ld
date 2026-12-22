@@ -59,3 +59,7 @@ g_demoView = 0x7D67A4;
 g_demoViewmodel = 0x7D67B0;
 g_pDemoPlayer = 0x438A24;
 g_demoPlayerActive = 0x438A20;
+Q_snprintf = 0x22CB64;
+rgpszrawsentence = 0x5DF780;
+cl_playernum = 0x771224;
+cl_simorg = 0x74A144;

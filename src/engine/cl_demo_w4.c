@@ -178,3 +178,48 @@ void CL_RecordCommand(const char *cmdname)
     FS_Write(szCmd, 64, cls_demofile);
     free(szCmd);
 }
+
+int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 _snprintf */
+int Q_atoi(const char *str);              /* 03DC80 (edx = str) */
+void *S_PrecacheSound(const char *name);  /* 090A90 */
+void S_StartDynamicSound(const float *origin, int entnum, int channel, void *sfx, float fvol, float attenuation, int flags, int pitch); /* 100F10 (ecx = origin) */
+void S_StartStaticSound(void *sfx, int entnum, int channel, const float *origin, float fvol, float attenuation, int flags, int pitch);  /* 1011C0 (ecx = sfx) */
+GLOBAL(char *, rgpszrawsentence[]);       /* 5DF780 */
+GLOBAL(int, cl_playernum);                /* 771224: cl.playernum */
+GLOBAL(float, cl_simorg[3]);              /* 74A144: cl.simorg */
+#define SND_SENTENCE 0x10
+#define CHAN_STATIC 6
+
+/* 020770: CL_DemoPlaySound (ecx = sample, ebx = flags) (untested: the sound callees take register arguments) - a
+ * sound recorded in the demo, at the local player.  A sentence ("!<index>") goes by name. */
+void CL_DemoPlaySound(int channel, const char *sample, float attenuation, float volume, int flags, int pitch)
+{
+    char name[64];
+    void *sfx;
+    if (flags & SND_SENTENCE) {
+        Q_snprintf(name, sizeof(name), "!%s", rgpszrawsentence[Q_atoi(sample + 1)]);
+        sfx = name;
+    } else {
+        sfx = S_PrecacheSound(sample);
+        if (!sfx) return;
+    }
+    if (channel == CHAN_STATIC) S_StartStaticSound(sfx, cl_playernum + 1, CHAN_STATIC, cl_simorg, volume, attenuation, flags, pitch);
+    else S_StartDynamicSound(cl_simorg, cl_playernum + 1, channel, sfx, volume, attenuation, flags, pitch);
+}
+
+/* 020830: CL_ReadDemoSound (untested: calls CL_DemoPlaySound) */
+void CL_ReadDemoSound(void)
+{
+    char sample[256];
+    int channel, len, flags, pitch;
+    float volume, attenuation;
+    FS_Read(&channel, 4, cls_demofile);
+    FS_Read(&len, 4, cls_demofile);
+    FS_Read(sample, len, cls_demofile);
+    sample[len] = 0;
+    FS_Read(&volume, 4, cls_demofile);
+    FS_Read(&attenuation, 4, cls_demofile);
+    FS_Read(&flags, 4, cls_demofile);
+    FS_Read(&pitch, 4, cls_demofile);
+    CL_DemoPlaySound(channel, sample, attenuation, volume, flags, pitch);
+}
