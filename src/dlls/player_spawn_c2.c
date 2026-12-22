@@ -312,10 +312,6 @@ void CBasePlayer_SendAmmoUpdate(CBasePlayer *self)
 GLOBAL(int, g_fOnlineGame);                      /* 552084: Xbox Live */
 GLOBAL(int, g_fLinkGame);                        /* 552080: system link */
 GLOBAL(int, g_iGameMode);                        /* 5259E0: 2, 3 = local game types */
-GLOBAL(int, g_GameSession[]);                    /* 554208: network session object of the Xbox build */
-void GameSession_SetPlayer(void *self, int userId, CBasePlayer *player);
-void GameSession_SendPlayerState(void *self, int userId, int team, int deadflag);
-void GameSession_PlayerSpawned(void *self, int userId);
 
 static void VectorZero(float *v) { v[0] = v[1] = v[2] = 0; }
 

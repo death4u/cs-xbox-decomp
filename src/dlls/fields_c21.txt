@@ -230,7 +230,7 @@ virtual CBaseMonster 75 v ReportAIState
 class CBasePlayer : CBaseMonster
   0x19C unsigned char m_bObserverAutoDirector
   0x5A8 int m_fGameHUDInitialized
-  0x734 int m_izSBarState[3]
+  0x730 int m_izSBarState[4]
   0x740 float m_flNextSBarUpdateTime
   0x744 float m_flStatusBarDisappearDelay
 class CHalfLifeMultiplay
@@ -239,3 +239,12 @@ class CHalfLifeMultiplay
 virtual CBasePlayerItem 72 i IsWeapon
 virtual CBasePlayerItem 85 i UpdateClientData p
 virtual CBasePlayerItem 87 f GetMaxSpeed
+class CBasePlayer : CBaseMonster
+  0x5F0 void *m_pAutoaimTarget
+  0x5F4 int m_iAutoaimShotsFired
+  0x5F8 float m_flAutoaimScale
+  0x720 int m_fOnTarget
+class CBasePlayerWeapon : CBasePlayerItem
+  0x124 int m_iShotsFired
+virtual CBasePlayer 85 p GetGunPosition o
+virtual CBasePlayerItem 69 i CanDrop

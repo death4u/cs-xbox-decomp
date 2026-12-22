@@ -4,7 +4,6 @@
 
 GLOBAL(int, gInitHUD);                           /* 37BAD0 */
 GLOBAL(int, gDisplayTitle);                      /* 5425D0 */
-enum { ITEM_FLAG_EXHAUSTIBLE = 16 };
 
 /* the state of the round for a client whose HUD has just been reset */
 static void InitClientHUD(CBasePlayer *self)

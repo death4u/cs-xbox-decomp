@@ -78,6 +78,7 @@ enum { DHF_FORGET_ON_RESTORE = DHF_HOSTAGE_SEEN_FAR | DHF_HOSTAGE_SEEN_NEAR | DH
        DHF_FRIEND_INJURED | DHF_ENEMY_KILLED | DHF_AMMO_EXHAUSTED | DHF_IN_TARGET_ZONE | DHF_IN_RESCUE_ZONE | DHF_IN_ESCAPE_ZONE | DHF_IN_VIPSAFETY_ZONE |
        1 << 21 | DHF_HOSTAGE_CTMOVE };
 enum { DECAL_LAMBDA6 = 10, DECAL_BLOOD1 = 13, BLOOD_COLOR_RED = 247 };
+enum { MAX_ITEM_TYPES = 6, ITEM_FLAG_EXHAUSTIBLE = 16, DAMAGE_AIM = 2, CLASS_HUMAN_PASSIVE = 3, HIDEHUD_CROSSHAIR = 64 };
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -175,6 +176,14 @@ int DispatchSpawn(edict_t *pent);
 void DispatchTouch(edict_t *pentTouched, edict_t *pentOther);
 GLOBAL(int, gEvilImpulse101);                    /* 527A90 */
 void FireTargets(const char *targetName, void *pActivator, void *pCaller, int useType, float value);
+void CCSBotManager_SetLooseBomb(void *self, CBaseEntity *bomb);
+int CWeaponBox_PackAmmo(CWeaponBox *self, string_t iszName, int iCount);
+void Tutorial_FoundHostage(void);
+GLOBAL(int, g_GameSession[]);                    /* 554208: network session object of the Xbox build */
+void GameSession_SetPlayer(void *self, int userId, CBasePlayer *player);
+void GameSession_SendPlayerState(void *self, int userId, int team, int deadflag);
+void GameSession_PlayerSpawned(void *self, int userId);
+int ENTINDEX_short(void *entity);
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -286,6 +295,13 @@ void CBasePlayer_UpdateStatusBar(CBasePlayer *self);
 void CBasePlayer_HandleSignals(CBasePlayer *self);
 void CBasePlayer_SendHostagePositions(CBasePlayer *self);
 void CBasePlayer_SendAmmoUpdate(CBasePlayer *self);
+
+float *CBasePlayer_GetAutoaimVector(CBasePlayer *self, float *result, float flDelta);
+float *CBasePlayer_AutoaimDeflection(const float *vecSrc, CBasePlayer *self, float *result, float flDelta);
+void CBasePlayer_SetCustomDecalFrames(CBasePlayer *self, int nFrames);
+int CBasePlayer_HasPlayerItem(CBasePlayer *self, CBasePlayerItem *pCheckItem);
+int CBasePlayer_HasNamedPlayerItem(CBasePlayer *self, const char *pszItemName);
+void CBasePlayer_SwitchTeam(CBasePlayer *self);
 
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */

@@ -268,7 +268,7 @@ void CBasePlayer_Disappear(CBasePlayer *self)
     V_CHalfLifeMultiplay_CheckWinConditions(g_pGameRules);
     self->m_bNotKilled = FALSE;
     if (self->m_bHasC4 == TRUE) {
-        CBasePlayer_DropPlayerItem("weapon_c4", self, TRUE);
+        CBasePlayer_DropPlayerItem(self, "weapon_c4", TRUE);
         CBasePlayer_SetProgressBarTime(self, 0);
     } else if (self->m_bHasDefuser == TRUE) CBasePlayer_DropDefuser(self);
     BuyZoneIcon_Clear(self);

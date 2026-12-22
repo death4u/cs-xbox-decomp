@@ -215,3 +215,13 @@
 1228A0 CBasePlayer_ResetMaxSpeed v r ecx:p:self
 123200 CBasePlayer_UpdateStatusBar v c esi:p:self
 14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value
+122950 CBasePlayer_GetAutoaimVector p r eax:p:self ebx:o:result s:f:flDelta
+122C60 CBasePlayer_AutoaimDeflection p r eax:v:vecSrc s:p:self s:o:result s:f:flDelta
+1231D0 CBasePlayer_SetCustomDecalFrames v c ecx:p:self eax:i:nFrames
+124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
+1242E0 CBasePlayer_HasNamedPlayerItem i c eax:p:self edx:s:pszItemName
+124390 CBasePlayer_SwitchTeam v r s:p:self
+18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:p:tr
+159380 CCSBotManager_SetLooseBomb v c esi:p:self ecx:p:bomb
+139C20 CWeaponBox_PackAmmo i r s:p:self esi:i:iszName edi:i:iCount
+0E4D00 Tutorial_FoundHostage v c
