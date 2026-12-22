@@ -1,0 +1,60 @@
+# sigs_c21.txt: player.cpp (0x110000-0x126000) and the helpers it calls
+1163E0 Vector_Divide p r ecx:v:vec eax:o:result s:f:scale
+116410 Vector_Length f c eax:v:vec
+116440 Vector_Normalize p c edx:v:vec ecx:o:result
+1164C0 VARS_EntOffset p c eax:i:eoffset
+1164E0 FNullEnt i c eax:p:pent
+116500 FStrEq_ i c ecx:s:a eax:s:b
+116550 FClassnameIs i c eax:p:pev ecx:s:name
+1165B0 EMIT_SOUND v c s:p:entity edx:i:channel esi:s:sample s:f:volume s:f:attenuation
+1165E0 CBaseEntity_KeyValue v r ecx:p:self s:p:pkvd
+1165F0 CBaseEntity_GiveAmmo i r ecx:p:self s:i:amount s:s:name s:i:max
+116600 CBaseEntity_IsMoving i r ecx:p:self
+116660 CBaseEntity_IsBSPModel i r ecx:p:self
+116680 CBaseEntity_ReflectGauss i r ecx:p:self
+1166C0 CBaseEntity_HasTarget i r ecx:p:self s:i:targetname
+116730 CBaseEntity_TeamID s r ecx:p:self
+116740 CBaseEntity_Slot46 f r ecx:p:self
+116750 CBaseEntity_GetDelay f r ecx:p:self
+116760 CBaseEntity_Think v r ecx:p:self
+116770 CBaseEntity_Touch v r ecx:p:self s:p:other
+116780 CBaseEntity_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+116790 CBaseEntity_Blocked v r ecx:p:self s:p:other
+1167A0 SetKillMe v c eax:p:pev
+1167B0 CBaseEntity_InstanceEdict p c eax:p:pent
+1167D0 CBaseEntity_InstanceVars p c eax:p:pev
+1167F0 CBaseEntity_Center p r ecx:p:self s:o:result
+116880 CBaseEntity_BodyTarget p r ecx:p:self s:o:result s:v:posSrc
+1168A0 CBaseEntity_Illumination i r ecx:p:self
+1168C0 CBaseToggle_GetToggleState i r ecx:p:self
+1168E0 CBaseMonster_IsAlive i r ecx:p:self
+116900 CBaseMonster_BloodColor i r ecx:p:self
+116910 CGrenade_ObjectCaps i r ecx:p:self
+116920 CBasePlayer_BodyTarget p r ecx:p:self s:o:result s:v:posSrc
+116990 CBasePlayer_StartSneaking v r ecx:p:self
+1169B0 CBasePlayer_StopSneaking v r ecx:p:self
+1169F0 CBaseEntity_IsAlive i r ecx:p:self
+116A20 CBasePlayer_IsPlayer i r ecx:p:self
+116A40 CHalfLifeMultiplay_GetRoundRemainingTime f c eax:p:self
+116A80 CCSBot_IsX950Pending b c ecx:p:self
+116AA0 LinkUserMessages v c
+116F60 GetCSModelName s c eax:i:item_id
+117110 CBasePlayer_SetPlayerModel v r s:p:self
+117250 CBasePlayer_Radio v r ebx:p:self s:s:msg_id s:s:msg_verbose s:b:floodCheck
+1174D0 CBasePlayer_Pain v r eax:p:self s:i:hitgroup s:b:hasArmour
+1176E0 CBasePlayer_DeathSound v c eax:p:self
+117680 TrainSpeed i c s:i:iSpeed s:i:iMax
+1177C0 CBasePlayer_TakeHealth i r ecx:p:self s:f:flHealth s:i:bitsDamageType
+1177E0 CBasePlayer_GetGunPosition p r ecx:p:self s:o:result
+117880 CBasePlayer_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:vecDirX s:f:vecDirY s:f:vecDirZ s:p:ptr s:i:bitsDamageType
+117D00 GetKillerWeaponName s c ebx:p:pevInflictor edi:p:pevKiller
+117DC0 LogAttack v c s:p:pAttacker ebx:p:pVictim s:i:teamAttack s:i:healthHit s:i:armorHit s:i:newHealth s:i:newArmor s:s:weaponName
+154C90 CBaseMonster_TakeHealth i r ecx:p:self s:f:flHealth s:i:bitsDamageType
+18DFA0 ClientSide_GetGunPosition p c esi:o:result s:f:originX s:f:originY s:f:originZ
+14AE70 UTIL_FindEntityByClassname p c eax:p:pStartEntity ecx:s:name
+125AD0 GetClassPtr_CBasePlayer p c eax:p:pev
+1439C0 GetTeam s c eax:i:team
+156DB0 CBaseMonster_BloodSplat v r esi:v:vecSrc edi:v:vecDir eax:i:HitLocation s:i:iVelocity
+14B610 UTIL_BloodDrips v c esi:v:origin ecx:i:color eax:i:amount
+14B9B0 UTIL_Sparks v c esi:v:position
+136900 AddMultiDamage v c eax:p:pevInflictor esi:p:pEntity s:f:flDamage ecx:i:bitsDamageType
