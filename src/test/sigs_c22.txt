@@ -378,3 +378,67 @@
 139250 CBasePlayerWeapon_RetireWeapon v r ecx:p:self
 1371A0 CBasePlayerWeapon_Save i r ecx:p:self s:p:save
 1371D0 CBasePlayerWeapon_Restore i r ecx:p:self s:p:restore
+1339F0 GetClassPtr_C9MMAmmo p c eax:p:pev
+133310 ammo_9mm v c s:p:pev
+133A40 GetClassPtr_CBuckShotAmmo p c eax:p:pev
+133430 ammo_buckshot v c s:p:pev
+133A90 GetClassPtr_C556NatoAmmo p c eax:p:pev
+1334E0 ammo_556nato v c s:p:pev
+133AE0 GetClassPtr_C556NatoBoxAmmo p c eax:p:pev
+133590 ammo_556natobox v c s:p:pev
+133B30 GetClassPtr_C762NatoAmmo p c eax:p:pev
+133640 ammo_762nato v c s:p:pev
+133B80 GetClassPtr_C45ACPAmmo p c eax:p:pev
+1336F0 ammo_45acp v c s:p:pev
+133BD0 GetClassPtr_C50AEAmmo p c eax:p:pev
+1337A0 ammo_50ae v c s:p:pev
+133C20 GetClassPtr_C338MagnumAmmo p c eax:p:pev
+133850 ammo_338magnum v c s:p:pev
+133C70 GetClassPtr_C57MMAmmo p c eax:p:pev
+133900 ammo_57mm v c s:p:pev
+133CC0 GetClassPtr_C357SIGAmmo p c eax:p:pev
+1339E0 ammo_357sig v c s:p:pev
+1392B0 CWeaponBox_Save i r ecx:p:self s:p:save
+139310 CWeaponBox_Restore i r ecx:p:self s:p:restore
+# ammo.cpp
+133270 C9MMAmmo_AddAmmo i r ecx:p:self s:p:other
+133390 CBuckShotAmmo_AddAmmo i r ecx:p:self s:p:other
+133440 C556NatoAmmo_AddAmmo i r ecx:p:self s:p:other
+1334F0 C556NatoBoxAmmo_AddAmmo i r ecx:p:self s:p:other
+1335A0 C762NatoAmmo_AddAmmo i r ecx:p:self s:p:other
+133650 C45ACPAmmo_AddAmmo i r ecx:p:self s:p:other
+133700 C50AEAmmo_AddAmmo i r ecx:p:self s:p:other
+1337B0 C338MagnumAmmo_AddAmmo i r ecx:p:self s:p:other
+133860 C57MMAmmo_AddAmmo i r ecx:p:self s:p:other
+133940 C357SIGAmmo_AddAmmo i r ecx:p:self s:p:other
+133230 CBasePlayerAmmo_SpawnClip v r ecx:p:self
+133910 CBasePlayerAmmo_PrecacheClip v r ecx:p:self
+133320 CBuckShotAmmo_Spawn v r ecx:p:self
+133360 CBuckShotAmmo_Precache v r ecx:p:self
+# weapons.cpp: ammo base class, weaponbox, armoury_entity
+121C00 CBasePlayer_AmmoInventory i r eax:i:iAmmoIndex s:p:self
+138F30 CBasePlayerAmmo_Spawn v c ecx:p:self
+139000 CBasePlayerAmmo_Respawn p r ecx:p:self
+139080 CBasePlayerAmmo_Materialize v r ecx:p:self
+1390F0 CBasePlayerAmmo_DefaultTouch v r ecx:p:self s:p:other
+1376C0 CWeaponBox_ObjectCaps i r ecx:p:self
+1376D0 CWeaponBox_PickupDot f r ecx:p:self
+1376E0 CWeaponBox_PickupRadius f r ecx:p:self
+1376F0 CWeaponBox_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+139340 CWeaponBox_Precache v r ecx:p:self
+139360 CWeaponBox_KeyValue v r ecx:p:self s:p:pkvd
+1393D0 CWeaponBox_Spawn v r ecx:p:self
+139440 CWeaponBox_Kill v r ecx:p:self
+1394C0 CWeaponBox_Touch v r ecx:p:self s:p:other
+1394D0 CWeaponBox_PickUp p r s:p:self s:p:player s:i:bUse
+139B40 CWeaponBox_PackWeapon i c edi:p:self esi:p:pWeapon
+139C20 CWeaponBox_PackAmmo i r s:p:self esi:i:iszName edi:i:iCount
+139C70 CWeaponBox_GiveAmmo i r s:p:self s:i:iCount eax:s:szName s:i:iMax s:o:pIndex
+139D40 CWeaponBox_HasWeapon i r s:p:self eax:p:check
+139DD0 CWeaponBox_SetObjectCollisionBox v r ecx:p:self
+139E60 CArmoury_Spawn v r ecx:p:self
+13A140 CArmoury_Restart v r ecx:p:self
+13A280 CArmoury_Precache v r ecx:p:self
+13A500 CArmoury_ArmouryTouch v r ecx:p:self s:p:other
+1392A0 weaponbox v c s:p:pev
+13A8E0 GetClassPtr_CWeaponBox p c eax:p:pev

@@ -74,4 +74,6 @@ void CBasePlayerAmmo_Materialize(CBaseEntity *self);
 int CWeaponBox_PackAmmo(CWeaponBox *self, string_t iszName, int iCount);
 int CWeaponBox_HasWeapon(CWeaponBox *self, CBasePlayerItem *pCheckItem);
 CBasePlayerItem *CWeaponBox_PickUp(CWeaponBox *self, CBasePlayer *player, int bUse);
+void *GetClassPtr_CWeaponBox(entvars_t *pev);
+void CArmoury_ArmouryTouch(CArmoury *self, CBaseEntity *other);
 #endif

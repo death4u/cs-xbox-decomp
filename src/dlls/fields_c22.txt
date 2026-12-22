@@ -274,3 +274,16 @@ virtual CBasePlayerWeapon 103 v WeaponIdle
 virtual CBasePlayerWeapon 104 v RetireWeapon
 virtual CBasePlayerWeapon 106 i ShouldWeaponIdle
 virtual CBasePlayerWeapon 107 i UseDecrement
+class CBotManager
+  0x4 int m_x4
+  0x8 int m_x8
+  0xC int m_xC
+virtual CBasePlayerAmmo 63 i AddAmmo p
+class CBasePlayerAmmo : CBaseEntity
+class CArmoury : CBaseEntity
+  0x94 int m_iItem
+  0x98 int m_iCount
+  0x9C int m_iInitialCount
+  0xA0 unsigned char m_bAlreadyCounted
+class CBasePlayer : CBaseMonster
+  0x72C int m_iWeaponSlot
