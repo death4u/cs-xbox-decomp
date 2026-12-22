@@ -1,5 +1,5 @@
 /* wpn_glock18.c - CGLOCK18 (decompiled from default.xbe; regamedll wpn_glock18.cpp, without the shield) */
-#include "cs_weapons.h"
+#include "cs_weapons_w7.h"
 
 typedef struct CGLOCK18 {
     CBasePlayerWeapon base;
@@ -107,6 +107,62 @@ void CGLOCK18_SecondaryAttack(CGLOCK18 *this)
         w->m_iWeaponState &= ~WPNSTATE_GLOCK18_BURST_MODE;
     }
     w->m_flNextSecondaryAttack = 0.3f;
+}
+
+void CGLOCK18_GLOCK18Fire(CGLOCK18 *this, float flSpread, float flCycleTime, int bFireBurst);
+
+/* 1C6640: CGLOCK18_PrimaryAttack (agent w7) */
+void CGLOCK18_PrimaryAttack(CGLOCK18 *this)
+{
+    CBasePlayerWeapon *w = &this->base;
+    entvars_t *pev = w->m_pPlayer->pev;
+    if (w->m_iWeaponState & WPNSTATE_GLOCK18_BURST_MODE) {
+        xreal inacc = 1.0f - (xreal)w->m_flAccuracy;
+        if (!(pev->flags & FL_ONGROUND)) CGLOCK18_GLOCK18Fire(this, (float)(inacc * 1.2), 0.5f, 1);
+        else if (Length2D(pev->velocity) > 0) CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.185), 0.5f, 1);
+        else if (pev->flags & FL_DUCKING) CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.095), 0.5f, 1);
+        else CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.3), 0.5f, 1);
+    } else {
+        xreal inacc = 1.0f - (xreal)w->m_flAccuracy;
+        if (!(pev->flags & FL_ONGROUND)) CGLOCK18_GLOCK18Fire(this, (float)inacc, 0.2f, 0);
+        else if (Length2D(pev->velocity) > 0) CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.165), 0.2f, 0);
+        else if (pev->flags & FL_DUCKING) CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.075), 0.2f, 0);
+        else CGLOCK18_GLOCK18Fire(this, (float)(inacc * 0.1), 0.2f, 0);
+    }
+}
+
+/* 1C67A0: CGLOCK18_GLOCK18Fire (agent w7).  Semi-automatic, or the first shot of a burst (the burst's other
+ * shots are fired when m_flGlock18Shoot comes, elsewhere). */
+void CGLOCK18_GLOCK18Fire(CGLOCK18 *this, float flSpread, float flCycleTime, int bFireBurst)
+{
+    CBasePlayerWeapon *w = &this->base;
+    float autoaim[3];
+    CBasePlayer_GetAutoaimVector(w->m_pPlayer, autoaim, (float)(sv_bulletassist.value * AUTOAIM_5DEGREES));
+    if (bFireBurst == 1) {
+        w->m_iGlock18ShotsFired = 0;
+    } else {
+        flCycleTime = (float)(flCycleTime - 0.05);
+        if (++w->m_iShotsFired > 1) return;
+    }
+    if (w->m_flLastFire == 0.0f) w->m_flLastFire = gpGlobals->time;
+    else {
+        xreal acc = w->m_flAccuracy - (0.325 - ((xreal)gpGlobals->time - w->m_flLastFire)) * 0.275;
+        w->m_flAccuracy = (float)acc;
+        if (acc > 0.9) w->m_flAccuracy = 0.9f;
+        else if (acc < 0.6) w->m_flAccuracy = 0.6f;
+        w->m_flLastFire = gpGlobals->time;
+    }
+    if (W_ClipEmpty(w, 0.2f)) return;
+    W_ShotEffects(w);
+    w->m_pPlayer->m_iWeaponVolume = 600;
+    w->m_pPlayer->m_iWeaponFlash = NORMAL_GUN_FLASH;
+    W_ShootBullet(w, flSpread, 25.0f, 1.0f, 1, 0.75f, w->m_usFireGlock18, w->m_iClip == 0);
+    w->m_flNextPrimaryAttack = w->m_flNextSecondaryAttack = flCycleTime;
+    w->m_flTimeWeaponIdle = 2.5f;
+    if (bFireBurst == 1) {
+        w->m_iGlock18ShotsFired++;
+        w->m_flGlock18Shoot = (float)(w->m_flXbox158 * 0.5f + gpGlobals->time);
+    }
 }
 
 /* 1C6B30: CGLOCK18_Reload */

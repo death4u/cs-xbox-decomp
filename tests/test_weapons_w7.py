@@ -8,6 +8,8 @@ CASES = []
 def fire_semi(r, u):
     """fire() with the shot counter mostly at 0 (semi-automatic weapons fire only the first shot of a pull)"""
     a = fire(r, u); wr(u, W + 0x124, 'i', r.choice([-1, 0, 0, 0, 3])); wr(u, W + 0xD8, 'i', r.choice([0, 1, 2, 7])); return a
+def fire4b(r, u):
+    a = fire4(r, u); wr(u, W + 0x124, 'i', r.choice([-1, 0, 0, 3])); wr(u, W + 0xD8, 'i', r.choice([0, 1, 2, 7])); return a
 def semi(c): return dict(c, args=fire_semi, n=300)
 def fire4(r, u):
     fire_setup(r, u)
@@ -99,6 +101,10 @@ CASES += weapon_basics('CP90', 0x1CB360, 0x1CB4F0, 0x1CB550, 0x1CB5A0, 0x1CBB30,
     std(0x1CBAC0, 'CP90_WeaponIdle', grenade, ret=None)]
 
 CASES += weapon_basics('CGalil', 0x1CBB90, 0x1CBD00, 0x1CBD60, 0x1CBDB0, 0x1CC300, 0x1CBBF0) + rifle('CGalil', 0x1CBDF0, 0x1CBEB0, 0x1CC2A0)
+
+CASES += [std(0x1C6640, 'CGLOCK18_PrimaryAttack', fire_caller, ret=None),
+          dict(std(0x1C67A0, 'CGLOCK18_GLOCK18Fire', fire4, ret=None), orig_regs={}),
+          dict(std(0x1C67A0, 'CGLOCK18_GLOCK18Fire', fire4b, ret=None), orig_regs={}, n=300)]
 
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]
