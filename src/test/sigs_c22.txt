@@ -496,3 +496,91 @@
 136270 CMomentaryDoor_Precache v r ecx:p:self
 136460 CMomentaryDoor_KeyValue v r ecx:p:self s:p:pkvd
 1364E0 CMomentaryDoor_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12A8A0 CBotManager_dCBotManager v c eax:p:self
+12A8D0 Bot_ServerCommand v c
+3C5E0 Engine_CmdArgv s c s:i:index
+3DC80 Q_atoi i c edx:s:str
+3B970 Cbuf_AddText v c edi:s:text
+41F90 Cvar_DirectSet v c s:p:var s:s:value
+BB6A0 Str_ToWide p c ebx:s:str
+160F80 SaveGame_WriteFile i c s:p:name s:p:data s:i:size
+161570 SaveGame_ReadFile p c s:s:name
+1814C0 CareerTaskVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
+14EF90 CareerTask_MatchesMap b r s:p:self eax:s:mapName
+1141E0 Career_ShowHonors_f v c
+14F1E0 Career_AddTask_f v c
+14F540 Career_SetTask_f v c
+126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
+126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last
+1260F0 ScoredItemSort_InsertionSort v c s:p:first s:p:last
+126180 ScoredItemSort_Median v c s:p:first s:p:mid s:p:last
+126260 ScoredItemSort_Median3 v c s:p:first s:p:mid s:p:last
+1263A0 ScoredItemSort_Rotate v c s:p:first s:p:mid s:p:last
+1262D0 ScoredItemSort_AdjustHeap v c s:p:first eax:i:hole edi:i:bottom s:i s:i
+126340 ScoredItemSort_PushHeap v c s:p:first eax:i:hole ebx:i:top s:i s:i
+128F00 CareerCharacterSort_SortHeap v c s:p:first s:p:last
+129220 CareerCharacterSort_MakeHeap v c s:p:first s:p:last
+128F70 CareerCharacterSort_InsertionSort v c s:p:first s:p:last
+129190 CareerCharacterSort_Median v c s:p:first s:p:mid s:p:last
+129280 CareerCharacterSort_Median3 v c s:p:first s:p:mid s:p:last
+1294F0 CareerCharacterSort_Rotate v c s:p:first s:p:mid s:p:last
+129350 CareerCharacterSort_AdjustHeap v c s:p:first eax:i:hole s:i:bottom s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+129440 CareerCharacterSort_PushHeap v c s:p:first eax:i:hole s:i:top s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+1289B0 CareerCharacterSort_Partition p c s:o:result s:p:first s:p:last
+1287B0 CareerCharacterSort_Sort v c s:p:first s:p:last s:i:ideal
+1264D0 CareerCharacter_Less b c eax:p:a ecx:p:b
+128350 CareerCharacterVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+128610 CareerCharacterVector_Fill v c eax:p:first edx:p:last ebx:p:value
+128630 CareerCharacterVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+128930 CareerCharacterVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+129160 CareerCharacterVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+127E00 CareerMapVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+128580 CareerMapVector_Fill v c eax:p:first edx:p:last ebx:p:value
+1285A0 CareerMapVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+128880 CareerMapVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+1290A0 CareerMapVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+127CF0 CareerCharacterVector_PushBack v c esi:p:self edx:p:value
+127D50 CareerCharacterVector_Erase p r eax:p:self s:o:result s:p:pos
+129070 CareerMapVector_UninitializedCopyConst p c s:p:first s:p:last eax:p:dest
+128990 CareerMapVector_Copy p c edx:p:first ebx:p:last eax:p:dest
+127D90 CareerMapVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+127C20 CareerMapVector_PushBack v c ecx:p:self eax:p:value
+127B60 CareerMapVector_CopyConstruct p r ecx:p:source s:p:self
+128650 CareerMapVector_Assign p r eax:p:self s:p:source
+1285C0 CareerMapSetVector_Fill v c eax:p:first edi:p:last ebx:p:value
+1285E0 CareerMapSetVector_CopyBackward p c ebx:p:first eax:p:last ecx:p:destEnd
+1288A0 CareerMapSetVector_UninitializedFillN v c s:p:dest ecx:i:count s:p:value
+1290D0 CareerMapSetVector_UninitializedCopy p c ecx:p:first s:p:last s:p:dest
+128950 CareerMapSetVector_DestroyRange v c eax:p:first ebx:p:last
+127CB0 CareerMapSetVector_Destroy v c esi:p:self
+1280B0 CareerMapSetVector_InsertN v r s:p:self s:p:pos s:i:count ecx:p:value
+126480 BufPrintf p c esi:p:buffer edi:p:remaining s:s:format s:i s:i s:i
+126530 CCareerTaskManager_CCareerTaskManager p r s:p:self
+1265A0 CCareerTaskManager_dCCareerTaskManager v c edi:p:self
+126660 CCareerTaskManager_Reset v c esi:p:self
+1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
+126720 CCareerTaskManager_SetTaskCompleteness v r ebx:p:self s:s:mapName s:s:taskName s:b:isComplete
+126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
+1267D0 CCareerTaskManager_PrintTasks v c edi:p:self
+126820 CCareerTaskManager_PrintMapSets v r s:p:self
+1268E0 CCareerTaskManager_SaveMaps p r s:p:self eax:p:buffer ecx:p:remaining
+126950 CCareerTaskManager_FindMap p r s:p:self s:s:name s:b:onlyUnlocked
+126B50 CCareerTaskManager_Save b r eax:p:self s:s:name
+126C60 CCareerTaskManager_FireAll v r s:p:self
+126D40 Career_ListRoster_f v c
+126DA0 Career_ListPool_f v c
+126E00 Career_ClearRoster_f v c
+126E10 Career_Reputation_f v c
+126E50 Career_Fire_f v c
+126FC0 Career_Hire_f v c
+127150 Career_ShowTasks_f v c
+127160 Career_StartMatch_f v c
+1273A0 Career_ShowMaps_f v c
+1273B0 Career_AddCharacter_f v c
+1275D0 Career_SetReputation_f v c
+127630 Career_AddMapSet_f v c
+127880 Career_DefeatMap_f v c
+1278F0 Career_SaveCareer_f v c
+127960 Career_LoadCareer_f v c
+127A10 InstallCareerTaskManager v c

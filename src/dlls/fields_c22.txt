@@ -308,3 +308,24 @@ class CBaseDoor : CBaseToggle
   0x134 locksound_t m_ls
   0x15C float m_lastBlockedTimestamp
 class CRotDoor : CBaseDoor
+
+# career_tasks.cpp
+typedef struct { char m_name[12]; char m_tier[5]; unsigned char m_isDefeated; int m_difficulty; int m_numBots; } CCareerMap;
+typedef struct { char m_name[32]; char m_weapon[16]; int m_points, m_skill, m_aggression, m_teamwork; } CCareerCharacter;
+typedef struct { int allocator; CCareerMap *begin, *end, *capacity; } CareerMapVector;
+typedef struct { int allocator; CareerMapVector *begin, *end, *capacity; } CareerMapSetVector;
+typedef struct { int allocator; CCareerCharacter *begin, *end, *capacity; } CareerCharacterVector;
+typedef struct { int allocator; union CCareerTask **begin, **end, **capacity; } CareerTaskVector;
+class CCareerTask
+  0x4 unsigned char m_isComplete
+  0x8 const char *m_name
+  0xC char m_mapName[12]
+virtual CCareerTask 0 v OnEvent s i
+virtual CCareerTask 1 v Reset
+class CCareerTaskManager
+  0x0 int m_reputation
+  0x4 CareerTaskVector m_tasks
+  0x14 CareerCharacterVector m_team
+  0x24 CareerCharacterVector m_available
+  0x34 CareerMapSetVector m_mapSets
+virtual CBotManager 5 v ServerCommand s

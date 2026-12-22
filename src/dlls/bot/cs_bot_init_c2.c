@@ -108,3 +108,17 @@ void StdList_Clear(StdList *self)
         free(node);
     }
 }
+
+/* 12A8A0: CBotManager_dCBotManager */
+void CBotManager_dCBotManager(CBotManager *self)
+{
+    StdList_Clear(&self->m_activeGrenadeList);
+    if (self->m_activeGrenadeList.head) free(self->m_activeGrenadeList.head);
+    self->m_activeGrenadeList.head = NULL;
+}
+
+/* 12A8D0: Bot_ServerCommand */
+void Bot_ServerCommand(void)
+{
+    if (TheBots) V_CBotManager_ServerCommand(TheBots, g_engfuncs.pfnCmd_Argv(0));
+}
