@@ -19,3 +19,6 @@ PROVIDE(g_ulModelIndexPlayer = 0x5425CC);
 PROVIDE(cv_mp_fadetoblack = 0x37D704);
 PROVIDE(cv_mp_startmoney = 0x37D650);
 PROVIDE(g_bClientHasShield = 0x552BA8);
+PROVIDE(g_pClientGlobals = 0x552B94);
+PROVIDE(g_pfnAngleVectors = 0x543148);
+PROVIDE(g_szDtos1 = 0x5BEAA8);

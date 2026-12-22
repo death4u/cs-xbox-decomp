@@ -118,3 +118,15 @@ virtual CBasePlayer 74 v ResetMaxSpeed
 virtual CBasePlayerItem 67 i CanDeploy
 virtual CBasePlayerItem 70 i Deploy
 virtual CBasePlayerWeapon 101 v SecondaryAttack
+typedef struct { int m_flSignal; int m_flState; } CUnifiedSignals
+class CBasePlayer : CBaseMonster
+  0x3D2 unsigned char m_bShowBuyMenu
+  0x3D8 CUnifiedSignals m_signals
+class CFuncVehicle : CBaseDelay
+  0x160 CBaseEntity *m_pDriver
+class CHalfLifeMultiplay
+  0xB0 unsigned char m_bCTCantBuy
+  0xB1 unsigned char m_bTCantBuy
+virtual CBaseEntity 9 b CanBeUsedBy p
+virtual CBaseEntity 46 f GetUseMinDot
+virtual CBaseEntity 47 f GetUseMaxDistance

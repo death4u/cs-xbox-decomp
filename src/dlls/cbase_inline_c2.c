@@ -75,10 +75,10 @@ int CBaseEntity_HasTarget(CBaseEntity *self, string_t targetname) { return FStrE
 /* 116730: CBaseEntity_TeamID */
 const char *CBaseEntity_TeamID(CBaseEntity *self) { return ""; }
 
-/* 116740: CBaseEntity_Slot46 (virtual 46, not in CS 1.6) */
-float CBaseEntity_Slot46(CBaseEntity *self) { return 0.7f; }
+/* 116740: CBaseEntity_GetUseMinDot (virtual 46, not in CS 1.6: cosine of the angle within which the use key finds the entity) */
+float CBaseEntity_GetUseMinDot(CBaseEntity *self) { return 0.7f; }
 
-/* 116750: CBaseEntity_GetDelay (also virtual 47, not in CS 1.6) */
+/* 116750: CBaseEntity_GetDelay (also virtual 47, GetUseMaxDistance, not in CS 1.6; 0 = any) */
 float CBaseEntity_GetDelay(CBaseEntity *self) { return 0; }
 
 /* 116760: CBaseEntity_Think */

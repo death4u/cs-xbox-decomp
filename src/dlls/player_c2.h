@@ -37,7 +37,7 @@ enum { DHF_ROUND_STARTED = 1 << 1, DHF_HOSTAGE_SEEN_FAR = 1 << 2, DHF_HOSTAGE_SE
        DHF_HOSTAGE_KILLED = 1 << 6, DHF_FRIEND_SEEN = 1 << 7, DHF_ENEMY_SEEN = 1 << 8, DHF_FRIEND_INJURED = 1 << 9, DHF_FRIEND_KILLED = 1 << 10,
        DHF_ENEMY_KILLED = 1 << 11, DHF_BOMB_RETRIEVED = 1 << 12, DHF_AMMO_EXHAUSTED = 1 << 15, DHF_IN_TARGET_ZONE = 1 << 16,
        DHF_IN_RESCUE_ZONE = 1 << 17, DHF_IN_ESCAPE_ZONE = 1 << 18, DHF_IN_VIPSAFETY_ZONE = 1 << 19, DHF_NIGHTVISION = 1 << 20,
-       DHF_HOSTAGE_CTMOVE = 1 << 21, DHF_SPEC_DUCK = 1 << 22 };
+       DHF_HOSTAGE_CTMOVE = 1 << 22 };       /* Xbox: the "stay" tutorial has been shown */
 enum { DMG_BULLET = 1 << 1, DMG_FALL = 1 << 5, DMG_BLAST = 1 << 6, DMG_DROWN = 1 << 14, DMG_PARALYZE = 1 << 15, DMG_EXPLOSION = 1 << 24 };
 enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAYER_ATTACK1, PLAYER_ATTACK2, PLAYER_FLINCH, PLAYER_LARGE_FLINCH,
        PLAYER_RELOAD, PLAYER_HOLDBOMB };
@@ -59,10 +59,14 @@ enum { Menu_OFF, Menu_ChooseTeam, Menu_IGChooseTeam, Menu_ChooseAppearance, Menu
 enum { DMG_BURN = 1 << 3, DMG_DROWNRECOVER = 1 << 19, DMG_ACID = 1 << 20, itbd_DrownRecover = 4 };
 enum { CONTENTS_EMPTY = -1, CONTENTS_SOLID = -2, CONTENTS_WATER = -3, CONTENTS_SLIME = -4, CONTENTS_LAVA = -5 };
 enum { FL_INWATER = 1 << 4, FL_CUSTOMENTITY = 1 << 20, IN_JUMP = 1 << 1, IN_ATTACK2 = 1 << 11, IN_SCORE = 1 << 15 };
-enum { PFLAG_ONLADDER = 1, PFLAG_ONSWING = 2, PFLAG_ONTRAIN = 4, PFLAG_DUCKING = 8, PFLAG_USING = 16, PFLAG_OBSERVER = 32 };
+enum { PFLAG_ONLADDER = 1, PFLAG_ONTRAIN = 2, PFLAG_ONBARNACLE = 4, PFLAG_DUCKING = 8, PFLAG_USING = 16, PFLAG_OBSERVER = 32 };
 enum { HIDEHUD_WEAPONS = 1, HIDEHUD_FLASHLIGHT = 2, HIDEHUD_ALL = 4, HIDEHUD_HEALTH = 8, TE_KILLPLAYERATTACHMENTS = 125 };
 enum { WPNSTATE_SHIELD_DRAWN = 1 << 5 };
 #define MAX_ACCOUNT 16000
+enum { FCAP_IMPULSE_USE = 8, FCAP_ONOFF_USE = 0x20, FCAP_DIRECTIONAL_USE = 0x40, IN_DUCK = 1 << 2, IN_USE = 1 << 5, IN_RELOAD = 1 << 13 };
+enum { TRAIN_ACTIVE = 0x80, TRAIN_NEW = 0xC0, CLASS_PLAYER = 2, CLASS_VEHICLE = 14, GR_TEAMMATE = 1 };
+enum { FL_CONVEYOR = 1 << 2, FL_WATERJUMP = 1 << 11 };
+enum { SIGNAL_BUY = 1, SIGNAL_BOMB = 2, SIGNAL_RESCUE = 4, SIGNAL_ESCAPE = 8, SIGNAL_VIPSAFETY = 16 };
 #define ATTN_NORM 0.8f
 #define PITCH_NORM 100
 
@@ -123,6 +127,12 @@ int CHalfLifeMultiplay_IsThereABomb(void);
 void CheckStartMoney(void);
 void respawn(entvars_t *pevDead, int fCopyCorpse);
 float CBaseAnimating_StudioFrameAdvance(void *self, float flInterval);
+float *UTIL_ClampVectorToBox(const float *input, const float *clampSize, float *result);
+void Tutorial_HostageStay(void);
+int EHANDLE_IsValid(const EHANDLE *self);
+GLOBAL(globalvars_t *, g_pClientGlobals);        /* 552B94: globals of the client side */
+GLOBAL(void, (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up));   /* 543148 */
+GLOBAL(char, g_szDtos1[32]);                     /* 5BEAA8: number buffer (UTIL_dtos1) */
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -193,6 +203,13 @@ GLOBAL(cvar_c2_t, cv_mp_maxteamweapons);         /* 37D6C8 */
 GLOBAL(int, g_iTeamWeaponsLeft[2]);              /* 55296C: weapons a team may still buy this round (Xbox) */
 GLOBAL(unsigned char, g_bClientHasShield);       /* 552BA8 */
 
+CBaseEntity *CBasePlayer_FindUseEntity(CBasePlayer *self);
+void CBasePlayer_PlayerUse(CBasePlayer *self);
+void CBasePlayer_HostageUsed(CBasePlayer *self, int bStay);
+void CBasePlayer_SendWeatherInfo(CBasePlayer *self);
+void CBasePlayer_AutoShowBuyMenu(CBasePlayer *self, int bDisplay);
+int CBasePlayer_CanPlayerBuy(CBasePlayer *self, int bDisplay);
+
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
 static inline void CBasePlayer_HintMessageOverride(CBasePlayer *self, const char *message)
@@ -258,4 +275,17 @@ static inline void CBasePlayer_DropDefuser(CBasePlayer *self)
     MESSAGE_END();
     CBasePlayer_SetProgressBarTime(self, 0);
 }
+
+/* ClientPrint of one line, inlined */
+static inline void ClientPrintLine(entvars_t *client, int msg_dest, const char *msg_name, const char *param1)
+{
+    if (g_bClientDllCall) return;
+    MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(client));
+    WRITE_BYTE(msg_dest);
+    WRITE_STRING(msg_name);
+    if (param1) WRITE_STRING(param1);
+    MESSAGE_END();
+}
+
+static inline int IsTrainingMap(void) { return strncmp(g_pszLevelName + 3, "training", 8) == 0; }
 #endif

@@ -14,7 +14,7 @@
 116680 CBaseEntity_ReflectGauss i r ecx:p:self
 1166C0 CBaseEntity_HasTarget i r ecx:p:self s:i:targetname
 116730 CBaseEntity_TeamID s r ecx:p:self
-116740 CBaseEntity_Slot46 f r ecx:p:self
+116740 CBaseEntity_GetUseMinDot f r ecx:p:self
 116750 CBaseEntity_GetDelay f r ecx:p:self
 116760 CBaseEntity_Think v r ecx:p:self
 116770 CBaseEntity_Touch v r ecx:p:self s:p:other
@@ -132,3 +132,17 @@
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
 15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
 1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+11C9E0 CBasePlayer_FindUseEntity p r s:p:self
+11CD10 CBasePlayer_PlayerUse v r s:p:self
+11CFF0 CBasePlayer_HostageUsed v r esi:p:self s:b:bStay
+11D130 CBasePlayer_Jump v r ecx:p:self
+11D2F0 CBasePlayer_Duck v r ecx:p:self
+11D320 CBasePlayer_Classify i r ecx:p:self
+11D340 CBasePlayer_AddPoints v r ecx:p:self s:i:score s:i:bAllowNegativeScore
+11D430 CBasePlayer_SendWeatherInfo v c ebx:p:self
+11D530 CBasePlayer_AddPointsToTeam v r ecx:p:self s:i:score s:i:bAllowNegativeScore
+11D5E0 CBasePlayer_AutoShowBuyMenu v r ebx:p:self s:b:bDisplay
+11D6F0 CBasePlayer_CanPlayerBuy b c edi:p:self ebx:b:bDisplay
+11D8E0 PrintHostKicked v c esi:s:playerName
+14BAF0 UTIL_ClampVectorToBox p c eax:v:input ecx:v:clampSize esi:o:result
+0E4D60 Tutorial_HostageStay v c

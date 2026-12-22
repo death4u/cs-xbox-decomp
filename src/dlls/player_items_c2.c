@@ -189,7 +189,7 @@ void BombTargetFlash_Set(CBasePlayer *player)
     if (player->m_bHasC4 && !(player->m_flDisplayHistory & DHF_IN_TARGET_ZONE)) {
         player->m_flDisplayHistory |= DHF_IN_TARGET_ZONE;
         CBasePlayer_HintMessage(player, "#Hint_you_are_in_targetzone", FALSE);
-        if (strncmp(g_pszLevelName + 3, "training", 8) == 0) ClientUI_Command("open Tutorial_T_BombSite");
+        if (IsTrainingMap()) ClientUI_Command("open Tutorial_T_BombSite");
     }
     CBasePlayer_SetBombIcon(player, TRUE);
 }
