@@ -21,6 +21,17 @@ named = {}
 for f in os.listdir(ROOT + '/src/test'):
     if f.endswith('.ld'):
         for m in re.finditer(r'^\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', open(ROOT + '/src/test/' + f).read(), re.M): named[m.group(1)] = int(m.group(2), 16)
+# functions declared in headers with their original address (/* XXXXXX ... */) but defined only by test thunks
+for dp, _, fs in os.walk(ROOT + '/src'):
+    if '/test' in dp or '/platform' in dp: continue
+    for f in fs:
+        if f.endswith('.h'):
+            for m in re.finditer(r'^[A-Za-z_][^;(\n]*?\b(\w+)\s*\([^;]*\)\s*;\s*/\*\s*([0-9A-Fa-f]{6})\b', open(os.path.join(dp, f)).read(), re.M):
+                named.setdefault(m.group(1), int(m.group(2), 16))
+# names that test thunks map to original functions: ('Name', 0xADDR, ...) in tests/*thunks*.py
+for f in os.listdir(ROOT + '/tests'):
+    if 'thunk' in f and f.endswith('.py'):
+        for m in re.finditer(r"\(\s*'(\w+)'\s*,\s*0x([0-9A-Fa-f]+)", open(ROOT + '/tests/' + f).read()): named.setdefault(m.group(1), int(m.group(2), 16))
 dnames = set(done.values())
 libc = set(open(ROOT + '/port/libc_symbols.txt').read().split()) | set(open(ROOT + '/src/platform/provided.txt').read().split())
 with open(out + '/stubs.c', 'w') as w:

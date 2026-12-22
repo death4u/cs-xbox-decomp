@@ -12,7 +12,7 @@ typedef double xreal;
 #ifdef DECOMP_TEST
 #define GLOBAL(t, d) extern t d
 #else
-#define GLOBAL(t, d) t d
+#define GLOBAL(t, d) extern t d   /* original globals live in the original data image (port/gen/symbols.ld) */
 #endif
 typedef float vec3_t[3];
 typedef float vec4_t[4];
