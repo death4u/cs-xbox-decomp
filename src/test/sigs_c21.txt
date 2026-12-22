@@ -342,3 +342,100 @@
 200A1E SetEvent_xb i r s:p:event
 1FF2F2 CloseHandle_xb i r s:p:handle
 200D7F CreateThread_xb p r s:p:security s:i:stackSize s:p:start s:p:parameter s:i:flags s:p:threadId
+110030 LogCacheTree v c ecx:s:fullPath s:s:name
+110280 FileSystem_SetLanguageFile v c ebx:s:name
+110420 CBaseFileSystem_Construct p c eax:p:self
+110480 CBaseFileSystem_DeletingDestructor p r ecx:p:self s:i:flags
+1104B0 CBaseFileSystem_Destruct v r s:p:self
+110580 CBaseFileSystem_CreateDirHierarchy v r ecx:p:self s:s:relativePath s:s:pathID
+1106B0 CBaseFileSystem_PrintOpenedFiles v c ecx:p:self
+1106C0 CBaseFileSystem_GetCurrentDirectory b r ecx:p:self s:p:pDirectory s:i:maxlen
+110730 CBaseFileSystem_AddSearchPath v r ecx:p:self s:s:pPath s:s:pathID
+110840 CBaseFileSystem_RemoveSearchPath b r ecx:p:self s:s:pPath
+110900 CBaseFileSystem_GetWritePath p c ecx:p:self eax:s:pathID
+110960 CBaseFileSystem_IsDirectory b r ecx:p:self s:s:pFileName
+110AD0 CBaseFileSystem_FindFile p r eax:p:path s:p:self s:s:pFileName s:s:pOptions
+110DD0 CBaseFileSystem_FileExists b r ecx:p:self s:s:pFileName
+110E50 CBaseFileSystem_SizeByName i r ecx:p:self s:s:pFileName
+110F00 CBaseFileSystem_Open p r ecx:p:self s:s:pFileName s:s:pOptions s:s:pathID
+1113A0 CBaseFileSystem_Close v r ecx:p:self s:p:file
+111470 CBaseFileSystem_Seek v r ecx:p:self s:p:file s:i:pos s:i:whence
+1115E0 CBaseFileSystem_Tell i r ecx:p:self s:p:file
+111680 CBaseFileSystem_Size i r ecx:p:self s:p:file
+1116F0 CBaseFileSystem_EndOfFile b r ecx:p:self s:p:file
+1117D0 CBaseFileSystem_Read i r ecx:p:self s:p:pOutput s:i:size s:p:file
+1118B0 CBaseFileSystem_Write i r ecx:p:self s:p:pInput s:i:size s:p:file
+111910 CBaseFileSystem_FPrintf i c s:p:self s:p:file s:s:pFormat s:i s:i
+111970 CBaseFileSystem_GetReadBuffer p r ecx:p:self s:p:file s:p:outBufferSize s:b:failIfNotInCache
+1119E0 CBaseFileSystem_IsOk b r ecx:p:self s:p:file
+111A50 CBaseFileSystem_Flush v r ecx:p:self s:p:file
+111AB0 CBaseFileSystem_ReadLine p r ecx:p:self s:p:pOutput s:i:maxChars s:p:file
+111B00 CBaseFileSystem_RemoveFile v r ecx:p:self s:s:pRelativePath s:s:pathID
+111C10 CBaseFileSystem_GetLocalPath p r ecx:p:self s:s:pFileName s:p:pLocalPath s:i:localPathBufferSize
+111EE0 CBaseFileSystem_Trace_FOpen p c ebx:p:self edx:s:filename ecx:s:options
+111F90 CBaseFileSystem_Trace_FClose v r s:p:self s:p:fp
+112090 CBaseFileSystem_PrintOpenedFilesFn v c eax:p:self
+1120E0 CBaseFileSystem_Prepare b r ecx:p:self s:p:packfile s:i:offsetOfPack
+1122E0 CBaseFileSystem_AddPackFiles v r s:p:self s:s:pPath
+112600 IsWildcardMatch i c eax:s:name s:s:wildcard
+1126F0 CBaseFileSystem_SearchPakFile p r ebx:p:self ecx:i:pathIndex eax:b:first s:s:pattern
+1127A0 CBaseFileSystem_FindFirst p r ecx:p:self s:s:pWildCard s:p:pHandle
+112A40 CBaseFileSystem_FindNextFileHelper b r s:p:self s:p:find
+112CB0 CBaseFileSystem_FindNext p r ecx:p:self s:i:handle
+112CF0 CBaseFileSystem_FindIsDirectory b r ecx:p:self s:i:handle
+112D10 CBaseFileSystem_FindClose v r ecx:p:self s:i:handle
+112D90 InitBreakSets v c
+112E00 CBaseFileSystem_ParseFile p r ecx:p:self s:p:data s:p:pToken s:p:pWasQuoted
+112EF0 CBaseFileSystem_GetFileTime i r ecx:p:self s:s:pFileName
+112F50 CBaseFileSystem_FileTimeToString v r ecx:p:self s:p:pString s:i:maxCharsIncludingTerminator s:i:fileTime
+112F80 CBaseFileSystem_SetWarningFunc v r ecx:p:self s:p:pfnWarning
+112F90 CBaseFileSystem_SetWarningLevel v r ecx:p:self s:i:level
+112FA0 CBaseFileSystem_Warning v c esi:p:self s:i:level s:s:fmt s:i s:i s:i
+113020 CBaseFileSystem_FullPathToRelativePath b r ecx:p:self s:s:pFullpath s:p:pRelative
+113200 CBaseFileSystem_RemoveAllSearchPaths v c ecx:p:self
+113240 AppendSlash v c ecx:p:path
+114120 CFileSystem_Stdio_Construct p c eax:p:self
+114130 CFileSystem_Stdio_DeletingDestructor p r ecx:p:self s:i:flags
+114160 CFileSystem_Stdio_Destruct v r s:p:self
+1141E0 CFileSystem_Stdio_Mount v c ecx:p:self
+1141F0 CFileSystem_Stdio_FS_fopen p r ecx:p:self s:s:filename s:s:options
+114210 CFileSystem_Stdio_FS_fclose v r ecx:p:self s:p:fp
+114220 CFileSystem_Stdio_FS_fseek v r ecx:p:self s:p:fp s:i:pos s:i:seekType
+114240 CFileSystem_Stdio_FS_ftell i r ecx:p:self s:p:fp
+114250 CFileSystem_Stdio_FS_feof i r ecx:p:self s:p:fp
+114260 CFileSystem_Stdio_FS_fread i r ecx:p:self s:p:dest s:i:size s:i:count s:p:fp
+114280 CFileSystem_Stdio_FS_fwrite i r ecx:p:self s:p:src s:i:size s:i:count s:p:fp
+1142A0 CFileSystem_Stdio_FS_vfprintf i r ecx:p:self s:p:fp s:s:fmt s:p:list
+1142C0 CFileSystem_Stdio_FS_ferror i r ecx:p:self s:p:fp
+1142D0 CFileSystem_Stdio_FS_fflush i r ecx:p:self s:p:fp
+1142E0 CFileSystem_Stdio_FS_fgets p r ecx:p:self s:p:dest s:i:destSize s:p:fp
+114300 CFileSystem_Stdio_FS_stat i r ecx:p:self s:s:path s:p:buf
+114320 CFileSystem_Stdio_FS_FindFirstFile i r ecx:p:self s:s:findname s:p:dat
+114330 CFileSystem_Stdio_FS_FindNextFile b r ecx:p:self s:i:handle s:p:dat
+114350 CFileSystem_Stdio_FS_FindClose b r ecx:p:self s:i:handle
+114370 CFileSystem_Stdio_IsFileCacheEnabled b r ecx:p:self
+114380 CFileSystem_Stdio_IsFileImmediatelyAvailable b r ecx:p:self s:s:pFileName
+114390 CFileSystem_Stdio_HintResourceNeed i r ecx:p:self s:s:hintlist s:i:forgetEverything
+1143A0 CFileSystem_Stdio_ReleaseReadBuffer v r ecx:p:self s:p:file s:p:readBuffer
+1143B0 CFileSystem_Stdio_SetVBuf i r ecx:p:self s:p:stream s:p:buffer s:i:mode s:i:size
+1143F0 CFileSystem_Stdio_GetInterfaceVersion v r ecx:p:self s:p:p s:i:maxlen
+114410 GetFileSystem_Stdio p c
+114430 GetFileCache p c
+0B1290 PointerVector_GrowVector v c esi:p:self edi:i:num
+0C9F50 stristr_ p c eax:s:string ebx:s:find
+03F430 COM_FixSlashes v c eax:p:path
+10FFD0 DirtyDiscError v c eax:s:name
+1FC4F0 CLangArchive_FileExists b r edi:p:self s:s:name
+1FC5D0 CLangArchive_FindFile i r edi:p:self s:s:name
+1FC6B0 CLangArchive_OpenFile b r edi:p:self s:s:name
+1FC970 CLangArchive_Read i r esi:p:self s:p:output s:i:size
+1FCAB0 CLangArchive_Seek i r ecx:p:self s:i:position
+1FCC40 CLangFile_Close v c eax:p:self
+1FC020 CLangArchive_Destruct v r s:p:self
+1FCBB0 CLangFile_Construct p r esi:p:self s:s:name
+200193 GetFileAttributes_xb i r s:s:name
+201FFF lstrcpyn_xb p r s:p:to s:s:from s:i:count
+20179E GetLanguage_xb i c
+201BB4 FindFirstFile_xb i r s:s:wildcard s:p:data
+201CC1 FindNextFile_xb i r s:i:handle s:p:data
+114420 CAutoLock_Destruct v c eax:p:self

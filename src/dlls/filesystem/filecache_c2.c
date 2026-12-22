@@ -256,3 +256,6 @@ void CFileCache_ReleaseFile(CFileCache *self, CFileHandle *file)
 {
     if (file && file->m_iCacheEntry != -1) self->m_Entries.m_pElements[file->m_iCacheEntry].m_Data.m_nUseCount = 0;
 }
+
+/* 114420: CAutoLock_Destruct: the end of a scope that holds a critical section */
+void CAutoLock_Destruct(critsect_t **self) { LeaveCriticalSection(*self); }

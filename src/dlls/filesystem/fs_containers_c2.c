@@ -254,3 +254,14 @@ void FindDataVector_Destruct(CUtlVector *self)
     self->m_Size = 0;
     CUtlMemory_Purge(self);
 }
+
+/* CUtlVector<FILE *>::AddToTail, inlined in the original */
+int FileVector_AddToTail(CUtlVector *self, void *const *file)
+{
+    int elem = self->m_Size;
+    PointerVector_GrowVector(self, 1);
+    ShiftRight(self, elem, sizeof(void *));
+    void **p = (void **)self->m_pMemory + elem;
+    if (p) *p = *file;
+    return elem;
+}

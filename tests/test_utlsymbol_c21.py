@@ -2,7 +2,7 @@ from c21lib import *
 from c22lib import libc
 def crt(e):
     libc(e); sz = {}
-    def re_(a): n = e.alloc(max(a[1], 4)); o = a[0]; e.w(n, bytes(e.u.mem_read(o, min(a[1], 0x40)))); return n
+    def re_(a): n = e.alloc(max(a[1], 4)); o = a[0]; e.w(n, bytes(e.u.mem_read(o, min(a[1], 0x400)))); return n
     e.stub_addr(0x22E1E7, 'realloc', 'p', 'c', [('s', 'p'), ('s', 'i')], re_)
 def h(e, a, *v): e.w(a, struct.pack('<%dH' % len(v), *v))
 WORDS = ['a', 'A', 'maps\\', 'e:\\game', 'E:\\Game', 'zz', 'm', 'maps', 'q', '']

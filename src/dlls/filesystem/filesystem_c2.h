@@ -58,11 +58,13 @@ GLOBAL(CFileSystem *, g_pBaseFileSystem);        /* 55295C */
 /* fs_containers_c2.c */
 CSearchPath *CSearchPath_Construct(CSearchPath *self);
 void CSearchPath_Destruct(CSearchPath *self);
+void PointerVector_GrowVector(CUtlVector *self, int num);
 void FindData_Destruct(FindData_t *self);
 int OpenedFileVector_AddToTail(CUtlVector *self, const COpenedFile *file);
 void OpenedFileVector_FindAndRemove(CUtlVector *self, const COpenedFile *file);
 void OpenedFileVector_Destruct(CUtlVector *self);
 int FileVector_Find(const CUtlVector *self, void *const *file);
+int FileVector_AddToTail(CUtlVector *self, void *const *file);
 void FileVector_FindAndRemove(CUtlVector *self, void *const *file);
 int SearchPathVector_AddToTail(CUtlVector *self);
 void SearchPathVector_RemoveAll(CUtlVector *self);
