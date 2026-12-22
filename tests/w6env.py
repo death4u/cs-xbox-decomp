@@ -49,3 +49,27 @@ def vec(r, u, a, lo=-500, hi=500):
     wr(u, a, '3f', *[r.uniform(lo, hi) for _ in range(3)]); return a
 def bufs_out(n=0x400): return [(BUF, n, 'bytes')]
 def edict_out(i, n=1): return [(ed(i), EDSZ * n, 'bytes')]
+BSP = SCRATCH + 0x80000         # nodes, planes, surfaces, texinfo, textures of a test brush model
+def bsp(r, u, mdl, nn=24, ns=40):
+    """a random node tree (node i's children are later nodes or leaves) with planes and textured surfaces;
+    returns (nodes, surfaces)"""
+    nodes, planes, surfs, tinfo, tex, leaf = BSP, BSP + 0x1000, BSP + 0x2000, BSP + 0x4000, BSP + 0x5000, BSP + 0x5800
+    wr(u, leaf, 'i', -1)
+    for i in range(nn):
+        t = r.randrange(3)
+        n = [0.0, 0.0, 0.0]; n[t] = 1.0
+        if r.random() < 0.4: n = [r.uniform(-1, 1) for _ in range(3)]
+        wr(u, planes + 0x14 * i, '4fBBxx', *n, r.uniform(-200, 200), 0, 0)
+        ch = [nodes + 0x34 * r.randrange(i + 1, nn) if i + 1 < nn and r.random() < 0.75 else leaf for _ in range(2)]
+        fs = r.randrange(ns - 5); cnt = r.randrange(5)
+        u.mem_write(nodes + 0x34 * i, struct.pack('<ii6fII2IHH', 0, 0, *[0.0] * 6, 0, planes + 0x14 * i, *ch, fs, cnt))
+    for i in range(16):
+        u.mem_write(tex + 0x40 * i, b'tex%d\0' % i)
+        vec = [r.uniform(-1, 1) for _ in range(3)] + [r.uniform(-100, 100)] + [r.uniform(-1, 1) for _ in range(3)] + [r.uniform(-100, 100)]
+        wr(u, tinfo + 0x30 * i, '9fIi', *vec, 1.0, tex + 0x40 * i, 0)
+    for i in range(ns):
+        u.mem_write(surfs + 0x5C * i, b'\0' * 0x5C)
+        wr(u, surfs + 0x5C * i + 0x14, '4h', r.randrange(-300, 100), r.randrange(-300, 100), r.randrange(0, 400), r.randrange(0, 400))
+        wr(u, surfs + 0x5C * i + 0x2C, 'I', tinfo + 0x30 * r.randrange(16))
+    wr(u, mdl + 0xA4, 'I', nodes); wr(u, mdl + 0xB4, 'I', surfs)
+    return nodes, surfs

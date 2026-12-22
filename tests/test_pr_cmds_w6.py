@@ -131,3 +131,23 @@ CASES = [
     dict(orig=0x076EA0, new='TraceHull', args=_tracehull, out=TL_OUT[1:], n=100),
     dict(orig=0x076F80, new='TraceModel', args=_tracemodel, out=TL_OUT[1:] + edict_out(0, NED) + [(MISC + 0x300, 8, 'bytes')], n=100),
 ]
+def _surfaceatpoint(r, u):
+    m = model(u, 0, 0); nodes, _ = bsp(r, u, m)
+    return [m, nodes + 0x34 * r.randrange(3), vec(r, u, V, -300, 300), vec(r, u, V + 12, -300, 300)]
+def _tracetexture(r, u):
+    edicts(r, u, rnd=False); m = model(u, 0, r.choice([0, 0, 0, 1])); bsp(r, u, m)
+    wr(u, 0x5EF8F0, 'I', r.choice([0, m, m]))
+    for i in range(3): wr(u, G_MODELS + 4 * i, 'I', [m, 0, model(u, 2, 3)][i])
+    e = r.choice([0, ed(1), ed(2), ed(3)])
+    if e:
+        wr(u, e + 0x134, 'i', r.choice([0, 0, 0, 1, 2]))
+        wr(u, e + 0x80 + 0x50, '3f', *([0.0] * 3 if r.random() < 0.4 else [r.uniform(-180, 180) for _ in range(3)]))
+    off = [r.uniform(-50, 50) for _ in range(3)]; hull = MISC + 0x400; wr(u, hull + 8, 'i', r.randrange(4))
+    def fn(uc, regs, esp):
+        uc.mem_write(regs['esi'], struct.pack('<3f', *off)); return hull
+    Stubs(u).add(0x0B7380, ['ebx', 's0*12', 's1*12'], fn=fn)
+    return [e, vec(r, u, V, -300, 300), vec(r, u, V + 12, -300, 300)]
+CASES += [
+    dict(orig=0x0770C0, new='SurfaceAtPoint', args=_surfaceatpoint, ret='eax', n=1000),
+    dict(orig=0x0772E0, new='PF_TraceTexture', args=_tracetexture, ret='eax', out=[logout(2)], n=1000),
+]

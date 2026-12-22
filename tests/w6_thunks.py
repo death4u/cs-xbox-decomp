@@ -16,6 +16,7 @@ T = [
     ('SV_StartParticle', 0x095BE0, ['eax', 'edi', 's', 's'], False),
     ('SV_ModelIndex', 0x09EB30, ['edi'], False),
     ('R_StudioBodyVariations', 0x08B9E0, ['eax'], False),
+    ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

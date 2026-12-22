@@ -95,10 +95,35 @@ typedef struct model_s {
     modtype_t type;                 /* +44 */
     int numframes, synctype, flags;
     vec3_t mins, maxs;              /* +54, +60 */
-    PADTO(0x6C, 0x184);
+    PADTO(0x6C, 0xA4);
+    struct mnode_s *nodes;          /* +A4 */
+    PADTO(0xA8, 0xB4);
+    struct msurface_s *surfaces;    /* +B4 */
+    PADTO(0xB8, 0x184);
     void *cache_data;               /* +184 cache.data (msprite_t for sprites) */
 } model_t;
 CHECKOFF(model_t, cache_data, 0x184);
+
+typedef struct texture_s { char name[16]; } texture_t;
+typedef struct mtexinfo_s { float vecs[2][4]; float mipadjust; texture_t *texture; int flags; } mtexinfo_t;
+typedef struct msurface_s {
+    PADTO(0x00, 0x14);
+    short texturemins[2];           /* +14 */
+    short extents[2];               /* +18 */
+    PADTO(0x1C, 0x2C);
+    mtexinfo_t *texinfo;            /* +2C */
+    PADTO(0x30, 0x5C);
+} msurface_t;
+_Static_assert(sizeof(msurface_t) == 0x5C, "msurface_t");
+typedef struct mnode_s {
+    int contents, visframe;
+    float minmaxs[6];
+    struct mnode_s *parent;
+    mplane_t *plane;                /* +24 */
+    struct mnode_s *children[2];    /* +28 */
+    unsigned short firstsurface, numsurfaces;
+} mnode_t;
+_Static_assert(sizeof(mnode_t) == 0x34, "mnode_t");
 
 typedef struct globalvars_s {
     float time, frametime, force_retouch;
@@ -158,6 +183,7 @@ GLOBAL(client_t *, svs_clients);            /* 636CE4 svs.clients */
 GLOBAL(int, svs_maxclients);                /* 636CE8 svs.maxclients */
 GLOBAL(char *, pr_strings);                 /* 3791EC */
 GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
+GLOBAL(model_t *, sv_worldmodel);           /* 5EF8F0 sv.worldmodel */
 GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
 GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 
@@ -191,6 +217,7 @@ void SV_StartSound(int recipients, edict_t *entity, int channel, const char *sam
 void SV_StartParticle(const float *org, const float *dir, int color, int count);   /* 095BE0 (eax = org, edi = dir) */
 int SV_ModelIndex(const char *name);                        /* 09EB30 (edi = name) */
 int R_StudioBodyVariations(model_t *mod);                   /* 08B9E0 (eax = mod) */
+hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
 

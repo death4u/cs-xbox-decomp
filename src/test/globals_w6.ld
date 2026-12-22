@@ -17,3 +17,4 @@ gHullMaxs = 0x378980;
 PROVIDE(Con_Printf = 0x40790);
 PROVIDE(Host_Error = 0x5BD30);
 PROVIDE(SZ_GetSpace = 0x3ECE0);
+sv_worldmodel = 0x5EF8F0;

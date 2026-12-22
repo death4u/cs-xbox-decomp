@@ -272,3 +272,80 @@ void TraceModel(const float *v1, const float *v2, int hullNumber, edict_t *pent,
     }
     TraceToResult(&trace, ptr);
 }
+
+/* 0770C0: SurfaceAtPoint: the first surface of the node tree that the segment start-end crosses at a point inside
+ * the surface's texture extents */
+msurface_t *SurfaceAtPoint(model_t *pModel, mnode_t *node, const float *start, const float *end)
+{
+    if (node->contents < 0) return 0;
+    mplane_t *plane = node->plane;
+    xreal front = (xreal)start[2] * plane->normal[2] + (xreal)plane->normal[0] * start[0]
+                + (xreal)start[1] * plane->normal[1] - plane->dist;
+    float back = (xreal)plane->normal[0] * end[0] + (xreal)plane->normal[2] * end[2]
+               + (xreal)plane->normal[1] * end[1] - plane->dist;
+    int s = front < 0.0f ? 1 : 0;
+    int t = back < 0.0f ? 1 : 0;
+    if (t == s) return SurfaceAtPoint(pModel, node->children[s], start, end);
+    xreal frac = front / (front - back);
+    vec3_t mid;
+    mid[0] = (end[0] - start[0]) * frac + start[0];
+    mid[1] = (end[1] - start[1]) * frac + start[1];
+    mid[2] = (end[2] - start[2]) * frac + start[2];
+    msurface_t *surf = SurfaceAtPoint(pModel, node->children[s], start, mid);
+    if (surf) return surf;
+    if ((back < 0.0f ? 1 : 0) == s) return 0;
+    surf = pModel->surfaces + node->firstsurface;
+    for (int i = 0; i < node->numsurfaces; i++, surf++) {
+        mtexinfo_t *tex = surf->texinfo;
+        int ds = Q_ftol((xreal)mid[2] * tex->vecs[0][2] + (xreal)mid[1] * tex->vecs[0][1] + (xreal)mid[0] * tex->vecs[0][0]
+                        + tex->vecs[0][3]);
+        int dt = Q_ftol((xreal)mid[2] * tex->vecs[1][2] + (xreal)mid[1] * tex->vecs[1][1] + (xreal)mid[0] * tex->vecs[1][0]
+                        + tex->vecs[1][3]);
+        if (ds >= surf->texturemins[0] && dt >= surf->texturemins[1]
+            && ds - surf->texturemins[0] <= surf->extents[0] && dt - surf->texturemins[1] <= surf->extents[1])
+            return surf;
+    }
+    return SurfaceAtPoint(pModel, node->children[s ^ 1], mid, end);
+}
+
+/* a point into the entity's frame: forward, -right, up components (the Xbox build's summation order) */
+static inline void RotatePoint(float *p, const float *forward, const float *right, const float *up)
+{
+    float p0 = p[0], p1 = p[1];
+    p[0] = (xreal)forward[2] * p[2] + (xreal)forward[1] * p[1] + (xreal)forward[0] * p0;
+    p[1] = -((xreal)right[0] * p0 + (xreal)right[2] * p[2] + (xreal)right[1] * p[1]);
+    p[2] = (xreal)up[1] * p1 + (xreal)up[0] * p0 + (xreal)up[2] * p[2];
+}
+
+/* 0772E0: PF_TraceTexture (pfnTraceTexture): the name of the texture hit by v1-v2 on the entity's brush model (the
+ * world when no entity), NULL when nothing */
+const char *PF_TraceTexture(edict_t *pTextureEntity, const float *v1, const float *v2)
+{
+    model_t *pmodel;
+    int firstnode = 0;
+    vec3_t start, end;
+    if (pTextureEntity) {
+        vec3_t offset, forward, right, up;
+        pmodel = sv_models[pTextureEntity->v.modelindex];
+        if (!pmodel || pmodel->type != mod_brush) return 0;
+        hull_t *pHull = SV_HullForBsp(pTextureEntity, vec3_origin, vec3_origin, offset);
+        start[0] = v1[0] - offset[0]; start[1] = v1[1] - offset[1]; start[2] = v1[2] - offset[2];
+        end[0] = v2[0] - offset[0]; end[1] = v2[1] - offset[1]; end[2] = v2[2] - offset[2];
+        firstnode = pHull->firstclipnode;
+        float *angles = pTextureEntity->v.angles;
+        if (angles[0] != 0.0f || angles[1] != 0.0f || angles[2] != 0.0f) {
+            AngleVectors(angles, forward, right, up);
+            RotatePoint(start, forward, right, up);
+            RotatePoint(end, forward, right, up);
+        }
+    } else {
+        pmodel = sv_worldmodel;
+        start[0] = v1[0]; start[1] = v1[1]; start[2] = v1[2];
+        end[0] = v2[0]; end[1] = v2[1]; end[2] = v2[2];
+    }
+    if (pmodel && pmodel->type == mod_brush && pmodel->nodes) {
+        msurface_t *surf = SurfaceAtPoint(pmodel, &pmodel->nodes[firstnode], start, end);
+        if (surf) return surf->texinfo->texture->name;
+    }
+    return 0;
+}
