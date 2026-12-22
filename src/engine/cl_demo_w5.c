@@ -463,3 +463,87 @@ void CL_Record_f(void)
     cls_demoappending = 0;
     CL_DemoCallback();
 }
+
+extern int g_demoPlayerActive;            /* 438A20 (cl_demo_w4.c) */
+GLOBAL(int, cls_demonum);                 /* 785250: -1 stops the demo loop */
+GLOBAL(float, cls_demoplaystart);         /* 785248: realtime when playback started */
+GLOBAL(int, cls_demoplayframe);           /* 78524C */
+GLOBAL(int, cls_td_unk[2]);               /* 785788 */
+GLOBAL(unsigned char, cls_netchan[1]);    /* 7812E8: cls.netchan */
+GLOBAL(netadr_t, net_from);               /* 6BA5E0 */
+GLOBAL(unsigned char, g_netLagData[1]);   /* 448AC8 */
+GLOBAL(int, g_netThreaded[2]);            /* 551E14: both set when networking runs on a thread */
+GLOBAL(unsigned char, g_netCritSec[1]);   /* 6BA5C0 */
+typedef void (__attribute__((stdcall)) *critsecfn_t)(void *cs);
+GLOBAL(critsecfn_t, pRtlEnterCriticalSection); /* 3210C0 (import) */
+GLOBAL(critsecfn_t, pRtlLeaveCriticalSection); /* 3210C4 (import) */
+
+/* 021690: CL_PlayDemo_f - "playdemo <demoname> [replayspeed]" */
+void CL_PlayDemo_f(void)
+{
+    char name[256];
+    if (g_demoCommandsAllowed != 1) return;
+    if (Cmd_Argc() != 2 && Cmd_Argc() != 3) {
+        Con_Printf("playdemo <demoname> <replayspeed>: plays a demo\n");
+        Con_Printf("replayspeed == 1.0 default\n");
+        return;
+    }
+    g_demoSpeed = 1.0f;
+    if (Cmd_Argc() == 3) {
+        xreal s = Q_atof(Cmd_Argv(2));
+        g_demoSpeed = s;
+        if (!(s > 0.001)) g_demoSpeed = 1.0f;
+        Con_Printf("Playdemo:  Time scale %f\n", (double)g_demoSpeed);
+    }
+    CL_Disconnect();
+    g_demoPlayerActive = 0;
+    Demo_strncpy5(name, Cmd_Argv(1), 251);
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("Playing demo from %s.\n", name);
+    cls_demofile = FS_Open(name, "rb");
+    if (!cls_demofile) {
+        Con_Printf("ERROR: couldn't open.\n");
+        cls_demonum = -1;
+        return;
+    }
+    FS_Read(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
+    if (Demo_StampDiffers(g_demoHeader.szFileStamp)) {
+        Con_Printf("%s is not a demo file\n", name);
+        FS_Close(cls_demofile);
+        cls_demofile = 0;
+        cls_demonum = -1;
+        return;
+    }
+    if (g_demoHeader.nNetProtocolVersion != 46 || g_demoHeader.nDemoProtocol != 5)
+        Con_Printf("WARNING! demo protocol outdated.\nDemo file protocols %i:%i, Engine protocol is at %i:%i\n",
+            g_demoHeader.nNetProtocolVersion, g_demoHeader.nDemoProtocol, 46, 5);
+    FS_Seek(cls_demofile, g_demoHeader.nDirectoryOffset, 0);
+    FS_Read(&g_demoBufferSize, 4, cls_demofile);
+    if (g_demoBufferSize < 1 || g_demoBufferSize > 1024) {
+        Con_Printf("ERROR: demo had bogus # of directory entries:  %i\n", g_demoBufferSize);
+        FS_Close(cls_demofile);
+        cls_demofile = 0;
+        cls_demonum = -1;
+        CL_Disconnect();
+        return;
+    }
+    g_demoBuffer = malloc(g_demoBufferSize * sizeof(demoentry_t));
+    FS_Read(g_demoBuffer, g_demoBufferSize * sizeof(demoentry_t), cls_demofile);
+    g_pCurrentDemoEntry = g_demoEntries;
+    g_demoSegment = 0;
+    FS_Seek(cls_demofile, g_pCurrentDemoEntry->nOffset, 0);
+    cls_demostarttime = (xreal)g_demoSpeed * realtime;
+    cls_forcetrack = g_pCurrentDemoEntry->nCDTrack;
+    cls_demostartframe = host_framecount;
+    cls_td_unk[0] = 0;
+    cls_td_unk[1] = 0;
+    cls_demoplayback = 1;
+    cls_state = 3;                        /* ca_connected */
+    Netchan_Setup(cls_netchan, 0, net_from, -1, &cls_state, CL_GetFragmentSize);
+    if (g_netThreaded[0] && g_netThreaded[1]) pRtlEnterCriticalSection(g_netCritSec);
+    NET_ClearLagData(g_netLagData);
+    if (g_netThreaded[0] && g_netThreaded[1]) pRtlLeaveCriticalSection(g_netCritSec);
+    cls_demomessages = 0;
+    cls_demoplaystart = realtime;
+    cls_demoplayframe = -1;
+}

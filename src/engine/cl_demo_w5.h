@@ -115,6 +115,13 @@ int Q_atoi(const char *s) W5O(Q_atoi);  /* 03DC80 (edx = s) */
 void Q_memset(void *dest, int fill, int count) W5O(Q_memset); /* 03DA50 (edx, eax, ecx) */
 void COM_FileBase(const char *in, char *out) W5O(COM_FileBase); /* 03EED0 (edi = in, ebx = out) */
 void COM_CopyFileChunk(FileHandle_t dst, FileHandle_t src, int len) W5O(COM_CopyFileChunk); /* 03F6F0 (ebx, edi) */
+double Q_atof(const char *s) W5O(Q_atof);  /* 03DD30 (ecx = s), returns in st0 */
+typedef struct { int type; unsigned char ip[4]; unsigned char ipx[10]; unsigned short port; } netadr_t; /* 0x14 */
+void Netchan_Setup(void *chan, int sock, netadr_t adr, int player_slot, void *connection_status,
+    int (*pfnGetFragmentSize)(void *)) W5O(Netchan_Setup); /* 0696A0 (ebx = chan) */
+void NET_ClearLagData(void *list) W5O(NET_ClearLagData); /* 06BC20 (ebx = list) */
+void CL_Disconnect(void);                 /* 028F20 */
+int CL_GetFragmentSize(void *state);      /* 027280 */
 char *strstr(const char *s, const char *sub);
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 int V_ScreenFade(const char *name, int size, void *buf); /* 0B6500: the ScreenFade user message */

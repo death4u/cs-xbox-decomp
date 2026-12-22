@@ -117,3 +117,15 @@ def _record(r, u):
     u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000))); u.mem_write(0x785464, struct.pack('<i', r.randrange(1000)))
     return []
 CASES += [dict(orig=0x0210D0, new='CL_Record_f', args=_record, out=PRINTOUT + FSOUT5 + [(0x785454, 0x140, 'bytes'), (0x7D61A0, 0x220, 'bytes'), (0x55185C, 12, 'bytes'), (0x0C00C000, 0xB8, 'bytes')], n=300)]
+def _play(r, u):
+    patch_heap(u); patch_printf(u); patch_log(u, 0x028F20, 0)
+    d = bytearray(demofile(r, True))
+    if r.random() < 0.2: d[8:12] = struct.pack('<i', 4)
+    patch_fs5(u, bytes(d), handles=(r.choice([0, 0x1234, 0x1234, 0x1234]),) * 4)
+    u.mem_write(0x748648, struct.pack('<I', r.choice([1, 1, 1, 0])))
+    set_args(u, r.choice([['playdemo'], ['playdemo', 'demo1'], ['playdemo', 'x', '2.5'], ['playdemo', 'x', '0'], ['playdemo', 'x', '-1'], ['playdemo', 'x', '0.001'], ['playdemo', 'a', 'b', 'c']]))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 5000))); u.mem_write(0x6CE048, struct.pack('<i', r.randrange(100000)))
+    u.mem_write(0x6BA5E0, bytes(r.randrange(256) for _ in range(20)))
+    return []
+from w4util import patch_log, CALLLOG
+CASES += [dict(orig=0x021690, new='CL_PlayDemo_f', args=_play, out=PRINTOUT + FSOUT5 + CALLLOG + [(0x3718EC, 4, 'bytes'), (0x7812E0, 0x2600, 'bytes'), (0x785240, 0x560, 'bytes'), (0x7D61A0, 0x220, 'bytes'), (0x551850, 0x20, 'bytes'), (0x7D6190, 4, 'bytes'), (0x438A20, 4, 'bytes'), (0x0C00C000, 0x400, 'bytes')], n=300)]
