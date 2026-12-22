@@ -21,3 +21,6 @@ CUSP_vtable = 0x35CCC8;
 CM3_vtable = 0x35C298;
 CAWP_vtable = 0x35BA20;
 CXM1014_vtable = 0x35C600;
+CC4_vtable = 0x35AAE8;
+CBasePlayerItem_FallThink = 0x137370;
+atof = 0x22C555;

@@ -144,6 +144,8 @@ def grenade_setup(r, u):
     st.add(fake(0x1A0 // 4), ['ecx'])
     st.add(fake(0x198 // 4), ['ecx'])
     st.add(fake(0x80 + 0x128 // 4), ['ecx'])
+    st.add(0x119120, ['eax', 'ebx'])
+    wr(u, W + 0x160, 'BB', r.randrange(3), r.randrange(3))
     return st
 def grenade(r, u):
     grenade_setup(r, u); return [W]
@@ -200,3 +202,25 @@ CASES += weapon_basics('CXM1014', 0x1C1EA0, 0x1C1FE0, 0x1C2040, 0x1C2070, 0x1C26
     std(0x1C2090, 'CXM1014_PrimaryAttack', grenade, ret=None, n=300),
     std(0x1C23A0, 'CXM1014_Reload', grenade, ret=None, n=300),
     std(0x1C2500, 'CXM1014_WeaponIdle', grenade, ret=None, n=300)]
+
+def c4_spawn(r, u):
+    a = spawn('c4')(r, u)
+    st = Stubs.__new__(Stubs); st.u = u; st.n = 40
+    eng(u, st, 0x527B08, 5, args=['s0'])
+    wr(u, WPEV + 0x1CC, 'I', r.choice([0, 0, 77]))
+    return a
+KV = SCRATCH + 0x8800
+def c4_kv(r, u):
+    objects(r, u); st = Stubs(u)
+    key = r.choice([b'detonatedelay', b'detonatetarget', b'defusetarget', b'other', b'detonatedelayx'])
+    val = r.choice([b'12.5', b'3', b'target_1'])
+    u.mem_write(KV + 0x100, key + b'\0'); u.mem_write(KV + 0x200, val + b'\0')
+    wr(u, KV, 'IIIi', 0, KV + 0x100, KV + 0x200, 7)
+    eng(u, st, 0x527BAC, 6, args=['s0$'], eax=r.randrange(1000))
+    return [W, KV]
+CASES += weapon_basics('CC4', 0x1C2670, 0x1C2790, 0x1C2800, 0x1C2850, 0x1C3200, 0x1C2740)[1:] + [
+    std(0x1C2670, 'CC4_Spawn', c4_spawn, ret=None),
+    std(0x1C2890, 'CC4_Holster', grenade_arg, ret=None),
+    std(0x1C2E70, 'CC4_WeaponIdle', grenade, ret=None, n=300),
+    std(0x1C2F60, 'CC4_KeyValue', c4_kv, ret=None, out=OBJ + [(KV, 0x10, 'bytes'), logout()]),
+]
