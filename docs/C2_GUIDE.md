@@ -1,0 +1,63 @@
+# Guide for the game-DLL agents (chat2, 0x100000-0x1A0000)
+
+Read docs/AGENT_BRIEF.md first (goal, tools show.py / disasm.py, reference sources); where this file differs, this file wins.
+You are agent N; your worktree is /home/claude/csdecomp-c2-N on branch c2-N. Only touch files there. Never run anything in
+another worktree, never push, never merge.
+
+## Files you write
+| what | where |
+|---|---|
+| C source | `src/dlls/<module>_c2.c` (bots: `src/dlls/bot/<module>_c2.c`), named after the ReGameDLL file; private headers `<module>_c2.h` |
+| class fields, virtuals | `src/dlls/fields_c2N.txt` |
+| signatures of original functions | `src/test/sigs_c2N.txt` |
+| addresses of globals | `src/test/globals_c2N.ld`: `PROVIDE(name = 0xADDR);` always PROVIDE, never a plain assignment |
+| tests | `tests/test_<module>_c2N.py` |
+Do not edit the shared `*_c2.txt/.ld/.h/.py` files without a digit; if you find a real bug in them, fix it minimally, in a
+commit of its own, and say so in the report. Generated, never edited or committed: `src/test/thunks_c2.c`, `src/dlls/classes_c2.h`.
+
+## One signature line per function (formats: top of tools/gen_c2.py)
+`119250 BuyZoneIcon_Set v c eax:p:player` = address, C name, return type, who pops the stack (c caller, r callee), arguments
+with the place where the original expects them (LTCG register or `s` = next stack slot).
+Read the convention off the disassembly of the function AND a caller. The line gives you: the test's calling convention, a weak C
+entry point (thunk) so your C can call functions nobody has decompiled yet, and e.stub(). Methods: `Class_Method`, `self` first.
+Virtual methods are thiscall: `ecx:p:self`, stack arguments, `r`. Vector results: hidden result pointer (`s:o:result`), returned in eax.
+A by-value Vector argument is 3 floats. Double arguments are type `d`.
+Name every function as ReGameDLL/HLSDK does (docs/names_strings.tsv is a guess by strings and often wrong for the exact method;
+docs/virtual_names_c2.tsv and docs/entities_c2.tsv come from the vtables and are reliable; "shared or folded" lists several users).
+Folded identical functions: define once under a sensible name, list the others in the header comment.
+
+## C style
+`#include "cbase_c2.h"`: entvars_t, edict_t, globals, engine table (`g_engfuncs.pfnX`), WRITE_*, gmsg*, C library. Fields by name:
+`player->m_iMenu`; add the ones you identify to fields_c2N.txt (`class CBasePlayer` then `  0x364 int m_iMenu`; docs/save_fields.tsv
+has offsets straight from the image; use ReGameDLL's names). Unknown: `m_x3D2`-style names, never raw pointer arithmetic on
+objects. Virtual calls: `V_CBaseEntity_IsPlayer(p)`; new slots with `virtual CLASS SLOT RET NAME TYPES`. This must be readable source for the Vita port: real names, real
+control flow, no gotos copied from Ghidra, no FUN_xxx, no magic addresses (globals through GLOBAL()). Header comment per function:
+`/* 119250: BuyZoneIcon_Set */`. Do not define functions outside your sub-range, even tiny ones; give them a signature line instead.
+strcmp/strlen/strcpy were inlined by the compiler: use strcmp_, strlen_, strcpy_, FStrEq. __ftol2 is a plain (int) cast. The stack
+cookie (call 239001) is dropped. SEH prologues (fs:[0]) are dropped. Uninlined Vector operators are written out.
+Float math: `xreal` for intermediates that stay on the x87 stack, `float` where the original stores to memory.
+
+## Tests (tests/c2lib.py, examples tests/test_player_c2.py, tests/test_sound_c2.py)
+`def _setup(e): ... return [args]` builds the state with e.player(), e.ent('Class', field=...), e.set(obj, 'Class', field=v),
+e.set(e.pev(obj), 'entvars_t', ...), e.gamerules(), e.string('name') (string_t), e.cstr('x'), e.wi/e.f(addr, ...), e.cvar(name=1.0),
+random numbers from e.r only. Compared automatically: return value, ALL memory either side writes, and the ordered log of engine
+calls, stubs and fake virtuals. e.stub('Name', ret, fn) replaces a callee on both sides; prefer letting small callees run for real and
+stub big ones. Out-parameters are filled by fn(e, args) (use e.u.mem_write for stack addresses).
+e.engine('TraceLine', fn=...), e.virtual(obj, 'CBaseEntity', 'IsPlayer', 1).
+Build and run: `./tools/build_test.sh && python3 tools/c2test.py -v test_x_c2N.py` (or a function name). -v lists the original's
+instructions that no case executed.
+Rules:
+- Aim for 100 % coverage; 70 % is the floor. Lower mincov only with the reason in `note=`, never just to pass.
+- A test that passes proves nothing if the inputs never vary: make every condition go both ways, including exact equality on
+  float compares, NULLs, both teams, dead/alive.
+- Never loosen tol/atol, use e.ignore or drop cases to hide a mismatch you have not explained. A mismatch means the C is wrong until shown
+  otherwise. If you cannot make a function match, leave it out and list it in the report.
+- "original faults" cases mean the setup is unrealistic: fix the setup.
+- `/* ADDR: Name (untested: reason) */` only for what really cannot run; keep it rare and list each in the report.
+
+## Pace
+Work through your sub-range in address order, callees first where practical, 5-15 functions per edit/build/test round (that is much
+faster than one by one). Big functions count too: do not skip them, only defer them to the end of a round. Commit every round:
+`git add -A && git -c user.name=agent -c user.email=agent@local commit -qm "c2-N: ..."`. The machine has 2 cores shared by 4 agents: keep n=200 or less, run only
+your own test files, and do not print large outputs. Keep going until your context is nearly used up; do not stop early to ask. Final report
+(short): functions done (count, address range), left out or untested with reasons, bugs in shared files, next address to continue from.

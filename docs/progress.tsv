@@ -10,5 +10,11 @@ addr	name	file
 0B72C0	SV_InitBoxHull	src/engine/world.c
 0B7B80	SV_HullPointContents	src/engine/world.c
 0B7E80	SV_RecursiveHullCheck	src/engine/world.c
+116850	CBaseEntity_EyePosition	src/dlls/cbase_c2.c
+1168D0	CBaseToggle_GetDelay	src/dlls/cbase_c2.c
+1169D0	CBasePlayer_IsSneaking	src/dlls/cbase_c2.c
+119250	BuyZoneIcon_Set	src/dlls/player_icons_c2.c
+1192B0	BuyZoneIcon_Clear	src/dlls/player_icons_c2.c
+152480	SENTENCEG_PlayRndSz	src/dlls/sound_sentence_c2.c
 240220	out	src/common/mathlib.c
 2402AB	out	src/common/mathlib.c

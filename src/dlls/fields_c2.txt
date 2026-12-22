@@ -1,0 +1,349 @@
+# fields_c2.txt: shared base classes (see tools/gen_c2.py).  Most offsets come from the save tables in the image (docs/save_fields.tsv).
+typedef int string_t;
+typedef struct { void *m_pent; int m_serialnumber; } EHANDLE;
+
+class entvars_t
+  0x0 string_t classname
+  0x4 string_t globalname
+  0x8 vec3_t origin
+  0x14 vec3_t oldorigin
+  0x20 vec3_t velocity
+  0x2C vec3_t basevelocity
+  0x38 vec3_t clbasevelocity
+  0x44 vec3_t movedir
+  0x50 vec3_t angles
+  0x5C vec3_t avelocity
+  0x68 vec3_t punchangle
+  0x74 vec3_t v_angle
+  0x80 vec3_t endpos
+  0x8C vec3_t startpos
+  0x98 float impacttime
+  0x9C float starttime
+  0xA0 int fixangle
+  0xA4 float idealpitch
+  0xA8 float pitch_speed
+  0xAC float ideal_yaw
+  0xB0 float yaw_speed
+  0xB4 int modelindex
+  0xB8 string_t model
+  0xBC string_t viewmodel
+  0xC0 string_t weaponmodel
+  0xC4 vec3_t absmin
+  0xD0 vec3_t absmax
+  0xDC vec3_t mins
+  0xE8 vec3_t maxs
+  0xF4 vec3_t size
+  0x100 float ltime
+  0x104 float nextthink
+  0x108 int movetype
+  0x10C int solid
+  0x110 int skin
+  0x114 int body
+  0x118 int effects
+  0x11C float gravity
+  0x120 float friction
+  0x124 int light_level
+  0x128 int sequence
+  0x12C int gaitsequence
+  0x130 float frame
+  0x134 float animtime
+  0x138 float framerate
+  0x13C unsigned char controller[4]
+  0x140 unsigned char blending[2]
+  0x144 float scale
+  0x148 int rendermode
+  0x14C float renderamt
+  0x150 vec3_t rendercolor
+  0x15C int renderfx
+  0x160 float health
+  0x164 float frags
+  0x168 int weapons
+  0x16C float takedamage
+  0x170 int deadflag
+  0x174 vec3_t view_ofs
+  0x180 int button
+  0x184 int impulse
+  0x188 edict_t *chain
+  0x18C edict_t *dmg_inflictor
+  0x190 edict_t *enemy
+  0x194 edict_t *aiment
+  0x198 edict_t *owner
+  0x19C edict_t *groundentity
+  0x1A0 int spawnflags
+  0x1A4 int flags
+  0x1A8 int colormap
+  0x1AC int team
+  0x1B0 float max_health
+  0x1B4 float teleport_time
+  0x1B8 float armortype
+  0x1BC float armorvalue
+  0x1C0 int waterlevel
+  0x1C4 int watertype
+  0x1C8 string_t target
+  0x1CC string_t targetname
+  0x1D0 string_t netname
+  0x1D4 string_t message
+  0x1D8 float dmg_take
+  0x1DC float dmg_save
+  0x1E0 float dmg
+  0x1E4 float dmgtime
+  0x1E8 string_t noise
+  0x1EC string_t noise1
+  0x1F0 string_t noise2
+  0x1F4 string_t noise3
+  0x1F8 float speed
+  0x1FC float air_finished
+  0x200 float pain_finished
+  0x204 float radsuit_finished
+  0x208 edict_t *pContainingEntity
+  0x20C int playerclass
+  0x210 float maxspeed
+  0x214 float fov
+  0x218 int weaponanim
+  0x21C int pushmsec
+  0x220 int bInDuck
+  0x224 int flTimeStepSound
+  0x228 int flSwimTime
+  0x22C int flDuckTime
+  0x230 int iStepLeft
+  0x234 float flFallVelocity
+  0x238 int gamestate
+  0x23C int oldbuttons
+  0x240 int groupinfo
+  0x244 int iuser1
+  0x248 int iuser2
+  0x24C int iuser3
+  0x250 int iuser4
+  0x254 float fuser1
+  0x258 float fuser2
+  0x25C float fuser3
+  0x260 float fuser4
+  0x264 vec3_t vuser1
+  0x270 vec3_t vuser2
+  0x27C vec3_t vuser3
+  0x288 vec3_t vuser4
+  0x294 edict_t *euser1
+  0x298 edict_t *euser2
+  0x29C edict_t *euser3
+  0x2A0 edict_t *euser4
+
+class edict_t
+  0x7C void *pvPrivateData
+  0x80 entvars_t v
+
+class globalvars_t
+  0x0 float time
+  0x4 float frametime
+  0x8 float force_retouch
+  0xC string_t mapname
+  0x10 string_t startspot
+  0x14 float deathmatch
+  0x18 float coop
+  0x1C float teamplay
+  0x20 float serverflags
+  0x24 float found_secrets
+  0x28 vec3_t v_forward
+  0x34 vec3_t v_up
+  0x40 vec3_t v_right
+  0x4C float trace_allsolid
+  0x50 float trace_startsolid
+  0x54 float trace_fraction
+  0x58 vec3_t trace_endpos
+  0x64 vec3_t trace_plane_normal
+  0x70 float trace_plane_dist
+  0x74 edict_t *trace_ent
+  0x78 float trace_inopen
+  0x7C float trace_inwater
+  0x80 int trace_hitgroup
+  0x84 int trace_flags
+  0x88 int msg_entity
+  0x8C int cdAudioTrack
+  0x90 int maxClients
+  0x94 int maxEntities
+  0x98 const char *pStringBase
+  0x9C void *pSaveData
+  0xA0 vec3_t vecLandmarkOffset
+
+class CBaseEntity
+  0x0 void **vtbl
+  0x4 entvars_t *pev
+  0x8 void *m_pGoalEnt
+  0x10 void *m_pfnThink
+  0x14 void *m_pfnTouch
+  0x18 void *m_pfnUse
+  0x1C void *m_pfnBlocked
+
+class CBaseDelay : CBaseEntity
+  0x94 float m_flDelay
+  0x98 string_t m_iszKillTarget
+
+class CBaseAnimating : CBaseDelay
+  0x9C float m_flFrameRate
+  0xA0 float m_flGroundSpeed
+  0xA4 float m_flLastEventCheck
+  0xA8 int m_fSequenceFinished
+  0xAC int m_fSequenceLoops
+
+class CBaseToggle : CBaseAnimating
+  0xB0 int m_toggle_state
+  0xB4 float m_flActivateFinished
+  0xB8 float m_flMoveDistance
+  0xBC float m_flWait
+  0xC0 float m_flLip
+  0xC4 float m_flTWidth
+  0xC8 float m_flTLength
+  0xCC vec3_t m_vecPosition1
+  0xD8 vec3_t m_vecPosition2
+  0xE4 vec3_t m_vecAngle1
+  0xF0 vec3_t m_vecAngle2
+  0xFC int m_cTriggersLeft
+  0x100 float m_flHeight
+  0x104 EHANDLE m_hActivator
+  0x10C void *m_pfnCallWhenMoveDone
+  0x110 vec3_t m_vecFinalDest
+  0x11C vec3_t m_vecFinalAngle
+  0x12C string_t m_sMaster
+  0x128 int m_bitsDamageInflict
+
+class CBaseMonster : CBaseToggle
+
+class CBasePlayer : CBaseMonster
+  0x364 int m_iMenu
+  0x3FC float m_flFlashLightTime
+  0x400 int m_iFlashBattery
+  0x404 int m_afButtonLast
+  0x408 int m_afButtonPressed
+  0x40C int m_afButtonReleased
+  0x420 int m_rgItems[4]
+  0x438 int m_afPhysicsFlags
+  0x444 float m_flTimeStepSound
+  0x448 float m_flTimeWeaponIdle
+  0x44C float m_flSwimTime
+  0x450 float m_flDuckTime
+  0x454 float m_flWallJumpTime
+  0x458 float m_flSuitUpdate
+  0x45C int m_rgSuitPlayList[4]
+  0x46C int m_iSuitPlayNext
+  0x470 int m_rgiSuitNoRepeat[32]
+  0x4F0 float m_rgflSuitNoRepeatTime[32]
+  0x570 int m_lastDamageAmount
+  0x5FC void *m_rgpPlayerItems[6]
+  0x614 void *m_pActiveItem
+  0x61C void *m_pLastItem
+  0x620 int m_rgAmmo[32]
+  0x598 int m_idrowndmg
+  0x59C int m_idrownrestored
+  0x5C8 float m_tSneaking
+  0x5AC int m_iTrain
+  0x5A0 int m_bitsHUDDamage
+  0x41C float m_flFallVelocity
+  0x3E8 int m_iTargetVolume
+  0x3EC int m_iWeaponVolume
+  0x3F0 int m_iExtraSoundTypes
+  0x3F4 int m_iWeaponFlash
+  0x5C4 int m_fLongJump
+  0x5A4 int m_fInitHUD
+  0x574 float m_tbdPrev
+  0x5B4 EHANDLE m_pTank
+  0x5D8 int m_iHideHUD
+  0x5E0 int m_iFOV
+  0x360 int m_flDisplayHistory
+  0x1FC int m_iJoiningState
+
+class CBasePlayerItem : CBaseAnimating
+  0xB0 void *m_pPlayer
+  0xB4 void *m_pNext
+  0xB8 int m_iId
+
+class CBasePlayerWeapon : CBasePlayerItem
+  0xC4 float m_flNextPrimaryAttack
+  0xC8 float m_flNextSecondaryAttack
+  0xCC float m_flTimeWeaponIdle
+  0xD0 int m_iPrimaryAmmoType
+  0xD4 int m_iSecondaryAmmoType
+  0xD8 int m_iClip
+  0xEC int m_iDefaultAmmo
+
+class CWeaponBox : CBaseEntity
+  0x12C int m_rgAmmo[32]
+  0xAC string_t m_rgiszAmmo[32]
+  0x94 void *m_rgpPlayerItems[6]
+  0x1AC int m_cAmmoTypes
+
+class CGrenade : CBaseMonster
+  0x1B0 float m_fAttenu
+  0x1A8 float m_flNextFreq
+  0x19C float m_flC4Blow
+  0x1A0 float m_flNextFreqInterval
+  0x1A4 float m_flNextBeep
+  0x198 float m_flDefuseCountDown
+  0x1B4 float m_flNextBlink
+  0x1C8 edict_t *m_pentCurBombTarget
+  0x1AC void *m_sBeepName
+  0x191 int m_bIsC4
+  0x190 int m_bStartDefuse
+  0x1CC int m_SGSmoke
+  0x1BC int m_bJustBlew
+  0x1D6 int m_bLightSmoke
+  0x1D4 int m_usEvent
+
+class CHalfLifeMultiplay
+  0x0 void **vtbl
+
+# virtual CLASS SLOT RET NAME ARGTYPES (63 slots of CBaseEntity; more slots are added as they are identified)
+virtual CBaseEntity 0 v Spawn
+virtual CBaseEntity 2 v Precache
+virtual CBaseEntity 3 v Restart
+virtual CBaseEntity 4 v KeyValue p
+virtual CBaseEntity 5 i Save p
+virtual CBaseEntity 6 i Restore p
+virtual CBaseEntity 7 i ObjectCaps
+virtual CBaseEntity 8 v Activate
+virtual CBaseEntity 10 v SetObjectCollisionBox
+virtual CBaseEntity 11 i Classify
+virtual CBaseEntity 12 v DeathNotice p
+virtual CBaseEntity 13 v TraceAttack p f f f f p i   # Vector vecDir by value = 3 floats
+virtual CBaseEntity 14 i TakeDamage p p f i
+virtual CBaseEntity 15 i TakeHealth f i
+virtual CBaseEntity 16 v Killed p i
+virtual CBaseEntity 17 i BloodColor
+virtual CBaseEntity 19 v TraceBleed f f f f p i
+virtual CBaseEntity 20 i IsTriggered p
+virtual CBaseEntity 21 p MyMonsterPointer
+virtual CBaseEntity 22 p MySquadMonsterPointer
+virtual CBaseEntity 23 i GetToggleState
+virtual CBaseEntity 24 v AddPoints i i
+virtual CBaseEntity 25 v AddPointsToTeam i i
+virtual CBaseEntity 26 i AddPlayerItem p
+virtual CBaseEntity 27 i RemovePlayerItem p
+virtual CBaseEntity 28 i GiveAmmo i s i
+virtual CBaseEntity 29 f GetDelay
+virtual CBaseEntity 30 i IsMoving
+virtual CBaseEntity 31 v OverrideReset
+virtual CBaseEntity 32 i DamageDecal i
+virtual CBaseEntity 33 v SetToggleState i
+virtual CBaseEntity 34 v StartSneaking
+virtual CBaseEntity 35 v StopSneaking
+virtual CBaseEntity 36 i OnControls p
+virtual CBaseEntity 37 i IsSneaking
+virtual CBaseEntity 38 i IsAlive
+virtual CBaseEntity 39 i IsBSPModel
+virtual CBaseEntity 40 i ReflectGauss
+virtual CBaseEntity 41 i HasTarget i
+virtual CBaseEntity 42 i IsInWorld
+virtual CBaseEntity 43 i IsPlayer
+virtual CBaseEntity 44 i IsNetClient
+virtual CBaseEntity 45 p TeamID
+virtual CBaseEntity 48 p GetNextTarget
+virtual CBaseEntity 49 v Think
+virtual CBaseEntity 50 v Touch p
+virtual CBaseEntity 51 v Use p p i f
+virtual CBaseEntity 52 v Blocked p
+virtual CBaseEntity 53 p Respawn
+virtual CBaseEntity 54 v UpdateOwner
+virtual CBaseEntity 55 i FBecomeProne
+virtual CBaseEntity 56 p Center o       # returns Vector: hidden result pointer first, returned in eax
+virtual CBaseEntity 57 p EyePosition o
+virtual CBaseEntity 58 p EarPosition o
+virtual CBaseEntity 59 p BodyTarget o v
+virtual CBaseEntity 60 i Illumination

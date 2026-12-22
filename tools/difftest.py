@@ -82,7 +82,7 @@ def main():
     for t in tests:
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         for c in mod.CASES:
-            bad = run_case(m, c, random.Random(1)); total += bad
+            bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1)); total += bad
             print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
     sys.exit(1 if total else 0)
 if __name__ == '__main__': main()
