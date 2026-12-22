@@ -163,3 +163,37 @@ def _pusher(r, u):
 CASES += [
     dict(orig=0x0A50A0, new='SV_Physics_Pusher', args=_pusher, orig_regs={'esi': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=500),
 ]
+from test_world_w1 import _linkcontents
+WOUT = SCRATCH + 0x7E00
+def _waterent(r, u):
+    nodes = _world(r, u)
+    hf, hw = water_world(r, u, MOD, CN, PL, r.choice([-3, -3, -4, -5, -9, -12]))
+    wr_u(u, SV_WORLDMODEL, MOD)
+    if r.random() < 0.4:   # a SOLID_NOT brush (func_water / current) over the area
+        t = E[3]
+        u.mem_write(t + 8, struct.pack('<II', 0, 0)) if False else None
+        wr_i(u, t + O['solid'], 0); wr_i(u, t + O['skin'], r.choice([-3, -9, -10, -11, -13, -14])); wr_i(u, t + O['groupinfo'], 0)
+        wr_f(u, t + O['absmin'], -500, -500, -500); wr_f(u, t + O['absmax'], 500, 500, 500)
+    e = _ent(r, u)
+    s = [r.uniform(8, 40), r.uniform(8, 40), r.uniform(0, 72) if r.random() < 0.9 else 0.0]
+    edict(r, u, e, origin=[r.uniform(-50, 50), r.uniform(-50, 50), r.uniform(hf + s[2] / 2, hw + s[2])], size=s)
+    wr_f(u, e + V + 0x174, 0, 0, r.uniform(0, 30))
+    wr_f(u, e + O['basevelocity'], *[r.uniform(-50, 50) for _ in range(3)])
+    wr_i(u, e + O['groupinfo'], r.choice([0, 0, 1]))
+    return e
+def _submerged(r, u):
+    e = _waterent(r, u)
+    wr_i(u, e + V + 0x1C0, r.choice([0, 1, 2, 3, 3, 4]))
+    st0_tramp(u, 0x0A54B0, WOUT)
+    return [e, WOUT]
+def _rwl(r, u):
+    e = _waterent(r, u)
+    st0_tramp(u, 0x0A5430, WOUT)
+    wr_f(u, WOUT + 0x20, r.uniform(-50, 50), r.uniform(-50, 50), r.uniform(-60, 60))
+    return [WOUT + 0x20, f2i(r.uniform(-40, 40)), f2i(r.uniform(-40, 40)), r.choice([0, 0, 3, 5, 6]), WOUT]
+CASES += [
+    dict(orig=0x0A5250, new='SV_CheckWater', args=lambda r, u: [_waterent(r, u)], orig_regs={'esi': 0}, ret='eax',
+         out=[(ENT + V + 0x1C0, 8, 'bytes'), (ENT + O['basevelocity'], 12, 'bytes'), (0x551EC8, 4, 'bytes')], n=500),
+    dict(orig=TRAMP, new='t_SV_RecursiveWaterLevel', args=_rwl, out=[(WOUT, 10, 'bytes')], n=400),
+    dict(orig=TRAMP, new='t_SV_Submerged', args=_submerged, orig_regs={'esi': 0}, out=[(WOUT, 10, 'bytes'), (0x551EC8, 4, 'bytes')], n=500),
+]

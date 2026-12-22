@@ -123,3 +123,17 @@ def box_model(u, model, cn, pl, mins, maxs, typ=0):
         p += struct.pack('<4fBBxx', *nrm, maxs[i >> 1] if side == 0 else mins[i >> 1], i >> 1, 0)
     u.mem_write(cn, c); u.mem_write(pl, p)
     for h in range(4): u.mem_write(model + 0xD0 + 0x28 * h, struct.pack('<IIii6f', cn, pl, 0, 5, *[0.0] * 6))
+TRAMP, TRAMP_SAVE, TRAMP_FN = SCRATCH + 0xFD00, SCRATCH + 0xFD40, SCRATCH + 0xFD44
+def st0_tramp(u, target, out):
+    """code at TRAMP that calls target with the caller's stack arguments and registers, then stores st0 (80 bits) at out"""
+    wr_u(u, TRAMP_FN, target)
+    code = b'\x8F\x05' + struct.pack('<I', TRAMP_SAVE) + b'\xFF\x15' + struct.pack('<I', TRAMP_FN)
+    code += b'\xDB\x3D' + struct.pack('<I', out) + b'\xFF\x35' + struct.pack('<I', TRAMP_SAVE) + b'\xC3'
+    u.mem_write(TRAMP, code)
+def water_world(r, u, model, cn, pl, cont=-3):
+    """world hull: empty above z = hw, water (contents cont) between hf and hw, solid below hf"""
+    hf, hw = r.uniform(-60, -20), r.uniform(-10, 60)
+    u.mem_write(pl, struct.pack('<4fBBxx', 0, 0, 1, hw, 2, 0) + struct.pack('<4fBBxx', 0, 0, 1, hf, 2, 0))
+    u.mem_write(cn, struct.pack('<ihh', 0, -1, 1) + struct.pack('<ihh', 1, cont, -2))
+    for h in range(4): u.mem_write(model + 0xD0 + 0x28 * h, struct.pack('<IIii6f', cn, pl, 0, 1, *[0.0] * 6))
+    return hf, hw

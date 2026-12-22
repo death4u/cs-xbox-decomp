@@ -448,3 +448,86 @@ think:
         gEntityInterface.pfnThink(ent);
     }
 }
+
+int SV_PointContents(const float *p);
+extern int g_groupmask;
+#define CONTENTS_WATER -3
+#define CONTENTS_CURRENT_0 -9
+#define CONTENTS_CURRENT_DOWN -14
+GLOBAL(vec3_t, current_table[6]);               /* 379B00: the push of the CONTENTS_CURRENT_* waters */
+
+/* 0A5250: SV_CheckWater (esi = ent): sets waterlevel / watertype; true when the entity is at least waist deep */
+int SV_CheckWater(edict_t *ent)
+{
+    float point[3];
+    int cont;
+    point[0] = (float)(((xreal)ent->v.absmax[0] + ent->v.absmin[0]) * 0.5);
+    point[1] = (float)(((xreal)ent->v.absmax[1] + ent->v.absmin[1]) * 0.5);
+    point[2] = ent->v.absmin[2] + 1.0f;
+    ent->v.waterlevel = 0;
+    ent->v.watertype = CONTENTS_EMPTY;
+    g_groupmask = ent->v.groupinfo;
+    cont = SV_PointContents(point);
+    if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+        int truecont = cont;
+        ent->v.watertype = cont;
+        ent->v.waterlevel = 1;
+        if (ent->v.absmin[2] == ent->v.absmax[2]) ent->v.waterlevel = 3;   /* a point entity */
+        else {
+            point[2] = (float)(((xreal)ent->v.absmin[2] + ent->v.absmax[2]) * 0.5);
+            g_groupmask = ent->v.groupinfo;
+            cont = SV_PointContents(point);
+            if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
+                ent->v.waterlevel = 2;
+                g_groupmask = ent->v.groupinfo;
+                point[0] = point[0] + ent->v.view_ofs[0];
+                point[1] = point[1] + ent->v.view_ofs[1];
+                point[2] = point[2] + ent->v.view_ofs[2];
+                cont = SV_PointContents(point);
+                if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) ent->v.waterlevel = 3;
+            }
+        }
+        if (truecont <= CONTENTS_CURRENT_0 && truecont >= CONTENTS_CURRENT_DOWN) {
+            xreal scale = ent->v.waterlevel * 50.0;
+            for (int i = 0; i < 3; i++)
+                ent->v.basevelocity[i] = (float)(scale * current_table[CONTENTS_CURRENT_0 - truecont][i] + ent->v.basevelocity[i]);
+        }
+    }
+    return ent->v.waterlevel > 1;
+}
+
+/* 0A5430: SV_RecursiveWaterLevel: bisects for the water surface above center; the result stays on the x87 stack */
+xreal SV_RecursiveWaterLevel(const float *center, float out, float in, int count)
+{
+    float test[3];
+    xreal offset = ((xreal)out - in) * 0.5 + in;
+    if (++count > 5) return offset;
+    test[0] = center[0];
+    test[1] = center[1];
+    test[2] = (float)(offset + center[2]);
+    if (SV_PointContents(test) == CONTENTS_WATER) return SV_RecursiveWaterLevel(center, out, (float)offset, count);
+    return SV_RecursiveWaterLevel(center, (float)offset, in, count);
+}
+
+/* 0A54B0: SV_Submerged (esi = ent): how deep the entity is in the water */
+xreal SV_Submerged(edict_t *ent)
+{
+    float center[3], start, end, point[3];
+    center[0] = (float)(((xreal)ent->v.absmax[0] + ent->v.absmin[0]) * 0.5);
+    center[1] = (float)(((xreal)ent->v.absmax[1] + ent->v.absmin[1]) * 0.5);
+    center[2] = (float)(((xreal)ent->v.absmin[2] + ent->v.absmax[2]) * 0.5);
+    start = ent->v.absmin[2] - center[2];
+    switch (ent->v.waterlevel) {
+    case 1:
+        return SV_RecursiveWaterLevel(center, 0.0f, start, 0) - start;
+    case 3:
+        point[0] = center[0]; point[1] = center[1]; point[2] = ent->v.absmax[2];
+        g_groupmask = ent->v.groupinfo;
+        if (SV_PointContents(point) == CONTENTS_WATER) return (xreal)ent->v.maxs[2] - ent->v.mins[2];
+        /* fall through */
+    case 2:
+        end = ent->v.absmax[2] - center[2];
+        return SV_RecursiveWaterLevel(center, end, 0.0f, 0) - start;   /* (sic: GoldSrc subtracts end) */
+    }
+    return 0.0f;
+}

@@ -26,3 +26,4 @@ sv_num_edicts = 0x62B418;
 g_moved_from = 0x5EF7AC;
 g_moved_edict = 0x5EF7A8;
 sv_max_edicts = 0x62B41C;
+current_table = 0x379B00;
