@@ -417,3 +417,34 @@ int SV_PushRotate(edict_t *pusher, float movetime)
     }
     return 1;
 }
+
+#define FL_ALWAYSTHINK (1 << 21)
+
+/* 0A50A0: SV_Physics_Pusher (esi = ent) */
+void SV_Physics_Pusher(edict_t *ent)
+{
+    float oldltime = ent->v.ltime, thinktime = ent->v.nextthink, movetime;
+    if (thinktime < (xreal)ent->v.ltime + host_frametime) {
+        movetime = thinktime - ent->v.ltime;
+        if (movetime < 0) goto think;
+    } else movetime = (float)host_frametime;
+    if (movetime != 0.0f) {
+        if (ent->v.avelocity[0] == 0.0f && ent->v.avelocity[1] == 0.0f && ent->v.avelocity[2] == 0.0f)
+            SV_PushMove(ent, movetime);
+        else if (ent->v.velocity[0] == 0.0f && ent->v.velocity[1] == 0.0f && ent->v.velocity[2] == 0.0f)
+            SV_PushRotate(ent, movetime);
+        else if (SV_PushRotate(ent, movetime)) {
+            float savetime = ent->v.ltime;
+            /* reset the local time to what it was before we rotated */
+            ent->v.ltime = oldltime;
+            SV_PushMove(ent, movetime);
+            if (ent->v.ltime < savetime) ent->v.ltime = savetime;
+        }
+    }
+think:
+    if (thinktime > oldltime && ((ent->v.flags & FL_ALWAYSTHINK) || thinktime <= ent->v.ltime)) {
+        ent->v.nextthink = 0;
+        gGlobalVariables.time = (float)sv_time;
+        gEntityInterface.pfnThink(ent);
+    }
+}

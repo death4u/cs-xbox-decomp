@@ -151,3 +151,15 @@ def _pushrot(r, u):
 CASES += [
     dict(orig=0x0A4A30, new='SV_PushRotate', args=_pushrot, ret='eax', out=EDICTS_OUT, n=500),
 ]
+def _pusher(r, u):
+    a = _pushrot(r, u); p = a[0]
+    if r.random() < 0.3: wr_f(u, p + O['velocity'], 0.0, 0.0, 0.0)
+    lt = r.uniform(0, 10); wr_f(u, p + O['ltime'], lt)
+    u.mem_write(0x6CE0E0, struct.pack('<d', r.choice([0.1, 0.05])))
+    wr_f(u, p + O['nextthink'], r.choice([0.0, lt - 0.05, lt + 0.03, lt + 0.2, lt]))
+    wr_i(u, p + O['flags'], r.choice([0, 0x200000]))
+    wr_u(u, ENTITY_IFACE + 8, recorder(u, 1, 3))
+    return [p]
+CASES += [
+    dict(orig=0x0A50A0, new='SV_Physics_Pusher', args=_pusher, orig_regs={'esi': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=500),
+]
