@@ -368,6 +368,7 @@ def field_at(e, a):
 def run(c, n=None, verbose=0, maxshow=3):
     mc = machine(); u = mc.u; a = c['orig']; size = fsize(a) or 16; bad = inval = 0
     cov = set(); h = u.hook_add(UC_HOOK_BLOCK, lambda u, ad, sz, ud: cov.add((ad, sz)), begin=a, end=a + size - 1)
+    u.ctl_flush_tb()     # blocks translated earlier (the function was a callee of another case) carry no hook
     n = n or c['n']; rng = random.Random(c['seed'])
     try:
         for i in range(n):
