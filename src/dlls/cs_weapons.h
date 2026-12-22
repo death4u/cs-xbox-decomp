@@ -303,6 +303,7 @@ unsigned short CL_PrecacheEvent(int type, const char *name);   /* 01D4D0 */
 #define PlayEmptySound(w) VFN(w, 0x170, int)(w)
 #define SecondaryAttack(w) VFN(w, 0x194, void)(w)
 #define Kill(e) VFN(e, 0x144, void)(e)
+#define ResetEmptySound(w) VFN(w, 0x178, void)(w)
 #define SendWeaponAnim(w, anim, skiplocal) VFN(w, 0x180, void, int, int)(w, anim, skiplocal)
 #define RetireWeapon(w) VFN(w, 0x1A0, void)(w)
 #define RemovePlayerItem(p, item) VFN(p, 0x6C, int, void *)(p, item)
@@ -377,6 +378,78 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
 #define BRIGHT_GUN_FLASH 512
 #define NORMAL_GUN_FLASH 256
 #define DIM_GUN_FLASH 128
+
+/* The shot as every XXXFire function of the Xbox build does it (inlined there): aim along v_angle + punchangle,
+ * FireBullets3 with the weapon's numbers, then the weapon's client event with the shot's angles (pitch negated),
+ * the spread offsets and the punch angle (x100). */
+static inline void W_ShootBullet(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
+                                 float flRangeModifier, unsigned short usFireEvent, int bparam1)
+{
+    float angles[3], vecAiming[3], vecSrc[3], evangles[3];
+    FireBullets3Args args;
+    entvars_t *pev = w->m_pPlayer->pev;
+    angles[0] = pev->v_angle[0] + pev->punchangle[0];
+    angles[1] = pev->punchangle[1] + pev->v_angle[1];
+    angles[2] = pev->punchangle[2] + pev->v_angle[2];
+    UTIL_MakeVectors(angles);
+    vecAiming[0] = gpGlobals->v_forward[0]; vecAiming[1] = gpGlobals->v_forward[1]; vecAiming[2] = gpGlobals->v_forward[2];
+    GetGunPosition(w->m_pPlayer, vecSrc);
+    FireBullets3Args_Init(&args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, flDamage, flBulletType);
+    args.iPenetration = iPenetration;
+    args.flRangeModifier = flRangeModifier;
+    args.pevAttacker = w->m_pPlayer->pev;
+    args.shared_rand = w->m_pPlayer->random_seed;
+    CBaseEntity_FireBullets3(1, w->m_pPlayer, &args);
+    UTIL_VecToAngles(args.vecDirOut, angles);
+    evangles[0] = angles[0] * -1.0f; evangles[1] = angles[1]; evangles[2] = angles[2];
+    pev = w->m_pPlayer->pev;
+    int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
+    PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, usFireEvent, 0.0f, g_vecZero, evangles,
+                        args.vecSpreadRand[0], args.vecSpreadRand[1], ipx, ipy, bparam1, 0);
+}
+/* the start of every XXXFire: count the shot, aim assist */
+static inline void W_FireStart(CBasePlayerWeapon *w)
+{
+    float autoaim[3];
+    w->m_iShotsFired++;
+    CBasePlayer_GetAutoaimVector(w->m_pPlayer, autoaim, (float)(sv_bulletassist.value * AUTOAIM_5DEGREES));
+}
+/* out of ammo: click (once per trigger pull) */
+static inline int W_ClipEmpty(CBasePlayerWeapon *w, float flDelay)
+{
+    if (w->m_iClip > 0) return 0;
+    if (w->m_fFireOnEmpty) {
+        PlayEmptySound(w);
+        w->m_flNextPrimaryAttack = flDelay;
+    }
+    return 1;
+}
+/* a shot leaves: one round less, muzzle flash, the player's shoot animation */
+static inline void W_ShotEffects(CBasePlayerWeapon *w)
+{
+    w->m_iClip--;
+    w->m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
+    CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
+}
+/* the snipers' accuracy: recovers with the time since the last shot */
+static inline void W_SniperAccuracy(CBasePlayerWeapon *w, double scale, double base, double max)
+{
+    if (w->m_flLastFire == 0.0f) { w->m_flLastFire = gpGlobals->time; return; }
+    xreal acc = ((xreal)gpGlobals->time - w->m_flLastFire) * scale + base;
+    w->m_flAccuracy = (float)acc;
+    if (acc > max) w->m_flAccuracy = (float)max;
+    w->m_flLastFire = gpGlobals->time;
+}
+/* punchangle.x -= rand(seed+4) + punchangle.x * 0.25; punchangle.y += rand(seed+5) */
+static inline void W_SniperPunch(CBasePlayerWeapon *w, float xlo, float xhi, float ylo, float yhi)
+{
+    entvars_t *pev = w->m_pPlayer->pev;
+    float r = UTIL_SharedRandomFloat(w->m_pPlayer->random_seed + 4, xlo, xhi);
+    pev->punchangle[0] = (float)((xreal)pev->punchangle[0] - ((xreal)r + (xreal)pev->punchangle[0] * 0.25f));
+    pev = w->m_pPlayer->pev;
+    r = UTIL_SharedRandomFloat(w->m_pPlayer->random_seed + 5, ylo, yhi);
+    pev->punchangle[1] = (float)((xreal)r + pev->punchangle[1]);
+}
 static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
 
 /* LINK_ENTITY_TO_CLASS: the entity factory of a class (pev in eax in the original) */

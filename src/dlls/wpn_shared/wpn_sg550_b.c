@@ -27,57 +27,17 @@ void CSG550_PrimaryAttack(CSG550 *this)
 void CSG550_SG550Fire(CSG550 *this, float flSpread, float flCycleTime)
 {
     CBasePlayerWeapon *w = &this->base;
-    float autoaim[3], angles[3], vecAiming[3], vecSrc[3], evangles[3];
-    FireBullets3Args args;
-    w->m_iShotsFired++;
-    CBasePlayer_GetAutoaimVector(w->m_pPlayer, autoaim, (float)(sv_bulletassist.value * AUTOAIM_5DEGREES));
-    if (w->m_pPlayer->pev->fov == 90.0f) flSpread = (float)(flSpread + 0.025);
-    if (w->m_flLastFire == 0.0f) w->m_flLastFire = gpGlobals->time;
-    else {
-        xreal acc = ((xreal)gpGlobals->time - w->m_flLastFire) * 0.35 + 0.65;
-        w->m_flAccuracy = (float)acc;
-        if (acc > 0.98) w->m_flAccuracy = 0.98f;
-        w->m_flLastFire = gpGlobals->time;
-    }
-    if (w->m_iClip <= 0) {
-        if (w->m_fFireOnEmpty) {
-            PlayEmptySound(w);
-            w->m_flNextPrimaryAttack = 0.2f;
-        }
-        return;
-    }
-    w->m_iClip--;
-    w->m_pPlayer->pev->effects |= EF_MUZZLEFLASH;
-    CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
+    W_FireStart(w);
+    if (w->m_pPlayer->pev->fov == 90.0f) flSpread = (float)(flSpread + 0.025);   /* unscoped */
+    W_SniperAccuracy(w, 0.35, 0.65, 0.98);
+    if (W_ClipEmpty(w, 0.2f)) return;
+    W_ShotEffects(w);
     w->m_pPlayer->m_iWeaponVolume = BIG_EXPLOSION_VOLUME;
     w->m_pPlayer->m_iWeaponFlash = NORMAL_GUN_FLASH;
-    entvars_t *pev = w->m_pPlayer->pev;
-    angles[0] = pev->v_angle[0] + pev->punchangle[0];
-    angles[1] = pev->punchangle[1] + pev->v_angle[1];
-    angles[2] = pev->punchangle[2] + pev->v_angle[2];
-    UTIL_MakeVectors(angles);
-    vecAiming[0] = gpGlobals->v_forward[0]; vecAiming[1] = gpGlobals->v_forward[1]; vecAiming[2] = gpGlobals->v_forward[2];
-    GetGunPosition(w->m_pPlayer, vecSrc);
-    FireBullets3Args_Init(&args, vecSrc[0], vecSrc[1], vecSrc[2], vecAiming[0], vecAiming[1], vecAiming[2], flSpread, 40.0f, 12.0f);
-    args.iPenetration = 2;
-    args.flRangeModifier = 0.98f;
-    args.pevAttacker = w->m_pPlayer->pev;
-    args.shared_rand = w->m_pPlayer->random_seed;
-    CBaseEntity_FireBullets3(1, w->m_pPlayer, &args);
-    UTIL_VecToAngles(args.vecDirOut, angles);
-    evangles[0] = angles[0] * -1.0f; evangles[1] = angles[1]; evangles[2] = angles[2];
-    pev = w->m_pPlayer->pev;
-    int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
-    PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, this->m_usFireSG550, 0.0f, g_vecZero, evangles,
-                        args.vecSpreadRand[0], args.vecSpreadRand[1], ipx, ipy, 5, 0);
+    W_ShootBullet(w, flSpread, 40.0f, 12.0f, 2, 0.98f, this->m_usFireSG550, 5);
     w->m_flNextPrimaryAttack = w->m_flNextSecondaryAttack = flCycleTime;
     w->m_flTimeWeaponIdle = 1.8f;
-    pev = w->m_pPlayer->pev;
-    float r = UTIL_SharedRandomFloat(w->m_pPlayer->random_seed + 4, 1.5f, 1.75f);
-    pev->punchangle[0] = (float)((xreal)pev->punchangle[0] - ((xreal)r + (xreal)pev->punchangle[0] * 0.25f));
-    pev = w->m_pPlayer->pev;
-    r = UTIL_SharedRandomFloat(w->m_pPlayer->random_seed + 5, -1.0f, 1.0f);
-    pev->punchangle[1] = (float)((xreal)r + pev->punchangle[1]);
+    W_SniperPunch(w, 1.5f, 1.75f, -1.0f, 1.0f);
 }
 
 /* 1BD4E0: CSG550_Reload */

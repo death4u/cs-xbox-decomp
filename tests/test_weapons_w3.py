@@ -73,6 +73,7 @@ def fire_setup(r, u):
     wr(u, 0x37C6E8, 'f', r.choice([0.0, 1.0, 0.5]))
     st.add(0x122950, ['eax', 's0'], retn=4)
     st.add(fake(0x170 // 4), ['ecx'])
+    st.add(fake(0x178 // 4), ['ecx'])
     st.add(0x11A340, ['ecx', 's0'], retn=4)
     wr(u, 0x543148, 'I', fake(0x200)); st.add(fake(0x200), ['s0*12', 's1', 's2', 's3'])
     gp = [r.uniform(-50, 50) for _ in range(3)]
@@ -148,3 +149,10 @@ CASES += weapon_basics('CFlashbang', 0x1BDD30, 0x1BDE10, 0x1BDE80, 0x1BDEC0, 0x1
     std(0x1BDFA0, 'CFlashbang_WeaponIdle', grenade, ret=None, n=300),
     std(0x1BE340, 'CFlashbang_CanDeploy', grenade),
 ]
+
+def rifle(cls, pa, fire_, rel, idle=None, extra=()):
+    out = [std(pa, cls + '_PrimaryAttack', fire_caller, ret=None), dict(std(fire_, cls + '_' + cls[1:] + 'Fire', fire, ret=None), orig_regs={}),
+           std(rel, cls + '_Reload', reload_zoom, ret=None)]
+    if idle: out.append(std(idle, cls + '_WeaponIdle', grenade, ret=None))
+    return out
+CASES += weapon_basics('CG3SG1', 0x1BE3F0, 0x1BE560, 0x1BE5C0, 0x1BE600, 0x1BEB70, 0x1BE450) + rifle('CG3SG1', 0x1BE630, 0x1BE6E0, 0x1BEA80, 0x1BEB10)
