@@ -8,3 +8,10 @@ int NUM_FOR_EDICT(const edict_t *e)
     if (b < 0 || b >= sv_num_edicts) Sys_Error("NUM_FOR_EDICT: bad pointer");
     return b;
 }
+
+/* 07BA30: EDICT_NUM (esi = n) */
+edict_t *EDICT_NUM(int n)
+{
+    if (n < 0 || n >= sv_max_edicts) Sys_Error("EDICT_NUM: bad number %i", n);
+    return &sv_edicts[n];
+}

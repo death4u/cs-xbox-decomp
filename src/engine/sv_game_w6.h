@@ -162,23 +162,60 @@ typedef struct sizebuf_s { const char *buffername; int flags; byte *data; int ma
 #define FSB_ALLOWOVERFLOW 1
 #define FSB_OVERFLOWED 2
 
+typedef struct resource_s {
+    char szFileName[64];
+    int type, nIndex, nDownloadSize;
+    unsigned char ucFlags, rgucMD5_hash[16], playernum, rguc_reserved[32];
+    struct resource_s *pNext, *pPrev;
+} resource_t;
+_Static_assert(sizeof(resource_t) == 0x88, "resource_t");
+
+typedef struct usercmd_s {
+    short lerp_msec;
+    byte msec;
+    vec3_t viewangles;              /* +04 */
+    float forwardmove, sidemove, upmove;
+    byte lightlevel;                /* +1C */
+    unsigned short buttons;         /* +1E */
+    byte impulse, weaponselect;     /* +20 */
+    int impact_index;
+    vec3_t impact_position;
+} usercmd_t;
+_Static_assert(sizeof(usercmd_t) == 0x34, "usercmd_t");
+
 /* client_t (0x5010 bytes) */
 typedef struct client_s {
     qboolean active;                /* +000 */
     qboolean spawned;               /* +004 */
-    PADTO(0x008, 0x07C);
+    qboolean fully_connected;       /* +008 */
+    qboolean connected;             /* +00C */
+    qboolean uploading;             /* +010 */
+    PADTO(0x014, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
     PADTO(0x090, 0x2548);
     qboolean fakeclient;            /* +2548 */
-    PADTO(0x254C, 0x4BA0);
+    PADTO(0x254C, 0x2550);
+    usercmd_t lastcmd;              /* +2550 */
+    PADTO(0x2584, 0x25B8);
+    double svtimebase;              /* +25B8 */
+    PADTO(0x25C0, 0x3598);
+    void *frames;                   /* +3598 */
+    PADTO(0x359C, 0x4B9C);
+    edict_t *edict;                 /* +4B9C */
     edict_t *pViewEntity;           /* +4BA0 */
-    PADTO(0x4BA4, 0x4BC8);
+    int userid;                     /* +4BA4 */
+    PADTO(0x4BA8, 0x4BC8);
     char userinfo[256];             /* +4BC8 */
     qboolean sendinfo;              /* +4CC8 */
     float sendinfo_time;            /* +4CCC */
-    PADTO(0x4CD0, 0x5010);
+    PADTO(0x4CD0, 0x4D10);
+    char name[32];                  /* +4D10 */
+    PADTO(0x4D30, 0x4D3C);
+    resource_t resourcesonhand;     /* +4D3C */
+    resource_t resourcesneeded;     /* +4DC4 */
+    PADTO(0x4E4C, 0x5010);
 } client_t;
-CHECKOFF(client_t, fakeclient, 0x2548);
+CHECKOFF(client_t, fakeclient, 0x2548); CHECKOFF(client_t, resourcesneeded, 0x4DC4); CHECKOFF(client_t, svtimebase, 0x25B8);
 _Static_assert(sizeof(client_t) == 0x5010, "client_t");
 
 typedef struct event_s { unsigned short index; const char *filename; int filesize; const char *pszScript; } event_t;
@@ -220,6 +257,11 @@ GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(int, g_userid);                      /* 3791E8 */
+GLOBAL(edict_t *, sv_player);               /* 5EF7A4 */
+GLOBAL(double, host_frametime);             /* 6CE0E0 */
+GLOBAL(void *, pmove);                      /* 552C34 */
+GLOBAL(byte, g_svmove[]);                   /* 6524E0 the server's playermove_t */
 GLOBAL(const char *, sv_lightstyles[64]);   /* 62B318 sv.lightstyles */
 GLOBAL(int, sv_decalnamecount);             /* 551F24 */
 GLOBAL(char, sv_decalnames[][17]);          /* 635BE0 */                  /* 551FD0 number of game DLLs */
@@ -240,6 +282,8 @@ GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 #define FL_SWIM (1 << 1)
 #define FL_ONGROUND (1 << 9)
 #define FL_NOTARGET (1 << 7)
+#define FL_CLIENT (1 << 3)
+#define FL_FAKECLIENT (1 << 13)
 #define FL_MONSTERCLIP (1 << 23)
 #define MOVETYPE_PUSH 7
 #define MOVETYPE_FOLLOW 12
@@ -269,6 +313,7 @@ trace_t SV_Trace_Toss(edict_t *ent, edict_t *ignore);      /* 0A6700 (ecx = ent,
 mleaf_t *Mod_PointInLeaf(const float *p, model_t *model);  /* 048DB0 (esi = p, edi = model) */
 byte *Mod_LeafPVS(mleaf_t *leaf, model_t *model);          /* 03CF30 (eax = leaf, edx = model) */
 void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax, ecx, edx) */
+void Q_memset(void *dest, int fill, int count);            /* 03DA50 (edx, eax, ecx) */
 void Cbuf_AddText(const char *text);                        /* 03B970 (edi = text) */
 void Cbuf_Execute(void);                                    /* 03BB50 */
 int Q_strcmp(const char *s1, const char *s2);               /* 03DBD0 (ecx, edx) */
@@ -291,15 +336,32 @@ int SV_movetest(edict_t *ent, const float *move, int relink);   /* 0A2FF0 (ebx =
 int SV_movestep(edict_t *ent, const float *move, int relink);   /* 0A3240 (ebx = ent) */
 int SV_CheckBottom(edict_t *ent);                           /* 0A2CD0 */
 int SV_PointContents(const float *p);                       /* 0B7DC0 (eax = p) */
+void SV_ClearFrames(void *frames);                          /* 0956E0 */
+void SV_ExtractFromUserinfo(client_t *cl);                  /* 09E6C0 */
+void SV_RunCmd(usercmd_t *ucmd, int random_seed);          /* 0A9550 */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
 
+edict_t *EDICT_NUM(int n);                                  /* 07BA30 (esi = n); inlined in most callers */
 int NUM_FOR_EDICT(const edict_t *e);                        /* 07BA60 (ecx = e); inlined in most callers */
 
 /* the MSG_Write functions, inlined in the original */
 static inline void MSG_WriteByte(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 static inline void MSG_WriteShort(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 2); buf[0] = c & 0xFF; buf[1] = c >> 8; }
+/* Q_strncpy, inlined by the original */
+static inline void Q_strncpy_inl(char *dest, const char *src, int count)
+{
+    if (*src) {
+        while (count--) {
+            *dest++ = *src++;
+            if (!*src) break;
+        }
+        if (count <= 0) return;
+    }
+    *dest = 0;
+}
+
 #define MSG_WriteChar MSG_WriteByte
 static inline void MSG_WriteCoord(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * 8.0f)); }
 

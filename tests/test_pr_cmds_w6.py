@@ -429,3 +429,29 @@ CASES += [
     dict(orig=0x079B70, new='PF_setview_I', args=_setview, out=CL_OUT2, n=50),
     dict(orig=0x079C40, new='PF_crosshairangle_I', args=_crosshair, out=CL_OUT2, n=200),
 ]
+def _fakeclient(r, u):
+    edicts(r, u); s = Strs(u); n = r.randrange(0, 5); wr(u, G_CLIENTS, 'Ii', CLIENTS, n)
+    for i in range(NCL):
+        u.mem_write(cl(i), bytes(r.randrange(256) for _ in range(0x40)))
+        wr(u, cl(i), '4i', *[1 if r.random() < 0.6 else 0 for _ in range(4)])
+        wr(u, cl(i) + 0x3598, 'I', r.choice([0, 0x777]))
+    wr(u, G_PRSTRINGS, 'I', STR - 0x100); wr(u, 0x3791E8, 'i', r.randrange(100))
+    Stubs(u).add(0x0956E0, ['s0']).add(0x065760, ['s0', 's1$', 's2$', 's3']).add(0x09E6C0, ['s0']).add(0x040790, ['s0$'])
+    return [s.add(r.choice(['bot', 'Bot with a very long name that does not fit', '']))]
+FC_OUT = [(cl(i), 0x5010, 'bytes') for i in range(NCL)] + edict_out(0, 6) + [(0x3791E8, 4, 'bytes'), logout(8)]
+def _runplayermove(r, u):
+    edicts(r, u); clients(r, u)
+    wr(u, 0x6CE0E0, 'd', r.uniform(0, 0.1)); wr(u, 0x5EF7D0, 'd', r.uniform(0, 1000))
+    wr(u, 0x5EF7A4, 'I', 0x4444); wr(u, 0x6CDFEC, 'I', 0x5555)
+    def fn(uc, regs, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        uc.mem_write(MISC + 0x500, bytes(uc.mem_read(p, 0x34)) + bytes(uc.mem_read(0x6CDFEC, 4)) + bytes(uc.mem_read(0x5EF7A4, 4)) + bytes(uc.mem_read(0x552C34, 4)))
+    Stubs(u).add(0x0A9550, ['s1'], fn=fn)
+    return [ed(r.randrange(1, 5)), vec(r, u, V, -180, 180), F(r.uniform(-400, 400)), F(r.uniform(-400, 400)), F(r.uniform(-400, 400)),
+            r.randrange(0x10000), r.randrange(256), r.randrange(256)]
+RPM_OUT = [(cl(i), 0x5010, 'bytes') for i in range(NCL)] + [(MISC + 0x500, 0x40, 'bytes'), (0x6CDFEC, 4, 'bytes'), (0x5EF7A4, 4, 'bytes'), logout(1)]
+CASES += [
+    dict(orig=0x079D70, new='PF_CreateFakeClient_I', args=_fakeclient, ret='eax', out=FC_OUT, n=100),
+    dict(orig=0x079FB0, new='PF_RunPlayerMove_I', args=_runplayermove, out=RPM_OUT, n=100),
+    dict(orig=0x07BA30, new='EDICT_NUM', args=lambda r, u: (edicts(r, u, rnd=False), [r.randrange(NED)])[1], orig_regs={'esi': 0}, ret='eax', n=20),
+]

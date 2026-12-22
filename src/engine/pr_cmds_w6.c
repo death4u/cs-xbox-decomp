@@ -618,19 +618,6 @@ edict_t *PF_find_Shared(int eStartSearchAfter, int iFieldOffset, const char *psz
     return sv_edicts;
 }
 
-/* Q_strncpy, inlined by the original */
-static inline void Q_strncpy_inl(char *dest, const char *src, int count)
-{
-    if (*src) {
-        while (count--) {
-            *dest++ = *src++;
-            if (!*src) break;
-        }
-        if (count <= 0) return;
-    }
-    *dest = 0;
-}
-
 /* 078010: iGetIndex (ecx = pszField): the entvars offset of a string field, -1 when it has none */
 int iGetIndex(const char *pszField)
 {
@@ -995,4 +982,68 @@ void PF_crosshairangle_I(const edict_t *clientent, float pitch, float yaw)
     MSG_WriteByte(&client->netchan_message, svc_crosshairangle);
     MSG_WriteChar(&client->netchan_message, Q_ftol(pitch * 5.0f));
     MSG_WriteChar(&client->netchan_message, Q_ftol(yaw * 5.0f));
+}
+
+/* 079D70: PF_CreateFakeClient_I (pfnCreateFakeClient): a bot in the first free client slot, NULL when full */
+edict_t *PF_CreateFakeClient_I(const char *netname)
+{
+    client_t *fakeclient = svs_clients;
+    int i;
+    for (i = 0; i < svs_maxclients; i++, fakeclient++)
+        if (!fakeclient->active && !fakeclient->spawned && !fakeclient->connected) break;
+    if (i == svs_maxclients) return 0;
+    edict_t *ent = EDICT_NUM(i + 1);
+    if (fakeclient->frames) SV_ClearFrames(&fakeclient->frames);
+    Q_memset(fakeclient, 0, sizeof(client_t));
+    fakeclient->resourcesneeded.pPrev = fakeclient->resourcesneeded.pNext = &fakeclient->resourcesneeded;
+    fakeclient->resourcesonhand.pPrev = fakeclient->resourcesonhand.pNext = &fakeclient->resourcesonhand;
+    Q_strncpy_inl(fakeclient->name, netname, sizeof(fakeclient->name));
+    fakeclient->userid = g_userid++;
+    fakeclient->name[sizeof(fakeclient->name) - 1] = 0;
+    fakeclient->active = 1;
+    fakeclient->spawned = 1;
+    fakeclient->fully_connected = 1;
+    fakeclient->connected = 1;
+    fakeclient->uploading = 0;
+    fakeclient->edict = ent;
+    fakeclient->fakeclient = 1;
+    ent->v.netname = fakeclient->name - pr_strings;
+    ent->v.pContainingEntity = ent;
+    ent->v.flags = FL_FAKECLIENT | FL_CLIENT;
+    Info_SetValueForKey(fakeclient->userinfo, "name", netname, 256);
+    Info_SetValueForKey(fakeclient->userinfo, "model", "gordon", 256);
+    Info_SetValueForKey(fakeclient->userinfo, "topcolor", "1", 256);
+    Info_SetValueForKey(fakeclient->userinfo, "bottomcolor", "1", 256);
+    fakeclient->sendinfo = 1;
+    SV_ExtractFromUserinfo(fakeclient);
+    return ent;
+}
+
+/* 079FB0: PF_RunPlayerMove_I (pfnRunPlayerMove): runs a bot's usercmd */
+void PF_RunPlayerMove_I(edict_t *fakeclient, const float *viewangles, float forwardmove, float sidemove,
+                        float upmove, unsigned short buttons, byte impulse, byte msec)
+{
+    usercmd_t cmd;
+    edict_t *oldplayer = sv_player;
+    client_t *oldclient = host_client;
+    int entnum = NUM_FOR_EDICT(fakeclient);
+    host_client = &svs_clients[entnum - 1];
+    sv_player = fakeclient;
+    host_client->svtimebase = (host_frametime + sv_time) - (xreal)msec * 0.001;
+    Q_memset(&cmd, 0, sizeof(cmd));
+    cmd.lightlevel = 0;
+    cmd.viewangles[0] = viewangles[0];
+    cmd.viewangles[1] = viewangles[1];
+    cmd.viewangles[2] = viewangles[2];
+    cmd.forwardmove = forwardmove;
+    cmd.sidemove = sidemove;
+    cmd.upmove = upmove;
+    cmd.buttons = buttons;
+    cmd.impulse = impulse;
+    cmd.msec = msec;
+    pmove = g_svmove;
+    SV_RunCmd(&cmd, 0);
+    host_client->lastcmd = cmd;
+    host_client = oldclient;
+    sv_player = oldplayer;
 }
