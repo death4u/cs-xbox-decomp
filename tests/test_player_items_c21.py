@@ -10,7 +10,7 @@ def _td(e):
     e.virtual(g, 'CHalfLifeMultiplay', 'FPlayerCanTakeDamage', B(e, 0.8)); e.virtual(g, 'CHalfLifeMultiplay', 'IsMultiplayer', B(e))
     gun = e.ent(); e.wi(gun + 0xB8, e.r.randrange(1, 31)); e.wu(q + 0x614, e.r.choice([gun, gun, gun, gun, 0])); s = e.alloc(0x60); e.wu(s, e.vtable('CShotStats', 8)); e.wu(0x552B08, s)
     e.set(e.pev(p), 'entvars_t', velocity=vec(e, e.r.choice([100, 400])), armorvalue=e.r.choice([0.0, 100.0, 100.0, 5.0, 2.0, 37.5]), weapons=e.r.choice([0, 0, 4]), health=e.r.choice([100.0, 30.0, 50.0]), flags=e.r.choice([8, 8, 0x4008]))
-    kind = e.r.choice([0, 0, 0, 0, 2, 2, 2, 0x20, 0x4000, 0x40, 0x1000000, 0x1000000, 0x1000000, 0x1000040, 0x10002])
+    kind = e.r.choice([0, 0, 0, 0, 2, 2, 2, 0x20, 0x4000, 0x40, 0x1000000, 0x1000000, 0x1000000, 0x1000040, 0x1018000, 0x10002])
     e.set(p, 'CBasePlayer', m_LastHitGroup=e.r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8]), m_iKevlar=e.r.choice([0, 1, 2, 2]), m_bIsVIP=B(e, 0.2), m_flDisplayHistory=e.r.choice([0, 0, 0x200]), m_bitsDamageType=1, m_rgbTimeBasedDamage=[5] * 8)
     e.set(q, 'CBasePlayer', m_flLastAttackedTeammate=t - e.r.choice([0.1, 0.5, 0.7, 5.0]))
     e.cvar(mp_friendlyfire=float(B(e)))

@@ -60,7 +60,7 @@ void CBasePlayer_PackDeadPlayerItems(CBasePlayer *self)
             const char *ammoName = g_ItemInfoArray[pBestItem->m_iId].pszAmmo1;
             CWeaponBox_PackAmmoInline(pWeaponBox, MAKE_STRING(ammoName), self->m_rgAmmo[V_CBasePlayerItem_PrimaryAmmoIndex(pBestItem)]);
         }
-        if (!g_fClientSide) g_engfuncs.pfnSetModel(ENT(pWeaponBox->pev), modelName);
+        if (!g_bClientDllCall) g_engfuncs.pfnSetModel(ENT(pWeaponBox->pev), modelName);
     }
     CBasePlayer_RemoveAllItems(self, TRUE);
 }
@@ -96,7 +96,7 @@ void CBasePlayer_RemoveAllItems(CBasePlayer *self, int removeSuit)
 {
     int bKillProgBar = FALSE;
     g_bTutorialBoughtAmmo = g_bTutorialBoughtPrimary = g_bTutorialBoughtEquipment = FALSE;
-    if (g_fClientSide) return;
+    if (g_bClientDllCall) return;
 
     if (self->m_bHasDefuser) {
         self->m_bHasDefuser = FALSE;
@@ -145,7 +145,7 @@ void CBasePlayer_RemoveAllItems(CBasePlayer *self, int removeSuit)
 /* 119050: CBasePlayer_SetBombIcon */
 void CBasePlayer_SetBombIcon(CBasePlayer *self, int bFlash)
 {
-    if (g_fClientSide) return;
+    if (g_bClientDllCall) return;
     if (self->m_bHasC4) {
         MESSAGE_BEGIN(MSG_ONE, gmsgStatusIcon, NULL, ENT(self->pev));
         WRITE_BYTE(bFlash ? STATUSICON_FLASH : STATUSICON_SHOW);

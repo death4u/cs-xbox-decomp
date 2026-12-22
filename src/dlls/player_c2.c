@@ -141,7 +141,7 @@ void CBasePlayer_SetPlayerModel(CBasePlayer *self)
 /* 117250: CBasePlayer_Radio */
 void CBasePlayer_Radio(CBasePlayer *self, const char *msg_id, const char *msg_verbose, int floodCheck)
 {
-    if (g_fClientSide || !V_CBaseEntity_IsPlayer(self)) return;
+    if (g_bClientDllCall || !V_CBaseEntity_IsPlayer(self)) return;
     if (floodCheck) {
         if (self->m_flRadioFloodTime != 0 && (xreal)gpGlobals->time - self->m_flRadioFloodTime < 5.0f) return;
         self->m_flRadioFloodTime = gpGlobals->time;
@@ -155,7 +155,7 @@ void CBasePlayer_Radio(CBasePlayer *self, const char *msg_id, const char *msg_ve
             if (pPlayer->pev->deadflag == DEAD_NO && pPlayer->m_iTeam == self->m_iTeam && !pPlayer->m_bIgnoreRadio) {
                 if (msg_verbose) {
                     const char *name = STRING(self->pev->netname);
-                    if (!g_fClientSide) {
+                    if (!g_bClientDllCall) {
                         MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(pEntity->pev));
                         WRITE_BYTE(HUD_PRINTTALK);
                         WRITE_STRING("#Game_radio");
@@ -223,7 +223,7 @@ int TrainSpeed(int iSpeed, int iMax)
 /* 1176E0: CBasePlayer_DeathSound */
 void CBasePlayer_DeathSound(CBasePlayer *self)
 {
-    if (g_fClientSide) return;
+    if (g_bClientDllCall) return;
     switch (g_engfuncs.pfnRandomLong(1, 4)) {
     case 1: EmitVoice(self, "player/die1.wav"); break;
     case 2: EmitVoice(self, "player/die2.wav"); break;
@@ -235,7 +235,7 @@ void CBasePlayer_DeathSound(CBasePlayer *self)
 /* 1177C0: CBasePlayer_TakeHealth */
 int CBasePlayer_TakeHealth(CBasePlayer *self, float flHealth, int bitsDamageType)
 {
-    if (g_fClientSide) return 0;
+    if (g_bClientDllCall) return 0;
     return CBaseMonster_TakeHealth((CBaseMonster *)self, flHealth, bitsDamageType);
 }
 
@@ -243,7 +243,7 @@ int CBasePlayer_TakeHealth(CBasePlayer *self, float flHealth, int bitsDamageType
 float *CBasePlayer_GetGunPosition(CBasePlayer *self, float *result)
 {
     entvars_t *pev = self->pev;
-    if (g_fClientSide) return ClientSide_GetGunPosition(result, pev->origin[0], pev->origin[1], pev->origin[2]);
+    if (g_bClientDllCall) return ClientSide_GetGunPosition(result, pev->origin[0], pev->origin[1], pev->origin[2]);
     for (int i = 0; i < 3; i++) result[i] = pev->view_ofs[i] + pev->origin[i];
     return result;
 }
@@ -252,7 +252,7 @@ float *CBasePlayer_GetGunPosition(CBasePlayer *self, float *result)
 void CBasePlayer_TraceAttack(CBasePlayer *self, entvars_t *pevAttacker, float flDamage, float vecDirX, float vecDirY, float vecDirZ,
                              TraceResult *ptr, int bitsDamageType)
 {
-    if (g_fClientSide) return;
+    if (g_bClientDllCall) return;
     CBasePlayer *pAttacker = (CBasePlayer *)CBaseEntity_InstanceVars(pevAttacker);
     int bShouldBleed = TRUE, bShouldSpark = FALSE;
     if (g_engfuncs.pfnCVarGetFloat("mp_friendlyfire") == 0 && self->m_iTeam == pAttacker->m_iTeam) bShouldBleed = FALSE;
@@ -407,7 +407,7 @@ int CBasePlayer_TakeDamage(CBasePlayer *self, entvars_t *pevInflictor, entvars_t
     int bTeamAttack = FALSE, armorHit = 0, damage;
     CBasePlayer *pAttack = NULL;
 
-    if (g_fClientSide) return 0;
+    if (g_bClientDllCall) return 0;
     if (self->m_LastHitGroup == HITGROUP_SHIELD && !(bitsDamageType & (DMG_EXPLOSION | DMG_BLAST))) return 0;
     if (bitsDamageType & (DMG_EXPLOSION | DMG_BLAST | DMG_FALL)) self->m_LastHitGroup = HITGROUP_GENERIC;
     if (pev->weapons & (1 << WEAPON_SHIELDGUN)) flShieldRatio = 0.2f;
@@ -481,7 +481,7 @@ int CBasePlayer_TakeDamage(CBasePlayer *self, entvars_t *pevInflictor, entvars_t
                     CBasePlayer *pPlayer = GetClassPtr_CBasePlayer(pEntity->pev);
                     if (pPlayer->m_iTeam != self->m_iTeam) continue;
                     const char *name = STRING(pAttack->pev->netname);
-                    if (g_fClientSide) continue;
+                    if (g_bClientDllCall) continue;
                     MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(pPlayer->pev));
                     WRITE_BYTE(HUD_PRINTTALK);
                     WRITE_STRING("#Game_teammate_attack");

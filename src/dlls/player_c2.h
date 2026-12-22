@@ -9,7 +9,7 @@ typedef struct cvar_c2_s { const char *name, *string; int flags; float value; st
 #endif
 typedef struct { int iSlot, iPosition; const char *pszAmmo1; int iMaxAmmo1; const char *pszAmmo2; int iMaxAmmo2; const char *pszName; int iMaxClip, iId, iFlags, iWeight; } ItemInfo;
 /* the weapon code also runs on the client side (view model prediction); game logic is skipped then */
-GLOBAL(int, g_fClientSide);                      /* 7D6D4C */
+GLOBAL(int, g_bClientDllCall);                      /* 7D6D4C */
 
 enum { UNASSIGNED, TERRORIST, CT, SPECTATOR };
 enum { MODEL_UNASSIGNED, MODEL_URBAN, MODEL_TERROR, MODEL_LEET, MODEL_ARCTIC, MODEL_GSG9, MODEL_GIGN, MODEL_SAS, MODEL_GUERILLA, MODEL_VIP };
