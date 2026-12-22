@@ -158,7 +158,7 @@ typedef struct {
     int iHitgroup;
 } TraceResult;
 
-typedef struct sizebuf_s { const char *buffername; int flags; byte *data; int maxsize; int cursize; } sizebuf_t;
+typedef struct sizebuf_s { const char *buffername; unsigned short flags; byte *data; int maxsize; int cursize; } sizebuf_t;
 #define FSB_ALLOWOVERFLOW 1
 #define FSB_OVERFLOWED 2
 
@@ -190,7 +190,8 @@ typedef struct client_s {
     qboolean fully_connected;       /* +008 */
     qboolean connected;             /* +00C */
     qboolean uploading;             /* +010 */
-    PADTO(0x014, 0x07C);
+    qboolean hasusrmsgs;            /* +014 */
+    PADTO(0x018, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
     PADTO(0x090, 0x2548);
     qboolean fakeclient;            /* +2548 */
@@ -198,7 +199,8 @@ typedef struct client_s {
     usercmd_t lastcmd;              /* +2550 */
     PADTO(0x2584, 0x25B8);
     double svtimebase;              /* +25B8 */
-    PADTO(0x25C0, 0x3598);
+    sizebuf_t datagram;             /* +25C0 */
+    PADTO(0x25D4, 0x3598);
     void *frames;                   /* +3598 */
     PADTO(0x359C, 0x4B9C);
     edict_t *edict;                 /* +4B9C */
@@ -221,6 +223,22 @@ _Static_assert(sizeof(client_t) == 0x5010, "client_t");
 typedef struct event_s { unsigned short index; const char *filename; int filesize; const char *pszScript; } event_t;
 #define ss_loading 1
 #define RES_FATALIFMISSING 1
+
+typedef struct UserMsg_s { int iMsg, iSize; char szName[16]; struct UserMsg_s *next; } UserMsg;
+#define MSG_BROADCAST 0
+#define MSG_ONE 1
+#define MSG_ALL 2
+#define MSG_INIT 3
+#define MSG_PVS 4
+#define MSG_PAS 5
+#define MSG_PVS_R 6
+#define MSG_PAS_R 7
+#define MSG_ONE_UNRELIABLE 8
+#define MSG_SPEC 9
+#define MSG_FL_PVS 2
+#define MSG_FL_PAS 4
+#define svc_startofusermessages 55
+#define MAX_USER_MSG_DATA 192
 
 /* server state (sv, svs) */
 GLOBAL(globalvars_t, gGlobalVariables);     /* 63B000 */
@@ -257,6 +275,16 @@ GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(sizebuf_t, sv_reliable_datagram);    /* 62C3E4 sv.reliable_datagram */
+GLOBAL(sizebuf_t, sv_multicast);            /* 62D398 sv.multicast */
+GLOBAL(sizebuf_t, sv_spectator);            /* 62D7AC sv.spectator */
+GLOBAL(UserMsg *, sv_gpUserMsgs);           /* 551F2C */
+GLOBAL(sizebuf_t, gMsgBuffer);              /* 3789B0 the message the game DLL is writing */
+GLOBAL(qboolean, gMsgStarted);              /* 551EBC */
+GLOBAL(int, gMsgType);                      /* 551EB8 */
+GLOBAL(edict_t *, gMsgEntity);              /* 551EB0 */
+GLOBAL(int, gMsgDest);                      /* 551EB4 */
+GLOBAL(vec3_t, gMsgOrigin);                 /* 49EEA8 */
 GLOBAL(int, g_userid);                      /* 3791E8 */
 GLOBAL(edict_t *, sv_player);               /* 5EF7A4 */
 GLOBAL(double, host_frametime);             /* 6CE0E0 */
@@ -339,6 +367,7 @@ int SV_PointContents(const float *p);                       /* 0B7DC0 (eax = p) 
 void SV_ClearFrames(void *frames);                          /* 0956E0 */
 void SV_ExtractFromUserinfo(client_t *cl);                  /* 09E6C0 */
 void SV_RunCmd(usercmd_t *ucmd, int random_seed);          /* 0A9550 */
+void SV_Multicast(edict_t *ent, const float *origin, int to, int reliable);   /* 096330 (ecx = origin) */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
@@ -363,6 +392,7 @@ static inline void Q_strncpy_inl(char *dest, const char *src, int count)
 }
 
 #define MSG_WriteChar MSG_WriteByte
+static inline void SZ_Write(sizebuf_t *buf, const void *data, int length) { Q_memcpy(SZ_GetSpace(buf, length), data, length); }
 static inline void MSG_WriteCoord(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * 8.0f)); }
 
 #ifdef XREAL_X87

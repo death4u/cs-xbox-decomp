@@ -30,6 +30,7 @@ T = [
     ('SV_movestep', 0x0A3240, ['ebx', 's', 's'], False),
     ('SV_PointContents', 0x0B7DC0, ['eax'], False),
     ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
+    ('SV_Multicast', 0x096330, ['s', 'ecx', 's', 's'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

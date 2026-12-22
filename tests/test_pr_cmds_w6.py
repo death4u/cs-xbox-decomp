@@ -455,3 +455,50 @@ CASES += [
     dict(orig=0x079FB0, new='PF_RunPlayerMove_I', args=_runplayermove, out=RPM_OUT, n=100),
     dict(orig=0x07BA30, new='EDICT_NUM', args=lambda r, u: (edicts(r, u, rnd=False), [r.randrange(NED)])[1], orig_regs={'esi': 0}, ret='eax', n=20),
 ]
+GMB = 0x3789B0
+def _msgbuf(r, u, started=1):
+    sizebuf(u, GMB, BUF + 0x600, 0x100, r.randrange(0, 8), 1); wr(u, 0x551EBC, 'i', started)
+def _wbyte(r, u): _msgbuf(r, u); return [r.randrange(-300, 300)]
+def _wlong(r, u): _msgbuf(r, u); return [r.randrange(-2**31, 2**31)]
+def _wfloat(r, u): _msgbuf(r, u); return [F(r.uniform(-4000, 4000))]
+def _wstring(r, u): _msgbuf(r, u); s = Strs(u); return [s.add(r.choice(['', 'hello', 'abc def']))]
+MB_OUT = [(GMB, 0x14, 'bytes'), (BUF + 0x600, 0x20, 'bytes')]
+def _destparm(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', 4); wr(u, 0x551EB0, 'I', ed(r.randrange(1, 5)))
+    Stubs(u).add(0x05BD30, ['s0$']); return [r.choice([0, 1, 2, 3, 4, 5, 8, 9, 6, 10])]
+def _msgbegin(r, u):
+    edicts(r, u); _msgbuf(r, u, 0); wr(u, 0x3789B4, 'I', 0xFFFF0002); vec(r, u, 0x49EEA8)
+    d = r.choice([0, 1, 2, 4, 5, 8, 9])
+    return [d, r.randrange(1, 100), r.choice([0, vec(r, u, V)]), ed(3) if d in (1, 8) else 0]
+MBEG_OUT = [(0x551EB0, 0x10, 'bytes'), (0x49EEA8, 12, 'bytes'), (GMB, 0x14, 'bytes')]
+def _msgend(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', 4)
+    for i in range(NCL): wr(u, cl(i), '6i', *[r.choice([0, 1, 1]) for _ in range(6)]); wr(u, cl(i) + 0x2548, 'i', r.choice([0, 0, 0, 1])); sizebuf(u, cl(i) + 0x25C0, BUF + 0x800 + 0x100 * i, 0x80, r.randrange(4))
+    for i in range(NED): wr(u, ed(i) + 0x224, 'I', r.choice([0, 0, 0x2000]))
+    sizebuf(u, G_DATAGRAM, r.choice([BUF + 0xC00, 0]), r.choice([0x20, 0x100]), r.randrange(0x10)); sizebuf(u, 0x62D398, BUF + 0xD00, 0x100, 0)
+    sizebuf(u, 0x62C3E4, BUF + 0xE00, 0x100, 0); sizebuf(u, G_SIGNON, BUF + 0xF00, 0x100, 0)
+    u.mem_write(BUF + 0x600, bytes(r.randrange(256) for _ in range(0x100)))
+    sizebuf(u, GMB, r.choice([BUF + 0x600, BUF + 0x600, 0]), 0x100, r.choice([0, 4, 10, 0xC8]), r.choice([1, 1, 3]))
+    wr(u, 0x551EBC, 'i', 1); d = r.choice([0, 1, 2, 3, 4, 5, 6, 7, 8]); wr(u, 0x551EB4, 'i', d)
+    wr(u, 0x551EB0, 'I', ed(r.randrange(1, 5)) if d in (1, 8) else r.choice([0, ed(7)]))
+    wr(u, 0x551EB8, 'i', r.choice([10, 60, 61, 62]))
+    um = MISC + 0x600   # user messages 60 (var), 61 (size 4), 62 not registered
+    wr(u, um, 'ii16sI', 60, -1, b'VarMsg', um + 0x20); wr(u, um + 0x20, 'ii16sI', 61, 4, b'Fixed', 0)
+    wr(u, 0x551F2C, 'I', r.choice([um, um, 0]))
+    Stubs(u).add(0x05BD30, ['s0$']).add(0x096330, ['s0', 'ecx*12', 's1', 's2'])
+    return []
+MEND_OUT = [(BUF + 0x800, 0x800, 'bytes'), (G_DATAGRAM, 0x14, 'bytes'), (0x62D398, 0x14, 'bytes'), (0x62C3E4, 0x14, 'bytes'), (G_SIGNON, 0x14, 'bytes')] + \
+           [(cl(i) + 0x7C, 0x14, 'bytes') for i in range(NCL)] + [(cl(i) + 0x25C0, 0x14, 'bytes') for i in range(NCL)] + [(0x551EBC, 4, 'bytes'), logout(3)]
+CASES += [
+    dict(orig=0x07A120, new='WriteDest_Parm', args=_destparm, orig_regs={'edi': 0}, ret='eax', out=[logout(2)], n=100),
+    dict(orig=0x07A1E0, new='PF_MessageBegin_I', args=_msgbegin, out=MBEG_OUT, n=100),
+    dict(orig=0x07A2B0, new='PF_MessageEnd_I', args=_msgend, out=MEND_OUT, n=600),
+    dict(orig=0x07A510, new='PF_WriteByte_I', args=_wbyte, out=MB_OUT, n=20),
+    dict(orig=0x07A540, new='PF_WriteChar_I', args=_wbyte, out=MB_OUT, n=20),
+    dict(orig=0x07A570, new='PF_WriteShort_I', args=_wlong, out=MB_OUT, n=20),
+    dict(orig=0x07A5B0, new='PF_WriteLong_I', args=_wlong, out=MB_OUT, n=50),
+    dict(orig=0x07A600, new='PF_WriteAngle_I', args=_wfloat, out=MB_OUT, n=200),
+    dict(orig=0x07A640, new='PF_WriteCoord_I', args=_wfloat, out=MB_OUT, n=100),
+    dict(orig=0x07A690, new='PF_WriteString_I', args=_wstring, out=MB_OUT, n=20),
+    dict(orig=0x07A6C0, new='PF_WriteEntity_I', args=_wlong, out=MB_OUT, n=20),
+]

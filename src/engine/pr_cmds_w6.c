@@ -1047,3 +1047,161 @@ void PF_RunPlayerMove_I(edict_t *fakeclient, const float *viewangles, float forw
     host_client = oldclient;
     sv_player = oldplayer;
 }
+
+/* 07A120: WriteDest_Parm (edi = dest): the buffer a message to dest goes into.  MSG_PVS_R and MSG_PAS_R are not
+ * accepted by the Xbox build. */
+sizebuf_t *WriteDest_Parm(int dest)
+{
+    int entnum;
+    switch (dest) {
+    case MSG_BROADCAST: return &sv_datagram;
+    case MSG_ONE:
+    case MSG_ONE_UNRELIABLE:
+        entnum = NUM_FOR_EDICT(gMsgEntity);
+        if (entnum < 1 || entnum > svs_maxclients) Host_Error("WriteDest_Parm: not a client");
+        if (dest == MSG_ONE) return &svs_clients[entnum - 1].netchan_message;
+        return &svs_clients[entnum - 1].datagram;
+    case MSG_ALL: return &sv_reliable_datagram;
+    case MSG_INIT: return &sv_signon;
+    case MSG_PVS:
+    case MSG_PAS: return &sv_multicast;
+    case MSG_SPEC: return &sv_spectator;
+    default:
+        Host_Error("WriteDest_Parm: bad destination=%d", dest);
+        return 0;
+    }
+}
+
+/* 07A1E0: PF_MessageBegin_I (pfnMessageBegin) */
+void PF_MessageBegin_I(int msg_dest, int msg_type, const float *pOrigin, edict_t *ed)
+{
+    if (msg_dest == MSG_ONE || msg_dest == MSG_ONE_UNRELIABLE) {
+        if (!ed) Sys_Error("MSG_ONE or MSG_ONE_UNRELIABLE with no target entity\n");
+    } else if (ed) {
+        Sys_Error("Invalid message;  cannot use broadcast message with a target entity");
+    }
+    if (gMsgStarted) Sys_Error("New message started when msg '%d' has not been sent yet", gMsgType);
+    if (msg_type == 0) Sys_Error("Tried to create a message with a bogus message type ( 0 )");
+    gMsgStarted = 1;
+    gMsgType = msg_type;
+    gMsgEntity = ed;
+    gMsgDest = msg_dest;
+    if ((msg_dest == MSG_PVS || msg_dest == MSG_PAS) && pOrigin) {
+        gMsgOrigin[0] = pOrigin[0];
+        gMsgOrigin[1] = pOrigin[1];
+        gMsgOrigin[2] = pOrigin[2];
+    }
+    gMsgBuffer.flags = FSB_ALLOWOVERFLOW;
+    gMsgBuffer.cursize = 0;
+}
+
+/* 07A2B0: PF_MessageEnd_I (pfnMessageEnd): the finished message into its destination buffer.  The Xbox build sends
+ * MSG_PVS_R as a reliable PAS multicast. */
+void PF_MessageEnd_I(void)
+{
+    qboolean MsgIsVarLength = 0;
+    if (!gMsgStarted) Sys_Error("MESSAGE_END called with no active message\n");
+    gMsgStarted = 0;
+    if (gMsgEntity && (gMsgEntity->v.flags & FL_FAKECLIENT)) return;
+    if (gMsgBuffer.flags & FSB_OVERFLOWED) {
+        Sys_Error("MESSAGE_END called, but message buffer from .dll had overflowed\n");
+        return;
+    }
+    if (gMsgType > svc_startofusermessages) {
+        UserMsg *pUserMsg = sv_gpUserMsgs;
+        while (pUserMsg && pUserMsg->iMsg != gMsgType) pUserMsg = pUserMsg->next;
+        if (!pUserMsg) return;
+        if (pUserMsg->iSize == -1) {
+            MsgIsVarLength = 1;
+            if (gMsgBuffer.cursize > MAX_USER_MSG_DATA) {
+                Host_Error("PF_MessageEnd_I:  Refusing to send user message %s of %i bytes to client, user message size limit is %i bytes\n",
+                           pUserMsg->szName, gMsgBuffer.cursize, MAX_USER_MSG_DATA);
+                return;
+            }
+        } else if (pUserMsg->iSize != gMsgBuffer.cursize) {
+            Sys_Error("User Msg '%s': %d bytes written, expected %d\n", pUserMsg->szName, gMsgBuffer.cursize, pUserMsg->iSize);
+            return;
+        }
+    }
+    sizebuf_t *pBuffer = WriteDest_Parm(gMsgDest);
+    if (gMsgDest == MSG_BROADCAST && gMsgBuffer.cursize + pBuffer->cursize > pBuffer->maxsize) return;
+    if (!pBuffer->data) return;
+    if (gMsgType > svc_startofusermessages && (gMsgDest == MSG_ONE || gMsgDest == MSG_ONE_UNRELIABLE)) {
+        int entnum = NUM_FOR_EDICT(gMsgEntity);
+        if (entnum < 1 || entnum > svs_maxclients) Host_Error("WriteDest_Parm: not a client");
+        client_t *client = &svs_clients[entnum - 1];
+        if (!client->hasusrmsgs) return;
+        if (!client->active && !client->spawned) return;
+        if (client->fakeclient) return;
+    }
+    MSG_WriteByte(pBuffer, gMsgType);
+    if (MsgIsVarLength) MSG_WriteByte(pBuffer, gMsgBuffer.cursize);
+    if (gMsgBuffer.data) SZ_Write(pBuffer, gMsgBuffer.data, gMsgBuffer.cursize);
+    switch (gMsgDest) {
+    case MSG_PVS: SV_Multicast(gMsgEntity, gMsgOrigin, MSG_FL_PVS, 0); break;
+    case MSG_PAS: SV_Multicast(gMsgEntity, gMsgOrigin, MSG_FL_PAS, 0); break;
+    case MSG_PVS_R: SV_Multicast(gMsgEntity, gMsgOrigin, MSG_FL_PAS, 1); break;
+    case MSG_PAS_R: SV_Multicast(gMsgEntity, gMsgOrigin, MSG_FL_PAS, 1); break;
+    }
+}
+
+/* 07A510: PF_WriteByte_I (pfnWriteByte) */
+void PF_WriteByte_I(int iValue)
+{
+    if (!gMsgStarted) Sys_Error("WRITE_BYTE called with no active message\n");
+    MSG_WriteByte(&gMsgBuffer, iValue);
+}
+
+/* 07A540: PF_WriteChar_I (pfnWriteChar) */
+void PF_WriteChar_I(int iValue)
+{
+    if (!gMsgStarted) Sys_Error("WRITE_CHAR called with no active message\n");
+    MSG_WriteChar(&gMsgBuffer, iValue);
+}
+
+/* 07A570: PF_WriteShort_I (pfnWriteShort) */
+void PF_WriteShort_I(int iValue)
+{
+    if (!gMsgStarted) Sys_Error("WRITE_SHORT called with no active message\n");
+    MSG_WriteShort(&gMsgBuffer, iValue);
+}
+
+/* 07A5B0: PF_WriteLong_I (pfnWriteLong) */
+void PF_WriteLong_I(int iValue)
+{
+    if (!gMsgStarted) Sys_Error("PF_WriteLong_I called with no active message\n");
+    byte *buf = SZ_GetSpace(&gMsgBuffer, 4);
+    buf[0] = iValue & 0xFF;
+    buf[1] = (iValue >> 8) & 0xFF;
+    buf[2] = (iValue >> 16) & 0xFF;
+    buf[3] = iValue >> 24;
+}
+
+/* 07A600: PF_WriteAngle_I (pfnWriteAngle) */
+void PF_WriteAngle_I(float flValue)
+{
+    if (!gMsgStarted) Sys_Error("PF_WriteAngle_I called with no active message\n");
+    byte *buf = SZ_GetSpace(&gMsgBuffer, 1);
+    buf[0] = Q_ftol(flValue * (256.0f / 360.0f));
+}
+
+/* 07A640: PF_WriteCoord_I (pfnWriteCoord) */
+void PF_WriteCoord_I(float flValue)
+{
+    if (!gMsgStarted) Sys_Error("PF_WriteCoord_I called with no active message\n");
+    MSG_WriteCoord(&gMsgBuffer, flValue);
+}
+
+/* 07A690: PF_WriteString_I (pfnWriteString) */
+void PF_WriteString_I(const char *sz)
+{
+    if (!gMsgStarted) Sys_Error("PF_WriteString_I called with no active message\n");
+    MSG_WriteString(&gMsgBuffer, sz);
+}
+
+/* 07A6C0: PF_WriteEntity_I (pfnWriteEntity) */
+void PF_WriteEntity_I(int iValue)
+{
+    if (!gMsgStarted) Sys_Error("PF_WriteEntity_I called with no active message\n");
+    MSG_WriteShort(&gMsgBuffer, iValue);
+}
