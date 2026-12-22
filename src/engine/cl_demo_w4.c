@@ -223,3 +223,51 @@ void CL_ReadDemoSound(void)
     FS_Read(&pitch, 4, cls_demofile);
     CL_DemoPlaySound(channel, sample, attenuation, volume, flags, pitch);
 }
+
+/* 020950: CL_WriteDemoEvent - an event and its 0x48-byte event_args_t */
+void CL_WriteDemoEvent(int flags, int idx, float delay, const void *eargs)
+{
+    if (!cls_demofile) return;
+    CL_WriteDemoCmdHeader(dem_event);
+    FS_Write(&flags, 4, cls_demofile);
+    FS_Write(&idx, 4, cls_demofile);
+    FS_Write(&delay, 4, cls_demofile);
+    FS_Write(eargs, 0x48, cls_demofile);
+}
+
+void CL_QueueEvent(int flags, int index, float delay, void *pargs); /* 031390 (ebx = flags) */
+
+/* 020A50: CL_ReadDemoEvent (untested: CL_QueueEvent takes flags in ebx) */
+void CL_ReadDemoEvent(void)
+{
+    unsigned char eargs[0x48];
+    int flags, idx;
+    float delay;
+    FS_Read(&flags, 4, cls_demofile);
+    FS_Read(&idx, 4, cls_demofile);
+    FS_Read(&delay, 4, cls_demofile);
+    FS_Read(eargs, sizeof(eargs), cls_demofile);
+    CL_QueueEvent(flags, idx, delay, eargs);
+}
+
+GLOBAL(FileHandle_t, cls_demoheader);     /* 785470: the startup segment being recorded */
+GLOBAL(demo_info_t, g_currentDemoInfo);   /* 7D6600: g_demoRefParams.. g_demoViewmodel with a time in front */
+typedef struct sizebuf_s { const char *buffername; int flags; unsigned char *data; int maxsize; int cursize; } sizebuf_t;
+
+/* 020B80: CL_WriteDemoStartup (ebx = msg) - the part of msg from start on into the demo's startup segment */
+void CL_WriteDemoStartup(int start, sizebuf_t *msg)
+{
+    if (!cls_demoheader) return;
+    int len = msg->cursize - start;
+    if (len <= 0) return;
+    unsigned char c = 0;
+    FS_Write(&c, 1, cls_demoheader);
+    float f = realtime - cls_demostarttime;
+    FS_Write(&f, 4, cls_demoheader);
+    int frame = host_framecount - cls_demostartframe;
+    FS_Write(&frame, 4, cls_demoheader);
+    FS_Write(&g_currentDemoInfo, sizeof(demo_info_t), cls_demoheader);
+    CL_WriteDemoSequence(cls_demoheader);
+    FS_Write(&len, 4, cls_demoheader);
+    FS_Write(msg->data + start, len, cls_demoheader);
+}

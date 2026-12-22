@@ -44,3 +44,13 @@ from w4util import patch_heap
 def _rcmd(r, u):
     common(r, u); patch_heap(u); u.mem_write(SCRATCH, ('xyz'[:r.randrange(4)] + 'abcdef'[:r.randrange(3)]).encode() + b'\0'); return [SCRATCH]
 CASES += [dict(orig=0x020370, new='CL_RecordCommand', args=_rcmd, orig_regs={'eax': 0}, out=FSOUT + [(0x0C00B000, 8, 'bytes')], n=50)]
+def _wev(r, u):
+    common(r, u); u.mem_write(SCRATCH, RND(r, 0x48)); return [r.randrange(4), r.randrange(100), struct.unpack('<I', struct.pack('<f', r.uniform(0, 2)))[0], SCRATCH]
+CASES += [dict(orig=0x020950, new='CL_WriteDemoEvent', args=_wev, out=FSOUT, n=50)]
+def _wstart(r, u):
+    common(r, u); u.mem_write(0x785470, struct.pack('<I', r.choice([0, 0x5678, 0x5678])))
+    u.mem_write(0x7D6600, RND(r, 0x1B4))
+    u.mem_write(SCRATCH + 0x100, RND(r, 0x100)); n = r.randrange(0, 0x100)
+    u.mem_write(SCRATCH, struct.pack('<5I', 0, 0, SCRATCH + 0x100, 0x100, n))
+    return [r.randrange(0, 0x100), SCRATCH]
+CASES += [dict(orig=0x020B80, new='CL_WriteDemoStartup', args=_wstart, orig_regs={'ebx': 1}, out=FSOUT[:1] + [(0x0C007000, 0x600, 'bytes')], n=100)]
