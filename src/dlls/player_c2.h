@@ -212,7 +212,7 @@ void BuyZoneIcon_Clear(CBasePlayer *player);
 void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib);
 int IsBombCarrier(CBasePlayer *player);
 void CBasePlayer_PlayerDeathThink(CBasePlayer *self);
-void CBasePlayer_DropPlayerItem(const char *pszItemName, CBasePlayer *self, int bForced);
+void CBasePlayer_DropPlayerItem(CBasePlayer *self, const char *pszItemName, int bForced);
 
 void CBasePlayer_WaterMove(CBasePlayer *self);
 int CBasePlayer_IsOnLadder(CBasePlayer *self);

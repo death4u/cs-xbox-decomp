@@ -153,7 +153,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
     self->m_bNotKilled = FALSE;
     if (self->m_bHasC4 == TRUE) {
         if (g_pGameRules->m_iBombsExplode == 0) {
-            CBasePlayer_DropPlayerItem("weapon_c4", self, TRUE);
+            CBasePlayer_DropPlayerItem(self, "weapon_c4", TRUE);
             CBasePlayer_SetProgressBarTime(self, 0);
         } else {     /* Xbox rule: the bomb goes off with its carrier */
             ExplosionCreate(pev->origin, pev->angles, NULL, g_pGameRules->m_iBombMagnitude, TRUE, 1.0f);

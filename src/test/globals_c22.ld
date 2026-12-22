@@ -53,3 +53,7 @@ PROVIDE(CItemAssaultSuit_vtbl = 0x348750);
 PROVIDE(CItemThighPack_vtbl = 0x348350);
 PROVIDE(gEvilImpulse101 = 0x527A90);
 PROVIDE(gSkillData_batteryCapacity = 0x542B1C);
+PROVIDE(CBubbling_m_SaveData = 0x37C184);
+PROVIDE(CLightning_m_SaveData = 0x37C1B8);
+PROVIDE(gMultiDamage = 0x5283D8);
+PROVIDE(atof = 0x22C555);

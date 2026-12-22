@@ -16,7 +16,7 @@ class CHalfLifeMultiplay
   0x38 int m_iRoundTimeSecs
   0xA1 unsigned char m_bRoundTimerStopped
 
-class CCSBot : CBasePlayer
+class CCSBot : CBot
   0x950 float m_blindUntilTime
 virtual CBasePlayer 86 i IsBot
 

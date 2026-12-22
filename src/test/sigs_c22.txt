@@ -29,7 +29,7 @@
 129D80 SaveWriteFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
 129DB0 SaveReadFields v c s:p:pSaveData s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
 129DE0 EHANDLE_Get p c ecx:p:self
-129E00 EHANDLE_Set v c edx:p:self eax:p:entity
+129E00 EHANDLE_Set p c edx:p:self eax:p:entity
 129E30 EHANDLE_IsValid i c edx:p:self
 129E60 CBaseEntity_TakeHealth i r ecx:p:self s:f:health s:i:bitsDamageType
 129EE0 CBaseEntity_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
@@ -98,3 +98,47 @@
 12B5A0 CItemThighPack_Spawn v r ecx:p:self
 12B5E0 CItemThighPack_Precache v r ecx:p:self
 12B600 CItemThighPack_MyTouch i r ecx:p:self s:p:player
+12BB60 CBubbling_Save i r ecx:p:self s:p:save
+12BBC0 CBubbling_Restore i r ecx:p:self s:p:restore
+12C4F0 CLightning_Save i r ecx:p:self s:p:save
+12C550 CLightning_Restore i r ecx:p:self s:p:restore
+# effects.cpp
+102CE0 ENTINDEX_short i c eax:p:entity
+18E020 ClientSide_TraceLine v c ebx:v:start edx:v:end eax:p:tr
+14B810 UTIL_DecalTrace v c edi:p:pTrace eax:i:decalNumber
+14B9B0 UTIL_Sparks v c esi:v:position
+14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
+1368D0 ApplyMultiDamage v c s:p:pevInflictor s:p:pevAttacker
+12BBF0 CBubbling_Spawn v r ecx:p:self
+12BD00 CBubbling_Precache v r ecx:p:self
+12BD30 CBubbling_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12BDA0 CBubbling_KeyValue v r ecx:p:self s:p:pkvd
+12BE60 CBubbling_FizzThink v r ecx:p:self
+12B9E0 CBeam_ObjectCaps i r ecx:p:self
+12BA00 CBaseEntity_SetTransparency v r eax:p:self edx:i:rendermode s:i:r s:i:g s:i:b s:i:a s:i:fx
+12BA50 CBeam_Center p r ecx:p:self s:o:result
+12BB10 CBeam_BeamDamageInstant v r eax:p:self s:p:ptr s:f:damage
+12BF80 CBeam_Spawn v r ecx:p:self
+12BFA0 CBeam_Precache v r ecx:p:self
+12C040 CBeam_SetStartEntity v c esi:p:self ecx:i:entityIndex
+12C080 CBeam_SetEndEntity v c esi:p:self ecx:i:entityIndex
+12C0C0 CBeam_GetEndPos p c esi:p:self
+12C100 CBeam_BeamInit v r esi:p:self ecx:s:spriteName s:i:width
+12C1C0 CBeam_PointsInit v c eax:p:self edx:v:start ecx:v:end
+12C230 CBeam_RelinkBeam v c eax:p:self
+12C430 RandomTargetname p c ebx:s:name
+12C4A0 CBeam_DoSparks v r edi:p:self ecx:v:start s:v:end
+12CEE0 CBeam_BeamDamage v c ebx:p:self eax:p:ptr
+12C580 CLightning_Spawn v r ecx:p:self
+12C6A0 CLightning_Precache v r ecx:p:self
+12C6F0 CLightning_Activate v r ecx:p:self
+12C720 CLightning_KeyValue v r ecx:p:self s:p:pkvd
+12C960 CLightning_ToggleUse v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12CA70 CLightning_StrikeUse v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12CAE0 IsPointEntity i c eax:p:entity
+12CB30 CLightning_StrikeThink v r ecx:p:self
+12CFF0 CLightning_DamageThink v r ecx:p:self
+12D0D0 CLightning_Zap v c edi:p:self eax:v:src ebx:v:dest
+12D220 CLightning_RandomArea v c eax:p:self
+12D5B0 CLightning_RandomPoint v c eax:p:self esi:v:src
+12D720 CLightning_BeamUpdateVars v c eax:p:self

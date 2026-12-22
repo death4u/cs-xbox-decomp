@@ -1,0 +1,136 @@
+# sigs_c23.txt: agent 3 (0x13A800-0x160000)
+# --- util.cpp
+14AAD0 UTIL_SharedRandomLong i c ecx:i:seed esi:i:low eax:i:high
+14AB30 UTIL_SharedRandomFloat f c edx:i:seed s:f:low s:f:high
+14ABF0 UTIL_UnsetGroupTrace v c
+14AC10 UTIL_VecToAngles p c esi:o:result ecx:v:vec
+14AC40 UTIL_EntitiesInBox i c s:o:pList s:i:listMax s:v:mins s:v:maxs s:i:flagMask
+14AD30 UTIL_FindEntityInSphere p c eax:p:pStartEntity edi:v:vecCenter s:f:flRadius ebx:o:pflDistSq
+14AE70 UTIL_FindEntityByClassname p c eax:p:pStartEntity ecx:s:szName
+14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
+14AEF0 UTIL_GetPlayerUserId i c eax:i:playerIndex
+14AF40 UTIL_EmitAmbientSound v c ebx:p:entity s:v:vecOrigin ecx:s:samp s:f:vol s:f:attenuation edi:i:fFlags esi:i:pitch
+14AFC0 UTIL_ScreenShake v c s:v:center s:f:amplitude s:f:frequency s:f:duration s:f:radius
+14B160 UTIL_ScreenFadeBuild v c esi:p:fade edi:v:color s:f:fadeTime s:f:fadeHold s:i:alpha s:i:flags
+14B1E0 UTIL_ScreenFadeWrite v c esi:p:fade edi:p:pEntity
+14B270 UTIL_ScreenFadeAll v c s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B2F0 UTIL_ScreenFade v c s:p:pEntity s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B320 UTIL_dtos1 s c eax:i:d
+14B340 UTIL_dtos2 s c eax:i:d
+14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
+14B3B0 UTIL_ShowMessageAll v c ebx:s:pString
+14B440 UTIL_SetOrigin v c ecx:p:pev s:v:vecOrigin
+14B460 UTIL_Approach f c s:f:target s:f:value s:f:speed
+# variadic: four argument words are forwarded.  Do not stub these two (the log would show garbage); they only call vsprintf / AlertMessage
+14B4A0 UTIL_VarArgs s c s:s:format s:i s:i s:i s:i
+14BC80 UTIL_LogPrintf v c s:s:fmt s:i s:i s:i s:i s:i s:i s:i s:i
+14B4C0 UTIL_IsMasterTriggered i c eax:i:sMaster s:p:pActivator
+14B530 UTIL_BloodStream v c esi:v:origin ebx:v:direction eax:i:color s:i:amount
+14B610 UTIL_BloodDrips v c esi:v:origin ecx:i:color eax:i:amount
+14B740 UTIL_RandomBloodVector p c esi:o:result
+14B790 UTIL_BloodDecalTrace v c ecx:p:pTrace eax:i:bloodColor
+14B810 UTIL_DecalTrace v c edi:p:pTrace eax:i:decalNumber
+14B910 UTIL_PlayerDecalTrace v c edx:p:pTrace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
+14B9B0 UTIL_Sparks v c esi:v:position
+14B9F0 UTIL_Ricochet v c esi:v:position s:f:scale
+14BA50 UTIL_StringToVector v c ecx:o:pVector s:s:pString
+14BAF0 UTIL_ClampVectorToBox p c esi:o:result eax:v:input ecx:v:clampSize
+14BBE0 UTIL_Remove v c esi:p:pEntity
+14BC10 UTIL_PrecacheOther v c eax:s:szClassname
+14BCC0 UTIL_StripToken v c ecx:s:pKey edi:o:pDest
+# --- saverestore (util.cpp)
+14BCF0 CSaveRestoreBuffer_EntityIndexOffset i r s:p:self eax:i:eoLookup
+14BD40 CSaveRestoreBuffer_EntityIndex i c eax:p:self esi:p:pentLookup
+14BD80 CSaveRestoreBuffer_EntityFromIndex p c eax:p:self esi:i:entityIndex
+14BDB0 CSaveRestoreBuffer_TokenHash h r s:p:self s:s:pszToken
+14BEC0 CSave_WriteTime v r esi:p:self eax:s:pname s:p:data ecx:i:count
+14BF90 CSave_WriteString v r ebx:p:self s:s:pname s:p:stringId s:i:count
+14C110 CSave_WriteVector v r edi:p:self s:s:pname s:p:value eax:i:count
+14C180 CSave_WritePositionVector v r esi:p:self eax:s:pname s:p:value ecx:i:count
+14C2C0 CSave_WriteFunction v r s:p:self s:s:pname eax:p:data
+14C320 EntvarsKeyvalue v c s:p:pev ebx:p:pkvd
+14C430 CSave_WriteFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+14C8C0 CSave_BufferField v r esi:p:self eax:s:pname edi:i:size s:p:pdata
+14C920 CSave_BufferData v r ecx:p:self s:p:pdata eax:i:size
+14C980 CRestore_ReadField i r s:p:self s:p:pBaseData s:p:pFields ecx:i:fieldCount eax:i:startField s:s:pName s:p:pData
+14CD10 CRestore_ReadFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+14CF40 CRestore_BufferReadBytes v c ecx:p:self eax:o:pOutput edx:i:size
+14CFB0 UTIL_TextureHit b c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz
+# --- called, defined elsewhere
+1528B0 SENTENCEG_Lookup i c s:s:sample ecx:o:sentencenum
+152D90 TEXTURETYPE_Find b c ebx:s:name
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+# --- gamerules.cpp
+14D0E0 CGameRules_CanHaveAmmo i r ecx:p:self s:p:pPlayer s:s:pszAmmoName s:i:iMaxCarry
+14D130 CGameRules_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+14D230 CGameRules_CanHavePlayerItem i r ecx:p:self s:p:pPlayer s:p:pWeapon
+14D2B0 CGameRules_RefreshSkillData v r ecx:p:self
+# --- multiplay_gamerules.cpp
+143700 CGameRules_GetTeamIndex i r ecx:p:self s:s:pTeamName
+143710 CGameRules_GetTeamID s r ecx:p:self s:p:pEntity
+143720 CHalfLifeMultiplay_EndMultiplayerGame v r ecx:p:self
+143730 HostRestartMap v c
+143840 CMultiplayGameMgrHelper_CanPlayerHearPlayer b r ecx:p:self s:p:pListener s:p:pSender
+143920 Broadcast v c s:s:sentence
+1439C0 GetTeam s c eax:i:team
+1439F0 EndRoundMessage v c ebx:s:sentence s:i:event
+143B00 CHalfLifeMultiplay_ReadMultiplayCvars v c esi:p:self
+143CB0 CHalfLifeMultiplay_CHalfLifeMultiplay p r s:p:self
+144070 CHalfLifeMultiplay_RefreshSkillData v r ecx:p:self
+144110 CHalfLifeMultiplay_RemoveGuns v r ecx:p:self
+1441A0 CHalfLifeMultiplay_UpdateAutoBalance v c ecx:p:self eax:i:winner
+144240 CHalfLifeMultiplay_UpdateTeamScores v c esi:p:self
+1442A0 CHalfLifeMultiplay_CleanUpMap v r ecx:p:self
+144960 CHalfLifeMultiplay_GiveC4 v r ecx:p:self
+144D30 TerminateRound v c ecx:i:iWinStatus s:f:tmDelay
+144E20 CHalfLifeMultiplay_CheckWinConditions v r ecx:p:self
+145E60 CHalfLifeMultiplay_SwapAllPlayers v c eax:p:self
+145F30 CHalfLifeMultiplay_BalanceTeams v r s:p:self
+146150 CHalfLifeMultiplay_CheckMapConditions v r ecx:p:self
+1462B0 CHalfLifeMultiplay_RestartRound v r ecx:p:self
+146C50 IsThereABomber i c
+146D30 IsThereABomb i c
+146E00 CHalfLifeMultiplay_TeamFull i c ecx:p:self eax:i:team_id
+146E30 CHalfLifeMultiplay_TeamStacked i c eax:p:self ecx:i:newTeam_id edx:i:curTeam_id
+146EB0 CHalfLifeMultiplay_StackVIPQueue v c eax:p:self
+146EE0 CHalfLifeMultiplay_IsVIPQueueEmpty b c ecx:p:self
+146FC0 CHalfLifeMultiplay_AddToVIPQueue b c ecx:p:self edi:p:toAdd
+147150 CHalfLifeMultiplay_ResetCurrentVIP v c esi:p:self
+147240 CHalfLifeMultiplay_PickNextVIP v c ebx:p:self
+13AFF0 CountTeamPlayers i c s:i:iTeam s:b:bHumansOnly
+14F940 GameEvents_OnCTsWin v c
+15A2C0 ClearBodyQue v c
+# --- player.cpp, weapons.cpp and others
+11B710 CBasePlayer_AddAccount v r esi:p:self eax:i:amount s:b:bTrackChange
+11B960 CBasePlayer_MakeVIP v c esi:p:self
+11C460 CBasePlayer_RoundRespawn v c ebx:p:self
+11EAA0 EntSelectSpawnPoint p c s:p:pPlayer
+11FFD0 CBasePlayer_Reset v c eax:p:self
+119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
+120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
+121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
+124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
+124390 CBasePlayer_SwitchTeam v r s:p:self
+126790 GameEvents_Fire v r ebx:p:self s:i:event
+139440 CWeaponBox_Kill v r ecx:p:self
+16FC80 CHostage_RePosition v c esi:p:self
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+102DB0 CVoiceGameMgr_Init v c esi:p:self ecx:p:pHelper eax:i:maxClients
+# Xbox parts outside the game DLL (names are descriptive)
+014EA0 Xbox_IsSinglePlayer i c
+014ED0 Xbox_IsTraining i c
+02D290 Xbox_GetMapPath s c edi:o:buffer s:i:size
+0BEE90 Xbox_PlayMapAmbience v c s:s:map
+0E4D90 Training_OnHostagesRescued v c
+0E4E30 Training_OnTerroristsWin v c
+0E4EA0 Training_OnHostagesNotRescued v c
+0E4ED0 Training_OnTargetBombed v c
+0E4F90 Training_OnCTsWin v c
+0E9FA0 NetGame_SendRoundStart v r s:p:self
+0EC830 NetGame_SendRoundEnd v c edi:p:self
+0FC870 Xbox_StartRoundEndFade v c ebx:i:iWinStatus s:f:flTime
+106380 VoiceManager_Update v c ebx:p:self
+14E150 InstallGameRules p c
+14E210 GetRoundTimeLeft f c
+157940 CHalfLifeTraining_CHalfLifeTraining p r s:p:self

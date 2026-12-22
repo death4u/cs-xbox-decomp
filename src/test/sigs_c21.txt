@@ -91,7 +91,7 @@
 1198F0 CBasePlayer_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
 11A320 IsBombCarrier i r s:p:player
 11C1F0 CBasePlayer_PlayerDeathThink v r ecx:p:self
-123C00 CBasePlayer_DropPlayerItem v r eax:s:pszItemName s:p:self s:i:bForced
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:bForced
 126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
 1316E0 LookupActivity i c edi:p:pmodel s:i:activity
 14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
