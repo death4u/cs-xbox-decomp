@@ -84,7 +84,7 @@ def fire_setup(r, u):
     wr(u, 0x543148, 'I', fake(0x200)); st.add(fake(0x200), ['s0*12', 's1', 's2', 's3'])
     gp = [r.uniform(-50, 50) for _ in range(3)]
     st.add(fake(0x80 + 0x154 // 4), ['ecx'], retn=4, fn=lambda uc, rg, esp: wr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], '3f', *gp))
-    wr(u, 0x527C0C, 'I', fake(0x201)); st.add(fake(0x201), ['s0', 's1'], st0=r.uniform(-0.1, 0.1))
+    wr(u, 0x527C0C, 'I', fake(0x201)); st.add(fake(0x201), ['s0', 's1'], st0=r.choice([r.uniform(-0.1, 0.1), r.uniform(0, 1), 0.3, 0.6]))
     do = [r.uniform(-1, 1) for _ in range(3)]
     st.add(0x156310, ['eax', 's0', 's1*0x38', 's1+0x44*12'], retn=8, fn=lambda uc, rg, esp: wr(uc, struct.unpack('<I', uc.mem_read(esp + 8, 4))[0] + 0x38, '3f', *do))
     st.add(0x18E0F0, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'ebx*12', 'edi*12', 'esi', 'edx'])
@@ -236,3 +236,20 @@ CASES += weapon_basics('CShieldGun', 0x1C4190, 0x1C4320, 0x1C4390, 0x1C43F0, 0x1
 CASES += weapon_basics('CAK47', 0x1C4B20, 0x1C4CA0, 0x1C4D00, 0x1C4D50, 0x1C5280, 0x1C4B90) + rifle('CAK47', 0x1C4D90, 0x1C4E30, 0x1C5220)
 CASES += weapon_basics('CP228', 0x1C52E0, 0x1C5460, 0x1C54C0, 0x1C5500, 0x1C5A10, 0x1C5350) + rifle2('CP228', 0x1C5540, 0x1C55F0, 0x1C5960, 0x1C59B0)
 CASES += weapon_basics('CMAC10', 0x1C5A70, 0x1C5BD0, 0x1C5C30, 0x1C5C80, 0x1C61B0, 0x1C5AE0) + rifle2('CMAC10', 0x1C5CC0, 0x1C5D00, 0x1C6100, 0x1C6160)
+
+def deploy_rnd(r, u):
+    st = grenade_setup(r, u)
+    st.add(0x138A70, ['edi', 'eax$', 's0$', 's1', 's2$', 's3'], retn=0x10, eax=r.randrange(3))
+    st.add(0x18D690, ['esi', 's0$', 's1', 's2'], retn=0xC, eax=r.randrange(3))
+    return [W]
+def msg_setup(r, u):
+    st = grenade_setup(r, u)
+    for k, (a, args) in enumerate(((0x527B58, ['s0', 's1', 's2', 's3']), (0x527B60, ['s0']), (0x527B78, ['s0$']), (0x527B5C, []))):
+        eng(u, st, a, 10 + k, args=args)
+    wr(u, 0x5529EC, 'I', r.randrange(100))
+    return [W]
+CASES += weapon_basics('CGLOCK18', 0x1C6210, 0x1C6410, 0x1C6470, 0x1C6500, 0x1C6C40, 0x1C6290)[:2] + weapon_basics('CGLOCK18', 0x1C6210, 0x1C6410, 0x1C6470, 0x1C6500, 0x1C6C40, 0x1C6290)[3:4] + [
+    std(0x1C6290, 'CGLOCK18_Precache', precache, ret=None),
+    std(0x1C6470, 'CGLOCK18_Deploy', deploy_rnd), std(0x1C6500, 'CGLOCK18_DeployViewModel', deploy_rnd),
+    std(0x1C6580, 'CGLOCK18_SecondaryAttack', msg_setup, ret=None),
+    std(0x1C6B30, 'CGLOCK18_Reload', grenade, ret=None), std(0x1C6B90, 'CGLOCK18_WeaponIdle', grenade, ret=None, n=300)]

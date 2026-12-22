@@ -223,10 +223,18 @@ typedef struct CBasePlayerWeapon {
     float m_flLastFire;         /* 120 */
     int m_iShotsFired;          /* 124 */
     float m_vVecAiming[3];      /* 128 */
-    PADTO(0x134, 0x14C);
+    int model_name;             /* 134 */
+    float m_flGlock18Shoot;     /* 138 */
+    int m_iGlock18ShotsFired;   /* 13C */
+    float m_flFamasShoot;       /* 140 */
+    int m_iFamasShotsFired;     /* 144 */
+    float m_fBurstSpread;       /* 148 */
     int m_iWeaponState;         /* 14C */
     float m_flNextReload;       /* 150 */
-    PADTO(0x154, 0x160);
+    float m_flDecreaseShotsFired; /* 154 */
+    float m_flXbox158;          /* 158: zeroed by the glock's Spawn */
+    unsigned short m_usFireGlock18; /* 15C */
+    unsigned short m_usFireFamas;   /* 15E */
 } CBasePlayerWeapon;
 CHECKOFF(CBasePlayerWeapon, m_iDefaultAmmo, 0xEC); CHECKOFF(CBasePlayerWeapon, m_iShotsFired, 0x124);
 
@@ -298,6 +306,10 @@ GLOBAL(enginefuncs_t, g_engfuncs);          /* 527AA0 */
 #define PRECACHE_SOUND_E(s) ENGFN(pfnPrecacheSound, int, const char *)(s)
 #define SET_MODEL_E(e, m) ENGFN(pfnSetModel, void, struct edict_s *, const char *)(e, m)
 #define CREATE_ENTITY() ENGFN(pfnCreateEntity, struct edict_s *, void)()
+#define MESSAGE_BEGIN(dest, type, origin, ed) ENGFN(pfnMessageBegin, void, int, int, const float *, edict_t *)(dest, type, origin, ed)
+#define MESSAGE_END() ENGFN(pfnMessageEnd, void, void)()
+#define WRITE_BYTE(b) ENGFN(pfnWriteByte, void, int)(b)
+#define WRITE_STRING(s) ENGFN(pfnWriteString, void, const char *)(s)
 #define ALLOC_PRIVATE(e, n) ENGFN(pfnPvAllocEntPrivateData, void *, struct edict_s *, int)(e, n)
 #define PRECACHE_EVENT_E(t, s) ENGFN(pfnPrecacheEvent, unsigned short, int, const char *)(t, s)
 /* the Xbox game runs the server and client weapon code from one DLL: g_bClientWeapons selects the client side */
@@ -337,6 +349,13 @@ void EMIT_SOUND_DYN(edict_t *e, int channel, const char *sample, float volume, f
 #define ATTN_NORM 0.8f
 #define RANDOM_FLOAT(lo, hi) ENGFN(pfnRandomFloat, float, float, float)(lo, hi)
 #define RANDOM_LONG(lo, hi) ENGFN(pfnRandomLong, int, int, int)(lo, hi)
+GLOBAL(int, gmsgTextMsg);                   /* 5529EC */
+#define MSG_ONE 1
+#define HUD_PRINTCENTER 4
+/* ClientPrint(pev, HUD_PRINTCENTER, msg) as inlined in the weapons (server side only) */
+#define W_CenterPrint(w, msg) do { if (!g_bClientWeapons) { \
+        MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, 0, (w)->m_pPlayer->pev->pContainingEntity); \
+        WRITE_BYTE(HUD_PRINTCENTER); WRITE_STRING(msg); MESSAGE_END(); } } while (0)
 /* the client side's local player (prediction) */
 GLOBAL(CBasePlayer *, g_pClientPlayer);     /* 3808E8 */
 
