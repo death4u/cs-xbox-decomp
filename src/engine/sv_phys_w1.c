@@ -531,3 +531,28 @@ xreal SV_Submerged(edict_t *ent)
     }
     return 0.0f;
 }
+
+/* 0A55B0: SV_Physics_Follow (eax = ent): just copy angles and origin of the parent */
+void SV_Physics_Follow(edict_t *ent)
+{
+    if (!SV_RunThink(ent)) return;
+    edict_t *parent = ent->v.aiment;
+    if (!parent) { ent->v.movetype = MOVETYPE_NONE; return; }
+    ent->v.origin[0] = parent->v.origin[0] + ent->v.v_angle[0];
+    ent->v.origin[1] = parent->v.origin[1] + ent->v.v_angle[1];
+    ent->v.origin[2] = parent->v.origin[2] + ent->v.v_angle[2];
+    ent->v.angles[0] = parent->v.angles[0];
+    ent->v.angles[1] = parent->v.angles[1];
+    ent->v.angles[2] = parent->v.angles[2];
+    SV_LinkEdict(ent, 1);
+}
+
+/* 0A5640: SV_Physics_Noclip (eax = ent): a moving object that doesn't obey physics */
+void SV_Physics_Noclip(edict_t *ent)
+{
+    if (!SV_RunThink(ent)) return;
+    xreal ft = host_frametime;
+    for (int i = 0; i < 3; i++) ent->v.angles[i] = (float)(ft * ent->v.avelocity[i] + ent->v.angles[i]);
+    for (int i = 0; i < 3; i++) ent->v.origin[i] = (float)(ft * ent->v.velocity[i] + ent->v.origin[i]);
+    SV_LinkEdict(ent, 0);
+}

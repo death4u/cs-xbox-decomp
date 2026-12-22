@@ -197,3 +197,18 @@ CASES += [
     dict(orig=TRAMP, new='t_SV_RecursiveWaterLevel', args=_rwl, out=[(WOUT, 10, 'bytes')], n=400),
     dict(orig=TRAMP, new='t_SV_Submerged', args=_submerged, orig_regs={'esi': 0}, out=[(WOUT, 10, 'bytes'), (0x551EC8, 4, 'bytes')], n=500),
 ]
+def _follow(r, u):
+    a = _pusher(r, u)
+    e = ED[2]
+    wr_f(u, e + O['nextthink'], r.choice([0.0, 0.0, 1.0]))
+    u.mem_write(SV_TIME, struct.pack('<d', 5.0))
+    wr_u(u, e + O['aiment'], r.choice([0, ED[3], ED[1]]))
+    wr_f(u, e + V + 0x74, *[r.uniform(-10, 10) for _ in range(3)])
+    wr_f(u, e + O['avelocity'], *[r.uniform(-100, 100) for _ in range(3)])
+    wr_f(u, e + O['velocity'], *[r.uniform(-100, 100) for _ in range(3)])
+    wr_i(u, e + O['flags'], r.choice([0, 0, 0x40000000]))
+    return [e]
+CASES += [
+    dict(orig=0x0A55B0, new='SV_Physics_Follow', args=_follow, orig_regs={'eax': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=300),
+    dict(orig=0x0A5640, new='SV_Physics_Noclip', args=_follow, orig_regs={'eax': 0}, out=EDICTS_OUT + [(GV_TIME, 4, 'bytes')], n=300),
+]
