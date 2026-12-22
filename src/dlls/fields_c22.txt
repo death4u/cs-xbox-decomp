@@ -181,3 +181,21 @@ class CTestEffect : CBaseDelay
   0x164 float m_flStartTime
 class CEnvFunnel : CBaseDelay
   0x9C int m_iSprite
+class CCycler : CBaseMonster
+  0x190 int m_animate
+class CCyclerSprite : CBaseEntity
+  0x94 int m_animate
+  0x98 float m_lastTime
+  0x9C float m_maxFrame
+# h_cycler.cpp
+class CWreckage : CBaseMonster
+  0x190 int m_flStartTime
+class CWeaponCycler : CBasePlayerWeapon
+  0x160 string_t m_iszModel
+  0x164 int m_iModel
+class CBasePlayer : CBaseMonster
+  0x158 float m_flNextAttack
+virtual CBaseMonster 64 f ChangeYaw i
+virtual CBasePlayerWeapon 89 i ExtractAmmo p
+virtual CBasePlayerWeapon 96 v SendWeaponAnim i i
+virtual CBasePlayerWeapon 99 v PrimaryAttack

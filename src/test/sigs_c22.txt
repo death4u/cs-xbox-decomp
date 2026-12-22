@@ -256,3 +256,51 @@
 1300A0 CItemSoda_Spawn v r ecx:p:self
 130160 CItemSoda_CanThink v r ecx:p:self
 130200 CItemSoda_CanTouch v r ecx:p:self s:p:other
+131550 GetClassPtr_CCycler p c eax:p:pev
+130980 cycler v c s:p:pev
+1315A0 GetClassPtr_CCyclerProbe p c eax:p:pev
+130990 cycler_prdroid v c s:p:pev
+1315F0 GetClassPtr_CCyclerSprite p c eax:p:pev
+130D40 cycler_sprite v c s:p:pev
+131640 GetClassPtr_CWeaponCycler p c eax:p:pev
+130FF0 cycler_weapon v c s:p:pev
+131690 GetClassPtr_CWreckage p c eax:p:pev
+1312D0 cycler_wreckage v c s:p:pev
+131250 CWreckage_Save i r ecx:p:self s:p:save
+131280 CWreckage_Restore i r ecx:p:self s:p:restore
+1308B0 CCycler_Save i r ecx:p:self s:p:save
+1308E0 CCycler_Restore i r ecx:p:self s:p:restore
+130D50 CCyclerSprite_Save i r ecx:p:self s:p:save
+130DB0 CCyclerSprite_Restore i r ecx:p:self s:p:restore
+# h_cycler.cpp
+159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
+150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
+1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
+1375F0 CBasePlayerItem_DefaultTouch v r ecx:p:self s:p:other
+130A10 CCycler_GenericCyclerSpawn v r edi:p:self esi:s:modelName s:f:minx s:f:miny s:f:minz s:f:maxx s:f:maxy s:f:maxz
+130AC0 CCycler_InitCycler v c ecx:p:self
+130FA0 CCyclerSprite_Animate v r ecx:p:self s:f:frames
+131150 CWeaponCycler_Holster v r ecx:p:self s:i:skiplocal
+130890 CBasePlayerWeapon_AddWeapon i r ecx:p:self
+130880 CBasePlayerItem_GetMaxSpeed f r ecx:p:self
+130930 CCycler_Spawn v r ecx:p:self
+1309A0 CCyclerProbe_Spawn v r ecx:p:self
+130BA0 CCycler_Think v r ecx:p:self
+130C40 CCycler_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+130C80 CCycler_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
+130D30 CCyclerSprite_ObjectCaps i r ecx:p:self
+130DE0 CCyclerSprite_Spawn v r ecx:p:self
+130ED0 CCyclerSprite_Think v r ecx:p:self
+130F30 CCyclerSprite_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+130F70 CCyclerSprite_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
+1308A0 CBasePlayerWeapon_Slot100 v r ecx:p:self
+131000 CWeaponCycler_Spawn v r ecx:p:self
+131100 CWeaponCycler_Deploy i r ecx:p:self
+131170 CWeaponCycler_PrimaryAttack v r ecx:p:self
+1311A0 CWeaponCycler_SecondaryAttack v r ecx:p:self
+1312E0 CWreckage_Spawn v r ecx:p:self
+1313A0 CWreckage_Precache v r ecx:p:self
+1313D0 CWreckage_Think v r ecx:p:self

@@ -103,6 +103,8 @@ void CBreakable_MaterialSoundPrecache(int precacheMaterial);
 void CBaseDelay_KeyValue(void *self, KeyValueData *pkvd);
 int CBaseDelay_Save(void *self, void *save);
 int CBaseDelay_Restore(void *self, void *restore);
+int CBaseToggle_Save(void *self, void *save);
+int CBaseToggle_Restore(void *self, void *restore);
 void SetMovedir(entvars_t *pev);
 
 /* world.cpp, saverestore */
