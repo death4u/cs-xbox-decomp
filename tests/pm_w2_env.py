@@ -91,3 +91,16 @@ def env_sounds(e):
     e.w(0x4BA3C, 'II', 0x07AB40, 0x07AAF0)
     e.u.mem_write(REC, b'\0' * 48)
 REC_OUT = [(REC, 16, 'bytes'), (REC + 16, 24, 'bytes')]
+
+# The harness does not reset the x87 state between calls: a function returning on st0 (VectorNormalize,
+# PM_TraceModel, ...) leaves a value behind each call, and after 8 the stack overflows and later results become
+# NaN on both sides (comparing equal).  Start every call with an empty x87 stack.
+import difftest as _dt
+from unicorn.x86_const import UC_X86_REG_FPSW, UC_X86_REG_FPTAG, UC_X86_REG_FPCW
+if not getattr(_dt.Machine, '_w2_fpu_reset', False):
+    _orig_call = _dt.Machine.call
+    def _call(self, addr, args, regs=None):
+        self.u.reg_write(UC_X86_REG_FPSW, 0); self.u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)
+        return _orig_call(self, addr, args, regs)
+    _dt.Machine.call = _call
+    _dt.Machine._w2_fpu_reset = True
