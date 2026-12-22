@@ -197,5 +197,33 @@ CASES += [dict(orig=0x1ABF30, new='CHudAmmo_MsgFunc_WeaponList', args=weaponlist
                out=[(SLOTOUT, 0x14C, 'bytes'), (0x548F3C, 16, 'bytes'), logout(4)], ret='eax', n=200),
           dict(orig=0x1AC3F0, new='CHudCrosshair_NextColor', args=crosshair, orig_regs={'eax': 0}, out=[(W + 0x4C, 16, 'bytes')], n=50)]
 
+VP, VMENU, VMENUVT = SCRATCH + 0x29000, SCRATCH + 0x2A000, SCRATCH + 0x2A100
+def hud_setup(r, u):
+    st = Stubs(u)
+    wr(u, 0x552B7C, 'I', r.choice([0, VP, VP])); wr(u, VP + 0xA20, 'I', r.choice([0, VMENU]))
+    for i in range(0x100): wr(u, VMENUVT + 4 * i, 'I', fake(0x400 + (i & 0x3F)))
+    wr(u, VMENU, 'I', VMENUVT); st.add(fake(0x400 + (0x208 // 4 & 0x3F)), ['ecx', 's0'], retn=4, eax=r.choice([0, 0, 0x100, 1]))
+    wr(u, 0x563ACC, 'i', r.choice([0, 0, 0, 1])); st.add(0x1D7E00, ['esi', 'edx'])
+    wr(u, 0x563F8C, 'B', r.choice([0, 0, 0, 1])); wr(u, 0x562464, 'i', r.choice([0, 0, 0, 1, 2, 4]))
+    wr(u, 0x563F88, 'I', r.choice([0x80000000 | r.randrange(1 << 31), 0x80000000 | r.randrange(1 << 31), 0x80000000, r.randrange(1 << 31)]))
+    wr(u, 0x543124, 'I', fake(0x240)); st.add(fake(0x240), ['s0$'], st0=r.choice([0.0, 1.0, 0.5]))
+    wr(u, 0x543134, 'I', fake(0x241)); st.add(fake(0x241), ['s0$'])
+    wr(u, 0x543140, 'I', fake(0x242)); st.add(fake(0x242), ['s0$', 's1'])
+    wpns = [0x545B08 + 0x14C * i for i in range(32)]
+    for i, a in enumerate(wpns):
+        u.mem_write(a, b'weapon_%d\0' % i); wr(u, a + 0x90, 'ii', r.randrange(6), r.randrange(22)); wr(u, a + 0xA0, 'i', i)
+    for sl in range(5):
+        for pos in range(22): wr(u, 0x548488 + 4 * (sl * 22 + pos), 'I', r.choice([0, 0, 0, r.choice(wpns)]))
+    wr(u, 0x548730, 'I', r.choice([0, 1, r.choice(wpns), r.choice(wpns)]))
+    wr(u, 0x552C78, 'if', -1, -1.0); wr(u, 0x562460, 'i', r.randrange(4)); wr(u, 0x5BDAA8, 'f', r.uniform(0, 100))
+    return st
+def slot_in(r, u):
+    hud_setup(r, u); return [r.choice([0, 1, 2, 3, 4, 5, 6])]
+def slot_pos(r, u):
+    hud_setup(r, u); return [r.choice([0, 1, 2, 3, 4, 5, 6]), r.randrange(22)]
+HUDOUT = [(0x548730, 4, 'bytes'), (0x552C78, 8, 'bytes'), logout(8)]
+CASES += [dict(orig=0x1AC1A0, new='CHudAmmo_SlotInput', args=slot_in, orig_regs={'eax': 0}, out=HUDOUT, n=400),
+          dict(orig=0x1AC320, new='CHudAmmo_SlotInputPos', args=slot_pos, orig_regs={'eax': 0}, out=HUDOUT, n=300)]
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]

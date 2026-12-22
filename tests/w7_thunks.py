@@ -10,6 +10,10 @@ T = [
     ('CBasePlayer_SetBombIcon', 0x119050, ['esi', 's'], True),
     ('CBaseEntity_SUB_Remove', 0x14FBA0, ['ecx'], False),
     ('WeaponsResource_AddWeapon', 0x1AAB50, ['esi'], False),
+    ('WeaponsResource_GetFirstPos', 0x1AB070, ['edi', 'eax'], False),
+    ('WeaponsResource_GetNextActivePos', 0x1AB0B0, ['edx', 'ecx'], False),
+    ('WeaponsResource_HasAmmo', 0x1AAAE0, ['edx', 'ecx'], False),
+    ('CHudMenu_SelectMenuItem', 0x1D7E00, ['esi', 'edx'], False),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

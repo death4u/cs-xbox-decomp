@@ -44,3 +44,63 @@ void CHudCrosshair_NextColor(CHudCrosshairColor *this)
     default: this->r = 50; this->g = 250; this->b = 50; break;
     }
 }
+
+/* the Xbox viewport's menu, then the HUD menu take the slot keys; then the HUD must show weapons */
+static inline int W7_SlotInputBlocked(int iSlot)
+{
+    if (gViewPort && gViewPort->m_pXboxMenu && XboxMenu_SlotInput(gViewPort->m_pXboxMenu, iSlot)) return 1;
+    if (gHUD_m_Menu.m_fMenuDisplayed) {
+        CHudMenu_SelectMenuItem(&gHUD_m_Menu, iSlot + 1);
+        return 1;
+    }
+    if (iSlot > MAX_WEAPON_SLOTS) return 1;
+    if (gHUD_m_fPlayerDead) return 1;
+    if (gHUD_m_iHideHUDDisplay & (HIDEHUD_WEAPONS | HIDEHUD_ALL)) return 1;
+    if (!(gHUD_m_iWeaponBits & (1u << WEAPON_SUIT))) return 1;
+    if (!(gHUD_m_iWeaponBits & ~(1u << WEAPON_SUIT))) return 1;
+    return 0;
+}
+
+/* 1AC1A0: CHudAmmo_SlotInput (iSlot in eax): a slot key; with hud_fastswitch a slot holding one weapon selects it
+ * (the Xbox build still opens the selection on it) */
+void CHudAmmo_SlotInput(int iSlot)
+{
+    if (W7_SlotInputBlocked(iSlot)) return;
+    int fastSwitch = CVAR_GET_FLOAT("hud_fastswitch") != 0;
+    WEAPON *p;
+    if (gpActiveSel && gpActiveSel != (WEAPON *)1 && iSlot == gpActiveSel->iSlot) {
+        PlaySound("common/wpn_moveselect.wav", 1);
+        p = 0;
+        if (gpActiveSel && gpActiveSel != (WEAPON *)1) p = WeaponsResource_GetNextActivePos(gpActiveSel->iSlot, gpActiveSel->iSlotPos);
+        if (!p) p = WeaponsResource_GetFirstPos(gWR, iSlot);
+    } else {
+        PlaySound("common/wpn_hudon.wav", 1);
+        p = WeaponsResource_GetFirstPos(gWR, iSlot);
+        if (p && fastSwitch) {
+            if (!WeaponsResource_GetNextActivePos(p->iSlot, p->iSlotPos)) {
+                /* only one weapon in the slot: switch to it at once */
+                ServerCmd(p->szName);
+                g_weaponselect = p->iId;
+                g_flWeaponSelectTime = 1.0f;
+            }
+        }
+    }
+    if (!p) gpActiveSel = fastSwitch ? 0 : (WEAPON *)1;
+    else gpActiveSel = p;
+}
+
+/* 1AC320: CHudAmmo_SlotInputPos (iSlot in eax): select the weapon at (iSlot, iPos) directly (Xbox) */
+void CHudAmmo_SlotInputPos(int iSlot, int iPos)
+{
+    if (W7_SlotInputBlocked(iSlot)) return;
+    PlaySound("common/wpn_hudon.wav", 1);
+    WEAPON *p = rgSlots[iSlot][iPos];
+    if (!p) {
+        gpActiveSel = 0;
+        return;
+    }
+    ServerCmd(p->szName);
+    g_weaponselect = p->iId;
+    gpActiveSel = p;
+    g_flWeaponSelectTime = CVAR_GET_FLOAT("hud_cyclerestart");
+}

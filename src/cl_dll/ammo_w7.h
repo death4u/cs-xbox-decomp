@@ -59,4 +59,46 @@ typedef struct CHudCrosshairColor {
     int r, g, b;                /* 04C */
     int m_iColor;               /* 058 */
 } CHudCrosshairColor;
+
+/* WeaponsResource gWR (545B08: rgWeapons, then rgSlots at +2980) */
+#define gWR ((void *)rgWeapons)
+WEAPON *WeaponsResource_GetFirstPos(void *wr, int iSlot);         /* 1AB070 (edi = wr, eax = iSlot) */
+WEAPON *WeaponsResource_GetNextActivePos(int iSlot, int iSlotPos); /* 1AB0B0 (edx, ecx) */
+int WeaponsResource_HasAmmo(void *wr, WEAPON *p);                  /* 1AAAE0 (edx = wr, ecx = p) */
+
+/* the client engine interface (cl_enginefunc_t entries used here) */
+typedef float (*pfnGetCvarFloat_t)(const char *name);
+typedef int (*pfnServerCmd_t)(const char *cmd);
+typedef void (*pfnPlaySoundByName_t)(const char *sound, float volume);
+GLOBAL(pfnGetCvarFloat_t, cl_pfnGetCvarFloat);       /* 543124 */
+GLOBAL(pfnServerCmd_t, cl_pfnServerCmd);             /* 543134 */
+GLOBAL(pfnPlaySoundByName_t, cl_pfnPlaySoundByName); /* 543140 */
+#define CVAR_GET_FLOAT(n) cl_pfnGetCvarFloat(n)
+#define ServerCmd(c) cl_pfnServerCmd(c)
+#define PlaySound(s, v) cl_pfnPlaySoundByName(s, v)
+
+/* the parts of gHUD used here */
+typedef struct CHudMenu { char _x00[0x14]; int m_fMenuDisplayed; /* 14 */ } CHudMenu;
+GLOBAL(CHudMenu, gHUD_m_Menu);                   /* 563AB8 */
+void CHudMenu_SelectMenuItem(CHudMenu *menu, int menu_item);   /* 1D7E00 (esi = menu, edx = item) */
+GLOBAL(unsigned char, gHUD_m_fPlayerDead);       /* 563F8C */
+GLOBAL(int, gHUD_m_iHideHUDDisplay);             /* 562464 */
+GLOBAL(int, gHUD_m_iKeyBits);                    /* 562460 */
+GLOBAL(unsigned int, gHUD_m_iWeaponBits);        /* 563F88 */
+#define HIDEHUD_WEAPONS 1
+#define HIDEHUD_ALL 4
+#define WEAPON_SUIT 31
+GLOBAL(int, g_weaponselect);                     /* 552C78 */
+GLOBAL(float, g_flWeaponSelectTime);             /* 552C7C: Xbox: how long the selection stays (hud_cyclerestart) */
+GLOBAL(float, g_flLastCycleTime);                /* 5BDAA8: Xbox: when the weapon cycle last ran */
+/* the Xbox viewport's menu: takes the slot keys first */
+typedef struct CXboxMenuPanel { void **vtbl; } CXboxMenuPanel;
+typedef struct TeamFortressViewport { char _x000[0xA20]; CXboxMenuPanel *m_pXboxMenu; /* A20 */ } TeamFortressViewport;
+GLOBAL(TeamFortressViewport *, gViewPort);       /* 552B7C */
+#if defined(DECOMP_TEST) && defined(__i386__)
+#define W7_THISCALL __attribute__((thiscall))
+#else
+#define W7_THISCALL
+#endif
+#define XboxMenu_SlotInput(m, slot) ((unsigned char (W7_THISCALL *)(void *, int))(m)->vtbl[0x208 / 4])(m, slot)
 #endif
