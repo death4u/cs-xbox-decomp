@@ -55,7 +55,7 @@ class M:
         elif a >= FAKE and a < FAKE + 0x10000: self.err = 'call of an undeclared fake %08X (vtable slot / engine function %d)' % (a, (a - FAKE) >> 4 & 0xFF); u.emu_stop()
     def hook(self, a, fn):
         self.act[a] = fn
-        if a < FAKE and a not in self.hooked: self.hooked.add(a); self.u.hook_add(UC_HOOK_CODE, self._hit, begin=a, end=a)
+        if not FAKE <= a < FAKE + 0x10000 and a not in self.hooked: self.hooked.add(a); self.u.hook_add(UC_HOOK_CODE, self._hit, begin=a, end=a)
     def page0(self, p):
         if p >= SCR: return b'\0' * PG
         o = p - IB; b = IMG[o:o + PG]; return b + b'\0' * (PG - len(b))
