@@ -40,3 +40,7 @@ CASES += [
     dict(orig=0x0201D0, new='CL_ReadDemoSequenceOrPlayer', args=lambda r, u: (common(r, u), u.mem_write(0x438A24, struct.pack('<I', 0)), [])[2], out=FSOUT + SEQ, n=10),
     dict(orig=0x0205F0, new='CL_WriteDemoSound', args=_snd, orig_regs={'esi': 1}, out=FSOUT, n=50),
 ]
+from w4util import patch_heap
+def _rcmd(r, u):
+    common(r, u); patch_heap(u); u.mem_write(SCRATCH, ('xyz'[:r.randrange(4)] + 'abcdef'[:r.randrange(3)]).encode() + b'\0'); return [SCRATCH]
+CASES += [dict(orig=0x020370, new='CL_RecordCommand', args=_rcmd, orig_regs={'eax': 0}, out=FSOUT + [(0x0C00B000, 8, 'bytes')], n=50)]

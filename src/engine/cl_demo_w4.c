@@ -157,3 +157,24 @@ void CL_WriteDemoSound(int channel, const char *sample, float volume, float atte
     FS_Write(&flags, 4, cls_demofile);
     FS_Write(&pitch, 4, cls_demofile);
 }
+
+/* Q_strncpy, inlined by the original */
+static void Demo_strncpy(char *dest, const char *src, int count)
+{
+    if (count < 0) return;
+    while (*src && count--) *dest++ = *src++;
+    if (count > 0) *dest = 0;
+}
+
+/* 020370: CL_RecordCommand (eax = cmdname) - a console command into the demo.  The Xbox build sizes the copy by a
+ * pointer (sizeof(char *) - 1 = 3 characters) of a 64-byte block. */
+void CL_RecordCommand(const char *cmdname)
+{
+    char *szCmd = malloc(64);
+    CL_WriteDemoCmdHeader(dem_cmd);
+    for (int i = 0; i < 16; i++) ((unsigned int *)szCmd)[i] = 0;
+    Demo_strncpy(szCmd, cmdname, sizeof(szCmd) - 1);
+    szCmd[sizeof(szCmd) - 1] = 0;
+    FS_Write(szCmd, 64, cls_demofile);
+    free(szCmd);
+}
