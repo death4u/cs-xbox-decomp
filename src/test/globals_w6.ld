@@ -51,3 +51,7 @@ PROVIDE(Info_RemoveKey = 0x65390);
 PROVIDE(Info_SetValueForStarKey = 0x65760);
 PROVIDE(snprintf = 0x22CB64);
 ev_placeholder_script = 0x32BBFC;
+sv_lightstyles = 0x62B318;
+sv_decalnamecount = 0x551F24;
+sv_decalnames = 0x635BE0;
+PROVIDE(SV_CheckBottom = 0xA2CD0);

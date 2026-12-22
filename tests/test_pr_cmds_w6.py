@@ -374,3 +374,58 @@ CASES += [
     dict(orig=0x079260, new='PF_RemoveKey_I', args=_removekey, out=[(STR, 0x40, 'bytes')], n=20),
     dict(orig=0x079270, new='PF_SetClientKeyValue_I', args=_setclientkey, out=[logout(2)] + [(cl(i) + 0x4CC8, 8, 'bytes') for i in range(NCL)], n=200),
 ]
+def _walkmove(r, u):
+    edicts(r, u); e = ed(r.randrange(NED)); wr(u, e + 0x224, 'I', r.choice([0, 1, 2, 0x200, 0x1000]))
+    Stubs(u).add(0x0A2FF0, ['ebx', 's0*12', 's1'], eax=7).add(0x0A3240, ['ebx', 's0*12', 's1'], eax=9)
+    return [e, F(r.uniform(-720, 720)), F(r.uniform(-50, 50)), r.randrange(4)]
+def _droptofloor(r, u):
+    edicts(r, u); seed = r.randrange(1 << 30); k = r.random()
+    def fn(uc, regs, esp):
+        import random
+        hp = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; _rtrace(random.Random(seed), uc, hp)
+        if k < 0.6: wr(uc, hp, 'i', 0)
+        if k < 0.2: wr(uc, hp + 0x10, 'f', 1.0)
+        return hp
+    Stubs(u).add(0x0B8EF0, ['s1*12', 's2*12', 's3*12', 'edx*12', 's4', 's5', 's6'], fn=fn).add(0x0B79C0, ['esi', 's0'])
+    return [ed(r.randrange(NED))]
+def _decalindex(r, u):
+    s = Strs(u); n = r.randrange(0, 6); wr(u, 0x551F24, 'i', n)
+    names = ['{bigshot1', '{scorch1', '{blood1', 'yellowblood', 'shot1', 'shot2']
+    for i in range(6): u.mem_write(0x635BE0 + 17 * i, names[i].encode().ljust(17, b'\0'))
+    nm = r.choice(names + ['nope']); return [s.add(nm.upper() if r.random() < 0.3 else nm)]
+def _lightstyle(r, u):
+    s = Strs(u); clients(r, u)
+    for i in range(NCL): wr(u, cl(i), 'ii', r.choice([0, 1]), r.choice([0, 1]))
+    wr(u, 0x62B42C, 'i', r.choice([1, 2, 2]))
+    return [r.randrange(64), s.add(r.choice(['m', 'abcdefg', '']))]
+LS_OUT = [(0x62B318, 0x100, 'bytes')] + [(cl(i) + 0x7C, 0x14, 'bytes') for i in range(NCL)] + bufs_out(0x800)
+def _checkbottom(r, u):
+    Stubs(u).add(0x0A2CD0, ['s0'], eax=r.randrange(2)); return [ed(2)]
+def _pointcontents(r, u):
+    Stubs(u).add(0x0B7DC0, ['eax*12'], eax=r.randrange(-6, 0)); return [vec(r, u, V)]
+def _changeangle(r, u):
+    edicts(r, u, rnd=False); e = ed(r.randrange(NED))
+    a = r.uniform(-720, 720); ideal = r.choice([a, r.uniform(-360, 360), r.uniform(0, 360)])
+    wr(u, e + 0x80, 'f', 0)
+    wr(u, e + 0xD0, '2f', a, r.uniform(-720, 720)); wr(u, e + 0x124, '4f', ideal, r.uniform(0, 50), ideal, r.uniform(0, 50))
+    if r.random() < 0.1: wr(u, e + 0xD4, 'f', ideal); wr(u, e + 0x12C, 'f', ideal)
+    return [e]
+def _setview(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', 4)
+    return [ed(r.randrange(1, 5)), ed(r.randrange(NED))]
+def _crosshair(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_MAXCLIENTS, 'i', r.randrange(0, 5))
+    return [ed(r.randrange(0, 6)), F(r.uniform(-400, 400)), F(r.uniform(-400, 400))]
+CL_OUT2 = [(cl(i), 0x5010, 'bytes') for i in range(NCL)] + bufs_out(0x800)
+CASES += [
+    dict(orig=0x079300, new='PF_walkmove_I', args=_walkmove, ret='eax', out=[logout(2)], n=300),
+    dict(orig=0x079390, new='PF_droptofloor_I', args=_droptofloor, ret='eax', out=edict_out(0, NED) + [logout(3)], n=200),
+    dict(orig=0x079490, new='PF_DecalIndex', args=_decalindex, ret='eax', n=200),
+    dict(orig=0x079540, new='PF_lightstyle_I', args=_lightstyle, out=LS_OUT, n=100),
+    dict(orig=0x0795D0, new='PF_checkbottom_I', args=_checkbottom, ret='eax', out=[logout(1)], n=5),
+    dict(orig=0x0795E0, new='PF_pointcontents_I', args=_pointcontents, ret='eax', out=[logout(1)], n=5),
+    dict(orig=0x079970, new='PF_changeyaw_I', args=_changeangle, out=edict_out(0, NED), n=1000),
+    dict(orig=0x079A70, new='PF_changepitch_I', args=_changeangle, out=edict_out(0, NED), n=1000),
+    dict(orig=0x079B70, new='PF_setview_I', args=_setview, out=CL_OUT2, n=50),
+    dict(orig=0x079C40, new='PF_crosshairangle_I', args=_crosshair, out=CL_OUT2, n=200),
+]

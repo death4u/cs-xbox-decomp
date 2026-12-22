@@ -862,3 +862,137 @@ void PF_SetClientKeyValue_I(int clientIndex, char *infobuffer, const char *key, 
         pClient->sendinfo_time = 0.0f;
     }
 }
+
+/* 079300: PF_walkmove_I (pfnWalkMove): WALKMOVE_NORMAL 0, WALKMOVE_WORLDONLY 1, WALKMOVE_CHECKONLY 2 */
+int PF_walkmove_I(edict_t *ent, float yaw, float dist, int iMode)
+{
+    vec3_t move;
+    if (!(ent->v.flags & (FL_FLY | FL_SWIM | FL_ONGROUND))) return 0;
+    xreal y = yaw * (M_PI * 2 / 360);
+    move[0] = Q_fcos(y) * dist;
+    move[1] = Q_fsin(y) * dist;
+    move[2] = 0;
+    switch (iMode) {
+    case 1: return SV_movetest(ent, move, 1);
+    case 2: return SV_movestep(ent, move, 0);
+    default: return SV_movestep(ent, move, 1);
+    }
+}
+
+/* 079390: PF_droptofloor_I (pfnDropToFloor): -1 when stuck, 0 when nothing within 256 units below, else 1 */
+int PF_droptofloor_I(edict_t *ent)
+{
+    vec3_t end;
+    end[0] = ent->v.origin[0];
+    end[1] = ent->v.origin[1];
+    end[2] = ent->v.origin[2] - 256.0f;
+    trace_t trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, end, 0, ent, (ent->v.flags & FL_MONSTERCLIP) ? 1 : 0);
+    if (trace.allsolid) return -1;
+    if (trace.fraction == 1.0f) return 0;
+    ent->v.origin[0] = trace.endpos[0];
+    ent->v.origin[1] = trace.endpos[1];
+    ent->v.origin[2] = trace.endpos[2];
+    SV_LinkEdict(ent, 0);
+    ent->v.flags |= FL_ONGROUND;
+    ent->v.groundentity = trace.ent;
+    return 1;
+}
+
+/* 079490: PF_DecalIndex (pfnDecalIndex) */
+int PF_DecalIndex(const char *name)
+{
+    for (int i = 0; i < sv_decalnamecount; i++)
+        if (!Q_strcasecmp(sv_decalnames[i], name)) return i;
+    return -1;
+}
+
+/* 079540: PF_lightstyle_I (pfnLightStyle): sent to the clients when the server is active */
+void PF_lightstyle_I(int style, const char *val)
+{
+    sv_lightstyles[style] = val;
+    if (sv_state != 2) return;
+    client_t *client = svs_clients;
+    for (int j = 0; j < svs_maxclients; j++, client++) {
+        if ((client->active || client->spawned) && !client->fakeclient) {
+            MSG_WriteChar(&client->netchan_message, svc_lightstyle);
+            MSG_WriteChar(&client->netchan_message, style);
+            MSG_WriteString(&client->netchan_message, val);
+        }
+    }
+}
+
+/* 0795D0: PF_checkbottom_I (pfnEntIsOnFloor) */
+int PF_checkbottom_I(edict_t *pEdict)
+{
+    return SV_CheckBottom(pEdict);
+}
+
+/* 0795E0: PF_pointcontents_I (pfnPointContents) */
+int PF_pointcontents_I(const float *rgflVector)
+{
+    return SV_PointContents(rgflVector);
+}
+
+/* anglemod, inlined: the angle on a 16-bit circle */
+#define ANGLEMOD(a) ((xreal)(Q_ftol((a) * (65536.0 / 360.0)) & 0xFFFF) * (360.0 / 65536.0))
+
+/* turns *angle toward ideal by at most speed */
+static inline void ChangeAngle(float *angle, float ideal, float speed)
+{
+    xreal current = ANGLEMOD(*angle);
+    if (current == ideal) return;
+    xreal move = ideal - current;
+    if (ideal > current) {
+        if (move >= 180.0f) move -= 360.0f;
+    } else {
+        if (move <= -180.0f) move += 360.0f;
+    }
+    if (move > 0.0f) {
+        if (move > speed) move = speed;
+    } else {
+        float negspeed = -speed;
+        if (move < negspeed) move = negspeed;
+    }
+    *angle = ANGLEMOD(current + move);
+}
+
+/* 079970: PF_changeyaw_I (pfnChangeYaw) */
+void PF_changeyaw_I(edict_t *ent)
+{
+    ChangeAngle(&ent->v.angles[1], ent->v.ideal_yaw, ent->v.yaw_speed);
+}
+
+/* 079A70: PF_changepitch_I (pfnChangePitch) */
+void PF_changepitch_I(edict_t *ent)
+{
+    ChangeAngle(&ent->v.angles[0], ent->v.idealpitch, ent->v.pitch_speed);
+}
+
+/* 079B70: PF_setview_I (pfnSetView) */
+void PF_setview_I(const edict_t *clientent, const edict_t *viewent)
+{
+    int clientnum = NUM_FOR_EDICT(clientent);
+    if (clientnum < 1 || clientnum > svs_maxclients) Host_Error("PF_setview_I: not a client");
+    client_t *client = &svs_clients[clientnum - 1];
+    if (!client->fakeclient) {
+        client->pViewEntity = (edict_t *)viewent;
+        MSG_WriteByte(&client->netchan_message, svc_setview);
+        MSG_WriteShort(&client->netchan_message, NUM_FOR_EDICT(viewent));
+    }
+}
+
+/* 079C40: PF_crosshairangle_I (pfnCrosshairAngle) */
+void PF_crosshairangle_I(const edict_t *clientent, float pitch, float yaw)
+{
+    int clientnum = NUM_FOR_EDICT(clientent);
+    if (clientnum < 1 || clientnum > svs_maxclients) return;
+    client_t *client = &svs_clients[clientnum - 1];
+    if (client->fakeclient) return;
+    if (pitch > 180.0f) pitch -= 360.0f;
+    if (pitch < -180.0f) pitch += 360.0f;
+    if (yaw > 180.0f) yaw -= 360.0f;
+    if (yaw < -180.0f) yaw += 360.0f;
+    MSG_WriteByte(&client->netchan_message, svc_crosshairangle);
+    MSG_WriteChar(&client->netchan_message, Q_ftol(pitch * 5.0f));
+    MSG_WriteChar(&client->netchan_message, Q_ftol(yaw * 5.0f));
+}

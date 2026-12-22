@@ -26,6 +26,9 @@ T = [
     ('Mod_FindName', 0x048E40, ['eax', 's'], False),
     ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
     ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
+    ('SV_movetest', 0x0A2FF0, ['ebx', 's', 's'], False),
+    ('SV_movestep', 0x0A3240, ['ebx', 's', 's'], False),
+    ('SV_PointContents', 0x0B7DC0, ['eax'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

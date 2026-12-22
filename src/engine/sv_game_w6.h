@@ -165,11 +165,14 @@ typedef struct sizebuf_s { const char *buffername; int flags; byte *data; int ma
 /* client_t (0x5010 bytes) */
 typedef struct client_s {
     qboolean active;                /* +000 */
-    PADTO(0x004, 0x07C);
+    qboolean spawned;               /* +004 */
+    PADTO(0x008, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
     PADTO(0x090, 0x2548);
     qboolean fakeclient;            /* +2548 */
-    PADTO(0x254C, 0x4BC8);
+    PADTO(0x254C, 0x4BA0);
+    edict_t *pViewEntity;           /* +4BA0 */
+    PADTO(0x4BA4, 0x4BC8);
     char userinfo[256];             /* +4BC8 */
     qboolean sendinfo;              /* +4CC8 */
     float sendinfo_time;            /* +4CCC */
@@ -216,17 +219,26 @@ GLOBAL(char, localinfo[]);                  /* 6399E0 */
 GLOBAL(char, serverinfo[]);                 /* 748420 */
 GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
-GLOBAL(int, g_iextdllMac);                  /* 551FD0 number of game DLLs */
+GLOBAL(int, g_iextdllMac);
+GLOBAL(const char *, sv_lightstyles[64]);   /* 62B318 sv.lightstyles */
+GLOBAL(int, sv_decalnamecount);             /* 551F24 */
+GLOBAL(char, sv_decalnames[][17]);          /* 635BE0 */                  /* 551FD0 number of game DLLs */
 GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
 GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 
 /* svc_ messages */
+#define svc_setview 5
 #define svc_print 8
+#define svc_lightstyle 12
+#define svc_crosshairangle 47
 #define svc_centerprint 26
 #define svc_spawnstaticsound 29
 #define SND_SENTENCE (1 << 4)
 #define SND_SPAWNING (1 << 8)
 #define CVOXFILESENTENCEMAX 1536
+#define FL_FLY (1 << 0)
+#define FL_SWIM (1 << 1)
+#define FL_ONGROUND (1 << 9)
 #define FL_NOTARGET (1 << 7)
 #define FL_MONSTERCLIP (1 << 23)
 #define MOVETYPE_PUSH 7
@@ -275,6 +287,10 @@ void Info_RemoveKey(char *s, const char *key);              /* 065390 */
 void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);  /* 065760 */
 void Info_SetValueForKey(char *s, const char *key, const char *value, int maxsize);      /* 0659B0 (eax = key) */
 int snprintf(char *buf, size_t n, const char *fmt, ...);
+int SV_movetest(edict_t *ent, const float *move, int relink);   /* 0A2FF0 (ebx = ent) */
+int SV_movestep(edict_t *ent, const float *move, int relink);   /* 0A3240 (ebx = ent) */
+int SV_CheckBottom(edict_t *ent);                           /* 0A2CD0 */
+int SV_PointContents(const float *p);                       /* 0B7DC0 (eax = p) */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
@@ -284,12 +300,18 @@ int NUM_FOR_EDICT(const edict_t *e);                        /* 07BA60 (ecx = e);
 /* the MSG_Write functions, inlined in the original */
 static inline void MSG_WriteByte(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 static inline void MSG_WriteShort(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 2); buf[0] = c & 0xFF; buf[1] = c >> 8; }
+#define MSG_WriteChar MSG_WriteByte
 static inline void MSG_WriteCoord(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * 8.0f)); }
 
 #ifdef XREAL_X87
 static inline xreal Q_atan2(xreal y, xreal x) { xreal r; __asm__("fpatan" : "=t"(r) : "0"(x), "u"(y) : "st(1)"); return r; }
+static inline xreal Q_fsin(xreal x) { xreal r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
+static inline xreal Q_fcos(xreal x) { xreal r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
 #else
 double atan2(double, double);
+double sin(double), cos(double);
 #define Q_atan2(y, x) atan2(y, x)
+#define Q_fsin(x) sin(x)
+#define Q_fcos(x) cos(x)
 #endif
 #endif
