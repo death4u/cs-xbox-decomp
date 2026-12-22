@@ -41,3 +41,13 @@ few functions: keep going until your context is nearly used up. Then finish with
   malloc, ...) are in src/test/globals_w4.ld.
 - 0x012000-0x01DB50 is not model loading: STL, DetailTexture, NewWater, profile save, sequence.c, cdll callbacks.
   Model/BSP loading is elsewhere (find it by strings such as "Mod_" / lump errors).
+
+## Library calls (from docs/CARRYOVER.md)
+- Code at 0x1FE800 and above is XAPI / C runtime / libm, and 0x103800-0x107900 is the XACT sound engine: do not
+  decompile it. When a game function calls one, call the native name instead: XAPI names are in docs/xapi_names.tsv
+  and declared in src/platform/xapi/xapi.h; CRT calls use the standard C names (malloc 22D86A, free 22C609,
+  sprintf 22C5B1 ...). In tests, keep mapping them to their original addresses through src/test/*.ld.
+- Before decompiling a renderer function, read docs/CARRYOVER.md "Renderer": the decompiled renderer keeps world
+  geometry on the GPU, skins models on the GPU, batches particles, re-encodes lightmaps from surf->samples and only
+  rebuilds the gamma table (0BEB70) when its inputs change. Decompile faithfully first; these changes come after,
+  behind the same function names.
