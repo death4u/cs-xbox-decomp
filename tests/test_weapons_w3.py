@@ -139,6 +139,8 @@ def grenade_setup(r, u):
     st.add(0x117250, ['ebx', 's0$', 's1$', 's2'], retn=0xC)
     st.add(0x15DB90, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6'])
     st.add(0x15E200, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'])
+    st.add(0x15DA30, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'])
+    wr(u, 0x3A2AE8, 'i', r.randrange(12)); wr(u, PL + 0x1E0, 'i', r.randrange(3))
     st.add(fake(0x180 // 4), ['ecx', 's0', 's1'], retn=8)
     st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
     st.add(fake(0x1A0 // 4), ['ecx'])
@@ -253,3 +255,7 @@ CASES += weapon_basics('CGLOCK18', 0x1C6210, 0x1C6410, 0x1C6470, 0x1C6500, 0x1C6
     std(0x1C6470, 'CGLOCK18_Deploy', deploy_rnd), std(0x1C6500, 'CGLOCK18_DeployViewModel', deploy_rnd),
     std(0x1C6580, 'CGLOCK18_SecondaryAttack', msg_setup, ret=None),
     std(0x1C6B30, 'CGLOCK18_Reload', grenade, ret=None), std(0x1C6B90, 'CGLOCK18_WeaponIdle', grenade, ret=None, n=300)]
+
+CASES += weapon_basics('CHEGrenade', 0x1C6CA0, 0x1C6DD0, 0x1C6E40, 0x1C6E80, 0x1C7360, 0x1C6D10) + [
+    std(0x1C6EC0, 'CHEGrenade_CanHolster', grenade), std(0x1C6EE0, 'CHEGrenade_Holster', grenade_arg, ret=None),
+    std(0x1C6F80, 'CHEGrenade_WeaponIdle', grenade, ret=None, n=300), std(0x1C7310, 'CHEGrenade_CanDeploy', grenade)]

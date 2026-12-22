@@ -32,3 +32,5 @@ CP228_vtable = 0x35C448;
 CMAC10_vtable = 0x35A0C0;
 gmsgTextMsg = 0x5529EC;
 CGLOCK18_vtable = 0x359BA8;
+CHEGrenade_vtable = 0x35C0E8;
+g_clHEGrenade = 0x3A2A18;

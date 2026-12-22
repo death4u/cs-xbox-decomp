@@ -178,7 +178,9 @@ typedef struct CBasePlayer {
     int m_iLastZoom;            /* 1CC */
     unsigned char m_bResumeZoom; /* 1D0 */
     float m_flEjectBrass;       /* 1D4 */
-    PADTO(0x1D8, 0x3EC);
+    PADTO(0x1D8, 0x1E0);
+    int m_iTeam;                /* 1E0 */
+    PADTO(0x1E4, 0x3EC);
     int m_iWeaponVolume;        /* 3EC */
     PADTO(0x3F0, 0x3F4);
     int m_iWeaponFlash;         /* 3F4 */
