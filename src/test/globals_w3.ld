@@ -13,3 +13,5 @@ g_pClientPlayer = 0x3808E8;
 CFlashbang_vtable = 0x35BBD0;
 g_clFlashbang = 0x3A2318;
 CG3SG1_vtable = 0x35AC98;
+CSmokeGrenade_vtable = 0x35B6B8;
+g_clSmokeGrenade = 0x3A2478;

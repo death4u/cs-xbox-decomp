@@ -19,6 +19,7 @@ T = [
     ('CBasePlayerWeapon_KickBack', 0x137C30, ['esi'] + ['s'] * 7, True),
     ('CBasePlayer_Radio', 0x117250, ['ebx', 's', 's', 's'], True),
     ('CGrenade_ShootTimed', 0x15DB90, ['edi'] + ['s'] * 7, False),
+    ('CGrenade_ShootSmokeGrenade', 0x15E200, ['edi'] + ['s'] * 8, False),
     ('EMIT_SOUND_DYN', 0x152960, ['s', 's', 'esi', 's', 's', 'ebx', 'edi'], False),
     ('UTIL_SharedRandomFloat', 0x14AB30, ['edx', 's', 's'], False),
 ]

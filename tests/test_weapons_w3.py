@@ -17,7 +17,7 @@ def w_fields(r, u):
     wr(u, W + 0xCC, 'f', r.choice([0.0, -0.5, r.uniform(-2, 2)]))
     wr(u, PPEV + 0x8, '3f', *[r.uniform(-3000, 3000) for _ in range(3)])
     wr(u, PPEV + 0x174, '3f', *[r.uniform(-30, 60) for _ in range(3)])
-    wr(u, 0x3A23E8, 'i', r.randrange(12))
+    wr(u, 0x3A23E8, 'i', r.randrange(12)); wr(u, 0x3A2548, 'i', r.randrange(12))
     wr(u, W + 0x120, 'f', r.choice([0.0, t - r.uniform(0, 2), t - r.uniform(0, 0.3), r.uniform(-5, 5)]))
     wr(u, W + 0x160, 'iii', r.randrange(100), r.randrange(100), r.randrange(65536))
     wr(u, PL + 0x28, '20i', *[r.choice([0, 0, 1, 30, 90]) for _ in range(20)])
@@ -129,6 +129,7 @@ def grenade_setup(r, u):
     st.add(0x152960, ['s0', 's1', 'esi$', 's2', 's3', 'ebx', 'edi'])
     st.add(0x117250, ['ebx', 's0$', 's1$', 's2'], retn=0xC)
     st.add(0x15DB90, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6'])
+    st.add(0x15E200, ['edi', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'])
     st.add(fake(0x180 // 4), ['ecx', 's0', 's1'], retn=8)
     st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
     st.add(fake(0x1A0 // 4), ['ecx'])
@@ -156,3 +157,10 @@ def rifle(cls, pa, fire_, rel, idle=None, extra=()):
     if idle: out.append(std(idle, cls + '_WeaponIdle', grenade, ret=None))
     return out
 CASES += weapon_basics('CG3SG1', 0x1BE3F0, 0x1BE560, 0x1BE5C0, 0x1BE600, 0x1BEB70, 0x1BE450) + rifle('CG3SG1', 0x1BE630, 0x1BE6E0, 0x1BEA80, 0x1BEB10)
+
+CASES += weapon_basics('CSmokeGrenade', 0x1BEBD0, 0x1BECE0, 0x1BED50, 0x1BED90, 0x1BF2D0, 0x1BEC50) + [
+    std(0x1BEDD0, 'CSmokeGrenade_Holster', grenade_arg, ret=None),
+    std(0x1BEE70, 'CSmokeGrenade_PrimaryAttack', grenade, ret=None),
+    std(0x1BEEE0, 'CSmokeGrenade_WeaponIdle', grenade, ret=None, n=300),
+    std(0x1BF280, 'CSmokeGrenade_CanDeploy', grenade),
+]
