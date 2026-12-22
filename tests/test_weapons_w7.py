@@ -106,5 +106,16 @@ CASES += [std(0x1C6640, 'CGLOCK18_PrimaryAttack', fire_caller, ret=None),
           dict(std(0x1C67A0, 'CGLOCK18_GLOCK18Fire', fire4, ret=None), orig_regs={}),
           dict(std(0x1C67A0, 'CGLOCK18_GLOCK18Fire', fire4b, ret=None), orig_regs={}, n=300)]
 
+def shield_setup(r, u):
+    st = grenade_setup(r, u); wr(u, PL + 0x5D8, 'I', r.randrange(1 << 32)); wr(u, PL + 0x868, '16s', bytes(r.randrange(256) for _ in range(16)))
+    wr(u, W + 0x14C, 'i', r.randrange(64)); wr(u, PL + 0x8B0, 'I', r.randrange(1 << 32)); return st
+def shield(r, u): shield_setup(r, u); return [W]
+def shield_fire(r, u):
+    a = fire_semi(r, u); wr(u, W + 0x14C, 'i', r.randrange(64)); wr(u, PL + 0x868, '16s', bytes(r.randrange(256) for _ in range(16))); return a
+OBJS = [(W, 0x180, 'bytes'), (WPEV, 0x2A4, 'bytes'), (PL, 0x900, 'bytes'), (PPEV, 0x2A4, 'bytes')]
+CASES += [std(0x1C4430, 'CShieldGun_PrimaryAttack', fire_caller, ret=None),
+          std(0x1C4500, 'CShieldGun_SecondaryAttack', shield, ret=None),
+          dict(std(0x1C4630, 'CShieldGun_ShieldGunFire', shield_fire, ret=None), orig_regs={}, n=300)]
+
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]

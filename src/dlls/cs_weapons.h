@@ -192,6 +192,8 @@ typedef struct CBasePlayer {
     int m_rgAmmo[32];           /* 620 */
     PADTO(0x6A0, 0x868);
     char m_szAnimExtention[32]; /* 868 */
+    PADTO(0x888, 0x8B2);
+    unsigned char m_bShieldDrawn; /* 8B2: set by the shield gun's SecondaryAttack */
 } CBasePlayer;
 CHECKOFF(CBasePlayer, ammo_556nato, 0x3C); CHECKOFF(CBasePlayer, m_iFOV, 0x5E0);
 

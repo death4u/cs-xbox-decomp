@@ -11,17 +11,19 @@ static inline xreal W_sqrtx(xreal x) { xreal r; __asm__("fsqrt" : "=t"(r) : "0"(
 #endif
 
 /* W_ShootBulletEx with the scale of the punch angle in the event's iparams (100 in most weapons) */
-static inline void W_ShootBulletP(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
-                                  float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, float punchscale)
+static inline void W_ShootBulletPD(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
+                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, int bparam2, float punchscale,
+                                   float flDistance)
 {
     FireBullets3Args args;
     float evangles[3];
-    W_FireBullets(w, 1, flSpread, flDamage, flBulletType, iPenetration, flRangeModifier, 0.0f, &args, evangles);
+    W_FireBullets(w, 1, flSpread, flDamage, flBulletType, iPenetration, flRangeModifier, flDistance, &args, evangles);
     entvars_t *pev = w->m_pPlayer->pev;
     int ipx = (int)(pev->punchangle[0] * punchscale);
     int ipy = (int)(pev->punchangle[1] * punchscale);
     W_Event(w, usFireEvent, evangles, args.vecSpreadRand[0], args.vecSpreadRand[1], ipx, ipy, bparam1, bparam2);
 }
+#define W_ShootBulletP(w, spread, dmg, type, pen, range, ev, b1, b2, ps) W_ShootBulletPD(w, spread, dmg, type, pen, range, ev, b1, b2, ps, 0.0f)
 
 /* TraceResult (hlsdk) */
 typedef struct TraceResult {
