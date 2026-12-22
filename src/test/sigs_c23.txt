@@ -60,3 +60,77 @@
 1528B0 SENTENCEG_Lookup i c s:s:sample ecx:o:sentencenum
 152D90 TEXTURETYPE_Find b c ebx:s:name
 1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+# --- gamerules.cpp
+14D0E0 CGameRules_CanHaveAmmo i r ecx:p:self s:p:pPlayer s:s:pszAmmoName s:i:iMaxCarry
+14D130 CGameRules_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+14D230 CGameRules_CanHavePlayerItem i r ecx:p:self s:p:pPlayer s:p:pWeapon
+14D2B0 CGameRules_RefreshSkillData v r ecx:p:self
+# --- multiplay_gamerules.cpp
+143700 CGameRules_GetTeamIndex i r ecx:p:self s:s:pTeamName
+143710 CGameRules_GetTeamID s r ecx:p:self s:p:pEntity
+143720 CHalfLifeMultiplay_EndMultiplayerGame v r ecx:p:self
+143730 HostRestartMap v c
+143840 CMultiplayGameMgrHelper_CanPlayerHearPlayer b r ecx:p:self s:p:pListener s:p:pSender
+143920 Broadcast v c s:s:sentence
+1439C0 GetTeam s c eax:i:team
+1439F0 EndRoundMessage v c ebx:s:sentence s:i:event
+143B00 CHalfLifeMultiplay_ReadMultiplayCvars v c esi:p:self
+143CB0 CHalfLifeMultiplay_CHalfLifeMultiplay p r s:p:self
+144070 CHalfLifeMultiplay_RefreshSkillData v r ecx:p:self
+144110 CHalfLifeMultiplay_RemoveGuns v r ecx:p:self
+1441A0 CHalfLifeMultiplay_UpdateAutoBalance v c ecx:p:self eax:i:winner
+144240 CHalfLifeMultiplay_UpdateTeamScores v c esi:p:self
+1442A0 CHalfLifeMultiplay_CleanUpMap v r ecx:p:self
+144960 CHalfLifeMultiplay_GiveC4 v r ecx:p:self
+144D30 TerminateRound v c ecx:i:iWinStatus s:f:tmDelay
+144E20 CHalfLifeMultiplay_CheckWinConditions v r ecx:p:self
+145E60 CHalfLifeMultiplay_SwapAllPlayers v c eax:p:self
+145F30 CHalfLifeMultiplay_BalanceTeams v r s:p:self
+146150 CHalfLifeMultiplay_CheckMapConditions v r ecx:p:self
+1462B0 CHalfLifeMultiplay_RestartRound v r ecx:p:self
+146C50 IsThereABomber i c
+146D30 IsThereABomb i c
+146E00 CHalfLifeMultiplay_TeamFull i c ecx:p:self eax:i:team_id
+146E30 CHalfLifeMultiplay_TeamStacked i c eax:p:self ecx:i:newTeam_id edx:i:curTeam_id
+146EB0 CHalfLifeMultiplay_StackVIPQueue v c eax:p:self
+146EE0 CHalfLifeMultiplay_IsVIPQueueEmpty b c ecx:p:self
+146FC0 CHalfLifeMultiplay_AddToVIPQueue b c ecx:p:self edi:p:toAdd
+147150 CHalfLifeMultiplay_ResetCurrentVIP v c esi:p:self
+147240 CHalfLifeMultiplay_PickNextVIP v c ebx:p:self
+13AFF0 CountTeamPlayers i c s:i:iTeam s:b:bHumansOnly
+14F940 GameEvents_OnCTsWin v c
+15A2C0 ClearBodyQue v c
+# --- player.cpp, weapons.cpp and others
+11B710 CBasePlayer_AddAccount v r esi:p:self eax:i:amount s:b:bTrackChange
+11B960 CBasePlayer_MakeVIP v c esi:p:self
+11C460 CBasePlayer_RoundRespawn v c ebx:p:self
+11EAA0 EntSelectSpawnPoint p c s:p:pPlayer
+11FFD0 CBasePlayer_Reset v c eax:p:self
+119050 CBasePlayer_SetBombIcon v r esi:p:self s:i:bFlash
+120720 CBasePlayer_GiveNamedItem v c edi:p:self eax:s:pszName
+121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
+123C00 CBasePlayer_DropPlayerItem v r s:p:self eax:s:pszItemName s:i:x
+124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
+124390 CBasePlayer_SwitchTeam v r s:p:self
+126790 GameEvents_Fire v r ebx:p:self s:i:event
+139440 CWeaponBox_Kill v r ecx:p:self
+16FC80 CHostage_RePosition v c esi:p:self
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+102DB0 CVoiceGameMgr_Init v c esi:p:self ecx:p:pHelper eax:i:maxClients
+# Xbox parts outside the game DLL (names are descriptive)
+014EA0 Xbox_IsSinglePlayer i c
+014ED0 Xbox_IsTraining i c
+02D290 Xbox_GetMapPath s c edi:o:buffer s:i:size
+0BEE90 Xbox_PlayMapAmbience v c s:s:map
+0E4D90 Training_OnHostagesRescued v c
+0E4E30 Training_OnTerroristsWin v c
+0E4EA0 Training_OnHostagesNotRescued v c
+0E4ED0 Training_OnTargetBombed v c
+0E4F90 Training_OnCTsWin v c
+0E9FA0 NetGame_SendRoundStart v r s:p:self
+0EC830 NetGame_SendRoundEnd v c edi:p:self
+0FC870 Xbox_StartRoundEndFade v c ebx:i:iWinStatus s:f:flTime
+106380 VoiceManager_Update v c ebx:p:self
+14E150 InstallGameRules p c
+14E210 GetRoundTimeLeft f c
+157940 CHalfLifeTraining_CHalfLifeTraining p r s:p:self

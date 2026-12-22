@@ -106,3 +106,203 @@ virtual CHalfLifeMultiplay 68 v GoToIntermission
 class edict_t
   0x0 int free
   0x4 int serialnumber
+
+class CVoiceGameMgr
+  0x0 void **vtbl
+  0x8 int m_msgPlayerVoiceMask
+  0xC int m_msgRequestState
+  0x10 void *m_pHelper
+  0x14 int m_nMaxPlayers
+  0x18 double m_UpdateInterval
+
+class CHalfLifeMultiplay
+  0x4 int m_bFreezePeriod
+  0x8 CVoiceGameMgr m_VoiceGameMgr
+  0x28 float m_flRestartRoundTime
+  0x30 float m_fRoundStartTime
+  0x34 int m_iRoundTime
+  0x38 int m_iRoundTimeSecs
+  0x3C int m_iIntroRoundTime
+  0x40 float m_fRoundStartTimeReal
+  0x44 int m_iAccountTerrorist
+  0x48 int m_iAccountCT
+  0x4C int m_iNumTerrorist
+  0x50 int m_iNumCT
+  0x54 int m_iNumSpawnableTerrorist
+  0x58 int m_iNumSpawnableCT
+  0x5C int m_iSpawnPointCount_Terrorist
+  0x60 int m_iSpawnPointCount_CT
+  0x64 int m_iHostagesRescued
+  0x68 int m_iHostagesTouched
+  0x6C int m_iRoundWinStatus
+  0x70 short m_iNumCTWins
+  0x72 short m_iNumTerroristWins
+  0x74 unsigned char m_bTargetBombed
+  0x75 unsigned char m_bBombDefused
+  0x76 unsigned char m_bMapHasBombTarget
+  0x77 unsigned char m_bMapHasBombZone
+  0x78 unsigned char m_bMapHasBuyZone
+  0x79 unsigned char m_bMapHasRescueZone
+  0x7A unsigned char m_bMapHasEscapeZone
+# 1 the map has a VIP safety zone, 2 it has none, 0 not looked up yet
+  0x7C int m_iMapHasVIPSafetyZone
+  0x80 int m_bMapHasCameras
+  0x84 int m_iC4Timer
+  0x88 int m_iC4Guy
+  0x8C int m_iLoserBonus
+  0x90 int m_iNumConsecutiveCTLoses
+  0x94 int m_iNumConsecutiveTerroristLoses
+  0x98 float m_fMaxIdlePeriod
+  0x9C int m_iLimitTeams
+  0xA0 unsigned char m_bLevelInitialized
+  0xA1 unsigned char m_bRoundTerminating
+  0xA2 unsigned char m_bCompleteReset
+  0xA4 float m_flRequiredEscapeRatio
+  0xA8 int m_iNumEscapers
+  0xAC int m_iHaveEscaped
+  0xB0 unsigned char m_bCTCantBuy
+  0xB1 unsigned char m_bTCantBuy
+  0xB4 float m_flBombRadius
+  0xB8 int m_iConsecutiveVIP
+  0xBC int m_iTotalGunCount
+  0xC0 int m_iTotalGrenadeCount
+  0xC4 int m_iTotalArmourCount
+  0xC8 int m_iUnBalancedRounds
+  0xCC int m_iNumEscapeRounds
+  0xD0 int m_iMapVotes[100]
+  0x260 int m_iLastPick
+  0x264 int m_iMaxMapTime
+  0x268 int m_iMaxRounds
+  0x26C int m_iTotalRoundsPlayed
+  0x270 int m_iMaxRoundsWon
+  0x274 int m_iStoredSpectValue
+# Xbox: match options of the host menu
+  0x278 int m_iBombsExplode
+  0x27C int m_iNumberOfBombers
+  0x280 int m_iBombMagnitude
+  0x284 int m_iAutoBalance
+# mp_autobalance: health (and damage) scale of a team, moved by 0.1 per won round
+  0x288 float m_flTerroristScale
+  0x28C float m_flCTScale
+  0x290 CBasePlayer *m_pVIP
+  0x294 CBasePlayer *m_pVIPQueue[5]
+  0x2A8 float m_flIntermissionEndTime
+  0x2AC float m_flIntermissionStartTime
+  0x2B0 int m_iEndIntermissionButtonHit
+  0x2B4 float m_tmNextPeriodicThink
+  0x2B8 unsigned char m_bGameStarted
+  0x2BC float m_x2BC
+
+class CBasePlayer : CBaseMonster
+  0x198 int m_x198
+  0x1DC unsigned char m_bNotKilled
+  0x1E0 int m_iTeam
+  0x1E4 int m_iAccount
+  0x20D unsigned char m_bReceivesNoMoneyNextRound
+  0x210 int m_iModelName
+  0x31D unsigned char m_bHasC4
+# queue of hint messages
+  0x330 int m_iHintCount
+  0x334 int m_iHintHead
+  0x338 int m_iHintTail
+  0x340 const char *m_pszHints[8]
+  0x374 unsigned char m_bEscaped
+  0x375 unsigned char m_bIsVIP
+  0x5E8 int m_iHostagesKilled
+  0x8B1 unsigned char m_bShowHints
+
+class CBotManager
+  0x0 void **vtbl
+virtual CBotManager 8 v RestartRound
+virtual CBotManager 9 v OnEvent i p p
+
+class skilldata_t
+  0x0 int iSkillLevel
+  0x4 float agruntHealth
+  0x8 float agruntDmgPunch
+  0xC float apacheHealth
+  0x10 float barneyHealth
+  0x14 float bigmommaHealthFactor
+  0x18 float bigmommaDmgSlash
+  0x1C float bigmommaDmgBlast
+  0x20 float bigmommaRadiusBlast
+  0x24 float bullsquidHealth
+  0x28 float bullsquidDmgBite
+  0x2C float bullsquidDmgWhip
+  0x30 float bullsquidDmgSpit
+  0x34 float gargantuaHealth
+  0x38 float gargantuaDmgSlash
+  0x3C float gargantuaDmgFire
+  0x40 float gargantuaDmgStomp
+  0x44 float hassassinHealth
+  0x48 float headcrabHealth
+  0x4C float headcrabDmgBite
+  0x50 float hgruntHealth
+  0x54 float hgruntDmgKick
+  0x58 float hgruntShotgunPellets
+  0x5C float hgruntGrenadeSpeed
+  0x60 float houndeyeHealth
+  0x64 float houndeyeDmgBlast
+  0x68 float slaveHealth
+  0x6C float slaveDmgClaw
+  0x70 float slaveDmgClawrake
+  0x74 float slaveDmgZap
+  0x78 float ichthyosaurHealth
+  0x7C float ichthyosaurDmgShake
+  0x80 float leechHealth
+  0x84 float leechDmgBite
+  0x88 float controllerHealth
+  0x8C float controllerDmgZap
+  0x90 float controllerSpeedBall
+  0x94 float controllerDmgBall
+  0x98 float nihilanthHealth
+  0x9C float nihilanthZap
+  0xA0 float scientistHealth
+  0xA4 float snarkHealth
+  0xA8 float snarkDmgBite
+  0xAC float snarkDmgPop
+  0xB0 float zombieHealth
+  0xB4 float zombieDmgOneSlash
+  0xB8 float zombieDmgBothSlash
+  0xBC float turretHealth
+  0xC0 float miniturretHealth
+  0xC4 float sentryHealth
+  0xC8 float plrDmgCrowbar
+  0xCC float plrDmg9MM
+  0xD0 float plrDmg357
+  0xD4 float plrDmgMP5
+  0xD8 float plrDmgM203Grenade
+  0xDC float plrDmgBuckshot
+  0xE0 float plrDmgCrossbowClient
+  0xE4 float plrDmgCrossbowMonster
+  0xE8 float plrDmgRPG
+  0xEC float plrDmgGauss
+  0xF0 float plrDmgEgonNarrow
+  0xF4 float plrDmgEgonWide
+  0xF8 float plrDmgHornet
+  0xFC float plrDmgHandGrenade
+  0x100 float plrDmgSatchel
+  0x104 float plrDmgTripmine
+  0x108 float monDmg9MM
+  0x10C float monDmgMP5
+  0x110 float monDmg12MM
+  0x114 float monDmgHornet
+  0x118 float suitchargerCapacity
+  0x11C float batteryCapacity
+  0x120 float healthchargerCapacity
+  0x124 float healthkitCapacity
+  0x128 float scientistHeal
+  0x12C float monHead
+  0x130 float monChest
+  0x134 float monStomach
+  0x138 float monLeg
+  0x13C float monArm
+  0x140 float plrHead
+  0x144 float plrChest
+  0x148 float plrStomach
+  0x14C float plrLeg
+  0x150 float plrArm
+
+class CMapInfo : CBaseEntity
+  0x94 int m_iBuyingStatus
+  0x98 float m_flBombRadius
