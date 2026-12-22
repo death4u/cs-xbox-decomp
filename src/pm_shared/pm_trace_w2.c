@@ -39,13 +39,13 @@ char *memfgets(byte *pMemFile, int fileSize, int *pFilePos, char *pBuffer, int b
 int PM_TestPlayerPosition(float *pos, pmtrace_t *ptrace);
 int PM_PointContents(float *p, int *truecontents);
 int PM_TruePointContents(float *p);
-pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe);
+PMRET pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe);
 pmtrace_t *PM_TraceLine(float *start, float *end, int flags, int usehull, int ignore_pe);
 int PM_GetModelType(model_t *mod);
 void PM_GetModelBounds(model_t *mod, float *mins, float *maxs);
 hull_t *PM_HullForBsp(physent_t *pe, float *offset);
 float PM_TraceModel(physent_t *pe, float *start, float *end, trace_t *trace);
-pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIgnore pmFilter);
+PMRET pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIgnore pmFilter);
 int PM_TestPlayerPositionEx(float *pos, pmtrace_t *ptrace, pfnIgnore pmFilter);
 pmtrace_t *PM_TraceLineEx(float *start, float *end, int flags, int usehull, pfnIgnore pmFilter);
 void PM_StuckTouch(int hitent, pmtrace_t *tr);
@@ -246,7 +246,7 @@ hull_t *PM_HullForBsp(physent_t *pe, float *offset)
 
 hull_t *PM_HullForStudio(model_t *mod, float frame, int sequence, float *angles, float *origin, byte *b74,
                          int *numhitboxes, byte *b78, float *offset);
-pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, physent_t *ents, int ignore_pe, pfnIgnore pmFilter);
+PMRET pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, physent_t *ents, int ignore_pe, pfnIgnore pmFilter);
 
 /* rotate v into the frame of a rotated brush entity (forward, -right, up), x87 order of the original */
 static void PM_RotateInto(float *v, const float *f, const float *r, const float *u)
@@ -326,7 +326,7 @@ static void PM_InitTrace(pmtrace_t *tr, const float *end)
 /* 0756D0: PM_PlayerTraceExt: sweeps the player's hull from start to end through the given entities.  Unlike
  * GoldSrc's, a hit on a rotated entity turns the plane normal back to world space but leaves plane.dist local, and
  * plane.dist of unrotated hits is not recomputed. */
-pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, physent_t *ents, int ignore_pe, pfnIgnore pmFilter)
+PMRET pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, physent_t *ents, int ignore_pe, pfnIgnore pmFilter)
 {
     pmtrace_t total;
     PM_InitTrace(&total, end);
@@ -429,13 +429,13 @@ pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, ph
 }
 
 /* 076030: PM_PlayerTrace */
-pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe)
+PMRET pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe)
 {
     return PM_PlayerTraceExt(start, end, traceFlags, pmove->numphysent, pmove->physents, ignore_pe, 0);
 }
 
 /* 076080: PM_PlayerTraceEx */
-pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIgnore pmFilter)
+PMRET pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIgnore pmFilter)
 {
     return PM_PlayerTraceExt(start, end, traceFlags, pmove->numphysent, pmove->physents, -1, pmFilter);
 }

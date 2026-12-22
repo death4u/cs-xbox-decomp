@@ -307,3 +307,82 @@ int PM_ClipVelocity(float *in, float *normal, float *out, float overbounce)
     }
     return blocked;
 }
+
+#define MOVETYPE_WALK 3
+extern float vec3_origin[3];   /* 551DFC */
+int PM_AddToTouched(pmtrace_t tr, float *impactvelocity);
+
+/* 1A1FF0: PM_FlyMove: moves the player along the velocity for the frame, sliding along up to five planes.
+ * Returns bit 1 floor, bit 2 wall/step, 4 trapped. */
+int PM_FlyMove(void)
+{
+    int numbumps = 4, blocked = 0, numplanes = 0, i, j;
+    float planes[MAX_CLIP_PLANES][3], primal_velocity[3], original_velocity[3], new_velocity[3], end[3];
+    pmtrace_t trace;
+    for (i = 0; i < 3; i++) { original_velocity[i] = pmove->velocity[i]; primal_velocity[i] = pmove->velocity[i]; }
+    float allFraction = 0, time_left = pmove->frametime;
+    for (int bumpcount = 0; bumpcount < numbumps; bumpcount++) {
+        if (pmove->velocity[0] == 0.0f && pmove->velocity[1] == 0.0f && pmove->velocity[2] == 0.0f) break;
+        for (i = 0; i < 3; i++) end[i] = time_left * pmove->velocity[i] + pmove->origin[i];
+        trace = pmove->PM_PlayerTrace(pmove->origin, end, PM_NORMAL, -1);
+        allFraction += trace.fraction;
+        if (trace.allsolid) {
+            pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+            return 4;
+        }
+        if (trace.fraction > 0.0f) {
+            pmove->origin[0] = trace.endpos[0]; pmove->origin[1] = trace.endpos[1]; pmove->origin[2] = trace.endpos[2];
+            for (i = 0; i < 3; i++) original_velocity[i] = pmove->velocity[i];
+            numplanes = 0;
+        }
+        if (trace.fraction == 1.0f) break;
+        PM_AddToTouched(trace, pmove->velocity);
+        if (trace.plane.normal[2] > 0.7) blocked |= 1;
+        if (trace.plane.normal[2] == 0.0f) blocked |= 2;
+        time_left = time_left - trace.fraction * time_left;
+        if (numplanes >= MAX_CLIP_PLANES) {
+            pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+            break;
+        }
+        planes[numplanes][0] = trace.plane.normal[0];
+        planes[numplanes][1] = trace.plane.normal[1];
+        planes[numplanes][2] = trace.plane.normal[2];
+        numplanes++;
+        if (numplanes == 1 && pmove->movetype == MOVETYPE_WALK && (pmove->onground == -1 || pmove->friction != 1.0f)) {
+            float overbounce = planes[0][2] > 0.7 ? 1.0f
+                : (float)((1.0f - pmove->friction) * (xreal)pmove->movevars->bounce + 1.0);
+            PM_ClipVelocity(original_velocity, planes[0], new_velocity, overbounce);
+            for (i = 0; i < 3; i++) { pmove->velocity[i] = new_velocity[i]; original_velocity[i] = new_velocity[i]; }
+            continue;
+        }
+        for (i = 0; i < numplanes; i++) {
+            PM_ClipVelocity(original_velocity, planes[i], pmove->velocity, 1.0f);
+            for (j = 0; j < numplanes; j++)
+                if (j != i && ((xreal)planes[j][2] * pmove->velocity[2] + (xreal)planes[j][0] * pmove->velocity[0]) + (xreal)pmove->velocity[1] * planes[j][1] < 0.0f)
+                    break;
+            if (j == numplanes) break;
+        }
+        if (i == numplanes) {
+            if (numplanes != 2) {
+                pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+                break;
+            }
+            xreal dir0 = (xreal)planes[1][2] * planes[0][1] - (xreal)planes[1][1] * planes[0][2];
+            xreal dir1 = (xreal)planes[1][0] * planes[0][2] - (xreal)planes[1][2] * planes[0][0];
+            float dir2 = (float)((xreal)planes[1][1] * planes[0][0] - (xreal)planes[1][0] * planes[0][1]);
+            xreal dir2x = (xreal)planes[1][1] * planes[0][0] - (xreal)planes[1][0] * planes[0][1];
+            float d = (float)((dir2x * pmove->velocity[2] + dir1 * pmove->velocity[1]) + dir0 * pmove->velocity[0]);
+            pmove->velocity[0] = (float)(dir0 * d);
+            pmove->velocity[1] = (float)(dir1 * d);
+            pmove->velocity[2] = dir2 * d;
+        }
+        if (((xreal)primal_velocity[1] * pmove->velocity[1] + (xreal)primal_velocity[2] * pmove->velocity[2]) + (xreal)primal_velocity[0] * pmove->velocity[0] <= 0.0f) {
+            pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+            break;
+        }
+    }
+    if (allFraction == 0.0f) {
+        pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+    }
+    return blocked;
+}

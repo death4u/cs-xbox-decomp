@@ -1,6 +1,6 @@
 from pm_w2_env import *
 import struct, math
-def _pm(r, u):
+def _pm(r, u, nan=True):
     e = Env(r, u); env_sounds(e); e.w(0x4B9A4, 'I', 0x6A9500)
     mv = [800, 100, 320, 500, 5.5, 10, 10, 4, 2, 1, 1, 1, 18, 2000, 4096, 0]
     u.mem_write(0x6A9500, struct.pack('<16fi', *[x * r.choice([1, 1, 0.5]) for x in mv], 1))
@@ -10,8 +10,8 @@ def _pm(r, u):
     e.w(0x38, '3f', *[r.uniform(-200, 200) for _ in range(3)])
     e.w(0xC0, 'ff', r.choice([0, 1, 0.5]), r.choice([1, 0.8]))
     e.w(0xCC, 'f', r.choice([0, 0, 0, 1.5]))
-    if r.random() < 0.05: e.w(0x5C + 4 * r.randrange(3), 'I', 0x7FC00000)
-    if r.random() < 0.05: e.w(0x38 + 4 * r.randrange(3), 'I', 0xFF800000)
+    if nan and r.random() < 0.05: e.w(0x5C + 4 * r.randrange(3), 'I', 0x7FC00000)
+    if nan and r.random() < 0.05: e.w(0x38 + 4 * r.randrange(3), 'I', 0xFF800000)
     return e
 PMOUT = [(PM + 0x38, 0x48, 'f32')]
 def _noargs(r, u): _pm(r, u); return []
@@ -30,3 +30,14 @@ CASES = [
     dict(orig=0x1A1F80, new='PM_FixupGravityVelocity', args=_noargs, out=PMOUT, n=300),
     dict(orig=0x0A3CD0, new='PM_ClipVelocity', args=_clip, orig_regs={'esi': 0, 'ecx': 1, 'edx': 2}, out=[(OUT, 12, 'f32')], ret='eax', n=500),
 ]
+def _world(r, u):
+    e = _pm(r, u, False)
+    e.world(r.randrange(1, 5)); e.w(0xBC, 'i', r.randrange(4))
+    e.w(0x4BA34, 'I', 0x076030); e.w(0x4BA28, 'I', 0x0750B0); e.w(0x4BA10, 'I', 0x075690)
+    e.w(0xDC, 'i', r.choice([3, 3, 5, 6])); e.w(0xE0, 'i', r.choice([-1, 0])); e.w(0x41940, 'i', 0)
+    if r.random() < 0.5: e.w(0x5C, '3f', *[r.uniform(-400, 400) for _ in range(3)])
+    e.w(0x10, 'f', r.choice([0.05, 0.1, 0.5, 1.0]))
+    return e
+def _flymove(r, u): _world(r, u); return []
+MOVEOUT = PMOUT + [(PM + 0x41940, 4, 'bytes'), (PM + 0x41944, 0x44 * 3, 'f32')]
+CASES += [dict(orig=0x1A1FF0, new='PM_FlyMove', args=_flymove, out=MOVEOUT, ret='eax', n=600)]

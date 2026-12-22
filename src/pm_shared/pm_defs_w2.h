@@ -19,6 +19,12 @@
 #define STUDIO_TRACE_HITBOX 0x200
 
 typedef unsigned char byte;
+/* functions returning pmtrace_t by value: the Xbox (MSVC) caller pops the hidden return pointer */
+#if defined(__i386__) && defined(__GNUC__)
+#define PMRET __attribute__((callee_pop_aggregate_return(0)))
+#else
+#define PMRET
+#endif
 
 /* model_t: only the fields the movement code reads (GoldSrc layout) */
 typedef struct model_s {
@@ -137,7 +143,7 @@ typedef struct playermove_s {
     int (*PM_PointContents)(float *p, int *truecontents);
     int (*PM_TruePointContents)(float *p);
     int (*PM_HullPointContents)(hull_t *hull, int num, float *p);     /* 4BA30 */
-    pmtrace_t (*PM_PlayerTrace)(float *start, float *end, int traceFlags, int ignore_pe);
+    pmtrace_t (PMRET *PM_PlayerTrace)(float *start, float *end, int traceFlags, int ignore_pe);
     pmtrace_t *(*PM_TraceLine)(float *start, float *end, int flags, int usehull, int ignore_pe);
     int (*RandomLong)(int lLow, int lHigh);
     float (*RandomFloat)(float flLow, float flHigh);
@@ -154,7 +160,7 @@ typedef struct playermove_s {
     void (*PM_PlaySoundAlt)(int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);   /* 4BA6C, Xbox only */
     const char *(*PM_TraceTexture)(int ground, float *vstart, float *vend);
     void (*PM_PlaybackEventFull)(int flags, int clientindex, unsigned short eventindex, float delay, float *origin, float *angles, float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
-    pmtrace_t (*PM_PlayerTraceEx)(float *start, float *end, int traceFlags, int (*pfnIgnore)(physent_t *pe));   /* 4BA78 */
+    pmtrace_t (PMRET *PM_PlayerTraceEx)(float *start, float *end, int traceFlags, int (*pfnIgnore)(physent_t *pe));   /* 4BA78 */
     int (*PM_TestPlayerPositionEx)(float *pos, pmtrace_t *ptrace, int (*pfnIgnore)(physent_t *pe));
     pmtrace_t *(*PM_TraceLineEx)(float *start, float *end, int flags, int usehull, int (*pfnIgnore)(physent_t *pe));
 } playermove_t;
