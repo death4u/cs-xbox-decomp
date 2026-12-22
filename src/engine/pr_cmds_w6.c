@@ -427,3 +427,240 @@ edict_t *PF_checkclient_I(edict_t *pEdict)
     c_invis++;
     return ent;
 }
+
+/* 0779E0: PVSNode: the first visible (this frame) non-solid leaf under node that the box touches */
+mnode_t *PVSNode(mnode_t *node, const float *emins, const float *emaxs)
+{
+    int sides;
+    if (node->visframe != r_visframecount) return 0;
+    if (node->contents < 0) return node->contents != CONTENTS_SOLID ? node : 0;
+    mplane_t *splitplane = node->plane;
+    if (splitplane->type < 3) {
+        if (splitplane->dist <= emins[splitplane->type]) sides = 1;
+        else if (splitplane->dist >= emaxs[splitplane->type]) sides = 2;
+        else sides = 3;
+    } else {
+        sides = BoxOnPlaneSide(emins, emaxs, splitplane);
+    }
+    mnode_t *splitNode = 0;
+    if (sides & 1) {
+        splitNode = PVSNode(node->children[0], emins, emaxs);
+        if (splitNode) return splitNode;
+    }
+    if (sides & 2) return PVSNode(node->children[1], emins, emaxs);
+    return splitNode;
+}
+
+/* 077AA0: PVSMark (edi = pmodel, ebx = ppvs): marks the leaves of the PVS and their parents with a new visframe */
+void PVSMark(model_t *pmodel, const byte *ppvs)
+{
+    r_visframecount++;
+    for (int i = 0; i < pmodel->numleafs; i++) {
+        if (ppvs[i >> 3] & (1 << (i & 7))) {
+            mnode_t *node = (mnode_t *)&pmodel->leafs[i + 1];
+            do {
+                if (node->visframe == r_visframecount) break;
+                node->visframe = r_visframecount;
+                node = node->parent;
+            } while (node);
+        }
+    }
+}
+
+/* 077B10: PF_EntitiesInPVS (pfnEntitiesInPVS): the entities in the PVS of the player's eyes, chained through
+ * v.chain (the world ends the chain) */
+edict_t *PF_EntitiesInPVS(edict_t *pplayer)
+{
+    vec3_t org;
+    org[0] = pplayer->v.view_ofs[0] + pplayer->v.origin[0];
+    org[1] = pplayer->v.view_ofs[1] + pplayer->v.origin[1];
+    org[2] = pplayer->v.view_ofs[2] + pplayer->v.origin[2];
+    byte *pvs = Mod_LeafPVS(Mod_PointInLeaf(org, sv_worldmodel), sv_worldmodel);
+    PVSMark(sv_worldmodel, pvs);
+    edict_t *chain = sv_edicts;
+    for (int i = 1; i < sv_num_edicts; i++) {
+        edict_t *pent = &sv_edicts[i], *pentPVS;
+        if (pent->free) continue;
+        if (pent->v.movetype == MOVETYPE_FOLLOW && pent->v.aiment) pentPVS = pent->v.aiment;
+        else pentPVS = pent;
+        if (PVSNode(sv_worldmodel->nodes, pentPVS->v.absmin, pentPVS->v.absmax)) {
+            pent->v.chain = chain;
+            chain = pent;
+        }
+    }
+    if (cl_worldmodel) {
+        r_oldviewleaf = 0;
+        R_MarkLeaves();
+    }
+    return chain;
+}
+
+/* 077C20: ValidCmd (ecx = pCmd): a command must end in a newline or ';' */
+int ValidCmd(const char *pCmd)
+{
+    int len = 0;
+    while (pCmd[len]) len++;
+    return len && (pCmd[len - 1] == '\n' || pCmd[len - 1] == ';');
+}
+
+GLOBAL(char, szOut_stuffcmd[1024]);    /* 49F278 */
+
+/* 077C50: PF_stuffcmd_I (pfnClientCommand).  The Xbox build tests the address of client->fakeclient (never NULL),
+ * so the command is formatted but never sent. */
+void PF_stuffcmd_I(edict_t *pEdict, const char *szFmt, ...)
+{
+    __builtin_va_list argptr;
+    int entnum = NUM_FOR_EDICT(pEdict);
+    __builtin_va_start(argptr, szFmt);
+    vsnprintf(szOut_stuffcmd, sizeof(szOut_stuffcmd), szFmt, argptr);
+    __builtin_va_end(argptr);
+    if (entnum < 1 || entnum > svs_maxclients) {
+        Con_Printf("\n!!!\n\nStuffCmd:  Some entity tried to stuff '%s' to console buffer of entity %i when maxclients was set to %i, ignoring\n\n",
+                   szOut_stuffcmd, entnum, svs_maxclients);
+        return;
+    }
+    client_t *client = &svs_clients[entnum - 1];
+    volatile qboolean *pfake = &client->fakeclient;
+    if (pfake) return;
+    if (!ValidCmd(szOut_stuffcmd)) {
+        Con_Printf("Tried to stuff bad command %s\n", szOut_stuffcmd);
+        return;
+    }
+    client_t *old = host_client;
+    host_client = client;
+    Host_ClientCommands("%s", szOut_stuffcmd);
+    host_client = old;
+}
+
+/* 077D40: PF_localcmd_I (pfnServerCommand) */
+void PF_localcmd_I(const char *str)
+{
+    if (ValidCmd(str)) Cbuf_AddText(str);
+    else Con_Printf("Error, bad server command %s\n", str);
+}
+
+/* 077D80: PF_localexec_I (pfnServerExecute) */
+void PF_localexec_I(void)
+{
+    Cbuf_Execute();
+}
+
+/* 077D90: FindEntityInSphere (pfnFindEntityInSphere): the next entity after pEdictStartSearchAfter whose box comes
+ * within rad of org (the world when none) */
+edict_t *FindEntityInSphere(edict_t *pEdictStartSearchAfter, const float *org, float rad)
+{
+    int e = 0;
+    if (pEdictStartSearchAfter) {
+        e = NUM_FOR_EDICT(pEdictStartSearchAfter);
+        while (!e) e = NUM_FOR_EDICT(++pEdictStartSearchAfter);
+    }
+    rad = rad * rad;
+    for (int i = e + 1; i < sv_num_edicts; i++) {
+        edict_t *ent = &sv_edicts[i];
+        if (ent->free) continue;
+        if (!ent->v.classname) continue;
+        if (i <= svs_maxclients && !svs_clients[i - 1].active) continue;
+        xreal distSq = 0.0f;
+        for (int j = 0; j < 3 && distSq <= rad; j++) {
+            xreal eorg;
+            if (org[j] < ent->v.absmin[j]) eorg = org[j] - ent->v.absmin[j];
+            else if (org[j] > ent->v.absmax[j]) eorg = org[j] - ent->v.absmax[j];
+            else eorg = 0.0f;
+            distSq += eorg * eorg;
+        }
+        if (distSq <= rad) return ent;
+    }
+    return sv_edicts;
+}
+
+/* 077F10: PF_Spawn_I (pfnCreateEntity) */
+edict_t *PF_Spawn_I(void)
+{
+    return ED_Alloc();
+}
+
+/* 077F20: CreateNamedEntity (pfnCreateNamedEntity): a new edict run through the game's spawn function for the
+ * class; NULL (the edict freed) when the class is unknown */
+edict_t *CreateNamedEntity(string_t className)
+{
+    if (!className) Sys_Error("Spawned a NULL entity!");
+    edict_t *pedict = ED_Alloc();
+    pedict->v.classname = className;
+    const char *pszClassName = pr_strings + className;
+    for (int i = 0; i < g_iextdllMac; i++) {
+        void (*pEntityInit)(entvars_t *) = GetDispatch(pszClassName);
+        if (pEntityInit) {
+            pEntityInit(&pedict->v);
+            return pedict;
+        }
+    }
+    ED_Free(pedict);
+    return 0;
+}
+
+/* 077F90: PF_Remove_I (pfnRemoveEntity) */
+void PF_Remove_I(edict_t *ed)
+{
+    ED_Free(ed);
+}
+
+/* 077FA0: PF_find_Shared (eax = eStartSearchAfter, ebx = pszValue; iFieldOffset on the stack) */
+edict_t *PF_find_Shared(int eStartSearchAfter, int iFieldOffset, const char *pszValue)
+{
+    for (int e = eStartSearchAfter + 1; e < sv_num_edicts; e++) {
+        edict_t *ed = &sv_edicts[e];
+        if (ed->free) continue;
+        const char *t = pr_strings + *(string_t *)((char *)&ed->v + iFieldOffset);
+        if (!t || t == pr_strings) continue;
+        if (!Q_strcmp(t, pszValue)) return ed;
+    }
+    return sv_edicts;
+}
+
+/* Q_strncpy, inlined by the original */
+static inline void Q_strncpy_inl(char *dest, const char *src, int count)
+{
+    if (*src) {
+        while (count--) {
+            *dest++ = *src++;
+            if (!*src) break;
+        }
+        if (count <= 0) return;
+    }
+    *dest = 0;
+}
+
+/* 078010: iGetIndex (ecx = pszField): the entvars offset of a string field, -1 when it has none */
+int iGetIndex(const char *pszField)
+{
+    char sz[512];
+    Q_strncpy_inl(sz, pszField, sizeof(sz) - 1);
+    sz[sizeof(sz) - 1] = 0;
+    for (char *p = sz; *p; p++) *p = tolower(*p);
+#define IGETINDEX(str, field) if (!Q_strcmp(sz, str)) return __builtin_offsetof(entvars_t, field)
+    IGETINDEX("classname", classname);
+    IGETINDEX("model", model);
+    IGETINDEX("viewmodel", viewmodel);
+    IGETINDEX("weaponmodel", weaponmodel);
+    IGETINDEX("netname", netname);
+    IGETINDEX("target", target);
+    IGETINDEX("targetname", targetname);
+    IGETINDEX("message", message);
+    IGETINDEX("noise", noise);
+    IGETINDEX("noise1", noise1);
+    IGETINDEX("noise2", noise2);
+    IGETINDEX("noise3", noise3);
+    IGETINDEX("globalname", globalname);
+#undef IGETINDEX
+    return -1;
+}
+
+/* 078370: FindEntityByString (pfnFindEntityByString) */
+edict_t *FindEntityByString(edict_t *pEdictStartSearchAfter, const char *pszField, const char *pszValue)
+{
+    int iField = iGetIndex(pszField);
+    if (iField == -1) return 0;
+    if (!pszValue) return 0;
+    int e = pEdictStartSearchAfter ? NUM_FOR_EDICT(pEdictStartSearchAfter) : 0;
+    return PF_find_Shared(e, iField, pszValue);
+}

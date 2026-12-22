@@ -19,6 +19,10 @@ T = [
     ('Mod_PointInLeaf', 0x048DB0, ['esi', 'edi'], False),
     ('Mod_LeafPVS', 0x03CF30, ['eax', 'edx'], False),
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
+    ('Cbuf_AddText', 0x03B970, ['edi'], False),
+    ('Cbuf_Execute', 0x03BB50, [], False),
+    ('Q_strcmp', 0x03DBD0, ['ecx', 'edx'], False),
+    ('ED_Free', 0x07B4D0, ['esi'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':

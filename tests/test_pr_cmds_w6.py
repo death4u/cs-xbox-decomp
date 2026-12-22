@@ -196,3 +196,103 @@ CASES += [
     dict(orig=0x0777A0, new='PF_newcheckclient', args=_newcheck, orig_regs={'ecx': 0}, ret='eax', out=CHK_OUT, n=300),
     dict(orig=0x0778D0, new='PF_checkclient_I', args=_checkclient, ret='eax', out=CHK_OUT, n=300),
 ]
+from w3lib import fake
+def _pvstree(r, u, nn=24):
+    """world model nodes (bsp()) with visframes, leaves with contents/visframe/parent"""
+    wm = model(u, 5, 0); nodes, _ = bsp(r, u, wm, nn)
+    vf = r.randrange(1, 100); wr(u, 0x6E7AEC, 'i', vf)
+    for i in range(nn):
+        wr(u, nodes + 0x34 * i + 4, 'i', vf if r.random() < 0.8 else vf - 1)
+        wr(u, BSP + 0x1000 + 0x14 * i + 0x10, 'B', r.choice([0, 1, 2, 3, 3]))
+    for i in range(8):   # leaves replace some children
+        lf = BSP + 0x6000 + 0x3C * i
+        wr(u, lf, 'ii', r.choice([-1, -2, -3]), vf if r.random() < 0.8 else 0)
+    for i in range(nn):
+        for c in range(2):
+            if r.random() < 0.3: wr(u, nodes + 0x34 * i + 0x28 + 4 * c, 'I', BSP + 0x6000 + 0x3C * r.randrange(8))
+    return wm, nodes
+def _pvsnode(r, u):
+    wm, nodes = _pvstree(r, u)
+    mn = [r.uniform(-300, 250) for _ in range(3)]; wr(u, V, '6f', *mn, *[x + r.uniform(0, 100) for x in mn])
+    return [nodes, V, V + 12]
+def _pvsmark(r, u):
+    nl = r.randrange(0, 40); wm = model(u, 5, 0); wr(u, wm + 0x88, 'iI', nl, LEAFS)
+    wr(u, 0x6E7AEC, 'i', 5)
+    for i in range(nl + 1):
+        p = r.choice([0, 0, LEAFS + 0x3C * (nl + 1 + r.randrange(10))])
+        wr(u, LEAFS + 0x3C * i, 'ii', -1, r.choice([0, 5, 6]) ); wr(u, LEAFS + 0x3C * i + 0x20, 'I', p)
+    for i in range(10): wr(u, LEAFS + 0x3C * (nl + 1 + i), 'ii', 0, r.choice([0, 6])); wr(u, LEAFS + 0x3C * (nl + 1 + i) + 0x20, 'I', 0)
+    u.mem_write(PVS, bytes(r.randrange(256) for _ in range(8)))
+    return [wm, PVS]
+PVSM_OUT = [(LEAFS, 0x3C * 60, 'bytes'), (0x6E7AEC, 4, 'bytes')]
+def _entsinpvs(r, u):
+    wm, nodes = _pvstree(r, u); wr(u, 0x5EF8F0, 'I', wm); wr(u, wm + 0x88, 'iI', 10, LEAFS)
+    vf = struct.unpack('<i', u.mem_read(0x6E7AEC, 4))[0]; wr(u, 0x6E7AEC, 'i', vf - 1)
+    for i in range(12): wr(u, LEAFS + 0x3C * i, 'ii', -1, 0); wr(u, LEAFS + 0x3C * i + 0x20, 'I', 0)
+    edicts(r, u)
+    for i in range(NED):
+        wr(u, ed(i), 'i', 1 if r.random() < 0.1 else 0)
+        wr(u, ed(i) + 0x188, 'i', r.choice([0, 12, 12, 5])); wr(u, ed(i) + 0x214, 'I', r.choice([0, ed(r.randrange(NED))]))
+        mn = [r.uniform(-300, 250) for _ in range(3)]; wr(u, ed(i) + 0x144, '6f', *mn, *[x + r.uniform(0, 100) for x in mn])
+    Stubs(u).add(0x048DB0, ['esi*12', 'edi'], eax=LEAFS).add(0x03CF30, ['eax', 'edx'], eax=PVS).add(0x052380, [])
+    u.mem_write(PVS, bytes(r.randrange(256) for _ in range(2)))
+    wr(u, 0x778A68, 'I', r.choice([0, 1])); wr(u, 0x6E7FF0, 'I', 0x55)
+    return [ed(r.randrange(NED))]
+def _validcmd(r, u):
+    s = Strs(u); return [s.add(r.choice(['', 'a', 'echo hi\n', 'x;', 'x; ', ';', '\n', 'say a']))]
+def _stuffcmd(r, u):
+    edicts(r, u); clients(r, u); s = Strs(u)
+    Stubs(u).add(0x040790, ['s0$', 's1$']).add(0x05C540, ['s0$', 's1$'])
+    return [ed(r.randrange(0, 7)), s.add(r.choice(['cmd %d\n', 'bad %d', '%d;'])), r.randrange(100)]
+def _localcmd(r, u):
+    s = Strs(u); Stubs(u).add(0x040790, ['s0$', 's1$']).add(0x03B970, ['edi$'])
+    return [s.add(r.choice(['', 'a', 'echo hi\n', 'x;', 'map de_dust']))]
+def _localexec(r, u):
+    Stubs(u).add(0x03BB50, []); return []
+def _sphere(r, u):
+    edicts(r, u); clients(r, u); wr(u, G_CLIENTS, 'Ii', CLIENTS, r.randrange(0, 5))
+    for i in range(NCL): wr(u, cl(i), 'i', r.choice([0, 1, 1]))
+    for i in range(NED):
+        wr(u, ed(i), 'i', 1 if r.random() < 0.1 else 0); wr(u, ed(i) + 0x80, 'i', r.choice([0, 5, 5, 5]))
+        mn = [r.uniform(-300, 250) for _ in range(3)]; wr(u, ed(i) + 0x144, '6f', *mn, *[x + r.uniform(0, 100) for x in mn])
+    wr(u, G_SV_NUM_EDICTS, 'i', r.randrange(6, NED + 1))
+    return [r.choice([0, ed(0), ed(1), ed(4)]), vec(r, u, V, -300, 300), F(r.uniform(0, 200))]
+NEWED = SCRATCH + 0x7E000
+def _named(r, u):
+    u.mem_write(NEWED, b'\0' * 0x318); wr(u, G_PRSTRINGS, 'I', STR - 0x100); wr(u, 0x551FD0, 'i', r.randrange(0, 3))
+    s = Strs(u); cn = s.add('weapon_ak47') - (STR - 0x100)
+    Stubs(u).add(0x07B3B0, [], eax=NEWED).add(0x07B4D0, ['esi']).add(0x0C2690, ['s0$'], eax=r.choice([0, fake(1)])).add(fake(1), ['s0'])
+    return [cn]
+def _remove(r, u):
+    Stubs(u).add(0x07B4D0, ['esi']); return [ed(3)]
+def _find(r, u):
+    edicts(r, u); s = Strs(u); wr(u, G_PRSTRINGS, 'I', STR - 0x100)
+    vals = [s.add(x) - (STR - 0x100) for x in ['info_player_start', 'weapon_ak47', 'func_door', '']]
+    for i in range(NED):
+        wr(u, ed(i), 'i', 1 if r.random() < 0.1 else 0)
+        for off in (0, 0x1CC, 0xB8): wr(u, ed(i) + 0x80 + off, 'i', r.choice(vals + [0]))
+    return [r.randrange(-1, NED), r.choice([0, 0x1CC, 0xB8]), s.add(r.choice(['weapon_ak47', 'func_door', 'nothing', '']))]
+FIELDS = ['classname', 'model', 'viewmodel', 'weaponmodel', 'netname', 'target', 'targetname', 'message', 'noise',
+          'noise1', 'noise2', 'noise3', 'globalname', 'origin', '', 'Model', 'TARGET', 'classnam', 'modelx', 'x' * 600]
+def _igetindex(r, u):
+    s = Strs(u); f = r.choice(FIELDS)
+    return [s.add(f.upper() if r.random() < 0.2 else f)]
+def _findbystring(r, u):
+    a = _find(r, u); s = Strs(u, STR + 0x2000)
+    return [r.choice([0, ed(0), ed(2), ed(7)]), s.add(r.choice(['classname', 'targetname', 'model', 'origin', 'TargetName'])), r.choice([0, a[2]])]
+CASES += [
+    dict(orig=0x0779E0, new='PVSNode', args=_pvsnode, ret='eax', n=500),
+    dict(orig=0x077AA0, new='PVSMark', args=_pvsmark, orig_regs={'edi': 0, 'ebx': 1}, out=PVSM_OUT, n=200),
+    dict(orig=0x077B10, new='PF_EntitiesInPVS', args=_entsinpvs, ret='eax', out=edict_out(0, NED) + [(BSP, 0x34 * 24, 'bytes'), (0x6E7FF0, 4, 'bytes'), logout(4)], n=200),
+    dict(orig=0x077C20, new='ValidCmd', args=_validcmd, orig_regs={'ecx': 0}, ret='eax', n=50),
+    dict(orig=0x077C50, new='PF_stuffcmd_I', args=_stuffcmd, out=[logout(3), (0x49F278, 64, 'bytes')], n=100),
+    dict(orig=0x077D40, new='PF_localcmd_I', args=_localcmd, out=[logout(2)], n=50),
+    dict(orig=0x077D80, new='PF_localexec_I', args=_localexec, out=[logout(2)], n=2),
+    dict(orig=0x077D90, new='FindEntityInSphere', args=_sphere, ret='eax', n=500),
+    dict(orig=0x077F20, new='CreateNamedEntity', args=_named, ret='eax', out=[logout(4), (NEWED, 0x318, 'bytes')], n=30),
+    dict(orig=0x077F90, new='PF_Remove_I', args=_remove, out=[logout(1)], n=2),
+    dict(orig=0x077FA0, new='PF_find_Shared', args=_find, orig_regs={'eax': 0, 'ebx': 2}, ret='eax', n=300),
+    dict(orig=0x078010, new='iGetIndex', args=_igetindex, orig_regs={'ecx': 0}, ret='eax', n=200),
+    dict(orig=0x078370, new='FindEntityByString', args=_findbystring, ret='eax', n=300),
+    dict(orig=0x07BA60, new='NUM_FOR_EDICT', args=lambda r, u: (edicts(r, u, rnd=False), [ed(r.randrange(NED))])[1], orig_regs={'ecx': 0}, ret='eax', n=20),
+]

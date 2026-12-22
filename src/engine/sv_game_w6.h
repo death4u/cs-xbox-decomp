@@ -118,7 +118,7 @@ typedef struct msurface_s {
     PADTO(0x30, 0x5C);
 } msurface_t;
 _Static_assert(sizeof(msurface_t) == 0x5C, "msurface_t");
-typedef struct mleaf_s { int contents; PADTO(0x04, 0x3C); } mleaf_t;
+typedef struct mleaf_s { int contents, visframe; float minmaxs[6]; struct mnode_s *parent; PADTO(0x24, 0x3C); } mleaf_t;
 typedef struct mnode_s {
     int contents, visframe;
     float minmaxs[6];
@@ -164,7 +164,8 @@ typedef struct sizebuf_s { const char *buffername; int flags; byte *data; int ma
 
 /* client_t (0x5010 bytes) */
 typedef struct client_s {
-    PADTO(0x000, 0x07C);
+    qboolean active;                /* +000 */
+    PADTO(0x004, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
     PADTO(0x090, 0x2548);
     qboolean fakeclient;            /* +2548 */
@@ -194,6 +195,11 @@ GLOBAL(double, sv_lastchecktime);           /* 5EF7E8 sv.lastchecktime */
 GLOBAL(byte, checkpvs[1024]);               /* 6A8FE0 */
 GLOBAL(int, c_invis);                       /* 6A93E0 */
 GLOBAL(int, c_notvis);                      /* 6A8FC4 */
+GLOBAL(int, r_visframecount);               /* 6E7AEC */
+GLOBAL(model_t *, cl_worldmodel);           /* 778A68 cl.worldmodel */
+GLOBAL(mleaf_t *, r_oldviewleaf);           /* 6E7FF0 */
+GLOBAL(client_t *, host_client);            /* 6CDFEC */
+GLOBAL(int, g_iextdllMac);                  /* 551FD0 number of game DLLs */
 GLOBAL(vec3_t, gHullMins[4]);               /* 378950 */
 GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 
@@ -207,6 +213,7 @@ GLOBAL(vec3_t, gHullMaxs[4]);               /* 378980 */
 #define FL_NOTARGET (1 << 7)
 #define FL_MONSTERCLIP (1 << 23)
 #define MOVETYPE_PUSH 7
+#define MOVETYPE_FOLLOW 12
 #define SOLID_BSP 4
 
 /* original functions this code calls (test build: src/test/*.ld or tests/w6_thunks.py) */
@@ -233,17 +240,21 @@ trace_t SV_Trace_Toss(edict_t *ent, edict_t *ignore);      /* 0A6700 (ecx = ent,
 mleaf_t *Mod_PointInLeaf(const float *p, model_t *model);  /* 048DB0 (esi = p, edi = model) */
 byte *Mod_LeafPVS(mleaf_t *leaf, model_t *model);          /* 03CF30 (eax = leaf, edx = model) */
 void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax, ecx, edx) */
+void Cbuf_AddText(const char *text);                        /* 03B970 (edi = text) */
+void Cbuf_Execute(void);                                    /* 03BB50 */
+int Q_strcmp(const char *s1, const char *s2);               /* 03DBD0 (ecx, edx) */
+void Host_ClientCommands(const char *fmt, ...);             /* 05C540 */
+void R_MarkLeaves(void);                                    /* 052380 */
+void *GetDispatch(const char *pname);                       /* 0C2690 */
+edict_t *ED_Alloc(void);                                    /* 07B3B0 */
+void ED_Free(edict_t *ed);                                  /* 07B4D0 (esi = ed) */
+int tolower(int c);
+int vsnprintf(char *buf, size_t n, const char *fmt, __builtin_va_list ap);
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
 
-/* NUM_FOR_EDICT, inlined everywhere in the original */
-static inline int NUM_FOR_EDICT(const edict_t *e)
-{
-    int b = (unsigned)((const char *)e - (const char *)sv_edicts) / sizeof(edict_t);
-    if (b < 0 || b >= sv_num_edicts) Sys_Error("NUM_FOR_EDICT: bad pointer");
-    return b;
-}
+int NUM_FOR_EDICT(const edict_t *e);                        /* 07BA60 (ecx = e); inlined in most callers */
 
 /* the MSG_Write functions, inlined in the original */
 static inline void MSG_WriteByte(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
