@@ -114,7 +114,7 @@ class CCSBot : CBot
   0x228C int m_pathLength
   0x2290 int m_pathIndex
   0x2294 float m_areaEnteredTimestamp
-  0x2298 CountdownTimer m_repathTimer
+  0x2298 CountdownTimer m_avoidFriendTimer
   0x22A0 bool m_isFriendInTheWay
   0x22A4 CountdownTimer m_politeTimer
   0x22AC bool m_isWaitingBehindFriend

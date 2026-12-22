@@ -276,11 +276,6 @@ void CCSBot_Blind(CCSBot *self, float duration)
     CCSBot_AdjustSafeTime(self);
 }
 
-static inline void ClearLookAt(CCSBot *self)
-{
-    self->m_lookAtSpotState = NOT_LOOKING_AT_SPOT;
-    self->m_lookAtDesc = NULL;
-}
 
 /* 177680: CCSBot_UpdateLookAround - choose something to look at */
 void CCSBot_UpdateLookAround(CCSBot *self)

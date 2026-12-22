@@ -169,10 +169,39 @@ bool CCSBot_GetSimpleGroundHeightWithFloor(CCSBot *self, const float *pos, float
 void CCSBot_MoveTowardsPosition(CCSBot *self, const float *pos);
 void CCSBot_StrafeAwayFromPosition(CCSBot *self, const float *pos);
 void CCSBot_Wiggle(CCSBot *self);
+int CBasePlayer_IsOnLadder(void *self);
+bool Vector2D_IsLengthGreaterThan(const float *self, float length);
+float AngleDifference(float a, float b);
+bool AnglesAreEqual(float a, float b, float tolerance);
+bool IsWalkableTraceLineClear(const float *from, const float *to, float *normal, bool walkThroughDoors);
+bool CCSBot_ComputePathPositions(CCSBot *self);
+void CCSBot_SetupLadderMovement(CCSBot *self);
+void CCSBot_ComputeLadderEndpoint(CCSBot *self, bool isAscending);
+bool CCSBot_UpdateLadderMovement(CCSBot *self);
+int CCSBot_FindOurPositionOnPath(CCSBot *self, float *close, bool local);
+bool CCSBot_IsStraightLinePathWalkable(CCSBot *self, const float *goal);
+int CCSBot_FindPathPoint(CCSBot *self, float aheadRange, float *point);
+void CCSBot_SetPathIndex(CCSBot *self, int newIndex);
+bool CCSBot_IsNearJump(CCSBot *self);
+bool CCSBot_IsFriendInTheWay(CCSBot *self, const float *goalPos);
+void CCSBot_FeelerReflexAdjustment(CCSBot *self, float *goalPosition);
+enum { PROGRESSING, END_OF_PATH, PATH_FAILURE };        /* results of CCSBot_UpdatePathMovement */
+int CCSBot_UpdatePathMovement(CCSBot *self, bool allowSpeedChange);
+void CCSBot_BuildTrivialPath(CCSBot *self, const float *goal);
+float CCSBot_GetPathDistanceRemaining(CCSBot *self);
+void CCSBot_DrawPath(CCSBot *self);
 bool CCSBot_ComputePath(CCSBot *self, CNavArea *goalArea, const float *goal, int route);
 
 static inline CBasePlayerWeapon *ActiveWeapon(CCSBot *self) { return self->m_pActiveItem; }
 static inline int ActiveWeaponIs(CCSBot *self, int id) { return self->m_pActiveItem && ((CBasePlayerWeapon *)self->m_pActiveItem)->m_iId == id; }
+/* 172280, inlined with the unrounded result it has in the FPU register */
+static inline xreal FeetZ(const CCSBot *self) { return (xreal)self->pev->origin[2] - (self->m_isCrouching ? 18.0f : 36.0f); }
+static inline CNavArea *PathArea(CCSBot *self, int i) { return self->m_path[i].area; }
+static inline void ClearLookAt(CCSBot *self)
+{
+    self->m_lookAtSpotState = NOT_LOOKING_AT_SPOT;
+    self->m_lookAtDesc = NULL;
+}
 static inline void DestroyPath(CCSBot *self) { self->m_pathLength = 0; self->m_pathLadder = NULL; }
 static inline bool IsSurprised(CCSBot *self) { return gpGlobals->time - self->m_surpriseTimestamp < 5.0f; }
 enum { MORALE_TERRIBLE = -3, MORALE_POSITIVE = 1, MORALE_EXCELLENT = 3 };
