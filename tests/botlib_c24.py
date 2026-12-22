@@ -50,3 +50,11 @@ def players(e, n=None):
         if flip(e): e.set(w, 'CBasePlayer', m_iTeam=3)
         elif flip(e, 0.7): e.set(e.pev(w), 'entvars_t', flags=0x4000000)
     return b, r
+def handle(e, a, obj, p_stale=0.1):
+    """an EHANDLE at address a: obj (0 = NULL), sometimes stale"""
+    if not obj: e.wu(a, 0, 0); return
+    ed = e.edict(obj); s = e.ru(ed + 4)
+    if not s: s = 5 + len(e.ents); e.wu(ed + 4, s)
+    e.wu(a, ed, s + 1 if flip(e, p_stale) else s)
+def fld(e, b, name): return b + e.off('CCSBot', name)[0]
+def V3(e, r=2000.0, v=None): a = e.alloc(12); e.f(a, *(v or vec(e, r))); return a

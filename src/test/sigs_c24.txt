@@ -82,3 +82,35 @@
 1615C0 Extent_Contains i c edx:v:self ecx:v:pos
 161620 GetDifficultyLevel i c
 14B4A0 UTIL_VarArgs s c s:s:format s:i s:i s:i s:i
+171A50 Vector2D_IsLengthLessThan b r eax:v:self s:f:length
+171A80 Vector2D_NormalizeInPlace f c ecx:p:self
+171AD0 Vector_IsLengthLessThan b r eax:v:self s:f:length
+171B10 Vector_IsLengthGreaterThan b r eax:v:self s:f:length
+171B50 IsSecondaryWeaponItem i c eax:p:item
+171B80 CBasePlayer_IsProtectedByShield i c ecx:p:self
+171BC0 IsNotDead b c eax:p:entity
+171BE0 OppositeDirection i c eax:i:dir
+171C20 DirectionToAngle f c eax:i:dir
+171C60 AngleToDirection i c s:f:angle
+171D10 NormalizeAngle f c s:f:angle
+171D60 VectorsAreEqual b c edx:v:a ecx:v:b s:f:tolerance
+171DA0 GetBotNameSkill f c edi:s:name
+158DD0 Vector_NormalizeInPlace f c ecx:p:self
+# --- cs_bot.h / cs_bot.cpp
+171E20 CBot_IsActiveWeaponReloading b c eax:p:self
+171E50 CBot_IsPlayerFacingMe b c eax:p:self edx:p:pOther
+171F00 CBot_IsPlayerLookingAtMe b c eax:p:self esi:p:pOther
+171FC0 CCSBotManager_GetRandomZone p c esi:p:self
+171FE0 CCSBotManager_AllowFriendlyFireDamage b c
+1720D0 CCSBot_GetSurpriseDelay f c ecx:p:self
+172100 CCSBot_SetTask v c ecx:p:self edx:i:task eax:p:pEntity
+172140 CCSBot_IsNoiseHeard b c ecx:p:self
+172180 CCSBot_GetEnemy p c ecx:p:self
+1721A0 CCSBot_IsLookingAtSpot b r eax:p:self s:i:pri
+1721C0 CCSBot_IsViewMoving b r ecx:p:self s:f:angleVelThreshold
+172220 CCSBot_IsEnemyPartVisible b r eax:p:self s:b:part
+172250 CCSBot_GetZoomLevel i c eax:p:self
+172280 CCSBot_GetFeetZ f c eax:p:self
+1722B0 CCSBot_IsAwareOfEnemyDeath b c esi:p:self
+172320 CCSBot_IsNotMoving b c eax:p:self
+172360 CCSBot_GetEyePosition p c ecx:p:self

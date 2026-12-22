@@ -191,3 +191,112 @@ int GetDifficultyLevel(void)
     if (cv_bot_difficulty.value < 2.9f) return BOT_HARD;
     return BOT_EXPERT;
 }
+
+/* 171A50: Vector2D_IsLengthLessThan */
+bool Vector2D_IsLengthLessThan(const float *self, float length) { return (xreal)length * length > (xreal)self[0] * self[0] + (xreal)self[1] * self[1]; }
+
+/* 171A80: Vector2D_NormalizeInPlace - returns the length */
+float Vector2D_NormalizeInPlace(float *self)
+{
+    xreal len = Length2D(self);
+    if (len > 0) {
+        xreal inv = 1.0f / len;
+        self[0] = self[0] * inv;
+        self[1] = self[1] * inv;
+    } else {
+        self[0] = 1.0f;
+        self[1] = 0;
+    }
+    return len;
+}
+
+/* 171AD0: Vector_IsLengthLessThan */
+bool Vector_IsLengthLessThan(const float *self, float length) { return (xreal)length * length > DotProduct(self, self); }
+
+/* 171B10: Vector_IsLengthGreaterThan */
+bool Vector_IsLengthGreaterThan(const float *self, float length) { return (xreal)length * length < DotProduct(self, self); }
+
+/* 171B50: IsSecondaryWeaponItem - is it a pistol? */
+int IsSecondaryWeaponItem(CBasePlayerItem *item)
+{
+    switch (item->m_iId) {
+    case WEAPON_P228:
+    case WEAPON_ELITE:
+    case WEAPON_FIVESEVEN:
+    case WEAPON_USP:
+    case WEAPON_GLOCK18:
+    case WEAPON_DEAGLE:
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* 171B80: CBasePlayer_IsProtectedByShield */
+int CBasePlayer_IsProtectedByShield(CBasePlayer *self)
+{
+    bool hasShield = g_fClientSide ? g_bClientShield : self->pev && (self->pev->weapons >> 2 & 1);
+    return hasShield && self->m_bShieldDrawn;
+}
+
+/* 171BC0: IsNotDead */
+bool IsNotDead(CBaseEntity *entity) { return entity->pev->deadflag != DEAD_DEAD && entity->pev->deadflag != DEAD_RESPAWNABLE; }
+
+/* 171BE0: OppositeDirection */
+int OppositeDirection(int dir)
+{
+    switch (dir) {
+    case NORTH: return SOUTH;
+    case EAST: return WEST;
+    case WEST: return EAST;
+    }
+    return NORTH;
+}
+
+/* 171C20: DirectionToAngle */
+float DirectionToAngle(int dir)
+{
+    switch (dir) {
+    case NORTH: return 270.0f;
+    case SOUTH: return 90.0f;
+    case WEST: return 180.0f;
+    }
+    return 0;                   /* EAST */
+}
+
+/* 171C60: AngleToDirection */
+int AngleToDirection(float angle)
+{
+    xreal a = angle;
+    while (a < 0.0f) a += 360.0f;
+    while (a > 360.0f) a -= 360.0f;
+    if (a < 45.0f || a > 315.0f) return EAST;
+    if (a >= 45.0f && a < 135.0f) return SOUTH;
+    if (a >= 135.0f && a < 225.0f) return WEST;
+    return NORTH;
+}
+
+/* 171D10: NormalizeAngle - -180 <= angle <= 180 */
+float NormalizeAngle(float angle)
+{
+    xreal a = angle;
+    while (a < -180.0f) a += 360.0f;
+    while (a > 180.0f) a -= 360.0f;
+    return a;
+}
+
+/* 171D60: VectorsAreEqual */
+bool VectorsAreEqual(const float *a, const float *b, float tolerance)
+{
+    return fabs_((xreal)a[0] - b[0]) < tolerance && fabs_((xreal)a[1] - b[1]) < tolerance && fabs_((xreal)a[2] - b[2]) < tolerance;
+}
+
+/* 171DA0: GetBotNameSkill - the first letter of a bot's last name is its skill: 'a' is the best (1), 'z' the worst (0) */
+float GetBotNameSkill(const char *name)
+{
+    if (!name) return 0;
+    const char *p = name + strlen_(name) - 1;
+    while (p != name && isdigit(*p)) p--;           /* skip a number at the end */
+    while (p != name && *p != ' ') p--;
+    if (p != name) p++;
+    return 1.0f - (tolower(*p) - 'a') * (xreal)0.04f;
+}

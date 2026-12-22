@@ -70,3 +70,143 @@ class CLocalNav
   0x18 vec3_t m_vecStartingLoc
 
 class CHostage : CBaseMonster
+
+class CCSBot : CBot
+  0x8F0 char m_name[64]
+  0x930 float m_skill                 # 0..1, from the last letter of the name
+  0x934 float m_aggression
+  0x938 float m_reactionTime
+  0x93C float m_combatRange
+  0x940 bool m_isRogue
+  0x944 int m_morale
+  0x948 bool m_diedLastRound
+  0x94C float m_safeTime
+  0x950 float m_blindTimestamp
+  0x95C float m_surpriseDelay
+  0x960 float m_surpriseTimestamp
+  0x964 IdleState m_idleState
+  0x968 HuntState m_huntState
+  0x970 AttackState m_attackState
+  0x9AC InvestigateNoiseState m_investigateNoiseState
+  0x9BC BuyState m_buyState
+  0x9C8 MoveToState m_moveToState
+  0x9E0 IdleState m_fetchBombState
+  0x9E4 IdleState m_plantBombState
+  0x9E8 IdleState m_defuseBombState
+  0x9EC HideState m_hideState
+  0xA20 IdleState m_escapeFromBombState
+  0xA44 void *m_state
+  0xA48 float m_stateTimestamp
+  0xA4C bool m_isAttacking
+  0xA50 int m_task
+  0xA54 EHANDLE m_taskEntity
+  0xA5C vec3_t m_goalPosition
+  0xA68 EHANDLE m_goalEntity
+  0xA70 CNavArea *m_currentArea
+  0xA74 CNavArea *m_lastKnownArea
+  0xA78 EHANDLE m_avoid
+  0xA80 float m_avoidTimestamp
+  0xA84 bool m_isJumpCrouching
+  0xA88 float m_jumpCrouchTimestamp
+  0xA8C ConnectInfo m_path[256]
+  0x228C int m_pathLength
+  0x2290 int m_pathIndex
+  0x2294 float m_areaEnteredTimestamp
+  0x2298 CountdownTimer m_repathTimer
+  0x22A0 bool m_isFriendInTheWay
+  0x22A4 CountdownTimer m_politeTimer
+  0x22AC bool m_isWaitingBehindFriend
+  0x22F8 float m_noiseTimestamp
+  0x22EC vec3_t m_noisePosition
+  0x2308 float m_lookAroundStateTimestamp
+  0x230C float m_lookAheadAngle
+  0x2310 float m_forwardAngle
+  0x2314 float m_inhibitLookAroundTimestamp
+  0x2318 int m_lookAtSpotState
+  0x231C vec3_t m_lookAtSpot
+  0x2328 int m_lookAtSpotPriority
+  0x232C float m_lookAtSpotDuration
+  0x2330 float m_lookAtSpotTimestamp
+  0x2334 float m_lookAtSpotAngleTolerance
+  0x2338 bool m_lookAtSpotClearIfClose
+  0x233C const char *m_lookAtDesc
+  0x2340 float m_peripheralTimestamp
+  0x2344 vec3_t m_approachPoint[16]
+  0x2404 unsigned char m_approachPointCount
+  0x2408 vec3_t m_approachPointViewPosition
+  0x2414 SpotEncounter *m_spotEncounter
+  0x2418 float m_spotCheckTimestamp
+  0x241C HidingSpotCheckInfo m_checkedHidingSpot[64]
+  0x261C int m_checkedHidingSpotCount
+  0x2620 float m_lookPitch
+  0x2624 float m_lookPitchVel
+  0x2628 float m_lookYaw
+  0x262C float m_lookYawVel
+  0x2630 vec3_t m_eyePos
+  0x263C vec3_t m_aimOffset
+  0x2648 vec3_t m_aimOffsetGoal
+  0x2654 float m_aimOffsetTimestamp
+  0x2658 float m_aimSpreadTimestamp
+  0x265C vec3_t m_aimSpot
+  0x2668 int m_disposition
+  0x266C CountdownTimer m_ignoreEnemiesTimer
+  0x2674 EHANDLE m_enemy
+  0x267C bool m_isEnemyVisible
+  0x267D unsigned char m_visibleEnemyParts
+  0x2680 vec3_t m_lastEnemyPosition
+  0x268C float m_lastSawEnemyTimestamp
+  0x2690 float m_firstSawEnemyTimestamp
+  0x2694 float m_currentEnemyAcquireTimestamp
+  0x2698 float m_enemyDeathTimestamp
+  0x269C bool m_isLastEnemyDead
+  0x26A0 int m_nearbyEnemyCount
+  0x274C CBasePlayer *m_attacker
+  0x2750 float m_attackedTimestamp
+  0x2754 int m_lastVictimID
+  0x2758 bool m_isAimingAtEnemy
+  0x275C float m_attackDelay
+  0x2760 bool m_isRapidFiring
+  0x2764 float m_fireWeaponTimestamp
+  0x2768 bool m_isStuck
+  0x276C float m_stuckTimestamp
+  0x2770 vec3_t m_stuckSpot
+  0x277C int m_wiggleDirection
+  0x2780 float m_wiggleTimestamp
+  0x2784 float m_stuckJumpTimestamp
+  0x2788 float m_avgVel[5]
+  0x279C int m_avgVelIndex
+  0x27A0 int m_avgVelCount
+  0x27A4 vec3_t m_lastOrigin
+  0x27B0 int m_lastRadioCommand
+  0x27B4 float m_lastRadioRecievedTimestamp
+  0x27B8 float m_lastRadioSentTimestamp
+  0x27BC EHANDLE m_radioSubject
+  0x27C4 vec3_t m_radioPosition
+  0x27D0 float m_voiceFeedbackStartTimestamp
+  0x27D4 float m_voiceFeedbackEndTimestamp
+  0x27D8 void *m_navNodeList
+  0x27DC void *m_currentNode
+  0x27E0 int m_generationDir
+  0x27E4 int m_processMode
+
+class CBasePlayer
+  0x8B2 bool m_bShieldDrawn
+
+class CBasePlayerWeapon
+  0xE4 int m_fInReload
+  0xE8 int m_fInSpecialReload
+
+# the behaviour states of CCSBot (each: vtable, then its data)
+typedef struct CNavArea CNavArea;
+typedef struct CNavLadder CNavLadder;
+typedef struct HidingSpot HidingSpot;
+typedef struct SpotEncounter SpotEncounter;
+typedef struct { HidingSpot *spot; float timestamp; } HidingSpotCheckInfo;
+typedef struct { CNavArea *area; int how; vec3_t pos; const CNavLadder *ladder; } ConnectInfo;
+typedef struct { void **vtbl; } IdleState;
+typedef struct { void **vtbl; CNavArea *m_huntArea; } HuntState;
+typedef struct { void **vtbl; int m_dodgeState; float m_nextDodgeStateTimestamp; CountdownTimer m_repathTimer; float m_scopeTimestamp; bool m_haveSeenEnemy, m_isEnemyHidden; float m_reacquireTimestamp, m_shieldToggleTimestamp; bool m_shieldForceOpen; float m_pinnedDownTimestamp; bool m_crouchAndHold, m_didAmbushCheck, m_dodge, m_firstDodge; bool m_isCoward; CountdownTimer m_retreatTimer; } AttackState;
+typedef struct { void **vtbl; vec3_t m_checkNoisePosition; } InvestigateNoiseState;
+typedef struct { void **vtbl; int m_x04, m_x08; } BuyState;
+typedef struct { void **vtbl; vec3_t m_goalPosition; int m_routeType; bool m_radioedPlan, m_askedForCover; } MoveToState;
+typedef struct { void **vtbl; CNavArea *m_searchFromArea; float m_range; vec3_t m_hidingSpot; bool m_isAtSpot; float m_duration; bool m_isHoldingPosition; float m_holdPositionTime; bool m_heardEnemy; float m_firstHeardEnemyTime; int m_retry; } HideState;

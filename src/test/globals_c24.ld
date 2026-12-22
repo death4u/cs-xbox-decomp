@@ -59,3 +59,7 @@ PROVIDE(cosTable = 0x542600);
 PROVIDE(s_beamSprite = 0x5C9224);
 PROVIDE(s_beamSpriteInit = 0x5C9228);
 PROVIDE(mp_dedicated_server = 0x377720);
+PROVIDE(mp_friendlyfire = 0x37D498);
+PROVIDE(g_bClientShield = 0x552BA8);
+PROVIDE(isdigit = 0x22C802);
+PROVIDE(tolower = 0x22CD95);

@@ -56,6 +56,7 @@ static inline CBaseEntity *EHandle_Get(const EHANDLE *h)
     edict_t *ed = h->m_pent;
     return ed && ed->serialnumber == h->m_serialnumber ? PRIVATE(ed) : NULL;
 }
+static inline int EHandle_IsValid(const EHANDLE *h) { edict_t *ed = h->m_pent; return ed && ed->serialnumber == h->m_serialnumber; }
 static inline void EHandle_Set(EHANDLE *h, void *entity)
 {
     CBaseEntity *e = entity;
@@ -126,4 +127,25 @@ int Extent_Contains(const Extent *self, const float *pos);
 int GetDifficultyLevel(void);
 static inline xreal BotCOS(float angle) { return cosTable[(int)(NormalizeAnglePositive(angle) * (255.0f / 360.0f))]; }
 static inline void UTIL_TraceLine(const float *start, const float *end, int flags, edict_t *skip, TraceResult *tr) { g_engfuncs.pfnTraceLine(start, end, flags, skip, tr); }
+enum { DEAD_NO, DEAD_DYING, DEAD_DEAD, DEAD_RESPAWNABLE };
+enum { NORTH, EAST, SOUTH, WEST, NUM_DIRECTIONS };
+enum { WEAPON_P228 = 1, WEAPON_SCOUT = 3, WEAPON_HEGRENADE, WEAPON_XM1014, WEAPON_C4, WEAPON_MAC10, WEAPON_AUG, WEAPON_SMOKEGRENADE, WEAPON_ELITE, WEAPON_FIVESEVEN, WEAPON_UMP45, WEAPON_SG550, WEAPON_GALIL,
+       WEAPON_FAMAS, WEAPON_USP, WEAPON_GLOCK18, WEAPON_AWP, WEAPON_MP5N, WEAPON_M249, WEAPON_M3, WEAPON_M4A1, WEAPON_TMP, WEAPON_G3SG1, WEAPON_FLASHBANG, WEAPON_DEAGLE, WEAPON_SG552, WEAPON_AK47, WEAPON_KNIFE, WEAPON_P90 };
+GLOBAL(cvar_t, mp_friendlyfire);                  /* 37D498 */
+GLOBAL(bool, g_bClientShield);                    /* 552BA8 */
+int isdigit(int); int tolower(int);
+float Vector_NormalizeInPlace(float *self);       /* returns the length */
+bool Vector2D_IsLengthLessThan(const float *self, float length);
+float Vector2D_NormalizeInPlace(float *self);
+bool Vector_IsLengthLessThan(const float *self, float length);
+bool Vector_IsLengthGreaterThan(const float *self, float length);
+int IsSecondaryWeaponItem(CBasePlayerItem *item);
+int CBasePlayer_IsProtectedByShield(CBasePlayer *self);
+bool IsNotDead(CBaseEntity *entity);
+int OppositeDirection(int dir);
+float DirectionToAngle(int dir);
+int AngleToDirection(float angle);
+float NormalizeAngle(float angle);
+bool VectorsAreEqual(const float *a, const float *b, float tolerance);
+float GetBotNameSkill(const char *name);
 #endif
