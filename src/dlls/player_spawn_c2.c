@@ -186,7 +186,7 @@ int CBasePlayer_Restore(CBasePlayer *self, CRestore *restore)
 /* 11FFD0: CBasePlayer_Reset */
 void CBasePlayer_Reset(CBasePlayer *self)
 {
-    self->random_seed = -1;
+    self->m_x198 = -1;
     self->pev->frags = 0;
     self->m_iDeaths = 0;
     self->m_iAccount = 0;
@@ -318,7 +318,7 @@ static void VectorZero(float *v) { v[0] = v[1] = v[2] = 0; }
 /* 11F040: CBasePlayer_Spawn */
 void CBasePlayer_Spawn(CBasePlayer *self)
 {
-    self->random_seed = -1;
+    self->m_x198 = -1;
     if (g_bClientDllCall) {
         V_CBasePlayer_ClientSpawn(self);
         return;

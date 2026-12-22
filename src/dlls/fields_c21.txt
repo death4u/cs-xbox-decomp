@@ -148,7 +148,7 @@ virtual CBasePlayer 82 v Duck
 virtual CBasePlayerItem 77 v ItemPreFrame
 virtual CBasePlayerItem 78 v ItemPostFrame
 class CBasePlayer : CBaseMonster
-  0x198 int random_seed
+  0x198 int m_x198
   0x430 int m_fKnownItem
   0x5B0 int m_fWeapon
   0x5CC int m_iUpdateTime
