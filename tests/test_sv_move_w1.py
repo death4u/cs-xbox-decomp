@@ -28,3 +28,11 @@ ENT_OUT = [(ENT + 0x88, 12, 'f32'), (ENT + O['flags'], 4, 'bytes'), (ENT + O['gr
 CASES += [
     dict(orig=0x0A2FF0, new='SV_movetest', args=_movetest, orig_regs={'ebx': 0}, ret='eax', out=ENT_OUT + [(LOG, 0x20, 'bytes')], n=500),
 ]
+def _movestep(r, u):
+    a = _movetest(r, u); e = a[0]
+    wr_i(u, e + O['flags'], r.choice([0, 0x400, 0x600, 0x800000, 1, 2, 3, 0x401]))
+    if r.random() < 0.5: wr_u(u, e + V + 0x190, E[2])
+    return a
+CASES += [
+    dict(orig=0x0A3240, new='SV_movestep', args=_movestep, orig_regs={'ebx': 0}, ret='eax', out=ENT_OUT + [(LOG, 0x20, 'bytes')], n=600),
+]
