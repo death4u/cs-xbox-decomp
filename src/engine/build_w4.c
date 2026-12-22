@@ -34,7 +34,7 @@ int build_number(void)
     }
     d += atol(date + 4) - 1;
     y = atol(g_buildDate + 7) - 1900;
-    int b = d + (int)((y - 1) * 365.25);
+    int b = d - Q_ftol((xreal)(y - 1) * -365.25);  /* the original multiplies by -365.25 and subtracts */
     if (y % 4 == 0 && m > 1) b++;
     g_buildNumber = b - 34995;
     return g_buildNumber;

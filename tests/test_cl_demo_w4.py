@@ -58,3 +58,13 @@ def _wmsg(r, u):
     a = _wstart(r, u); u.mem_write(0x785454, struct.pack('<I', r.choice([0, 1, 1]))); u.mem_write(0x785580, struct.pack('<I', r.randrange(100)))
     return a
 CASES += [dict(orig=0x020D20, new='CL_WriteDemoMessage', args=_wmsg, orig_regs={'ebx': 1}, out=FSOUT[:1] + [(0x0C007000, 0x600, 'bytes'), (0x785580, 4, 'bytes')], n=100)]
+from w4util import patch_log, CALLLOG
+def _stop(r, u):
+    common(r, u); patch_heap(u)
+    u.mem_write(0x438A24, b'\0' * 4)
+    for a in (0x021F90, 0x021E20, 0x03B970): patch_log(u, a, 0)
+    u.mem_write(0x785458, struct.pack('<I', r.choice([0, 1, 1])))
+    u.mem_write(0x78545C, struct.pack('<I', r.randrange(2))); u.mem_write(0x3718FC, struct.pack('<f', r.choice([0.0, 1.0])))
+    u.mem_write(0x551864, struct.pack('<II', r.choice([0, 0x4444]), 7))
+    return []
+CASES += [dict(orig=0x020C70, new='CL_StopPlayback', args=_stop, out=CALLLOG + [(0x0C008FF0, 4, 'bytes'), (0x785454, 0x20, 'bytes'), (0x7812E0, 4, 'bytes'), (0x551860, 8, 'bytes'), (0x0C00B000, 8, 'bytes')], n=100)]

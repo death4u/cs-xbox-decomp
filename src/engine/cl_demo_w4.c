@@ -1,6 +1,7 @@
 /* cl_demo_w4.c - demo recording and playback (GoldSrc cl_demo.c; decompiled from default.xbe) */
 #include "engine_w4.h"
 #include "filesystem_w4.h"
+typedef struct cvar_s { const char *name; char *string; int flags; float value; struct cvar_s *next; } cvar_t;
 
 GLOBAL(int, cls_netchan_sequences[7]);    /* 781320: cls.netchan incoming_sequence, incoming_acknowledged,
                                              incoming_reliable_acknowledged, incoming_reliable_sequence,
@@ -287,4 +288,35 @@ void CL_WriteDemoMessage(int start, sizebuf_t *msg)
     CL_WriteDemoSequence(cls_demofile);
     FS_Write(&len, 4, cls_demofile);
     FS_Write(msg->data + start, len, cls_demofile);
+}
+
+GLOBAL(int, cls_demoplayback);            /* 785458 */
+GLOBAL(int, cls_timedemo);                /* 78545C */
+GLOBAL(int, cls_state);                   /* 7812E0 */
+GLOBAL(void *, g_demoBuffer);             /* 551864 */
+GLOBAL(int, g_demoBufferSize);            /* 551860 */
+GLOBAL(cvar_t, cl_gg);                    /* 3718F0: "cl_gg", writes fps.txt after a demo */
+void CL_WriteFpsLog(void);                /* 021F90 */
+void CL_FinishTimeDemo(void);             /* 021E20 */
+void CL_DemoStopped(void);                /* 03B970 */
+
+/* 020C70: CL_StopPlayback */
+void CL_StopPlayback(void)
+{
+    if (!cls_demoplayback) return;
+    if (g_pDemoPlayer && g_demoPlayerActive) {
+        typedef void (FS_THISCALL *stop_t)(IDemoPlayer *);
+        ((stop_t)g_pDemoPlayer->vtbl[0x8C / 4])(g_pDemoPlayer);
+    } else
+        g_pFileSystem->vtbl->Close(g_pFileSystem, cls_demofile);
+    cls_demoplayback = 0;
+    cls_demofile = 0;
+    cls_state = 1;                        /* ca_disconnected */
+    cls_demomessages = 0;
+    if (g_demoBuffer) free(g_demoBuffer);
+    g_demoBuffer = 0;
+    g_demoBufferSize = 0;
+    if (cl_gg.value != 0.0f) CL_WriteFpsLog();
+    if (cls_timedemo) CL_FinishTimeDemo();
+    CL_DemoStopped();
 }
