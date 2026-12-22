@@ -165,3 +165,10 @@ CASES += [dict(orig=0x1A4210, new='PM_Ladder', args=_ladderfind, ret='eax', n=40
           dict(orig=0x1A42E0, new='PM_WaterJump', args=_wj, out=PMOUT + [(PM + 0xB8, 4, 'bytes'), (PM + 0xCC, 4, 'f32')], n=300),
           dict(orig=0x1A4380, new='PM_AddGravity', args=_noargs, out=PMOUT, n=300),
           dict(orig=0x1A43D0, new='PM_PushEntity', args=_push, orig_regs={'ebx': 0, 'ecx': 1}, out=MOVEOUT + TRACE_OUT(OUT), ret='eax', n=400)]
+def _toss(r, u):
+    e = _water_world(r, u)
+    e.w(0xDC, 'i', r.choice([5, 6, 9, 10, 11, 10, 11]))
+    if r.random() < 0.2: e.w(0x5C, '3f', 0, 0, 0); e.w(0x74, '3f', 0, 0, 0)
+    return []
+CASES += [dict(orig=0x1A4490, new='PM_Physics_Toss', args=_toss, out=MOVEOUT + [(PM + 0xE0, 12, 'bytes')], n=600),
+          dict(orig=0x1A4740, new='PM_NoClip', args=_water, out=WALKOUT, n=300)]

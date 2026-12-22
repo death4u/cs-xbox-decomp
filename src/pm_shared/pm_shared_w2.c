@@ -1041,3 +1041,74 @@ pmtrace_t *PM_PushEntity(pmtrace_t *result, float *push)
     *result = trace;
     return result;
 }
+
+#define MOVETYPE_FLYMISSILE 9
+#define MOVETYPE_BOUNCE 10
+#define MOVETYPE_BOUNCEMISSILE 11
+int VectorCompare(const float *v1, const float *v2);
+
+/* 1A4490: PM_Physics_Toss: tossed / bouncing movement */
+void PM_Physics_Toss(void)
+{
+    float move[3];
+    pmtrace_t trace, trace2;
+    PM_CheckWater();
+    if (!(pmove->velocity[2] <= 0.0f)) pmove->onground = -1;
+    if (pmove->onground != -1 && pmove->basevelocity[0] == vec3_origin[0] && pmove->basevelocity[1] == vec3_origin[1] &&
+        pmove->basevelocity[2] == vec3_origin[2] && VectorCompare(vec3_origin, pmove->velocity))
+        return;
+    PM_CheckVelocity();
+    if (pmove->movetype != MOVETYPE_FLY && pmove->movetype != MOVETYPE_BOUNCEMISSILE && pmove->movetype != MOVETYPE_FLYMISSILE)
+        PM_AddGravity();
+    for (int i = 0; i < 3; i++) pmove->velocity[i] = pmove->basevelocity[i] + pmove->velocity[i];
+    PM_CheckVelocity();
+    for (int i = 0; i < 3; i++) move[i] = pmove->frametime * pmove->velocity[i];
+    for (int i = 0; i < 3; i++) pmove->velocity[i] = pmove->velocity[i] - pmove->basevelocity[i];
+    PM_PushEntity(&trace, move);
+    PM_CheckVelocity();
+    if (trace.allsolid) {
+        pmove->onground = trace.ent;
+        pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+        return;
+    }
+    if (trace.fraction != 1.0f) {
+        float backoff;
+        if (pmove->movetype == MOVETYPE_BOUNCE) backoff = (float)(D(2.0) - pmove->friction);
+        else if (pmove->movetype == MOVETYPE_BOUNCEMISSILE) backoff = 2.0f;
+        else backoff = 1.0f;
+        PM_ClipVelocity(pmove->velocity, trace.plane.normal, pmove->velocity, backoff);
+        if (trace.plane.normal[2] > D(0.7)) {
+            if ((xreal)pmove->movevars->gravity * pmove->frametime > pmove->velocity[2]) {
+                pmove->onground = trace.ent;
+                pmove->velocity[2] = 0;
+            }
+            float *v = pmove->velocity;
+            xreal vel = ((xreal)v[0] * v[0] + (xreal)v[1] * v[1]) + (xreal)v[2] * v[2];
+            if (vel < 900.0f || (pmove->movetype != MOVETYPE_BOUNCE && pmove->movetype != MOVETYPE_BOUNCEMISSILE)) {
+                pmove->onground = trace.ent;
+                pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+            } else {
+                xreal scale = (1.0 - (xreal)trace.fraction) * pmove->frametime * D(0.9);
+                move[0] = (float)(scale * v[0]); move[1] = (float)(scale * v[1]); move[2] = (float)(scale * v[2]);
+                PM_PushEntity(&trace2, move);
+            }
+        }
+    }
+    PM_CheckWater();
+}
+
+/* 1A4740: PM_NoClip */
+void PM_NoClip(void)
+{
+    float smove = pmove->cmd.sidemove, fmove = pmove->cmd.forwardmove;
+    VectorNormalize(pmove->forward);
+    VectorNormalize(pmove->right);
+    xreal w0 = (xreal)smove * pmove->right[0] + (xreal)fmove * pmove->forward[0];
+    xreal w1 = (xreal)smove * pmove->right[1] + (xreal)fmove * pmove->forward[1];
+    float w2 = (float)(((xreal)smove * pmove->right[2] + (xreal)fmove * pmove->forward[2]) + pmove->cmd.upmove);
+    float ft = pmove->frametime;
+    pmove->origin[0] = (float)(w0 * ft + pmove->origin[0]);
+    pmove->origin[1] = (float)(w1 * ft + pmove->origin[1]);
+    pmove->origin[2] = (float)((xreal)ft * w2 + pmove->origin[2]);
+    pmove->velocity[0] = 0; pmove->velocity[1] = 0; pmove->velocity[2] = 0;
+}
