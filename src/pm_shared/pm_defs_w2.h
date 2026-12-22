@@ -1,6 +1,6 @@
 /* pm_defs_w2.h - player movement structures as the Xbox build lays them out (checked against default.xbe).
  * Same as hlsdk pm_defs.h except: physent_t and playermove_t have no vuser4 (physent_t is 0xD4 bytes,
- * numphysent at 0x240), and playermove_t has one more slot among the late function pointers. */
+ * numphysent at 0x240), and playermove_t has one more sound callback at 4BA6C (PM_TraceTexture moves to 4BA70). */
 #ifndef PM_DEFS_W2_H
 #define PM_DEFS_W2_H
 #include "bspfile.h"
@@ -77,7 +77,15 @@ typedef struct physent_s {
     vec3_t vuser1, vuser2, vuser3;
 } physent_t;              /* 0xD4 */
 
-struct movevars_s;
+typedef struct movevars_s {
+    float gravity, stopspeed, maxspeed, spectatormaxspeed, accelerate, airaccelerate, wateraccelerate, friction;
+    float edgefriction, waterfriction, entgravity, bounce, stepsize, maxvelocity, zmax, waveHeight;
+    int footsteps;            /* 40 */
+    char skyName[32];
+    float rollangle, rollspeed;
+    float skycolor_r, skycolor_g, skycolor_b;
+    float skyvec_x, skyvec_y, skyvec_z;
+} movevars_t;
 typedef struct playermove_s {
     int player_index;
     int server, multiplayer;
@@ -143,9 +151,9 @@ typedef struct playermove_s {
     char *(*memfgets)(byte *pMemFile, int fileSize, int *pFilePos, char *pBuffer, int bufferSize);   /* 4BA60 */
     int runfuncs;
     void (*PM_PlaySound)(int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);
+    void (*PM_PlaySoundAlt)(int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);   /* 4BA6C, Xbox only */
     const char *(*PM_TraceTexture)(int ground, float *vstart, float *vend);
     void (*PM_PlaybackEventFull)(int flags, int clientindex, unsigned short eventindex, float delay, float *origin, float *angles, float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
-    void *unknown_4ba74;
     pmtrace_t (*PM_PlayerTraceEx)(float *start, float *end, int traceFlags, int (*pfnIgnore)(physent_t *pe));   /* 4BA78 */
     int (*PM_TestPlayerPositionEx)(float *pos, pmtrace_t *ptrace, int (*pfnIgnore)(physent_t *pe));
     pmtrace_t *(*PM_TraceLineEx)(float *start, float *end, int flags, int usehull, int (*pfnIgnore)(physent_t *pe));
@@ -159,5 +167,6 @@ _Static_assert(__builtin_offsetof(playermove_t, cmd) == 0x4190C, "cmd");
 _Static_assert(__builtin_offsetof(playermove_t, movevars) == 0x4B9A4, "movevars");
 _Static_assert(__builtin_offsetof(playermove_t, PM_HullPointContents) == 0x4BA30, "fn");
 _Static_assert(__builtin_offsetof(playermove_t, PM_PlayerTraceEx) == 0x4BA78, "fn2");
+_Static_assert(__builtin_offsetof(playermove_t, PM_TraceTexture) == 0x4BA70, "fn3");
 _Static_assert(__builtin_offsetof(model_t, hulls) == 0xD0, "hulls");
 #endif

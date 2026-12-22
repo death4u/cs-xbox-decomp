@@ -5,7 +5,7 @@ GLOBAL(playermove_t *, pmove);                 /* 552C34 */
 GLOBAL(dclipnode_t, pm_boxclipnodes[6]);       /* 6A9400 */
 GLOBAL(hull_t, pm_boxhull);                    /* 6A9440 */
 GLOBAL(mplane_t, pm_boxplanes[6]);             /* 6A9480 */
-GLOBAL(struct movevars_s, movevars);           /* 6A9500 */
+GLOBAL(movevars_t, movevars);             /* 6A9500 */
 GLOBAL(vec3_t, player_mins[4]);                /* 378890 host.player_mins */
 GLOBAL(vec3_t, player_maxs[4]);                /* 3788C0 host.player_maxs */
 GLOBAL(int, sv_num_edicts);                    /* 62B41C sv.num_edicts */

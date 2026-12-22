@@ -99,3 +99,149 @@ char PM_FindTextureType(char *name)
     }
     return CHAR_TEX_CONCRETE;
 }
+
+#define STEP_CONCRETE 0
+#define STEP_METAL 1
+#define STEP_DIRT 2
+#define STEP_VENT 3
+#define STEP_GRATE 4
+#define STEP_TILE 5
+#define STEP_SLOSH 6
+#define STEP_WADE 7
+#define STEP_LADDER 8
+#define STEP_SNOW 9
+#define CHAN_BODY 4
+#define FL_FROZEN 0x1000
+#define FL_DUCKING 0x4000
+#define MOVETYPE_FLY 5
+#define CONTENTS_WATER -3
+#define CBTEXTURENAMEMAX 13
+GLOBAL(int, pm_iSkipStep);          /* 552C44: wading plays every other step */
+GLOBAL(float, pm_localorigin[3]);   /* 56D69C: steps within 50 units of this use the second sound callback */
+char *strncpy(char *d, const char *s, unsigned n);
+
+/* 1A13E0: PM_GetStepSoundName (edi = buffer, esi = size): the sample for a step type, left/right alternating */
+void PM_GetStepSoundName(int step, char *buf, unsigned size)
+{
+    static const char *const names[10][4] = {
+        {"player/pl_step1.wav", "player/pl_step3.wav", "player/pl_step2.wav", "player/pl_step4.wav"},
+        {"player/pl_metal1.wav", "player/pl_metal3.wav", "player/pl_metal2.wav", "player/pl_metal4.wav"},
+        {"player/pl_dirt1.wav", "player/pl_dirt3.wav", "player/pl_dirt2.wav", "player/pl_dirt4.wav"},
+        {"player/pl_duct1.wav", "player/pl_duct3.wav", "player/pl_duct2.wav", "player/pl_duct4.wav"},
+        {"player/pl_grate1.wav", "player/pl_grate3.wav", "player/pl_grate2.wav", "player/pl_grate4.wav"},
+        {"player/pl_tile1.wav", "player/pl_tile3.wav", "player/pl_tile2.wav", "player/pl_tile4.wav"},
+        {"player/pl_slosh1.wav", "player/pl_slosh3.wav", "player/pl_slosh2.wav", "player/pl_slosh4.wav"},
+        {"player/pl_wade1.wav", "player/pl_wade2.wav", "player/pl_wade3.wav", "player/pl_wade4.wav"},
+        {"player/pl_ladder1.wav", "player/pl_ladder3.wav", "player/pl_ladder2.wav", "player/pl_ladder4.wav"},
+        {"player/pl_snow1.wav", "player/pl_snow3.wav", "player/pl_snow2.wav", "player/pl_snow4.wav"},
+    };
+    unsigned irand = pmove->RandomLong(0, 1) + pmove->iStepLeft * 2;
+    if (step < 1 || step > 9) step = STEP_CONCRETE;
+    if (step == STEP_TILE) {
+        if (!pmove->RandomLong(0, 4)) irand = 4;
+        if (irand == 4) { strncpy(buf, "player/pl_tile5.wav", size); return; }
+    } else if (step == STEP_WADE) {
+        if (pm_iSkipStep == 0) { pm_iSkipStep = 1; return; }
+        if (pm_iSkipStep++ == 3) pm_iSkipStep = 0;
+    }
+    if (irand > 3) return;
+    strncpy(buf, names[step][irand], size);
+}
+
+/* 1A1880: PM_PlayStepSound: toggles the foot and plays the sample (not in multiplayer without footsteps) */
+void PM_PlayStepSound(float fvol, const char *sample)
+{
+    pmove->iStepLeft = !pmove->iStepLeft;
+    if (!pmove->runfuncs) return;
+    if (pmove->multiplayer && !pmove->movevars->footsteps) return;
+    pmove->PM_PlaySound(CHAN_BODY, sample, fvol, 0.8f, 0, 100);
+}
+
+/* 1A18E0: PM_MapTextureTypeStepType (al = texture type) */
+int PM_MapTextureTypeStepType(char chTextureType)
+{
+    switch (chTextureType) {
+    case 'M': return STEP_METAL;
+    case 'D': return STEP_DIRT;
+    case 'V': return STEP_VENT;
+    case 'G': return STEP_GRATE;
+    case 'T': return STEP_TILE;
+    case 'S': return STEP_SLOSH;
+    case 'N': return STEP_SNOW;
+    default: return STEP_CONCRETE;
+    }
+}
+
+/* 1A1960: PM_CatagorizeTextureType: the texture 64 units under the player and its material */
+void PM_CatagorizeTextureType(void)
+{
+    float start[3], end[3];
+    start[0] = pmove->origin[0]; start[1] = pmove->origin[1]; start[2] = pmove->origin[2];
+    end[0] = pmove->origin[0]; end[1] = pmove->origin[1]; end[2] = pmove->origin[2] - 64.0f;
+    pmove->sztexturename[0] = 0;
+    pmove->chtexturetype = 'C';
+    const char *pTextureName = pmove->PM_TraceTexture(pmove->onground, start, end);
+    if (!pTextureName) return;
+    if (*pTextureName == '-' || *pTextureName == '+') pTextureName += 2;
+    if (*pTextureName == '{' || *pTextureName == '!' || *pTextureName == '~' || *pTextureName == ' ') pTextureName++;
+    pm_strcpy(pmove->sztexturename, pTextureName);
+    pmove->sztexturename[CBTEXTURENAMEMAX - 1] = 0;
+    pmove->chtexturetype = PM_FindTextureType(pmove->sztexturename);
+}
+
+/* 1A1A30: PM_PlayStepSoundAlt: PM_PlayStepSound through the second sound callback */
+void PM_PlayStepSoundAlt(float fvol, const char *sample)
+{
+    pmove->iStepLeft = !pmove->iStepLeft;
+    if (!pmove->runfuncs) return;
+    if (pmove->multiplayer && !pmove->movevars->footsteps) return;
+    pmove->PM_PlaySoundAlt(CHAN_BODY, sample, fvol, 0.8f, 0, 100);
+}
+
+/* 1A1A90: PM_UpdateStepSound.  Ducking always quiets the step (no flDuckTime check), and steps near
+ * pm_localorigin go through the second sound callback. */
+void PM_UpdateStepSound(void)
+{
+    float fvol, knee[3], feet[3];
+    char sample[256];
+    int step;
+    if (pmove->flTimeStepSound > 0) return;
+    if (pmove->flags & FL_FROZEN) return;
+    xreal speed = sqrt(((xreal)pmove->velocity[0] * pmove->velocity[0] + (xreal)pmove->velocity[1] * pmove->velocity[1]) + (xreal)pmove->velocity[2] * pmove->velocity[2]);
+    if (speed <= 150.0f) { pmove->flTimeStepSound = 400; return; }
+    int fLadder = pmove->movetype == MOVETYPE_FLY;
+    if (!fLadder && pmove->onground == -1) return;
+    PM_CatagorizeTextureType();
+    knee[0] = pmove->origin[0]; knee[1] = pmove->origin[1]; knee[2] = pmove->origin[2];
+    feet[0] = pmove->origin[0]; feet[1] = pmove->origin[1]; feet[2] = pmove->origin[2];
+    xreal height = (xreal)pmove->player_maxs[pmove->usehull][2] - pmove->player_mins[pmove->usehull][2];
+    knee[2] = (float)(pmove->origin[2] - height * 0.3);
+    feet[2] = (float)(pmove->origin[2] - height * 0.5);
+    if (fLadder) { step = STEP_LADDER; fvol = 0.35f; pmove->flTimeStepSound = 350; }
+    else if (pmove->PM_PointContents(knee, 0) == CONTENTS_WATER) { step = STEP_WADE; fvol = 0.65f; pmove->flTimeStepSound = 600; }
+    else if (pmove->PM_PointContents(feet, 0) == CONTENTS_WATER) { step = STEP_SLOSH; fvol = 0.5f; pmove->flTimeStepSound = 300; }
+    else {
+        step = PM_MapTextureTypeStepType(pmove->chtexturetype);
+        switch (pmove->chtexturetype) {
+        case 'D': fvol = 0.55f; break;
+        case 'V': fvol = 0.7f; break;
+        default: fvol = 0.5f; break;
+        }
+        pmove->flTimeStepSound = 300;
+    }
+    if ((pmove->flags & FL_DUCKING) || fLadder) {
+        pmove->flTimeStepSound += 100;
+        if (pmove->flags & FL_DUCKING) fvol = (float)(fvol * 0.35);
+    }
+    sample[0] = 0;
+    PM_GetStepSoundName(step, sample, sizeof(sample));
+    int dx = (int)((xreal)pm_localorigin[0] - pmove->origin[0]); if (dx < 0) dx = -dx;
+    if (dx < 50) {
+        int dy = (int)((xreal)pm_localorigin[1] - pmove->origin[1]); if (dy < 0) dy = -dy;
+        if (dy < 50) {
+            int dz = (int)((xreal)pm_localorigin[2] - pmove->origin[2]); if (dz < 0) dz = -dz;
+            if (dz < 50) { PM_PlayStepSoundAlt(fvol, sample); return; }
+        }
+    }
+    PM_PlayStepSound(fvol, sample);
+}

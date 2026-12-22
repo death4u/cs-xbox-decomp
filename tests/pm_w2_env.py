@@ -75,3 +75,19 @@ class Env:
     def vec(self, a, spread=150):
         v = [self.r.uniform(-spread, spread) for _ in range(3)]
         self.u.mem_write(a, struct.pack('<3f', *v)); return v
+
+REC = SCRATCH + 0xE000            # sound stub records: [kind, fvol, channel..] + sample text at +16
+def sound_stub(u, at, kind):
+    code = (b'\x56\x57\x8b\x74\x24\x10\xbf' + struct.pack('<I', REC + 16) + b'\xac\xaa\x84\xc0\x75\xfa'
+            + b'\x8b\x44\x24\x14\xa3' + struct.pack('<I', REC + 4) + b'\xc7\x05' + struct.pack('<II', REC, kind)
+            + b'\x8b\x44\x24\x0c\xa3' + struct.pack('<I', REC + 8) + b'\x5f\x5e\xc3')
+    u.mem_write(at, code)
+def ret_stub(u, at, value):
+    u.mem_write(at, b'\xb8' + struct.pack('<I', value) + b'\xc3')
+def env_sounds(e):
+    """PM_PlaySound / PM_PlaySoundAlt record into REC; RandomLong / RandomFloat are the engine's"""
+    sound_stub(e.u, SCRATCH + 0xFE00, 1); sound_stub(e.u, SCRATCH + 0xFE80, 2)
+    e.w(0x4BA68, 'II', SCRATCH + 0xFE00, SCRATCH + 0xFE80)
+    e.w(0x4BA3C, 'II', 0x07AB40, 0x07AAF0)
+    e.u.mem_write(REC, b'\0' * 48)
+REC_OUT = [(REC, 16, 'bytes'), (REC + 16, 24, 'bytes')]
