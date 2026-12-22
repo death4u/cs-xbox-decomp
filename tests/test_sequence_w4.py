@@ -151,3 +151,28 @@ def _entry(r, u):
     import re; s = re.sub(r'(repeat\s*=\s*)-', r'\1', s, flags=re.I)
     setscan(u, s); return []
 CASES += [dict(orig=0x01AC10, new='Sequence_ParseEntry', args=_entry, out=SCAN + [(0x551838, 4, 'bytes'), (0x7D6D60, 0xC0, 'bytes')] + HEAP, ret='eax_lo8', n=300)]
+GRP = SCRATCH + 0x4000
+GNAMES = ['CT_ALERT', 'ct_alert', 'T_FIRE', 'HOST', 'x']
+def mk_groups(r, u):
+    prev = 0; names = []
+    for gi in range(r.randrange(4) - 1, -1, -1):
+        g = GRP + gi * 0x200; n = r.randrange(1, 5); name = r.choice(GNAMES); names.append(name)
+        u.mem_write(g + 0x100, name.encode() + b'\0')
+        sp = 0
+        for si in range(n - 1, -1, -1):
+            s = g + 0x20 + si * 0x10; u.mem_write(s, struct.pack('<4I', 0x1000 + si, sp, 0, si)); sp = s
+        u.mem_write(g, struct.pack('<4I', g + 0x100, n, sp, prev)); prev = g
+    u.mem_write(0x55183C, struct.pack('<I', prev))
+def _find_grp(r, u):
+    mk_groups(r, u); u.mem_write(OUT, r.choice(GNAMES + ['zz']).encode() + b'\0'); return [OUT]
+def _by_index(r, u): mk_groups(r, u); return [r.randrange(14)]
+def _pick(r, u):
+    mk_groups(r, u); u.mem_write(OUT, r.choice(GNAMES + ['zz']).encode() + b'\0'); return [OUT, 0, r.choice([0, OUT + 0x40])]
+def _addgrp(r, u):
+    patch_heap(u); mk_groups(r, u); u.mem_write(OUT, rstr(r, NV, 0, 8).encode() + b'\0'); return [OUT]
+CASES += [
+    dict(orig=0x01AE20, new='Sequence_FindSentenceGroup', args=_find_grp, orig_regs={'edi': 0}, ret='eax', n=200),
+    dict(orig=0x01AE50, new='Sequence_GetSentenceByIndex', args=_by_index, orig_regs={'eax': 0}, ret='eax', n=200),
+    dict(orig=0x01AE90, new='Sequence_PickSentence', args=_pick, out=[(OUT + 0x40, 4, 'bytes')], ret='eax', n=200),
+    dict(orig=0x01AEF0, new='Sequence_AddSentenceGroup', args=_addgrp, orig_regs={'eax': 0}, out=[(0x55183C, 4, 'bytes'), (GRP, 0x800, 'bytes')] + HEAP, ret='eax', n=200),
+]

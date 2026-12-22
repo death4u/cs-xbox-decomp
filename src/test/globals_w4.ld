@@ -24,3 +24,7 @@ g_blockScopeDefaults = 0x7D6D60;
 g_fileScopeDefaults = 0x7D6DC0;
 g_sequenceList = 0x551838;
 g_isGlobalSequence = 0x551840;
+stricmp = 0x22E14B;
+RandomLong = 0x07AB40;
+g_sentenceGroupList = 0x55183C;
+g_pfnSequenceHook = 0x378668;

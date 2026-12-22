@@ -533,3 +533,65 @@ char Sequence_ParseEntry(void)
     g_sequenceList = entry;
     return Sequence_GetSymbol();
 }
+
+int stricmp(const char *a, const char *b);
+int RandomLong(int lo, int hi);           /* 07AB40 */
+GLOBAL(sentenceGroupEntry_s *, g_sentenceGroupList); /* 55183C */
+typedef void (*seqhook_t)(void *, void *, void *);
+GLOBAL(seqhook_t, g_pfnSequenceHook); /* 378668: called with the addresses of PickSentence's
+                                                                 arguments; a no-op (1141E0) in this build */
+
+/* 01AE20: Sequence_FindSentenceGroup (edi = groupName) */
+sentenceGroupEntry_s *Sequence_FindSentenceGroup(const char *groupName)
+{
+    for (sentenceGroupEntry_s *g = g_sentenceGroupList; g; g = g->nextEntry)
+        if (!stricmp(g->groupName, groupName)) return g;
+    return 0;
+}
+
+/* 01AE50: Sequence_GetSentenceByIndex (eax = index) - index counts through all groups */
+sentenceEntry_s *Sequence_GetSentenceByIndex(unsigned int index)
+{
+    unsigned int start = 0;
+    for (sentenceGroupEntry_s *g = g_sentenceGroupList; g; g = g->nextEntry) {
+        unsigned int end = start + g->numSentences;
+        if (index < end) {
+            sentenceEntry_s *s = g->firstSentence;
+            for (unsigned int i = start; i < index; i++) s = s->nextEntry;
+            return s;
+        }
+        start = end;
+    }
+    return 0;
+}
+
+/* 01AE90: Sequence_PickSentence - a random sentence of the group */
+sentenceEntry_s *Sequence_PickSentence(const char *groupName, int pickMethod, int *picked)
+{
+    sentenceEntry_s *sentence = 0;
+    int pick = 0;
+    sentenceGroupEntry_s *group = Sequence_FindSentenceGroup(groupName);
+    g_pfnSequenceHook(&groupName, &pickMethod, &picked);
+    if (group) {
+        pick = RandomLong(0, group->numSentences - 1);
+        sentence = group->firstSentence;
+        for (unsigned int i = pick; i; i--) sentence = sentence->nextEntry;
+    }
+    if (picked) *picked = pick;
+    return sentence;
+}
+
+/* 01AEF0: Sequence_AddSentenceGroup (eax = groupName) - a new empty group at the end of the list */
+sentenceGroupEntry_s *Sequence_AddSentenceGroup(const char *groupName)
+{
+    sentenceGroupEntry_s *last = g_sentenceGroupList;
+    sentenceGroupEntry_s *group = malloc(sizeof(sentenceGroupEntry_s));
+    group->groupName = Seq_CopyString(groupName);
+    group->numSentences = 0;
+    group->firstSentence = 0;
+    group->nextEntry = 0;
+    if (!last) { g_sentenceGroupList = group; return group; }
+    while (last->nextEntry) last = last->nextEntry;
+    last->nextEntry = group;
+    return group;
+}
