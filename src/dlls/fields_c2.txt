@@ -251,7 +251,7 @@ class CBasePlayer : CBaseMonster
   0x1FC int m_iJoiningState
 
 class CBasePlayerItem : CBaseAnimating
-  0xB0 void *m_pPlayer
+  0xB0 CBasePlayer *m_pPlayer
   0xB4 void *m_pNext
   0xB8 int m_iId
 
