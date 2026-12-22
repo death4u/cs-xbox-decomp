@@ -1,0 +1,32 @@
+from pm_w2_env import *
+import struct, math
+def _pm(r, u):
+    e = Env(r, u); env_sounds(e); e.w(0x4B9A4, 'I', 0x6A9500)
+    mv = [800, 100, 320, 500, 5.5, 10, 10, 4, 2, 1, 1, 1, 18, 2000, 4096, 0]
+    u.mem_write(0x6A9500, struct.pack('<16fi', *[x * r.choice([1, 1, 0.5]) for x in mv], 1))
+    e.w(0x10, 'f', r.choice([0.01, 0.016, 0.05, 0.1]))
+    e.w(0x5C, '3f', *[r.choice([0, r.uniform(-300, 300), r.uniform(-2500, 2500)]) for _ in range(3)])
+    e.w(0x74, '3f', *[r.choice([0, 0, r.uniform(-100, 100)]) for _ in range(3)])
+    e.w(0x38, '3f', *[r.uniform(-200, 200) for _ in range(3)])
+    e.w(0xC0, 'ff', r.choice([0, 1, 0.5]), r.choice([1, 0.8]))
+    e.w(0xCC, 'f', r.choice([0, 0, 0, 1.5]))
+    if r.random() < 0.05: e.w(0x5C + 4 * r.randrange(3), 'I', 0x7FC00000)
+    if r.random() < 0.05: e.w(0x38 + 4 * r.randrange(3), 'I', 0xFF800000)
+    return e
+PMOUT = [(PM + 0x38, 0x48, 'f32')]
+def _noargs(r, u): _pm(r, u); return []
+def _clip(r, u):
+    n = [r.uniform(-1, 1) for _ in range(3)]
+    if r.random() < 0.3: n[2] = 0.0
+    if r.random() < 0.2: n = [0.0, 0.0, 1.0]
+    l = math.sqrt(sum(x * x for x in n)) or 1; n = [x / l for x in n]
+    v = [r.uniform(-300, 300) for _ in range(3)]
+    if r.random() < 0.3: v = [x * 0.001 for x in v]
+    u.mem_write(VEC, struct.pack('<6f', *v, *n))
+    return [VEC, VEC + 12, OUT, f2i(r.choice([1.0, 1.0001, 2.0, 0.5]))]
+CASES = [
+    dict(orig=0x1A1E30, new='PM_CheckVelocity', args=_noargs, out=PMOUT, n=300),
+    dict(orig=0x1A1F10, new='PM_AddCorrectGravity', args=_noargs, out=PMOUT, n=300),
+    dict(orig=0x1A1F80, new='PM_FixupGravityVelocity', args=_noargs, out=PMOUT, n=300),
+    dict(orig=0x0A3CD0, new='PM_ClipVelocity', args=_clip, orig_regs={'esi': 0, 'ecx': 1, 'edx': 2}, out=[(OUT, 12, 'f32')], ret='eax', n=500),
+]

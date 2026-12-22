@@ -245,3 +245,65 @@ void PM_UpdateStepSound(void)
     }
     PM_PlayStepSound(fvol, sample);
 }
+
+GLOBAL(int, nanmask);               /* 3784B8: 255 << 23 */
+#define IS_NAN(x) (((*(int *)&(x)) & nanmask) == nanmask)
+#define STOP_EPSILON 0.1
+
+/* 1A1E30: PM_CheckVelocity: clears NaNs and clamps the velocity to sv_maxvelocity */
+void PM_CheckVelocity(void)
+{
+    for (int i = 0; i < 3; i++) {
+        if (IS_NAN(pmove->velocity[i])) {
+            pmove->Con_Printf("PM  Got a NaN velocity %i\n", i);
+            pmove->velocity[i] = 0;
+        }
+        if (IS_NAN(pmove->origin[i])) {
+            pmove->Con_Printf("PM  Got a NaN origin on %i\n", i);
+            pmove->origin[i] = 0;
+        }
+        if (pmove->velocity[i] > pmove->movevars->maxvelocity) {
+            pmove->Con_DPrintf("PM  Got a velocity too high on %i\n", i);
+            pmove->velocity[i] = pmove->movevars->maxvelocity;
+        } else if (pmove->velocity[i] < -pmove->movevars->maxvelocity) {
+            pmove->Con_DPrintf("PM  Got a velocity too low on %i\n", i);
+            pmove->velocity[i] = -pmove->movevars->maxvelocity;
+        }
+    }
+}
+
+/* 1A1F10: PM_AddCorrectGravity: half a frame of gravity plus the base velocity's z */
+void PM_AddCorrectGravity(void)
+{
+    if (pmove->waterjumptime != 0.0f) return;
+    float ent_gravity = pmove->gravity != 0.0f ? pmove->gravity : 1.0f;
+    xreal bz = (xreal)pmove->frametime * pmove->basevelocity[2];
+    pmove->basevelocity[2] = 0;
+    pmove->velocity[2] = (float)((pmove->velocity[2] - (xreal)ent_gravity * pmove->movevars->gravity * pmove->frametime * 0.5) + bz);
+    PM_CheckVelocity();
+}
+
+/* 1A1F80: PM_FixupGravityVelocity: the other half of the frame's gravity */
+void PM_FixupGravityVelocity(void)
+{
+    if (pmove->waterjumptime != 0.0f) return;
+    float ent_gravity = pmove->gravity != 0.0f ? pmove->gravity : 1.0f;
+    pmove->velocity[2] = (float)(pmove->velocity[2] - (xreal)pmove->movevars->gravity * pmove->frametime * ent_gravity * 0.5);
+    PM_CheckVelocity();
+}
+
+/* 0A3CD0: PM_ClipVelocity (esi = in, ecx = normal, edx = out): slides the velocity along the plane; bit 1 floor,
+ * bit 2 wall.  (The same code as the engine's SV_ClipVelocity: the linker folded them into one.) */
+int PM_ClipVelocity(float *in, float *normal, float *out, float overbounce)
+{
+    int blocked = 0;
+    if (normal[2] > 0) blocked |= 1;
+    if (normal[2] == 0) blocked |= 2;
+    xreal backoff = (((xreal)in[2] * normal[2] + (xreal)in[1] * normal[1]) + (xreal)in[0] * normal[0]) * overbounce;
+    for (int i = 0; i < 3; i++) {
+        xreal v = in[i] - normal[i] * backoff;
+        out[i] = (float)v;
+        if (v > -STOP_EPSILON && v < STOP_EPSILON) out[i] = 0;
+    }
+    return blocked;
+}

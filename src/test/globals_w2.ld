@@ -34,3 +34,4 @@ toupper = 0x22DCCE;
 pm_iSkipStep = 0x552C44;
 pm_localorigin = 0x56D69C;
 strncpy = 0x22CA40;
+nanmask = 0x3784B8;
