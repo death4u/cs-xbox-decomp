@@ -217,3 +217,8 @@ def _params(r, u):
     return []
 PARAMOUT = [(PM + 0x38, 0x18, 'f32'), (PM + 0x80, 12, 'f32'), (PM + 0xA0, 12, 'f32'), (PM + 0x1F4, 8, 'f32'), (PM + 0x4190C + 0x10, 12, 'f32')]
 CASES += [dict(orig=0x1A5190, new='PM_CheckParameters', args=_params, out=PARAMOUT, n=500)]
+def _timers(r, u):
+    e = _pm(r, u, False); e.w(0x4190E, 'B', r.randrange(0, 80))
+    e.w(0x94, 'i', r.choice([0, -5, 10, 100])); e.w(0x8C, 'f', r.choice([0, 10.5, 1000])); e.w(0xAC, 'f', r.choice([0, 3, 50]))
+    e.w(0x20C, 'f', r.choice([0, 1315.789429, 20.25])); return []
+CASES += [dict(orig=0x1A53A0, new='PM_ReduceTimers', args=_timers, out=[(PM + 0x8C, 4, 'f32'), (PM + 0x94, 4, 'bytes'), (PM + 0xAC, 4, 'f32'), (PM + 0x20C, 4, 'f32')], n=300)]

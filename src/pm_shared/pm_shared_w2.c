@@ -1313,3 +1313,25 @@ void PM_CheckParameters(void)
     if (pmove->dead) pmove->view_ofs[2] = -8.0f;
     if (pmove->angles[1] > 180.0f) pmove->angles[1] = pmove->angles[1] - 360.0f;
 }
+
+/* counts a millisecond timer down to 0 (compare on the unrounded difference, as the original) */
+static void PM_ReduceTimer(float *t, int msec)
+{
+    if (*t > 0.0f) {
+        xreal v = *t - (xreal)msec;
+        *t = (float)v;
+        if (v < 0.0f) *t = 0;
+    }
+}
+
+/* 1A53A0: PM_ReduceTimers: step sound, duck, swim and stamina timers */
+void PM_ReduceTimers(void)
+{
+    if (pmove->flTimeStepSound > 0) {
+        pmove->flTimeStepSound -= pmove->cmd.msec;
+        if (pmove->flTimeStepSound < 0) pmove->flTimeStepSound = 0;
+    }
+    PM_ReduceTimer(&pmove->flDuckTime, pmove->cmd.msec);
+    PM_ReduceTimer(&pmove->flSwimTime, pmove->cmd.msec);
+    PM_ReduceTimer(&pmove->fuser2, pmove->cmd.msec);
+}
