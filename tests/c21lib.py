@@ -28,3 +28,5 @@ def near(e, *v):
 def vec(e, r=1000): return [e.r.uniform(-r, r) for _ in range(3)]
 def clientside(e, p=0.1): e.wi(CLIENTSIDE, B(e, p))
 def cvarval(e, addr, v): e.f(addr + 12, v)
+# functions that Ghidra split (or missed): their real sizes, for the coverage
+import c2lib as _c2; _c2.fsize(0); _c2._fsize.update({0x121DE0: 0x122836 + 6 - 0x121DE0, 0x1219E0: 0x121AAF - 0x1219E0, 0x120600: 0x12071E - 0x120600})

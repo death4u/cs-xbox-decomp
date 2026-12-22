@@ -174,6 +174,7 @@ void ExportPrecacheList_Add(void *self, const char *name);
 int DispatchSpawn(edict_t *pent);
 void DispatchTouch(edict_t *pentTouched, edict_t *pentOther);
 GLOBAL(int, gEvilImpulse101);                    /* 527A90 */
+void FireTargets(const char *targetName, void *pActivator, void *pCaller, int useType, float value);
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -280,6 +281,11 @@ int CBasePlayer_SwitchWeapon(CBasePlayer *self, CBasePlayerItem *pWeapon);
 void CBasePlayer_TabulateAmmo(CBasePlayer *self);
 int CBasePlayer_AmmoInventory(CBasePlayer *self, int iAmmoIndex);
 int CBasePlayer_GetAmmoIndex(const char *psz);
+
+void CBasePlayer_UpdateStatusBar(CBasePlayer *self);
+void CBasePlayer_HandleSignals(CBasePlayer *self);
+void CBasePlayer_SendHostagePositions(CBasePlayer *self);
+void CBasePlayer_SendAmmoUpdate(CBasePlayer *self);
 
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */

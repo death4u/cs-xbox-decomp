@@ -49,3 +49,4 @@ PROVIDE(gGlobalState = 0x562318);
 PROVIDE(gEvilImpulse101 = 0x527A90);
 PROVIDE(cv_cl_exportprecaches = 0x37A5C8);
 PROVIDE(g_ExportPrecacheList = 0x553E78);
+PROVIDE(gDisplayTitle = 0x5425D0);

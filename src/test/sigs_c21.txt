@@ -209,3 +209,9 @@
 15A370 CGlobalState_DumpGlobals v r s:p:self
 15B360 XboxUIServer_BuyItemCode v c eax:p:player esi:i:code
 0C50C0 ExportPrecacheList_Add v r edx:p:self s:s:name
+121DE0 CBasePlayer_UpdateClientData v r ecx:p:self
+122840 CBasePlayer_FBecomeProne i r ecx:p:self
+122860 CBasePlayer_Illumination i r ecx:p:self
+1228A0 CBasePlayer_ResetMaxSpeed v r ecx:p:self
+123200 CBasePlayer_UpdateStatusBar v c esi:p:self
+14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value

@@ -227,3 +227,15 @@ virtual CBasePlayerItem 64 i AddToPlayer p
 virtual CBasePlayerItem 65 i AddDuplicate p
 virtual CBasePlayerItem 81 v Kill
 virtual CBaseMonster 75 v ReportAIState
+class CBasePlayer : CBaseMonster
+  0x19C unsigned char m_bObserverAutoDirector
+  0x5A8 int m_fGameHUDInitialized
+  0x734 int m_izSBarState[3]
+  0x740 float m_flNextSBarUpdateTime
+  0x744 float m_flStatusBarDisappearDelay
+class CHalfLifeMultiplay
+  0x70 short m_iNumCTWins
+  0x72 short m_iNumTerroristWins
+virtual CBasePlayerItem 72 i IsWeapon
+virtual CBasePlayerItem 85 i UpdateClientData p
+virtual CBasePlayerItem 87 f GetMaxSpeed
