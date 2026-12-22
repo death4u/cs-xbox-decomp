@@ -685,3 +685,74 @@ void SV_Physics_Toss(edict_t *ent)
     /* check for in water */
     SV_CheckWaterTransition(ent);
 }
+
+#define FL_INWATER (1 << 4)
+#define FL_GODMODE (1 << 6)
+#define FL_WATERJUMP (1 << 11)
+#define FL_IMMUNE_WATER (1 << 17)
+#define FL_IMMUNE_SLIME (1 << 18)
+#define FL_IMMUNE_LAVA (1 << 19)
+#define CONTENTS_SLIME -4
+#define CONTENTS_LAVA -5
+#define CHAN_BODY 4
+int RandomLong(int lLow, int lHigh);
+static const char *const wade_sounds[4] = { "player/pl_wade1.wav", "player/pl_wade2.wav", "player/pl_wade3.wav", "player/pl_wade4.wav" };
+
+/* 0A5D00: SV_WaterMove (eax = ent): drowning, lava / slime damage times, water sounds and water friction */
+void SV_WaterMove(edict_t *ent)
+{
+    int waterlevel, watertype, flags, r;
+    float drownlevel;
+    if (ent->v.movetype == MOVETYPE_NOCLIP) {
+        ent->v.air_finished = (float)(sv_time + 12.0);
+        return;
+    }
+    if (ent->v.health < 0.0f) return;
+    drownlevel = ent->v.deadflag == 0 ? 3.0f : 1.0f;
+    waterlevel = ent->v.waterlevel;
+    watertype = ent->v.watertype;
+    flags = ent->v.flags;
+    if (!(flags & (FL_IMMUNE_WATER | FL_GODMODE))) {
+        if (((flags & FL_SWIM) && waterlevel < drownlevel) || waterlevel >= drownlevel) {
+            if (ent->v.air_finished < sv_time && ent->v.pain_finished < sv_time) {
+                xreal dmg = (xreal)ent->v.dmg + 2.0f;
+                ent->v.dmg = (float)dmg;
+                if (dmg > 15.0f) ent->v.dmg = 10.0f;
+                ent->v.pain_finished = (float)(sv_time + 1.0);
+            }
+        } else {
+            ent->v.dmg = 2.0f;
+            ent->v.air_finished = (float)(sv_time + 12.0);
+        }
+    }
+    if (!waterlevel) {
+        if (flags & FL_INWATER) {
+            r = RandomLong(0, 3);
+            if ((unsigned)r <= 3) SV_StartSound(0, ent, CHAN_BODY, wade_sounds[r], 255, 0.8f, 0, 100);
+            ent->v.flags = flags & ~FL_INWATER;
+        }
+        ent->v.air_finished = (float)(sv_time + 12.0);
+        return;
+    }
+    if (watertype == CONTENTS_LAVA) {
+        if (!(flags & (FL_IMMUNE_LAVA | FL_GODMODE)) && ent->v.dmgtime < sv_time) {
+            if (ent->v.radsuit_finished < sv_time) ent->v.dmgtime = (float)(sv_time + 0.2);
+            else ent->v.dmgtime = (float)(sv_time + 1.0);
+        }
+    } else if (watertype == CONTENTS_SLIME) {
+        if (!(flags & (FL_IMMUNE_SLIME | FL_GODMODE)) && ent->v.dmgtime < sv_time && ent->v.radsuit_finished < sv_time)
+            ent->v.dmgtime = (float)(sv_time + 1.0);
+    }
+    if (!(flags & FL_INWATER)) {
+        if (watertype == CONTENTS_WATER) {
+            r = RandomLong(0, 3);
+            if ((unsigned)r <= 3) SV_StartSound(0, ent, CHAN_BODY, wade_sounds[r], 255, 0.8f, 0, 100);
+        }
+        ent->v.flags = flags | FL_INWATER;
+        ent->v.dmgtime = 0;
+    }
+    if (!(flags & FL_WATERJUMP)) {
+        xreal scale = (xreal)ent->v.waterlevel * host_frametime * -0.8;
+        for (int i = 0; i < 3; i++) ent->v.velocity[i] = (float)(scale * ent->v.velocity[i] + ent->v.velocity[i]);
+    }
+}

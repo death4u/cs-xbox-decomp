@@ -241,3 +241,19 @@ TOSS_OUT = [(ENT, 0x2D0, 'bytes'), (LOG, 0x80, 'bytes'), (0x551EC8, 4, 'bytes')]
 CASES += [
     dict(orig=0x0A58F0, new='SV_Physics_Toss', args=_toss, orig_regs={'ebx': 0}, out=TOSS_OUT, n=800),
 ]
+def _watermove(r, u):
+    e = _waterent(r, u)
+    t = r.uniform(1, 100); u.mem_write(SV_TIME, struct.pack('<d', t))
+    u.mem_write(0x6CE0E0, struct.pack('<d', r.choice([0.1, 0.05])))
+    wr_i(u, e + O['movetype'], r.choice([3, 3, 4, 8]))
+    wr_f(u, e + V + 0x160, r.choice([100.0, 1.0, 0.0, -1.0]))       # health
+    wr_i(u, e + V + 0x170, r.choice([0, 0, 2]))                       # deadflag
+    wr_i(u, e + V + 0x1C0, r.choice([0, 1, 2, 3])); wr_i(u, e + V + 0x1C4, r.choice([-1, -3, -4, -5]))
+    wr_i(u, e + O['flags'], r.choice([0, 0x10, 2, 0x12, 0x40, 0x20000, 0x40000, 0x80000, 0x800, 0x810]))
+    for off in (0x1E0, 0x1E4, 0x1FC, 0x200, 0x204):                   # dmg, dmgtime, air/pain/radsuit_finished
+        wr_f(u, e + V + off, r.choice([0.0, t - 1, t + 1, 14.0, r.uniform(0, 20)]))
+    wr_f(u, e + O['velocity'], *[r.uniform(-300, 300) for _ in range(3)])
+    return [e]
+CASES += [
+    dict(orig=0x0A5D00, new='SV_WaterMove', args=_watermove, orig_regs={'eax': 0}, out=[(ENT, 0x2D0, 'bytes')], n=600),
+]
