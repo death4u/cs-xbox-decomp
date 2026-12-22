@@ -63,3 +63,5 @@ PROVIDE(mp_friendlyfire = 0x37D498);
 PROVIDE(g_bClientShield = 0x552BA8);
 PROVIDE(isdigit = 0x22C802);
 PROVIDE(tolower = 0x22CD95);
+PROVIDE(TheNavAreaGrid = 0x3A0698);
+PROVIDE(g_radioEventNames = 0x37F888);

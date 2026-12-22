@@ -114,3 +114,100 @@
 1722B0 CCSBot_IsAwareOfEnemyDeath b c esi:p:self
 172320 CCSBot_IsNotMoving b c eax:p:self
 172360 CCSBot_GetEyePosition p c ecx:p:self
+159550 CBotManager_IsLineBlockedBySmoke b r s:p:self ebx:v:from edi:v:to
+1593C0 CCSBotManager_GetLooseBomb p c esi:p:self
+1200F0 CBasePlayer_SelectItem v r s:p:self edx:s:name
+125B50 GetClassPtr_CBaseEntity p c eax:p:pev
+# --- cs_bot_statemachine.cpp
+176800 CCSBot_SetState v c eax:p:self edi:p:state
+176890 CCSBot_Idle v c eax:p:self
+1768C0 CCSBot_EscapeFromBomb v c eax:p:self
+1768F0 CCSBot_Follow v c eax:p:self ecx:p:player
+176950 CCSBot_UseEntity v c eax:p:self ecx:p:entity
+1769A0 CCSBot_HideNearArea v r ebx:p:self eax:p:searchFromArea s:f:duration s:f:hideRange s:b:holdPosition
+176AE0 CCSBot_HideAtSpot v r ecx:p:self eax:v:hidingSpot s:f:duration s:b:holdPosition
+176BD0 CCSBot_TryToRetreat b c eax:p:self
+176C60 CCSBot_Attack v c eax:p:self edi:p:victim
+177430 CCSBot_IsAtHidingSpot b c eax:p:self
+177450 CCSBot_MoveTo v r eax:p:self ecx:v:pos s:i:route
+17A1D0 CCSBot_GuardRandomZone b r ebx:p:self s:f:range
+# --- cs_bot_weapon.cpp
+1734D0 CCSBot_ReloadCheck v c eax:p:self
+175EB0 CCSBot_IsFriendInLineOfFire b c esi:p:self
+175FE0 CCSBot_ComputeWeaponSightRange f c esi:p:self
+1764E0 CCSBot_SetAimOffset v r eax:p:self s:f:accuracy
+176650 CCSBot_UpdateAimOffset v c esi:p:self
+176E60 CCSBot_FireWeaponAtEnemy v c eax:p:self
+1775D0 CCSBot_AdjustZoom b r esi:p:self s:f:range
+178290 IsSniperRifle b c eax:p:item
+1782E0 CCSBot_IsUsingSniperRifle b c eax:p:self
+178300 CCSBot_IsSniper b c edx:p:self
+178370 CCSBot_IsSniping b c eax:p:self
+178390 CCSBot_IsUsingMachinegun b c eax:p:self
+178B50 CCSBot_IsPrimaryWeaponEmpty b c ecx:p:self
+178B80 CCSBot_IsPistolEmpty b c ecx:p:self
+178BB0 CCSBot_DoEquip b c ecx:p:self eax:p:weapon
+178BF0 CCSBot_EquipBestWeapon v c esi:p:self
+178C80 CCSBot_EquipPistol v c ecx:p:self
+178CD0 CCSBot_EquipKnife v c ecx:p:self
+178D00 CCSBot_EquipGrenade b r esi:p:self s:b:noSmoke
+178D60 CCSBot_IsUsingKnife b c eax:p:self
+178D80 CCSBot_IsUsingPistol b c eax:p:self
+178DC0 CCSBot_IsUsingGrenade b c eax:p:self
+178DF0 CCSBot_ThrowGrenade v c eax:p:self edi:v:target
+# --- cs_bot_vision.cpp
+1730E0 CCSBot_UpdateLookAt v c esi:p:self
+173160 CCSBot_SetLookAt v r esi:p:self s:s:desc edi:v:pos ebx:i:pri s:f:duration s:b:clearIfClose s:f:angleTolerance
+174780 CCSBot_IsVisible b r esi:p:self eax:v:pos s:b:testFOV
+174830 CCSBot_IsPlayerVisible b r ecx:p:self eax:p:pPlayer s:b:testFOV s:p:visParts
+175C30 CCSBot_FindMostDangerousThreat p r s:p:self
+175DD0 CCSBot_GetRecognizedEnemy p c esi:p:self
+176110 StayOnLadderLine f c eax:p:self edi:p:ladder
+176170 CCSBot_UpdateLookAngles v c esi:p:self
+1774B0 CCSBot_UpdatePeripheralVision v c esi:p:self
+177B60 CCSBot_IsLookingAtPosition b r eax:p:self ecx:v:pos s:f:angleTolerance
+178E40 CCSBot_NoticeLooseBomb b r s:p:self
+178F40 CCSBot_CanSeeLooseBomb b r s:p:self
+179010 CCSBot_CanSeePlantedBomb b c esi:p:self
+179A10 CCSBot_SetHidingSpotCheckTimestamp v r ecx:p:self s:p:spot
+17A020 CCSBot_GetDisposition i c ecx:p:self
+17A140 CCSBot_Blind v r eax:p:self s:f:duration
+# --- cs_bot.cpp
+173200 CCSBot_ResetStuckMonitor v r s:p:self
+173290 CCSBot_StuckCheck v r s:p:self
+174760 CCSBot_Jump b r ecx:p:self s:b:mustJump
+1749A0 CCSBot_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+174B00 CCSBot_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+174B60 CCSBot_BotTouch v r ecx:p:self s:p:pOther
+174CD0 IsRadioCommand b c eax:i:event
+175BB0 CCSBot_SetEnemy v c ecx:p:self edx:p:pEnemy
+177160 CCSBot_Panic v r eax:p:self s:p:pEnemy
+177490 CCSBot_GetPlantedBombPosition p c eax:p:self
+179100 CCSBot_SendRadioMessage v c ecx:p:self eax:i:event
+17A080 CCSBot_IsSafe b c edx:p:self
+17A0B0 CCSBot_IsWellPastSafe b c edx:p:self
+17A0E0 CCSBot_AdjustSafeTime v c ecx:p:self
+17A110 CCSBot_HasNotSeenEnemyForLongTime i c ecx:p:self
+1790D0 CCSBot_GetAttacker p c esi:p:self
+# --- cs_bot_nav.cpp, cs_bot_pathfind.cpp
+1766E0 CCSBot_StayOnNavMesh b c eax:p:self
+177C20 CCSBot_DiscontinuityJump b r esi:p:self s:f:ground s:b:onlyJumpDown s:b:mustJump
+177CF0 CCSBot_GetSimpleGroundHeightWithFloor b r s:p:self edi:v:pos ebx:p:height eax:p:normal
+177D50 CCSBot_MoveTowardsPosition v r eax:p:self s:v:pos
+1780B0 CCSBot_StrafeAwayFromPosition v c esi:p:self edi:v:pos
+1781A0 CCSBot_Wiggle v c esi:p:self
+18B1D0 CCSBot_ComputePath b r ecx:p:self eax:p:goalArea s:v:goal s:i:route
+17A390 FindNearbyRetreatSpot p c eax:p:me s:f:maxRange
+17F390 FindNearbyHidingSpot p c ecx:p:me esi:v:pos eax:p:startArea s:f:maxRange s:b:isSniper s:b:useNearest
+17A800 SearchSurroundingAreas v c edx:p:startArea s:v:startPos s:p:func s:f:maxRange
+# --- nav
+17ADE0 CrossProduct v c edx:v:a ecx:v:b eax:o:out
+17AE10 AddDirectionVector v c eax:p:v ecx:i:dir s:f:amount
+17AE60 DirectionToVector2D v c ecx:i:dir eax:o:v
+17D1D0 CNavArea_IsOverlapping b c edx:p:self ecx:v:pos
+17D2E0 CNavArea_GetZ f c ecx:p:self edx:v:pos
+17D3C0 CNavArea_GetClosestPointOnArea v c ecx:p:self eax:v:pos edx:o:close
+17EF10 IncreaseDangerNearby v c s:i:teamID s:f:amount eax:p:startArea s:v:pos s:f:maxRadius
+17FCE0 GetGroundHeight b c eax:v:pos s:p:height esi:p:normal
+180B60 CNavAreaGrid_GetNavArea p r eax:p:self edi:v:pos s:f:beneathLimit
+180CB0 CNavAreaGrid_GetNearestNavArea p c eax:p:self ecx:v:pos ebx:b:anyZ
