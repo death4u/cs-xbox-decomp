@@ -174,7 +174,11 @@ typedef struct CBasePlayer {
     float m_flNextAttack;       /* 158 */
     PADTO(0x15C, 0x190);
     int random_seed;            /* 190 */
-    PADTO(0x194, 0x3EC);
+    PADTO(0x194, 0x1CC);
+    int m_iLastZoom;            /* 1CC */
+    unsigned char m_bResumeZoom; /* 1D0 */
+    float m_flEjectBrass;       /* 1D4 */
+    PADTO(0x1D8, 0x3EC);
     int m_iWeaponVolume;        /* 3EC */
     PADTO(0x3F0, 0x3F4);
     int m_iWeaponFlash;         /* 3F4 */
@@ -207,7 +211,7 @@ typedef struct CBasePlayerWeapon {
     int m_iDefaultAmmo;         /* 0EC */
     int m_iShellId;             /* 0F0 */
     float m_fMaxSpeed;          /* 0F4 */
-    PADTO(0x0F8, 0x110);
+    float m_flXboxF8, m_flXboxFC, m_flXbox100, m_flXbox104, m_flXbox108, m_flXbox10C;  /* 0F8: Xbox only (set by the scout's Spawn) */
     unsigned char m_bDelayFire; /* 110 */
     int m_iDirection;           /* 114 */
     int m_bSecondarySilencerOn; /* 118 */
@@ -382,8 +386,8 @@ enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAY
 /* The shot as every XXXFire function of the Xbox build does it (inlined there): aim along v_angle + punchangle,
  * FireBullets3 with the weapon's numbers, then the weapon's client event with the shot's angles (pitch negated),
  * the spread offsets and the punch angle (x100). */
-static inline void W_ShootBullet(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
-                                 float flRangeModifier, unsigned short usFireEvent, int bparam1)
+static inline void W_ShootBulletEx(CBasePlayerWeapon *w, float flSpread, float flDamage, float flBulletType, int iPenetration,
+                                   float flRangeModifier, unsigned short usFireEvent, int bparam1, double fscale)
 {
     float angles[3], vecAiming[3], vecSrc[3], evangles[3];
     FireBullets3Args args;
@@ -405,8 +409,9 @@ static inline void W_ShootBullet(CBasePlayerWeapon *w, float flSpread, float flD
     pev = w->m_pPlayer->pev;
     int ipy = (int)(pev->punchangle[1] * 100.0f), ipx = (int)(pev->punchangle[0] * 100.0f);
     PLAYBACK_EVENT_FULL(g_bClientWeapons ? 0 : FEV_NOTHOST, pev->pContainingEntity, usFireEvent, 0.0f, g_vecZero, evangles,
-                        args.vecSpreadRand[0], args.vecSpreadRand[1], ipx, ipy, bparam1, 0);
+                        (float)(args.vecSpreadRand[0] * fscale), (float)(args.vecSpreadRand[1] * fscale), ipx, ipy, bparam1, 0);
 }
+#define W_ShootBullet(w, spread, dmg, type, pen, range, ev, b1) W_ShootBulletEx(w, spread, dmg, type, pen, range, ev, b1, 1.0)
 /* the start of every XXXFire: count the shot, aim assist */
 static inline void W_FireStart(CBasePlayerWeapon *w)
 {

@@ -111,7 +111,7 @@ def fact(orig, new):
 def maxspeed(orig, new):
     def a(r, u):
         objects(r, u); w_fields(r, u); ftramp(u, orig, new); return [W]
-    return dict(orig=FT_O, new='w3_ftramp', args=a, orig_regs={'ecx': 0}, out=[(OUTF, 4, 'bytes')], n=20)
+    return dict(orig=FT_O, new='w3_ftramp', name=new, args=a, orig_regs={'ecx': 0}, out=[(OUTF, 4, 'bytes')], n=20)
 def reload_zoom(r, u):
     st = fire_setup(r, u); st.add(fake(0x194 // 4), ['ecx']); return [W]
 CASES += [
@@ -164,3 +164,6 @@ CASES += weapon_basics('CSmokeGrenade', 0x1BEBD0, 0x1BECE0, 0x1BED50, 0x1BED90, 
     std(0x1BEEE0, 'CSmokeGrenade_WeaponIdle', grenade, ret=None, n=300),
     std(0x1BF280, 'CSmokeGrenade_CanDeploy', grenade),
 ]
+
+CASES += weapon_basics('CSCOUT', 0x1BF330, 0x1BF4E0, 0x1BF540, 0x1BF570, 0x1BF9C0, 0x1BF3D0) + rifle('CSCOUT', 0x1BF590, 0x1BF600, 0x1BF930) + [
+    maxspeed(0x1BF9A0, 'CSCOUT_GetMaxSpeed')]

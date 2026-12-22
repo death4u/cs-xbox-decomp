@@ -11,7 +11,7 @@ def main():
     m = Machine(ROOT + '/build/decomp.elf')
     spec = importlib.util.spec_from_file_location('t', ROOT + '/tests/' + t); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     for c in mod.CASES:
-        if sub not in c['new']: continue
+        if sub not in c.get('name', c['new']): continue
         rng = random.Random(1); bad = 0
         for i in range(n):
             seed = rng.random(); res = []
@@ -34,5 +34,5 @@ def main():
             if msgs:
                 bad += 1
                 if bad <= 3: print('  case %d:' % i, '\n    '.join(msgs[:20]))
-        print('%06X %-36s %s' % (c['orig'], c['new'], 'ok' if not bad else '%d/%d bad' % (bad, n)))
+        print('%06X %-36s %s' % (c['orig'], c.get('name', c['new']), 'ok' if not bad else '%d/%d bad' % (bad, n)))
 if __name__ == '__main__': main()
