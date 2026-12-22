@@ -1,3 +1,4 @@
 ghidra/proj/
 ghidra/*.log
+ghidra/export/fn_*.c
 ref/*.bin
