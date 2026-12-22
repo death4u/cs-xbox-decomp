@@ -160,6 +160,12 @@ _Static_assert(sizeof(moveclip_t) == 0x84, "moveclip");
 #define MOVE_MISSILE 2
 #define FL_MONSTER (1 << 5)
 #define FL_MONSTERCLIP (1 << 23)
+#define FL_FLY (1 << 0)
+#define FL_SWIM (1 << 1)
+#define FL_CLIENT (1 << 3)
+#define FL_ONGROUND (1 << 9)
+#define FL_PARTIALGROUND (1 << 10)
+#define FL_KILLME (1 << 30)
 #define FL_WORLDBRUSH (1 << 25)
 
 typedef struct globalvars_s {

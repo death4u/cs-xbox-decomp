@@ -15,7 +15,6 @@ GLOBAL(int, nanmask);                           /* 3784B8: 255 << 23 */
 GLOBAL(cvar_t, sv_maxvelocity);                 /* 379A0C */
 GLOBAL(double, host_frametime);                 /* 6CE0E0 */
 #define IS_NAN(x) ((*(int *)&(x) & nanmask) == nanmask)
-#define FL_KILLME (1 << 30)
 
 /* 0A3B00: SV_CheckVelocity (edi = ent) */
 void SV_CheckVelocity(edict_t *ent)
@@ -48,4 +47,149 @@ int SV_RunThink(edict_t *ent)
     }
     ED_Free(ent);
     return !ent->free;
+}
+
+extern int g_groupop;
+void SV_SetGlobalTrace(trace_t *trace);
+
+/* 0A3C40: SV_Impact (edi = e1, esi = e2, ebx = trace): two entities have touched, so run their touch functions */
+void SV_Impact(edict_t *e1, edict_t *e2, trace_t *ptrace)
+{
+    gGlobalVariables.time = (float)sv_time;
+    if ((e1->v.flags | e2->v.flags) & FL_KILLME) return;
+    if (e1->v.groupinfo && e2->v.groupinfo) {
+        if (g_groupop == 0) { if (!(e1->v.groupinfo & e2->v.groupinfo)) return; }
+        else if (g_groupop == 1 && (e1->v.groupinfo & e2->v.groupinfo)) return;
+    }
+    if (e1->v.solid != SOLID_NOT) {
+        SV_SetGlobalTrace(ptrace);
+        gEntityInterface.pfnTouch(e1, e2);
+    }
+    if (e2->v.solid != SOLID_NOT) {
+        SV_SetGlobalTrace(ptrace);
+        gEntityInterface.pfnTouch(e2, e1);
+    }
+}
+
+#define STOP_EPSILON 0.1
+
+/* 0A3CD0: ClipVelocity (esi = in, ecx = normal, edx = out; overbounce on the stack): slide off of the impacting
+ * object; returns the blocked flags (1 = floor, 2 = step / wall) */
+int ClipVelocity(const float *in, const float *normal, float *out, float overbounce)
+{
+    int blocked = 0;
+    if (normal[2] > 0) blocked |= 1;
+    if (normal[2] == 0) blocked |= 2;
+    xreal backoff = (((xreal)in[2] * normal[2] + (xreal)in[1] * normal[1]) + (xreal)in[0] * normal[0]) * overbounce;
+    for (int i = 0; i < 3; i++) {
+        xreal o = in[i] - normal[i] * backoff;
+        out[i] = (float)o;
+        if (o > -STOP_EPSILON && o < STOP_EPSILON) out[i] = 0;
+    }
+    return blocked;
+}
+
+trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush);
+void Sys_Error(const char *fmt, ...);
+extern float vec3_origin[3];
+GLOBAL(cvar_t, sv_bounce);                      /* 379A48 */
+#define MAX_CLIP_PLANES 5
+#define MOVETYPE_WALK 3
+
+/* the two operand orders of the original's (unrolled) plane test */
+static xreal DotA(const float *v, const float *p) { return ((xreal)v[2] * p[2] + (xreal)v[0] * p[0]) + (xreal)v[1] * p[1]; }
+static xreal DotB(const float *v, const float *p) { return ((xreal)v[2] * p[2] + (xreal)v[1] * p[1]) + (xreal)v[0] * p[0]; }
+
+/* 0A3DB0: SV_FlyMove: the basic solid body movement clip that slides along multiple planes.  Returns the blocked
+ * flags (1 = floor, 2 = wall / step, 4 = dead stop); steptrace receives the trace of a wall hit */
+int SV_FlyMove(edict_t *ent, float time, trace_t *steptrace)
+{
+    int numbumps = 4, blocked = 0, numplanes = 0, i, j;
+    float planes[MAX_CLIP_PLANES][3], primal_velocity[3], original_velocity[3], new_velocity[3], end[3];
+    float time_left = time, d;
+    trace_t trace;
+    int monsterClip = (ent->v.flags & FL_MONSTERCLIP) != 0;
+    for (i = 0; i < 3; i++) original_velocity[i] = primal_velocity[i] = ent->v.velocity[i];
+    for (int bumpcount = 0; bumpcount < numbumps; bumpcount++) {
+        if (ent->v.velocity[0] == 0.0f && ent->v.velocity[1] == 0.0f && ent->v.velocity[2] == 0.0f) break;
+        for (i = 0; i < 3; i++) end[i] = (float)((xreal)time_left * ent->v.velocity[i] + ent->v.origin[i]);
+        trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent, monsterClip);
+        if (trace.allsolid) {   /* entity is trapped in another solid */
+            ent->v.velocity[0] = vec3_origin[0]; ent->v.velocity[1] = vec3_origin[1]; ent->v.velocity[2] = vec3_origin[2];
+            return 4;
+        }
+        if (trace.fraction > 0.0f) {   /* actually covered some distance */
+            trace_t test = SV_Move(trace.endpos, ent->v.mins, ent->v.maxs, trace.endpos, MOVE_NORMAL, ent, monsterClip);
+            if (test.allsolid != 1) {
+                ent->v.origin[0] = trace.endpos[0]; ent->v.origin[1] = trace.endpos[1]; ent->v.origin[2] = trace.endpos[2];
+                for (i = 0; i < 3; i++) original_velocity[i] = ent->v.velocity[i];
+                numplanes = 0;
+            }
+        }
+        if (trace.fraction == 1.0f) break;   /* moved the entire distance */
+        edict_t *hit = (edict_t *)trace.ent;
+        if (!hit) Sys_Error("SV_FlyMove: !trace.ent");
+        if (trace.plane.normal[2] > 0.7) {
+            blocked |= 1;   /* floor */
+            if (hit->v.solid == SOLID_BSP || hit->v.movetype == MOVETYPE_PUSHSTEP || hit->v.solid == SOLID_SLIDEBOX || (ent->v.flags & FL_CLIENT)) {
+                ent->v.flags |= FL_ONGROUND;
+                ent->v.groundentity = hit;
+            }
+        }
+        if (trace.plane.normal[2] == 0.0f) {
+            blocked |= 2;   /* step */
+            if (steptrace) *steptrace = trace;
+        }
+        SV_Impact(ent, hit, &trace);   /* run the impact function */
+        if (ent->free) break;          /* removed by the impact function */
+        time_left = (float)(time_left - (xreal)trace.fraction * time_left);
+        if (numplanes >= MAX_CLIP_PLANES) {   /* this shouldn't really happen */
+            ent->v.velocity[0] = vec3_origin[0]; ent->v.velocity[1] = vec3_origin[1]; ent->v.velocity[2] = vec3_origin[2];
+            break;
+        }
+        planes[numplanes][0] = trace.plane.normal[0];
+        planes[numplanes][1] = trace.plane.normal[1];
+        planes[numplanes][2] = trace.plane.normal[2];
+        numplanes++;
+        if (numplanes == 1 && ent->v.movetype == MOVETYPE_WALK && (!(ent->v.flags & FL_ONGROUND) || ent->v.friction != 1.0f)) {
+            if (planes[0][2] > 0.7) d = 1.0f;
+            else d = (float)(((xreal)1.0f - ent->v.friction) * sv_bounce.value + 1.0);
+            ClipVelocity(original_velocity, planes[0], new_velocity, d);
+            for (i = 0; i < 3; i++) ent->v.velocity[i] = original_velocity[i] = new_velocity[i];
+            continue;
+        }
+        /* modify original_velocity so it parallels all of the clip planes */
+        for (i = 0; i < numplanes; i++) {
+            ClipVelocity(original_velocity, planes[i], new_velocity, 1.0f);
+            for (j = 0; j < numplanes - 3; j += 4) {
+                if (j != i && DotA(new_velocity, planes[j]) < 0) goto found;
+                if (j + 1 != i && DotB(new_velocity, planes[j + 1]) < 0) { j += 1; goto found; }
+                if (j + 2 != i && DotB(new_velocity, planes[j + 2]) < 0) { j += 2; goto found; }
+                if (j + 3 != i && DotB(new_velocity, planes[j + 3]) < 0) { j += 3; goto found; }
+            }
+            for (; j < numplanes; j++)
+                if (j != i && DotA(new_velocity, planes[j]) < 0) break;
+        found:
+            if (j == numplanes) break;
+        }
+        if (i != numplanes) {   /* go along this plane */
+            for (int k = 0; k < 3; k++) ent->v.velocity[k] = new_velocity[k];
+        } else {                /* go along the crease */
+            if (numplanes != 2) break;
+            xreal dir0 = (xreal)planes[1][2] * planes[0][1] - (xreal)planes[1][1] * planes[0][2];
+            xreal dir1 = (xreal)planes[1][0] * planes[0][2] - (xreal)planes[1][2] * planes[0][0];
+            xreal dir2 = (xreal)planes[1][1] * planes[0][0] - (xreal)planes[1][0] * planes[0][1];
+            float dir2f = (float)dir2;
+            d = (float)((dir2 * ent->v.velocity[2] + dir0 * ent->v.velocity[0]) + dir1 * ent->v.velocity[1]);
+            ent->v.velocity[0] = (float)(dir0 * d);
+            ent->v.velocity[1] = (float)(dir1 * d);
+            ent->v.velocity[2] = dir2f * d;
+        }
+        /* if original velocity is against the original velocity, stop dead to avoid tiny occilations in sloping corners */
+        if (((xreal)primal_velocity[2] * ent->v.velocity[2] + (xreal)primal_velocity[0] * ent->v.velocity[0]) + (xreal)primal_velocity[1] * ent->v.velocity[1] <= 0) {
+            ent->v.velocity[0] = vec3_origin[0]; ent->v.velocity[1] = vec3_origin[1]; ent->v.velocity[2] = vec3_origin[2];
+            break;
+        }
+    }
+    return blocked;
 }

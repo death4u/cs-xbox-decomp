@@ -58,8 +58,6 @@ realcheck:
 
 trace_t SV_MoveNoEnts(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict);
 void SV_LinkEdict(edict_t *ent, int touch_triggers);
-#define FL_ONGROUND (1 << 9)
-#define FL_PARTIALGROUND (1 << 10)
 
 /* 0A2FF0: SV_movetest (ebx = ent; move, relink on the stack): a step against the world brushes only */
 int SV_movetest(edict_t *ent, const float *move, int relink)
@@ -106,8 +104,6 @@ int SV_movetest(edict_t *ent, const float *move, int relink)
     return 1;
 }
 
-#define FL_FLY (1 << 0)
-#define FL_SWIM (1 << 1)
 
 /* 0A3240: SV_movestep (ebx = ent; move, relink on the stack): the move is adjusted for slopes and stairs, but if
  * the move isn't possible, no move is done and false is returned */
