@@ -105,6 +105,7 @@ def _stuck(r, u):
     u.mem_write(0x545958, struct.pack('<64i', *[r.randrange(100) for _ in range(64)]))
     u.mem_write(0x5459E0, struct.pack('<16f', *[r.choice([0, 15, 19.99, 25]) for _ in range(16)]))
     e.w(0x4190C + 0x1E, 'H', r.choice([0, 1, 2, 4, 8]))
+    u.mem_write(0x5456D0, struct.pack('<162f', *[r.uniform(-40, 40) for _ in range(162)]))
     n = struct.unpack('<i', u.mem_read(PM + 0x240, 4))[0]
     for i in range(1, n): u.mem_write(PHYSENTS + 0xD4 * i + 0x20, struct.pack('<i', r.choice([0, 1])))
     return []
