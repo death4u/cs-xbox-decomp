@@ -1,6 +1,6 @@
 /* pm_defs_w2.h - player movement structures as the Xbox build lays them out (checked against default.xbe).
- * Same as hlsdk pm_defs.h except: physent_t and playermove_t have no vuser4 (physent_t is 0xD4 bytes,
- * numphysent at 0x240), and playermove_t has one more sound callback at 4BA6C (PM_TraceTexture moves to 4BA70). */
+ * Same as hlsdk pm_defs.h except: physent_t is 0xD4 bytes (the fields after movetype are not checked) and
+ * playermove_t's user fields are 12 bytes shorter (numphysent at 0x240, fuser2 at 0x20C), and playermove_t has one more sound callback at 4BA6C (PM_TraceTexture moves to 4BA70). */
 #ifndef PM_DEFS_W2_H
 #define PM_DEFS_W2_H
 #include "bspfile.h"
@@ -122,9 +122,12 @@ typedef struct playermove_s {
     char sztexturename[256];  /* F0 */
     char chtexturetype;       /* 1F0 */
     float maxspeed, clientmaxspeed;
-    int iuser1, iuser2, iuser3, iuser4;
-    float fuser1, fuser2, fuser3, fuser4;
-    vec3_t vuser1, vuser2, vuser3;
+    int iuser1, iuser2, iuser3;   /* 1FC: observer mode, observer target, ... */
+    int user_208;             /* 208: iuser4 or fuser1 (one of them is missing on the Xbox) */
+    float fuser2;             /* 20C: stamina after a jump */
+    float fuser3, fuser4;     /* 210 214: (not checked) */
+    vec3_t vuser1, vuser2, vuser3;   /* 218 .. (not checked) */
+    int user_23c;
     int numphysent;           /* 240 */
     physent_t physents[MAX_PHYSENTS];   /* 244 */
     int nummoveent;

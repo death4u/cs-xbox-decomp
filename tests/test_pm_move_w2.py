@@ -110,3 +110,11 @@ def _stuck(r, u):
     for i in range(1, n): u.mem_write(PHYSENTS + 0xD4 * i + 0x20, struct.pack('<i', r.choice([0, 1])))
     return []
 CASES += [dict(orig=0x1A33F0, new='PM_CheckStuck', args=_stuck, out=PMOUT + [(0x545958, 0x100, 'bytes'), (0x5459E0, 0x40, 'f32')], ret='eax', n=500)]
+def _spec(r, u):
+    _walk(r, u)
+    u.mem_write(PM + 0x4190C + 0x18, struct.pack('<f', r.choice([0, 0, 200, -100])))
+    u.mem_write(PM + 0x1FC, struct.pack('<ii', r.choice([3, 3, 3, 1, 4]), r.choice([-1, 0, 3, 6, 9])))
+    u.mem_write(0x7D6D4C, struct.pack('<i', r.choice([0, 1]))); u.mem_write(0x5D8EBC, struct.pack('<i', r.choice([0, 0, 1])))
+    u.mem_write(0x543A94, struct.pack('<6f', *[r.uniform(-100, 100) for _ in range(6)]))
+    return []
+CASES += [dict(orig=0x1A3740, new='PM_SpectatorMove', args=_spec, out=WALKOUT + [(0x5D8EBC, 4, 'bytes')], n=500)]

@@ -39,3 +39,7 @@ current_table = 0x3809D8;
 rgv3tStuckTable = 0x5456D0;
 rgStuckLast = 0x545958;
 rgStuckCheckTime = 0x5459E0;
+pm_spectator_jump_enabled = 0x7D6D4C;
+iJumpSpectator = 0x5D8EBC;
+vJumpOrigin = 0x543AA0;
+vJumpAngles = 0x543A94;

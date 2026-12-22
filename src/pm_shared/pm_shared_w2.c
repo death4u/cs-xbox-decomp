@@ -404,14 +404,14 @@ void PM_Accelerate(float wishspeed, float accel, float *wishdir)
 
 xreal VectorNormalize(float *v);
 
-/* 1A2600: PM_WalkMove: ground movement with stepping up and down stairs.  Stamina (20C) slows the
+/* 1A2600: PM_WalkMove: ground movement with stepping up and down stairs.  Stamina (fuser2) slows the
  * horizontal velocity first. */
 void PM_WalkMove(void)
 {
     float wishvel[3], wishdir[3], dest[3], original[3], originalvel[3], down[3], downvel[3];
     pmtrace_t trace;
-    if (pmove->fuser1 > 0.0f) {   /* stamina: 20C, fuser2 in the PC game */
-        xreal flRatio = (100.0 - pmove->fuser1 * 0.001 * 19.0) * 0.01;
+    if (pmove->fuser2 > 0.0f) {
+        xreal flRatio = (100.0 - pmove->fuser2 * 0.001 * 19.0) * 0.01;
         pmove->velocity[0] = (float)(flRatio * pmove->velocity[0]);
         pmove->velocity[1] = (float)(flRatio * pmove->velocity[1]);
     }
@@ -752,4 +752,74 @@ int PM_CheckStuck(void)
                 }
     }
     return 1;
+}
+
+#define OBS_ROAMING 3
+GLOBAL(int, pm_spectator_jump_enabled);   /* 7D6D4C: (unknown; must be set for the jump below) */
+GLOBAL(int, iJumpSpectator);              /* 5D8EBC */
+GLOBAL(float, vJumpOrigin[3]);            /* 543AA0 */
+GLOBAL(float, vJumpAngles[3]);            /* 543A94 */
+
+/* 1A3740: PM_SpectatorMove: free roaming (friction 1.5x, spectator max speed), or locked to the observed
+ * player's physent */
+void PM_SpectatorMove(void)
+{
+    float wishvel[3], wishdir[3];
+    if (pmove->iuser1 == OBS_ROAMING) {
+        if (pm_spectator_jump_enabled && iJumpSpectator) {
+            pmove->origin[0] = vJumpOrigin[0]; pmove->origin[1] = vJumpOrigin[1]; pmove->origin[2] = vJumpOrigin[2];
+            pmove->angles[0] = vJumpAngles[0]; pmove->angles[1] = vJumpAngles[1]; pmove->angles[2] = vJumpAngles[2];
+            pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+            iJumpSpectator = 0;
+            return;
+        }
+        xreal speed = xsqrt(((xreal)pmove->velocity[0] * pmove->velocity[0] + (xreal)pmove->velocity[1] * pmove->velocity[1]) + (xreal)pmove->velocity[2] * pmove->velocity[2]);
+        if (!(speed >= 1.0f)) {
+            pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+        } else {
+            xreal friction = pmove->movevars->friction * 1.5;
+            xreal control = speed >= pmove->movevars->stopspeed ? speed : (xreal)pmove->movevars->stopspeed;
+            xreal newspeed = speed - control * pmove->frametime * friction;
+            if (newspeed < 0.0f) newspeed = 0;
+            newspeed /= speed;
+            pmove->velocity[0] = (float)(newspeed * pmove->velocity[0]);
+            pmove->velocity[1] = (float)(newspeed * pmove->velocity[1]);
+            pmove->velocity[2] = (float)(newspeed * pmove->velocity[2]);
+        }
+        float smove = pmove->cmd.sidemove, fmove = pmove->cmd.forwardmove;
+        VectorNormalize(pmove->forward);
+        VectorNormalize(pmove->right);
+        wishvel[0] = fmove * pmove->forward[0] + smove * pmove->right[0];
+        wishdir[0] = wishvel[0];
+        wishvel[1] = smove * pmove->right[1] + fmove * pmove->forward[1];
+        wishdir[1] = wishvel[1];
+        wishvel[2] = (float)(((xreal)smove * pmove->right[2] + (xreal)fmove * pmove->forward[2]) + pmove->cmd.upmove);
+        wishdir[2] = wishvel[2];
+        xreal len = xsqrt(((xreal)wishvel[1] * wishvel[1] + (xreal)wishvel[0] * wishvel[0]) + (xreal)wishvel[2] * wishvel[2]);
+        if (len != 0.0f) {
+            xreal il = 1.0f / len;
+            wishdir[0] = (float)(wishvel[0] * il);
+            wishdir[1] = (float)(wishvel[1] * il);
+            wishdir[2] = (float)(il * wishvel[2]);
+        }
+        float wishspeed = (float)len;
+        if (!(len <= pmove->movevars->spectatormaxspeed)) wishspeed = pmove->movevars->spectatormaxspeed;
+        xreal add = wishspeed - ((((xreal)wishdir[2] * pmove->velocity[2]) + (xreal)wishdir[0] * pmove->velocity[0]) + (xreal)wishdir[1] * pmove->velocity[1]);
+        float addspeed = (float)add;
+        if (add <= 0.0f) return;
+        xreal accelspeed = (xreal)pmove->movevars->accelerate * pmove->frametime * wishspeed;
+        if (!(accelspeed <= addspeed)) accelspeed = addspeed;
+        for (int i = 0; i < 3; i++) pmove->velocity[i] = (float)(wishdir[i] * accelspeed + pmove->velocity[i]);
+        for (int i = 0; i < 3; i++) pmove->origin[i] = pmove->frametime * pmove->velocity[i] + pmove->origin[i];
+    } else {
+        if (pmove->iuser2 <= 0) return;
+        int target;
+        for (target = 0; target < pmove->numphysent; target++)
+            if (pmove->physents[target].info == pmove->iuser2) break;
+        if (target == pmove->numphysent) return;
+        physent_t *pe = &pmove->physents[target];
+        pmove->angles[0] = pe->angles[0]; pmove->angles[1] = pe->angles[1]; pmove->angles[2] = pe->angles[2];
+        pmove->origin[0] = pe->origin[0]; pmove->origin[1] = pe->origin[1]; pmove->origin[2] = pe->origin[2];
+        pmove->velocity[0] = vec3_origin[0]; pmove->velocity[1] = vec3_origin[1]; pmove->velocity[2] = vec3_origin[2];
+    }
 }
