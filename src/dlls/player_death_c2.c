@@ -96,7 +96,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
 
     /* tasks of the single-player career mode */
     if (UTIL_GetLocalPlayer() && ENT(pev) == ENT(UTIL_GetLocalPlayer()->pev)) {
-        if (TheCareerTasks) GameEvents_Fire(TheCareerTasks, CAREER_EVENT_DIE);
+        if (TheCareerTasks) CCareerTaskManager_HandleEvent(TheCareerTasks, CAREER_EVENT_DIE);
     } else if (self->m_iTeam == TERRORIST && !self->m_bKilledByBomb) {
         int bKilledByHuman = UTIL_GetLocalPlayer() && UTIL_GetLocalPlayer()->pev == pevAttacker;
         int bWasBlind = V_CBasePlayer_IsBot(self) && CCSBot_IsBlind((CCSBot *)self);
@@ -112,7 +112,7 @@ void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib)
     CSound *pSound = CSoundEnt_SoundPointerForIndex(g_engfuncs.pfnIndexOfEdict(ENT(pev)) - 1);
     if (pSound) CSound_Reset(pSound);
 
-    CBasePlayer_SetAnimation(PLAYER_DIE, self);
+    CBasePlayer_SetAnimation(self, PLAYER_DIE);
     DropPulledGrenade(self);
 
     pev->modelindex = g_ulModelIndexPlayer;
@@ -294,7 +294,7 @@ static void RestartSequence(CBasePlayer *self, int sequence)
 }
 
 /* 11A340: CBasePlayer_SetAnimation */
-void CBasePlayer_SetAnimation(int playerAnim, CBasePlayer *self)
+void CBasePlayer_SetAnimation(CBasePlayer *self, int playerAnim)
 {
     entvars_t *pev = self->pev;
     const char *prefix;

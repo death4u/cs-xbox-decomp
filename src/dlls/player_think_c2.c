@@ -295,7 +295,7 @@ void CBasePlayer_PostThink(CBasePlayer *self)
                     pev->punchangle[0] = 0;
                 }
             }
-            if (V_CBaseEntity_IsAlive(self)) CBasePlayer_SetAnimation(PLAYER_WALK, self);
+            if (V_CBaseEntity_IsAlive(self)) CBasePlayer_SetAnimation(self, PLAYER_WALK);
         }
         if (pev->flags & FL_ONGROUND) {
             if (self->m_flFallVelocity > 64.0f && !V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules)) {
@@ -309,8 +309,8 @@ void CBasePlayer_PostThink(CBasePlayer *self)
         if (V_CBaseEntity_IsAlive(self)) {
             int isMoving = pev->velocity[0] != 0 || pev->velocity[1] != 0;
             if (!isMoving) {
-                if (pev->gaitsequence != ACT_FLY) CBasePlayer_SetAnimation(PLAYER_IDLE, self);
-            } else if ((pev->flags & FL_ONGROUND) || pev->waterlevel > 1) CBasePlayer_SetAnimation(PLAYER_WALK, self);
+                if (pev->gaitsequence != ACT_FLY) CBasePlayer_SetAnimation(self, PLAYER_IDLE);
+            } else if ((pev->flags & FL_ONGROUND) || pev->waterlevel > 1) CBasePlayer_SetAnimation(self, PLAYER_WALK);
         }
         CBaseAnimating_StudioFrameAdvance(self, 0);
         if (pev->health > 0) pev->modelindex = g_ulModelIndexPlayer;

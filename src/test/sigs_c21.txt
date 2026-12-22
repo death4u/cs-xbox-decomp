@@ -73,7 +73,7 @@
 119760 VIP_SafetyZoneIcon_Clear v c esi:p:player
 1197C0 CBasePlayer_SendFOV v r esi:p:self s:i:fov
 119820 GetWeaponName s c ebx:p:pevInflictor edi:p:pevKiller
-11A340 CBasePlayer_SetAnimation v r ecx:i:playerAnim s:p:self
+11A340 CBasePlayer_SetAnimation v r s:p:self ecx:i:playerAnim
 125730 CBasePlayer_IsArmored i c ecx:p:self edx:i:nHitGroup
 125770 CBasePlayer_ShouldDoLargeFlinch i r ecx:p:self eax:i:nHitGroup s:i:nGunType
 125B50 GetClassPtr_CBaseEntity p c eax:p:pev
@@ -191,3 +191,21 @@
 0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
 0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
 0EC910 GameSession_PlayerSpawned v c eax:p:self edi:i:userId
+120AE0 CBasePlayer_ImpulseCommands v r ecx:p:self
+120E30 CBasePlayer_CheatImpulseCommands v r eax:p:self s:i:iImpulse
+121480 OLD_CheckBuyZone v c ebx:p:player
+121560 OLD_CheckBombTarget v c edi:p:player
+121630 OLD_CheckRescueZone v c edi:p:player
+121700 CBasePlayer_HandleSignals v c eax:p:self
+121800 CBasePlayer_AddPlayerItem i r ecx:p:self s:p:pItem
+1219E0 CBasePlayer_RemovePlayerItem i r ecx:p:self s:p:pItem
+121AB0 CBasePlayer_GiveAmmo i r ecx:p:self s:i:iCount s:s:szName s:i:iMax
+121D00 CBasePlayer_SendHostagePositions v c edi:p:self
+124830 CBasePlayer_HasShieldFn b r s:p:self
+124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
+1248D0 CBasePlayer_TabulateAmmo v c esi:p:self
+125C10 GetClassPtr_CSprayCan p c eax:p:pev
+153DD0 CGib_SpawnRandomGibs v c edi:p:pevVictim eax:i:cGibs s:i:human
+15A370 CGlobalState_DumpGlobals v r s:p:self
+15B360 XboxUIServer_BuyItemCode v c eax:p:player esi:i:code
+0C50C0 ExportPrecacheList_Add v r edx:p:self s:s:name

@@ -120,10 +120,10 @@ void CBasePlayer_Jump(CBasePlayer *self)
     if (g_bClientDllCall || (pev->flags & FL_WATERJUMP) || pev->waterlevel >= 2) return;
     if (!(self->m_afButtonPressed & IN_JUMP) || !(pev->flags & FL_ONGROUND) || !pev->groundentity) return;     /* only on the press */
     UTIL_MakeVectors(pev->angles);
-    CBasePlayer_SetAnimation(PLAYER_JUMP, self);
+    CBasePlayer_SetAnimation(self, PLAYER_JUMP);
     if (((pev->flags & FL_DUCKING) || (self->m_afPhysicsFlags & PFLAG_DUCKING)) && self->m_fLongJump && (pev->button & IN_DUCK) &&
             (xreal)gpGlobals->time - self->m_flDuckTime < 1.0f && Vector_Length(pev->velocity) > 50.0f)
-        CBasePlayer_SetAnimation(PLAYER_SUPERJUMP, self);
+        CBasePlayer_SetAnimation(self, PLAYER_SUPERJUMP);
 
     /* take over the speed of what the player stands on */
     entvars_t *pevGround = VARS(pev->groundentity);
@@ -137,7 +137,7 @@ void CBasePlayer_Jump(CBasePlayer *self)
 /* 11D2F0: CBasePlayer_Duck */
 void CBasePlayer_Duck(CBasePlayer *self)
 {
-    if (!g_bClientDllCall && (self->pev->button & IN_DUCK)) CBasePlayer_SetAnimation(PLAYER_WALK, self);
+    if (!g_bClientDllCall && (self->pev->button & IN_DUCK)) CBasePlayer_SetAnimation(self, PLAYER_WALK);
 }
 
 /* 11D320: CBasePlayer_Classify */

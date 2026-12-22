@@ -204,3 +204,26 @@ class CHalfLifeMultiplay
   0x288 float m_flTerroristHealthScale
   0x28C float m_flCTHealthScale
 virtual CBasePlayer 1 v ClientSpawn
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+  0x44 int ammo_556natobox
+  0x4C int ammo_762nato
+  0x54 int ammo_45acp
+  0x5C int ammo_50ae
+  0x64 int ammo_338mag
+  0x6C int ammo_57mm
+  0x74 int ammo_357sig
+class CBasePlayer : CBaseMonster
+  0x88 vec3_t m_vecAutoAim
+class CHalfLifeMultiplay
+  0x77 unsigned char m_bMapHasBombZone
+  0x78 unsigned char m_bMapHasBuyZone
+  0x79 unsigned char m_bMapHasRescueZone
+class CHostage : CBaseMonster
+  0x7AC int m_iHostageIndex
+virtual CBasePlayerItem 64 i AddToPlayer p
+virtual CBasePlayerItem 65 i AddDuplicate p
+virtual CBasePlayerItem 81 v Kill
+virtual CBaseMonster 75 v ReportAIState

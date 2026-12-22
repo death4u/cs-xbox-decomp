@@ -41,7 +41,8 @@ enum { DHF_ROUND_STARTED = 1 << 1, DHF_HOSTAGE_SEEN_FAR = 1 << 2, DHF_HOSTAGE_SE
 enum { DMG_BULLET = 1 << 1, DMG_FALL = 1 << 5, DMG_BLAST = 1 << 6, DMG_DROWN = 1 << 14, DMG_PARALYZE = 1 << 15, DMG_EXPLOSION = 1 << 24 };
 enum { PLAYER_IDLE, PLAYER_WALK, PLAYER_JUMP, PLAYER_SUPERJUMP, PLAYER_DIE, PLAYER_ATTACK1, PLAYER_ATTACK2, PLAYER_FLINCH, PLAYER_LARGE_FLINCH,
        PLAYER_RELOAD, PLAYER_HOLDBOMB };
-enum { SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, OBS_IN_EYE = 4, STATUSICON_HIDE = 0, STATUSICON_SHOW, STATUSICON_FLASH };
+enum { PRIMARY_WEAPON_SLOT = 1, PISTOL_SLOT, KNIFE_SLOT, GRENADE_SLOT, C4_SLOT };
+enum { SF_NORESPAWN = 1 << 30, SVC_DIRECTOR = 51, DRC_CMD_EVENT = 2, OBS_IN_EYE = 4, STATUSICON_HIDE = 0, STATUSICON_SHOW, STATUSICON_FLASH };
 #define WEAPON_ALLWEAPONS_MASK 0x80000000       /* the suit bit */
 enum { GR_PLR_DROP_GUN_NO = 9, GR_PLR_DROP_AMMO_NO = 12 };
 enum { ACT_RESET, ACT_IDLE, ACT_GUARD, ACT_WALK, ACT_RUN, ACT_FLY, ACT_SWIM, ACT_HOP, ACT_LEAP, ACT_CROUCH = 17, ACT_CROUCHIDLE,
@@ -124,7 +125,7 @@ void CGrenade_ShootSmokeGrenade(entvars_t *pevOwner, float startX, float startY,
 int CBaseAnimating_LookupActivity(void *self, int activity);
 int CBaseAnimating_LookupSequence(void *self, const char *label);
 void CBaseAnimating_ResetSequenceInfo(void *self);
-void GameEvents_Fire(CCareerTaskManager *self, int event);
+void CCareerTaskManager_HandleEvent(CCareerTaskManager *self, int event);
 void CareerTasks_HandleEnemyKill(int bKilledByHuman, int bWasBlind, const char *weaponName);
 GLOBAL(CBotManager *, TheBots);                  /* 552A8C */
 GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
@@ -165,6 +166,14 @@ void ClientSide_SelectLastItem(CBasePlayer *player);
 GLOBAL(char *, giAmmoNames[32][2]);              /* 5282C0: AmmoInfo { pszName, iId } */
 GLOBAL(int, g_Language);                         /* 5425C8 */
 enum { LANGUAGE_ENGLISH, LANGUAGE_GERMAN };
+CBaseEntity *GetClassPtr_CSprayCan(entvars_t *pev);
+void CGib_SpawnRandomGibs(entvars_t *pevVictim, int cGibs, int human);
+void CGlobalState_DumpGlobals(CGlobalState *self);
+void XboxUIServer_BuyItemCode(CBasePlayer *player, int code);
+void ExportPrecacheList_Add(void *self, const char *name);
+int DispatchSpawn(edict_t *pent);
+void DispatchTouch(edict_t *pentTouched, edict_t *pentOther);
+GLOBAL(int, gEvilImpulse101);                    /* 527A90 */
 
 /* combat.cpp */
 int CBaseMonster_TakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
@@ -192,7 +201,7 @@ void CBasePlayer_SetBombIcon(CBasePlayer *self, int bFlash);
 void CBasePlayer_SetProgressBarTime(CBasePlayer *self, int time);
 void CBasePlayer_SendFOV(CBasePlayer *self, int fov);
 const char *GetWeaponName(entvars_t *pevInflictor, entvars_t *pevKiller);
-void CBasePlayer_SetAnimation(int playerAnim, CBasePlayer *self);
+void CBasePlayer_SetAnimation(CBasePlayer *self, int playerAnim);
 int CBasePlayer_IsArmored(CBasePlayer *self, int nHitGroup);
 int CBasePlayer_ShouldDoLargeFlinch(CBasePlayer *self, int nHitGroup, int nGunType);
 void CBasePlayer_GiveNamedItem(CBasePlayer *self, const char *pszName);
@@ -261,6 +270,16 @@ int CBasePlayer_FlashlightIsOn(CBasePlayer *self);
 void CBloodSplat_Spray(CBaseEntity *self);
 void CBasePlayer_ItemPostFrame(CBasePlayer *self);
 void CBasePlayer_StudioProcessGait(CBasePlayer *self);
+
+void CBasePlayer_CheatImpulseCommands(CBasePlayer *self, int iImpulse);
+CBaseEntity *FindEntityForward(CBaseEntity *pMe);
+void CSprayCan_Spawn(CBaseEntity *self, entvars_t *pevOwner);
+void CBloodSplat_Spawn(CBaseEntity *self, entvars_t *pevOwner);
+byte CBasePlayer_HasShieldFn(CBasePlayer *self);
+int CBasePlayer_SwitchWeapon(CBasePlayer *self, CBasePlayerItem *pWeapon);
+void CBasePlayer_TabulateAmmo(CBasePlayer *self);
+int CBasePlayer_AmmoInventory(CBasePlayer *self, int iAmmoIndex);
+int CBasePlayer_GetAmmoIndex(const char *psz);
 
 /* inline helpers */
 /* queue a hint even if the player has switched hints off */
