@@ -146,3 +146,38 @@ class CLightning : CBeam
 class CBubbling : CBaseEntity
   0x9C int m_bubbleModel
 class CBeam : CBaseEntity
+class CLaser : CBeam
+  0x94 void *m_pSprite
+  0x98 string_t m_iszSpriteName
+  0x9C vec3_t m_firePosition
+class CGlow : CBaseEntity
+  0x94 float m_lastTime
+  0x98 float m_maxFrame
+class CSprite : CBaseEntity
+  0x94 float m_lastTime
+  0x98 float m_maxFrame
+class CGibShooter : CBaseDelay
+  0x9C int m_iGibs
+  0xA0 int m_iGibCapacity
+  0xA4 int m_iGibMaterial
+  0xA8 int m_iGibModelIndex
+  0xAC float m_flGibVelocity
+  0xB0 float m_flVariance
+  0xB4 float m_flGibLife
+class CBombGlow : CSprite
+  0x9C float m_flLastBeep
+  0xA0 float m_tmBeepPeriod
+  0xA4 unsigned char m_bSetModel
+virtual CGibShooter 63 p CreateGib
+class CGib : CBaseEntity
+  0x94 int m_bloodColor
+  0x98 int m_cBloodDecals
+  0x9C int m_material
+  0xA0 float m_lifeTime
+class CTestEffect : CBaseDelay
+  0xA0 int m_iBeam
+  0xA4 void *m_pBeam[24]
+  0x104 float m_flBeamTime[24]
+  0x164 float m_flStartTime
+class CEnvFunnel : CBaseDelay
+  0x9C int m_iSprite

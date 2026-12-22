@@ -298,7 +298,7 @@ int CItemThighPack_MyTouch(CItem *self, CBasePlayer *player)
     if (player->m_iTeam != TEAM_CT || player->m_bHasDefuser) return FALSE;
     player->m_bHasDefuser = TRUE;
     player->pev->body = 1;
-    if (!g_bClientDllCall) {
+    if (!g_fClientSide) {
         MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, ENT(player->pev));
         WRITE_BYTE(4);          /* HUD_PRINTCENTER */
         WRITE_STRING("#Got_defuser");

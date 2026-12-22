@@ -21,13 +21,15 @@ enum { kRenderNormal, kRenderTransColor, kRenderTransTexture, kRenderGlow, kRend
 #define FCAP_MUST_SPAWN 0x4
 #define FCAP_DONT_SAVE 0x80000000
 
-GLOBAL(int, g_bClientDllCall);                    /* 7D6D4C: nonzero while the client DLL runs shared code: no engine side effects */
+GLOBAL(int, g_fClientSide);                    /* 7D6D4C: nonzero while the client DLL runs shared code: no engine side effects */
 GLOBAL(CGlobalState, gGlobalState);               /* 562318 */
 GLOBAL(TYPEDESCRIPTION, gEntvarsDescription[87]); /* 37CE90 */
 #define ENTVARS_COUNT 87
 GLOBAL(int, gEvilImpulse101);                     /* 527A90 */
 #define WEAPON_SUIT_BIT 0x80000000
 
+/* round an x87 intermediate where the original stores it to a float */
+static inline float FloatStore(xreal x) { volatile float f = x; return f; }
 static inline void VectorCopy(const float *a, float *b) { b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
 static inline void VectorSet(float *v, float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }
 static inline void VectorClear(float *v) { v[0] = v[1] = v[2] = 0; }
@@ -52,16 +54,16 @@ static inline void *GetClassPtr(entvars_t *pev, int size, void **vtbl)
 }
 
 /* engine calls that are skipped while the client DLL runs the shared code */
-static inline int PRECACHE_MODEL(const char *name) { return g_bClientDllCall ? 0 : g_engfuncs.pfnPrecacheModel(name); }
-static inline void PRECACHE_SOUND(const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnPrecacheSound(name); }
-static inline void SET_MODEL(edict_t *ed, const char *name) { if (!g_bClientDllCall) g_engfuncs.pfnSetModel(ed, name); }
-static inline void SET_ORIGIN(edict_t *ed, const float *org) { if (!g_bClientDllCall) g_engfuncs.pfnSetOrigin(ed, org); }
+static inline int PRECACHE_MODEL(const char *name) { return g_fClientSide ? 0 : g_engfuncs.pfnPrecacheModel(name); }
+static inline void PRECACHE_SOUND(const char *name) { if (!g_fClientSide) g_engfuncs.pfnPrecacheSound(name); }
+static inline void SET_MODEL(edict_t *ed, const char *name) { if (!g_fClientSide) g_engfuncs.pfnSetModel(ed, name); }
+static inline void SET_ORIGIN(edict_t *ed, const float *org) { if (!g_fClientSide) g_engfuncs.pfnSetOrigin(ed, org); }
 
 /* UTIL_TraceLine: the client DLL has a version of its own that hits everything */
 void ClientSide_TraceLine(const float *start, const float *end, TraceResult *tr);
 static inline void UTIL_TraceLine(const float *start, const float *end, int ignoreMonsters, edict_t *ignore, TraceResult *tr)
 {
-    if (g_bClientDllCall) ClientSide_TraceLine(start, end, tr);
+    if (g_fClientSide) ClientSide_TraceLine(start, end, tr);
     else g_engfuncs.pfnTraceLine(start, end, ignoreMonsters, ignore, tr);
 }
 /* CBaseEntity::ShouldToggle: does the use type change the current state? */
@@ -96,6 +98,12 @@ enum { CHAN_AUTO, CHAN_WEAPON, CHAN_VOICE, CHAN_ITEM, CHAN_BODY, CHAN_STREAM, CH
 #define ATTN_IDLE 2.0f
 #define ATTN_STATIC 1.25f
 #define EMIT_SOUND(entity, channel, sample, volume, attenuation) EMIT_SOUND_DYN(sample, entity, channel, volume, attenuation, 0, 100)
+
+void CBreakable_MaterialSoundPrecache(int precacheMaterial);
+void CBaseDelay_KeyValue(void *self, KeyValueData *pkvd);
+int CBaseDelay_Save(void *self, void *save);
+int CBaseDelay_Restore(void *self, void *restore);
+void SetMovedir(entvars_t *pev);
 
 /* world.cpp, saverestore */
 globalentity_t *CGlobalState_Find(CGlobalState *self, string_t globalname);

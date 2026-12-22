@@ -15,7 +15,10 @@ def class_ptr(e):
     if w: e.wi(e.edict(o) + 0x7C, 0)
     if w == 1: e.engine('CreateEntity', e.edict(o)); return [0]
     return [e.pev(o)]
-def class_cases(*names): return [case(n, class_ptr, n=40) for n in names]
+def class_cases(*names):
+    """GetClassPtr functions (the branch for a failed allocation would write to address 4) and the entity factories of 9 bytes"""
+    a = [SIGS[n][0] for n in names]; sizes(**{"F%X" % x: 9 for n, x in zip(names, a) if not n.startswith("GetClassPtr")})
+    return [case(n, class_ptr, n=40) for n in names]
 def keyvalue(e, keys, values=('0', '1', '7', '-3', '2.5', 'abc', '')):
     """a KeyValueData with a random key of the list (or a prefix / unknown one)"""
     k = e.alloc(16); key = e.r.choice(list(keys)); w = e.r.random()
@@ -38,6 +41,7 @@ def trace(e, ents=(), frac=(0.0, 0.3, 0.7, 1.0), s=1000):
 def saverest(cls):
     """cases for the Save and Restore of a class"""
     def st(e):
-        for f in ('CSave_WriteFields', 'CRestore_ReadFields'): e.stub(f, [min(1, e.r.randrange(4)) for _ in range(5)])
+        l = [min(1, e.r.randrange(4)) for _ in range(9)]
+        for f in ('CSave_WriteFields', 'CRestore_ReadFields'): e.stub(f, lambda a: l.pop(0))      # one list for the original and the C entry
         return [e.ent(), e.alloc(16)]
     return [case(cls + '_Save', st, n=60), case(cls + '_Restore', st, n=60)]
