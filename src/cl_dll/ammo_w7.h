@@ -100,5 +100,8 @@ GLOBAL(TeamFortressViewport *, gViewPort);       /* 552B7C */
 #else
 #define W7_THISCALL
 #endif
+typedef struct CHudAmmo { char _x00[0x1C]; WEAPON *m_pWeapon; /* 1C: the weapon in hand */ } CHudAmmo;
+#define IN_ATTACK 1
+#include "cs_weapons.h"     /* gpGlobals */
 #define XboxMenu_SlotInput(m, slot) ((unsigned char (W7_THISCALL *)(void *, int))(m)->vtbl[0x208 / 4])(m, slot)
 #endif

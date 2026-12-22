@@ -104,3 +104,48 @@ void CHudAmmo_SlotInputPos(int iSlot, int iPos)
     gpActiveSel = p;
     g_flWeaponSelectTime = CVAR_GET_FLOAT("hud_cyclerestart");
 }
+
+static inline int W7_NameIs(const char *a, const char *b, int n)
+{
+    while (n--) if (*a++ != *b++) return 0;
+    return 1;
+}
+
+/* 1AC490: CHudAmmo_NextWeapon (Xbox; cdecl): select the next weapon after the current selection, skipping the
+ * grenades and the weapon in hand; hud_cyclerestart (s) keeps the place between presses, hud_cyclewrap goes round
+ * once more from the first slot, hud_cycleempty includes weapons without ammo.  Not while the C4 is being armed. */
+void CHudAmmo_NextWeapon(CHudAmmo *this)
+{
+    gHUD_m_Menu.m_fMenuDisplayed = 0;
+    if ((gHUD_m_iKeyBits & IN_ATTACK) && gpActiveSel && gpActiveSel != (WEAPON *)1 && W7_NameIs(gpActiveSel->szName, "weapon_c4", 10))
+        return;
+    if ((gHUD_m_iKeyBits & IN_ATTACK) && this->m_pWeapon && W7_NameIs(this->m_pWeapon->szName, "weapon_c4", 10))
+        return;
+    if (gHUD_m_fPlayerDead || (gHUD_m_iHideHUDDisplay & (HIDEHUD_WEAPONS | HIDEHUD_ALL))) return;
+    if (!gpActiveSel || gpActiveSel == (WEAPON *)1) gpActiveSel = this->m_pWeapon;
+    int pos = 0, slot = 0;
+    float flRestart = CVAR_GET_FLOAT("hud_cyclerestart");
+    int iWrap = CVAR_GET_FLOAT("hud_cyclewrap") != 0;
+    unsigned char bEmpty = CVAR_GET_FLOAT("hud_cycleempty") != 0;
+    if (flRestart > 0 && g_flLastCycleTime + flRestart >= gpGlobals->time && gpActiveSel && gpActiveSel != (WEAPON *)1) {
+        pos = gpActiveSel->iSlotPos + 1;
+        slot = gpActiveSel->iSlot;
+    }
+    g_flLastCycleTime = gpGlobals->time;
+    for (int loop = 0; loop <= iWrap; loop++) {
+        for (; slot < MAX_WEAPON_SLOTS; slot++) {
+            for (; pos < 21; pos++) {
+                WEAPON *wsp = rgSlots[slot][pos];
+                if (wsp && !W7_NameIs(wsp->szName, "weapon_flashbang", 17) && !W7_NameIs(wsp->szName, "weapon_hegrenade", 17)
+                    && !W7_NameIs(wsp->szName, "weapon_smokegrenade", 20) && wsp != this->m_pWeapon
+                    && (bEmpty || WeaponsResource_HasAmmo(gWR, wsp))) {
+                    CHudAmmo_SlotInputPos(slot, pos);
+                    return;
+                }
+            }
+            pos = 0;
+        }
+        slot = 0;
+    }
+    gpActiveSel = 0;
+}

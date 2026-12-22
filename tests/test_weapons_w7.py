@@ -206,7 +206,11 @@ def hud_setup(r, u):
     wr(u, 0x563ACC, 'i', r.choice([0, 0, 0, 1])); st.add(0x1D7E00, ['esi', 'edx'])
     wr(u, 0x563F8C, 'B', r.choice([0, 0, 0, 1])); wr(u, 0x562464, 'i', r.choice([0, 0, 0, 1, 2, 4]))
     wr(u, 0x563F88, 'I', r.choice([0x80000000 | r.randrange(1 << 31), 0x80000000 | r.randrange(1 << 31), 0x80000000, r.randrange(1 << 31)]))
-    wr(u, 0x543124, 'I', fake(0x240)); st.add(fake(0x240), ['s0$'], st0=r.choice([0.0, 1.0, 0.5]))
+    # GetCvarFloat: a different value per call (the stub's st0 slot is rewritten before each return)
+    vals = [r.choice([0.0, 1.0, 0.5, 3.0]) for _ in range(4)]; cnt = [0]; k = st.n
+    def cv(uc, rg, esp):
+        uc.mem_write(TRAMP + 0x20 * k + 0x18, struct.pack('<f', vals[cnt[0] % 4])); cnt[0] += 1
+    wr(u, 0x543124, 'I', fake(0x240)); st.add(fake(0x240), ['s0$'], st0=0.0, fn=cv)
     wr(u, 0x543134, 'I', fake(0x241)); st.add(fake(0x241), ['s0$'])
     wr(u, 0x543140, 'I', fake(0x242)); st.add(fake(0x242), ['s0$', 's1'])
     wpns = [0x545B08 + 0x14C * i for i in range(32)]
@@ -224,6 +228,23 @@ def slot_pos(r, u):
 HUDOUT = [(0x548730, 4, 'bytes'), (0x552C78, 8, 'bytes'), logout(8)]
 CASES += [dict(orig=0x1AC1A0, new='CHudAmmo_SlotInput', args=slot_in, orig_regs={'eax': 0}, out=HUDOUT, n=400),
           dict(orig=0x1AC320, new='CHudAmmo_SlotInputPos', args=slot_pos, orig_regs={'eax': 0}, out=HUDOUT, n=300)]
+
+HUDAMMO = SCRATCH + 0x2B000
+def next_weapon(r, u):
+    st = hud_setup(r, u)
+    names = [b'weapon_flashbang', b'weapon_hegrenade', b'weapon_smokegrenade', b'weapon_c4', b'weapon_ak47', b'weapon_c4x']
+    for i in range(32):
+        if r.random() < 0.5: u.mem_write(0x545B08 + 0x14C * i, r.choice(names) + b'\0')
+        wr(u, 0x545B08 + 0x14C * i, 'I', struct.unpack('<I', u.mem_read(0x545B08 + 0x14C * i, 4))[0])
+    # HasAmmo reads the weapon's ammo fields and the ammo counts
+    for i in range(32): wr(u, 0x545B08 + 0x14C * i + 0x80, 'iiii', r.randrange(-1, 4), 0, r.choice([-1, 30]), 0); wr(u, 0x545B08 + 0x14C * i + 0xA4, 'i', r.randrange(-1, 3))
+    wr(u, 0x545B08 + 0x2B90, '32i', *[r.randrange(3) for _ in range(32)])
+    wr(u, HUDAMMO + 0x1C, 'I', r.choice([0, 0x545B08 + 0x14C * r.randrange(32)]))
+    t = struct.unpack('<f', u.mem_read(GV, 4))[0]
+    wr(u, 0x5BDAA8, 'f', r.choice([t - 0.5, t - 5, t]))
+    wr(u, G_GLOBALS, 'I', GV)
+    return [HUDAMMO]
+CASES += [dict(orig=0x1AC490, new='CHudAmmo_NextWeapon', args=next_weapon, out=HUDOUT + [(0x563ACC, 4, 'bytes'), (0x5BDAA8, 4, 'bytes')], n=500)]
 
 _only = os.environ.get('ONLY')
 if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]
