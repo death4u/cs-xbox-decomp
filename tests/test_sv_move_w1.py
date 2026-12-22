@@ -50,3 +50,10 @@ CASES += [
     dict(orig=0x0A3680, new='SV_NewChaseDir2', args=_chase, orig_regs={'esi': 0, 'eax': 1},
          out=ENT_OUT + [(LOG, 0x80, 'bytes'), (ENT + V + 0xAC, 4, 'f32')], n=600),
 ]
+def _moveto(r, u):
+    a = _chase(r, u)
+    wr_i(u, a[0] + O['flags'], r.choice([0, 0x200, 0x600, 0x201, 1, 2, 0x800200]))
+    return [a[0], a[1], a[2], r.choice([0, 1])]
+CASES += [
+    dict(orig=0x0A3A10, new='SV_MoveToOrigin_I', args=_moveto, out=ENT_OUT + [(LOG, 0x80, 'bytes'), (ENT + V + 0xAC, 4, 'f32')], n=500),
+]

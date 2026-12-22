@@ -262,3 +262,24 @@ void SV_NewChaseDir2(edict_t *actor, const float *vecGoal, float dist)
     /* if a bridge was pulled out from underneath a monster, it may not have a valid standing position at all */
     if (!SV_CheckBottom(actor)) actor->v.flags |= FL_PARTIALGROUND;   /* SV_FixCheckBottom */
 }
+
+float VectorNormalize(float *v);
+
+/* 0A3A10: SV_MoveToOrigin_I (pfnMoveToOrigin) */
+void SV_MoveToOrigin_I(edict_t *ent, const float *pflGoal, float dist, int iStrafe)
+{
+    float vecGoal[3], vecDir[3];
+    vecGoal[0] = pflGoal[0]; vecGoal[1] = pflGoal[1]; vecGoal[2] = pflGoal[2];
+    if (!(ent->v.flags & (FL_ONGROUND | FL_SWIM | FL_FLY))) return;
+    if (iStrafe) {
+        vecDir[0] = vecGoal[0] - ent->v.origin[0];
+        vecDir[1] = vecGoal[1] - ent->v.origin[1];
+        vecDir[2] = vecGoal[2] - ent->v.origin[2];
+        if (!(ent->v.flags & (FL_SWIM | FL_FLY))) vecDir[2] = 0;
+        VectorNormalize(vecDir);
+        vecDir[0] *= dist; vecDir[1] *= dist; vecDir[2] *= dist;
+        SV_movestep(ent, vecDir, 0);
+        SV_LinkEdict(ent, 1);
+    } else if (!SV_StepDirection(ent, ent->v.ideal_yaw, dist))
+        SV_NewChaseDir2(ent, vecGoal, dist);
+}
