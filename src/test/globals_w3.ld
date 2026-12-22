@@ -29,3 +29,4 @@ CTMP_vtable = 0x35A420;
 CShieldGun_vtable = 0x35A5D0;
 CAK47_vtable = 0x35A780;
 CP228_vtable = 0x35C448;
+CMAC10_vtable = 0x35A0C0;
