@@ -64,7 +64,7 @@ int UTIL_EntitiesInBox(CBaseEntity **pList, int listMax, const float *mins, cons
         if (flagMask && !(pEdict->v.flags & flagMask)) continue;
         if (mins[0] > pEdict->v.absmax[0] || mins[1] > pEdict->v.absmax[1] || mins[2] > pEdict->v.absmax[2]
             || maxs[0] < pEdict->v.absmin[0] || maxs[1] < pEdict->v.absmin[1] || maxs[2] < pEdict->v.absmin[2]) continue;
-        CBaseEntity *pEntity = CBaseEntity_Instance(pEdict);
+        CBaseEntity *pEntity = CBaseEntity_InstanceEdict(pEdict);
         if (!pEntity) continue;
         pList[count++] = pEntity;
         if (count >= listMax) break;
@@ -103,7 +103,7 @@ CBaseEntity *UTIL_PlayerByIndex(int playerIndex)
 {
     if (gpGlobals && playerIndex > 0 && playerIndex <= gpGlobals->maxClients) {
         edict_t *pent = g_engfuncs.pfnPEntityOfEntIndex(playerIndex);
-        if (pent && !EDICT_FREE(pent)) return CBaseEntity_Instance(pent);
+        if (pent && !EDICT_FREE(pent)) return CBaseEntity_InstanceEdict(pent);
     }
     return NULL;
 }
@@ -242,7 +242,7 @@ void UTIL_ShowMessageAll(const char *pString)
 /* 14B440: UTIL_SetOrigin */
 void UTIL_SetOrigin(entvars_t *pev, const float *vecOrigin)
 {
-    if (!g_bClientPrediction) g_engfuncs.pfnSetOrigin(ENT(pev), vecOrigin);
+    if (!g_fClientSide) g_engfuncs.pfnSetOrigin(ENT(pev), vecOrigin);
 }
 
 /* 14B460: UTIL_Approach */
@@ -307,7 +307,7 @@ void UTIL_BloodStream(const float *origin, const float *direction, int color, in
 /* 14B610: UTIL_BloodDrips */
 void UTIL_BloodDrips(const float *origin, int color, int amount)
 {
-    if (g_bClientPrediction || !UTIL_ShouldShowBlood(color) || amount == 0) return;
+    if (g_fClientSide || !UTIL_ShouldShowBlood(color) || amount == 0) return;
     if (g_Language == LANGUAGE_GERMAN && color == BLOOD_COLOR_RED) color = 0;
     if (V_CHalfLifeMultiplay_IsMultiplayer(g_pGameRules)) amount *= 2;   /* scale up blood effect in multiplayer for worldpolys */
     if (amount > 255) amount = 255;
@@ -345,13 +345,13 @@ void UTIL_BloodDecalTrace(TraceResult *pTrace, int bloodColor)
 /* 14B810: UTIL_DecalTrace */
 void UTIL_DecalTrace(TraceResult *pTrace, int decalNumber)
 {
-    if (g_bClientPrediction || decalNumber < 0) return;
+    if (g_fClientSide || decalNumber < 0) return;
     int index = gDecals[decalNumber].index;
     if (index < 0 || pTrace->flFraction == 1.0) return;
     short entityIndex = 0;
     if (pTrace->pHit) {
         /* only decal BSP models */
-        CBaseEntity *pEntity = CBaseEntity_Instance(pTrace->pHit);
+        CBaseEntity *pEntity = CBaseEntity_InstanceEdict(pTrace->pHit);
         if (pEntity && !V_CBaseEntity_IsBSPModel(pEntity)) return;
         entityIndex = g_engfuncs.pfnIndexOfEdict(pTrace->pHit);
     }
@@ -441,7 +441,7 @@ float *UTIL_ClampVectorToBox(float *result, const float *input, const float *cla
         else if (sourceVector[i] < -clampSize[i]) sourceVector[i] += clampSize[i];
         else sourceVector[i] = 0;
     }
-    return Vector_Normalize(result, sourceVector);
+    return Vector_Normalize(sourceVector, result);
 }
 
 /* 14BBE0: UTIL_Remove */
@@ -461,7 +461,7 @@ void UTIL_PrecacheOther(const char *szClassname)
         g_engfuncs.pfnAlertMessage(AT_CONSOLE, "NULL Ent in UTIL_PrecacheOther\n");
         return;
     }
-    CBaseEntity *pEntity = CBaseEntity_Instance(ENT(VARS(pent)));
+    CBaseEntity *pEntity = CBaseEntity_InstanceEdict(ENT(VARS(pent)));
     if (pEntity) V_CBaseEntity_Precache(pEntity);
     g_engfuncs.pfnRemoveEntity(pent);
 }
@@ -471,7 +471,7 @@ GLOBAL(char, LogPrintf_buf[1024]);   /* 5C9230 */
 /* 14BC80: UTIL_LogPrintf (prints to the server log) */
 void UTIL_LogPrintf(const char *fmt, ...)
 {
-    if (g_bClientPrediction) return;
+    if (g_fClientSide) return;
     __builtin_va_list argptr;
     __builtin_va_start(argptr, fmt);
     vsprintf(LogPrintf_buf, fmt, argptr);
@@ -522,7 +522,7 @@ void EntvarsKeyvalue(entvars_t *pev, KeyValueData *pkvd)
 /* 14CFB0: UTIL_TextureHit (the texture type at the end of a trace; flesh for monsters and players) */
 int UTIL_TextureHit(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz)
 {
-    CBaseEntity *pEntity = CBaseEntity_Instance(ptr->pHit);
+    CBaseEntity *pEntity = CBaseEntity_InstanceEdict(ptr->pHit);
     if (pEntity && V_CBaseEntity_Classify(pEntity) != CLASS_NONE && V_CBaseEntity_Classify(pEntity) != CLASS_MACHINE) return CHAR_TEX_FLESH;
     float rgfl1[3] = { srcx, srcy, srcz }, rgfl2[3] = { endx, endy, endz };
     const char *pTextureName = g_engfuncs.pfnTraceTexture(pEntity ? ENT(pEntity->pev) : g_engfuncs.pfnPEntityOfEntOffset(0), rgfl1, rgfl2);

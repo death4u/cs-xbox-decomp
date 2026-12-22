@@ -55,7 +55,7 @@ class M:
         elif a >= FAKE and a < FAKE + 0x10000: self.err = 'call of an undeclared fake %08X (vtable slot / engine function %d)' % (a, (a - FAKE) >> 4 & 0xFF); u.emu_stop()
     def hook(self, a, fn):
         self.act[a] = fn
-        if not FAKE <= a < FAKE + 0x10000 and a not in self.hooked: self.hooked.add(a); self.u.hook_add(UC_HOOK_CODE, self._hit, begin=a, end=a)
+        if not FAKE <= a < FAKE + 0x10000 and a not in self.hooked: self.hooked.add(a); self.u.hook_add(UC_HOOK_CODE, self._hit, begin=a, end=a); self.u.ctl_flush_tb()   # already translated blocks have no hook
     def page0(self, p):
         if p >= SCR: return b'\0' * PG
         o = p - IB; b = IMG[o:o + PG]; return b + b'\0' * (PG - len(b))
@@ -367,8 +367,7 @@ def field_at(e, a):
     return '%08X' % a
 def run(c, n=None, verbose=0, maxshow=3):
     mc = machine(); u = mc.u; a = c['orig']; size = fsize(a) or 16; bad = inval = 0
-    cov = set(); h = u.hook_add(UC_HOOK_BLOCK, lambda u, ad, sz, ud: cov.add((ad, sz)), begin=a, end=a + size - 1)
-    u.ctl_flush_tb()     # blocks translated earlier (the function was a callee of another case) carry no hook
+    cov = set(); h = u.hook_add(UC_HOOK_BLOCK, lambda u, ad, sz, ud: cov.add((ad, sz)), begin=a, end=a + size - 1); u.ctl_flush_tb()
     n = n or c['n']; rng = random.Random(c['seed'])
     try:
         for i in range(n):

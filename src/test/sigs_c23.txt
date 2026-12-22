@@ -57,9 +57,6 @@
 14CF40 CRestore_BufferReadBytes v c ecx:p:self eax:o:pOutput edx:i:size
 14CFB0 UTIL_TextureHit b c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz
 # --- called, defined elsewhere
-1167B0 CBaseEntity_Instance p c eax:p:pent
-116440 Vector_Normalize p c ecx:o:result edx:v:v
-14FB30 CBaseEntity_UpdateOnRemove v c edx:p:self
 1528B0 SENTENCEG_Lookup i c s:s:sample ecx:o:sentencenum
 152D90 TEXTURETYPE_Find b c ebx:s:name
 1BA790 VectorAngles v c ecx:v:forward edx:o:angles

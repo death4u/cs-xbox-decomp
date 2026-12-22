@@ -1,5 +1,5 @@
 /* globals_c23.ld: agent 3 */
-PROVIDE(g_bClientPrediction = 0x7D6D4C);
+PROVIDE(g_fClientSide = 0x7D6D4C);
 PROVIDE(seed_table = 0x37CA90);
 PROVIDE(glSeed = 0x552AD0);
 PROVIDE(g_groupmask = 0x552AD4);

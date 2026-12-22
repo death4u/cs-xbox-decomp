@@ -1,0 +1,21 @@
+# fields_c21.txt: CBaseMonster / CBasePlayer members identified while decompiling player.cpp (0x110000-0x126000)
+class CBaseMonster : CBaseToggle
+  0x138 int m_LastHitGroup
+  0x13C int m_bitsDamageType
+  0x170 int m_bloodColor
+
+class CBasePlayer : CBaseMonster
+  0x1D8 int m_iKevlar
+  0x1E0 int m_iTeam
+  0x210 int m_iModelName
+  0x31C unsigned char m_bIgnoreRadio
+  0x440 float m_flRadioFloodTime
+
+class CHalfLifeMultiplay
+  0x30 float m_fRoundStartTime
+  0x38 int m_iRoundTimeSecs
+  0xA1 unsigned char m_bRoundTimerStopped
+
+class CCSBot : CBasePlayer
+  0x950 float m_x950
+virtual CBasePlayer 86 i IsBot

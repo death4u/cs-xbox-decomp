@@ -3,7 +3,7 @@
 #define UTIL_C2_H
 #include "cbase_c2.h"
 /* 7D6D4C: set while the client runs game-DLL weapon code for prediction: no messages, no entities */
-GLOBAL(int, g_bClientPrediction);
+GLOBAL(int, g_fClientSide);
 GLOBAL(int, g_groupmask);                 /* 552AD4 */
 GLOBAL(int, g_groupop);                   /* 552AD8 */
 GLOBAL(int, g_Language);                  /* 5425C8 */
@@ -98,8 +98,8 @@ int CRestore_ReadField(CRestore *self, void *pBaseData, TYPEDESCRIPTION *pFields
 int CRestore_ReadFields(CRestore *self, const char *pname, void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount);
 void CRestore_BufferReadBytes(CRestore *self, char *pOutput, int size);
 
-CBaseEntity *CBaseEntity_Instance(edict_t *pent);
-float *Vector_Normalize(float *result, const float *v);
+CBaseEntity *CBaseEntity_InstanceEdict(edict_t *pent);
+float *Vector_Normalize(const float *vec, float *result);
 void CBaseEntity_UpdateOnRemove(CBaseEntity *self);
 int SENTENCEG_Lookup(const char *sample, char *sentencenum);
 int TEXTURETYPE_Find(const char *name);

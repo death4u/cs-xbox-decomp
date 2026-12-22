@@ -110,7 +110,7 @@ void CSave_WritePositionVector(CSave *self, const char *pname, const float *valu
 /* 14C2C0: CSave_WriteFunction (function pointers are saved by name) */
 void CSave_WriteFunction(CSave *self, const char *pname, void **data)
 {
-    const char *functionName = g_bClientPrediction ? "func" : g_engfuncs.pfnNameForFunction((unsigned)*data);
+    const char *functionName = g_fClientSide ? "func" : g_engfuncs.pfnNameForFunction((unsigned)*data);
     if (functionName) CSave_BufferField(self, pname, strlen_(functionName) + 1, functionName);
     else g_engfuncs.pfnAlertMessage(AT_ERROR, "Invalid function pointer in entity!");
 }
@@ -277,7 +277,7 @@ int CRestore_ReadField(CRestore *self, void *pBaseData, TYPEDESCRIPTION *pFields
                 }
                 string_t string = g_engfuncs.pfnAllocString(pString);
                 *(string_t *)out = string;
-                if (string && self->m_precache && !g_bClientPrediction) {
+                if (string && self->m_precache && !g_fClientSide) {
                     if (pTest->fieldType == FIELD_MODELNAME) g_engfuncs.pfnPrecacheModel(STRING(string));
                     else if (pTest->fieldType == FIELD_SOUNDNAME) g_engfuncs.pfnPrecacheSound(STRING(string));
                 }
