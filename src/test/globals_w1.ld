@@ -28,3 +28,5 @@ g_moved_edict = 0x5EF7A8;
 sv_max_edicts = 0x62B41C;
 current_table = 0x379B00;
 vec_origin = 0x551F78;
+sv_friction = 0x3799D0;
+sv_stopspeed = 0x3799E4;

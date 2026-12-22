@@ -756,3 +756,97 @@ void SV_WaterMove(edict_t *ent)
         for (int i = 0; i < 3; i++) ent->v.velocity[i] = (float)(scale * ent->v.velocity[i] + ent->v.velocity[i]);
     }
 }
+
+int SV_CheckBottom(edict_t *ent);
+GLOBAL(cvar_t, sv_friction);                    /* 3799D0 */
+GLOBAL(cvar_t, sv_stopspeed);                   /* 3799E4 */
+#define FL_FLOAT (1 << 15)
+static xreal x87_sqrt(xreal x)
+{
+#ifdef XREAL_X87
+    xreal r; __asm__("fsqrt" : "=t"(r) : "0"(x)); return r;
+#else
+    return sqrt(x);
+#endif
+}
+
+/* 0A6060: SV_Physics_Step: monsters freefall when they don't have a ground entity, otherwise all movement is done
+ * with discrete steps */
+void SV_Physics_Step(edict_t *ent)
+{
+    int wasonground, inwater, i, x, y;
+    SV_WaterMove(ent);
+    SV_CheckVelocity(ent);
+    wasonground = ent->v.flags & FL_ONGROUND;
+    inwater = SV_CheckWater(ent);
+    if ((ent->v.flags & FL_FLOAT) && ent->v.waterlevel > 0) {
+        float buoyancy = (float)(SV_Submerged(ent) * ent->v.skin * host_frametime);
+        SV_AddGravity(ent);
+        ent->v.velocity[2] = buoyancy + ent->v.velocity[2];
+    }
+    /* add gravity except: flying monsters, swimming monsters who are in the water */
+    if (!wasonground && !(ent->v.flags & FL_FLY) && (!(ent->v.flags & FL_SWIM) || ent->v.waterlevel <= 0) && !inwater)
+        SV_AddGravity(ent);
+    for (i = 0; i < 3; i++)
+        if (ent->v.velocity[i] != vec_origin[i]) goto moving;
+    for (i = 0; i < 3; i++)
+        if (ent->v.basevelocity[i] != vec_origin[i]) goto moving;
+    if (gGlobalVariables.force_retouch != 0.0f) {
+        trace_t trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, ent->v.origin, MOVE_NORMAL, ent, (ent->v.flags & FL_MONSTERCLIP) != 0);
+        /* hentacle impact code */
+        if ((trace.fraction < 1.0f || trace.startsolid) && trace.ent) SV_Impact(ent, (edict_t *)trace.ent, &trace);
+    }
+    goto think;
+moving:
+    ent->v.flags &= ~FL_ONGROUND;
+    /* apply friction, let dead bodies slide a bit */
+    if (wasonground && (!(ent->v.health <= 0.0) || SV_CheckBottom(ent))) {
+        float *vel = ent->v.velocity;
+        xreal speed = x87_sqrt((xreal)vel[0] * vel[0] + (xreal)vel[1] * vel[1]);
+        if (speed != 0.0f) {
+            xreal friction = (xreal)sv_friction.value * ent->v.friction;
+            ent->v.friction = 1.0f;   /* reset the friction modifier */
+            xreal control = speed < sv_stopspeed.value ? (xreal)sv_stopspeed.value : speed;
+            xreal newspeed = speed - control * friction * host_frametime;
+            if (newspeed < 0.0f) newspeed = 0.0f;
+            newspeed = newspeed / speed;
+            vel[0] = (float)(newspeed * vel[0]);
+            vel[1] = (float)(newspeed * vel[1]);
+        }
+    }
+    ent->v.velocity[0] = ent->v.velocity[0] + ent->v.basevelocity[0];
+    ent->v.velocity[1] = ent->v.basevelocity[1] + ent->v.velocity[1];
+    ent->v.velocity[2] = ent->v.basevelocity[2] + ent->v.velocity[2];
+    SV_CheckVelocity(ent);
+    SV_FlyMove(ent, (float)host_frametime, 0);
+    SV_CheckVelocity(ent);
+    ent->v.velocity[0] = ent->v.velocity[0] - ent->v.basevelocity[0];
+    ent->v.velocity[1] = ent->v.velocity[1] - ent->v.basevelocity[1];
+    ent->v.velocity[2] = ent->v.velocity[2] - ent->v.basevelocity[2];
+    SV_CheckVelocity(ent);
+    /* determine if it's on solid ground at all */
+    {
+        float mins[2], maxs[2], point[3];
+        mins[0] = ent->v.mins[0] + ent->v.origin[0];
+        mins[1] = ent->v.mins[1] + ent->v.origin[1];
+        xreal mins2 = (xreal)ent->v.mins[2] + ent->v.origin[2];
+        maxs[0] = ent->v.maxs[0] + ent->v.origin[0];
+        maxs[1] = ent->v.maxs[1] + ent->v.origin[1];
+        point[2] = (float)(mins2 - 1.0f);
+        for (x = 0; x <= 1; x++)
+            for (y = 0; y <= 1; y++) {
+                point[0] = x ? maxs[0] : mins[0];
+                point[1] = y ? maxs[1] : mins[1];
+                g_groupmask = ent->v.groupinfo;
+                if (SV_PointContents(point) == CONTENTS_SOLID) {
+                    ent->v.flags |= FL_ONGROUND;
+                    break;
+                }
+            }
+    }
+    SV_LinkEdict(ent, 1);
+think:
+    /* regular thinking */
+    SV_RunThink(ent);
+    SV_CheckWaterTransition(ent);
+}

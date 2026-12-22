@@ -257,3 +257,21 @@ def _watermove(r, u):
 CASES += [
     dict(orig=0x0A5D00, new='SV_WaterMove', args=_watermove, orig_regs={'eax': 0}, out=[(ENT, 0x2D0, 'bytes')], n=600),
 ]
+def _step(r, u):
+    e = _watermove(r, u)[0]
+    if r.random() < 0.5: step_world(r, u, MOD, CN, PL)
+    wr_f(u, 0x379A04, 800.0); wr_f(u, 0x379A18, 2000.0); wr_f(u, 0x379A2C, 18.0)
+    wr_f(u, 0x3799DC, 4.0); wr_f(u, 0x3799F0, 100.0)
+    wr_i(u, e + O['movetype'], 4); wr_i(u, e + O['solid'], 3)
+    wr_i(u, e + O['flags'], r.choice([0, 0x200, 0x200, 1, 2, 0x8000, 0x8200, 0x210, 0x800000]))
+    wr_i(u, e + O['skin'], r.choice([0, 10, -5]))
+    wr_f(u, e + V + 0x120, r.choice([1.0, 0.5]))
+    wr_f(u, e + O['nextthink'], 0.0)
+    if r.random() < 0.3: wr_f(u, e + O['velocity'], 0.0, 0.0, 0.0)
+    if r.random() < 0.5: wr_f(u, e + O['basevelocity'], 0.0, 0.0, 0.0)
+    wr_f(u, GV_TIME + 8, r.choice([0.0, 1.0]))
+    wr_u(u, ENTITY_IFACE + 0x24, recorder(u, 1, 1)); wr_u(u, ENTITY_IFACE + 0x10, recorder(u, 2, 0))
+    return [e]
+CASES += [
+    dict(orig=0x0A6060, new='SV_Physics_Step', args=_step, out=TOSS_OUT, n=800),
+]
