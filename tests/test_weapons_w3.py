@@ -1,0 +1,56 @@
+"""weapon tests (agent w3): see tests/w3lib.py for the stub/objects helpers"""
+from w3lib import *
+CLASS_OFF = 0x0
+SETMODEL, PRECM, PRECS, PREVT, CREATE, ALLOC = 0x527AA8, 0x527AA0, 0x527AA4, 0x527C88, 0x527AF4, 0x527B9C
+def eng(u, st, addr, k, **kw):
+    """point the engine function pointer at addr to a fake address and stub it"""
+    wr(u, addr, 'I', fake(0x100 + k)); st.add(fake(0x100 + k), **kw)
+def w_fields(r, u):
+    """random weapon / player state"""
+    wr(u, W + 0xB8, 'iiiffff', r.randrange(30), r.randrange(2), r.randrange(2), *[r.uniform(-2, 2) for _ in range(4)])
+    wr(u, W + 0xD8, 'i', r.choice([0, 0, 1, 5, 30]))
+    wr(u, W + 0x110, 'Bxxxiiffi', r.randrange(2), r.randrange(3), r.randrange(2), r.uniform(0, 1.2), r.uniform(-5, 5), r.randrange(-1, 20))
+    wr(u, W + 0x160, 'iii', r.randrange(100), r.randrange(100), r.randrange(65536))
+    wr(u, PL + 0x28, '20i', *[r.choice([0, 0, 1, 30, 90]) for _ in range(20)])
+    wr(u, PL + 0x190, 'i', r.randrange(1 << 30)); wr(u, PL + 0x5E0, 'i', r.choice([90, 90, 40, 15, 10]))
+    wr(u, PPEV + 0x1A4, 'I', r.choice([0, 0x200, 0x4000, 0x4200, 0x200 | 0x40]))
+    wr(u, PPEV + 0x20, '3f', *[r.choice([0.0, r.uniform(-300, 300)]) for _ in range(3)])
+    wr(u, PPEV + 0x68, '6f', *[r.uniform(-30, 30) for _ in range(6)])
+    wr(u, PPEV + 0x214, 'f', r.choice([90.0, 90.0, 40.0, 10.0]))
+    wr(u, PPEV + 0x118, 'I', r.randrange(16))
+OBJ = [(W, 0x180, 'bytes'), (WPEV, 0x2A4, 'bytes'), (PL, 0x600, 'bytes'), (PPEV, 0x2A4, 'bytes')]
+
+def spawn(name):
+    def a(r, u):
+        objects(r, u); st = Stubs(u)
+        st.add(fake(2), ['ecx']); eng(u, st, SETMODEL, 0, args=['s0', 's1$'])
+        st.add(0x1372B0, ['esi'])
+        post(lambda u: canon_s(u, WPEV, STRBASE))
+        return [W]
+    return a
+def precache(r, u):
+    objects(r, u); st = Stubs(u)
+    eng(u, st, PRECM, 0, args=['s0$'], eax=r.randrange(1000)); eng(u, st, PRECS, 1, args=['s0$'], eax=r.randrange(1000))
+    eng(u, st, PREVT, 2, args=['s0', 's1$'], eax=r.randrange(1 << 32)); st.add(0x1D4D0, ['s0', 's1$'], eax=r.randrange(1 << 32))
+    return [W]
+def iteminfo(r, u):
+    objects(r, u); w_fields(r, u); wr(u, WPEV, 'I', r.randrange(0x1000))
+    u.mem_write(SCRATCH + 0x8000, bytes(r.randrange(256) for _ in range(0x2C)))
+    post(lambda u: canon(u, SCRATCH + 0x8008, SCRATCH + 0x8010))
+    return [W, SCRATCH + 0x8000]
+def deploy(r, u):
+    objects(r, u); w_fields(r, u); st = Stubs(u)
+    st.add(fake(0x1AC // 4), ['ecx'], eax=r.choice([0, 1, 7]))
+    st.add(0x138A70, ['edi', 'eax$', 's0$', 's1', 's2$', 's3'], retn=0x10, eax=r.randrange(3))
+    st.add(0x18D690, ['esi', 's0$', 's1', 's2'], retn=0xC, eax=r.randrange(3))
+    return [W]
+def std(orig, new, args, n=100, out=None, ret='eax'):
+    return dict(orig=orig, new=new, args=args, orig_regs={'ecx': 0}, out=(out if out is not None else OBJ) + [logout()], ret=ret, n=n)
+II = (SCRATCH + 0x8000, 0x2C, 'bytes')
+CASES = [
+    std(0x1BD5F0, 'CUMP45_Spawn', spawn('ump45'), ret=None),
+    std(0x1BD660, 'CUMP45_Precache', precache, ret=None),
+    std(0x1BD750, 'CUMP45_GetItemInfo', iteminfo, out=OBJ + [II]),
+    std(0x1BD7B0, 'CUMP45_Deploy', deploy),
+    std(0x1BD800, 'CUMP45_DeployViewModel', deploy),
+]

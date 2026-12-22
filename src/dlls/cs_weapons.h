@@ -1,0 +1,313 @@
+#ifndef CS_WEAPONS_H
+#define CS_WEAPONS_H
+/* cs_weapons.h: game DLL types used by the weapon code (agent w3).  Layouts are the Xbox build's, worked out from the
+ * field offsets the code uses; unknown fields are padding (_xNNN = offset).  Candidates for a shared dlls header. */
+#include "mathlib.h"
+
+#if defined(DECOMP_TEST) && defined(__i386__)
+#define THISCALL __attribute__((thiscall))
+#else
+#define THISCALL
+#endif
+/* VCALL(obj, offset, type): the virtual function at byte offset `offset` of obj's vtable (original thiscall) */
+#define VFN(obj, off, ret, ...) ((ret (THISCALL *)(void *, ##__VA_ARGS__))(*(void ***)(obj))[(off) / 4])
+#define PADTO(cur, to) char _x##cur[(to) - (cur)]
+#define CHECKOFF(T, f, o) _Static_assert(__builtin_offsetof(T, f) == (o), #T "." #f)
+
+typedef struct entvars_s {
+    int classname;
+    int globalname;
+    vec3_t origin;
+    vec3_t oldorigin;
+    vec3_t velocity;
+    vec3_t basevelocity;
+    vec3_t clbasevelocity;
+    vec3_t movedir;
+    vec3_t angles;
+    vec3_t avelocity;
+    vec3_t punchangle;
+    vec3_t v_angle;
+    vec3_t endpos;
+    vec3_t startpos;
+    float impacttime;
+    float starttime;
+    int fixangle;
+    float idealpitch;
+    float pitch_speed;
+    float ideal_yaw;
+    float yaw_speed;
+    int modelindex;
+    int model;
+    int viewmodel;
+    int weaponmodel;
+    vec3_t absmin;
+    vec3_t absmax;
+    vec3_t mins;
+    vec3_t maxs;
+    vec3_t size;
+    float ltime;
+    float nextthink;
+    int movetype;
+    int solid;
+    int skin;
+    int body;
+    int effects;
+    float gravity;
+    float friction;
+    int light_level;
+    int sequence;
+    int gaitsequence;
+    float frame;
+    float animtime;
+    float framerate;
+    unsigned char controller[4];
+    unsigned char blending[2];
+    float scale;
+    int rendermode;
+    float renderamt;
+    vec3_t rendercolor;
+    int renderfx;
+    float health;
+    float frags;
+    int weapons;
+    float takedamage;
+    int deadflag;
+    vec3_t view_ofs;
+    int button;
+    int impulse;
+    struct edict_s *chain;
+    struct edict_s *dmg_inflictor;
+    struct edict_s *enemy;
+    struct edict_s *aiment;
+    struct edict_s *owner;
+    struct edict_s *groundentity;
+    int spawnflags;
+    int flags;
+    int colormap;
+    int team;
+    float max_health;
+    float teleport_time;
+    float armortype;
+    float armorvalue;
+    int waterlevel;
+    int watertype;
+    int target;
+    int targetname;
+    int netname;
+    int message;
+    float dmg_take;
+    float dmg_save;
+    float dmg;
+    float dmgtime;
+    int noise;
+    int noise1;
+    int noise2;
+    int noise3;
+    float speed;
+    float air_finished;
+    float pain_finished;
+    float radsuit_finished;
+    struct edict_s *pContainingEntity;
+    int playerclass;
+    float maxspeed;
+    float fov;
+    int weaponanim;
+    int pushmsec;
+    int bInDuck;
+    int flTimeStepSound;
+    int flSwimTime;
+    int flDuckTime;
+    int iStepLeft;
+    float flFallVelocity;
+    int gamestate;
+    int oldbuttons;
+    int groupinfo;
+    int iuser1;
+    int iuser2;
+    int iuser3;
+    int iuser4;
+    float fuser1;
+    float fuser2;
+    float fuser3;
+    float fuser4;
+    vec3_t vuser1;
+    vec3_t vuser2;
+    vec3_t vuser3;
+    vec3_t vuser4;
+    struct edict_s *euser1;
+    struct edict_s *euser2;
+    struct edict_s *euser3;
+    struct edict_s *euser4;
+} entvars_t;
+CHECKOFF(entvars_t, flags, 0x1A4); CHECKOFF(entvars_t, fov, 0x214); CHECKOFF(entvars_t, effects, 0x118);
+
+typedef struct edict_s {
+    PADTO(0x00, 0x7C);
+    void *pvPrivateData;        /* 07C */
+    entvars_t v;                /* 080 */
+} edict_t;
+
+/* CBaseEntity's data (the fields of every entity class) */
+#define CBASEENTITY_FIELDS \
+    void **vtbl;                /* 000 */ \
+    entvars_t *pev;             /* 004 */ \
+    void *m_pGoalEnt, *m_pLink; /* 008 */ \
+    void *m_pfnThink, *m_pfnTouch, *m_pfnUse, *m_pfnBlocked; /* 010 */ \
+    int *current_ammo;          /* 020 */ \
+    float currentammo;          /* 024 */ \
+    int maxammo_buckshot, ammo_buckshot, maxammo_9mm, ammo_9mm, maxammo_556nato, ammo_556nato, \
+        maxammo_556natobox, ammo_556natobox, maxammo_762nato, ammo_762nato, maxammo_45acp, ammo_45acp, \
+        maxammo_50ae, ammo_50ae, maxammo_338mag, ammo_338mag, maxammo_57mm, ammo_57mm, maxammo_357sig, ammo_357sig; \
+    float m_flStartThrow, m_flReleaseThrow; /* 078 */ \
+    int m_iSwing;               /* 080 */ \
+    int has_disconnected;       /* 084 */
+
+typedef struct CBaseEntity { CBASEENTITY_FIELDS } CBaseEntity;
+
+typedef struct CBasePlayer {
+    CBASEENTITY_FIELDS
+    PADTO(0x088, 0x158);
+    float m_flNextAttack;       /* 158 */
+    PADTO(0x15C, 0x190);
+    int random_seed;            /* 190 */
+    PADTO(0x194, 0x3EC);
+    int m_iWeaponVolume;        /* 3EC */
+    PADTO(0x3F0, 0x3F4);
+    int m_iWeaponFlash;         /* 3F4 */
+    PADTO(0x3F8, 0x5E0);
+    int m_iFOV;                 /* 5E0 */
+} CBasePlayer;
+CHECKOFF(CBasePlayer, ammo_556nato, 0x3C); CHECKOFF(CBasePlayer, m_iFOV, 0x5E0);
+
+/* CBasePlayerItem + CBasePlayerWeapon */
+typedef struct CBasePlayerWeapon {
+    CBASEENTITY_FIELDS
+    PADTO(0x088, 0x0B0);
+    CBasePlayer *m_pPlayer;     /* 0B0 */
+    void *m_pNext;              /* 0B4 */
+    int m_iId;                  /* 0B8 */
+    int m_iPlayEmptySound;      /* 0BC */
+    int m_fFireOnEmpty;         /* 0C0 */
+    float m_flNextPrimaryAttack;    /* 0C4 */
+    float m_flNextSecondaryAttack;  /* 0C8 */
+    float m_flTimeWeaponIdle;   /* 0CC */
+    int m_iPrimaryAmmoType;     /* 0D0 */
+    int m_iSecondaryAmmoType;   /* 0D4 */
+    int m_iClip;                /* 0D8 */
+    int m_iClientClip;          /* 0DC */
+    int m_iClientWeaponState;   /* 0E0 */
+    int m_fInReload;            /* 0E4 */
+    int m_fInSpecialReload;     /* 0E8 */
+    int m_iDefaultAmmo;         /* 0EC */
+    PADTO(0x0F0, 0x110);
+    unsigned char m_bDelayFire; /* 110 */
+    int m_iDirection;           /* 114 */
+    int m_bSecondarySilencerOn; /* 118 */
+    float m_flAccuracy;         /* 11C */
+    float m_flLastFire;         /* 120 */
+    int m_iShotsFired;          /* 124 */
+    PADTO(0x128, 0x160);
+} CBasePlayerWeapon;
+CHECKOFF(CBasePlayerWeapon, m_iDefaultAmmo, 0xEC); CHECKOFF(CBasePlayerWeapon, m_iShotsFired, 0x124);
+
+/* ItemInfo (GetItemInfo's out structure) */
+typedef struct ItemInfo {
+    int iSlot, iPosition;       /* 00 */
+    const char *pszAmmo1;       /* 08 */
+    int iMaxAmmo1;              /* 0C */
+    const char *pszAmmo2;       /* 10 */
+    int iMaxAmmo2;              /* 14 */
+    const char *pszName;        /* 18 */
+    int iMaxClip, iId, iFlags, iWeight; /* 1C */
+} ItemInfo;
+
+/* globals */
+typedef struct globalvars_s { float time; float frametime; /* ... */ } globalvars_t;
+GLOBAL(globalvars_t *, gpGlobals);      /* 527CE8 */
+GLOBAL(const char *, g_pStringBase);    /* 3791EC: STRING(x) = g_pStringBase + x */
+GLOBAL(int, g_bClientWeapons);          /* 7D6D4C: nonzero when the weapon code runs as client prediction */
+
+/* g_engfuncs (527AA0): the engine interface, in hlsdk eiface.h order; call through the macros below */
+typedef struct enginefuncs_s {
+    void *pfnPrecacheModel, *pfnPrecacheSound, *pfnSetModel, *pfnModelIndex;
+    void *pfnModelFrames, *pfnSetSize, *pfnChangeLevel, *pfnGetSpawnParms;
+    void *pfnSaveSpawnParms, *pfnVecToYaw, *pfnVecToAngles, *pfnMoveToOrigin;
+    void *pfnChangeYaw, *pfnChangePitch, *pfnFindEntityByString, *pfnGetEntityIllum;
+    void *pfnFindEntityInSphere, *pfnFindClientInPVS, *pfnEntitiesInPVS, *pfnMakeVectors;
+    void *pfnAngleVectors, *pfnCreateEntity, *pfnRemoveEntity, *pfnCreateNamedEntity;
+    void *pfnMakeStatic, *pfnEntIsOnFloor, *pfnDropToFloor, *pfnWalkMove;
+    void *pfnSetOrigin, *pfnEmitSound, *pfnEmitAmbientSound, *pfnTraceLine;
+    void *pfnTraceToss, *pfnTraceMonsterHull, *pfnTraceHull, *pfnTraceModel;
+    void *pfnTraceTexture, *pfnTraceSphere, *pfnGetAimVector, *pfnServerCommand;
+    void *pfnServerExecute, *pfnClientCommand, *pfnParticleEffect, *pfnLightStyle;
+    void *pfnDecalIndex, *pfnPointContents, *pfnMessageBegin, *pfnMessageEnd;
+    void *pfnWriteByte, *pfnWriteChar, *pfnWriteShort, *pfnWriteLong;
+    void *pfnWriteAngle, *pfnWriteCoord, *pfnWriteString, *pfnWriteEntity;
+    void *pfnCVarRegister, *pfnCVarGetFloat, *pfnCVarGetString, *pfnCVarSetFloat;
+    void *pfnCVarSetString, *pfnAlertMessage, *pfnEngineFprintf, *pfnPvAllocEntPrivateData;
+    void *pfnPvEntPrivateData, *pfnFreeEntPrivateData, *pfnSzFromIndex, *pfnAllocString;
+    void *pfnGetVarsOfEnt, *pfnPEntityOfEntOffset, *pfnEntOffsetOfPEntity, *pfnIndexOfEdict;
+    void *pfnPEntityOfEntIndex, *pfnFindEntityByVars, *pfnGetModelPtr, *pfnRegUserMsg;
+    void *pfnAnimationAutomove, *pfnGetBonePosition, *pfnFunctionFromName, *pfnNameForFunction;
+    void *pfnClientPrintf, *pfnServerPrint, *pfnCmd_Args, *pfnCmd_Argv;
+    void *pfnCmd_Argc, *pfnGetAttachment, *pfnCRC32_Init, *pfnCRC32_ProcessBuffer;
+    void *pfnCRC32_ProcessByte, *pfnCRC32_Final, *pfnRandomLong, *pfnRandomFloat;
+    void *pfnSetView, *pfnTime, *pfnCrosshairAngle, *pfnLoadFileForMe;
+    void *pfnFreeFile, *pfnEndSection, *pfnCompareFileTime, *pfnGetGameDir;
+    void *pfnCvar_RegisterVariable, *pfnFadeClientVolume, *pfnSetClientMaxspeed, *pfnCreateFakeClient;
+    void *pfnRunPlayerMove, *pfnNumberOfEntities, *pfnGetInfoKeyBuffer, *pfnInfoKeyValue;
+    void *pfnSetKeyValue, *pfnSetClientKeyValue, *pfnIsMapValid, *pfnStaticDecal;
+    void *pfnPrecacheGeneric, *pfnGetPlayerUserId, *pfnBuildSoundMsg, *pfnIsDedicatedServer;
+    void *pfnCVarGetPointer, *pfnGetPlayerWONId, *pfnInfo_RemoveKey, *pfnGetPhysicsKeyValue;
+    void *pfnSetPhysicsKeyValue, *pfnGetPhysicsInfoString, *pfnPrecacheEvent, *pfnPlaybackEvent;
+    void *pfnSetFatPVS, *pfnSetFatPAS, *pfnCheckVisibility, *pfnDeltaSetField;
+    void *pfnDeltaUnsetField, *pfnDeltaAddEncoder, *conditionalencode, *pfnGetCurrentPlayer;
+    void *pfnCanSkipPlayer, *pfnDeltaFindField, *pfnDeltaSetFieldByIndex, *pfnDeltaUnsetFieldByIndex;
+    void *pfnSetGroupMask, *pfnCreateInstancedBaseline, *pfnCvar_DirectSet, *pfnForceUnmodified;
+    void *pfnGetPlayerStats, *pfnAddServerCommand, *function, *pfnVoice_GetClientListening;
+    void *pfnVoice_SetClientListening, *pfnGetPlayerAuthId, *pfnKeyNameForBinding, *pfnSequenceGet;
+    void *pfnSequencePickSentence, *pfnGetFileSize, *pfnGetApproxWavePlayLen, *pfnIsCareerMatch;
+    void *pfnGetLocalizedStringLength, *pfnRegisterTutorMessageShown, *pfnGetTimesTutorMessageShown, *ProcessTutorMessageDecayBuffer;
+    void *ConstructTutorMessageDecayBuffer, *ResetTutorMessageDecayData, *pfnQueryClientCvarValue, *pfnQueryClientCvarValue2;
+    void *pfnCheckParm, *pfnPEntityOfEntIndexAllEntities;
+} enginefuncs_t;
+GLOBAL(enginefuncs_t, g_engfuncs);          /* 527AA0 */
+#define ENGFN(f, ret, ...) ((ret (*)(__VA_ARGS__))g_engfuncs.f)
+#define PRECACHE_MODEL_E(s) ENGFN(pfnPrecacheModel, int, const char *)(s)
+#define PRECACHE_SOUND_E(s) ENGFN(pfnPrecacheSound, int, const char *)(s)
+#define SET_MODEL_E(e, m) ENGFN(pfnSetModel, void, struct edict_s *, const char *)(e, m)
+#define CREATE_ENTITY() ENGFN(pfnCreateEntity, struct edict_s *, void)()
+#define ALLOC_PRIVATE(e, n) ENGFN(pfnPvAllocEntPrivateData, void *, struct edict_s *, int)(e, n)
+#define PRECACHE_EVENT_E(t, s) ENGFN(pfnPrecacheEvent, unsigned short, int, const char *)(t, s)
+/* the Xbox game runs the server and client weapon code from one DLL: g_bClientWeapons selects the client side */
+#define PRECACHE_MODEL(s) (g_bClientWeapons ? 0 : PRECACHE_MODEL_E(s))
+#define PRECACHE_SOUND(s) (g_bClientWeapons ? 0 : PRECACHE_SOUND_E(s))
+#define SET_MODEL(e, m) do { if (!g_bClientWeapons) SET_MODEL_E(e, m); } while (0)
+#define PRECACHE_EVENT(t, s) (g_bClientWeapons ? CL_PrecacheEvent(t, s) : PRECACHE_EVENT_E(t, s))
+unsigned short CL_PrecacheEvent(int type, const char *name);   /* 01D4D0 */
+#define STRING(s) (g_pStringBase + (s))
+#define MAKE_STRING(p) ((int)((const char *)(p) - g_pStringBase))
+
+/* weapon virtuals (vtable byte offsets) */
+#define Precache(w) VFN(w, 0x008, void)(w)
+#define UseDecrement(w) VFN(w, 0x1AC, int)(w)
+#define PlayEmptySound(w) VFN(w, 0x170, int)(w)
+#define SecondaryAttack(w) VFN(w, 0x194, void)(w)
+
+/* not decompiled yet (original functions; see tests/w3_thunks.py for their conventions) */
+int CBasePlayerWeapon_DefaultDeploy(CBasePlayerWeapon *w, const char *szViewModel, const char *szWeaponModel, int iAnim, const char *szAnimExt, int skiplocal);
+int CBasePlayerWeapon_DefaultDeployViewModel(CBasePlayerWeapon *w, const char *szViewModel, int iAnim, int skiplocal);
+int CBasePlayerWeapon_DefaultReload(CBasePlayerWeapon *w, int iClipSize, int iAnim, float fDelay);
+void CBasePlayer_SetAnimation(CBasePlayer *p, int playerAnim);
+void CBasePlayerWeapon_FallInit(CBasePlayerWeapon *w);   /* 1372B0 (esi = w) */
+
+/* LINK_ENTITY_TO_CLASS: the entity factory of a class (pev in eax in the original) */
+#define LINK_ENTITY_TO_CLASS_BODY(T, vtable) \
+    if (!pev) { edict_t *e = CREATE_ENTITY(); if (e) pev = &e->v; } \
+    edict_t *ed = pev->pContainingEntity; \
+    if (ed && ed->pvPrivateData) return ed->pvPrivateData; \
+    CBaseEntity *obj = ALLOC_PRIVATE(ed, sizeof(T)); \
+    if (!obj) return 0; /* the original stores pev through the null pointer here */ \
+    obj->vtbl = (void **)(vtable); obj->pev = pev; \
+    return obj;
+#endif
