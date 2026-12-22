@@ -5,5 +5,9 @@ addr	name	file
 0676A0	InterpolateAngles	src/common/mathlib.c
 067780	VectorTransform	src/common/mathlib.c
 0677D0	VectorCompare	src/common/mathlib.c
+074F70	PM_HullPointContents	src/pm_shared/pm_trace.c
+0762D0	PM_RecursiveHullCheck	src/pm_shared/pm_trace.c
+0B7B80	SV_HullPointContents	src/engine/world.c
+0B7E80	SV_RecursiveHullCheck	src/engine/world.c
 240220	out	src/common/mathlib.c
 2402AB	out	src/common/mathlib.c
