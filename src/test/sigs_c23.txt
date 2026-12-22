@@ -1,0 +1,65 @@
+# sigs_c23.txt: agent 3 (0x13A800-0x160000)
+# --- util.cpp
+14AAD0 UTIL_SharedRandomLong i c ecx:i:seed esi:i:low eax:i:high
+14AB30 UTIL_SharedRandomFloat f c edx:i:seed s:f:low s:f:high
+14ABF0 UTIL_UnsetGroupTrace v c
+14AC10 UTIL_VecToAngles p c esi:o:result ecx:v:vec
+14AC40 UTIL_EntitiesInBox i c s:o:pList s:i:listMax s:v:mins s:v:maxs s:i:flagMask
+14AD30 UTIL_FindEntityInSphere p c eax:p:pStartEntity edi:v:vecCenter s:f:flRadius ebx:o:pflDistSq
+14AE70 UTIL_FindEntityByClassname p c eax:p:pStartEntity ecx:s:szName
+14AEB0 UTIL_PlayerByIndex p c eax:i:playerIndex
+14AEF0 UTIL_GetPlayerUserId i c eax:i:playerIndex
+14AF40 UTIL_EmitAmbientSound v c ebx:p:entity s:v:vecOrigin ecx:s:samp s:f:vol s:f:attenuation edi:i:fFlags esi:i:pitch
+14AFC0 UTIL_ScreenShake v c s:v:center s:f:amplitude s:f:frequency s:f:duration s:f:radius
+14B160 UTIL_ScreenFadeBuild v c esi:p:fade edi:v:color s:f:fadeTime s:f:fadeHold s:i:alpha s:i:flags
+14B1E0 UTIL_ScreenFadeWrite v c esi:p:fade edi:p:pEntity
+14B270 UTIL_ScreenFadeAll v c s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B2F0 UTIL_ScreenFade v c s:p:pEntity s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B320 UTIL_dtos1 s c eax:i:d
+14B340 UTIL_dtos2 s c eax:i:d
+14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
+14B3B0 UTIL_ShowMessageAll v c ebx:s:pString
+14B440 UTIL_SetOrigin v c ecx:p:pev s:v:vecOrigin
+14B460 UTIL_Approach f c s:f:target s:f:value s:f:speed
+# variadic: four argument words are forwarded.  Do not stub these two (the log would show garbage); they only call vsprintf / AlertMessage
+14B4A0 UTIL_VarArgs s c s:s:format s:i s:i s:i s:i
+14BC80 UTIL_LogPrintf v c s:s:fmt s:i s:i s:i s:i s:i s:i s:i s:i
+14B4C0 UTIL_IsMasterTriggered i c eax:i:sMaster s:p:pActivator
+14B530 UTIL_BloodStream v c esi:v:origin ebx:v:direction eax:i:color s:i:amount
+14B610 UTIL_BloodDrips v c esi:v:origin ecx:i:color eax:i:amount
+14B740 UTIL_RandomBloodVector p c esi:o:result
+14B790 UTIL_BloodDecalTrace v c ecx:p:pTrace eax:i:bloodColor
+14B810 UTIL_DecalTrace v c edi:p:pTrace eax:i:decalNumber
+14B910 UTIL_PlayerDecalTrace v c edx:p:pTrace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
+14B9B0 UTIL_Sparks v c esi:v:position
+14B9F0 UTIL_Ricochet v c esi:v:position s:f:scale
+14BA50 UTIL_StringToVector v c ecx:o:pVector s:s:pString
+14BAF0 UTIL_ClampVectorToBox p c esi:o:result eax:v:input ecx:v:clampSize
+14BBE0 UTIL_Remove v c esi:p:pEntity
+14BC10 UTIL_PrecacheOther v c eax:s:szClassname
+14BCC0 UTIL_StripToken v c ecx:s:pKey edi:o:pDest
+# --- saverestore (util.cpp)
+14BCF0 CSaveRestoreBuffer_EntityIndexOffset i r s:p:self eax:i:eoLookup
+14BD40 CSaveRestoreBuffer_EntityIndex i c eax:p:self esi:p:pentLookup
+14BD80 CSaveRestoreBuffer_EntityFromIndex p c eax:p:self esi:i:entityIndex
+14BDB0 CSaveRestoreBuffer_TokenHash h r s:p:self s:s:pszToken
+14BEC0 CSave_WriteTime v r esi:p:self eax:s:pname s:p:data ecx:i:count
+14BF90 CSave_WriteString v r ebx:p:self s:s:pname s:p:stringId s:i:count
+14C110 CSave_WriteVector v r edi:p:self s:s:pname s:p:value eax:i:count
+14C180 CSave_WritePositionVector v r esi:p:self eax:s:pname s:p:value ecx:i:count
+14C2C0 CSave_WriteFunction v r s:p:self s:s:pname eax:p:data
+14C320 EntvarsKeyvalue v c s:p:pev ebx:p:pkvd
+14C430 CSave_WriteFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+14C8C0 CSave_BufferField v r esi:p:self eax:s:pname edi:i:size s:p:pdata
+14C920 CSave_BufferData v r ecx:p:self s:p:pdata eax:i:size
+14C980 CRestore_ReadField i r s:p:self s:p:pBaseData s:p:pFields ecx:i:fieldCount eax:i:startField s:s:pName s:p:pData
+14CD10 CRestore_ReadFields i r eax:p:self s:s:pname s:p:pBaseData s:p:pFields s:i:fieldCount
+14CF40 CRestore_BufferReadBytes v c ecx:p:self eax:o:pOutput edx:i:size
+14CFB0 UTIL_TextureHit b c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz
+# --- called, defined elsewhere
+1167B0 CBaseEntity_Instance p c eax:p:pent
+116440 Vector_Normalize p c ecx:o:result edx:v:v
+14FB30 CBaseEntity_UpdateOnRemove v c edx:p:self
+1528B0 SENTENCEG_Lookup i c s:s:sample ecx:o:sentencenum
+152D90 TEXTURETYPE_Find b c ebx:s:name
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
