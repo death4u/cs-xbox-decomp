@@ -52,6 +52,7 @@ GLOBAL(cvar_c2_t, cv_mp_kickpercent);
 GLOBAL(cvar_c2_t, cv_mp_match_option_preset);
 GLOBAL(cvar_c2_t, cv_sv_aimassistfalloff);
 GLOBAL(int, g_fGameOver);                /* 5425D4 */
+GLOBAL(unsigned char, g_bKilledByTeamChange);   /* 552A9C: set while a player that changes teams dies; the round then ends without a delay */
 GLOBAL(char, g_NetGame);                 /* 554208: the Xbox session object */
 enum { UNASSIGNED, TERRORIST, CT, SPECTATOR };
 enum { WINSTATUS_NONE, WINSTATUS_CTS, WINSTATUS_TERRORISTS, WINSTATUS_DRAW };
@@ -64,7 +65,9 @@ enum { DHF_ROUND_STARTED = 1 << 1, DHF_BOMB_RETRIEVED = 1 << 12 };
 enum { ROUND_TARGET_BOMB = 1, ROUND_VIP_ESCAPED, ROUND_VIP_ASSASSINATED, ROUND_TERRORISTS_ESCAPED, ROUND_CTS_PREVENT_ESCAPE, ROUND_ESCAPING_TERRORISTS_NEUTRALIZED,
     ROUND_BOMB_DEFUSED, ROUND_CTS_WIN, ROUND_TERRORISTS_WIN, ROUND_END_DRAW, ROUND_ALL_HOSTAGES_RESCUED, ROUND_TARGET_SAVED, ROUND_HOSTAGE_NOT_RESCUED,
     ROUND_TERRORISTS_NOT_ESCAPED, ROUND_VIP_NOT_ESCAPED, ROUND_GAME_COMMENCE };
-enum { EVENT_TERRORISTS_WIN = 27, EVENT_CTS_WIN = 28, EVENT_ROUND_DRAW = 29 };   /* CBotManager::OnEvent */
+enum { EVENT_TERRORISTS_WIN = 27, EVENT_CTS_WIN = 28, EVENT_ROUND_DRAW = 29, EVENT_START_RADIO_1 = 30, EVENT_START_RADIO_2 = 37, EVENT_START_RADIO_3 = 44 };
+enum { GIB_NORMAL, GIB_NEVER, GIB_ALWAYS };
+GLOBAL(cvar_c2_t, cv_bot_auto_vacate);   /* 37C0A8 */   /* CBotManager::OnEvent */
 /* money for the winners and losers of a round */
 enum { REWARD_TARGET_BOMB = 3500, REWARD_VIP_ESCAPED = 3500, REWARD_VIP_ASSASSINATED = 3250, REWARD_TERRORISTS_ESCAPED = 3150, REWARD_CTS_PREVENT_ESCAPE = 3500,
     REWARD_ESCAPING_TERRORISTS_NEUTRALIZED = 3250, REWARD_BOMB_DEFUSED = 3250, REWARD_BOMB_EXPLODED_ELIMINATION = 3250, REWARD_ELIMINATION = 3000,
@@ -72,7 +75,7 @@ enum { REWARD_TARGET_BOMB = 3500, REWARD_VIP_ESCAPED = 3500, REWARD_VIP_ASSASSIN
     REWARD_RESCUED_HOSTAGE = 750, REWARD_HOSTAGE_ALIVE = 150 };
 /* pl->m_iJoiningState */
 enum { JOINED, SHOWLTEXT, READINGLTEXT, SHOWTEAMSELECT, PICKINGTEAM, GETINTOGAME };
-enum { DHF_FRIEND_KILLED = 1 << 10, DHF_ENEMY_KILLED = 1 << 11 };
+enum { DHF_FRIEND_KILLED = 1 << 10, DHF_ENEMY_KILLED = 1 << 11, DHF_NIGHTVISION = 1 << 20 };
 enum { PFLAG_ONTRAIN = 1 << 1, TRAIN_NEW_OFF = 0xC0 };
 enum { ITEM_FLAG_LIMITINWORLD = 8, WPNSTATE_SHIELD_DRAWN = 1 << 5, SF_NORESPAWN = 1 << 30, WEAPON_SUIT = 31 };
 /* the "client slots" loop of the game: FindEntityByClassname("player") until nothing, or the world, is found */
@@ -111,12 +114,16 @@ void CHalfLifeMultiplay_DisplayMaps(CHalfLifeMultiplay *self, CBasePlayer *playe
 void CHalfLifeMultiplay_ProcessMapVote(CHalfLifeMultiplay *self, CBasePlayer *player, int iVote);
 void CHalfLifeMultiplay_SendMOTDToClient(edict_t *client);
 int GetMapCount(void);
+enum { ARMOR_NONE, ARMOR_KEVLAR, ARMOR_VESTHELM };
+enum { WEAPON_P228 = 1, WEAPON_SCOUT = 3, WEAPON_HEGRENADE, WEAPON_XM1014, WEAPON_C4, WEAPON_MAC10, WEAPON_AUG, WEAPON_SMOKEGRENADE, WEAPON_ELITE, WEAPON_FIVESEVEN, WEAPON_UMP45,
+    WEAPON_SG550, WEAPON_GALIL, WEAPON_FAMAS, WEAPON_USP, WEAPON_GLOCK18, WEAPON_AWP, WEAPON_MP5N, WEAPON_M249, WEAPON_M3, WEAPON_M4A1, WEAPON_TMP, WEAPON_G3SG1, WEAPON_FLASHBANG,
+    WEAPON_DEAGLE, WEAPON_SG552, WEAPON_AK47, WEAPON_KNIFE, WEAPON_P90 };
+enum { PRIMARY_WEAPON_SLOT = 1, PISTOL_SLOT, KNIFE_SLOT, GRENADE_SLOT, C4_SLOT };
+enum { SIGNAL_BUY = 1 << 0, SIGNAL_BOMB = 1 << 1, SIGNAL_RESCUE = 1 << 2, SIGNAL_ESCAPE = 1 << 3, SIGNAL_VIPSAFETY = 1 << 4 };
 /* results of the rules' questions */
 enum { GR_NONE, GR_WEAPON_RESPAWN_YES, GR_WEAPON_RESPAWN_NO, GR_AMMO_RESPAWN_YES, GR_AMMO_RESPAWN_NO, GR_ITEM_RESPAWN_YES, GR_ITEM_RESPAWN_NO,
     GR_PLR_DROP_GUN_ALL, GR_PLR_DROP_GUN_ACTIVE, GR_PLR_DROP_GUN_NO, GR_PLR_DROP_AMMO_ALL, GR_PLR_DROP_AMMO_ACTIVE, GR_PLR_DROP_AMMO_NO };
 enum { GR_NOTTEAMMATE, GR_TEAMMATE, GR_ENEMY, GR_ALLY, GR_NEUTRAL };
-/* client.cpp */
-int CountTeamPlayers(int iTeam, int bHumansOnly);
 /* player.cpp and others */
 edict_t *EntSelectSpawnPoint(CBasePlayer *pPlayer);
 CBasePlayer *GetClassPtr_CBasePlayer(entvars_t *pev);
@@ -144,7 +151,57 @@ int UTIL_HumansInGame(int ignoreSpectators);
 void FireTargets(const char *targetName, void *pActivator, void *pCaller, int useType, float value);
 void CBaseEntity_SUB_Remove(void *self);
 /* client.cpp */
+int CMD_ARGC_(void);
+const char *CMD_ARGV_(int i);
+void TeamChangeUpdate(CBasePlayer *player, int iTeamId);
+void BlinkAccount(CBasePlayer *player, int numBlinks);
+void respawn(entvars_t *pev, BOOL fCopyCorpse);
+void ClientKill(edict_t *pEntity);
+void ShowMenu(CBasePlayer *pPlayer, int bitsValidSlots, int nDisplayTime, BOOL fNeedMore, const char *pszText);
 void ShowVGUIMenu(CBasePlayer *pPlayer, int bitsValidSlots, int menuType, const char *oldMenu);
+void ListPlayers(CBasePlayer *current);
+int CountTeamPlayers(int iTeam, int bHumansOnly);
+void ProcessKickVote(CBasePlayer *pVotingPlayer, CBasePlayer *pKickPlayer);
+int SelectDefaultTeam(void);
+void CheckStartMoney(void);
+void Host_Say(edict_t *pEntity, BOOL teamonly);
+void DropSecondary(CBasePlayer *pPlayer);
+void DropPrimary(CBasePlayer *pPlayer);
+byte CanBuyMoreWeapons(CBasePlayer *pPlayer);
+void BuyPistol(CBasePlayer *pPlayer, int iSlot);
+void BuyShotgun(CBasePlayer *pPlayer, int iSlot);
+void BuySubMachineGun(CBasePlayer *pPlayer, int iSlot);
+void BuyRifle(CBasePlayer *pPlayer, int iSlot);
+void BuyMachineGun(CBasePlayer *pPlayer, int iSlot);
+void BuyItem(CBasePlayer *pPlayer, int iSlot);
+void HandleMenu_ChooseAppearance(CBasePlayer *pPlayer, int slot);
+BOOL HandleMenu_ChooseTeam(CBasePlayer *pPlayer, int slot);
+void Radio1(CBasePlayer *pPlayer, int slot);
+void Radio2(CBasePlayer *pPlayer, int slot);
+void Radio3(CBasePlayer *pPlayer, int slot);
+void CopyToBodyQue(entvars_t *pev);
+byte CBasePlayer_CanPlayerBuy(CBasePlayer *self, int display);
+byte CBasePlayer_HasShield(CBasePlayer *self);
+byte CBasePlayer_CanBuyWeapon(CBasePlayer *self);
+void CBasePlayer_CountBoughtWeapon(CBasePlayer *self);
+int CBasePlayer_AmmoInventory(CBasePlayer *self, int iAmmoIndex);
+void CBasePlayer_StartObserver(CBasePlayer *self, float posx, float posy, float posz, float angx, float angy, float angz);
+void SET_MODEL_(edict_t *ed, const char *name);
+byte UTIL_KickBotFromTeam(int team);
+byte CVoiceGameMgr_PlayerHasBlockedPlayer(CVoiceGameMgr *self, CBasePlayer *pReceiver, CBasePlayer *pSender);
+void NetGame_UpdatePlayer(void *self, int userId);
+void EMIT_SOUND_DYN(const char *sample, edict_t *entity, int channel, float volume, float attenuation, int flags, int pitch);
+/* soundent.cpp */
+CSound *CSoundEnt_SoundPointerForIndex(int iIndex);
+enum { CHAN_AUTO, CHAN_WEAPON, CHAN_VOICE, CHAN_ITEM, CHAN_BODY, CHAN_STREAM, CHAN_STATIC };
+/* queues a hint for the player's screen (at most 8) */
+static inline void HintMessage(CBasePlayer *player, const char *message, BOOL bIfAlive)
+{
+    if ((bIfAlive && !V_CBaseEntity_IsAlive(player)) || !player->m_bShowHints || player->m_iHintCount >= 8) return;
+    player->m_pszHints[player->m_iHintTail] = message;
+    player->m_iHintTail = (player->m_iHintTail + 1) % 8;
+    player->m_iHintCount++;
+}
 /* Xbox session */
 void NetGame_SendMapVote(void *self, int iVote, int iOldVote);
 void NetGame_SendPlayerState(void *self, int userId, int team, int deadflag);

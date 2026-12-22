@@ -209,3 +209,47 @@
 0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
 0FBAC0 Xbox_StatsAvailable b c
 0FC690 Xbox_StatsStart v c
+# --- client.cpp
+13A8E0 GetClassPtr_CWeaponBox p c eax:p:pev
+13A930 GetClassPtr_CArmoury p c eax:p:pev
+13A980 CMD_ARGC_ i c
+13A9B0 CMD_ARGV_ s c eax:i:i
+13A9D0 TeamChangeUpdate v c ecx:p:player eax:i:iTeamId
+13AAB0 BlinkAccount v c eax:p:player s:i:numBlinks
+13AAE0 ClientConnect i c s:p:pEntity s:s:pszName s:s:pszAddress s:p:szRejectReason
+13AB00 ClientDisconnect v c s:p:pEntity
+13AC10 respawn v c esi:p:pev s:i:fCopyCorpse
+13AC70 ClientKill v c s:p:pEntity
+13AD10 ShowMenu v c eax:p:pPlayer s:i:bitsValidSlots s:i:nDisplayTime s:i:fNeedMore s:s:pszText
+13ADD0 ListPlayers v c s:p:current
+13B0E0 ProcessKickVote v c s:p:pVotingPlayer s:p:pKickPlayer
+13B360 SelectDefaultTeam i c
+13B420 CheckStartMoney v c
+13B470 ClientPutInServer v c s:p:pEntity
+13B910 Host_Say v c s:p:pEntity s:i:teamonly
+13BE50 DropSecondary v c ecx:p:pPlayer
+13BE70 DropPrimary v c ecx:p:pPlayer
+13BE90 CanBuyMoreWeapons b c esi:p:pPlayer
+13BEF0 BuyPistol v c eax:p:pPlayer s:i:iSlot
+13C2B0 BuyShotgun v c eax:p:pPlayer s:i:iSlot
+13C4E0 BuySubMachineGun v c eax:p:pPlayer s:i:iSlot
+13C9B0 BuyRifle v c eax:p:pPlayer s:i:iSlot
+13CFA0 BuyMachineGun v c eax:p:pPlayer s:i:iSlot
+13D0F0 BuyItem v c s:p:pPlayer s:i:iSlot
+13D8E0 HandleMenu_ChooseAppearance v c ecx:p:pPlayer eax:i:slot
+13DB30 HandleMenu_ChooseTeam i c eax:p:pPlayer s:i:slot
+13E310 Radio1 v c ecx:p:pPlayer eax:i:slot
+13E3F0 Radio2 v c ecx:p:pPlayer eax:i:slot
+13E4D0 Radio3 v c ecx:p:pPlayer eax:i:slot
+150AA0 CSoundEnt_SoundPointerForIndex p c eax:i:iIndex
+15A180 CopyToBodyQue v c eax:p:pev
+11D6F0 CBasePlayer_CanPlayerBuy b c edi:p:self ebx:b:display
+124830 CBasePlayer_HasShield b r s:p:self
+11C670 CBasePlayer_CanBuyWeapon b c ecx:p:self
+11C6D0 CBasePlayer_CountBoughtWeapon v c eax:p:self
+11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posx s:f:posy s:f:posz s:f:angx s:f:angy s:f:angz
+121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
+18E0D0 SET_MODEL_ v c ecx:p:ed s:s:name
+160860 UTIL_KickBotFromTeam b c s:i:team
+102EC0 CVoiceGameMgr_PlayerHasBlockedPlayer b r s:p:self eax:p:pReceiver edi:p:pSender
+0EC910 NetGame_UpdatePlayer v c eax:p:self edi:i:userId

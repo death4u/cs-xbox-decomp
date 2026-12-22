@@ -194,7 +194,7 @@ class CHalfLifeMultiplay
   0x2BC float m_flMatchOverTime
 
 class CBasePlayer : CBaseMonster
-  0x198 int m_x198
+  0x198 int m_iLastTeamChangeRound
   0x1DC unsigned char m_bNotKilled
   0x1E0 int m_iTeam
   0x1E4 int m_iAccount
@@ -344,3 +344,31 @@ class CHostageManager
   0x0 void **vtbl
   0x4 int m_hostageCount
 virtual CHostageManager 0 v OnRoundEnd
+
+class CSound
+  0x0 vec3_t m_vecOrigin
+  0xC int m_iType
+  0x10 int m_iVolume
+  0x14 float m_flExpireTime
+  0x18 int m_iNext
+  0x1C int m_iNextAudible
+virtual CHostageManager 1 v OnClientDisconnect p
+virtual CBotManager 3 v ClientDisconnect p
+
+class CBasePlayer : CBaseMonster
+  0x18C int m_iSkin
+  0x1F4 float m_flLastTalk
+  0x1F9 unsigned char m_bMissionBriefing
+  0x200 CBaseEntity *m_pIntroCamera
+  0x204 float m_fIntroCamTime
+  0x218 int m_iHostagesKilled
+  0x21C unsigned char m_bHasNightVision
+  0x314 float m_flRadioTime
+  0x318 int m_iRadioMessages
+  0x394 int m_iMapVoteUnused
+  0x3DC int m_signals
+  0x43C float m_fNextSuicideTime
+  0x5A8 int m_fGameHUDInitialized
+  0x5BC float m_fDeadTime
+  0x728 int m_iWeaponsLeftToBuy
+  0x850 int m_iGameStatsId

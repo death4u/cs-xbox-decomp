@@ -17,7 +17,7 @@ GLOBAL(int, g_x37CA8C);
 GLOBAL(unsigned char, g_x55234C);
 GLOBAL(float, g_flTimeLimit);               /* 552A94 */
 GLOBAL(float, g_flResetTime);               /* 552A98 */
-GLOBAL(unsigned char, g_bNoRoundEndDelay);  /* 552A9C */
+
 GLOBAL(void *, g_pGameEvents);              /* 552A78: listeners for game events (training) */
 GLOBAL(cvar_c2_t *, g_pcvAutoCrosshair);    /* 5BDA54 */
 GLOBAL(cvar_c2_t *, g_pcvFlashlight);       /* 5BDA50 */
@@ -408,15 +408,6 @@ void CHalfLifeMultiplay_CleanUpMap(CHalfLifeMultiplay *self)
     else g_engfuncs.pfnPlaybackEvent(FEV_GLOBAL_RELIABLE, NULL, g_usResetDecals, 0, g_vecZero, g_vecZero, 0, 0, 0, 0, 0, 0);
 }
 
-/* queues a hint for the player's screen (at most 8) */
-static void HintMessage(CBasePlayer *player, const char *message, BOOL bIfAlive)
-{
-    if ((bIfAlive && !V_CBaseEntity_IsAlive(player)) || !player->m_bShowHints || player->m_iHintCount >= 8) return;
-    player->m_pszHints[player->m_iHintTail] = message;
-    player->m_iHintTail = (player->m_iHintTail + 1) % 8;
-    player->m_iHintCount++;
-}
-
 static void GiveC4To(CBasePlayer *player)
 {
     player->m_bHasC4 = TRUE;
@@ -628,21 +619,21 @@ void CHalfLifeMultiplay_CheckWinConditions(CHalfLifeMultiplay *self)
                 if (((CGrenade *)pBomb)->m_bIsC4 == TRUE && !((CGrenade *)pBomb)->m_bJustBlew) bActiveBomb = TRUE;
             if (bActiveBomb) return;   /* the bomb still has to be defused */
             TeamWins(self, CT, bNeededPlayers, self->m_iAccountCT + (self->m_bMapHasBombTarget ? REWARD_BOMB_EXPLODED_ELIMINATION : REWARD_ELIMINATION), "#CTs_Win", ROUND_CTS_WIN);
-            TerminateRound(WINSTATUS_CTS, g_bNoRoundEndDelay ? 0 : 5);
+            TerminateRound(WINSTATUS_CTS, g_bKilledByTeamChange ? 0 : 5);
             GameEvents_OnCTsWin();
             return;
         }
         if (NumAliveCT == 0 && NumDeadCT != 0) {
             TeamWins(self, TERRORIST, bNeededPlayers, self->m_iAccountTerrorist + (self->m_bMapHasBombTarget ? REWARD_BOMB_EXPLODED_ELIMINATION : REWARD_ELIMINATION),
                 "#Terrorists_Win", ROUND_TERRORISTS_WIN);
-            TerminateRound(WINSTATUS_TERRORISTS, g_bNoRoundEndDelay ? 0 : 5);
+            TerminateRound(WINSTATUS_TERRORISTS, g_bKilledByTeamChange ? 0 : 5);
             return;
         }
     } else if (NumAliveCT == 0 && NumAliveTerrorist == 0) {
         if (!Xbox_IsTraining()) {
             EndRoundMessage("#Round_Draw", ROUND_END_DRAW);
             Broadcast("rounddraw");
-            TerminateRound(WINSTATUS_DRAW, g_bNoRoundEndDelay ? 0 : 5);
+            TerminateRound(WINSTATUS_DRAW, g_bKilledByTeamChange ? 0 : 5);
             return;
         }
         if (g_iTrainingTeam == 1) {
@@ -1842,7 +1833,7 @@ void CHalfLifeMultiplay_DeathNotice(CHalfLifeMultiplay *self, CBasePlayer *pVict
     WRITE_BYTE(killer_index);                                               /* the killer */
     WRITE_BYTE(g_engfuncs.pfnIndexOfEdict(ENT(pVictim->pev)));              /* the victim */
     WRITE_BYTE(iGotHeadshot);                                               /* is killed headshot */
-    WRITE_BYTE(g_bNoRoundEndDelay != 0);
+    WRITE_BYTE(g_bKilledByTeamChange != 0);
     WRITE_STRING(killer_weapon_name);                                       /* what they were killed by (should this be a string?) */
     MESSAGE_END();
     /* this weapons from HL isn't it? */
