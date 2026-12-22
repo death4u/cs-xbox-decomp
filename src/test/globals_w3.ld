@@ -25,3 +25,4 @@ CC4_vtable = 0x35AAE8;
 CBasePlayerItem_FallThink = 0x137370;
 atof = 0x22C555;
 CSG552_vtable = 0x35AFF8;
+CTMP_vtable = 0x35A420;
