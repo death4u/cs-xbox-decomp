@@ -288,3 +288,67 @@ void Sequence_BakeDefaults(sequenceCommandLine_s *destination, sequenceCommandLi
     if (destination->listenerName) free(destination->listenerName);
     destination->listenerName = Seq_CopyString(source->listenerName);
 }
+
+static void Sequence_ReadString(char *dest)
+{
+    Sequence_SkipWhitespace();
+    Sequence_GetNameValueString(dest);
+}
+
+/* 01A350: Sequence_ReadCommandData (esi = commandLine) */
+void Sequence_ReadCommandData(int commandEnum, sequenceCommandLine_s *commandLine)
+{
+    char temp[1024];
+    switch (commandEnum) {
+    case SEQUENCE_COMMAND_PAUSE: commandLine->delay = Sequence_ReadFloat(); break;
+    case SEQUENCE_COMMAND_FIRETARGETS: Sequence_ReadQuotedString(temp); commandLine->fireTargetNames = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_KILLTARGETS: Sequence_ReadQuotedString(temp); commandLine->killTargetNames = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_TEXT: Sequence_ReadQuotedString(temp); commandLine->clientMessage.pMessage = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_SOUND: Sequence_ReadString(temp); commandLine->soundFileName = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_GOSUB: Sequence_ReadString(temp); commandLine->clientMessage.pName = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_SENTENCE: Sequence_ReadString(temp); commandLine->sentenceName = Seq_CopyString(temp); break;
+    case SEQUENCE_COMMAND_REPEAT: commandLine->repeatCount = Sequence_ReadInt(); break;
+    case SEQUENCE_MODIFIER_EFFECT:
+        commandLine->clientMessage.effect = Sequence_ReadInt();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_EFFECT_BIT; break;
+    case SEQUENCE_MODIFIER_POSITION:
+        commandLine->clientMessage.x = Sequence_ReadFloat();
+        commandLine->clientMessage.y = Sequence_ReadFloat();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_POSITION_BIT; break;
+    case SEQUENCE_MODIFIER_COLOR:
+        commandLine->clientMessage.r1 = Sequence_ReadInt();
+        commandLine->clientMessage.g1 = Sequence_ReadInt();
+        commandLine->clientMessage.b1 = Sequence_ReadInt();
+        commandLine->clientMessage.a1 = 255;
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_COLOR_BIT; break;
+    case SEQUENCE_MODIFIER_COLOR2:
+        commandLine->clientMessage.r2 = Sequence_ReadInt();
+        commandLine->clientMessage.g2 = Sequence_ReadInt();
+        commandLine->clientMessage.b2 = Sequence_ReadInt();
+        commandLine->clientMessage.a2 = 255;
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_COLOR2_BIT; break;
+    case SEQUENCE_MODIFIER_FADEIN:
+        commandLine->clientMessage.fadein = Sequence_ReadFloat();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_FADEIN_BIT; break;
+    case SEQUENCE_MODIFIER_FADEOUT:
+        commandLine->clientMessage.fadeout = Sequence_ReadFloat();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_FADEOUT_BIT; break;
+    case SEQUENCE_MODIFIER_HOLDTIME:
+        commandLine->clientMessage.holdtime = Sequence_ReadFloat();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_HOLDTIME_BIT; break;
+    case SEQUENCE_MODIFIER_FXTIME:
+        commandLine->clientMessage.fxtime = Sequence_ReadFloat();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_FXTIME_BIT; break;
+    case SEQUENCE_MODIFIER_SPEAKER:
+        Sequence_ReadString(temp); commandLine->speakerName = Seq_CopyString(temp);
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_SPEAKER_BIT; break;
+    case SEQUENCE_MODIFIER_LISTENER:
+        Sequence_ReadString(temp); commandLine->listenerName = Seq_CopyString(temp);
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_LISTENER_BIT; break;
+    case SEQUENCE_MODIFIER_TEXTCHANNEL:
+        commandLine->textChannel = Sequence_ReadInt();
+        commandLine->modifierBitField |= SEQUENCE_MODIFIER_TEXTCHANNEL_BIT; break;
+    default:
+        Sys_Error("Internal error caused by line %d of %s.seq: unknown command enum = %d\n", g_lineNum, g_sequenceParseFileName, commandEnum);
+    }
+}

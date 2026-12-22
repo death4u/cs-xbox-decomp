@@ -60,9 +60,22 @@ def strings_out(u, addrs):
     pass
 # outputs: the destination with its speaker/listener pointers (same heap state in both runs -> same addresses), and
 # the strings they point to are compared through the heap block area via the pointers being equal
-DEST = [(CL1, 0x5C, 'bytes'), (SCRATCH + 0xC000, 0x40, 'bytes')]
+DEST = [(CL1, 0x5C, 'bytes'), (SCRATCH + 0xC000, 0x200, 'bytes')]
 CASES += [
     dict(orig=0x019B20, new='Sequence_ResetDefaults', args=_defaults, orig_regs={'esi': 0, 'edi': 1}, out=DEST, n=200),
     dict(orig=0x019C40, new='Sequence_WriteDefaults', args=lambda r, u: _defaults(r, u, False)[::-1], orig_regs={'esi': 0, 'edi': 1}, out=DEST, n=200),
     dict(orig=0x019D50, new='Sequence_BakeDefaults', args=lambda r, u: _defaults(r, u, False), orig_regs={'ebx': 0}, out=DEST, n=200),
 ]
+def num(r, f): return '%.3f' % r.uniform(-5, 5) if f else str(r.randrange(-300, 300))
+ARGS = {0: 'f', 1: 'q', 2: 'q', 3: 'q', 4: 's', 5: 's', 6: 's', 7: 'i', 12: 'i', 13: 'ff', 14: 'iii', 15: 'iii', 16: 'f', 17: 'f', 18: 'f', 19: 'f', 20: 's', 21: 's', 22: 'i'}
+def _rcd(r, u):
+    patch_heap(u)
+    cmd = r.choice(list(ARGS)); parts = []
+    for k in ARGS[cmd]:
+        if k == 'q': parts.append('"' + rstr(r, NV + ' ', 1, 20) + '"')
+        elif k == 's': parts.append(rstr(r, NV, 1, 15))
+        else: parts.append(num(r, k == 'f'))
+    setscan(u, ''.join(rstr(r, ' \t\n', 1, 3) + p for p in parts) + ' x')
+    u.mem_write(CL1, bytes(r.randrange(256) for _ in range(0x5C)))
+    return [cmd, CL1]
+CASES += [dict(orig=0x01A350, new='Sequence_ReadCommandData', args=_rcd, orig_regs={'esi': 1}, out=SCAN + DEST, n=400)]
