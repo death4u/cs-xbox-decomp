@@ -79,6 +79,7 @@ def run_case(m, c, rng):
     return bad
 def main():
     elf = ROOT + '/build/decomp.elf'; m = Machine(elf); total = 0
+    sys.path.insert(0, ROOT + "/tests")
     tests = sys.argv[1:] or sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
     for t in tests:
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
