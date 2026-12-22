@@ -229,3 +229,6 @@ CASES += weapon_basics('CSG552', 0x1C3260, 0x1C33E0, 0x1C3440, 0x1C3490, 0x1C3A2
     maxspeed(0x1C3A00, 'CSG552_GetMaxSpeed')]
 
 CASES += weapon_basics('CTMP', 0x1C3A80, 0x1C3BC0, 0x1C3C20, 0x1C3C70, 0x1C4130, 0x1C3B00) + rifle('CTMP', 0x1C3CC0, 0x1C3D00, 0x1C40D0)
+
+CASES += weapon_basics('CShieldGun', 0x1C4190, 0x1C4320, 0x1C4390, 0x1C43F0, 0x1C4AC0, 0x1C4210) + [
+    std(0x1C4A10, 'CShieldGun_Reload', fire_caller, ret=None), std(0x1C4A70, 'CShieldGun_WeaponIdle', grenade, ret=None)]

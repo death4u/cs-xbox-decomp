@@ -182,7 +182,9 @@ typedef struct CBasePlayer {
     int m_iWeaponVolume;        /* 3EC */
     PADTO(0x3F0, 0x3F4);
     int m_iWeaponFlash;         /* 3F4 */
-    PADTO(0x3F8, 0x5E0);
+    PADTO(0x3F8, 0x5D8);
+    int m_iXbox5D8;             /* 5D8: flags; 0x40 cleared when the shield gun is deployed */
+    PADTO(0x5DC, 0x5E0);
     int m_iFOV;                 /* 5E0 */
     PADTO(0x5E4, 0x620);
     int m_rgAmmo[32];           /* 620 */
@@ -484,6 +486,7 @@ static inline void Q_strcpy(char *d, const char *s) { while ((*d++ = *s++)) ; }
 #define WPNSTATE_M4A1_SILENCED 4
 #define WPNSTATE_ELITE_LEFT 8
 #define WPNSTATE_FAMAS_BURST_MODE 16
+#define WPNSTATE_SHIELD_DRAWN 32
 static inline xreal Length2D(const float *v) { return sqrt((xreal)v[0] * v[0] + (xreal)v[1] * v[1]); }
 
 /* LINK_ENTITY_TO_CLASS: the entity factory of a class (pev in eax in the original) */
