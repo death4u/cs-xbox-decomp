@@ -16,5 +16,8 @@ CASES += weapon_basics('CFamas', 0x1C73C0, 0x1C75A0, 0x1C7600, 0x1C7660, 0x1C7D2
     std(0x1C7CB0, 'CFamas_Reload', reload_zoom, ret=None),
 ]
 
+CASES += weapon_basics('CM4A1', 0x1C7D80, 0x1C7F80, 0x1C7FE0, 0x1C8060, 0x1C8900, 0x1C7E00) + rifle('CM4A1', 0x1C8160, 0x1C8270, 0x1C8820) + [
+    std(0x1C80D0, 'CM4A1_SecondaryAttack', grenade, ret=None), std(0x1C8890, 'CM4A1_WeaponIdle', grenade, ret=None)]
+
 _only = os.environ.get('ONLY')
-if _only: CASES = [c for c in CASES if any(k in c.get('name', c['new']) for k in _only.split(','))]
+if _only: CASES = [c for c in CASES if any(k.lower() in c.get('name', c['new']).lower() for k in _only.split(','))]
