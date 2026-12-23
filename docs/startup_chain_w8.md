@@ -257,3 +257,25 @@ not yet: hashpak.c 0590B0 HPAK_GetDataPointer, 059D80 HPAK_RemoveLump, 05A380 HP
 0x03B000-0x047000.
 Test helpers (tests/w34util.py): FakeFS (a fake IFileSystem over a dict, writes recorded in WBUF), Heap (bump allocator for 22D86A/22C609 away from the
 scratch log: w4's heap at 0C00C000 overlaps the log).
+## w38: rest of hashpak.c, Host_Shutdown, CM_CalcPAS, leftovers (src/engine/hashpak_w38.c, host_w38.c, cmodel_w38.c, delta_w38.c, crc_w38.c, md5_w38.c, common_w38.c, cl_events_w38.c; header w38.h (includes w34.h); tests/test_{hashpak,host,cmodel,delta,common,cl_events}_w38.py; helpers tests/w38util.py (Heap38: w34's heap, malloc fails above a size); thunks tests/w38_thunks.py)
+done (all difftest-verified):
+- hashpak.c: 0590B0 HPAK_GetDataPointer, 059D80 HPAK_RemoveLump (the Xbox build takes the pak name from Cmd_Argv(1), pakname is only checked; temp file "w+b"),
+  05A380 HPAK_ResourceForIndex (ecx = index; cmd_source must be src_command), 05A5E0 HPAK_ResourceForHash, 05A880 HPAK_List_f, 05ABA0 HPAK_CreatePak (fp leaks on an MD5
+  mismatch), 05AFB0 HPAK_Remove_f, 05B0F0 HPAK_Validate_f, 05B580 HPAK_Extract_f ("Unable to extract data, size invalid:  %s" gets an int: sic).
+  An empty Cmd_Argv(1) makes the original COM_DefaultExtension (03EF20) walk backwards off the buffer: the tests always give a name.
+- host.c: 05DDA0 Host_Shutdown (SV_ServerShutdown, Cmd/Cvar_Shutdown, SV_DeallocateDynamicData, CM_FreePAS, Draw_Shutdown, Draw_DecalShutdown, W_Shutdown, Log_Close,
+  DELTA_Shutdown, Key_Shutdown inlined; 5EF138 = the auth-state hook, called for 5E13A0 and 128 states at 5E13E0; 5EF12C called on a dedicated server),
+  065130 V_DrawCrosshair (VGui_ViewportPaintBackground: the crosshair where viewangles + cl_crosshairangle point; ScreenTransform 087D20 eax/ecx, DrawCrosshair 022AB0).
+- cmodel.c: 03D040 CM_CalcPAS (first tries D:\cstrike\<model name>.pas in the language archive *g_pLangFile: SXWad_EntrySize/OpenEntry/Read (callee-pop!), then
+  SXWad_CloseEntry inlined; else the GoldSrc PVS/PAS computation).
+- delta.c: 044F60 DELTA_ClearEncoders, 045770 DELTA_ClearDefinitions, 046000 DELTA_ClearRegistrations (DELTA_FreeDescription inlined), 043DA0 DELTA_FindField (eax),
+  043F00 DELTA_SetField, 043F20 DELTA_UnsetField, 043F40 DELTA_SetFieldByIndex, 043F60 DELTA_UnsetFieldByIndex.
+- crc.c: 040EE0 CRC32_Init, 040EF0 CRC32_Final, 040F00 CRC32_ProcessByte (crc32table 328BD8). md5.c: 0411F0 MD5Init (eax). common.c: 03F430 COM_FixSlashes (eax),
+  03F450 COM_CreatePath (edi).
+- event API (event_api_t): 046360 EV_StopSound, 046390 EV_FindModelIndex, 0463E0 EV_LocalPlayerDucking, 0463F0 EV_LocalPlayerViewheight, 046410 EV_LocalPlayerBounds,
+  046470 EV_IndexFromTrace, 046490 EV_GetPhysent, 0464C0 EV_SetUpPlayerPrediction, 0464D0 EV_SetTraceHull, 046550 EV_IsLocalEngine (renamed: the client dll has a
+  free function EV_IsLocal 1BBA20 and the Vita build links both), 046570 EV_WeaponAnimation.
+Test isolation: Host_Shutdown's test stubs w38's own DELTA_Clear* by symbol too (W8Stubs.own).
+not yet: 046290 EV_PlaySound (next in the event API), 0465E0.. rest of the event API, 040330/040240 CRC32_ProcessBuffer, 041220 MD5Update, 041320 MD5Final,
+041400 MD5Transform, 041C70, DELTA 044FA0-0459F0/045DA0/045F70/046150, then 0x012000-0x024000 (DetailTexture 014040.., NewWater, R_DrawSurfaceVerticesUP 015BC0,
+profile save, sequence.c, STL) and the console area 040650.
