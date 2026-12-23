@@ -6,3 +6,4 @@ sv_oldtime = 0x5EF7D8;
 key_dest_menu = 0x551DF0;
 sv_stats_time = 0x551F70;
 sv_lastcmdtimereset = 0x551F68;
+host_client_w18 = 0x6CDFEC;

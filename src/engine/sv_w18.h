@@ -6,6 +6,22 @@
 #include "sv_game_w6.h"
 #include "w18_test_redirect.h"   /* last: undoes earlier redirects of the functions w18 defines */
 
+typedef struct { int type; unsigned char ip[4]; unsigned char ipx[10]; unsigned short port; } w18_netadr_t;   /* 0x14 */
+#define NA_LOOPBACK 1
+#define NA_IP 3
+/* NET_CompareAdr as the compiler inlines it (loopback, or IP by its 4 bytes and the port) */
+static inline int NET_CompareAdrInline(const w18_netadr_t *a, const w18_netadr_t *b)
+{
+    if (a->type != b->type)
+        return 0;
+    if (a->type == NA_LOOPBACK)
+        return 1;
+    if (a->type == NA_IP && a->ip[0] == b->ip[0] && a->ip[1] == b->ip[1] && a->ip[2] == b->ip[2] && a->ip[3] == b->ip[3]
+        && a->port == b->port)
+        return 1;
+    return 0;
+}
+
 typedef struct w18_client_s {
     qboolean active;                /* +000 */
     qboolean spawned;               /* +004 */
@@ -13,9 +29,17 @@ typedef struct w18_client_s {
     qboolean connected;             /* +00C */
     qboolean uploading;             /* +010 */
     qboolean hasusrmsgs;            /* +014 */
-    PADTO(0x018, 0x07C);
+    PADTO(0x018, 0x020);
+    int netchan_sock;               /* +020 netchan (netchan_t) */
+    w18_netadr_t netchan_remote_address;   /* +024 */
+    PADTO(0x038, 0x05C);
+    int netchan_incoming_sequence;  /* +05C */
+    PADTO(0x060, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
-    PADTO(0x090, 0x2548);
+    PADTO(0x090, 0x1FFC);
+    int netchan_incomingready[2];   /* +1FFC */
+    char netchan_incomingfilename[260];   /* +2004 */
+    PADTO(0x2108, 0x2548);
     qboolean fakeclient;            /* +2548 */
     PADTO(0x254C, 0x2550);
     usercmd_t lastcmd;              /* +2550 */
@@ -28,7 +52,9 @@ typedef struct w18_client_s {
     PADTO(0x25A8, 0x25B8);
     double svtimebase;              /* +25B8 */
     sizebuf_t datagram;             /* +25C0 */
-    PADTO(0x25D4, 0x3598);
+    PADTO(0x25D4, 0x3590);
+    qboolean send_message;          /* +3590 */
+    PADTO(0x3594, 0x3598);
     void *frames;                   /* +3598 */
     PADTO(0x359C, 0x4B9C);
     edict_t *edict;                 /* +4B9C */
@@ -49,4 +75,22 @@ GLOBAL(cvar_t, clockwindow);                /* 378788 */
 GLOBAL(double, sv_lastcmdtimereset);        /* 551F68 (SV_CheckCmdTimes' static lastreset) */
 GLOBAL(double, realtime);                   /* 6CE040 */
 void SV_CheckCmdTimes(void);                /* 0A1BD0 */
+GLOBAL(w18_netadr_t, net_from);             /* 6BA5E0 */
+GLOBAL(byte *, net_message_data);           /* 6BA588 net_message.data */
+GLOBAL(int, msg_readcount);                 /* 748404 */
+GLOBAL(int, msg_badread);                   /* 748524 */
+GLOBAL(float, gGlobalVariables_frametime);  /* 63B004 gGlobalVariables.frametime */
+GLOBAL(double, host_frametime);             /* 6CE0E0 */
+GLOBAL(w18_client_t *, host_client_w18);    /* 6CDFEC host_client */
+#define NS_SERVER 1
+int NET_GetPacket(int sock);                /* 06C7C0 */
+int SV_FilterPacket(void);                  /* 09C4D0 */
+void SV_SendBan(void);                      /* 09C590 */
+void SV_ConnectionlessPacket(void);         /* 09BE50 */
+int Netchan_Process(void *chan);            /* 06A2C0 */
+int Netchan_CopyNormalFragments(void *chan);   /* 06AD60 */
+int Netchan_CopyFileFragments(void *chan);  /* 06AE40 */
+void SV_ExecuteClientMessage(w18_client_t *cl);   /* 0ABEC0 (esi = cl) */
+void SV_ProcessFile(w18_client_t *cl, char *filename);   /* 09C280 */
+void SV_ReadPackets(void);                  /* 09C680 */
 #endif

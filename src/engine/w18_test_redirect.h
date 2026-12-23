@@ -4,7 +4,18 @@
 #undef Host_Speeds
 #undef SV_CheckCmdTimes
 #undef SV_Frame
+#undef SV_ReadPackets
 #undef SV_ReadPacketsIdle
+#undef SV_ExecuteClientMessage
+#define SV_ExecuteClientMessage w18o_SV_ExecuteClientMessage
+#undef Netchan_Process
+#define Netchan_Process w18o_Netchan_Process
+#undef Netchan_CopyNormalFragments
+#define Netchan_CopyNormalFragments w18o_Netchan_CopyNormalFragments
+#undef Netchan_CopyFileFragments
+#define Netchan_CopyFileFragments w18o_Netchan_CopyFileFragments
+#undef SV_ProcessFile
+#define SV_ProcessFile w18o_SV_ProcessFile
 #undef Sys_FloatTime
 #define Sys_FloatTime w18o_Sys_FloatTime
 #undef NET_GetPacket
@@ -13,10 +24,10 @@
 #define SV_FilterPacket w18o_SV_FilterPacket
 #undef SV_SendBan
 #define SV_SendBan w18o_SV_SendBan
+#undef SV_ConnectionlessPacket_A1B00
+#define SV_ConnectionlessPacket_A1B00 w18o_SV_ConnectionlessPacket_A1B00
 #undef SV_ConnectionlessPacket
 #define SV_ConnectionlessPacket w18o_SV_ConnectionlessPacket
-#undef SV_ReadPackets
-#define SV_ReadPackets w18o_SV_ReadPackets
 #undef SV_Physics
 #define SV_Physics w18o_SV_Physics
 #undef SV_096DA0

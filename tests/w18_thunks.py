@@ -8,11 +8,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('SV_ExecuteClientMessage', 0x0ABEC0, ['esi'], False),
 ]
 # plain cdecl originals
 C = [
+    ('Netchan_Process', 0x06A2C0), ('Netchan_CopyNormalFragments', 0x06AD60), ('Netchan_CopyFileFragments', 0x06AE40),
+    ('SV_ProcessFile', 0x09C280),
     ('Sys_FloatTime', 0x0AC240), ('NET_GetPacket', 0x06C7C0), ('SV_FilterPacket', 0x09C4D0), ('SV_SendBan', 0x09C590),
-    ('SV_ConnectionlessPacket', 0x0A1B00), ('SV_CheckCmdTimes', 0x0A1BD0), ('SV_ReadPackets', 0x09C680),
+    ('SV_ConnectionlessPacket_A1B00', 0x0A1B00), ('SV_ConnectionlessPacket', 0x09BE50), ('SV_CheckCmdTimes', 0x0A1BD0), ('SV_ReadPackets', 0x09C680),
     ('SV_Physics', 0x0A6470), ('SV_096DA0', 0x096DA0), ('SV_RequestMissingResourcesFromClients', 0x0A7C50),
     ('SV_0B6F20', 0x0B6F20), ('SV_CheckTimeouts', 0x09C860), ('SV_0A6FF0', 0x0A6FF0),
     ('SV_SendClientMessages', 0x09E3F0), ('SV_094F00', 0x094F00),

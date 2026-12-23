@@ -96,7 +96,7 @@ void SV_ReadPacketsIdle(void)
         if (SV_FilterPacket())
             SV_SendBan();
         else if (*(int *)net_message_data == -1)
-            SV_ConnectionlessPacket();
+            SV_ConnectionlessPacket_A1B00();
     }
 }
 

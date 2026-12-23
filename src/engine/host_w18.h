@@ -37,7 +37,7 @@ double Sys_FloatTime(void);                 /* 0AC240 */
 int NET_GetPacket(int sock);                /* 06C7C0 */
 int SV_FilterPacket(void);                  /* 09C4D0 */
 void SV_SendBan(void);                      /* 09C590 */
-void SV_ConnectionlessPacket(void);         /* 0A1B00 */
+void SV_ConnectionlessPacket_A1B00(void);   /* 0A1B00 */
 void SV_CheckCmdTimes(void);                /* 0A1BD0 */
 void SV_ReadPackets(void);                  /* 09C680 */
 void SV_Physics(void);                      /* 0A6470 (w1) */
