@@ -26,3 +26,19 @@ def filtertime(r, u):
 CASES = [
     dict(orig=0x05CD00, new='Host_FilterTime', args=filtertime, ret='eax', out=[(0x6CE040, 8, 'bytes'), (0x6CDFF0, 8, 'bytes'), (0x6CE0E0, 8, 'bytes')], n=2000),
 ]
+from w5util import patch_printf, PRINTOUT, patch_reglog
+TIMES = SCRATCH + 0x100
+EDICTS = SCRATCH + 0x1000
+def speeds(r, u):
+    t = r.uniform(0, 1000); ts = []
+    for i in range(6):
+        ts.append(t); t += r.choice([0.0, 1e-5, r.uniform(0, 0.02), r.uniform(0, 0.2)])
+    u.mem_write(TIMES, D(*ts))
+    cvar(u, 0x377D98, r.choice([0.0, 1.0, 1.0])); cvar(u, 0x3718F0, r.choice([0.0, 1.0]))
+    n = r.randrange(0, 20); u.mem_write(0x62B418, I(n)); u.mem_write(0x62B420, I(EDICTS))
+    for i in range(n): u.mem_write(EDICTS + 0x318 * i, I(r.choice([0, 1])))
+    patch_printf(u); patch_reglog(u, 0x022170, 1)
+    return [TIMES]
+CASES += [
+    dict(orig=0x05CFF0, new='Host_Speeds', args=speeds, orig_regs={'esi': 0}, out=PRINTOUT, n=500),
+]

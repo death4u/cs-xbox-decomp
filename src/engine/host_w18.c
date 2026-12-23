@@ -54,3 +54,33 @@ int Host_FilterTime(float time)
         host_frametime = 0.001;
     return 1;
 }
+
+/* 05CFF0: Host_Speeds
+ * time[0..5]: the time stamps Host_RunFrame takes around each stage (esi = time) */
+void Host_Speeds(double *time)
+{
+    float pass1, pass2, pass3, pass4, pass5;
+    xreal p5, frameTime, fps;
+    int i, ent_count;
+    pass1 = (time[1] - time[0]) * 1000.0;
+    pass2 = (time[2] - time[1]) * 1000.0;
+    pass3 = (time[3] - time[2]) * 1000.0;
+    pass4 = (time[4] - time[3]) * 1000.0;
+    p5 = ((xreal)time[5] - time[4]) * 1000.0;
+    pass5 = p5;
+    frameTime = (p5 + pass4 + pass3 + pass2 + pass1) * 0.001;
+    if (frameTime < 0.0001)
+        fps = 999.0;
+    else
+        fps = 1.0 / frameTime;
+    if (host_speeds.value != 0.0f) {
+        ent_count = 0;
+        for (i = 0; i < sv_num_edicts; i++)
+            if (!*(int *)(sv_edicts + i * 0x318))
+                ent_count++;
+        Con_Printf("%3i fps -- host(%3.0f) sv(%3.0f) cl(%3.0f) gfx(%3.0f) snd(%3.0f) ents(%d)\n", Q_ftol(fps),
+                   (double)pass1, (double)pass2, (double)pass3, (double)pass4, (double)pass5, ent_count);
+    }
+    if (cl_gg.value != 0.0f)
+        CL_GGSpeeds((float)time[3]);
+}

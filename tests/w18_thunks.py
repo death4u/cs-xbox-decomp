@@ -11,6 +11,7 @@ T = [
 ]
 # plain cdecl originals
 C = [
+    ('Con_Printf', 0x040790), ('CL_GGSpeeds', 0x022170),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
