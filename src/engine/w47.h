@@ -157,7 +157,7 @@ void Draw_CacheWadInit(const char *name, int cacheMax, w20_cachewad_t *wad);
 void Draw_Texels_f(void);
 
 void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
-int HPAK_GetDataPointer(const char *pakname, void *pResource, byte **pbuffer, int *bufsize);   /* 0590B0 */
+int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);   /* 0590B0 */
 int CustomDecal_Validate(void *raw, int nFileSize);
 
 int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax) */

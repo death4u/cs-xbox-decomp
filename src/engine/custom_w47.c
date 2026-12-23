@@ -24,8 +24,9 @@ int SV_HeadnodeVisible(int *node, const byte *visbits, int *visframe)
 
 /* 03D500: COM_ClearCustomizationList - frees the customizations after pHead (and a decal's wad, removing its
  * decals from the world if asked and connected) */
-void COM_ClearCustomizationList(w47_customization_t *pHead, int bCleanDecals)
+void COM_ClearCustomizationList(void *pHead_, int bCleanDecals)
 {
+    w47_customization_t *pHead = pHead_;
     w47_customization_t *pCurrent = pHead->pNext, *pNext;
     w20_cachewad_t *pWad;
     w34_cachepic_t *pic;
@@ -76,7 +77,7 @@ int COM_CreateCustomization(w47_customization_t *pListHead, byte *pResource, int
     }
     pCust->bInUse = 1;
     if (flags & 1) {   /* FCUST_FROMHPAK */
-        if (!HPAK_GetDataPointer("custom.hpk", pResource, (byte **)&pCust->pBuffer, 0)) {
+        if (!HPAK_GetDataPointer("custom.hpk", (w34_resource_t *)pResource, (byte **)&pCust->pBuffer, 0)) {
             bError = 1;
             goto done;
         }
