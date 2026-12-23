@@ -14,3 +14,4 @@ PROVIDE(XNetGetTitleXnAddr = 0x26304B);
 PROVIDE(ws_getsockname = 0x263091);
 PROVIDE(ws_select = 0x2630C8);
 PROVIDE(ws_inet_addr = 0x263E18);
+g_deltaregistry = 0x551944;
