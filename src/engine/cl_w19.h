@@ -42,7 +42,7 @@ int CL_DriftInterpAmount(int goal);
 void CL_ComputeClientInterpAmount(short *lerp_msec);
 
 /* user messages (cl_parse) */
-void DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
+int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
 void CL_HudMessage(const char *msg);
 /* the client dll's hull sizes (cldll_func_t.pClientGetHullBounds, 7D6D20) */
 typedef int (*pfnGetHullBounds_t)(int hullnumber, float *mins, float *maxs);
