@@ -9,3 +9,4 @@ PROVIDE(XInputOpen = 0x319436);
 PROVIDE(XInputGetCapabilities = 0x319498);
 PROVIDE(XInputGetState = 0x319670);
 g_DefaultProfile = 0x3288E8;
+g_bXboxUILauncher = 0x55230D;

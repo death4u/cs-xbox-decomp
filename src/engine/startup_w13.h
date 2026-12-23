@@ -16,6 +16,7 @@ DWORD WINAPI XCreateSaveGame(const char *root, const WCHAR *name, DWORD disposit
 HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
 DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
 DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
+void Cmd_AddCommand(const char *name, void (*fn)(void));
 #endif
 void *memcpy(void *d, const void *s, w8_size_t n);
 
@@ -84,4 +85,59 @@ void Input_Init(void *state);                                   /* 0BD7E0 (stdca
 GLOBAL(const byte, g_DefaultProfile[PROFILE_SIZE]);  /* 3288E8 */
 int Profile_LoadCurrent(void);                       /* 019820: 0 = ok, 1 = no file, 2 = bad file */
 int Profile_LoadData(byte *profile);                 /* 0191F0 (ebx = profile): 0 = ok, 1 = no save game, 2 = bad (defaults) */
+
+/* the launcher UI (the Xbox front end's menu scripts call these commands) */
+GLOBAL(byte, g_bXboxUILauncher);   /* 55230D */
+void XboxUI_InitLauncher(void);    /* 0E4980 */
+/* the commands (XUI_Nop is the empty function 1141E0 that several share) */
+void XUI_StartScreenSimulate(void);                     /* 0E1A70 */
+void XUI_MainMenuSimulate(void);                        /* 0E1BC0 */
+void XUI_PrintProfileName(void);                        /* 0E1AC0 */
+void XUI_PlayCredits(void);                             /* 0E1BF0 */
+void XUI_LaunchTrainingMap(void);                       /* 0E18B0 */
+void XUI_Nop(void);                                     /* 1141E0 */
+void XUI_SinglePlayerMatchOptionsAccept(void);          /* 0E1C70 */
+void XUI_SinglePlayerMatchOptionsReset(void);           /* 0E1CC0 */
+void XUI_SinglePlayerMatchOptionsSimulate(void);        /* 0E1D10 */
+void XUI_SinglePlayerMatchCustomOptionsReset(void);     /* 0E1D90 */
+void XUI_SinglePlayerMatchCustomOptionsSimulate(void);  /* 0E1DE0 */
+void XUI_SinglePlayerMatchBotOptionsRecord(void);       /* 0E1FB0 */
+void XUI_SinglePlayerMatchBotOptionsRestore(void);      /* 0E2000 */
+void XUI_SinglePlayerMatchBotOptionsReset(void);        /* 0E2050 */
+void XUI_SetCurrentOnlineOptions(void);                 /* 0E6170 */
+void XUI_ControllerSetupSimulate(void);                 /* 0E20A0 */
+void XUI_ControllerOptionsSimulate(void);               /* 0E45E0 */
+void XUI_SinglePlayerStartSession(void);                /* 0E2270 */
+void XUI_LocalServerOptionsAccept(void);                /* 0E2620 */
+void XUI_LocalServerOptionsReset(void);                 /* 0E2670 */
+void XUI_LocalServerOptionsSimulate(void);              /* 0E26C0 */
+void XUI_LocalServerCustomOptionsReset(void);           /* 0E2900 */
+void XUI_LocalServerCustomOptionsSimulate(void);        /* 0E2950 */
+void XUI_SystemLinkStartSession(void);                  /* 0E2D20 */
+void XUI_SystemLinkEndSession(void);                    /* 0E6370 */
+void XUI_LocalServerBrowseServersSimulate(void);        /* 0E3040 */
+void XUI_LiveMainScreenSimulate(void);                  /* 0E3930 */
+void XUI_LiveServerOptionsInit(void);                   /* 0E3960 */
+void XUI_LiveServerOptionsAccept(void);                 /* 0E3A50 */
+void XUI_LiveServerOptionsReset(void);                  /* 0E3AA0 */
+void XUI_LiveServerOptionsSimulate(void);               /* 0E3B00 */
+void XUI_LiveServerQOSSimulate(void);                   /* 0E3EA0 */
+void XUI_LiveServerCustomOptionsReset(void);            /* 0E3EC0 */
+void XUI_LiveServerCustomOptionsSimulate(void);         /* 0E3F10 */
+void XUI_LiveOptiMatchOptionsInit(void);                /* 0E4340 */
+void XUI_LiveOptiMatchOptionsAccept(void);              /* 0E41E0 */
+void XUI_LiveOptiMatchOptionsReset(void);               /* 0E4350 */
+void XUI_LiveOptiMatchOptionsSimulate(void);            /* 0E43F0 */
+void XUI_LivePlayersListSimulate(void);                 /* 0E44D0 */
+void XUI_LiveLeaderboardOptionsInit(void);              /* 0E4570 */
+void XUI_LiveLeaderboardOptionsAccept(void);            /* 0E4580 */
+void XUI_LiveLeaderboardDisplayInit(void);              /* 0E4650 */
+void XUI_LiveLeaderboardDisplayTop(void);               /* 0E48B0 */
+void XUI_LiveLeaderboardDisplayFindMe(void);            /* 0E48D0 */
+void XUI_LiveLeaderboardDisplayDetails(void);           /* 0E48F0 */
+void XUI_LiveLeaderboardDisplayStop(void);              /* 0E4910 */
+void XUI_LiveLeaderboardDisplayPageUp(void);            /* 0E4930 */
+void XUI_LiveLeaderboardDisplayPageDown(void);          /* 0E4950 */
+void XUI_LiveLeaderboardDisplaySimulate(void);          /* 0E4970 */
+void XUI_LiveBrowseServersSimulate(void);               /* 0E40E0 */
 #endif

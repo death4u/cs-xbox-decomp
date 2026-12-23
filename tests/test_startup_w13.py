@@ -136,3 +136,9 @@ def _profdata(r, u):
     filesys(r, u, data, st)
     return [P]
 CASES.append(dict(orig=0x0191F0, new='Profile_LoadData', args=_profdata, orig_regs={'ebx': 0}, ret='eax', out=[(OUT + 0x400, 0x152, 'bytes'), logout(24)], n=400))
+# ---- launcher UI
+def _uilaunch(r, u):
+    st = W8Stubs(u); u.mem_write(0x55230D, bytes([r.randrange(256)]))
+    st.add(0x03C760, ['s0$', 's1'])
+    return []
+CASES.append(dict(orig=0x0E4980, new='XboxUI_InitLauncher', args=_uilaunch, out=[(0x55230D, 1, 'bytes'), logout(0x58)], n=3))

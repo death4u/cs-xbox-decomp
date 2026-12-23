@@ -144,3 +144,63 @@ defaults:
     memcpy(profile, g_DefaultProfile, PROFILE_SIZE);
     return 2;
 }
+
+/* 0E4980: XboxUI_InitLauncher (the front end's commands; the ones of features the Xbox build dropped do nothing) */
+void XboxUI_InitLauncher(void)
+{
+    g_bXboxUILauncher = 1;
+    Cmd_AddCommand("StartScreenSimulate", XUI_StartScreenSimulate);
+    Cmd_AddCommand("MainMenuSimulate", XUI_MainMenuSimulate);
+    Cmd_AddCommand("PrintProfileName", XUI_PrintProfileName);
+    Cmd_AddCommand("PlayCredits", XUI_PlayCredits);
+    Cmd_AddCommand("LaunchTrainingMap", XUI_LaunchTrainingMap);
+    Cmd_AddCommand("ResetProfileTrainingMode", XUI_Nop);
+    Cmd_AddCommand("SinglePlayerMatchOptionsAccept", XUI_SinglePlayerMatchOptionsAccept);
+    Cmd_AddCommand("SinglePlayerMatchOptionsReset", XUI_SinglePlayerMatchOptionsReset);
+    Cmd_AddCommand("SinglePlayerMatchOptionsSimulate", XUI_SinglePlayerMatchOptionsSimulate);
+    Cmd_AddCommand("SinglePlayerMatchCustomOptionsReset", XUI_SinglePlayerMatchCustomOptionsReset);
+    Cmd_AddCommand("SinglePlayerMatchCustomOptionsSimulate", XUI_SinglePlayerMatchCustomOptionsSimulate);
+    Cmd_AddCommand("SinglePlayerMatchBotOptionsRecord", XUI_SinglePlayerMatchBotOptionsRecord);
+    Cmd_AddCommand("SinglePlayerMatchBotOptionsRestore", XUI_SinglePlayerMatchBotOptionsRestore);
+    Cmd_AddCommand("SinglePlayerMatchBotOptionsReset", XUI_SinglePlayerMatchBotOptionsReset);
+    Cmd_AddCommand("SetCurrentOnlineOptions", XUI_SetCurrentOnlineOptions);
+    Cmd_AddCommand("ControllerSetupSimulate", XUI_ControllerSetupSimulate);
+    Cmd_AddCommand("ControllerOptionsSimulate", XUI_ControllerOptionsSimulate);
+    Cmd_AddCommand("SinglePlayerStartSession", XUI_SinglePlayerStartSession);
+    Cmd_AddCommand("LocalServerOptionsAccept", XUI_LocalServerOptionsAccept);
+    Cmd_AddCommand("LocalServerOptionsReset", XUI_LocalServerOptionsReset);
+    Cmd_AddCommand("LocalServerOptionsSimulate", XUI_LocalServerOptionsSimulate);
+    Cmd_AddCommand("LocalServerCustomOptionsReset", XUI_LocalServerCustomOptionsReset);
+    Cmd_AddCommand("LocalServerCustomOptionsSimulate", XUI_LocalServerCustomOptionsSimulate);
+    Cmd_AddCommand("SystemLinkStartSession", XUI_SystemLinkStartSession);
+    Cmd_AddCommand("SystemLinkEndSession", XUI_SystemLinkEndSession);
+    Cmd_AddCommand("LocalServerBrowseServersSimulate", XUI_LocalServerBrowseServersSimulate);
+    Cmd_AddCommand("LiveMainScreenSimulate", XUI_LiveMainScreenSimulate);
+    Cmd_AddCommand("LiveServerOptionsInit", XUI_LiveServerOptionsInit);
+    Cmd_AddCommand("LiveServerOptionsAccept", XUI_LiveServerOptionsAccept);
+    Cmd_AddCommand("LiveServerOptionsReset", XUI_LiveServerOptionsReset);
+    Cmd_AddCommand("LiveServerOptionsSimulate", XUI_LiveServerOptionsSimulate);
+    Cmd_AddCommand("LiveServerQOSSimulate", XUI_LiveServerQOSSimulate);
+    Cmd_AddCommand("LiveServerCustomOptionsReset", XUI_LiveServerCustomOptionsReset);
+    Cmd_AddCommand("LiveServerCustomOptionsSimulate", XUI_LiveServerCustomOptionsSimulate);
+    Cmd_AddCommand("LiveOptiMatchOptionsInit", XUI_LiveOptiMatchOptionsInit);
+    Cmd_AddCommand("LiveOptiMatchOptionsAccept", XUI_LiveOptiMatchOptionsAccept);
+    Cmd_AddCommand("LiveOptiMatchOptionsReset", XUI_LiveOptiMatchOptionsReset);
+    Cmd_AddCommand("LiveOptiMatchOptionsSimulate", XUI_LiveOptiMatchOptionsSimulate);
+    Cmd_AddCommand("LivePlayersListSimulate", XUI_LivePlayersListSimulate);
+    Cmd_AddCommand("LiveLeaderboardOptionsInit", XUI_LiveLeaderboardOptionsInit);
+    Cmd_AddCommand("LiveLeaderboardOptionsAccept", XUI_LiveLeaderboardOptionsAccept);
+    Cmd_AddCommand("LiveLeaderboardDisplayInit", XUI_LiveLeaderboardDisplayInit);
+    Cmd_AddCommand("LiveLeaderboardDisplayTop", XUI_LiveLeaderboardDisplayTop);
+    Cmd_AddCommand("LiveLeaderboardDisplayFindMe", XUI_LiveLeaderboardDisplayFindMe);
+    Cmd_AddCommand("LiveLeaderboardDisplayDetails", XUI_LiveLeaderboardDisplayDetails);
+    Cmd_AddCommand("LiveLeaderboardDisplayStop", XUI_LiveLeaderboardDisplayStop);
+    Cmd_AddCommand("LiveLeaderboardDisplayPageUp", XUI_LiveLeaderboardDisplayPageUp);
+    Cmd_AddCommand("LiveLeaderboardDisplayPageDown", XUI_LiveLeaderboardDisplayPageDown);
+    Cmd_AddCommand("LiveLeaderboardDisplaySimulate", XUI_LiveLeaderboardDisplaySimulate);
+    Cmd_AddCommand("LiveLeaderboardResetAllBoardsOpen", XUI_Nop);
+    Cmd_AddCommand("LiveLeaderboardResetUserBoardsOpen", XUI_Nop);
+    Cmd_AddCommand("LiveLeaderboardResetUserBoardOpen", XUI_Nop);
+    Cmd_AddCommand("LiveBrowseServersSimulate", XUI_LiveBrowseServersSimulate);
+    Cmd_AddCommand("DoNothing", XUI_Nop);
+}
