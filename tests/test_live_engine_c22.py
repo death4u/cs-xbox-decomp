@@ -11,7 +11,7 @@ def online(e, at=None):
     for i in range(4): e.w(s + 0x24C + 40 * i, b'Tag%d' % i); e.wu(s + 0x25C + 40 * i, 0x70 + i, i, r.choice([0, 0, 0, 0x10000, 1])); e.wu(s + 0x268 + 40 * i, B(e, .7), B(e), B(e, .2))
     e.wu(s + 0x2EC, r.randrange(16), r.randrange(16)); e.wi(0x3852F8, r.randrange(4)); return s
 def _online(e): return [online(e)]
-def ui(e): quiet(e, 'ClientUI_Init', 'ClientUI_Command', 'S_Play2D', 'LiveMatch_ResetAll', 'LiveEngine_SetProperty', 'LiveEngine_Reboot', 'LiveEngineTask_Close', 'XOnlineTaskClose', 'LiveEngine_LogOff'); e.stub('UI_Localize', lambda a: wide(e, e.cs(a[0]).decode() if a[0] else '-')); e.stub('UI_LocalizeText', lambda a: wide(e, e.cs(a[0]).decode()))
+def ui(e): quiet(e, 'UI_CloseAll', 'ClientUI_Command', 'S_Play2D', 'LiveMatch_ResetAll', 'LiveEngine_SetProperty', 'LiveEngine_Reboot', 'LiveEngineTask_Close', 'XOnlineTaskClose', 'LiveEngine_LogOff'); e.stub('UI_Localize', lambda a: wide(e, e.cs(a[0]).decode() if a[0] else '-')); e.stub('UI_LocalizeText', lambda a: wide(e, e.cs(a[0]).decode()))
 def wide(e, t): k = 'W' + t; x = e.on.get(k) or e.on.setdefault(k, e.alloc(64)); e.h(x, *[ord(c) for c in t], 0); return x
 def _tasks(e): ui(e); a = e.alloc(0x400); e.wu(a, B(e) * 5, B(e) * 6, 3); e.wu(a + 0x308, B(e) * 5, B(e) * 6, 3); e.stub('XBFont_Destroy'); return [a]
 def _app(e): a = e.alloc(0x400); e.w(a, b'\xAA' * 0x3D8); return [a]
@@ -29,12 +29,12 @@ def _add(e):
     online(e); e.stub('Live_AddFriend', 0, lambda e, a: e.log.append(('x', [('s', e.rd(a[0], 12).hex())]))); e.wi(0x4253E8, e.r.choice([4, 4, 4, 3, 5])); e.wu(0x4251A8, *[e.cstr(x) for x in ('addFriend', '12', '-7', '99')]); e.wu(0x378558, e.fn('argc')); e.wu(0x37855C, e.fn('argv', 'v', 'p', cb=(lambda e, a: e.wu(a[0], 9)) if B(e, .1) else None)); return []
 def font(e): f = e.alloc(0xC0); e.f(f + 12, 24.0); a = e.alloc(12); e.wu(a, 0x340E2C, f, 0x112233); return a
 def _height(e): return [font(e), e.r.choice([0, 24, 36, 0x80000001])]
-def _draw(e): e.stub('XBFont_DrawText'); return [font(e), wide(e, 'abc'), e.r.choice([0, 100, 0x90000000]), e.r.choice([50, 0xF0000000]), e.r.choice([0, 200, 0x80000000])]
-def _extent(e): e.stub('XBFont_GetTextExtent', 0, lambda e, a: (e.f(a[2], 12.7), e.f(a[3], -3.5))); return [font(e), wide(e, 'abc'), e.alloc(4), e.alloc(4)]
-def _construct(e): a = _app(e)[0]; quiet(e, 'XBFont_Construct', 'Live_LogOff', 'LiveMatch_RegisterCommands'); e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'p')]); return [a]
+def _draw(e): e.stub('Font_DrawText'); sg = SIGS['Font_DrawText']; e.mc.hook(sg[0], e._mk('Font_DrawText', 'i', sg[3], 'r', None, 0)); return [font(e), wide(e, 'abc'), e.r.choice([0, 100, 0x90000000]), e.r.choice([50, 0xF0000000]), e.r.choice([0, 200, 0x80000000])]
+def _extent(e): e.stub('Font_GetTextExtent', 0, lambda e, a: (e.f(a[2], 12.7), e.f(a[3], -3.5))); return [font(e), wide(e, 'abc'), e.alloc(4), e.alloc(4)]
+def _construct(e): a = _app(e)[0]; quiet(e, 'CXBFont_Construct', 'Live_LogOff', 'LiveMatch_RegisterCommands'); e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'p')]); return [a]
 def _init(e):
     s = online(e); mal(e); ui(e); e.wu(s + 0x4C, 5 * B(e, .1)); e.wu(0x553614, 6, 7); e.wu(0x551854, B(e)); f = junk(e, 0x2E); e.wu(0x5523E8, f); n = e.r.randrange(4); xs = [(0x10 + i, i, 0) for i in range(4)]
-    e.stub('UI_LanguageName', lambda a: a[0], lambda e, a: (e.wu(a[0] + 4, 0x67), e.wu(a[0] + 20, 2, 15)) if B2(e, .7) else e.wu(a[0] + 4, e.alloc(8), 0, 0, 0, 20, 31)); e.stub('XGetDeviceEnumerationStatus_xb', [1] * e.r.randrange(3) + [0]); e.stub('XOnlineStartup'); e.stub('XOnlineGetUsers', 0, lambda e, a: (e.wu(a[1], n), [(e.wu(a[0] + 0x70 * i, *xs[i]), e.w(a[0] + 0x70 * i + 12, b'Freund%d\0' % i)) for i in range(n)]))
+    e.stub('UI_GetLanguageName', lambda a: a[0], lambda e, a: (e.wu(a[0] + 4, 0x67), e.wu(a[0] + 20, 2, 15)) if B2(e, .7) else e.wu(a[0] + 4, e.alloc(8), 0, 0, 0, 20, 31)); e.stub('XGetDeviceEnumerationStatus_xb', [1] * e.r.randrange(3) + [0]); e.stub('XOnlineStartup'); e.stub('XOnlineGetUsers', 0, lambda e, a: (e.wu(a[1], n), [(e.wu(a[0] + 0x70 * i, *xs[i]), e.w(a[0] + 0x70 * i + 12, b'Freund%d\0' % i)) for i in range(n)]))
     e.stub('XOnlineFriendsGetAcceptedGameInvite', e.r.choice([0, 0, 1]), lambda e, a: [e.wu(a[0] + 0x6C + 12 * i, *e.r.choice(xs + [(0, 0, 0), (9, 9, 9)])) for i in range(4)]); e.stub('GetLanguage_xb', e.r.randrange(9)); e.stub('UIXCreateLiveEngine', e.r.choice([0, 1]), lambda e, a: e.wu(a[2], 0x9911)); e.stub('SoundEngine_CreateUIXPlugin', e.r.choice([0, 0, 0, -1]), lambda e, a: e.wu(a[1], 0x9922))
     quiet(e, 'LiveEngine_SetFontPlugin', 'LiveEngine_SetAudioPlugin', 'LiveEngine_EnableFeature'); return [s]
 def B2(e, p): return int(e.rs.random() < p)
@@ -44,7 +44,7 @@ def _shutdown(e): s = online(e); ui(e); e.stub('LiveEngine_StartLogOffTask', e.r
 def _status(e):
     s = online(e); ui(e); e.wu(s + 0x3D4, e.r.randrange(8)); e.stub('Live_FindSignedInUser', e.cstr('Tag')); e.stub('WString_Assign', 5, lambda e, a: e.log.append(('t', [('s', e.rd(a[1], 2 * a[2]).hex())])))
     def ctor(e, a): t = b''; [t := t + e.rd(a[1] + 2 * i, 2) for i in range(40) if t[-2:] != b'\0\0']; e.log.append(('c', [('s', t.hex())]))
-    e.stub('WString_Construct', lambda a: a[0], ctor); e.mc.act.pop(SIGS['UI_LocalizeWide'][0], None); w = wide(e, 'lokal'); hidden(e, w); return [e.alloc(28), e.alloc(28)]
+    e.stub('WString_ConstructText', lambda a: a[0], ctor); e.mc.act.pop(SIGS['UI_LocalizeWide'][0], None); w = wide(e, 'lokal'); hidden(e, w); return [e.alloc(28), e.alloc(28)]
 def hidden(e, w): s = SIGS['UI_LocalizeWide']; e.stub_addr(s[0], 'UI_LocalizeWide', 'p', 'c', [], w); [e.mc.hook(e.mc.sym[n], e._mk('UI_LocalizeWide', 'p', [], 'c', None, w)) for n in ('UI_LocalizeWide', 'c2o_UI_LocalizeWide') if n in e.mc.sym]
 def _open(e): s = online(e); ui(e); return [s]
 def friends(e, cmds):

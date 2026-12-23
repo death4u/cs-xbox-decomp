@@ -4,7 +4,7 @@
 enum { LOGON_TIMEOUT = 10000, SHUTDOWN_TRIES = 100, FRIENDS_CELL = 2, E_FAIL_ = 0x80004005 };
 enum { LOGON_NORMAL, LOGON_SILENT, LOGON_FROM_LAUNCH };
 enum { LOGON_E_KICKED = 0x80151005, LOGON_E_NO_USER = 0x80151080, LOGON_E_STATUS_5, LOGON_E_WRONG_PASSCODE };   /* names after what is shown */
-void ClientUI_Init(void);
+void UI_CloseAll(void);
 void LiveMatch_ResetAll(void);                       /* 0F7570 */
 void LiveMatch_RegisterCommands(void);               /* 0F7640 */
 void Live_JoinFriend(const void *friend_, int slotType);   /* 0F6CC0 */
@@ -23,14 +23,14 @@ FILE *fopen(const char *, const char *);
 unsigned fwrite(const void *, unsigned, unsigned, FILE *);
 int fclose(FILE *);
 int atoi(const char *);
-int lstrcmpiA_xb(const char *a, const char *b);
-void XBFont_Construct(XBFont *self);                 /* 0B9180 */
+int lstrcmpiA(const char *a, const char *b);
+void CXBFont_Construct(XBFont *self);                 /* 0B9180 */
 void XBFont_Destroy(XBFont *self);                   /* 0B92B0 */
-void XBFont_GetTextExtent(const wchar16 *text, XBFont *self, float *width, float *height, int x);   /* 0B96A0 */
-int XBFont_DrawText(XBFont *self, float x, float y, int color, const wchar16 *text, int flags, float maxWidth);   /* 0B9B20 */
+int Font_GetTextExtent(XBFont *font, const wchar16 *text, float *width, float *height, int firstLineOnly);   /* 0B96A0 */
+void Font_DrawText(XBFont *self, float x, float y, int color, const wchar16 *text, int flags, float maxWidth);   /* 0B9B20 */
 const wchar16 *UI_LocalizeWide(WString text);        /* 0BA870: frees the text */
 const wchar16 *UI_LocalizeText(const char *text);    /* 0BA690 */
-CString *UI_LanguageName(CString *result);           /* 0D74E0 */
+CString *UI_GetLanguageName(CString *result);           /* 0D74E0 */
 void UIRow_Destroy(UIRow *self);                     /* 0DC2D0 */
 void LiveDownload_Start(LiveDownload *self);         /* 0E1770 */
 int LiveDownload_Continue(LiveDownload *self);       /* 0E17D0 */
@@ -151,7 +151,7 @@ static void Live_SetInGame(XOnline *online, int inGame)
 /* 0F2AD0: Cmd_EnterLive */
 void Cmd_EnterLive(void)
 {
-    ClientUI_Init();
+    UI_CloseAll();
     LiveMatch_ResetAll();
     Live_Init(&g_XOnline);
     GameSession_F1770(TRUE, &g_GameSession, TRUE);
@@ -222,13 +222,13 @@ static void Live_RunFrame(void)
 /* 0F2CF0: GameSession_F2CF0 - signs in again after a restart.  TRUE: the game goes over Live */
 byte GameSession_F2CF0(void)
 {
-    ClientUI_Init();
+    UI_CloseAll();
     LiveMatch_ResetAll();
     Live_Init(&g_XOnline);
     if (!Launch_HasData()) return FALSE;
     if (g_LaunchInfo.signedOn) {
         int end;
-        ClientUI_Init();
+        UI_CloseAll();
         LiveMatch_ResetAll();
         Live_Init(&g_XOnline);
         Live_StartLogon(&g_XOnline, LOGON_FROM_LAUNCH, g_LaunchInfo.logonState);
@@ -300,15 +300,16 @@ int LiveFont_SetColor(LiveFont *self, int color)
 int LiveFont_DrawText(LiveFont *self, const wchar16 *text, unsigned x, unsigned y, unsigned maxWidth)
 {
     enum { XBFONT_TRUNCATED = 8 };
-    if (maxWidth == 0) return XBFont_DrawText(self->font, x, y, self->color, text, 0, 0);
-    return XBFont_DrawText(self->font, x, y, self->color, text, XBFONT_TRUNCATED, maxWidth);
+    if (maxWidth == 0) Font_DrawText(self->font, x, y, self->color, text, 0, 0);
+    else Font_DrawText(self->font, x, y, self->color, text, XBFONT_TRUNCATED, maxWidth);
+    return 0;
 }
 
 /* 0F3070: LiveFont_GetTextExtent */
 int LiveFont_GetTextExtent(LiveFont *self, const wchar16 *text, int *width, int *height)
 {
     float w, h;
-    XBFont_GetTextExtent(text, self->font, &w, &h, 0);
+    Font_GetTextExtent(self->font, text, &w, &h, FALSE);
     *width = (int)w;
     *height = (int)h;
     return 0;
@@ -322,7 +323,7 @@ void Cmd_LiveUIXRebootCancel(void)
 {
     Live_LogOff(&g_XOnline);
     if (g_XOnline.fromLauncher) {
-        ClientUI_Init();
+        UI_CloseAll();
         ClientUI_Command("silentOpen SuperLauncher_MainScreen");
     }
     g_bUIPausesGame = FALSE;
@@ -333,7 +334,7 @@ XOnline *XOnline_Construct(XOnline *self)
 {
     XBApplication_Construct(self);
     self->vtbl = &XOnline_vtbl;
-    XBFont_Construct(&self->font);
+    CXBFont_Construct(&self->font);
     self->download.task = self->download.task2 = NULL;
     self->download.state = 0;
     self->friendsLabel = g_LabelNothing;
@@ -400,7 +401,7 @@ int Live_Init(XOnline *self)
     self->status = LIVE_NOT_SIGNED_IN;
     self->fromLauncher = g_bLauncherUI != 0;
     self->silent = FALSE;
-    UI_LanguageName(&language);                      /* not used */
+    UI_GetLanguageName(&language);                      /* not used */
     self->font = *g_pMenuFont;
     while (XGetDeviceEnumerationStatus_xb() == XDEVICE_ENUMERATION_BUSY) ;
     XOnlineStartup(NULL);
@@ -479,7 +480,7 @@ void Live_Shutdown(XOnline *self)
 static void Live_SetStatusText(WString *status, const wchar16 *text)
 {
     WString s;
-    WString_Construct(&s, text);
+    WString_ConstructText(&s, text);
     WString_Set(status, UI_LocalizeWide(s));
 }
 
@@ -504,7 +505,7 @@ void Live_GetStatusText(WString *status, WString *name)
 void Live_OpenMainScreen(XOnline *self)
 {
     if (!self->fromLauncher) return;
-    ClientUI_Init();
+    UI_CloseAll();
     ClientUI_Command("silentOpen SuperLauncher_MainScreen");
 }
 
@@ -513,7 +514,7 @@ static UIRow *UITable_FindCommand(UITable *table, const char *command, const cha
 {
     for (int i = 0; i < UITable_RowCount(table); i++) {
         UIRow *row = &table->rows.begin[i];
-        if (lstrcmpiA_xb(command, row->command) == 0 || (other && lstrcmpiA_xb(other, row->command) == 0)) return row;
+        if (lstrcmpiA(command, row->command) == 0 || (other && lstrcmpiA(other, row->command) == 0)) return row;
     }
     return NULL;
 }

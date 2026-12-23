@@ -1065,7 +1065,7 @@
 275AA6 XOnlineMutelistAdd i r s:i:user s:i:id0 s:i:id1 s:i:id2
 275AC8 XOnlineMutelistRemove i r s:i:user s:i:id0 s:i:id1 s:i:id2
 20842F LiveEngine_SetPresence i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
-1FFCB5 lstrcpynW_xb i r s:p:to s:p:from s:i:count
+1FFCB5 lstrcpynW p r s:o:to s:o:from s:i:size
 1FFC7D lstrcpyW_xb i r s:p:to s:p:from
 2016D6 WideCharToMultiByte_xb i r s:i:codePage s:i:flags s:p:wide s:i:length s:p:text s:i:size s:p:unknown s:p:used
 0BF0E0 Sys_RelaunchGame v c s:p:launchData
@@ -1124,9 +1124,7 @@
 01C150 CL_PlayerIndexFromUserID i c esi:i:userId
 05C5C0 SV_KickUserID v c ebx:i:userId
 05FA20 Map_NameFromIndex v c eax:o:name ecx:i:index
-0E8790 WString_Append p c edx:p:self ecx:p:text eax:i:length
-0D98D0 WString_AppendSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
-0BC7C0 WString_Grow v r s:p:self s:i:keep eax:i:size
+0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 0E8B60 BusyLoop_Tick v c
 0C2FE0 LoadScreen_Progress i c s:s:text s:i:step s:i:x
 0E8E00 ServerBrowser_Reset v c
@@ -1150,15 +1148,14 @@
 0F1770 GameSession_F1770 v r eax:b:live esi:p:self s:b:secure
 0CC9B0 UI_IsDialogOpen i c edi:s:name
 0DC2B0 UIRow_Construct p c eax:p:self
-0DC440 UIRow_AddCell p r edx:p:self ecx:p:foreground s:p:text s:p:background
-0DC540 UIRow_AddCellNoGlow p r edx:p:self ecx:p:foreground s:p:text s:p:background
+0DC540 UIRow_AddText p r edx:p:self ecx:p:foreground s:p:text s:p:background
 0DD2F0 UIRowVector_PushBack v c esi:p:self ecx:p:row
 0DD4D0 UICellVector_Destroy v c ebx:p:self
 0DC6C0 UITable_Clear v c esi:p:self
-0BBA30 WString_Construct p c esi:p:self edi:p:text
+0BBA30 WString_ConstructText p c esi:p:self edi:p:text
 0BBA60 WString_Destroy v c ecx:p:self
-0C9C20 WString_FromLocalized p c esi:p:self eax:p:text
-0C9C70 CString_FromWide p c esi:p:self s:p:text
+0C9C20 UI_LocalizeString p c esi:p:result eax:p:text
+0C9C70 WString_ToString p c esi:p:result s:p:text
 0F3840 Live_Frame v r ecx:p:online
 0F4CD0 Scr_F4CD0 v c
 0F79F0 Session_F79F0 v r ecx:p:leaderboard
@@ -1232,14 +1229,13 @@
 0FE880 Live_UpdateFriends v r s:p:list s:i:x
 0FE380 RecentPlayers_Open v r esi:p:self ecx:s:gamertag s:i:x
 0BF010 GetLaunchData p c
-201F56 lstrcmpiA_xb i r s:s:a s:s:b
-0B9180 XBFont_Construct p r s:p:self
+201F56 lstrcmpiA i r s:s:a s:s:b
+0B9180 CXBFont_Construct p r s:p:self
 0B92B0 XBFont_Destroy v r s:p:self
-0B96A0 XBFont_GetTextExtent v r eax:p:text s:p:self s:o:width s:o:height s:i:x
-0B9B20 XBFont_DrawText i r ecx:p:self s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
-0BA870 UI_LocalizeWide p c s:i:t0 s:i:t1 s:i:t2 s:i:t3 s:i:t4 s:i:t5 s:i:t6
+0B9B20 Font_DrawText v r ecx:p:font s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
+0BA870 UI_LocalizeWide p c s:o:w0 s:o:w1 s:o:w2 s:o:w3 s:o:w4 s:o:w5 s:o:w6
 0BA690 UI_LocalizeText p c s:s:text
-0D74E0 UI_LanguageName p c esi:p:result
+0D74E0 UI_GetLanguageName p c esi:p:result
 0DC2D0 UIRow_Destroy v c eax:p:self
 0E1770 LiveDownload_Start v c edi:p:self
 0E17D0 LiveDownload_Continue i c eax:p:self
@@ -1247,7 +1243,7 @@
 106E30 SoundEngine_CreateUIXPlugin i r s:p:engine s:p:plugin
 306B20 D3DDevice_PersistDisplay v r
 307F90 D3DResource_AddRef i r s:p:resource
-0CA0B0 ClientUI_Init v c
+0CA0B0 UI_CloseAll v c
 208817 UIXCreateLiveEngine i r s:s:file s:i:language s:p:engine
 208812 LiveEngine_Release i r s:p:engine
 207C38 LiveEngine_SetFontPlugin i r s:p:engine s:p:plugin

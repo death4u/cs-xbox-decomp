@@ -70,7 +70,7 @@ def clock(e, start=100000, step=0):
 def names(e, live=True, user=True):
     n = e.cstr('Gamertag'); k = e.r.random()
     if user: e.stub('Live_FindSignedInUser', n if k < 0.85 else 0)
-    e.stub('lstrcpyn_xb', fn=lambda e, a: put(e, a[0], (e.cs(a[1]) + b'\0'))); e.stub('WideCharToMultiByte_xb', 8, lambda e, a: put(e, a[4], b'Profile\0' + b'\0' * 8)); e.stub('lstrcpynW_xb', fn=lambda e, a: put(e, a[0], (e.rd(a[1], 22) + b'\0\0')[:2 * a[2]]))
+    e.stub('lstrcpyn_xb', fn=lambda e, a: put(e, a[0], (e.cs(a[1]) + b'\0'))); e.stub('WideCharToMultiByte_xb', 8, lambda e, a: put(e, a[4], b'Profile\0' + b'\0' * 8)); e.stub('lstrcpynW', fn=lambda e, a: put(e, a[0], (e.rd(a[1], 22) + b'\0\0')[:2 * a[2]]))
     e.w(0x56191C, b''.join(b'Gamertag%d' % i + bytes(7) + bytes(24) for i in range(4)))
     for i in range(4): e.wu(0x561938 + 40 * i, B(e, .8) if live else 0, 0, B(e, .3))
 def put(e, a, b): e.u.mem_write(a, bytes(b)) if a < 0x0C000000 or a >= 0x0CE00000 else e.w(a, b)
@@ -102,7 +102,7 @@ def wread(e, a): p = e.ru(a + 4) if e.ru(a + 24) > 7 else a + 4; return e.rd(p, 
 def cells(e):
     """the functions that fill rows, logging the texts"""
     f = lambda e, a: e.log.append(('cell', [('s', wread(e, a[2]))]))
-    e.stub('UIRow_AddCell', 0, f); e.stub('UIRow_AddCellNoGlow', 0, f); e.stub('UIRowVector_PushBack'); e.stub('UICellVector_Destroy'); e.stub('UITable_Clear')
+    e.stub('UIRow_AddLabel', 0, f); e.stub('UIRow_AddText', 0, f); e.stub('UIRowVector_PushBack'); e.stub('UICellVector_Destroy'); e.stub('UITable_Clear')
 def table(e, n=0):
     d = e.alloc(0x398); t = e.alloc(0x158); e.wu(d + 0x380, t); e.stub('UI_FindDialog', d); return t, rows(e, t, n)
 def unstub(e, name):

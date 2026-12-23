@@ -408,15 +408,15 @@ GLOBAL(float, g_ColorTableText[4]);              /* 385554 */
 GLOBAL(float, g_ColorTableBack[4]);              /* 552E88 */
 static inline UITable *ServerBrowser_Table(void) { return UI_FindDialog("SuperLauncher_BrowseForLocalServers")->table; }
 UIRow *UIRow_Construct(UIRow *self);
-UICell *UIRow_AddCell(UIRow *self, const float *foreground, const WString *text, const float *background);
-UICell *UIRow_AddCellNoGlow(UIRow *self, const float *foreground, const WString *text, const float *background);
+UICell *UIRow_AddLabel(UIRow *self, const float *foreground, const WString *text, const float *background);
+UICell *UIRow_AddText(UIRow *self, const float *foreground, const WString *text, const float *background);
 void UIRowVector_PushBack(UIRowVector *self, const UIRow *row);
 void UICellVector_Destroy(UICellVector *self);
 void UITable_Clear(UITable *self);
-WString *WString_Construct(WString *self, const wchar16 *text);
+WString *WString_ConstructText(WString *self, const wchar16 *text);
 void WString_Destroy(WString *self);
-WString *WString_FromLocalized(WString *self, const CString *text);
-CString *CString_FromWide(CString *self, const WString *text);
+WString *UI_LocalizeString(WString *self, const CString *text);
+CString *WString_ToString(CString *self, const WString *text);
 CString *StdString_Assign(CString *self, const char *text, int length);
 /* elsewhere */
 void Live_UpdateSlots(int privateFilled, int publicFilled, int publicOpen, int privateOpen);
@@ -435,7 +435,7 @@ void Cbuf_Execute(void);
 void X_C84D0(void);
 void IN_Commands(byte bActive);
 void Sys_RelaunchGame(void *launchData);
-int lstrcpynW_xb(wchar16 *to, const wchar16 *from, int count);
+int lstrcpynW(wchar16 *to, const wchar16 *from, int count);
 int lstrcpyW_xb(wchar16 *to, const wchar16 *from);
 char *lstrcpyn_xb(char *to, const char *from, int count);
 int WideCharToMultiByte_xb(int codePage, int flags, const wchar16 *wide, int length, char *text, int size, const char *unknown, int *used);

@@ -38,8 +38,8 @@ void BusyLoop_Tick(void)
 static void ServerBrowser_AddStatusCell(UIRow *row, const wchar16 *text)
 {
     WString s;
-    WString_Construct(&s, text);
-    UIRow_AddCell(row, g_ColorTableText, &s, g_ColorTableBack);
+    WString_ConstructText(&s, text);
+    UIRow_AddLabel(row, g_ColorTableText, &s, g_ColorTableBack);
     WString_Destroy(&s);
 }
 /* one row that says that the console is searching; the row object itself was never freed */
@@ -300,17 +300,17 @@ void CL_CheckLatencyTimeout(float latency)
 }
 
 
-WString *WString_AppendSub(WString *self, const WString *from, unsigned position, unsigned count);
-void WString_Grow(WString *self, unsigned keep, unsigned size);
-/* 0E8790: WString_Append */
-WString *WString_Append(WString *self, const wchar16 *text, unsigned length)
+WString *WString_Append(WString *self, const WString *from, unsigned position, unsigned count);
+void WString_Reallocate(WString *self, unsigned size, unsigned oldLength);
+/* 0E8790: WString_AppendText */
+WString *WString_AppendText(WString *self, const wchar16 *text, unsigned length)
 {
     unsigned size;
     wchar16 *own = (wchar16 *)WString_Text(self);
-    if (text >= own && text < own + self->size) return WString_AppendSub(self, self, text - own, length);
+    if (text >= own && text < own + self->size) return WString_Append(self, self, text - own, length);
     if (length == 0) return self;
     size = self->size + length;
-    if (self->reserve < size) WString_Grow(self, self->size, size);
+    if (self->reserve < size) WString_Reallocate(self, size, self->size);
     own = (wchar16 *)WString_Text(self);
     if (size) memcpy(own + self->size, text, length * sizeof(wchar16));
     self->size = size;

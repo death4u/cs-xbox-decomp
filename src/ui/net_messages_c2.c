@@ -145,7 +145,7 @@ void GameSession_SendFoundGame(const XNetId *to, GameSession *self)
     found->secondsLeft = g_iRoundSecondsLeft;
     found->optionPreset = (int)cv_mp_match_option_preset.value;
     found->friendlyFire = (int)cv_mp_friendlyfire.value;
-    lstrcpynW_xb(found->mapTitle, self->m_mapTitle, 12);
+    lstrcpynW(found->mapTitle, self->m_mapTitle, 12);
     if (!GameSession_GetPlayerName(self, found->hostName)) return;
     GameSession_Broadcast(self, &message);
 }
@@ -209,7 +209,7 @@ void GameSession_SendJoinApproved(GameSession *self, const SockAddr *to, int pla
     approved->teamPreference = (int)teampreference.value;
     approved->intermission = cl_intermission != 0;
     for (int i = 0; i < NET_MAPS; i++) approved->mapVotes[i] = g_pGameRules ? g_pGameRules->m_iMapVotes[i] : 0;
-    lstrcpynW_xb(approved->mapTitle, self->m_mapTitle, 12);
+    lstrcpynW(approved->mapTitle, self->m_mapTitle, 12);
     gamertag = Live_FindSignedInUser(&g_XOnline);
     if (gamertag) lstrcpyn_xb(approved->hostName, gamertag, 16);
     approved->openSlots = GameSession_HasOpenSlots(self);

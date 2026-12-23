@@ -242,7 +242,7 @@ void GameSession_OnFoundGame(GameSession *self, const MsgFoundGame *found)
     host.sessionId = found->sessionId;
     host.sessionKey = found->sessionKey;
     host.address = found->address;
-    lstrcpynW_xb(host.mapTitle, found->mapTitle, 12);
+    lstrcpynW(host.mapTitle, found->mapTitle, 12);
     lstrcpyn_xb(host.hostName, found->hostName, 16);
     host.players = found->players;
     host.maxPlayers = found->maxPlayers;
@@ -404,7 +404,7 @@ void GameSession_OnJoinApproved(GameSession *self, const MsgJoinApproved *approv
     }
     NetPlayerVector_PushBack(&self->m_players, &player);
     if (self->m_live) {
-        lstrcpynW_xb(self->m_mapTitle, approved->mapTitle, 12);
+        lstrcpynW(self->m_mapTitle, approved->mapTitle, 12);
         lstrcpyn_xb(self->m_hostName, approved->hostName, 16);
         self->m_dedicated = approved->dedicated != 0;
         self->m_playerVoting = approved->playerVoting != 0;

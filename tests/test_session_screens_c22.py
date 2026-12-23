@@ -34,4 +34,4 @@ def _append(e):
 CASES = [case('BusyLoop_Tick', _busy), case('ServerBrowser_Reset', _reset, n=30), case('GameSession_StartBrowse', _start, n=30), case('Cmd_SystemLinkRefreshServerList', _refresh, n=30), case('Cmd_SystemLinkStopBrowseRequest', _stop, n=3)] + \
     [case(n, _cmds, n=2) for n in ('Cmd_SystemLinkSendBrowseRequest', 'Cmd_SystemLinkConnect', 'Cmd_SystemLinkSetup', 'Cmd_HostRestart')] + [case('GameSession_WaitForAddress', _wait, n=40), case('NetCable_UpdateDialog', _cable), case('NetCable_Check', _check)] + \
     [case(n, _screen, n=20) for n in ('SessionScreen_HostQuitting', 'CL_OnDisconnect', 'SessionScreen_HostFull', 'SessionScreen_NetworkNotFound', 'SessionScreen_LiveConnectionLost', 'SessionScreen_LiveConnectionLostSurvivable', 'SessionScreen_HostKicked', 'SessionScreen_HighLatency')] + \
-    [case('SessionScreen_HostChangeMap', _change, n=20), case('CL_CheckLatencyTimeout', _late, n=100), case('WString_Append', _append)]
+    [case('SessionScreen_HostChangeMap', _change, n=20), case('CL_CheckLatencyTimeout', _late, n=100), case('WString_AppendText', _append)]

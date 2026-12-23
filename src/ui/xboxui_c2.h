@@ -16,6 +16,7 @@ typedef struct { int allocator; int *begin, *end, *capacity; } IntVector;
 
 typedef struct { int texture; float color[4]; char *name; } UIImage;                    /* texture: -1 until it is loaded */
 typedef struct { float left, top, right, bottom; } UIRect;
+typedef struct { float red, green, blue, alpha; } UIColor;                              /* a colour passed by value */
 typedef struct { UIImage *image; UIRect rect; } UIImageBox;
 typedef struct { UIRect rect; float color[4]; WString text; int align; float scale; } UIText;
 enum { UIALIGN_CENTER = 2, UIALIGN_LEFT = 8 };
@@ -72,11 +73,52 @@ typedef struct {
 enum { UISCREEN_TEXTS = 60, UISCREEN_IMAGES = 8, UISCREEN_SELECTBOXES = 5 };
 enum { UIBUTTON_A, UIBUTTON_B, UIBUTTON_X, UIBUTTON_Y, UIBUTTON_BLACK, UIBUTTON_WHITE, UIBUTTON_LT, UIBUTTON_RT, UIBUTTON_DPAD_N, UIBUTTON_DPAD_S,
     UIBUTTON_DPAD_W, UIBUTTON_DPAD_E, UIBUTTON_START, UIBUTTON_BACK, UIBUTTON_LSTICK, UIBUTTON_RSTICK, UIBUTTONS };
-typedef struct UISelectBox_s UISelectBox;
+/* the parts that take input; all begin with their place, colours and text size */
+typedef struct { UIRect rect; float textColor[4], boxColor[4]; float scale; } UIBoxStyle;
+typedef struct {
+    UIBoxStyle style;
+    WString text, defaultText;
+    byte untouched;                             /* still the default: the first key replaces it */
+    int cursor, blink;
+} UIEditBox;
+enum { UIEDIT_LENGTH = 15 };
 typedef struct UIKeyboard_s UIKeyboard;
-typedef struct UIEditBox_s UIEditBox;
-typedef struct UIStatusBox_s UIStatusBox;
-typedef struct UIProfileList_s UIProfileList;
+typedef struct {
+    unsigned width;                             /* in columns; 0 for the columns that a wide key covers */
+    float offset;                               /* moves the label, in columns */
+    const wchar16 *label;                       /* NULL: no key here */
+    byte (THISCALL *action)(UIKeyboard *self);  /* false: nothing to do */
+    byte disabled, down;                        /* down: Shift and Caps Lock */
+} UIKey;
+enum { UIKEYBOARD_ROWS = 9, UIKEYBOARD_COLUMNS = 14 };
+struct UIKeyboard_s {
+    UIBoxStyle style;
+    int rowCount, columnCount;
+    UIKey keys[UIKEYBOARD_ROWS][UIKEYBOARD_COLUMNS];
+    UIKey *done, *shift, *capsLock, *symbols, *accents, *backspace, *space, *left, *right;
+    UIKey *selected;
+    byte isCapsLock, isShift, showAccents, showSymbols;
+    int column, row;                            /* where the stick has moved to */
+    int keyColumn, keyRow;                      /* where the selected key begins */
+    int repeatTime;                             /* milliseconds */
+    byte wasPressed, wasUp, wasRight, wasDown, wasLeft;
+    UIEditBox *editBox;
+};
+typedef struct {
+    UIBoxStyle style;
+    WString text;
+} UIStatusBox;
+typedef struct {
+    char m_x0[0x50];
+    unsigned count;
+    wchar16 names[50][16];
+    unsigned selection, current;                /* current: the profile in use */
+    int m_x69C;
+    wchar16 selectedName[16];
+    char m_x6C0[0x7F4 - 0x6C0];
+    int repeatTime;
+    byte wasUp, wasDown;
+} UIProfileList;
 typedef struct UIDialog_s {
     char *name, *menuType;
     char *enterSound, *selectSound, *highlightSound, *errorSound, *buySuccessSound, *buyFailureSound;
@@ -96,21 +138,23 @@ typedef struct UIDialog_s {
     UIText *highlightText[UISCREEN_TEXTS];
     int cachedImageCount;                       /* 2F0 */
     UIImage *cachedImages[UISCREEN_IMAGES];
-    UISelectBox *selectBoxes[UISCREEN_SELECTBOXES];
-    char m_x328[0x378 - 0x328];
+    UIImage *selectBoxes[UISCREEN_SELECTBOXES];
+    UIRect selectBoxRects[UISCREEN_SELECTBOXES];
     struct UIDialog_s *next;                    /* all screens (g_pScreens) */
     struct UIDialog_s *below;                   /* the open screens (g_pActiveScreen) */
     UITable *table, *passiveTable;
-    UIProfileList *profileList;
+    UIEditBox *editBox;                         /* 388 */
     UIKeyboard *keyboard;
-    UIEditBox *editBox;
+    UIProfileList *profileList;
     UIStatusBox *statusBox;
 } UIDialog;
 _Static_assert(sizeof(WString) == 28 && sizeof(CString) == 28 && sizeof(UIImage) == 0x18 && sizeof(UIImageBox) == 0x14 && sizeof(UIText) == 0x44
-    && sizeof(UICell) == 0x78 && sizeof(UIRow) == 0x20 && sizeof(UITable) == 0x158 && sizeof(UIPiece) == 0x148 && sizeof(UIDialog) == 0x398, "sizes");
+    && sizeof(UICell) == 0x78 && sizeof(UIRow) == 0x20 && sizeof(UITable) == 0x158 && sizeof(UIPiece) == 0x148 && sizeof(UIDialog) == 0x398
+    && sizeof(UIEditBox) == 0x78 && sizeof(UIKeyboard) == 0xA60 && sizeof(UIStatusBox) == 0x50, "sizes");
 _Static_assert(__builtin_offsetof(UICell, foreground) == 0x54 && __builtin_offsetof(UITable, rows) == 0x5C && __builtin_offsetof(UITable, highlightImage) == 0x130
     && __builtin_offsetof(UIPiece, highlightTextCount) == 0x54 && __builtin_offsetof(UIDialog, pieces) == 0xC4 && __builtin_offsetof(UIDialog, backgroundText) == 0x10C
-    && __builtin_offsetof(UIDialog, next) == 0x378, "offsets");
+    && __builtin_offsetof(UIDialog, next) == 0x378
+    && __builtin_offsetof(UIKeyboard, done) == 0xA14 && __builtin_offsetof(UIEditBox, untouched) == 0x6C, "offsets");
 
 GLOBAL(UIDialog *, g_pScreens);                 /* 5523D0 */
 GLOBAL(UIDialog *, g_pActiveScreen);            /* 5523D4: the screen on top */
@@ -118,6 +162,7 @@ GLOBAL(UIDialog *, g_pPreviousScreen);          /* 5523D8 */
 
 static inline int UITable_RowCount(const UITable *table) { return table->rows.begin ? table->rows.end - table->rows.begin : 0; }
 static inline int UIRow_CellCount(const UIRow *row) { return row->cells.begin ? row->cells.end - row->cells.begin : 0; }
+static inline int UICell_ChoiceCount(const UICell *cell) { return cell->labels.begin ? cell->labels.end - cell->labels.begin : 0; }
 static inline const char *CString_Text(const CString *s) { return s->reserve < 16 ? s->buffer : s->pointer; }
 static inline const wchar16 *WString_Text(const WString *s) { return s->reserve < 8 ? s->buffer : s->pointer; }
 /* empty string objects; Free returns a long text to the heap and leaves an empty string */

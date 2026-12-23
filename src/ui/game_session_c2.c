@@ -333,9 +333,9 @@ static void ServerBrowser_AddTextCell(UIRow *row, const char *text)
     WString wide;
     CString_Init(&s);
     StdString_Assign(&s, text, strlen_(text));
-    WString_FromLocalized(&wide, &s);
+    UI_LocalizeString(&wide, &s);
     CString_Free(&s);
-    UIRow_AddCellNoGlow(row, g_ColorTableText, &wide, g_ColorTableBack);
+    UIRow_AddText(row, g_ColorTableText, &wide, g_ColorTableBack);
     WString_Destroy(&wide);
 }
 /* a server in the list: name, players, map.  Returns the number of its row */
@@ -372,8 +372,8 @@ static int ServerBrowser_ShowHost(GameSession *self, UITable *table, const HostI
     ServerBrowser_AddTextCell(row, host->hostName);
     sprintf(players, "%d/%d", host->players, host->maxPlayers);
     ServerBrowser_AddTextCell(row, players);
-    WString_Construct(&title, host->mapTitle);
-    UIRow_AddCellNoGlow(row, g_ColorTableText, &title, g_ColorTableBack);
+    WString_ConstructText(&title, host->mapTitle);
+    UIRow_AddText(row, g_ColorTableText, &title, g_ColorTableBack);
     WString_Destroy(&title);
     if (isNew) UIRowVector_PushBack(&table->rows, row);
     return i;
@@ -539,7 +539,7 @@ static void GameSession_SetHost(GameSession *self, const HostInfo *host)
 {
     self->m_sessionId = host->sessionId;
     self->m_keyRegistered = TRUE;
-    lstrcpynW_xb(self->m_mapTitle, host->mapTitle, 12);
+    lstrcpynW(self->m_mapTitle, host->mapTitle, 12);
     lstrcpyn_xb(self->m_hostName, host->hostName, 16);
     self->m_dedicated = host->dedicated != 0;
     self->m_playerVoting = host->playerVoting != 0;
@@ -1038,7 +1038,7 @@ void GameSession_ConnectSelected(GameSession *self)
         GameSession_JoinHost(FALSE, self, host, FALSE);
         return;
     }
-    CString_FromWide(&map, table->rows.begin[table->selection].cells.begin[2].labels.begin);
+    WString_ToString(&map, table->rows.begin[table->selection].cells.begin[2].labels.begin);
     strcpy_(g_szNextMap, CString_Text(&map));
     unlink_xb("T:\\releasemap.txt");
     file = fopen("Z:\\releasemap.txt", "wb");
