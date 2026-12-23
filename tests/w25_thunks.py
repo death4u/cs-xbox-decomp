@@ -8,10 +8,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('InvertMatrix', 0x066CB0, ['eax', 'ebx'], False),
+    ('V_RefApplyOverview', 0x033C10, ['ecx'], False),
+    ('S_ExtraUpdate', 0x1045B0, ['s'], True),
+    ('D3DDevice_SetRenderState_EdgeAntiAlias', 0x303900, ['s'], True),
+    ('D3DDevice_SetRenderState_Simple', 0x3042E0, ['ecx', 'edx'], False),
+    ('Timer_GetSeconds', 0x0C82E0, ['esi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w25.ld as w25o_NAME)
-CDECL = ['D3D_UpdateViewProjInverse']
-FORCE = []
+CDECL = ['D3D_UpdateViewProjInverse', 'R_SetupFrame', 'R_SetFrustum', 'R_MarkLeaves', 'R_DrawWorld', 'R_RenderFinalFog',
+         'R_DrawTEntitiesOnList', 'R_RenderDlights', 'R_DrawParticles', 'R_Clear']
+# own functions the drivers in gl_rview_w25.c call: originals in the test (the defining file sets W25_DEFINES_NAME)
+FORCE = ['R_SetupGL', 'R_DrawEntitiesOnList', 'R_DrawViewModel', 'R_PreDrawViewModel', 'R_PolyBlend', 'R_RenderScene']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w25.c', 'w') as f:
@@ -27,5 +34,5 @@ if __name__ == '__main__':
         for n in [t[0] for t in T] + CDECL:
             if n not in own and n not in FORCE: f.write('#undef %s\n#define %s w25o_%s\n' % (n, n, n))
         for n in FORCE:
-            f.write('#ifndef W22_DEFINES_%s\n#undef %s\n#define %s w25o_%s\n#endif\n' % (n, n, n, n))
+            f.write('#ifndef W25_DEFINES_%s\n#undef %s\n#define %s w25o_%s\n#endif\n' % (n, n, n, n))
         f.write('#endif\n')

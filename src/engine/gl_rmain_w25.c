@@ -1,5 +1,10 @@
 /* gl_rmain_w25.c - the renderer's frame, continued (GoldSrc gl_rmain.c: R_SetupGL, R_RenderScene, R_RenderView,
  * entities, view model), agent w25. */
+#define W25_DEFINES_R_SetupGL
+#define W25_DEFINES_R_DrawEntitiesOnList
+#define W25_DEFINES_R_DrawViewModel
+#define W25_DEFINES_R_PreDrawViewModel
+#define W25_DEFINES_R_PolyBlend
 #include "r_w25.h"
 
 /* 04E030: R_SetupGL: viewport, projection (perspective, 16:9 with r_anamorphic, an orthographic dev_overview),

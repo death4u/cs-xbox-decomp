@@ -6,6 +6,7 @@
 
 #define GL_MODELVIEW 0x1700
 #define GL_PROJECTION 0x1701
+#define GL_COLOR_BUFFER_BIT 0x4000
 #define GL_FRONT 0x0404
 #define GL_BACK 0x0405
 #define GL_MODELVIEW_MATRIX 0x0BA6
@@ -35,10 +36,80 @@ GLOBAL(cvar_t, dev_overview);               /* 371FF4 */
 GLOBAL(cvar_t, gl_cull);                    /* 377438 */
 GLOBAL(cvar_t, gl_flipmatrix);              /* 3775A0 */
 
+GLOBAL(cvar_t, r_norefresh);                /* 377294 */
+GLOBAL(cvar_t, r_speeds);                   /* 3772D0 */
+GLOBAL(cvar_t, edgeAA);                     /* 37721C: Xbox edge antialiasing (a second, wireframe pass) */
+GLOBAL(cvar_t, edgeAAShow);                 /* 377230: 1 hides, 2 shows the edges additively */
+GLOBAL(int, r_edgeAA_allowed[2]);           /* 37A030: edgeAA is used only when both are 1 (video mode flags, not named yet) */
+GLOBAL(int, r_onlyClientDraws);             /* 551998: set during the edge pass (name from the second chat) */
+GLOBAL(int, g_bUserFogOn);                  /* 69DF9C */
+GLOBAL(int, g_bClientDllCall);              /* 7D6D4C */
+typedef struct { int version; void (*RenderMode)(int mode); } triangleapi_head_t;
+GLOBAL(triangleapi_head_t, gTriAPI);           /* 3713F8: the engine's triangle API (RenderMode = 093D00) */
+typedef void (*voidfunc_t)(void);
+GLOBAL(voidfunc_t, cl_funcs_DrawNormalTriangles);   /* 7D6CF8: the client DLL's HUD_DrawNormalTriangles */
+GLOBAL(int, mtexenabled);                   /* 377630 */
+GLOBAL(int, gl_mtexable);                   /* 37778C */
+GLOBAL(int, gl_texture0);                   /* 377790: TEXTURE0_SGIS */
+GLOBAL(int, oldtarget);                     /* 3729B8 */
+GLOBAL(int, currenttexture);                /* 372A24 */
+GLOBAL(int, cnttextures[2]);                /* 372A28 */
+typedef void (QGLAPI *qglSelectTextureSGIS_t)(int target);
+GLOBAL(qglSelectTextureSGIS_t, qglSelectTextureSGIS);   /* 5519AC */
+GLOBAL(byte, g_553ED8[1]);                 /* 553ED8: the sound manager (S_ExtraUpdate) */
+GLOBAL(int, D3D__RenderState_ZWRITEENABLE); /* 3170F8: the D3D library's shadow of D3DRS_ZWRITEENABLE */
+GLOBAL(int, c_brush_polys);                 /* 6E8824 */
+GLOBAL(double, cl_oldtime);                 /* 74A298 */
+GLOBAL(model_t *, r_worldentity_model);     /* 6E872C: r_worldentity.model */
+GLOBAL(byte, g_frameTimer[0x1C]);           /* 552D08: a performance-counter timer (0C82E0 reads it) */
+GLOBAL(float, g_frameTimerRate);            /* 371184 */
+GLOBAL(int, r_frameSeq17);                  /* 55182C: elapsed time * rate, mod 17 */
+
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
 void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range: D3D device's view x projection, inverted, into 553160) */
 
+void V_RefApplyOverview(void *refdef);           /* 033C10 (ecx = &r_refdef) */
+void R_MarkLeaves(void);                          /* 052380 */
+void R_DrawWorld(void);                           /* 0521B0 */
+void R_DrawEntitiesOnList(void);                  /* 04D0D0 */
+void R_DrawViewModel(void);                       /* 04D300 */
+void R_PreDrawViewModel(void);                    /* 04D650 */
+void R_PolyBlend(void);                           /* 04D860 */
+void R_DrawParticles(void);                       /* 0865D0 */
+void R_RenderFinalFog(void);                      /* 093980 (second chat's range) */
+void R_DrawTEntitiesOnList(int onlyClientDraws);  /* 093600 (second chat's range) */
+void S_ExtraUpdate(void *soundmgr);               /* 1045B0 (XACT side, stdcall: the sound manager's update) */
+void D3DDevice_SetRenderState_EdgeAntiAlias(int value);   /* 303900 (D3D8 library, stdcall) */
+void D3DDevice_SetRenderState_Simple(int method, int value);   /* 3042E0 (D3D8 library, ecx = push-buffer method, edx = value) */
+xreal Timer_GetSeconds(void *timer);              /* 0C82E0 (esi = timer; result on the x87 stack) */
+void Sys_Error(const char *fmt, ...);             /* 0AC090 */
+double Sys_FloatTime(void);                       /* 0AC240 */
+void Con_Printf(const char *fmt, ...);            /* 040790 */
+
 /* ---- this module ---- */
 void R_SetupGL(void);
+void R_RenderScene(void);
+void R_RenderView(void);
+
+/* GL_SelectTexture and GL_DisableMultitexture as the renderer inlines them */
+static inline void GL_SelectTexture_inline(int target)
+{
+    if (!gl_mtexable)
+        return;
+    qglSelectTextureSGIS(target);
+    if (target == oldtarget)
+        return;
+    cnttextures[oldtarget - gl_texture0] = currenttexture;
+    currenttexture = cnttextures[target - gl_texture0];
+    oldtarget = target;
+}
+static inline void GL_DisableMultitexture_inline(void)
+{
+    if (mtexenabled) {
+        qglDisable(GL_TEXTURE_2D);
+        GL_SelectTexture_inline(gl_texture0);
+        mtexenabled = 0;
+    }
+}
 #endif
