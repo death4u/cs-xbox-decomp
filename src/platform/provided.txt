@@ -27,3 +27,8 @@ ResetEvent
 WaitForSingleObject
 XMemAlloc
 XMemFree
+GetOverlappedResult
+GetLastError
+inflate
+inflateEnd
+inflateInit_
