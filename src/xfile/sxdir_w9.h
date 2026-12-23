@@ -3,7 +3,6 @@
 #ifndef SXDIR_W9_H
 #define SXDIR_W9_H
 #include "sxwad_w9.h"
-typedef struct { void *alval; msvc_string *first, *last, *end; } msvc_strvec;
 typedef struct { msvc_string key; sxwad_entry_t val; } sxdir_pair_t;
 typedef struct { sxwad_node_t *it; unsigned char inserted; } sxdir_pairib_t;
 

@@ -5,15 +5,7 @@
 #define MSVC_STL_W9_H
 #include "w9_test_redirect.h"
 #include "mathlib.h"
-typedef struct {
-    void *alval;                          /* 00: allocator (empty) */
-    union { char buf[16]; char *ptr; } bx;/* 04 */
-    unsigned size;                        /* 14 */
-    unsigned res;                         /* 18: capacity; < 16 = in buf */
-} msvc_string;
-#define MSTR(s) ((s)->res < 16 ? (s)->bx.buf : (s)->bx.ptr)
-/* constructing an empty string / _Tidy(true) */
-#define MSTR_INIT(s) ((s)->res = 15, (s)->size = 0, (s)->bx.buf[0] = 0)
+#include "mstring_w12.h"   /* msvc_string, MSTR, MSTR_INIT (agent w12) */
 
 msvc_string *MStr_AssignSub(msvc_string *s, const msvc_string *src, unsigned pos, unsigned n);   /* 012C30 */
 msvc_string *MStr_AssignPtr(msvc_string *s, const char *p, unsigned n);                          /* 012FB0 */
