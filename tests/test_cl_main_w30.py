@@ -77,3 +77,25 @@ CASES += [
     dict(orig=0x02BA10, new='CL_Init', args=_fresh(clinit), out=PRINTOUT + TRACEOUT + [(0x749D40, 0x37088, 'bytes'), (0x78380C, 0x10, 'bytes'), (0x785BA0, 8, 'bytes'),
          (0x551E0C, 8, 'bytes'), (0x551FF8, 4, 'bytes'), (0x371A48, 4, 'bytes')], n=40),
 ]
+from w5util import set_args
+def sens(r, u):
+    u.mem_write(0x380944, F(r.choice([1.0, 2.0, 1.95, 1.91, 0.5, 0.52, 0.51, 0.3, 3.0, float('nan'), r.uniform(0, 3)]))); return []
+def joy(r, u):
+    u.mem_write(0x543A0C, I(SCRATCH + 0x100)); u.mem_write(SCRATCH + 0x100, rnd(r, 0x14)); return []
+def cmdargs(r, u):
+    clear_trace(u); patch_printf(u)
+    st(u, 0x028F20, 1); st(u, 0x05C9D0, 2, logs=('s0',)); st(u, 0x02E3A0, 3, logs=('r:esi',))
+    u.mem_write(0x5EF7C0, I(r.choice([0, 1]))); u.mem_write(0x749E58, rnd(r, 512)); u.mem_write(0x781310, struct.pack('<d', r.uniform(0, 1e4)))
+    set_args(u, r.choice([['x'], ['x', r.choice(['cstrike', 'a' * 700, '', '0', '999', '1000', '20000', '20001', '5e3', 'abc', '1500.25'])], ['x', '1', '2']]))
+    return []
+def rate(r, u):   # the range message passes ints to %f: its second value is whatever follows on the stack, so only the format is logged
+    cmdargs(r, u); st(u, 0x040790, 9, logs=('z0',)); return []
+CASES += [
+    dict(orig=0x029EA0, new='CL_IncreaseSensitivity_f', args=_fresh(sens), out=[(0x380944, 4, 'bytes')], n=100),
+    dict(orig=0x029ED0, new='CL_DecreaseSensitivity_f', args=_fresh(sens), out=[(0x380944, 4, 'bytes')], n=100),
+    dict(orig=0x029F00, new='CL_SetNormalJoystickMode_f', args=_fresh(joy), out=[(SCRATCH + 0x100, 0x14, 'bytes')], n=5),
+    dict(orig=0x029F10, new='CL_SetInvertedJoystickMode_f', args=_fresh(joy), out=[(SCRATCH + 0x100, 0x14, 'bytes')], n=5),
+    dict(orig=0x02B740, new='CL_FullServerinfo_f', args=_fresh(cmdargs), out=PRINTOUT + [(0x749E58, 512, 'bytes')], n=100),
+    dict(orig=0x02B850, new='CL_GameDir_f', args=_fresh(cmdargs), out=PRINTOUT + TRACEOUT, n=100),
+    dict(orig=0x02B950, new='CL_Rate_f', args=_fresh(rate), out=TRACEOUT + [(0x781310, 8, 'bytes')], n=200),
+]

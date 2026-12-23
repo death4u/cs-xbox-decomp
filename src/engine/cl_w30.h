@@ -202,4 +202,8 @@ void CL_PrintEntities_f(void);            /* 02A040 */
 void CL_DumpMessageLoad_f(void);          /* 02FEA0 */
 void CL_BeginUpload_f(void);              /* 02B2B0 */
 void CL_Init(void);
+/* small commands */
+GLOBAL(cvar_t *, joypitchinvert);         /* 543A0C */
+GLOBAL(double, cls_netchan_rate);         /* 781310 */
+GLOBAL(char, cl_serverinfo[512]);         /* 749E58 */
 #endif

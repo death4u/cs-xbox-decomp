@@ -390,3 +390,80 @@ void CL_Init(void)
     DELTA_RegisterDescription("weapon_data_t");
     DELTA_RegisterDescription("event_t");
 }
+
+/* 029EA0: CL_IncreaseSensitivity_f - cl_aimrate * 1.05, up to 2 */
+void CL_IncreaseSensitivity_f(void)
+{
+    xreal v = (xreal)cv_cl_aimrate.value * 1.05f;
+
+    if (!(v > 2.0f))
+        cv_cl_aimrate.value = (float)v;
+}
+
+/* 029ED0: CL_DecreaseSensitivity_f - cl_aimrate / 1.05, down to 0.5 */
+void CL_DecreaseSensitivity_f(void)
+{
+    xreal v = (xreal)cv_cl_aimrate.value * 0x1.e79e7cp-1f /* 0.95238101f: the float nearest 1/1.05, rounded up */;
+
+    if (!(v < 0.5f))
+        cv_cl_aimrate.value = (float)v;
+}
+
+/* 029F00: CL_SetNormalJoystickMode_f */
+void CL_SetNormalJoystickMode_f(void)
+{
+    joypitchinvert->value = 0.0f;
+}
+
+/* 029F10: CL_SetInvertedJoystickMode_f */
+void CL_SetInvertedJoystickMode_f(void)
+{
+    joypitchinvert->value = 1.0f;
+}
+
+/* 02B740: CL_FullServerinfo_f - "fullserverinfo <info string>": the server's info */
+void CL_FullServerinfo_f(void)
+{
+    if (Cmd_ArgcInline() != 2) {
+        Con_Printf("usage: fullserverinfo <complete info string>\n");
+        return;
+    }
+    Q_strncpyInline(cl_serverinfo, Cmd_ArgvInline(1), sizeof(cl_serverinfo) - 1);
+    cl_serverinfo[sizeof(cl_serverinfo) - 1] = 0;
+}
+
+/* 02B850: CL_GameDir_f - "gamedir <dir>": disconnects and changes the game directory */
+void CL_GameDir_f(void)
+{
+    if (Cmd_ArgcInline() != 2) {
+        Con_Printf("gamedir is %s\n", com_gamedir);
+        return;
+    }
+    CL_Disconnect();
+    if (sv_active)
+        Host_ShutdownServer(0);
+    Con_Printf("Setting gamedir to %s\n", Cmd_ArgvInline(1));
+    CL_CheckGameDirectory(Cmd_ArgvInline(1));
+}
+
+/* 02B950: CL_Rate_f - "cl_rate <num>": the netchan's rate (1000..20000; 0 = 9999) */
+void CL_Rate_f(void)
+{
+    static const char *const fmt = "cl_rate:  Maximum %f, Minimum %f\n";   /* (the original passes ints) */
+    xreal v;
+
+    if (Cmd_ArgcInline() != 2) {
+        Con_Printf("Usage:  cl_rate <num>\nClient to server transmission rate (bytes/sec)\nCurrent:  %.5f\n", cls_netchan_rate);
+        return;
+    }
+    v = Q_atof(Cmd_ArgvInline(1));
+    if (v == 0.0f) {
+        cls_netchan_rate = 9999.0f;
+        return;
+    }
+    if (v < 1000.0f || v > 20000.0f) {
+        Con_Printf(fmt, 20000, 1000);
+        return;
+    }
+    cls_netchan_rate = (double)v;
+}
