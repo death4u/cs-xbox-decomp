@@ -11,10 +11,17 @@ T = [
     ('SV_HullPointContents', 0x0B7B80, ['edi', 'eax', 'ebx'], False),
     ('ED_Free', 0x07B4D0, ['esi'], False),
     ('SV_LinkEdict', 0x0B79C0, ['esi', 's'], False),
+    ('MD5Update', 0x041220, ['s', 'eax', 's'], False),
+    ('MD5Final', 0x041320, ['eax', 'ebx'], False),
+    ('MD5_Print', 0x041E30, ['ebx'], False),
+    ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
+    ('COM_FixSlashes', 0x03F430, ['eax'], False),
+    ('COM_CopyFileChunk', 0x03F6F0, ['ebx', 'edi', 's'], False),
+    ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),
 ]
 # plain cdecl originals
 C = [
-    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0), ('SV_LinkContents', 0x0B7C00), ('CreateNamedEntity', 0x077F20),
+    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0), ('SV_LinkContents', 0x0B7C00), ('CreateNamedEntity', 0x077F20), ('HPAK_CreatePak', 0x05ABA0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

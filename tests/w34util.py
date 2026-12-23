@@ -36,9 +36,9 @@ class FakeFS:
     def arg(self, esp, i): return struct.unpack('<I', self.u.mem_read(esp + 4 + 4 * i, 4))[0]
     def open(self, uc, rg, esp):
         name = cstr(uc, self.arg(esp, 0)).decode('latin-1'); mode = cstr(uc, self.arg(esp, 1))
-        if b'w' in mode:
+        if b'w' in mode or b'a' in mode:
             if self.nowrite: return 0
-            self.files[name] = b''
+            if b'w' in mode or name not in self.files: self.files[name] = b''
         elif name not in self.files: return 0
         self.nh += 1; hd = 0x100 + self.nh; self.h[hd] = [name, 0]; return hd
     def seek(self, uc, rg, esp):

@@ -14,6 +14,7 @@
 #undef FileCopy
 #undef HPAK_AddToQueue
 #undef HPAK_FindResource
+#undef HPAK_FlushHostQueue
 #undef Host_AutoSave_f
 #undef Host_FindRecentSave
 #undef Host_Load
@@ -43,6 +44,20 @@
 #define ED_Free w34o_ED_Free
 #undef SV_LinkEdict
 #define SV_LinkEdict w34o_SV_LinkEdict
+#undef MD5Update
+#define MD5Update w34o_MD5Update
+#undef MD5Final
+#define MD5Final w34o_MD5Final
+#undef MD5_Print
+#define MD5_Print w34o_MD5_Print
+#undef Q_memset
+#define Q_memset w34o_Q_memset
+#undef COM_FixSlashes
+#define COM_FixSlashes w34o_COM_FixSlashes
+#undef COM_CopyFileChunk
+#define COM_CopyFileChunk w34o_COM_CopyFileChunk
+#undef COM_StripExtension
+#define COM_StripExtension w34o_COM_StripExtension
 #undef TextMessageGet
 #define TextMessageGet w34o_TextMessageGet
 #undef Mem_Calloc
@@ -53,4 +68,6 @@
 #define SV_LinkContents w34o_SV_LinkContents
 #undef CreateNamedEntity
 #define CreateNamedEntity w34o_CreateNamedEntity
+#undef HPAK_CreatePak
+#define HPAK_CreatePak w34o_HPAK_CreatePak
 #endif

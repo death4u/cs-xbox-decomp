@@ -141,6 +141,18 @@ typedef struct w34_hpakqueue_s {    /* hash_pack_queue_t (0x98) */
 } w34_hpakqueue_t;
 _Static_assert(sizeof(w34_hpakqueue_t) == 0x98, "w34 hpak queue");
 GLOBAL(void *, hash_pak_queue);                            /* 551D70 */
+typedef struct { char szFileStamp[4]; int version; int nDirectoryOffset; } w34_hpakheader_t;   /* hash_pack_header_t */
+GLOBAL(w34_hpakheader_t, hash_pack_header);                /* 6CE0F0 */
+typedef struct { unsigned int buf[4]; unsigned int bits[2]; byte in[64]; } w34_md5ctx_t;   /* MD5Context_t */
+void MD5Update(w34_md5ctx_t *ctx, const byte *data, unsigned int len);   /* 041220 (eax = data) */
+void MD5Final(byte digest[16], w34_md5ctx_t *ctx);         /* 041320 (eax = digest, ebx = ctx) */
+char *MD5_Print(byte hash[16]);                            /* 041E30 (ebx = hash) */
+void Q_memset(void *dest, int fill, int count);            /* 03DA50 (edx, eax, ecx) */
+void COM_FixSlashes(char *pname);                          /* 03F430 (eax = pname) */
+void COM_CopyFileChunk(w20_FileHandle_t dst, w20_FileHandle_t src, int nSize);   /* 03F6F0 (ebx = dst, edi = src) */
+void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
+void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 05ABA0 */
+void HPAK_FlushHostQueue(void);                            /* 0596E0 */
 int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry);   /* 059490 (eax = pDir, edx = hash) */
 void HPAK_AddToQueue(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 059500 (eax = pakname) */
 
