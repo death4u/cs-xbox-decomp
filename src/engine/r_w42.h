@@ -139,4 +139,17 @@ BEAM *R_BeamLightning(const float *start, const float *end, int modelIndex, floa
                       float brightness, float speed);
 cl_entity_t *R_BeamGetEntity(int index);
 float *R_BeamEntityPosition(int index, cl_entity_t *ent);
+int R_BeamCull(const float *start, const float *end, int pvsOnly);   /* 0894C0 (edx = start, ecx = end) */
+BEAM *R_BeamPoints(const float *start, const float *end, int modelIndex, float life, float width, float amplitude,
+                   float brightness, float speed, int startFrame, float framerate, float r, float g, float b);
+BEAM *R_BeamCirclePoints(int type, const float *start, const float *end, int modelIndex, float life, float width,
+                         float amplitude, float brightness, float speed, int startFrame, float framerate, float r, float g,
+                         float b);
+BEAM *R_BeamFollow(int startEnt, int modelIndex, float life, float width, float r, float g, float b, float brightness);
+BEAM *R_BeamEnts(int startEnt, int endEnt, int modelIndex, float life, float width, float amplitude, float brightness,
+                 float speed, int startFrame, float framerate, float r, float g, float b);
+BEAM *R_BeamEntPoint(int startEnt, const float *end, int modelIndex, float life, float width, float amplitude,
+                     float brightness, float speed, int startFrame, float framerate, float r, float g, float b);
+BEAM *R_BeamRing(int startEnt, int endEnt, int modelIndex, float life, float width, float amplitude, float brightness,
+                 float speed, int startFrame, float framerate, float r, float g, float b);
 #endif

@@ -1,4 +1,5 @@
 /* r_beam2_w42.c - beams: callers of FORCE-listed functions, agent w42 */
+#define W42_DEFINES_R_BeamLightning
 #include "r_w42.h"
 
 /* 087040: R_BeamLightning: a beam from start to end (no beam setup when modelIndex < 0: the beam stays allocated, NULL) */

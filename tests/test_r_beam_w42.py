@@ -41,3 +41,34 @@ def _epos(r, u):
     e = SCRATCH + 0x1000; wr(u, e, 'i', r.choice([1, 2, 5])); wr(u, 0x771224, 'i', r.choice([0, 1, 4]))
     return [r.choice([0, 1, 0x1000, 0x3005, -0x2001, 0xF000, 0x10000]), e]
 CASES += [dict(orig=0x0873D0, new='R_BeamEntityPosition', args=_epos, orig_regs={'eax': 0, 'ecx': 1}, ret='eax', n=50)]
+
+BM = SCRATCH + 0x3000
+def efx(r, u, nent=False):
+    s = Stubs(u); u.mem_write(BM, rnd(r, 0x7C))
+    s.add(0x087040, ['s0*12', 's1*12', 's2', 's3', 's4', 's5', 's6', 's7'], eax=r.choice([0, BM, BM]))
+    s.add(0x0894C0, ['edx*12', 'ecx*12', 's0'], eax=r.choice([0, 1]))
+    wr(u, A, '3f', *rv(r)); wr(u, B, '3f', *rv(r)); wr(u, 0x551DFC, '3f', 0, 0, 0)
+    ents = SCRATCH + 0x8000; wr(u, 0x551890, 'I', ents)
+    for i in range(4): wr(u, ents + 0x74C * i + 0x70C, 'I', r.choice([0, 0x1234]))
+    s.add(fake(2), ['s0'], eax=r.choice([0, ents + 0x74C * 3])); wr(u, 0x7D6D30, 'I', r.choice([0, fake(2)]))
+    return s
+EOUT = [(BM, 0x7C, 'bytes'), logout(4)]
+def fl(r): return f2i(r.uniform(-300, 300))
+def life(r): return f2i(r.choice([0.0, 0.0, r.uniform(0, 10)]))
+def ent(r): return r.choice([0, 1, 2, 3, -1, -2, 0x2001])
+def _pts(r, u):
+    efx(r, u); return [A, B, r.randrange(300), life(r), fl(r), fl(r), fl(r), fl(r), r.randrange(-5, 30), fl(r), fl(r), fl(r), fl(r)]
+CASES += [dict(orig=0x087670, new='R_BeamPoints', args=_pts, ret='eax', out=EOUT, n=100)]
+def _circ(r, u):
+    efx(r, u); return [r.randrange(30)] + _pts(r, u)
+CASES += [dict(orig=0x087720, new='R_BeamCirclePoints', args=_circ, ret='eax', out=EOUT, n=100)]
+def _fol(r, u):
+    efx(r, u); return [ent(r), r.randrange(300), life(r), fl(r), fl(r), fl(r), fl(r), fl(r)]
+CASES += [dict(orig=0x0877A0, new='R_BeamFollow', args=_fol, ret='eax', out=EOUT, n=100)]
+def _ents(r, u):
+    efx(r, u); return [ent(r), ent(r), r.randrange(300), life(r), fl(r), fl(r), fl(r), fl(r), r.randrange(-5, 30), fl(r), fl(r), fl(r), fl(r)]
+CASES += [dict(orig=0x087410, new='R_BeamEnts', args=_ents, ret='eax', out=EOUT, n=200),
+          dict(orig=0x087810, new='R_BeamRing', args=_ents, ret='eax', out=EOUT, n=200)]
+def _ep(r, u):
+    efx(r, u); return [ent(r), B, r.randrange(300), life(r), fl(r), fl(r), fl(r), fl(r), r.randrange(-5, 30), fl(r), fl(r), fl(r), fl(r)]
+CASES += [dict(orig=0x087570, new='R_BeamEntPoint', args=_ep, ret='eax', out=EOUT, n=200)]
