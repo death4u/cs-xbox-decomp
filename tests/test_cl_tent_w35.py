@@ -69,3 +69,19 @@ def initte(r, u):
 CASES += [
     dict(orig=0x033DE0, new='CL_InitTEnts', args=_fresh(initte), out=PRINTOUT + TEOUT + [(0x748674, 0xC4, 'bytes'), (SCRATCH + 0x6000, 0x400, 'bytes')], n=10),
 ]
+def ricsnd(r, u):
+    patch_printf(u); stub(u, 0x100F10, 'w21_dynsound')
+    for k in range(49):
+        u.mem_write(SFX + 0x10 * k, b'sfx%d\0' % k); u.mem_write(0x748674 + 4 * k, I(SFX + 0x10 * k))
+    u.mem_write(SCRATCH + 0x100, F(*[r.uniform(-4000, 4000) for _ in range(3)]))
+    return [SCRATCH + 0x100]
+def tracer(r, u):
+    patch_printf(u); u.mem_write(0x3714FC, I(sym('w35_tracerparticles')))
+    u.mem_write(0x372014, F(r.choice([0.0, -1.0, 3.0, 6000.0, r.uniform(0, 9000)]))); u.mem_write(0x372028, F(r.choice([0.0, 30.0, r.uniform(-50, 50)])))
+    s = [r.uniform(-4000, 4000) for _ in range(3)]
+    u.mem_write(SCRATCH + 0x100, F(*s)); u.mem_write(SCRATCH + 0x10C, F(*[x + r.choice([0.0, r.uniform(-3000, 3000)]) for x in s]))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C]
+CASES += [
+    dict(orig=0x034740, new='R_RicochetSound', args=_fresh(ricsnd), out=PRINTOUT, n=100),
+    dict(orig=0x034810, new='R_TracerEffect', args=_fresh(tracer), out=PRINTOUT + [(SCRATCH + 0x100, 0x18, 'bytes'), (0x372014, 4, 'bytes')], n=500),
+]

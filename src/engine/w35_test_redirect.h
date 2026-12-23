@@ -18,6 +18,8 @@
 #undef CL_TempEntInit
 #undef CL_TempEntPlaySound
 #undef CL_TempEntUpdate
+#undef R_RicochetSound
+#undef R_TracerEffect
 #undef V_RefApplyOverview
 #undef w35_loadmodel
 #undef w35_precachesound

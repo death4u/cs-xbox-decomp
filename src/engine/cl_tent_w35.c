@@ -259,3 +259,48 @@ void CL_InitTEnts(void)
         TRES(models[i].addr) = w35_loadmodel(models[i].name);
     CL_TempEntInit();
 }
+
+/* 034740: R_RicochetSound - one of the five ricochet sounds at pos */
+void R_RicochetSound(float *pos)
+{
+    void *sfx;
+
+    switch (RandomLong(0, 4)) {
+    case 0: sfx = TRES(0x7486A4); break;
+    case 1: sfx = TRES(0x7486CC); break;
+    case 2: sfx = TRES(0x748700); break;
+    case 3: sfx = TRES(0x7486BC); break;
+    case 4: sfx = TRES(0x748724); break;
+    default: return;
+    }
+    S_StartDynamicSound(-1, 0, (const char *)sfx, pos, 1.0f, 1.0f, 100, 1);
+}
+
+/* 034810: R_TracerEffect - a tracer particle from start toward end (tracerspeed, traceroffset); start moves along */
+void R_TracerEffect(float *start, float *end)
+{
+    float dz, len, inv, t0, s1, s2, vel[3];
+    xreal a, b, ib, idz, r;
+
+    if (tracerspeed.value <= 0)
+        tracerspeed.value = 3;
+    a = (xreal)end[0] - start[0];
+    b = (xreal)end[1] - start[1];
+    dz = end[2] - start[2];
+    len = (float)w33_sqrt(a * a + b * b + (xreal)dz * dz);
+    r = 1.0f / (xreal)len;                /* the unrounded quotient for x, its float for y and z */
+    inv = (float)r;
+    t0 = (float)(r * a);
+    ib = inv * b;
+    idz = (xreal)inv * dz;
+    r = RandomLong(-10, 9) + (xreal)traceroffset.value;
+    s1 = (float)(r * ib);
+    s2 = (float)(r * idz);
+    start[0] = (float)(t0 * r + start[0]);
+    start[1] = s1 + start[1];
+    start[2] = s2 + start[2];
+    vel[0] = tracerspeed.value * t0;
+    vel[1] = (float)(tracerspeed.value * ib);
+    vel[2] = (float)(tracerspeed.value * idz);
+    efx_R_TracerParticles(start, vel, len / tracerspeed.value);
+}

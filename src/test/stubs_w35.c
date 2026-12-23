@@ -83,3 +83,11 @@ void *w35_modload_c(void *mod, int ret, int crash, int crc)
     return mod;
 }
 #endif
+#ifdef DECOMP_TEST
+/* R_TracerParticles (efx 3714FC): logs org, vel and life */
+void *w35_tracerparticles(const unsigned *org, const unsigned *vel, float life)
+{
+    w5_printf_log("TP%x,%x,%x,%x,%x,%x,%x|", org[0], org[1], org[2], vel[0], vel[1], vel[2], *(unsigned *)&life);
+    return 0;
+}
+#endif

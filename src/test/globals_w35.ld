@@ -40,3 +40,4 @@ tracerred = 0x372044;
 tracergreen = 0x372058;
 tracerblue = 0x37206C;
 traceralpha = 0x372080;
+efx_R_TracerParticles = 0x3714FC;

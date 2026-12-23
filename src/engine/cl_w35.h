@@ -179,4 +179,9 @@ GLOBAL(cvar_t, tracergreen);              /* 372058 */
 GLOBAL(cvar_t, tracerblue);               /* 37206C */
 GLOBAL(cvar_t, traceralpha);              /* 372080 */
 void CL_InitTEnts(void);
+/* effects (efx_api_t entries, 371448) */
+typedef void *(*w35_tracerparticlesfn_t)(float *org, float *vel, float life);
+GLOBAL(w35_tracerparticlesfn_t, efx_R_TracerParticles); /* 3714FC: R_TracerParticles (083EB0) */
+void R_RicochetSound(float *pos);
+void R_TracerEffect(float *start, float *end);
 #endif
