@@ -12,7 +12,7 @@ T = [
     ("R_CustomDecalShoot", 0x053FE0, ["s", "s", "ebx", "s", "ecx", "eax"], False),
 ]
 CDECL = ['MSG_ReadCoord', 'MSG_ReadAngle', 'MSG_ReadByte', 'MSG_ReadShort', 'Sys_Error', 'R_DefaultSprite', 'R_ParticleLine',
-         'R_ParticleBox', 'CL_BloodEnabled', 'RandomLong', 'CL_ParseTextMessage']
+         'R_ParticleBox', 'CL_BloodEnabled', 'RandomLong', 'CL_ParseTextMessage', 'RandomFloat_x']
 W27 = []
 OTHER = {'RandomFloat': 'w30o_', 'S_StartDynamicSound': 'w21o_'}
 if __name__ == '__main__':

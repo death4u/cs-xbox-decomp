@@ -624,3 +624,39 @@ void CL_ParseTEnt(void)
         break;
     }
 }
+
+/* 03B2A0: R_StudioFxTransform (ecx = ent, eax = transform) - the bone transform of a model with a distortion
+ * renderfx: holograms and distorted ones now and then stretch an axis or jump; explosions swell along y (up to 2x) */
+void R_StudioFxTransform(byte *ent, float transform[3][4])
+{
+    int axis;
+    xreal scale;
+
+    switch (EF(ent, ENT_RENDERFX_W37, int)) {
+    case kRenderFxDistort_W41:
+    case kRenderFxHologram_W41:
+        if (RandomLong(0, 49) == 0) {
+            axis = RandomLong(0, 1);
+            if (axis == 1)
+                axis = 2;
+            scale = RandomFloat_x(1.0f, 1.484f);
+            transform[axis][0] = (float)(scale * transform[axis][0]);
+            transform[axis][1] = (float)(scale * transform[axis][1]);
+            transform[axis][2] = (float)(scale * transform[axis][2]);
+        } else if (RandomLong(0, 49) == 0) {
+            RandomLong(0, 1);
+            scale = RandomFloat_x(-10.0f, 10.0f);
+            axis = RandomLong(0, 2);
+            transform[axis][3] = (float)(scale + transform[axis][3]);
+        }
+        break;
+    case kRenderFxExplode_W41:
+        scale = ((xreal)cl_time - EF(ent, ENT_ANIMTIME_W41, float)) * 10.0 + 1.0;
+        if (scale > 2.0f)
+            scale = 2.0f;
+        transform[0][1] = (float)(scale * transform[0][1]);
+        transform[1][1] = (float)(scale * transform[1][1]);
+        transform[2][1] = (float)(scale * transform[2][1]);
+        break;
+    }
+}

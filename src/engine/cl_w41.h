@@ -126,4 +126,15 @@ void R_CustomDecalShoot(void *texture, int playernum, int entity, int modelIndex
 GLOBAL(cvar_t *, lookspring_);            /* 551ED8: in fact cl_righthand (named by c2's launcher) */
 #define cl_righthand_w41 lookspring_
 void CL_ParseTEnt(void);
+/* R_StudioFxTransform */
+#define kRenderFxDistort_W41 15
+#define kRenderFxHologram_W41 16
+#define kRenderFxExplode_W41 18
+#define ENT_ANIMTIME_W41 0x22E               /* float: curstate.animtime */
+#ifdef DECOMP_TEST
+xreal RandomFloat_x(float flLow, float flHigh); /* the original RandomFloat (w41o_, 07AAF0): its st0 result unrounded */
+#else
+#define RandomFloat_x RandomFloat
+#endif
+void R_StudioFxTransform(byte *ent, float transform[3][4]);
 #endif

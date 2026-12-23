@@ -84,3 +84,12 @@ import os
 if os.environ.get('W41TYPES'):
     TY = [int(x) for x in os.environ['W41TYPES'].split(',')]
     CASES = [dict(orig=0x0386A0, new='CL_ParseTEnt', args=_fresh(lambda r, u: tent(r, u, TY)), out=OUT, n=400)]
+from w3lib import f2i
+ENT, XF = SCRATCH + 0x1000, SCRATCH + 0x2000
+def fxt(r, u):
+    wr(u, 0x551EC0, 'ii', r.randrange(-5, 1 << 30), r.choice([0, r.randrange(1, 1 << 30)])); u.mem_write(0x49EEB8, rnd(r, 0x80))
+    u.mem_write(ENT, rnd(r, 0x74C)); wr(u, ENT + 0x22A, 'i', r.choice([0, 14, 15, 16, 16, 15, 17, 18, 18, 19, -1]))
+    t = r.uniform(0, 3000); wr(u, 0x74A290, 'd', t); wr(u, ENT + 0x22E, 'f', t - r.choice([0.0, 0.01, 0.05, 0.1, 0.3, -0.1]))
+    u.mem_write(XF, struct.pack('<12f', *[r.uniform(-100, 100) for _ in range(12)]))
+    return [ENT, XF]
+CASES += [dict(orig=0x03B2A0, new='R_StudioFxTransform', args=fxt, orig_regs={'ecx': 0, 'eax': 1}, out=[(XF, 48, 'bytes')] + RNG, n=3000)]

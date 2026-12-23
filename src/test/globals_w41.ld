@@ -11,3 +11,4 @@ w41o_R_ParticleBox = 0x038260;
 w41o_CL_BloodEnabled = 0x033DA0;
 w41o_RandomLong = 0x07AB40;
 w41o_CL_ParseTextMessage = 0x038310;
+w41o_RandomFloat_x = 0x07AAF0;
