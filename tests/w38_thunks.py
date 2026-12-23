@@ -17,6 +17,10 @@ T = [
     ('Draw_FreeWad', 0x043050, ['esi'], False),
     ('ScreenTransform', 0x087D20, ['eax', 'ecx'], False),
     ('DrawCrosshair', 0x022AB0, ['ecx', 'eax'], False),
+    ('SXWad_EntrySize', 0x1FC5D0, ['edi', 's'], True),
+    ('SXWad_OpenEntry', 0x1FC6B0, ['edi', 's'], True),
+    ('SXWad_Read', 0x1FC970, ['esi', 's', 's'], True),
+    ('CM_DecompressPVS', 0x03CFA0, ['ecx', 's', 'edx'], False),
 ]
 # plain cdecl originals
 C = [

@@ -28,6 +28,13 @@ static inline int Q_stricmp_w38(const char *s1, const char *s2)
 }
 
 void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
+/* COM_FixSlashes, inlined: '/' -> '\\' */
+static inline void COM_FixSlashes_hpk_w38(char *pname)
+{
+    for (; *pname; pname++)
+        if (*pname == '/')
+            *pname = '\\';
+}
 /* Cmd_Argv as the compiler inlines it */
 static inline char *Cmd_Argv_w38(unsigned int arg)
 {
@@ -96,6 +103,15 @@ void AngleVectors(const float *angles, float *forward, float *right, float *up);
 void ScreenTransform(const float *point, float *screen);   /* 087D20 (eax = point, ecx = screen) */
 void DrawCrosshair(int x, int y);                          /* 022AB0 (ecx = x, eax = y) */
 void V_DrawCrosshair(void);                                /* 065130 */
+
+/* cmodel.c: CM_CalcPAS (the Xbox build first looks for a precomputed D:\cstrike\<map>.pas in the language archive) */
+#include "../xfile/sxwad_w9.h"
+GLOBAL(sxwad_t **, g_pLangFile);                           /* 552744 */
+GLOBAL(int, gPVSRowBytes);                                 /* 4257F0 */
+typedef struct { byte pad[0x24]; byte *compressed_vis; byte pad2[0x14]; } w38_mleaf_t;   /* mleaf_t (0x3C) */
+typedef struct { char name[64]; byte pad[0x48]; int numleafs; w38_mleaf_t *leafs; } w38_model_t;   /* model_t: +88, +8C */
+void CM_DecompressPVS(const byte *in, byte *decompressed, int byteCount);   /* 03CFA0 (ecx = in, edx = byteCount) */
+void CM_CalcPAS(w38_model_t *pModel);                      /* 03D040 */
 
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
