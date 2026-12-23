@@ -9,3 +9,5 @@ netstat_cmdinfo = 0x448B40;
 netstat_graph = 0x44BB40;
 netstat_packet_latency = 0x450340;
 pm_boxpnt = 0x3788F0;
+gGlobalVariables_v_forward = 0x63B028;
+gGlobalVariables_time = 0x63B000;

@@ -2,8 +2,38 @@
 #ifdef DECOMP_TEST
 #undef NET_SendPacket
 #define NET_SendPacket w53o_NET_SendPacket
+#undef DELTA_WriteDelta
+#define DELTA_WriteDelta w53o_DELTA_WriteDelta
+#undef NUM_FOR_EDICT
+#define NUM_FOR_EDICT w53o_NUM_FOR_EDICT
+#undef SV_PointLeafnum
+#define SV_PointLeafnum w53o_SV_PointLeafnum
+#undef SV_ValidClientMulticast
+#define SV_ValidClientMulticast w53o_SV_ValidClientMulticast
+#undef GetEntityInit
+#define GetEntityInit w53o_GetEntityInit
+#undef ED_Free
+#define ED_Free w53o_ED_Free
 #undef R_ParticlePoint
 #define R_ParticlePoint w53o_R_ParticlePoint
 #undef Sys_FloatTime
 #define Sys_FloatTime w53o_Sys_FloatTime
+#undef Netchan_CreateFragments_
+#define Netchan_CreateFragments_ w53o_Netchan_CreateFragments_
+#undef CLIENT_PlaybackEvent
+#define CLIENT_PlaybackEvent w53o_CLIENT_PlaybackEvent
+#undef Host_Error
+#define Host_Error w53o_Host_Error
+#undef Sys_Error
+#define Sys_Error w53o_Sys_Error
+#undef Con_Printf
+#define Con_Printf w53o_Con_Printf
+#undef ED_Alloc
+#define ED_Alloc w53o_ED_Alloc
+#undef GetDispatch
+#define GetDispatch w53o_GetDispatch
+#ifndef W46_DEFINES_EV_PlayReliableEvent
+#undef EV_PlayReliableEvent
+#define EV_PlayReliableEvent w53o_EV_PlayReliableEvent
+#endif
 #endif

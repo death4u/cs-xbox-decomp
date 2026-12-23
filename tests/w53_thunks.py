@@ -9,10 +9,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
+    ('DELTA_WriteDelta', 0x044840, ['s', 's', 's', 'esi', 'eax'], False),
+    ('NUM_FOR_EDICT', 0x07BA60, ['ecx'], False),
+    ('SV_PointLeafnum', 0x09D170, ['esi'], False),
+    ('SV_ValidClientMulticast', 0x096280, ['s', 'eax', 'edx'], False),
+    ('EV_PlayReliableEvent', 0x0787B0, ['ecx', 's', 's', 's', 's'], False),
+    ('GetEntityInit', 0x0AC5E0, ['esi'], False),
+    ('ED_Free', 0x07B4D0, ['esi'], False),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w53o_NAME = 0xADDR in src/test/funcs_w53.ld
-CDECL = {'R_ParticlePoint': 0x024A90, 'Sys_FloatTime': 0x0AC240}
-FORCE = []
+CDECL = {'R_ParticlePoint': 0x024A90, 'Sys_FloatTime': 0x0AC240, 'Netchan_CreateFragments_': 0x06A910,
+         'CLIENT_PlaybackEvent': 0x1A74B0, 'Host_Error': 0x05BD30,
+         'Sys_Error': 0x0AC090, 'Con_Printf': 0x040790, 'ED_Alloc': 0x07B3B0, 'GetDispatch': 0x0C2690}
+FORCE = ['EV_PlayReliableEvent']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w53.c', 'w') as f:

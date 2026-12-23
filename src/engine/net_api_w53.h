@@ -5,6 +5,7 @@
 #include "net_w23.h"
 #include "w53_test_redirect.h"
 void NET_SendPacket(int sock, int length, void *data, netadr_t to);   /* 06CC70 (ebx = sock, ecx = data); redeclared after the redirect */
+void Con_Printf(const char *fmt, ...);      /* 040790 (redeclared after the redirect) */
 
 enum { NETAPI_REQUEST_SERVERLIST, NETAPI_REQUEST_PING, NETAPI_REQUEST_RULES, NETAPI_REQUEST_PLAYERS, NETAPI_REQUEST_DETAILS };
 enum { W53_NA_UNUSED, W53_NA_LOOPBACK, W53_NA_BROADCAST, W53_NA_IP, W53_NA_IPX, W53_NA_BROADCAST_IPX };
