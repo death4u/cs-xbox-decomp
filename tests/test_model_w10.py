@@ -321,5 +321,17 @@ def _textures(r, u):
 TX_OUT = [(MOD, 0x188, 'bytes'), (HEAP, 0x8000, 'bytes'), logout(40), (0x552324, 8, 'bytes'), (0x723268, 4, 'bytes'), (0x377784, 8, 'bytes'), (0x551D6C, 4, 'bytes'), (0x551988, 8, 'bytes'), (BUF, 0x2000, 'bytes')]
 CASES += [dict(orig=0x0491F0, new='Mod_LoadTextures', args=_textures, orig_regs={'eax': 0}, out=TX_OUT, n=300, run=run)]
 
+def _bodyvar(r, u):
+    s = _base(r, u, 0); hdr = AUX; nb = r.randrange(0, 5)
+    s.add(0x0C9080, ['s0'], eax=hdr)
+    wr(u, hdr + 0xCC, 'ii', nb, 0x100)
+    for i in range(nb): wr(u, hdr + 0x100 + 0x4C * i + 0x40, 'i', r.randrange(0, 5))
+    wr(u, MOD + 0x44, 'i', r.choice([1, 3, 3, 0])); wr(u, MOD + 0x184, 'I', AUX + 0x800); wr(u, AUX + 0x80C, 'i', r.randrange(-1, 4))
+    return [r.choice([MOD, MOD, MOD, 0]) if True else MOD]
+CASES += [
+    dict(orig=0x08B9E0, new='R_StudioBodyVariations', args=lambda r, u: [MOD] if _bodyvar(r, u) else 0, orig_regs={'eax': 0}, ret='eax', out=[logout(6)], n=200, run=run),
+    dict(orig=0x08BF20, new='ModelFrames2', args=_bodyvar, orig_regs={'ecx': 0}, ret='eax', out=[logout(6)], n=200, run=run),
+]
+
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

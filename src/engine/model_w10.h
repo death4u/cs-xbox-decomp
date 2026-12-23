@@ -295,6 +295,8 @@ model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 void Mod_LoadBrushModel(model_t *mod, void *buffer);
 void Mod_LoadSpriteModel(model_t *mod, void *buffer);
 void Mod_AdInit(void);
+int R_StudioBodyVariations(model_t *mod);
+int ModelFrames2(model_t *mod);
 void Mod_LoadStudioModel(model_t *mod, void *buffer);
 void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum);
 void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum);

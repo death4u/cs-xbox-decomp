@@ -934,3 +934,29 @@ void Mod_LoadStudioModel(model_t *mod, void *buffer)
     pout->length = total;
     if (Q_strncasecmp("models/v_", mod->name, 9)) R_StudioSetupViewModel(pout);
 }
+
+/* 08B9E0: R_StudioBodyVariations: number of body combinations of a studio model */
+int R_StudioBodyVariations(model_t *mod)
+{
+    byte *phdr;
+    int i, count;
+    if (mod->type != mod_studio) return 0;
+    phdr = Mod_Extradata(mod);
+    if (!phdr) return 0;
+    count = 1;
+    for (i = 0; i < *(int *)(phdr + 0xCC); i++)   /* numbodyparts; mstudiobodyparts_t is 0x4C, nummodels at +40 */
+        count *= *(int *)(phdr + *(int *)(phdr + 0xD0) + 0x4C * i + 0x40);
+    return count;
+}
+
+/* 08BF20: ModelFrames2: frame count of a sprite, body variations of a studio model, else 1 */
+int ModelFrames2(model_t *mod)
+{
+    int count;
+    if (!mod) return 1;
+    if (mod->type == mod_sprite) count = ((msprite_t *)mod->cache.data)->numframes;
+    else if (mod->type == mod_studio) count = R_StudioBodyVariations(mod);
+    else return 1;
+    if (count < 1) return 1;
+    return count;
+}
