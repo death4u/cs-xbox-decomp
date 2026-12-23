@@ -42,7 +42,7 @@ int Host_Init(quakeparms_t *parms)
     Cbuf_Init();
     Cmd_Init();
     /* Cvar_Init */
-    g_551928 = 0;
+    cvar_count = 0;
     Cmd_AddCommand("cvarlist", Cvar_CvarList_f);
     V_Init();
     /* Chase_Init */

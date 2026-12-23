@@ -300,7 +300,6 @@ void CheckGore(void);                                                 /* 05D710 
 /* cvar.c */
 GLOBAL(w8_cvar_t *, cvar_sorted[0x1000]);  /* 434A20 */
 GLOBAL(unsigned int, cvar_count);          /* 551928 */
-#define g_551928 cvar_count
 GLOBAL(w8_cvar_t *, cvar_vars);            /* 551924 */
 typedef void (*w8_cvarfindhook_t)(const char **);
 typedef void (*w8_cvarsethook_t)(const char **, float *);
