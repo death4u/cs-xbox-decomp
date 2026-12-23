@@ -64,8 +64,8 @@ GLOBAL(char, cls_trueaddress[32]);        /* 7847DC */
 GLOBAL(double, cls_connect_time);         /* 7847C0 */
 GLOBAL(int, cl_771220);                   /* 771220: -1 on connect */
 GLOBAL(int, g_37A5B8);                    /* 37A5B8: clamped to >= 0 on connect */
-GLOBAL(byte, g_hookedState[0x38]);        /* 5E13A0 */
-void ClearHookedState(void *p);           /* 0B6ED0 (ebx = p): calls the hook at 5EF138 (if set), then zeros 0x38 bytes */
+GLOBAL(byte, g_authState[0x38]);          /* 5E13A0: the (WON-like) authentication handshake state, packets 3..6 */
+void Auth_ClearState(void *p);           /* 0B6ED0 (ebx = p): calls the hook at 5EF138 (if set), then zeros the 0x38-byte auth state */
 void Netchan_Setup(void *chan, int sock, netadr_t adr, int player_slot, void *connection_status, int (*pfnGetFragmentSize)(void *));
 void NET_ClearLagData(void *list);
 void CL_ParseConnectionAccepted(void);
@@ -94,7 +94,6 @@ GLOBAL(netadr_t, cls_multicast_adr);      /* 785774 */
 GLOBAL(byte, cl_7492E0[256]);             /* 7492E0: cleared on a multicast connect */
 GLOBAL(byte, cl_749B20[256]);             /* 749B20: cleared on a multicast connect */
 GLOBAL(int, cls_7847C8);                  /* 7847C8 */
-GLOBAL(int, cls_7847CC);                  /* 7847CC */
 GLOBAL(int, g_551F9C);                    /* 551F9C */
 GLOBAL(char *, g_listenAddress);          /* 5518E0: the multicast address / commentator argument these commands use */
 GLOBAL(char, cls_userinfo[256]);          /* 785148 */
@@ -103,6 +102,27 @@ void Info_SetValueForStarKey(char *s, const char *key, const char *value, int ma
 void CL_ConnectMulticast(const char *address);
 void CL_Listen_f(void);
 void CL_Commentator_f(void);
+char *MSG_ReadStringLine(void);           /* 03EB10 */
+int MSG_ReadByte(void);                   /* 03E920 */
+void Cmd_TokenizeString(char *text);      /* 03C620 (eax = text) */
+char *Cmd_Argv(int i);                    /* 03C5E0 */
+void Cbuf_AddText(const char *text);
+int COM_CheckParm(const char *parm);
+void COM_ExplainDisconnection(int print, const char *fmt, ...); /* 03DF70 */
+int Auth_IsAuthPacket(int c);             /* 0B68C0 (al = c): '3'..'6' */
+void Auth_HandlePacket(int c);            /* 0B6D00 (al = c) */
+void Auth_Begin(netadr_t *adr);           /* 0B7220 (esi = adr) */
+void Auth_Init(void);                     /* 03FF60 */
+GLOBAL(int, g_authFailed);                /* 551FCC: set when Auth_Init could not get the authentication data */
+GLOBAL(int, cls_challenge);               /* 7847CC */
+GLOBAL(byte, cls_authprotocol);           /* 7847D0 */
+GLOBAL(int, cls_785B9C);                  /* 785B9C: -1 on a challenge */
+void NET_ServerBrowserPacket(void);       /* 068D60: 'j', 'D', 'E', 'f' (server browser replies) */
+void CL_Packet_N(void);                   /* 0B2890: 'N' */
+void CL_SendConnectPacket(void);          /* 029310 */
+void Host_ShutdownServer(int crash);
+void CL_Disconnect_f(void);
+void CL_ConnectionlessPacket(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

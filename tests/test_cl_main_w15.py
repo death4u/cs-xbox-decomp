@@ -150,3 +150,37 @@ CASES += [
     dict(orig=0x027BF0, new='CL_Listen_f', args=listen, out=MOUT + [(0x7847CC, 4, 'bytes')], n=100),
     dict(orig=0x027C30, new='CL_Commentator_f', args=commentator, out=PRINTOUT + [(0x785148, 256, 'bytes')], n=100),
 ]
+from w4util import sym
+OWN = [(0x0277F0, 'CL_ParseRconChallenge', 0, ''), (0x027950, 'CL_ParseCvarQuery', 0, ''), (0x0272D0, 'CL_ParseConnectionAccepted', 0, ''),
+       (0x0290D0, 'CL_Disconnect_f', 0, ''), (0x026AB0, 'CL_ParseMOTD', 0, ''), (0x026BF0, 'CL_ParseServerList', 0, ''),
+       (0x026EB0, 'CL_ParseUserList', 0, ''), (0x0275C0, 'CL_ClientDllConnectionless', 1, '')]
+def connless(r, u):
+    toks = r.choice([['challenge', 'rcon', '5'], ['GET', 'x'], ['B', '1', '2', '3'], ['G', '7', r.choice(['-1', '2', '3']), '224.0.0.1'], ['G', '1'],
+                     ['A', '9', r.choice(['-1', '1', '2']), 'x'], ['A', '9', '1', 'x', 'y'], ['A', '9', '1'], ['A'], ['3'], ['5x'], ['7'],
+                     ['l', 'hi'], ['8BADPASSWORD', 'go', 'away'], ['8hello'], ['Lsome.host:27015'], ['9rejected'], ['i'], ['j'], ['D'], ['E'], ['f'],
+                     ['h'], ['y'], ['N'], ['requests'], ['zzz', 'a'], ['Q']])
+    line = ' '.join(toks).encode()
+    set_msg(u, I(-1) + line + r.choice([b'\0', b'\n', b'\0more\0\0']), bitreading=False)
+    set_args(u, toks)
+    u.mem_write(0x7812E0, I(r.choice([2, 2, 3, 1])))
+    u.mem_write(0x551FCC, I(r.randrange(2)))
+    u.mem_write(0x0C005FF8, I(r.randrange(2)))
+    ret_imm(u, 0x03F160, r.randrange(2))
+    patch_printf(u); clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    from w5util import jmp
+    jmp(u, 0x03B970, sym('w5_cbuf_log')); stub(u, 0x03DF70, 'w15_explain')
+    for a, n, regs in [(0x03C620, 0, 'eax'), (0x028F20, 0, ''), (0x0B6ED0, 0, 'ebx'), (0x03FF60, 0, ''), (0x0B7220, 0, 'esi'),
+                       (0x0B6D00, 0, 'eax'), (0x068D60, 0, ''), (0x0B2890, 0, ''), (0x029310, 0, ''), (0x027AE0, 0, 'esi')]:
+        patch_reglog(u, a, n, regs, r.randrange(2))
+    patch_reglog(u, sym('CL_ConnectMulticast'), 1, '')
+    for a, name, n, regs in OWN:
+        patch_reglog(u, a, n, regs); patch_reglog(u, sym(name), n, regs)
+    return []
+CASES += [
+    dict(orig=0x027CE0, new='CL_ConnectionlessPacket', args=connless, out=PRINTOUT + LOGOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes'), (0x7847CC, 8, 'bytes'), (0x785B9C, 4, 'bytes')], n=600),
+]
+def disconnect_f(r, u):
+    u.mem_write(0x5EF7C0, I(r.randrange(2)))
+    patch_printf(u); patch_reglog(u, 0x028F20, 0); patch_reglog(u, 0x05C9D0, 1)
+    return []
+CASES += [dict(orig=0x0290D0, new='CL_Disconnect_f', args=disconnect_f, out=PRINTOUT, n=20)]

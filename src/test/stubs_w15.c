@@ -30,3 +30,5 @@ void w15_oobprint(int sock, unsigned a0, unsigned a1, unsigned a2, unsigned a3, 
     if (fmt[-1] == 's' && fmt[-2] == '%') while (*s) put(s++, 1);
     put32(0);
 }
+/* COM_ExplainDisconnection (03DF70: print, fmt, ...): logs print and the format string */
+void w15_explain(int print, const char *fmt) { put32('X'); put32(print); while (*fmt) put(fmt++, 1); put32(0); }

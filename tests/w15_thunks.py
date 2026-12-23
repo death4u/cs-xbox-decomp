@@ -9,9 +9,13 @@ from w3_thunks import thunk
 T = [
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
     ('NET_StringToAdr', 0x06B7F0, ['ecx', 's'], False),
-    ('ClearHookedState', 0x0B6ED0, ['ebx'], False),
+    ('Cmd_TokenizeString', 0x03C620, ['eax'], False),
+    ('Auth_IsAuthPacket', 0x0B68C0, ['eax'], False),
+    ('Auth_HandlePacket', 0x0B6D00, ['eax'], False),
+    ('Auth_Begin', 0x0B7220, ['esi'], False),
+    ('Auth_ClearState', 0x0B6ED0, ['ebx'], False),
 ]
-CDECL = ['CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
+CDECL = ['Host_ShutdownServer', 'MSG_ReadStringLine', 'MSG_ReadByte', 'COM_ExplainDisconnection', 'Auth_Init', 'NET_ServerBrowserPacket', 'CL_Packet_N', 'CL_SendConnectPacket', 'CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w15.c', 'w') as f:

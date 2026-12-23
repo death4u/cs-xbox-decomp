@@ -3,6 +3,8 @@
 #undef CL_ClientDllConnectionless
 #undef CL_Commentator_f
 #undef CL_ConnectMulticast
+#undef CL_ConnectionlessPacket
+#undef CL_Disconnect_f
 #undef CL_Listen_f
 #undef CL_ParseConnectionAccepted
 #undef CL_ParseCvarQuery
@@ -14,7 +16,19 @@
 #undef CL_SendRcon
 #define NET_SendPacket w15o_NET_SendPacket
 #define NET_StringToAdr w15o_NET_StringToAdr
-#define ClearHookedState w15o_ClearHookedState
+#define Cmd_TokenizeString w15o_Cmd_TokenizeString
+#define Auth_IsAuthPacket w15o_Auth_IsAuthPacket
+#define Auth_HandlePacket w15o_Auth_HandlePacket
+#define Auth_Begin w15o_Auth_Begin
+#define Auth_ClearState w15o_Auth_ClearState
+#define Host_ShutdownServer w15o_Host_ShutdownServer
+#define MSG_ReadStringLine w15o_MSG_ReadStringLine
+#define MSG_ReadByte w15o_MSG_ReadByte
+#define COM_ExplainDisconnection w15o_COM_ExplainDisconnection
+#define Auth_Init w15o_Auth_Init
+#define NET_ServerBrowserPacket w15o_NET_ServerBrowserPacket
+#define CL_Packet_N w15o_CL_Packet_N
+#define CL_SendConnectPacket w15o_CL_SendConnectPacket
 #define CL_StopPlayback w15o_CL_StopPlayback
 #define CL_Disconnect w15o_CL_Disconnect
 #define Info_ValueForKey w15o_Info_ValueForKey

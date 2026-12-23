@@ -119,7 +119,7 @@ void CL_ParseUserList(void)
  * state connected, "new" sent */
 void CL_ParseConnectionAccepted(void)
 {
-    ClearHookedState(g_hookedState);
+    Auth_ClearState(g_authState);
     if (cls_state == 3)
         return;
     cls_wonid = 0;
@@ -292,7 +292,7 @@ void CL_Listen_f(void)
     }
     s = g_listenAddress;
     if (s) {
-        cls_7847CC = 0;
+        cls_challenge = 0;
         CL_ConnectMulticast(s);
     }
 }
@@ -318,4 +318,161 @@ void CL_Commentator_f(void)
         Info_SetValueForStarKey(cls_userinfo, "*hltv", va("%i", 3), 256);
         break;
     }
+}
+
+/* 0290D0: CL_Disconnect_f - "disconnect": also stops a local server */
+void CL_Disconnect_f(void)
+{
+    CL_Disconnect();
+    if (sv_active)
+        Host_ShutdownServer(0);
+}
+
+/* 027CE0: CL_ConnectionlessPacket - a packet with the -1 header: its first token says what it is */
+void CL_ConnectionlessPacket(void)
+{
+    char buf[260];
+    byte reply[8];
+    char *s, *args, *c0;
+    byte c = 0;
+    int n;
+
+    msg_readcount = 0;
+    msg_badread = 0;
+    MSG_ReadLong();
+    args = s = MSG_ReadStringLine();
+    Cmd_TokenizeString(s);
+    c0 = Cmd_ArgvInline(0);
+    if (c0)
+        c = *c0;
+    if (!Q_strcasecmp("challenge", c0)) {
+        CL_ParseRconChallenge();
+        return;
+    }
+    if (!Q_strcasecmp("get", c0)) {
+        CL_ParseCvarQuery();
+        return;
+    }
+    if (c == 'B') {                       /* S2C_CONNECTION */
+        CL_ParseConnectionAccepted();
+        return;
+    }
+    if (c == 'G') {                       /* multicast challenge */
+        if (cls_state != 2 || Cmd_ArgcInline() != 4)
+            return;
+        cls_challenge = Q_atoi(Cmd_Argv(1));
+        cls_authprotocol = Q_atoi(Cmd_Argv(2));
+        cls_785B9C = -1;
+        if (cls_authprotocol == 0xFF)
+            cls_authprotocol = 2;
+        else if (cls_authprotocol != 2) {
+            Con_Printf("Invalid multicast authentication type (%i).\n", cls_authprotocol);
+            CL_Disconnect_f();
+            return;
+        }
+        CL_ConnectMulticast(Cmd_Argv(3));
+        return;
+    }
+    if (c == 'A') {                       /* S2C_CHALLENGE */
+        if (cls_state != 2)
+            return;
+        if (Cmd_ArgcInline() != 3 && Cmd_ArgcInline() != 5)
+            return;
+        cls_challenge = Q_atoi(Cmd_Argv(1));
+        cls_authprotocol = Q_atoi(Cmd_Argv(2));
+        if (cls_authprotocol == 0xFF)
+            cls_authprotocol = 2;
+        cls_785B9C = -1;
+        if (cls_authprotocol != 1) {
+            CL_SendConnectPacket();
+            return;
+        }
+        if (Cmd_ArgcInline() != 3)
+            return;
+        Auth_Init();
+        if (g_authFailed) {
+            Con_Printf("The server requires that you be validated through WON.net.\nCould not obtain WON authentication.\n");
+            CL_Disconnect_f();
+            return;
+        }
+        Auth_Begin(&net_from);
+        return;
+    }
+    if (Auth_IsAuthPacket(c)) {
+        Auth_HandlePacket(c);
+        return;
+    }
+    switch (c) {
+    case 'l':                             /* A2A_PRINT */
+        msg_readcount = 0;
+        msg_badread = 0;
+        MSG_ReadLong();
+        MSG_ReadByte();
+        Con_Printf("%s\n", MSG_ReadString());
+        return;
+    case '8':                             /* S2C_BADPASSWORD */
+        if (cls_state != 2)
+            return;
+        s++;
+        if (!Q_strncasecmp("BADPASSWORD", s, Q_strlenInline("BADPASSWORD")))
+            s += Q_strlenInline("BADPASSWORD");
+        Con_Printf("%s", s);
+        COM_ExplainDisconnection(0, "BADPASSWORD");
+        Con_Printf("Invalid server password.\n");
+        CL_Disconnect();
+        Auth_ClearState(g_authState);
+        return;
+    case 'L':                             /* redirect */
+        if (cls_state != 2)
+            return;
+        s++;
+        Q_snprintf(buf, sizeof(buf), "connect %s\n", s);
+        Cbuf_AddText(buf);
+        Con_Printf("Redirecting connection to %s.\n", s);
+        return;
+    case '9':                             /* S2C_REJECT */
+        if (!COM_CheckParm("-steam") && cls_state != 2)
+            return;
+        COM_ExplainDisconnection(1, s + 1);
+        CL_Disconnect();
+        if (!COM_CheckParm("-steam"))
+            Auth_ClearState(g_authState);
+        return;
+    case 'i':                             /* A2A_PING: answer A2A_ACK */
+        reply[0] = reply[1] = reply[2] = reply[3] = 0xFF;
+        reply[4] = 'j';
+        reply[5] = 0;
+        NET_SendPacket(NS_CLIENT, 6, reply, net_from);
+        return;
+    case 'j':
+    case 'D':
+    case 'E':
+    case 'f':
+        NET_ServerBrowserPacket();
+        return;
+    case 'h':                             /* the master's MOTD */
+        msg_readcount = 0;
+        msg_badread = 0;
+        MSG_ReadLong();
+        MSG_ReadByte();
+        CL_ParseMOTD();
+        return;
+    case 'y':                             /* the master's server list */
+        msg_readcount = 0;
+        msg_badread = 0;
+        MSG_ReadLong();
+        MSG_ReadByte();
+        CL_ParseServerList();
+        return;
+    case 'N':
+        CL_Packet_N();
+        return;
+    }
+    if (!Q_strcasecmp("requests", c0)) {
+        CL_ParseUserList();
+        return;
+    }
+    n = CL_ClientDllConnectionless(args);
+    if (!n)
+        Con_Printf("Unknown command:\n%c\n", c);
 }
