@@ -190,3 +190,31 @@ pixel shader 0BEE10, second chat), and the frame is presented through the launch
 XFont_DrawText 0BCBC0 (second chat).  R_LoadSkys takes the sky sides from the map's .xpr first (GL_LoadXboxTexture 0725E0,
 type 3); the TGA path is the fallback.  GL_SetMode on the Xbox always takes the Direct3D path (D3D_InitDevice 093F70, then the
 XGL context 0720E0).
+
+Agent w42 (particles and beams: R_DrawParticles and the r_part.c effects, the efx beam entry points; GL_Set2D / GL_Finish2D;
+Draw_FillRGBA, Draw_FillRGBABlend, Draw_StringLen, Draw_UpdateConColor):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glBegin / glEnd | 6A8C6C / 6A8990 | 06FF60 / 070ED0 | R_DrawParticles: one GL_TRIANGLES (4) batch for every live particle; Draw_FillRGBA(Blend): GL_QUADS |
+| glColor3ubv | 6A8CE8 | 070370 | R_DrawParticles: the particle's palette colour (host_basepal bytes 4, 2, 0) |
+| glTexCoord2f | 6A8870 | 071890 | R_DrawParticles: (0,0) (1,0) (0,1) per triangle |
+| glVertex3fv / glVertex3f | 6A86C4 / 6A85F0 | 071E00 / 071D90 | R_DrawParticles: org, org + up * scale, org + right * scale (up / right = vup / vright * 1.5; scale 1 + 0.004 * distance along vpn beyond 20 units) |
+| glVertex2f | 6A8B28 | 071D40 | Draw_FillRGBA, Draw_FillRGBABlend: the rectangle |
+| glAlphaFunc | 6A8BA4 | 06F870 | R_DrawParticles, GL_Set2D: GREATER 0.05 |
+| glBlendFunc | 6A86D8 | 070070 | R_DrawParticles, Draw_FillRGBABlend: SRC_ALPHA, ONE_MINUS_SRC_ALPHA; Draw_FillRGBA: SRC_ALPHA, ONE (additive) |
+| glTexEnvf | 6A8608 | 071920 | R_DrawParticles, Draw_FillRGBA(Blend): GL_MODULATE |
+| glColor4f / glColor3f | 6A8DE0 / 6A8A84 | 070550 / 070260 | GL_Set2D: white; Draw_FillRGBA(Blend): bytes / 255, white after |
+| glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | R_DrawParticles: ALPHA_TEST, BLEND on, both off after the tracers and beams; GL_Set2D: DEPTH_TEST, CULL_FACE, BLEND off, ALPHA_TEST on; GL_Finish2D: DEPTH_TEST, CULL_FACE, BLEND on; Draw_FillRGBA: TEXTURE_2D off while drawing |
+| glViewport | 6A8D3C | 072070 | GL_Set2D: glx, gly, glwidth, glheight |
+| glMatrixMode / glPushMatrix / glPopMatrix / glLoadIdentity | 6A889C / 6A88C0 / 6A8CA8 / 6A84CC | | GL_Set2D: both matrices pushed and reset; GL_Finish2D pops them |
+| glOrtho | 6A86C0 | 0712D0 | GL_Set2D: (0, glwidth, glheight, 0, -99999, 99999) |
+
+Direct Xbox GL layer state, w42: Draw_FillRGBABlend (ecx = a texture) stores the texture into the layer's bound texture of the
+active stage (xgl_boundTexture[xgl_activeTexture], 45280C / 45281C) for the draw, restores it after, and clears
+xgl_textureStagesValid (4527E4) both times; the GXM layer needs the same "bind this texture object" hook.
+The particle texture is particletexture (6E88A4) through GL_Bind.  R_DrawParticles calls R_DrawTracers (086AD0, triangle API:
+gTriAPI 3713F8 RenderMode / CullFace / Begin(QUADS) / Color4ub / Brightness / TexCoord2f / Vertex3f / End, sprite texture 7486D4)
+and R_DrawBeams (089C60, triangle API) between glEnd and the final glDisables; both not decompiled yet.
+PORT (docs/CARRYOVER.md): pt_blob particles are never drawn; every other particle is one alpha-blended triangle with the same state,
+so the GXM layer can batch the whole glBegin / glEnd block into one draw.
