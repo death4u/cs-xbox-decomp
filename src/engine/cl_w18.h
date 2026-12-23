@@ -61,6 +61,16 @@ GLOBAL(w18_net_request_t *, g_netapi_requests);   /* 551E0C */
 void NetAPI_TimeoutRequest(w18_net_request_t *p);  /* 067DA0 */
 void NetAPI_CheckTimeouts(void);            /* 067E60 */
 void free(void *p);                         /* 22C609 */
+
+/* net_ws.c: address helpers */
+typedef struct { short sin_family; unsigned short sin_port; unsigned int sin_addr; char sin_zero[8]; } w18_sockaddr_in;
+#define NA_LOOPBACK 1
+#define NA_BROADCAST 2
+#define NA_IP 3
+void NetadrToSockadr(const netadr_t *a, w18_sockaddr_in *s);   /* 06B370 (ecx = a, eax = s) */
+int NET_CompareClassBAdr(netadr_t a, netadr_t b);  /* 06B430 */
+int NET_IsReservedAdr(netadr_t a);          /* 06B470 */
+int NET_CompareBaseAdr(netadr_t a, netadr_t b);    /* 06B4C0 */
 void CL_Disconnect(void);                   /* 028F20 */
 void CL_ReadPackets(void);                  /* 028A40 */
 #endif

@@ -104,3 +104,73 @@ void Netchan_UpdateProgress(void *chan)
     }
     scr_downloading.value = bestpercent;
 }
+
+/* 06B370: NetadrToSockadr (ecx = a, eax = s): broadcast and IP addresses as an AF_INET sockaddr */
+void NetadrToSockadr(const netadr_t *a, w18_sockaddr_in *s)
+{
+    int *z = (int *)s;
+    z[0] = z[1] = z[2] = z[3] = 0;
+    if (a->type == NA_BROADCAST) {
+        s->sin_family = 2;
+        s->sin_port = a->port;
+        s->sin_addr = 0xFFFFFFFF;
+    } else if (a->type == NA_IP) {
+        s->sin_family = 2;
+        s->sin_addr = *(const unsigned int *)a->ip;
+        s->sin_port = a->port;
+    }
+}
+
+/* 06B3C0: NET_CompareAdr */
+int NET_CompareAdr(netadr_t a, netadr_t b)
+{
+    if (a.type != b.type)
+        return 0;
+    if (a.type == NA_LOOPBACK)
+        return 1;
+    if (a.type == NA_IP && a.ip[0] == b.ip[0] && a.ip[1] == b.ip[1] && a.ip[2] == b.ip[2] && a.ip[3] == b.ip[3]
+        && a.port == b.port)
+        return 1;
+    return 0;
+}
+
+/* 06B430: NET_CompareClassBAdr - the same /16 network */
+int NET_CompareClassBAdr(netadr_t a, netadr_t b)
+{
+    if (a.type != b.type)
+        return 0;
+    if (a.type == NA_LOOPBACK)
+        return 1;
+    if (a.type == NA_IP && a.ip[0] == b.ip[0] && a.ip[1] == b.ip[1])
+        return 1;
+    return 0;
+}
+
+/* 06B470: NET_IsReservedAdr - loopback and the private networks (10/8, 127/8, 172.16/12; 192.168+ as the
+ * original tests it: second byte >= 168) */
+int NET_IsReservedAdr(netadr_t a)
+{
+    if (a.type == NA_LOOPBACK)
+        return 1;
+    if (a.type == NA_IP) {
+        if (a.ip[0] == 10 || a.ip[0] == 127)
+            return 1;
+        if (a.ip[0] == 172)
+            return a.ip[1] >= 16 && a.ip[1] <= 31;
+        if (a.ip[0] == 192 && a.ip[1] >= 168)
+            return 1;
+    }
+    return 0;
+}
+
+/* 06B4C0: NET_CompareBaseAdr - the same address, any port */
+int NET_CompareBaseAdr(netadr_t a, netadr_t b)
+{
+    if (a.type != b.type)
+        return 0;
+    if (a.type == NA_LOOPBACK)
+        return 1;
+    if (a.type == NA_IP && a.ip[0] == b.ip[0] && a.ip[1] == b.ip[1] && a.ip[2] == b.ip[2] && a.ip[3] == b.ip[3])
+        return 1;
+    return 0;
+}

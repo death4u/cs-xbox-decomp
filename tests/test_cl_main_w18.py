@@ -21,7 +21,7 @@ def readpackets(r, u):
     u.mem_write(0x6BA5E0, adr(r)); u.mem_write(0x7812EC, adr(r))
     u.mem_write(SCRATCH + 0x300, b'1.2.3.4:5\0')
     stub(u, 0x022940, 1, [], [1] * k + [0]); stub(u, 0x06C7C0, 2, ['s0'], [1] * k + [0])
-    stub(u, 0x027CE0, 3); stub(u, 0x06B3C0, 4, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'], [r.randrange(2) for _ in range(30)])
+    stub(u, 0x027CE0, 3); stubc(u, 0x06B3C0, 'NET_CompareAdr', 4, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'], [r.randrange(2) for _ in range(30)])
     stub(u, 0x06B520, 5, ['s0', 's1', 's4'], [SCRATCH + 0x300])
     stub(u, 0x06A2C0, 6, ['s0'], [r.randrange(2) for _ in range(30)])
     stub(u, 0x030260, 7, ['s0', 'm:0x748404', 'm:0x7812E0'])
@@ -93,4 +93,23 @@ def progress(r, u):
 CASES += [
     dict(orig=0x06B190, new='Netchan_IncomingReady', args=lambda r, u: (clear_trace(u), chan_frags(r, u), [CHAN])[2], orig_regs={'ecx': 0}, ret='eax', n=100),
     dict(orig=0x06B1B0, new='Netchan_UpdateProgress', args=progress, orig_regs={'edi': 0}, out=[(0x3776DC, 4, 'bytes'), (0x6CA620, 256, 'bytes')], n=1000),
+]
+def adrw(r):
+    t = r.choice([0, 1, 2, 3, 3, 3])
+    ip = r.choice([[10, 1, 2, 3], [127, 0, 0, 1], [172, r.choice([15, 16, 31, 32]), 1, 1], [192, r.choice([167, 168, 200]), 1, 1], [10, 1, 2, 4], [r.randrange(256) for _ in range(4)]])
+    return struct.unpack('<5I', struct.pack('<i4B10sH', t, *ip, bytes(r.randrange(256) for _ in range(10)), r.choice([27015, 27016])))
+def twoadr(r, u):
+    a = adrw(r); b = list(a) if r.random() < 0.3 else adrw(r)
+    if r.random() < 0.3: b = list(a); b[4] ^= r.choice([1, 0x10000, 0x10000000])
+    if r.random() < 0.2: b = list(a); b[1] ^= r.choice([0x1000000, 0x10000, 0x100])
+    return list(a) + list(b)
+def tosock(r, u):
+    u.mem_write(SCRATCH + 0x100, struct.pack('<5I', *adrw(r))); u.mem_write(SCRATCH + 0x200, bytes(r.randrange(256) for _ in range(16)))
+    return [SCRATCH + 0x100, SCRATCH + 0x200]
+CASES += [
+    dict(orig=0x06B370, new='NetadrToSockadr', args=tosock, orig_regs={'ecx': 0, 'eax': 1}, out=[(SCRATCH + 0x200, 16, 'bytes')], n=300),
+    dict(orig=0x06B3C0, new='NET_CompareAdr', args=twoadr, ret='eax', n=1000),
+    dict(orig=0x06B430, new='NET_CompareClassBAdr', args=twoadr, ret='eax', n=1000),
+    dict(orig=0x06B470, new='NET_IsReservedAdr', args=lambda r, u: list(adrw(r)), ret='eax', n=1000),
+    dict(orig=0x06B4C0, new='NET_CompareBaseAdr', args=twoadr, ret='eax', n=1000),
 ]

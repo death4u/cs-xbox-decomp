@@ -3,8 +3,13 @@
 #undef CL_ReadPackets
 #undef Host_FilterTime
 #undef Host_Speeds
+#undef NET_CompareAdr
+#undef NET_CompareBaseAdr
+#undef NET_CompareClassBAdr
+#undef NET_IsReservedAdr
 #undef NetAPI_CheckTimeouts
 #undef NetAPI_TimeoutRequest
+#undef NetadrToSockadr
 #undef Netchan_IncomingReady
 #undef Netchan_UpdateProgress
 #undef SV_CheckCmdTimes
@@ -31,8 +36,6 @@
 #define CL_GetDemoMessage w18o_CL_GetDemoMessage
 #undef CL_ConnectionlessPacket
 #define CL_ConnectionlessPacket w18o_CL_ConnectionlessPacket
-#undef NET_CompareAdr
-#define NET_CompareAdr w18o_NET_CompareAdr
 #undef NET_AdrToString
 #define NET_AdrToString w18o_NET_AdrToString
 #undef CL_ParseServerMessage
