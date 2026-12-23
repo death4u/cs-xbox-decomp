@@ -212,5 +212,40 @@ CASES += [
     dict(orig=0x048D60, new='Mod_Extradata', args=_extradata, ret='eax', out=LM_OUT, n=200, run=run),
 ]
 
+def _sprite_env(r, u):
+    s = _base(r, u, 0)
+    s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*64', 's8'], eax=r.randrange(1, 1000))
+    wr(u, 0x43A8E8, 'i', r.choice([0, 1, 2, 3, 4, -1])); wr(u, 0x371930, 'i', r.choice([0, 1, 3]))
+    wr(u, 0x3729B4, 'i', r.randrange(5))
+    pal = AUX + 0x9000; u.mem_write(pal, bytes(r.randrange(256) for _ in range(0x300))); wr(u, 0x723220, 'I', pal)
+    return s
+def sprframe(r):
+    w, h = r.choice([1, 2, 4, 8, 16]), r.choice([1, 2, 4, 8])
+    return struct.pack('<4i', r.randrange(-20, 20), r.randrange(-20, 20), w, h) + bytes(r.randrange(256) for _ in range(w * h))
+def sprgroup(r):
+    n = r.randrange(1, 4)
+    return struct.pack('<i', n) + struct.pack('<%df' % n, *[r.choice([0.1, 0.5, 0.0, -1.0]) for _ in range(n)]) + b''.join(sprframe(r) for _ in range(n))
+def _sprframe(r, u):
+    _sprite_env(r, u); u.mem_write(BUF, sprframe(r)); return [BUF, AUX + 0x7000, r.randrange(0, 300)]
+def _sprgroup(r, u):
+    _sprite_env(r, u); u.mem_write(BUF, sprgroup(r)); return [BUF, AUX + 0x7000, r.randrange(0, 30)]
+def _sprmodel(r, u):
+    _sprite_env(r, u); npal = r.choice([0, 1, 16, 256]); nf = r.choice([0, 1, 2, 3, 5])
+    d = struct.pack('<4ifiiifi', 0x50534449, r.choice([2, 2, 2, 1]), r.randrange(5), r.randrange(4), 10.0, r.randrange(-3, 64), r.randrange(-3, 64), nf, r.uniform(0, 100), r.randrange(2))
+    d += struct.pack('<h', npal) + bytes(r.randrange(256) for _ in range(3 * npal))
+    for _ in range(nf):
+        t = r.choice([0, 0, 1]); d += struct.pack('<i', t) + (sprframe(r) if t == 0 else sprgroup(r))
+    u.mem_write(BUF, d); return [MOD, BUF]
+def _unloadspr(r, u):
+    s = _base(r, u); s.add(0x048740, ['eax$']); wr(u, MOD + 0x44, 'i', r.choice([1, 1, 2]))
+    wr(u, MOD + 0x184, 'I', r.choice([0, AUX])); wr(u, AUX + 0xC, 'i', r.randrange(-1, 5)); return [MOD]
+SPR_OUT = [(AUX + 0x7000, 8, 'bytes'), (HEAP, 0x4000, 'bytes'), logout(16), (0x552324, 8, 'bytes'), (MOD, 0x188, 'bytes'), (0x723220, 4, 'bytes'), (0x43A8E8, 4, 'bytes')]
+CASES += [
+    dict(orig=0x04AF60, new='Mod_LoadSpriteFrame', args=_sprframe, ret='eax', out=SPR_OUT, n=200, run=run),
+    dict(orig=0x04B1B0, new='Mod_LoadSpriteGroup', args=_sprgroup, ret='eax', out=SPR_OUT, n=200, run=run),
+    dict(orig=0x04B2E0, new='Mod_LoadSpriteModel', args=_sprmodel, out=SPR_OUT, n=300, run=run),
+    dict(orig=0x04B140, new='Mod_UnloadSpriteTextures', args=_unloadspr, orig_regs={'ebx': 0}, out=[(MOD, 0x188, 'bytes'), logout(8)], n=50, run=run),
+]
+
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

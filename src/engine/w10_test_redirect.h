@@ -6,11 +6,12 @@
 #define CopyString w10o_CopyString
 #define COM_FileBase w10o_COM_FileBase
 #define Mod_LoadTextures w10o_Mod_LoadTextures
+#define GL_UnloadTexture w10o_GL_UnloadTexture
 #define Sys_Error w10o_Sys_Error
 #define Cache_Check w10o_Cache_Check
 #define Hunk_TempAlloc w10o_Hunk_TempAlloc
 #define CRC32_ProcessBuffer w10o_CRC32_ProcessBuffer
 #define Mod_LoadStudioModel w10o_Mod_LoadStudioModel
 #define GL_SubdivideSurface w10o_GL_SubdivideSurface
-#define Mod_LoadSpriteModel w10o_Mod_LoadSpriteModel
+#define GL_LoadTexture w10o_GL_LoadTexture
 #endif

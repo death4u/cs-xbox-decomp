@@ -73,7 +73,6 @@ model_t *Mod_FindName(const char *name, int trackCRC)
 }
 
 #define IDSTUDIOHEADER 0x54534449   /* "IDST" */
-#define IDSPRITEHEADER 0x50534449   /* "IDSP" */
 #define IDPOLYHEADER 0x4F504449     /* "IDPO" */
 
 /* 048F30: Mod_LoadModel */
@@ -599,4 +598,129 @@ void Mod_LoadBrushModel(model_t *mod, void *buffer)
             mod = loadmodel;
         }
     }
+}
+
+/* ===================== sprites ===================== */
+
+/* 04AF60: Mod_LoadSpriteFrame */
+void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum)
+{
+    dspriteframe_t *pinframe = pin;
+    mspriteframe_t *pspriteframe;
+    int i, width, height, size, origin[2], iType;
+    char name[256];
+    unsigned pal[0xC0];
+    for (i = 0; i < 0xC0; i++) pal[i] = ((unsigned *)pspritepal)[i];   /* a copy of the 256-colour palette */
+    width = pinframe->width;
+    height = pinframe->height;
+    size = width * height;
+    pspriteframe = Hunk_Alloc(sizeof(mspriteframe_t));
+    *ppframe = pspriteframe;
+    pspriteframe->width = width;
+    pspriteframe->height = height;
+    origin[0] = pinframe->origin[0];
+    origin[1] = pinframe->origin[1];
+    pspriteframe->up = origin[1];
+    pspriteframe->down = origin[1] - height;
+    pspriteframe->left = origin[0];
+    pspriteframe->right = width + origin[0];
+    sprintf(name, "%s_%i", loadmodel->name, framenum);
+    switch (gSpriteTextureFormat) {
+    case 0: case 1: iType = 0; break;
+    case 2: iType = 3; break;
+    case 3: iType = 1; break;
+    default: iType = width + origin[0]; break;     /* (a leftover register in the original) */
+    }
+    if (gSpriteMipMap)
+        pspriteframe->gl_texturenum = GL_LoadTexture(name, 5, width, height, (byte *)(pinframe + 1), gSpriteMipMap, iType,
+                                                     (byte *)pal, gl_texture_filter);
+    else
+        pspriteframe->gl_texturenum = GL_LoadTexture(name, 2, width, height, (byte *)(pinframe + 1), 0, 1, (byte *)pal,
+                                                     gl_texture_filter);
+    return (byte *)(pinframe + 1) + size;
+}
+
+/* 04B140: Mod_UnloadSpriteTextures */
+void Mod_UnloadSpriteTextures(model_t *mod)
+{
+    int i;
+    msprite_t *psprite;
+    char name[256];
+    if (mod->type != mod_sprite) return;
+    psprite = mod->cache.data;
+    mod->needload = NL_NEEDS_LOADED;
+    if (!psprite) return;
+    for (i = 0; i < psprite->numframes; i++) {
+        sprintf(name, "%s_%i", mod->name, i);
+        GL_UnloadTexture(name);
+    }
+}
+
+/* 04B1B0: Mod_LoadSpriteGroup */
+void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum)
+{
+    dspritegroup_t *pingroup = pin;
+    mspritegroup_t *pspritegroup;
+    float *pin_intervals, *poutintervals;
+    void *ptemp;
+    int i, numframes = pingroup->numframes;
+    pspritegroup = Hunk_Alloc(sizeof(mspritegroup_t) + (numframes - 1) * sizeof(pspritegroup->frames[0]));
+    pspritegroup->numframes = numframes;
+    *ppframe = (mspriteframe_t *)pspritegroup;
+    poutintervals = Hunk_Alloc(numframes * sizeof(float));
+    pspritegroup->intervals = poutintervals;
+    pin_intervals = (float *)(pingroup + 1);
+    for (i = 0; i < numframes; i++) {
+        *poutintervals = *pin_intervals;
+        if (*poutintervals <= 0.0) Sys_Error("Mod_LoadSpriteGroup: interval<=0");
+        poutintervals++;
+        pin_intervals++;
+    }
+    ptemp = pin_intervals;
+    for (i = 0; i < numframes; i++) ptemp = Mod_LoadSpriteFrame(ptemp, &pspritegroup->frames[i], framenum * 100 + i);
+    return ptemp;
+}
+
+/* 04B2E0: Mod_LoadSpriteModel */
+void Mod_LoadSpriteModel(model_t *mod, void *buffer)
+{
+    dsprite_t *pin = buffer;
+    msprite_t *psprite;
+    int i, numframes, size, palsize;
+    int *pframetype;
+    if (pin->version != SPRITE_VERSION)
+        Sys_Error("%s has wrong version number (%i should be %i)", mod->name, pin->version, SPRITE_VERSION);
+    numframes = pin->numframes;
+    palsize = *(short *)(pin + 1) * 3 + 2;
+    size = palsize + numframes * sizeof(mspriteframedesc_t) + 0x1C;
+    psprite = Hunk_Alloc(size);
+    mod->cache.data = psprite;
+    psprite->type = pin->type;
+    psprite->texFormat = pin->texFormat;
+    gSpriteTextureFormat = psprite->texFormat;
+    psprite->maxwidth = pin->width;
+    psprite->maxheight = pin->height;
+    psprite->beamlength = pin->beamlength;
+    mod->synctype = pin->synctype;
+    psprite->numframes = numframes;
+    mod->mins[0] = mod->mins[1] = -(psprite->maxwidth / 2);
+    mod->maxs[0] = mod->maxs[1] = psprite->maxwidth / 2;
+    mod->mins[2] = -(psprite->maxheight / 2);
+    mod->maxs[2] = psprite->maxheight / 2;
+    psprite->paloffset = numframes * sizeof(mspriteframedesc_t) + 0x1E;
+    pspritepal = (byte *)&psprite->frames[numframes];
+    Q_memcpy(pspritepal, (byte *)(pin + 1) + 2, palsize);
+    if (numframes < 1) Sys_Error("Mod_LoadSpriteModel: Invalid # of frames: %d\n", numframes);
+    pframetype = (int *)((byte *)(pin + 1) + palsize);
+    mod->numframes = numframes;
+    mod->flags = 0;
+    for (i = 0; i < numframes; i++) {
+        int frametype = *pframetype;
+        psprite->frames[i].type = frametype;
+        if (frametype == SPR_SINGLE)
+            pframetype = Mod_LoadSpriteFrame(pframetype + 1, &psprite->frames[i].frameptr, i);
+        else
+            pframetype = Mod_LoadSpriteGroup(pframetype + 1, &psprite->frames[i].frameptr, i);
+    }
+    mod->type = mod_sprite;
 }

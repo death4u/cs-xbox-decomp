@@ -158,7 +158,31 @@ _Static_assert(sizeof(model_t) == 0x188, "model_t");
 enum { NL_PRESENT, NL_NEEDS_LOADED, NL_UNREFERENCED, NL_CLIENT };
 typedef struct { qboolean shouldCRC, firstCRCDone; unsigned initialCRC; } mod_known_info_t;
 
+/* ---- sprites ---- */
+#define IDSPRITEHEADER 0x50534449   /* "IDSP" */
+#define SPRITE_VERSION 2
+enum { SPR_SINGLE, SPR_GROUP };
+typedef struct { int ident, version, type, texFormat; float boundingradius; int width, height, numframes;
+                 float beamlength; int synctype; } dsprite_t;            /* 0x28, then short palette count + palette */
+typedef struct { int origin[2]; int width, height; } dspriteframe_t;    /* then width * height pixels */
+typedef struct { int numframes; } dspritegroup_t;                      /* then the intervals and the frames */
+typedef struct { int width, height; float up, down, left, right; int gl_texturenum; } mspriteframe_t;   /* 0x1C */
+typedef struct { int numframes; float *intervals; mspriteframe_t *frames[1]; } mspritegroup_t;
+typedef struct { int type; mspriteframe_t *frameptr; } mspriteframedesc_t;
+typedef struct {
+    short type, texFormat;
+    int maxwidth, maxheight, numframes;     /* +04 */
+    int paloffset;                  /* +10 */
+    float beamlength;               /* +14 */
+    void *cachespot;                /* +18 */
+    mspriteframedesc_t frames[1];   /* +1C, then the palette (short count at frames[numframes]) */
+} msprite_t;
+
 /* ---- globals of the original ---- */
+GLOBAL(byte *, pspritepal);                 /* 723220: palette of the sprite being loaded */
+GLOBAL(int, gSpriteTextureFormat);          /* 43A8E8 */
+GLOBAL(int, gSpriteMipMap);                 /* 371930 */
+GLOBAL(int, gl_texture_filter);             /* 3729B4: last argument of every GL_LoadTexture call */
 GLOBAL(model_t *, loadmodel);               /* 723224 */
 GLOBAL(char, loadname[32]);                 /* 723200 */
 GLOBAL(byte *, mod_base);                   /* 723264 */
@@ -182,6 +206,10 @@ void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in,
 void CRC32_ProcessBuffer(unsigned *crc, const void *p, int len);   /* 040F20 */
 void Mod_LoadStudioModel(model_t *mod, void *buffer);       /* 0668A0 */
 void GL_SubdivideSurface(msurface_t *fa);                   /* 057480 */
+int GL_LoadTexture(const char *identifier, int textureType, int width, int height, byte *data, int mipmap, int iType,
+                   byte *pPal, int filter);                 /* 048880 */
+void GL_UnloadTexture(const char *identifier);              /* 048740 (eax = identifier) */
+int sprintf(char *buf, const char *fmt, ...);
 int snprintf(char *buf, size_t n, const char *fmt, ...);
 int strnicmp(const char *a, const char *b, size_t n);
 double floor(double), ceil(double), sqrt(double);
@@ -199,7 +227,10 @@ model_t *Mod_FindName(const char *name, int trackCRC);
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 void Mod_LoadBrushModel(model_t *mod, void *buffer);
 void Mod_LoadSpriteModel(model_t *mod, void *buffer);
-void Mod_LoadTextures(lump_t *l);
+void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum);
+void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum);
+void Mod_UnloadSpriteTextures(model_t *mod);
+void Mod_LoadTextures(lump_t *l);                           /* 0491F0 (eax = l) */
 void Mod_LoadEntities(lump_t *l);
 void Mod_LoadVertexes(lump_t *l);
 void Mod_LoadSubmodels(lump_t *l);

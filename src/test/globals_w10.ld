@@ -18,3 +18,7 @@ w10o_GL_SubdivideSurface = 0x057480;
 PROVIDE(floor = 0x22CF46);
 PROVIDE(ceil = 0x22CE73);
 w10o_Mod_LoadSpriteModel = 0x04B2E0;
+pspritepal = 0x723220;
+gSpriteTextureFormat = 0x43A8E8;
+gl_texture_filter = 0x3729B4;
+w10o_GL_LoadTexture = 0x048880;
