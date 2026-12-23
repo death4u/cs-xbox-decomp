@@ -40,7 +40,7 @@ def hunk(e):
     mem(e); b = blocks(e, 0, e.r.randrange(4)); sz = [e.ru(p) for p in b]; e.wi(0x5DF760, B(e)); e.wi(0x5DF764, sum(sz[:e.r.randrange(len(b) + 1)]))
     e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], lambda a: dirty(e, a[0])); return [e.r.choice([0, 1, 3, 4, 100, 4097])]
 def dirty(e, n): p = e.alloc(n + 4); e.w(p, b'\x5a' * n); return p
-def _cff(e): mem(e); cache(e); e.wi(0x778A5C, e.r.choice([0, 1, 2, 4])); e.f(0x638198, e.r.choice([0.0, 1.0])); return []
+def _cff(e): mem(e); cache(e); e.wi(0x778A5C, e.r.choice([0, 1, 2, 4])); e.wi(0x638198, e.r.choice([0, 1])); return []
 def _cf(e): mem(e); b = cache(e, 1); return [e.ru(e.r.choice(b) + 4)]
 def _cc(e):
     mem(e); e.stub('Con_Printf'); b = cache(e, 1); e.wi(0x37A800, B(e, .8)); u = e.ru(e.r.choice(b) + 4)

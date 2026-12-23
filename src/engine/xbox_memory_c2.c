@@ -182,11 +182,10 @@ void X_ExpensiveChecks_f(void)
 
 /* 0C8FF0: Cache_Flush_f */
 GLOBAL(int, cl_maxclients);                     /* 778A5C */
-GLOBAL(cvar_t, sv_cheats);                      /* 63818C */
+GLOBAL(int, allow_cheats);                      /* 638198 */
 void Cache_Flush_f(void)
 {
-    /* sic: tests the bits of the float, which is fine for 0 and 1 */
-    if (cl_maxclients > 1 && !*(int *)&sv_cheats.value) Con_Printf("Server must enable sv_cheats to activate the flush command in multiplayer games.\n");
+    if (cl_maxclients > 1 && !allow_cheats) Con_Printf("Server must enable sv_cheats to activate the flush command in multiplayer games.\n");
     else Cache_Flush();
 }
 
