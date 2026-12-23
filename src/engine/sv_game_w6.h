@@ -253,6 +253,9 @@ typedef struct UserMsg_s { int iMsg, iSize; char szName[16]; struct UserMsg_s *n
 typedef struct consistency_s { const char *filename; int issound, orig_index, value, check_type; vec3_t mins, maxs; } consistency_t;
 _Static_assert(sizeof(consistency_t) == 0x2C, "consistency_t");
 
+typedef struct cvar_s { const char *name; const char *string; int flags; float value; struct cvar_s *next; } cvar_t;
+#define FCVAR_EXTDLL 8
+
 /* server state (sv, svs) */
 GLOBAL(globalvars_t, gGlobalVariables);     /* 63B000 */
 GLOBAL(edict_t *, sv_edicts);               /* 62B420 sv.edicts */
@@ -289,6 +292,7 @@ GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(const char, g_szEmpty[]);            /* 329F2B "" */
 GLOBAL(int, g_iextdllMac);
+GLOBAL(const char *, g_pszCvarNull);        /* 372174: "" for an unknown cvar's string */
 typedef void (*pfnOnFreeEntPrivateData_t)(edict_t *);
 GLOBAL(pfnOnFreeEntPrivateData_t, gNewDLLFunctions);   /* 5EF4C0 gNewDLLFunctions (first member: pfnOnFreeEntPrivateData) */
 GLOBAL(consistency_t, sv_consistency_list[512]);   /* 61A10C */
@@ -384,6 +388,7 @@ int Q_strcmp(const char *s1, const char *s2);               /* 03DBD0 (ecx, edx)
 void Host_ClientCommands(const char *fmt, ...);             /* 05C540 */
 void R_MarkLeaves(void);                                    /* 052380 */
 void *GetDispatch(const char *pname);                       /* 0C2690 */
+char *ED_NewString(const char *string);                      /* 07B5C0 (ebx = string) */
 edict_t *ED_Alloc(void);                                    /* 07B3B0 */
 void ED_Free(edict_t *ed);                                  /* 07B4D0 (esi = ed) */
 int tolower(int c);
@@ -410,8 +415,13 @@ char *va(const char *fmt, ...);                             /* 03F300 */
 const char *SV_GetClientIDString(client_t *cl);            /* 0A2B90 (ebx = cl) */
 void SV_BuildSoundMsg(edict_t *entity, int channel, const char *sample, int volume, float attenuation, int fFlags,
                       int pitch, const float *origin, sizebuf_t *buffer);   /* 095E10 (ecx = sample, eax = fFlags) */
-void Cvar_DirectSet(void *var, const char *value);         /* 041F90 */
+void Cvar_DirectSet(cvar_t *var, const char *value);         /* 041F90 */
 void *Hunk_Alloc(int size);                                 /* 0C8EE0 (eax = size) */
+void *Mod_Extradata(model_t *mod);                          /* 048D60 */
+cvar_t *Cvar_FindVar(const char *name);                     /* 041F20 */
+void Cvar_SetValue(const char *name, float value);          /* 0421F0 */
+void Cvar_RegisterVariable(cvar_t *var);                    /* 0422A0 */
+double Q_atof(const char *str);                             /* 03DD30 (ecx = str), returns in st0 */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

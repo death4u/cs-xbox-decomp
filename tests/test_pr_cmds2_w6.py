@@ -108,3 +108,40 @@ CASES += [
     dict(orig=0x07B4D0, new='ED_Free', args=_edfree, orig_regs={'esi': 0}, out=ED_OUT, n=200),
     dict(orig=0x07B5C0, new='ED_NewString', args=_newstring, orig_regs={'ebx': 0}, ret='eax', out=[(BUF, 0x20, 'bytes'), logout(1)], n=50),
 ]
+from w4util import patch_heap
+def _priv(r, u):
+    _edfields(r, u); return [ed(r.randrange(NED))]
+def _alloc_priv(r, u):
+    _edfields(r, u); Stubs(u).add(0x22D86A, ['s0'], eax=BUF); u.mem_write(BUF, b'\x77' * 0x40)
+    return [ed(r.randrange(NED)), r.choice([-1, 0, 5, 0x20])]
+PRIV_OUT = [(EDICTS, EDSZ * NED, 'bytes'), (BUF, 0x40, 'bytes'), logout(3)]
+def _freeall(r, u): _edfields(r, u); wr(u, G_SV_NUM_EDICTS, 'i', r.randrange(0, NED)); return []
+def _idx(r, u):
+    edicts(r, u); wr(u, G_SV_NUM_EDICTS, 'ii', 10, 12); wr(u, G_MAXCLIENTS, 'i', 4)
+    for i in range(NED): wr(u, ed(i), 'i', r.choice([0, 1])); wr(u, ed(i) + 0x7C, 'I', r.choice([0, 5]))
+    return [r.randrange(-2, 15)]
+def _cvarget(r, u):
+    s = Strs(u); cv = MISC + 0x700; wr(u, cv, 'IIifI', s.add('sv_x'), s.add(r.choice(['1.5', '-3', 'abc', '100000'])), 0, 0.0, 0)
+    Stubs(u).add(0x041F20, ['s0$'], eax=r.choice([0, cv])); return [s.add('sv_x')]
+def _cvargetf(r, u): a = _cvarget(r, u); ftramp(u, 0x07BDC0, 'CVarGetFloat'); return a
+CASES += [
+    dict(orig=0x07BBB0, new='PvAllocEntPrivateData', args=_alloc_priv, ret='eax', out=PRIV_OUT, n=100),
+    dict(orig=0x07BC20, new='PvEntPrivateData', args=lambda r, u: (_edfields(r, u), [r.choice([0, ed(3)])])[1], ret='eax', n=10),
+    dict(orig=0x07BC30, new='FreeEntPrivateData', args=_priv, out=PRIV_OUT, n=50),
+    dict(orig=0x07BC60, new='FreeAllEntPrivateData', args=_freeall, out=PRIV_OUT, n=50),
+    dict(orig=0x07BCC0, new='PEntityOfEntOffset', args=lambda r, u: (edicts(r, u, rnd=False), [r.randrange(0, 0x3000)])[1], ret='eax', n=10),
+    dict(orig=0x07BCD0, new='EntOffsetOfPEntity', args=lambda r, u: (edicts(r, u, rnd=False), [ed(r.randrange(NED))])[1], ret='eax', n=10),
+    dict(orig=0x07BCE0, new='IndexOfEdict', args=lambda r, u: (edicts(r, u, rnd=False), [r.choice([0, ed(r.randrange(NED))])])[1], ret='eax', n=30),
+    dict(orig=0x07BD20, new='PEntityOfEntIndex', args=_idx, ret='eax', n=200),
+    dict(orig=0x07BD60, new='SzFromIndex', args=lambda r, u: [r.randrange(1000)], ret='eax', n=5),
+    dict(orig=0x07BD70, new='GetVarsOfEnt', args=lambda r, u: [ed(2)], ret='eax', n=2),
+    dict(orig=0x07BD80, new='FindEntityByVars', args=lambda r, u: (edicts(r, u, rnd=False), wr(u, G_SV_NUM_EDICTS, 'i', 8), [r.choice([ed(r.randrange(NED)) + 0x80, ed(2), 0])])[2], ret='eax', n=50),
+    dict(orig=FT_O, new='w3_ftramp', name='CVarGetFloat', args=_cvargetf, out=[(OUTF, 4, 'bytes'), logout(1)], n=30),
+    dict(orig=0x07BDE0, new='CVarGetString', args=_cvarget, ret='eax', out=[logout(1)], n=20),
+    dict(orig=0x07BE00, new='CVarSetFloat', args=lambda r, u: (Stubs(u).add(0x0421F0, ['s0', 's1']), [5, F(r.uniform(0, 9))])[1], out=[logout(1)], n=5),
+    dict(orig=0x07BE10, new='CVarSetString', args=lambda r, u: (Stubs(u).add(0x041F20, ['s0'], eax=r.choice([0, 0x99])).add(0x041F90, ['s0', 's1']), [5, 6])[1], out=[logout(2)], n=10),
+    dict(orig=0x07BE30, new='PF_CVarRegister', args=lambda r, u: (Stubs(u).add(0x0422A0, ['s0']), wr(u, V, 'IIi', 1, 2, r.randrange(16)), [r.choice([0, V])])[2], out=[logout(1), (V, 12, 'bytes')], n=10),
+    dict(orig=0x07BE50, new='AllocEngineString', args=lambda r, u: (Stubs(u).add(0x0C8EE0, ['eax'], eax=BUF), wr(u, G_PRSTRINGS, 'I', STR), [Strs(u).add('a\\nb')])[2], ret='eax', out=[(BUF, 8, 'bytes')], n=5),
+    dict(orig=0x07BE70, new='SaveSpawnParms', args=lambda r, u: (edicts(r, u, rnd=False), wr(u, G_MAXCLIENTS, 'i', 4), Stubs(u).add(0x05BD30, ['s0$']), [ed(r.randrange(NED))])[3], out=[logout(1)], n=30),
+    dict(orig=0x07BEC0, new='GetModelPtr', args=lambda r, u: (edicts(r, u), wr(u, ed(3) + 0x134, 'i', 2), wr(u, G_MODELS + 8, 'I', 0x4321), Stubs(u).add(0x048D60, ['s0'], eax=7), [r.choice([0, ed(3)])])[4], ret='eax', out=[logout(1)], n=10),
+]

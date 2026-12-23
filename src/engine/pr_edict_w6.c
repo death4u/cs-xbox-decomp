@@ -106,3 +106,142 @@ char *ED_NewString(const char *string)
     }
     return new;
 }
+
+/* 07BBB0: PvAllocEntPrivateData (pfnPvAllocEntPrivateData): cb zeroed bytes for the game DLL's entity */
+void *PvAllocEntPrivateData(edict_t *pEdict, int cb)
+{
+    ReleaseEntityDLLFields(pEdict);
+    if (cb <= 0) return 0;
+    void *p = malloc(cb);
+    Q_memset(p, 0, cb);
+    pEdict->pvPrivateData = p;
+    return p;
+}
+
+/* 07BC20: PvEntPrivateData (pfnPvEntPrivateData) */
+void *PvEntPrivateData(edict_t *pEdict)
+{
+    if (!pEdict) return 0;
+    return pEdict->pvPrivateData;
+}
+
+/* 07BC30: FreeEntPrivateData (pfnFreeEntPrivateData) */
+void FreeEntPrivateData(edict_t *pEdict)
+{
+    ReleaseEntityDLLFields(pEdict);
+}
+
+/* 07BC60: FreeAllEntPrivateData */
+void FreeAllEntPrivateData(void)
+{
+    for (int i = 0; i < sv_num_edicts; i++) FreeEntPrivateData(&sv_edicts[i]);
+}
+
+/* 07BCC0: PEntityOfEntOffset (pfnPEntityOfEntOffset) */
+edict_t *PEntityOfEntOffset(int iEntOffset)
+{
+    return (edict_t *)((char *)sv_edicts + iEntOffset);
+}
+
+/* 07BCD0: EntOffsetOfPEntity (pfnEntOffsetOfPEntity) */
+int EntOffsetOfPEntity(const edict_t *pEdict)
+{
+    return (const char *)pEdict - (const char *)sv_edicts;
+}
+
+/* 07BCE0: IndexOfEdict (pfnIndexOfEdict) */
+int IndexOfEdict(const edict_t *pEdict)
+{
+    if (!pEdict) return 0;
+    int index = pEdict - sv_edicts;
+    if (index < 0 || index > sv_max_edicts) Sys_Error("Bad entity in IndexOfEdict()");
+    return index;
+}
+
+/* 07BD20: PEntityOfEntIndex (pfnPEntityOfEntIndex): an edict in use (clients even without private data), else NULL */
+edict_t *PEntityOfEntIndex(int iEntIndex)
+{
+    if (iEntIndex < 0 || iEntIndex >= sv_max_edicts) return 0;
+    edict_t *pEdict = &sv_edicts[iEntIndex];
+    if (pEdict && !pEdict->free && pEdict->pvPrivateData) return pEdict;
+    if (iEntIndex < svs_maxclients && !pEdict->free) return pEdict;
+    return 0;
+}
+
+/* 07BD60: SzFromIndex (pfnSzFromIndex) */
+const char *SzFromIndex(int iString)
+{
+    return pr_strings + iString;
+}
+
+/* 07BD70: GetVarsOfEnt (pfnGetVarsOfEnt) */
+entvars_t *GetVarsOfEnt(edict_t *pEdict)
+{
+    return &pEdict->v;
+}
+
+/* 07BD80: FindEntityByVars (pfnFindEntityByVars) */
+edict_t *FindEntityByVars(entvars_t *pvars)
+{
+    for (int i = 0; i < sv_num_edicts; i++)
+        if (&sv_edicts[i].v == pvars) return &sv_edicts[i];
+    return 0;
+}
+
+/* 07BDC0: CVarGetFloat (pfnCVarGetFloat), returns in st0: the Xbox build parses the string */
+float CVarGetFloat(const char *szVarName)
+{
+    cvar_t *v = Cvar_FindVar(szVarName);
+    if (!v) return 0.0f;
+    return Q_atof(v->string);
+}
+
+/* 07BDE0: CVarGetString (pfnCVarGetString) */
+const char *CVarGetString(const char *szVarName)
+{
+    cvar_t *v = Cvar_FindVar(szVarName);
+    if (!v) return g_pszCvarNull;
+    return v->string;
+}
+
+/* 07BE00: CVarSetFloat (pfnCVarSetFloat) */
+void CVarSetFloat(const char *szVarName, float flValue)
+{
+    Cvar_SetValue(szVarName, flValue);
+}
+
+/* 07BE10: CVarSetString (pfnCVarSetString) */
+void CVarSetString(const char *szVarName, const char *szValue)
+{
+    cvar_t *v = Cvar_FindVar(szVarName);
+    if (v) Cvar_DirectSet(v, szValue);
+}
+
+/* 07BE30: PF_CVarRegister (pfnCVarRegister) */
+void PF_CVarRegister(cvar_t *pCvar)
+{
+    if (pCvar) {
+        pCvar->flags |= FCVAR_EXTDLL;
+        Cvar_RegisterVariable(pCvar);
+    }
+}
+
+/* 07BE50: AllocEngineString (pfnAllocString) */
+int AllocEngineString(const char *szValue)
+{
+    return ED_NewString(szValue) - pr_strings;
+}
+
+/* 07BE70: SaveSpawnParms (pfnGetSpawnParms, pfnSaveSpawnParms) */
+void SaveSpawnParms(edict_t *pEdict)
+{
+    int eoffset = NUM_FOR_EDICT(pEdict);
+    if (eoffset < 1 || eoffset > svs_maxclients) Host_Error("Entity is not a client");
+}
+
+/* 07BEC0: GetModelPtr (pfnGetModelPtr) */
+void *GetModelPtr(edict_t *pEdict)
+{
+    if (!pEdict) return 0;
+    return Mod_Extradata(sv_models[pEdict->v.modelindex]);
+}

@@ -1482,7 +1482,7 @@ int PF_CreateInstancedBaseline(int classname, const void *baseline)
 }
 
 /* 07B1B0: PF_Cvar_DirectSet (pfnCvar_DirectSet) */
-void PF_Cvar_DirectSet(void *var, const char *value)
+void PF_Cvar_DirectSet(cvar_t *var, const char *value)
 {
     Cvar_DirectSet(var, value);
 }

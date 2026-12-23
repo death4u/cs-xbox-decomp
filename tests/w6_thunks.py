@@ -34,6 +34,7 @@ T = [
     ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),
     ('SV_BuildSoundMsg', 0x095E10, ['s', 's', 'ecx', 's', 's', 'eax', 's', 's', 's'], False),
     ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Q_atof', 0x03DD30, ['ecx'], False),
     ('SV_HullForBsp', 0x0B7380, ['ebx', 's', 's', 'esi'], False),
 ]
 if __name__ == '__main__':
