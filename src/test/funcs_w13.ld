@@ -2,6 +2,16 @@
 w13o_Lang_Clear = 0x0BAAA0;
 w13o_Lang_LoadFile = 0x0BAD30;
 w13o_ExportTable_Get = 0x0C25D0;
+w13o_CreateFileA = 0x1FE8E5;
+w13o_ReadFile = 0x1FED71;
+w13o_CloseHandle = 0x1FF2F2;
+w13o_GetFileSize = 0x1FF2B7;
+w13o_SetFilePointer = 0x1FEFB8;
+w13o_lstrcpynW = 0x1FFCB5;
+w13o_XCreateSaveGame = 0x1FF75E;
+w13o_XCalculateSignatureBegin = 0x200046;
+w13o_XCalculateSignatureUpdate = 0x20005A;
+w13o_XCalculateSignatureEnd = 0x2000A8;
 w13o_HUD_GetStudioModelInterface = 0x193BF0;
 w13o_Server_GetBlendingInterface = 0x131B20;
 w13o_light = 0x133D10;

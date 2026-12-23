@@ -5,6 +5,19 @@
 #include "startup_w8.h"
 #include "w13_test_redirect.h"   /* after startup_w8.h: undoes its redirects of the functions w13 defines */
 #include "stl_w12.h"
+#ifdef DECOMP_TEST   /* the XAPI calls again, under their redirected names (stdcall originals) */
+HANDLE WINAPI CreateFileA(const char *name, DWORD access, DWORD share, void *sec, DWORD disposition, DWORD flags, HANDLE templ);
+BOOL WINAPI ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
+BOOL WINAPI CloseHandle(HANDLE h);
+DWORD WINAPI GetFileSize(HANDLE h, DWORD *hi);
+DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
+WCHAR *WINAPI lstrcpynW(WCHAR *dst, const WCHAR *src, int n);
+DWORD WINAPI XCreateSaveGame(const char *root, const WCHAR *name, DWORD disposition, DWORD flags, char *path, unsigned pathsize);
+HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
+DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
+DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
+#endif
+void *memcpy(void *d, const void *s, w8_size_t n);
 
 /* std::map<int, std::string> (node 0x30, mapis_node of stl_w12.h) and its operator[] */
 typedef struct { void *alval; mapis_node *head; unsigned size; } mapis_map;
@@ -63,4 +76,12 @@ typedef struct {
 _Static_assert(sizeof(XBGAMEPAD) == 0xE0, "XBGAMEPAD");
 _Static_assert(__builtin_offsetof(XBInput, states) == 0x48C, "XBInput");
 void Input_Init(void *state);                                   /* 0BD7E0 (stdcall) */
+
+/* the player profile (0x152 bytes: the name in 16 wide characters first); the current profile's name is kept in
+ * T:\CurrentProfile.dat, its data in the save game "Profile: <name>" (data.bin: version 13, the profile, signature) */
+#define PROFILE_SIZE 0x152
+#define PROFILE_VERSION 13
+GLOBAL(const byte, g_DefaultProfile[PROFILE_SIZE]);  /* 3288E8 */
+int Profile_LoadCurrent(void);                       /* 019820: 0 = ok, 1 = no file, 2 = bad file */
+int Profile_LoadData(byte *profile);                 /* 0191F0 (ebx = profile): 0 = ok, 1 = no save game, 2 = bad (defaults) */
 #endif

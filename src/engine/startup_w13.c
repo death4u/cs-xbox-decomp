@@ -74,3 +74,73 @@ void Input_Init(void *state)
             g->bLastAnalogButtons[b] = in->states[i].Gamepad.bAnalogButtons[b] > XINPUT_GAMEPAD_MAX_CROSSTALK;
     }
 }
+
+/* 019820: Profile_LoadCurrent (the defaults, then the current profile's name from T:\CurrentProfile.dat; the
+ * signature is computed and the stored one read, but they are not compared) */
+int Profile_LoadCurrent(void)
+{
+    XCALCSIG_SIGNATURE sig, stored;
+    DWORD got, pos;
+    HANDLE h, calc;
+    memcpy(g_ProfileState, g_DefaultProfile, PROFILE_SIZE);
+    h = CreateFileA("T:\\CurrentProfile.dat", GENERIC_READ, 0, 0, OPEN_EXISTING, 0x8000080, 0);
+    if (h == INVALID_HANDLE_VALUE) return 1;
+    if (!ReadFile(h, g_ProfileState, 0x20, &got, 0) || got != 0x20) goto fail;
+    calc = XCalculateSignatureBegin(0);
+    if (calc == INVALID_HANDLE_VALUE) goto fail;
+    if (XCalculateSignatureUpdate(calc, g_ProfileState, 0x20)) { XCalculateSignatureEnd(calc, &sig); goto fail; }
+    if (XCalculateSignatureEnd(calc, &sig)) { XCalculateSignatureEnd(calc, &sig); goto fail; }
+    if (!ReadFile(h, &stored, sizeof stored, &got, 0) || got != sizeof stored) goto fail;
+    pos = SetFilePointer(h, 0, 0, FILE_CURRENT);
+    if (GetFileSize(h, 0) != pos) goto fail;
+    return CloseHandle(h) ? 0 : 2;
+fail:
+    CloseHandle(h);
+    return 2;
+}
+
+/* 0191F0: Profile_LoadData (ebx = profile, whose name is set): the profile from the save game "Profile: <name>",
+ * data.bin = version, profile, signature of both; anything wrong gives the defaults */
+int Profile_LoadData(byte *profile)
+{
+    XCALCSIG_SIGNATURE sig, stored;
+    DWORD got, version, pos;
+    HANDLE h, calc;
+    WCHAR name[16];
+    WCHAR title[128] = { 'P', 'r', 'o', 'f', 'i', 'l', 'e', ':', ' ' };
+    char dir[0x104], path[0x104], *e;
+    int i;
+    lstrcpynW(name, (const WCHAR *)profile, 16);
+    lstrcpynW(title + 9, name, 119);
+    if (XCreateSaveGame("U:\\", title, OPEN_EXISTING, 0, dir, 0x104)) {
+        memcpy(profile, g_DefaultProfile, PROFILE_SIZE);
+        return 1;
+    }
+    for (i = 0; (path[i] = dir[i]); i++) ;
+    for (e = path; *e; e++) ;
+    memcpy(e, "data.bin", 9);
+    h = CreateFileA(path, GENERIC_READ, 0, 0, OPEN_EXISTING, 0x8000080, 0);
+    if (h == INVALID_HANDLE_VALUE) goto defaults;
+    if (!ReadFile(h, &version, 4, &got, 0) || got != 4 || version != PROFILE_VERSION) goto fail;
+    if (!ReadFile(h, profile, PROFILE_SIZE, &got, 0) || got != PROFILE_SIZE) goto fail;
+    calc = XCalculateSignatureBegin(0);
+    if (calc == INVALID_HANDLE_VALUE) goto fail;
+    if (XCalculateSignatureUpdate(calc, &version, 4) || XCalculateSignatureUpdate(calc, profile, PROFILE_SIZE)) {
+        XCalculateSignatureEnd(calc, &sig);
+        goto fail;
+    }
+    if (XCalculateSignatureEnd(calc, &sig)) { XCalculateSignatureEnd(calc, &sig); goto fail; }
+    if (!ReadFile(h, &stored, sizeof stored, &got, 0) || got != sizeof stored) goto fail;
+    pos = SetFilePointer(h, 0, 0, FILE_CURRENT);
+    if (GetFileSize(h, 0) != pos) { CloseHandle(h); return 2; }
+    if (!CloseHandle(h)) goto defaults;
+    lstrcpynW((WCHAR *)profile, name, 16);
+    for (i = 0; i < 20; i++)
+        if (sig.Signature[i] != stored.Signature[i]) goto defaults;
+    return 0;
+fail:
+    CloseHandle(h);
+defaults:
+    memcpy(profile, g_DefaultProfile, PROFILE_SIZE);
+    return 2;
+}

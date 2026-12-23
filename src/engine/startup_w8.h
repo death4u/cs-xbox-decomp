@@ -155,8 +155,8 @@ int Lang_SetGame(const char *game);                                   /* 0BABF0 
 void LinkEntityTable_Init(void);                                      /* 0C2710 */
 void SoundMgr_Init(void *snd);                                       /* 1066A0 (stdcall) */
 void Input_Init(void *state);                                         /* 0BD7E0 */
-void Profile_LoadCurrent(void);                                       /* 019820 */
-void Profile_LoadData(void *state);                                   /* 0191F0 (ebx = state) */
+int Profile_LoadCurrent(void);                                        /* 019820 */
+int Profile_LoadData(byte *state);                                     /* 0191F0 (ebx = state) */
 void SoundMgr_105550(void *snd);                                         /* 105550 (ebx = snd) */
 void XboxUI_InitLauncher(void);                                       /* 0E4980 */
 void XboxUI_InitGame(void);                                           /* 0E8610 */

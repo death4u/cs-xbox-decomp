@@ -80,3 +80,59 @@ def _input(r, u):
     st.add(0x319498, ['s0', 's1'], retn=8, fn=fill(0x1A)).add(0x319670, ['s0', 's1'], retn=8, fn=fill(0x16))
     return [INP]
 CASES.append(dict(orig=0x0BD7E0, new='Input_Init', args=_input, out=[(INP, 0x4F0, 'bytes'), logout(20)], n=200))
+# ---- profiles: a fake file system with one file, signatures = crc-based
+PROF = 0x552F78
+def sigof(b):
+    c = zlib.crc32(b); return b''.join(struct.pack('<I', (c * (i + 7)) & 0xFFFFFFFF) for i in range(5))
+def filesys(r, u, data, st):
+    pos = [0]; acc = [b'']
+    k = r.random()
+    st.add(0x1FE8E5, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6'], retn=0x1C, eax=0xFFFFFFFF if k < 0.1 else fake(9))
+    def rd(uc, rg, esp):
+        buf, n, gotp = struct.unpack('<III', uc.mem_read(esp + 8, 12))
+        if r.random() < 0.03: return 0
+        d = data[pos[0]:pos[0] + n]; pos[0] += len(d)
+        uc.mem_write(buf, d); uc.mem_write(gotp, struct.pack('<I', len(d))); return 1
+    st.add(0x1FED71, ['s0', 's2'], retn=0x14, fn=rd)
+    st.add(0x200046, ['s0'], retn=4, eax=0xFFFFFFFF if r.random() < 0.05 else fake(10))
+    def upd(uc, rg, esp):
+        p, n = struct.unpack('<II', uc.mem_read(esp + 8, 8)); acc[0] += bytes(uc.mem_read(p, n))
+        return 1 if r.random() < 0.04 else 0
+    st.add(0x20005A, ['s0', 's2'], retn=0xC, fn=upd)
+    def end(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 8, 4))[0]; uc.mem_write(p, sigof(acc[0])); return 1 if r.random() < 0.04 else 0
+    st.add(0x2000A8, ['s0'], retn=8, fn=end)
+    st.add(0x1FEFB8, ['s0', 's1', 's2', 's3'], retn=0x10, fn=lambda uc, rg, esp: pos[0])
+    st.add(0x1FF2B7, ['s0', 's1'], retn=8, eax=len(data) + (r.choice([1, -1]) if r.random() < 0.1 else 0))
+    st.add(0x1FF2F2, ['s0'], retn=4, eax=0 if r.random() < 0.05 else 1)
+def wcpyn(uc, rg, esp):
+    d, s, n = struct.unpack('<III', uc.mem_read(esp + 4, 12)); i = 0
+    while i < n - 1:
+        c = uc.mem_read(s + 2 * i, 2)
+        if c == b'\0\0': break
+        uc.mem_write(d + 2 * i, bytes(c)); i += 1
+    if n: uc.mem_write(d + 2 * i, b'\0\0')
+    return d
+def _profcur(r, u):
+    st = W8Stubs(u)
+    u.mem_write(PROF, bytes(r.randrange(256) for _ in range(0x152)))
+    name = bytes(r.randrange(256) for _ in range(0x20))
+    data = name + (sigof(name) if r.random() < 0.5 else bytes(20)) + (b'xx' if r.random() < 0.1 else b'')
+    data = data[:r.choice([len(data)] * 8 + [10, 0x25])]
+    filesys(r, u, data, st)
+    return []
+CASES.append(dict(orig=0x019820, new='Profile_LoadCurrent', args=_profcur, ret='eax', out=[(PROF, 0x152, 'bytes'), logout(20)], n=300))
+def _profdata(r, u):
+    st = W8Stubs(u); st.add(0x1FFCB5, ['s2'], retn=0xC, fn=wcpyn)
+    P = OUT + 0x400
+    u.mem_write(P, bytes(r.randrange(256) for _ in range(0x152)))
+    u.mem_write(P, ''.join(r.choice('abcXYZ') for _ in range(r.randrange(0, 20))).encode('utf-16-le') + b'\0\0')
+    def csg(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 20, 4))[0]; uc.mem_write(p, b'U:\\0123ABCD\\\0'); return 0 if r.random() < 0.9 else 5
+    st.add(0x1FF75E, ['s0$', 's1*40', 's2', 's3', 's5'], retn=0x18, fn=csg)
+    body = struct.pack('<I', 13 if r.random() < 0.9 else 12) + bytes(r.randrange(256) for _ in range(0x152))
+    data = body + (sigof(body) if r.random() < 0.6 else bytes(20)) + (b'xx' if r.random() < 0.1 else b'')
+    data = data[:r.choice([len(data)] * 8 + [3, 0x100, 0x160])]
+    filesys(r, u, data, st)
+    return [P]
+CASES.append(dict(orig=0x0191F0, new='Profile_LoadData', args=_profdata, orig_regs={'ebx': 0}, ret='eax', out=[(OUT + 0x400, 0x152, 'bytes'), logout(24)], n=400))

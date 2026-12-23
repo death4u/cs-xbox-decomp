@@ -45,3 +45,8 @@ XGetDevices
 XInputOpen
 XInputGetCapabilities
 XInputGetState
+lstrcpynW
+XCreateSaveGame
+XCalculateSignatureBegin
+XCalculateSignatureUpdate
+XCalculateSignatureEnd

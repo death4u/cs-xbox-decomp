@@ -17,6 +17,10 @@ T = [
 # plain cdecl originals
 C = [
     ('Lang_Clear', 0x0BAAA0), ('Lang_LoadFile', 0x0BAD30), ('ExportTable_Get', 0x0C25D0),
+    # XAPI (stdcall): chat2's test thunks define cdecl wrappers under these names, so w13 calls the originals by address
+    ('CreateFileA', 0x1FE8E5), ('ReadFile', 0x1FED71), ('CloseHandle', 0x1FF2F2), ('GetFileSize', 0x1FF2B7),
+    ('SetFilePointer', 0x1FEFB8), ('lstrcpynW', 0x1FFCB5), ('XCreateSaveGame', 0x1FF75E),
+    ('XCalculateSignatureBegin', 0x200046), ('XCalculateSignatureUpdate', 0x20005A), ('XCalculateSignatureEnd', 0x2000A8),
     # the functions LinkEntityTable_Init enters (their original addresses go into the table in the test image)
     ('HUD_GetStudioModelInterface', 0x193BF0), ('Server_GetBlendingInterface', 0x131B20), ('light', 0x133D10),
     ('ammo_9mm', 0x133310), ('item_suit', 0x12AF50), ('func_door', 0x134880), ('cycler_sprite', 0x130D40),

@@ -4,6 +4,8 @@
 #undef Lang_Init
 #undef Lang_SetGame
 #undef LinkEntityTable_Init
+#undef Profile_LoadCurrent
+#undef Profile_LoadData
 #undef MapIS_Index
 #define MapIS_Index w13o_MapIS_Index
 #undef MStr_AssignPtr
@@ -18,6 +20,26 @@
 #define Lang_LoadFile w13o_Lang_LoadFile
 #undef ExportTable_Get
 #define ExportTable_Get w13o_ExportTable_Get
+#undef CreateFileA
+#define CreateFileA w13o_CreateFileA
+#undef ReadFile
+#define ReadFile w13o_ReadFile
+#undef CloseHandle
+#define CloseHandle w13o_CloseHandle
+#undef GetFileSize
+#define GetFileSize w13o_GetFileSize
+#undef SetFilePointer
+#define SetFilePointer w13o_SetFilePointer
+#undef lstrcpynW
+#define lstrcpynW w13o_lstrcpynW
+#undef XCreateSaveGame
+#define XCreateSaveGame w13o_XCreateSaveGame
+#undef XCalculateSignatureBegin
+#define XCalculateSignatureBegin w13o_XCalculateSignatureBegin
+#undef XCalculateSignatureUpdate
+#define XCalculateSignatureUpdate w13o_XCalculateSignatureUpdate
+#undef XCalculateSignatureEnd
+#define XCalculateSignatureEnd w13o_XCalculateSignatureEnd
 #undef HUD_GetStudioModelInterface
 #define HUD_GetStudioModelInterface w13o_HUD_GetStudioModelInterface
 #undef Server_GetBlendingInterface

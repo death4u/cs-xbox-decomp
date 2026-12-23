@@ -40,7 +40,6 @@ const char *xapi_path(const char *xbox_path, char *out, unsigned cap);
 /* 1FED71 */ BOOL WINAPI ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
 /* 1FEE5E */ BOOL WINAPI WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
 /* 1FF2F2 */ BOOL WINAPI CloseHandle(HANDLE h);
-DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
 /* 1FF2B7 */ DWORD WINAPI GetFileSize(HANDLE h, DWORD *hi);
 /* 200193 */ DWORD WINAPI GetFileAttributesA(const char *name);
 BOOL WINAPI CreateDirectoryA(const char *name, void *sec);
@@ -110,4 +109,14 @@ enum { XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B, XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y, X
 /* 319436 */ HANDLE WINAPI XInputOpen(XPP_DEVICE_TYPE *type, DWORD port, DWORD slot, XINPUT_POLLING_PARAMETERS *poll);
 /* 319498 */ DWORD WINAPI XInputGetCapabilities(HANDLE h, XINPUT_CAPABILITIES *caps);
 /* 319670 */ DWORD WINAPI XInputGetState(HANDLE h, XINPUT_STATE *state);
+
+/* save games and signatures (agent w13; the Vita stand-in is xapi_save.c) */
+typedef uint16_t WCHAR;
+typedef struct { uint8_t Signature[20]; } XCALCSIG_SIGNATURE;
+/* 1FFCB5 */ WCHAR *WINAPI lstrcpynW(WCHAR *dst, const WCHAR *src, int n);
+/* 1FF75E */ DWORD WINAPI XCreateSaveGame(const char *root, const WCHAR *name, DWORD disposition, DWORD flags, char *path, unsigned pathsize);
+/* 200046 */ HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
+/* 20005A */ DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
+/* 2000A8 */ DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
+/* 1FEFB8 */ DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
 #endif
