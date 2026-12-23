@@ -10,7 +10,9 @@ for f in files:
         p = l.split('#')[0].split()
         if len(p) > 3: A[p[0].upper()][f] = p; used[p[1]].add(p[0].upper())
 ren = {}; todo = 0
+import sys; sys.path.insert(0, 'tools'); import gen_c2; tiny = gen_c2.small()
 for a, d in sorted(A.items()):
+    if int(a, 16) in tiny and len({p[1] for p in d.values()}) > 1: continue
     if len({tuple(p[1:4]) + tuple(':'.join(x.split(':')[:2]) for x in p[4:]) for p in d.values()}) < 2: continue
     o = next((n for x, y, n in OWN if x <= int(a, 16) < y), None); own = 'src/test/sigs_c2%s.txt' % o
     # a name that already has a C definition wins over an owner's guess
