@@ -829,3 +829,66 @@
 1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
 1CF510 CStudioModelRenderer_Init v r ecx:p:self
 089600 R_DrawShadowQuad v c s:v:p1 s:v:p2 s:v:p3 s:v:p4 eax:h:modelindex
+# --- studio / world mesh containers (198B00-19A55F)
+198B00 IntVector_Resize v r edi:p:self ecx:i:count s:i:value
+198B90 StudioBatchVector_Size i c ecx:p:self
+198BB0 StudioVertexKeyVector_Size i c ecx:p:self
+198BD0 StudioVertexKeyVector_PushBack v c eax:p:self ebx:p:value
+198C50 IndexVector_Reserve v c ecx:p:self edx:i:count
+198D20 IndexVector_PushBack v c ecx:p:self eax:p:value
+198D70 StudioVertexVector_Reserve v c edx:p:self ecx:i:count
+198E60 StudioVertexVector_Size i c ecx:p:self
+198E80 StudioVertexVector_PushBack v c eax:p:self ebx:p:value
+198F00 StudioMeshVector_Size i c ecx:p:self
+198F20 BrushVertexVector_Reserve v r ecx:p:self s:i:count
+199000 BrushMeshVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+199070 BrushVertexVector_PushBack v c esi:p:self edx:p:value
+1990D0 WorldMeshMap_ctor p c esi:p:self
+199100 WorldMeshMap_At p r ecx:p:self s:p:texture
+199240 SurfaceSet_ctor p c esi:p:self
+199270 SurfaceSet_Insert p r eax:p:self s:o:result ebx:p:surface
+199330 SurfaceSet_Find p c ecx:p:self eax:o:result ebx:p:surface
+199390 LightmapMap_At p r s:p:self edx:p:lightmap
+199480 StudioBatchVector_Reserve v c edx:p:self ecx:i:count
+199570 StudioBatchVector_PushBack v c eax:p:self ebx:p:value
+1995F0 TexturePair_Destruct v c eax:p:self
+199630 LightmapPair_Destruct v c esi:p:self
+199670 StudioBatchVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+1996E0 StudioVertexKeyVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+199750 IndexVector_FillN p c edi:p:dest esi:i:count edx:p:value
+199780 StudioVertexVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+1997F0 StudioMeshVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+199A80 BrushMeshVector_Size i c ecx:p:self
+199AA0 BrushMeshVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+199D30 WorldMeshMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+199E60 WorldMeshMap_EraseSubtree v r ecx:p:self s:p:root
+199EB0 SurfaceSet_EraseSubtree v r ecx:p:self s:p:root
+199EF0 SurfaceSet_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19A090 LightmapMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+19A1C0 worldmesh_CopyConstruct p r s:p:self edi:p:from
+19A210 StudioVertexKeyVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19A4B0 IndexVector_CopyConstruct p r s:p:self ecx:p:source
+# the containers of the next range (19A560-)
+19A560 IndexVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
+19A760 StudioVertexVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19A9F0 BrushVertexVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19AC30 BrushVertexVector_CopyConstruct p r s:p:self ecx:p:from
+19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
+19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19B040 SurfaceSet_RotateLeft v r s:p:self ecx:p:node
+19B0A0 SurfaceSet_RotateRight v r s:p:self ecx:p:node
+19B100 SurfaceSet_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+19B140 LightmapMap_CopyConstruct p r s:p:self s:p:from
+19B1C0 LightmapMap_Insert p r eax:p:self s:o:result ebx:p:value
+19B280 LightmapMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19B460 StudioBatchVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19B710 WorldMeshMap_Increment v c edx:p:it
+19B770 LightmapMap_Increment v c edx:p:it
+19BBA0 WorldMeshMap_BuyHead p c
+19BF40 SurfaceSet_BuyHead p c
+19BF80 SurfaceSet_Decrement v c edx:p:it
+19BFE0 LightmapMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19C690 LightmapMap_BuyHead p c
+19C6D0 WorldMeshMap_Decrement v c edx:p:it
+19C730 LightmapMap_Decrement v c edx:p:it
+19C9E0 WorldMeshMap_DestroyValue v c eax:p:node
