@@ -16,9 +16,20 @@ GLOBAL(CUtlSymbolTable, g_CacheSymbols);         /* 562118 */
 GLOBAL(void *, vtbl_CFileCache[]);               /* 345BB0 */
 GLOBAL(void *, vtbl_IBaseInterface[]);           /* 339828 */
 /* the kernel and the Win32 layer of the XDK */
-GLOBAL(void, (WINAPI *EnterCriticalSection)(critsect_t *cs));        /* 3210C0 */
-GLOBAL(void, (WINAPI *LeaveCriticalSection)(critsect_t *cs));        /* 3210C4 */
-GLOBAL(void, (WINAPI *InitializeCriticalSection)(critsect_t *cs));   /* 3210C8 */
+#ifdef DECOMP_TEST
+/* the test image calls through the kernel import slots (the tests put stubs there) */
+GLOBAL(void, (WINAPI *c2imp_EnterCriticalSection)(critsect_t *cs));        /* 3210C0 */
+GLOBAL(void, (WINAPI *c2imp_LeaveCriticalSection)(critsect_t *cs));        /* 3210C4 */
+GLOBAL(void, (WINAPI *c2imp_InitializeCriticalSection)(critsect_t *cs));   /* 3210C8 */
+#define EnterCriticalSection(cs) c2imp_EnterCriticalSection(cs)
+#define LeaveCriticalSection(cs) c2imp_LeaveCriticalSection(cs)
+#define InitializeCriticalSection(cs) c2imp_InitializeCriticalSection(cs)
+#else
+/* the Vita: the platform's native critical sections (src/platform/vita/xapi_sys.c) */
+void EnterCriticalSection(void *cs);
+void LeaveCriticalSection(void *cs);
+void InitializeCriticalSection(void *cs);
+#endif
 void *CreateEvent_xb(void *security, int manualReset, int initialState, const char *name);
 int SetEvent_xb(void *event);
 int CloseHandle_xb(void *handle);

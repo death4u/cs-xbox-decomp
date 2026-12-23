@@ -31,4 +31,5 @@
 #define WeaponsResource_GetNextActivePos w3o_WeaponsResource_GetNextActivePos
 #define WeaponsResource_HasAmmo w3o_WeaponsResource_HasAmmo
 #define CHudMenu_SelectMenuItem w3o_CHudMenu_SelectMenuItem
+#define CBasePlayerItem_FallThink w3o_CBasePlayerItem_FallThink   /* C4 Spawn stores its address: the original in tests */
 #endif

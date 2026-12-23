@@ -81,8 +81,14 @@ def run_case(m, c, rng):
 def main():
     if len(sys.argv) == 1:   # whole suite: one process per test file, so no file sees another's leftover patches or state
         tests = sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and f.endswith('.py'))
-        rc = 0
-        for t in tests: rc |= subprocess.call([sys.executable, os.path.abspath(__file__), t])
+        # run the files in parallel (DIFFTEST_JOBS, default: CPU count), printing each file's output in order
+        jobs = int(os.environ.get('DIFFTEST_JOBS', os.cpu_count() or 1)); rc = 0; run = []; pend = list(tests)
+        import collections; done_out = {}
+        while pend or run:
+            while pend and len(run) < jobs:
+                t = pend.pop(0); run.append((t, subprocess.Popen([sys.executable, '-B', os.path.abspath(__file__), t], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
+            t, p = run.pop(0); out = p.communicate()[0]; rc |= p.returncode
+            sys.stdout.write(out.decode(errors='replace')); sys.stdout.flush()
         sys.exit(1 if rc else 0)
     elf = ROOT + '/build/decomp.elf'; m = Machine(elf); total = 0
     sys.path.insert(0, ROOT + "/tests")

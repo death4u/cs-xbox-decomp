@@ -475,8 +475,16 @@ GLOBAL(unsigned char, g_netLagData[1]);   /* 448AC8 */
 GLOBAL(int, g_netThreaded[2]);            /* 551E14: both set when networking runs on a thread */
 GLOBAL(unsigned char, g_netCritSec[1]);   /* 6BA5C0 */
 typedef void (__attribute__((stdcall)) *critsecfn_t)(void *cs);
+#ifdef DECOMP_TEST
 GLOBAL(critsecfn_t, pRtlEnterCriticalSection); /* 3210C0 (import) */
 GLOBAL(critsecfn_t, pRtlLeaveCriticalSection); /* 3210C4 (import) */
+#else
+/* the Vita: the import slots hold Xbox addresses; call the native critical sections */
+void EnterCriticalSection(void *cs);
+void LeaveCriticalSection(void *cs);
+#define pRtlEnterCriticalSection EnterCriticalSection
+#define pRtlLeaveCriticalSection LeaveCriticalSection
+#endif
 
 /* 021690: CL_PlayDemo_f - "playdemo <demoname> [replayspeed]" */
 void CL_PlayDemo_f(void)

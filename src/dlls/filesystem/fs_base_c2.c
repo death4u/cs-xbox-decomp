@@ -8,11 +8,15 @@ GLOBAL(char, g_szCacheTreeLog[]);                /* 552750: "" = no log */
 typedef struct { int data[7]; } critsect_t;
 GLOBAL(critsect_t, g_CacheThreadLock);           /* 527830 */
 #ifdef DECOMP_TEST
-GLOBAL(void, (__attribute__((stdcall)) *EnterCriticalSection)(critsect_t *cs));      /* 3210C0 */
-GLOBAL(void, (__attribute__((stdcall)) *LeaveCriticalSection)(critsect_t *cs));      /* 3210C4 */
+/* the test image calls through the kernel import slots */
+GLOBAL(void, (__attribute__((stdcall)) *c2imp_EnterCriticalSection)(critsect_t *cs));      /* 3210C0 */
+GLOBAL(void, (__attribute__((stdcall)) *c2imp_LeaveCriticalSection)(critsect_t *cs));      /* 3210C4 */
+#define EnterCriticalSection(cs) c2imp_EnterCriticalSection(cs)
+#define LeaveCriticalSection(cs) c2imp_LeaveCriticalSection(cs)
 #else
-GLOBAL(void, (*EnterCriticalSection)(critsect_t *cs));
-GLOBAL(void, (*LeaveCriticalSection)(critsect_t *cs));
+/* the Vita: native critical sections (src/platform/vita/xapi_sys.c) */
+void EnterCriticalSection(void *cs);
+void LeaveCriticalSection(void *cs);
 #endif
 const char *stristr_(const char *string, const char *find);
 void COM_FixSlashes(char *path);

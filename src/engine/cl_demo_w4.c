@@ -182,7 +182,7 @@ void CL_RecordCommand(const char *cmdname)
 
 int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 _snprintf */
 int Q_atoi(const char *str);              /* 03DC80 (edx = str) */
-void *S_PrecacheSound(const char *name);  /* 090A90 */
+void *eng_S_PrecacheSound(const char *name);  /* 090A90 */
 void S_StartDynamicSound(const float *origin, int entnum, int channel, void *sfx, float fvol, float attenuation, int flags, int pitch); /* 100F10 (ecx = origin) */
 void S_StartStaticSound(void *sfx, int entnum, int channel, const float *origin, float fvol, float attenuation, int flags, int pitch);  /* 1011C0 (ecx = sfx) */
 GLOBAL(char *, rgpszrawsentence[]);       /* 5DF780 */
@@ -201,7 +201,7 @@ void CL_DemoPlaySound(int channel, const char *sample, float attenuation, float 
         Q_snprintf(name, sizeof(name), "!%s", rgpszrawsentence[Q_atoi(sample + 1)]);
         sfx = name;
     } else {
-        sfx = S_PrecacheSound(sample);
+        sfx = eng_S_PrecacheSound(sample);
         if (!sfx) return;
     }
     if (channel == CHAN_STATIC) S_StartStaticSound(sfx, cl_playernum + 1, CHAN_STATIC, cl_simorg, volume, attenuation, flags, pitch);
@@ -298,7 +298,14 @@ GLOBAL(int, g_demoBufferSize);            /* 551860 */
 GLOBAL(cvar_t, cl_gg);                    /* 3718F0: "cl_gg", writes fps.txt after a demo */
 void CL_WriteFpsLog(void);                /* 021F90 */
 void CL_FinishTimeDemo(void);             /* 021E20 */
-void CL_DemoStopped(void);                /* 03B970 */
+#ifdef DECOMP_TEST
+#define Cbuf_AddText w4o_Cbuf_AddText   /* the test logs these calls at the original (patched) addresses */
+#define CL_WriteFpsLog w4o_CL_WriteFpsLog
+#define CL_FinishTimeDemo w4o_CL_FinishTimeDemo
+void CL_WriteFpsLog(void);
+void CL_FinishTimeDemo(void);
+#endif
+void Cbuf_AddText(const char *text);      /* 03B970 (edi = text): 'cd stop' after playback */
 
 /* 020C70: CL_StopPlayback */
 void CL_StopPlayback(void)
@@ -318,5 +325,5 @@ void CL_StopPlayback(void)
     g_demoBufferSize = 0;
     if (cl_gg.value != 0.0f) CL_WriteFpsLog();
     if (cls_timedemo) CL_FinishTimeDemo();
-    CL_DemoStopped();
+    Cbuf_AddText("cd stop\n");
 }

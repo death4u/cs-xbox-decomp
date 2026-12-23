@@ -52,7 +52,7 @@ BOOL WINAPI DeleteFileA(const char *name);
 BOOL WINAPI QueryPerformanceCounter(int64_t *c);
 /* 200E3D */ BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
 
-typedef struct { int32_t lock[8]; } CRITICAL_SECTION;   /* SceKernelLwMutexWork (32 bytes) */
+typedef struct { int32_t w[7]; } CRITICAL_SECTION;   /* the Xbox's 0x1C bytes; the Vita keeps a pointer to its mutex in w[0] */
 void WINAPI InitializeCriticalSection(CRITICAL_SECTION *cs);
 void WINAPI EnterCriticalSection(CRITICAL_SECTION *cs);
 void WINAPI LeaveCriticalSection(CRITICAL_SECTION *cs);
