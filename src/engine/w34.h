@@ -119,6 +119,14 @@ void Cvar_SetValue(const char *name, float value);         /* 0421F0 */
 int rename(const char *from, const char *to);
 int sprintf(char *b, const char *fmt, ...);
 
+/* draw.c */
+typedef struct { int filepos, disksize, size; char type, compression, pad1, pad2; char name[16]; } w34_lumpinfo_t;   /* lumpinfo_t */
+typedef struct { char name[64]; struct { void *data; } cache; } w34_cachepic_t;   /* cachepic_t */
+void *Hunk_TempAlloc(int size);                            /* 0C8FA0 */
+void Cache_MakeRoom(int size);                             /* 0C89E0 */
+int Draw_CacheReload(w20_cachewad_t *wad, w34_lumpinfo_t *pLump, w20_FileHandle_t hFile, w34_cachepic_t *pic, const char *name);
+                                                           /* 043970 (ebx = pLump) */
+
 /* hashpak.c */
 typedef struct w34_resource_s {     /* resource_t (0x88) */
     char szFileName[64];
@@ -146,7 +154,7 @@ GLOBAL(w34_hpakheader_t, hash_pack_header);                /* 6CE0F0 */
 typedef struct { unsigned int buf[4]; unsigned int bits[2]; byte in[64]; } w34_md5ctx_t;   /* MD5Context_t */
 void MD5Update(w34_md5ctx_t *ctx, const byte *data, unsigned int len);   /* 041220 (eax = data) */
 void MD5Final(byte digest[16], w34_md5ctx_t *ctx);         /* 041320 (eax = digest, ebx = ctx) */
-char *MD5_Print(byte hash[16]);                            /* 041E30 (ebx = hash) */
+char *MD5_Print(const byte *hash);                         /* 041E30 (ebx = hash) */
 void Q_memset(void *dest, int fill, int count);            /* 03DA50 (edx, eax, ecx) */
 void COM_FixSlashes(char *pname);                          /* 03F430 (eax = pname) */
 void COM_CopyFileChunk(w20_FileHandle_t dst, w20_FileHandle_t src, int nSize);   /* 03F6F0 (ebx = dst, edi = src) */

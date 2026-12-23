@@ -7,6 +7,7 @@
 #undef DirectoryCopy
 #undef DirectoryCount
 #undef DirectoryExtract
+#undef Draw_CacheReload
 #undef EntityInSolid
 #undef EntityInit
 #undef EntityPatchRead
@@ -73,4 +74,8 @@
 #define CreateNamedEntity w34o_CreateNamedEntity
 #undef HPAK_CreatePak
 #define HPAK_CreatePak w34o_HPAK_CreatePak
+#undef Hunk_TempAlloc
+#define Hunk_TempAlloc w34o_Hunk_TempAlloc
+#undef Cache_MakeRoom
+#define Cache_MakeRoom w34o_Cache_MakeRoom
 #endif

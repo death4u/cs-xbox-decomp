@@ -21,7 +21,7 @@ T = [
 ]
 # plain cdecl originals
 C = [
-    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0), ('SV_LinkContents', 0x0B7C00), ('CreateNamedEntity', 0x077F20), ('HPAK_CreatePak', 0x05ABA0),
+    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0), ('SV_LinkContents', 0x0B7C00), ('CreateNamedEntity', 0x077F20), ('HPAK_CreatePak', 0x05ABA0), ('Hunk_TempAlloc', 0x0C8FA0), ('Cache_MakeRoom', 0x0C89E0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
