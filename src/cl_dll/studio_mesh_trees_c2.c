@@ -1,152 +1,151 @@
 /* studio_mesh_trees_c2.c - the std::set and std::map instances of the Xbox mesh builder (Visual C++ 7.1 library code, decompiled from
- * default.xbe): a set of ints and the maps that collect the brush surfaces to draw together */
+ * default.xbe): the set of the world surfaces already collected and the maps of the world meshes by texture and lightmap */
 #include "studio_mesh_stl_c2.h"
 
-/* --- std::set<int> */
-/* 19BC80: IntSet_Erase */
-/* 19AFC0: IntSet_EraseRange */
-/* 19B040: IntSet_RotateLeft */
-/* 19B0A0: IntSet_RotateRight */
-/* 19BF40: IntSet_BuyHead */
-/* 19BF80: IntSet_Decrement */
-/* 19C280: IntSet_Max */
-/* 19C2A0: IntSet_Min */
-/* 19C7D0: IntSet_Increment */
-#define TREE IntSet
-#define NODE IntSetNode
-#define FN(name) IntSet_##name
-#define DESTROY_NODE(node)
+/* --- std::set<msurface_t *> */
+/* 19BC80: SurfaceSet_Erase */
+/* 19AFC0: SurfaceSet_EraseRange */
+/* 19B040: SurfaceSet_RotateLeft */
+/* 19B0A0: SurfaceSet_RotateRight */
+/* 19BF40: SurfaceSet_BuyHead */
+/* 19BF80: SurfaceSet_Decrement */
+/* 19C280: SurfaceSet_Max */
+/* 19C2A0: SurfaceSet_Min */
+/* 19C7D0: SurfaceSet_Increment */
+#define NODE SurfaceNode
+#define FN(name) SurfaceSet_##name
+#define DESTROY_VALUE(node)                    /* pointers only */
 #include "stl_tree_c2.inc"
 
-/* 19B100: IntSet_BuyNode */
-IntSetNode *IntSet_BuyNode(IntSetNode *left, IntSetNode *parent, IntSetNode *right, const int *value, bool black)
+/* 19B100: SurfaceSet_BuyNode */
+SurfaceNode *SurfaceSet_BuyNode(SurfaceNode *left, SurfaceNode *parent, SurfaceNode *right, msurface_t *const *value, byte color)
 {
-    IntSetNode *node = malloc(sizeof(IntSetNode));
-    if (node) *node = (IntSetNode){ left, parent, right, *value, black, false };
+    SurfaceNode *node = malloc(sizeof(SurfaceNode));
+    if (node) *node = (SurfaceNode){ left, parent, right, *value, color, FALSE };
     return node;
 }
 
-/* --- std::map<int, SurfaceBucket> */
-/* 19CA20: SurfaceBucketMap_DestroyNode - the value only, the node is freed by the caller */
-void SurfaceBucketMap_DestroyNode(SurfaceBucketMapNode *node)
+/* --- std::map<int lightmap, worldmesh_t> */
+/* 19CA20: LightmapMap_DestroyValue - the value only, the node is freed by the caller */
+void LightmapMap_DestroyValue(LightmapNode *node)
 {
-    IndexVector *indices = &node->value.bucket.indices;
-    BrushVertexVector *vertices = &node->value.bucket.vertices;
+    IndexVector *indices = &node->mesh.indices;
+    BrushVertexVector *vertices = &node->mesh.vertices;
     if (indices->begin) free(indices->begin);
     indices->begin = indices->end = indices->capacity = NULL;
     if (vertices->begin) free(vertices->begin);
     vertices->begin = vertices->end = vertices->capacity = NULL;
 }
 
-/* 19C790: SurfaceBucketMap_EraseSubtree */
-void SurfaceBucketMap_EraseSubtree(SurfaceBucketMap *self, SurfaceBucketMapNode *node)
+/* 19C790: LightmapMap_EraseSubtree */
+void LightmapMap_EraseSubtree(StdTree *self, LightmapNode *node)
 {
-    while (!node->isNil) {
-        SurfaceBucketMapNode *left;
-        SurfaceBucketMap_EraseSubtree(self, node->right);
+    while (!node->isnil) {
+        LightmapNode *left;
+        LightmapMap_EraseSubtree(self, node->right);
         left = node->left;
-        SurfaceBucketMap_DestroyNode(node);
+        LightmapMap_DestroyValue(node);
         free(node);
         node = left;
     }
 }
 
-/* 19B1C0: SurfaceBucketMap_Insert */
-/* 19B280: SurfaceBucketMap_InsertAt */
-/* 19B770: SurfaceBucketMap_Increment */
-/* 19BFE0: SurfaceBucketMap_EraseRange */
-/* 19C0E0: SurfaceBucketMap_RotateLeft */
-/* 19C140: SurfaceBucketMap_Min */
-/* 19C160: SurfaceBucketMap_RotateRight */
-/* 19C1C0: SurfaceBucketMap_BuyNode */
-/* 19C2C0: SurfaceBucketMap_Erase */
-/* 19C670: SurfaceBucketMap_Max */
-/* 19C690: SurfaceBucketMap_BuyHead */
-/* 19C730: SurfaceBucketMap_Decrement */
-#define TREE SurfaceBucketMap
-#define NODE SurfaceBucketMapNode
-#define FN(name) SurfaceBucketMap_##name
-#define DESTROY_NODE(node) SurfaceBucketMap_DestroyNode(node)
+/* 19B1C0: LightmapMap_Insert */
+/* 19B280: LightmapMap_InsertAt */
+/* 19B770: LightmapMap_Increment */
+/* 19BFE0: LightmapMap_EraseRange */
+/* 19C0E0: LightmapMap_RotateLeft */
+/* 19C140: LightmapMap_Min */
+/* 19C160: LightmapMap_RotateRight */
+/* 19C1C0: LightmapMap_BuyNode */
+/* 19C2C0: LightmapMap_Erase */
+/* 19C670: LightmapMap_Max */
+/* 19C690: LightmapMap_BuyHead */
+/* 19C730: LightmapMap_Decrement */
+#define NODE LightmapNode
+#define FN(name) LightmapMap_##name
+#define DESTROY_VALUE(node) LightmapMap_DestroyValue(node)
 #define TREE_WITH_INSERT
-#define VALUE SurfaceBucketPair
-#define INSERT_RESULT SurfaceBucketMapInsertResult
-#define KEY(value) (&(value)->key)
-#define COPY_VALUE(dest, src) ((dest)->key = (src)->key, SurfaceBucket_CopyConstruct(&(dest)->bucket, &(src)->bucket))
+#define VALUE LightmapPair
+#define INSERT_RESULT LightmapMapResult
+#define NODE_KEY(node) (node)->lightmap
+#define VALUE_KEY(value) (value)->lightmap
+#define COPY_VALUE(node, value) ((node)->lightmap = (value)->lightmap, worldmesh_CopyConstruct(&(node)->mesh, &(value)->mesh))
 #include "stl_tree_c2.inc"
 
-/* 19B420: SurfaceBucketMap_Destroy */
-void SurfaceBucketMap_Destroy(SurfaceBucketMap *self)
+/* 19B420: LightmapMap_Destroy */
+void LightmapMap_Destroy(StdTree *self)
 {
-    SurfaceBucketMapNode *unused;
-    SurfaceBucketMap_EraseRange(self, &unused, self->head->left, self->head);
-    if (self->head) free(self->head);
+    LightmapNode *head = self->head, *unused;
+    LightmapMap_EraseRange(self, &unused, head->left, head);
+    if (head) free(head);
     self->head = NULL;
     self->size = 0;
 }
 
-/* 19C5C0: SurfaceBucketMap_CopySubtree - node belongs to another tree; returns the copy or the head */
-SurfaceBucketMapNode *SurfaceBucketMap_CopySubtree(SurfaceBucketMap *self, const SurfaceBucketMapNode *node, SurfaceBucketMapNode *parent)
+/* 19C5C0: LightmapMap_CopySubtree - node belongs to another tree; returns the copy or the head */
+LightmapNode *LightmapMap_CopySubtree(StdTree *self, const LightmapNode *node, LightmapNode *parent)
 {
-    SurfaceBucketMapNode *root = self->head;
-    if (!node->isNil) {
-        SurfaceBucketMapNode *copy = SurfaceBucketMap_BuyNode(self->head, parent, self->head, &node->value, node->black);
-        if (root->isNil) root = copy;
-        copy->left = SurfaceBucketMap_CopySubtree(self, node->left, copy);
-        copy->right = SurfaceBucketMap_CopySubtree(self, node->right, copy);
+    LightmapNode *root = self->head;
+    if (!node->isnil) {
+        LightmapNode *copy = LightmapMap_BuyNode(self->head, parent, self->head, (const LightmapPair *)&node->lightmap, node->color);
+        if (root->isnil) root = copy;
+        copy->left = LightmapMap_CopySubtree(self, node->left, copy);
+        copy->right = LightmapMap_CopySubtree(self, node->right, copy);
     }
     return root;
 }
 
-/* 19C060: SurfaceBucketMap_Copy - self is empty */
-void SurfaceBucketMap_Copy(SurfaceBucketMap *self, const SurfaceBucketMap *from)
+/* 19C060: LightmapMap_Copy - self is empty */
+void LightmapMap_Copy(StdTree *self, const StdTree *from)
 {
-    SurfaceBucketMapNode *head = self->head;
-    head->parent = SurfaceBucketMap_CopySubtree(self, from->head->parent, head);
+    LightmapNode *head = self->head, *fromHead = from->head;
+    head->parent = LightmapMap_CopySubtree(self, fromHead->parent, head);
     self->size = from->size;
-    if (head->parent->isNil) {
+    if (head->parent->isnil) {
         head->left = head;
         head->right = head;
     } else {
-        head->left = SurfaceBucketMap_Min(head->parent);
-        head->right = SurfaceBucketMap_Max(head->parent);
+        head->left = LightmapMap_Min(head->parent);
+        head->right = LightmapMap_Max(head->parent);
     }
 }
 
-/* 19B140: SurfaceBucketMap_CopyConstruct */
-SurfaceBucketMap *SurfaceBucketMap_CopyConstruct(SurfaceBucketMap *self, const SurfaceBucketMap *from)
+/* 19B140: LightmapMap_CopyConstruct */
+StdTree *LightmapMap_CopyConstruct(StdTree *self, const StdTree *from)
 {
-    SurfaceBucketMapNode *head = SurfaceBucketMap_BuyHead();
+    LightmapNode *head = LightmapMap_BuyHead();
     self->head = head;
-    head->isNil = true;
+    head->isnil = TRUE;
     head->parent = head->left = head->right = head;
     self->size = 0;
-    SurfaceBucketMap_Copy(self, from);
+    LightmapMap_Copy(self, from);
     return self;
 }
 
-/* --- std::map<int, std::map<int, SurfaceBucket>> */
-/* 19C9E0: SurfaceGroupMap_DestroyNode */
-void SurfaceGroupMap_DestroyNode(SurfaceGroupMapNode *node) { SurfaceBucketMap_Destroy(&node->value.buckets); }
+/* --- std::map<int texture, std::map<int lightmap, worldmesh_t>> */
+/* 19C9E0: WorldMeshMap_DestroyValue */
+void WorldMeshMap_DestroyValue(TextureNode *node) { LightmapMap_Destroy(&node->lightmaps); }
 
-/* 19ACE0: SurfaceGroupMap_Insert */
-/* 19ADA0: SurfaceGroupMap_EraseRange */
-/* 19AE20: SurfaceGroupMap_InsertAt */
-/* 19B710: SurfaceGroupMap_Increment */
-/* 19B7D0: SurfaceGroupMap_Erase */
-/* 19BAC0: SurfaceGroupMap_RotateLeft */
-/* 19BB20: SurfaceGroupMap_Min */
-/* 19BB40: SurfaceGroupMap_RotateRight */
-/* 19BBA0: SurfaceGroupMap_BuyHead */
-/* 19BBE0: SurfaceGroupMap_BuyNode */
-/* 19C260: SurfaceGroupMap_Max */
-/* 19C6D0: SurfaceGroupMap_Decrement */
-#define TREE SurfaceGroupMap
-#define NODE SurfaceGroupMapNode
-#define FN(name) SurfaceGroupMap_##name
-#define DESTROY_NODE(node) SurfaceGroupMap_DestroyNode(node)
+/* 19ACE0: WorldMeshMap_Insert */
+/* 19ADA0: WorldMeshMap_EraseRange */
+/* 19AE20: WorldMeshMap_InsertAt */
+/* 19B710: WorldMeshMap_Increment */
+/* 19B7D0: WorldMeshMap_Erase */
+/* 19BAC0: WorldMeshMap_RotateLeft */
+/* 19BB20: WorldMeshMap_Min */
+/* 19BB40: WorldMeshMap_RotateRight */
+/* 19BBA0: WorldMeshMap_BuyHead */
+/* 19BBE0: WorldMeshMap_BuyNode */
+/* 19C260: WorldMeshMap_Max */
+/* 19C6D0: WorldMeshMap_Decrement */
+#define NODE TextureNode
+#define FN(name) WorldMeshMap_##name
+#define DESTROY_VALUE(node) WorldMeshMap_DestroyValue(node)
 #define TREE_WITH_INSERT
-#define VALUE SurfaceGroupPair
-#define INSERT_RESULT SurfaceGroupMapInsertResult
-#define KEY(value) (&(value)->key)
-#define COPY_VALUE(dest, src) ((dest)->key = (src)->key, SurfaceBucketMap_CopyConstruct(&(dest)->buckets, &(src)->buckets))
+#define VALUE TexturePair
+#define INSERT_RESULT WorldMeshMapResult
+#define NODE_KEY(node) (node)->texture
+#define VALUE_KEY(value) (value)->texture
+#define COPY_VALUE(node, value) ((node)->texture = (value)->texture, LightmapMap_CopyConstruct(&(node)->lightmaps, &(value)->lightmaps))
 #include "stl_tree_c2.inc"

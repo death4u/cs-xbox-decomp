@@ -54,12 +54,12 @@ def _vlower(e):
 def _range(e):
     mal(e); v = vector(e, 4); b, l = e.ru(v + 4), e.ru(v + 8); n = (l - b) // 4 if b else 0; k = e.r.choice([0, 1, 2, 5, 30]); s = junk(e, k)
     return [v, b + 4 * e.r.randint(0, n), s, s + 4 * k, 0]
-S = 'StudioMeshEntrySort_'
+S = 'StudioMesh_'
 def names(N, size, *which): return [case(N + '_' + w, {'InsertN': insertn, 'Fill': fill, 'CopyBackward': back, 'UninitializedFillN': ufill}.get(w, ucopy)(size), n=400 if w == 'InsertN' else 40) for w in which]
 ALL = 'UninitializedCopy', 'UninitializedFillN', 'Fill', 'CopyBackward'
 CASES = names('IndexVector', 2, 'InsertN', 'UninitializedCopy') + names('StudioVertexVector', 12, *ALL, 'InsertN', 'UninitializedCopyConst') + names('BrushVertexVector', 16, 'InsertN', 'CopyBackward', 'UninitializedCopy') \
-    + names('MeshPartVector', 24, *ALL, 'InsertN', 'UninitializedCopyConst') + names('StudioVertexKeyVector', 20, *ALL) + names('StudioMeshEntryVector', 0x44, *ALL) + names('BrushMeshEntryVector', 0x50, *ALL) \
-    + [case('BrushVertexVector_CopyConstruct', lambda e: (mal(e), [e.alloc(16), vector(e, 16)])[1], n=60), case('MeshIntVector_Copy', ucopy(4), n=40), case('MeshIntVector_InsertRange', _range, n=300),
-    case('StudioVertexKey_LowerBound', _vlower, n=400), case('StudioMeshEntry_LowerBound', _lower), case('BrushMeshEntry_LowerBound', _blower), case('StudioMeshEntry_Swap', _swap, n=30),
+    + names('StudioBatchVector', 24, *ALL, 'InsertN', 'UninitializedCopyConst') + names('StudioVertexKeyVector', 20, *ALL) + names('StudioMeshVector', 0x44, *ALL) + names('BrushMeshVector', 0x50, *ALL) \
+    + [case('BrushVertexVector_CopyConstruct', lambda e: (mal(e), [e.alloc(16), vector(e, 16)])[1], n=60), case('IntVector_Copy', ucopy(4), n=40), case('IntVector_InsertRange', _range, n=300),
+    case('StudioVertexKey_LowerBound', _vlower, n=400), case('StudioMesh_LowerBound', _lower), case('BrushMesh_LowerBound', _blower), case('StudioMesh_IterSwap', _swap, n=30),
     case(S + 'Sort', _sort, n=120), case(S + 'Partition', _part), case(S + 'SortHeap', _heap, n=60), case(S + 'InsertionSort', _two), case(S + 'Median', _med), case(S + 'MakeHeap', _two), case(S + 'Median3', _med3),
     case(S + 'AdjustHeap', _adjust), case(S + 'PushHeap', _push), case(S + 'PopHeap', _heap), case(S + 'Rotate', _rot)]

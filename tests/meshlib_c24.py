@@ -1,4 +1,4 @@
-"""memory builders for the containers of the mesh builder (src/cl_dll/studio_mesh_stl_c2.h)"""
+"""memory builders for the containers of the mesh builder (src/cl_dll/studio_mesh_c2.h)"""
 from c2lib import *
 def mal(e):
     e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], lambda a: e.alloc(a[0] + 4)); e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')])
@@ -9,7 +9,7 @@ def vector(e, size, n=None, spare=None, at=None):
     if n + spare == 0 and e.r.random() < 0.7: e.wu(v, 0x11, 0, 0, 0); return v
     a = junk(e, (size * (n + spare) + 3) // 4); e.wu(v, 0x11, a, a + size * n, a + size * (n + spare)); return v
 LEFT, PARENT, RIGHT, VALUE = 0, 4, 8, 12
-SIZES = {'IntSet': 0x14, 'SurfaceBucketMap': 0x34, 'SurfaceGroupMap': 0x20}
+SIZES = {'SurfaceSet': 0x14, 'LightmapMap': 0x34, 'WorldMeshMap': 0x20}
 class Tree:
     """a random valid red-black tree of black height bh; self.nodes in key order"""
     def __init__(self, e, kind, bh=None, at=None, deep=True):
@@ -27,8 +27,8 @@ class Tree:
         r = self.sub(bh if isred else bh - 1, n, not isred); e.wu(n, l, parent, r); e.b(n + self.col, not isred, 0); return n
     def value(self, a, key):
         self.e.wi(a, key)
-        if self.kind == 'SurfaceBucketMap': vector(self.e, 16, at=a + 4); vector(self.e, 2, at=a + 20)
-        if self.kind == 'SurfaceGroupMap': Tree(self.e, 'SurfaceBucketMap', self.e.r.choice([0, 1]) if self.deep else 0, a + 4)
+        if self.kind == 'LightmapMap': vector(self.e, 16, at=a + 4); vector(self.e, 2, at=a + 20)
+        if self.kind == 'WorldMeshMap': Tree(self.e, 'LightmapMap', self.e.r.choice([0, 1]) if self.deep else 0, a + 4)
     def newkey(self): return self.e.r.randint(-24, self.key + 4)
     def newvalue(self, key=None): a = self.e.alloc(self.size); self.value(a, self.newkey() if key is None else key); return a
     def pick(self): return self.e.r.choice(self.nodes) if self.nodes else self.head

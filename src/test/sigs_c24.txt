@@ -488,9 +488,9 @@
 1A7B80 Viewport_Frame v c eax:p:self
 1B85F0 CVoiceStatus_UpdateSpeakerStatus v r ecx:p:self s:i:entindex s:i:bTalking
 # --- studio / brush mesh builder containers (19A560-19DE7F)
-19A1C0 SurfaceBucket_CopyConstruct p r s:p:self edi:p:from
-199E60 SurfaceGroupMap_EraseSubtree v r ecx:p:self s:p:node
-199EB0 IntSet_EraseSubtree v r ecx:p:self s:p:node
+19A1C0 worldmesh_CopyConstruct p r s:p:self edi:p:from
+199E60 WorldMeshMap_EraseSubtree v r ecx:p:self s:p:node
+199EB0 SurfaceSet_EraseSubtree v r ecx:p:self s:p:node
 19A560 IndexVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
 19D930 IndexVector_UninitializedCopy p c s:p:first s:p:last eax:p:dest
 19A760 StudioVertexVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
@@ -503,79 +503,79 @@
 19AC30 BrushVertexVector_CopyConstruct p r s:p:self ecx:p:from
 19C970 BrushVertexVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
 19D7C0 BrushVertexVector_UninitializedCopy p c s:p:first s:p:last eax:p:dest
-19B460 MeshPartVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
-19C9A0 MeshPartVector_Fill v c eax:p:first ecx:p:last edx:p:value
-19CF90 MeshPartVector_UninitializedFillN v c eax:p:dest ecx:i:count edx:p:value
-19D050 MeshPartVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
-19D8B0 MeshPartVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
-19D800 MeshPartVector_UninitializedCopyConst p c s:p:first s:p:last eax:p:dest
+19B460 StudioBatchVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19C9A0 StudioBatchVector_Fill v c eax:p:first ecx:p:last edx:p:value
+19CF90 StudioBatchVector_UninitializedFillN v c eax:p:dest ecx:i:count edx:p:value
+19D050 StudioBatchVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
+19D8B0 StudioBatchVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+19D800 StudioBatchVector_UninitializedCopyConst p c s:p:first s:p:last eax:p:dest
 19C8D0 StudioVertexKeyVector_Fill v c eax:p:first ecx:p:last edx:p:value
 19CF20 StudioVertexKeyVector_UninitializedFillN v c eax:p:dest ecx:i:count edx:p:value
 19CFD0 StudioVertexKeyVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
 19D8F0 StudioVertexKeyVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
-19CA60 StudioVertexKey_LowerBound p c s:o:result s:p:first s:p:last s:p:keys ebx:p:value
-19C830 MeshIntVector_Copy p c ecx:p:first eax:p:last s:p:dest
-19CB10 MeshIntVector_InsertRange v r esi:p:self s:p:pos s:p:first s:p:last s:i:unused
-19C850 StudioMeshEntryVector_Fill v c eax:p:first edx:p:last ebx:p:value
-19C870 StudioMeshEntryVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
-19D010 StudioMeshEntryVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
-19D850 StudioMeshEntryVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
-19CD00 StudioMeshEntry_LowerBound p c s:o:result s:p:first s:p:last s:p:value
-19CD90 StudioMeshEntrySort_Sort v c s:p:first s:p:last s:i:ideal
-19D090 StudioMeshEntrySort_Partition p c s:o:result s:p:first s:p:last
-19D670 StudioMeshEntrySort_SortHeap v c s:p:first s:p:last
-19D6C0 StudioMeshEntrySort_InsertionSort v c s:p:first s:p:last
-19D990 StudioMeshEntrySort_Median v c s:p:first s:p:mid s:p:last
-19DA30 StudioMeshEntrySort_MakeHeap v c s:p:first s:p:last
-19DAA0 StudioMeshEntrySort_Median3 v c s:p:first s:p:mid s:p:last
-19DB30 StudioMeshEntrySort_AdjustHeap v c s:p:first eax:i:hole s:i:bottom s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
-19DCC0 StudioMeshEntrySort_PushHeap v c s:p:first eax:i:hole s:i:top s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
-19DBE0 StudioMeshEntrySort_PopHeap v c s:p:first s:p:last
-19DD40 StudioMeshEntrySort_Rotate v c s:p:first s:p:mid s:p:last
-19DC50 StudioMeshEntry_Swap v c ecx:p:a eax:p:b
-19C890 BrushMeshEntryVector_Fill v c eax:p:first edx:p:last ebx:p:value
-19C8B0 BrushMeshEntryVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
-19D030 BrushMeshEntryVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
-19D880 BrushMeshEntryVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
-19CEC0 BrushMeshEntry_LowerBound p c ebx:o:result s:p:first s:p:last s:p:value
-19CA20 SurfaceBucketMap_DestroyNode v c esi:p:node
-19C9E0 SurfaceGroupMap_DestroyNode v c eax:p:node
-19B420 SurfaceBucketMap_Destroy v c eax:p:self
-19C790 SurfaceBucketMap_EraseSubtree v r ecx:p:self s:p:node
-19C5C0 SurfaceBucketMap_CopySubtree p r ecx:p:self s:p:node s:p:parent
-19C060 SurfaceBucketMap_Copy v c ecx:p:self eax:p:from
-19B140 SurfaceBucketMap_CopyConstruct p r s:p:self s:p:from
-19B100 IntSet_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:black
-19C2A0 IntSet_Min p c eax:p:node
-19C280 IntSet_Max p c eax:p:node
-19C7D0 IntSet_Increment v c edx:p:it
-19BF80 IntSet_Decrement v c edx:p:it
-19B040 IntSet_RotateLeft v r s:p:self ecx:p:node
-19B0A0 IntSet_RotateRight v r s:p:self ecx:p:node
-19BF40 IntSet_BuyHead p c
-19BC80 IntSet_Erase p r s:p:self s:o:result s:p:node
-19AFC0 IntSet_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
-19C140 SurfaceBucketMap_Min p c eax:p:node
-19C670 SurfaceBucketMap_Max p c eax:p:node
-19B770 SurfaceBucketMap_Increment v c edx:p:it
-19C730 SurfaceBucketMap_Decrement v c edx:p:it
-19C0E0 SurfaceBucketMap_RotateLeft v r s:p:self ecx:p:node
-19C160 SurfaceBucketMap_RotateRight v r s:p:self ecx:p:node
-19C690 SurfaceBucketMap_BuyHead p c
-19C2C0 SurfaceBucketMap_Erase p r s:p:self s:o:result s:p:node
-19BFE0 SurfaceBucketMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
-19C1C0 SurfaceBucketMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:black
-19B280 SurfaceBucketMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
-19B1C0 SurfaceBucketMap_Insert p r eax:p:self s:o:result ebx:p:value
-19BB20 SurfaceGroupMap_Min p c eax:p:node
-19C260 SurfaceGroupMap_Max p c eax:p:node
-19B710 SurfaceGroupMap_Increment v c edx:p:it
-19C6D0 SurfaceGroupMap_Decrement v c edx:p:it
-19BAC0 SurfaceGroupMap_RotateLeft v r s:p:self ecx:p:node
-19BB40 SurfaceGroupMap_RotateRight v r s:p:self ecx:p:node
-19BBA0 SurfaceGroupMap_BuyHead p c
-19B7D0 SurfaceGroupMap_Erase p r s:p:self s:o:result s:p:node
-19ADA0 SurfaceGroupMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
-19BBE0 SurfaceGroupMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:black
-19AE20 SurfaceGroupMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
-19ACE0 SurfaceGroupMap_Insert p r eax:p:self s:o:result ebx:p:value
+19CA60 StudioVertexKey_LowerBound v c s:o:result s:p:first s:p:last s:p:keys ebx:p:key
+19C830 IntVector_Copy p c ecx:p:first eax:p:last s:p:dest
+19CB10 IntVector_InsertRange v r esi:p:self s:p:pos s:p:first s:p:last s:i:tag
+19C850 StudioMeshVector_Fill v c eax:p:first edx:p:last ebx:p:value
+19C870 StudioMeshVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+19D010 StudioMeshVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+19D850 StudioMeshVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+19CD00 StudioMesh_LowerBound v c s:o:result s:p:first s:p:last s:p:key
+19CD90 StudioMesh_Sort v c s:p:first s:p:last s:i:ideal
+19D090 StudioMesh_Partition p c s:o:result s:p:first s:p:last
+19D670 StudioMesh_SortHeap v c s:p:first s:p:last
+19D6C0 StudioMesh_InsertionSort v c s:p:first s:p:last
+19D990 StudioMesh_Median v c s:p:first s:p:mid s:p:last
+19DA30 StudioMesh_MakeHeap v c s:p:first s:p:last
+19DAA0 StudioMesh_Median3 v c s:p:first s:p:mid s:p:last
+19DB30 StudioMesh_AdjustHeap v c s:p:first eax:i:hole s:i:bottom s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+19DCC0 StudioMesh_PushHeap v c s:p:first eax:i:hole s:i:top s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+19DBE0 StudioMesh_PopHeap v c s:p:first s:p:last
+19DD40 StudioMesh_Rotate v c s:p:first s:p:mid s:p:last
+19DC50 StudioMesh_IterSwap v c ecx:p:a eax:p:b
+19C890 BrushMeshVector_Fill v c eax:p:first edx:p:last ebx:p:value
+19C8B0 BrushMeshVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+19D030 BrushMeshVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+19D880 BrushMeshVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+19CEC0 BrushMesh_LowerBound v c ebx:o:result s:p:first s:p:last s:p:key
+19CA20 LightmapMap_DestroyValue v c esi:p:node
+19C9E0 WorldMeshMap_DestroyValue v c eax:p:node
+19B420 LightmapMap_Destroy v c eax:p:self
+19C790 LightmapMap_EraseSubtree v r ecx:p:self s:p:node
+19C5C0 LightmapMap_CopySubtree p r ecx:p:self s:p:node s:p:parent
+19C060 LightmapMap_Copy v c ecx:p:self eax:p:from
+19B140 LightmapMap_CopyConstruct p r s:p:self s:p:from
+19B100 SurfaceSet_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+19C2A0 SurfaceSet_Min p c eax:p:node
+19C280 SurfaceSet_Max p c eax:p:node
+19C7D0 SurfaceSet_Increment v c edx:p:it
+19BF80 SurfaceSet_Decrement v c edx:p:it
+19B040 SurfaceSet_RotateLeft v r s:p:self ecx:p:node
+19B0A0 SurfaceSet_RotateRight v r s:p:self ecx:p:node
+19BF40 SurfaceSet_BuyHead p c
+19BC80 SurfaceSet_Erase p r s:p:self s:o:result s:p:node
+19AFC0 SurfaceSet_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19C140 LightmapMap_Min p c eax:p:node
+19C670 LightmapMap_Max p c eax:p:node
+19B770 LightmapMap_Increment v c edx:p:it
+19C730 LightmapMap_Decrement v c edx:p:it
+19C0E0 LightmapMap_RotateLeft v r s:p:self ecx:p:node
+19C160 LightmapMap_RotateRight v r s:p:self ecx:p:node
+19C690 LightmapMap_BuyHead p c
+19C2C0 LightmapMap_Erase p r s:p:self s:o:result s:p:node
+19BFE0 LightmapMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19C1C0 LightmapMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:color
+19B280 LightmapMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19B1C0 LightmapMap_Insert p r eax:p:self s:o:result ebx:p:value
+19BB20 WorldMeshMap_Min p c eax:p:node
+19C260 WorldMeshMap_Max p c eax:p:node
+19B710 WorldMeshMap_Increment v c edx:p:it
+19C6D0 WorldMeshMap_Decrement v c edx:p:it
+19BAC0 WorldMeshMap_RotateLeft v r s:p:self ecx:p:node
+19BB40 WorldMeshMap_RotateRight v r s:p:self ecx:p:node
+19BBA0 WorldMeshMap_BuyHead p c
+19B7D0 WorldMeshMap_Erase p r s:p:self s:o:result s:p:node
+19ADA0 WorldMeshMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19BBE0 WorldMeshMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:color
+19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
