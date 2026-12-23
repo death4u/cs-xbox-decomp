@@ -35,7 +35,7 @@ void GL_Set2D(void);                                 /* 058F70 */
 void Con_DrawConsole(void);                          /* 040B20 */
 void SCR_DrawPause(void);                            /* 047940 */
 void SCR_DrawCrosshair(void);                        /* 065130 */
-void R_DrawPostEffects(void);                        /* 0C2160 */
+void PostEffect_Draw(void);                        /* 0C2160 */
 
 /* 0B4560: VGui_ViewportPaintBackground - the world and the 2D drawing over it, in the rectangle extents (x0, y0, x1, y1) */
 void VGui_ViewportPaintBackground(int *extents)
@@ -63,7 +63,7 @@ void VGui_ViewportPaintBackground(int *extents)
         V_RenderView();
         if (cls_state == ca_active) {
             g_bNoWorldDrawn = FALSE;
-            R_DrawPostEffects();
+            PostEffect_Draw();
         }
     }
     GL_Set2D();

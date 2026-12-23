@@ -1125,7 +1125,7 @@
 05FA20 Map_NameFromIndex v c eax:o:name ecx:i:index
 0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 0E8B60 BusyLoop_Tick v c
-0C2FE0 LoadScreen_Progress i c s:s:text s:i:step s:i:x
+0C2FE0 LoadScreen_Progress v c s:s:text s:i:step s:i:x
 0E8E00 ServerBrowser_Reset v c
 0F12F0 GameSession_StartBrowse v r s:p:self
 0E9000 Cmd_SystemLinkRefreshServerList v c

@@ -12,7 +12,7 @@ def _relaunch(e):
     mesh23lib.libc(e); d = e.alloc(0xC00); e.randomize(d, 0x300); e.wi(d, e.r.choice([1, 1, 2, 3, 5])); e.wi(0x3852F8, e.r.randrange(4)); e.wi(0x552080, flip(e, .3), flip(e, .3)); e.wi(0x525CC9, 11, 12); e.wi(0x5548F8, 21, 22); e.b(0x554E79, flip(e)); e.b(0x5265E0, *(b'de_dust\0' if flip(e, .7) else b'\0'))
     s = e.alloc(0x1C); t = e.r.choice([b'english', b'traditional_chinese']); p = e.cstr(t.decode()); e.w(s + 4, t.ljust(16, b'\0')) if len(t) < 16 else e.wi(s + 4, p); e.wi(s + 0x14, len(t), 15 if len(t) < 16 else 31)
     e.stub('LanguageMap_Get', s, lambda e, a: e.log.append(('language', [('i', e.ri(a[1]))]))); e.stub('GetLanguage_xb', e.r.randrange(1, 9)); e.wi(0x561A98, flip(e)); e.wi(0x552060, flip(e)); e.stub('GetFileAttributes_xb', lambda a: e.rs.choice([-1, 0x80]))
-    for n in 'VoiceManager_Update VoiceManager_Shutdown LoadScreen_FreeBundles LoadScreen_LoadBundle LoadScreen_Draw D3D_ResetGammaRamp D3DDevice_PersistDisplay ExportPrecacheList_Load XOnlineGetLogonState Live_Shutdown XLaunchNewImageA'.split(): e.stub(n)
+    for n in 'VoiceManager_Update VoiceManager_Shutdown LoadScreen_Hide LoadScreen_LoadPicture LoadScreen_Draw D3D_ResetGammaRamp D3DDevice_PersistDisplay ExportPrecacheList_Load XOnlineGetLogonState Live_Shutdown XLaunchNewImageA'.split(): e.stub(n)
     return [d]
 CASES = [case('Xbox_PlayMapAmbience', _amb, n=5), case('S_StartChannel', _chan, n=100), case('GetEntityDispatch', _disp, n=5), case('GLPoly_Alloc', _poly, n=30), case('SurfaceList_BuyHead', _buy, n=2), case('SurfaceList_Construct', _con, n=5), case('SurfaceList_Destruct', _des, n=20),
     case('CreateEngineSurface', lambda e: [], n=2), case('Sys_RelaunchGame', _relaunch, n=200)]

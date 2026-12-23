@@ -43,6 +43,7 @@ typedef struct {
 _Static_assert(sizeof(CXBPackedResource) == 0x1C, "CXBPackedResource");
 int CXBPackedResource_Create(CXBPackedResource *self, unsigned bufferSize, const char *name, byte *buffer, int tagCount, XBRESOURCE *tags);
 void CXBPackedResource_Destroy(CXBPackedResource *self);
+void CXBPackedResource_Destruct(CXBPackedResource *self);
 D3DResource *CXBPackedResource_GetData(const CXBPackedResource *self, const char *name);
 
 /* all resources that are loaded, and (when the cvar cl_exportprecaches is set) lists of what a map uses */

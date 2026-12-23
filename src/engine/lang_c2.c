@@ -102,7 +102,7 @@ void Lang_Clear(void)
     while (g_LangTexts.size) {
         LangNode *node = g_LangTexts.head->left;
         if (LANG_TEXT(node)) free(LANG_TEXT(node));
-        LangMap_Erase(&g_LangTexts, &unused, node);
+        AllocPlaces_Erase(&g_LangTexts, &unused, node);
     }
     LangMap_EraseSubtree(&g_LangTexts, g_LangTexts.head->parent);
     g_LangTexts.head->parent = g_LangTexts.head;

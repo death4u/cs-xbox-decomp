@@ -7,8 +7,8 @@
 enum { LAUNCH_MODE_MENU = 1 };
 void VoiceManager_Update(void *self);
 void VoiceManager_Shutdown(void *self);
-void LoadScreen_FreeBundles(void);
-void LoadScreen_LoadBundle(const char *map, int number);
+void LoadScreen_Hide(void);
+void LoadScreen_LoadPicture(const char *map, int number);
 void LoadScreen_Draw(void);
 void D3D_ResetGammaRamp(void);
 void D3DDevice_PersistDisplay(void);
@@ -47,12 +47,12 @@ void Sys_RelaunchGame(void *launchData)
         if (data->mode == LAUNCH_MODE_MENU) data->hasHost = FALSE;
     }
     D3D_ResetGammaRamp();
-    LoadScreen_FreeBundles();
+    LoadScreen_Hide();
     language = GetLanguage_xb();
     folder = LanguageMap_Get(&g_LangNames, &language);
     sprintf(name, "D:\\media\\textures\\%s\\launcherloading.xpr", MSTR(folder));
     ExportPrecacheList_Load(g_ExportPrecacheList, name, NULL, 0);
-    if (data->mode != LAUNCH_MODE_MENU && strlen(g_szLaunchMap)) LoadScreen_LoadBundle(g_szLaunchMap, 1);
+    if (data->mode != LAUNCH_MODE_MENU && strlen(g_szLaunchMap)) LoadScreen_LoadPicture(g_szLaunchMap, 1);
     LoadScreen_Draw();
     D3DDevice_PersistDisplay();                          /* the picture stays until the next program draws */
     if (g_bLiveAwareActive) {

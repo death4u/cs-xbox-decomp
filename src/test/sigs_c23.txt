@@ -1513,7 +1513,7 @@
 040B20 Con_DrawConsole v c
 047940 SCR_DrawPause v c
 065130 SCR_DrawCrosshair v c
-0C2160 R_DrawPostEffects v c
+0C2160 PostEffect_Draw v c
 0B56A0 BuildGammaTable v c s:f:g
 0B5960 V_CheckGamma i c
 0B5A00 V_UpdatePalette v c
@@ -1576,8 +1576,8 @@
 0BC3F0 LanguageMap_Erase p r s:p:self s:o:result s:p:node
 0BC780 LanguageMap_EraseSubtree v r ecx:p:self s:p:node
 0BC890 LanguageMap_DestroyValue v c esi:p:node
-0C9540 LangMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
-0C9760 LangMap_Erase p r s:p:self s:o:result s:p:node
+0C9540 AllocPlaces_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C9760 AllocPlaces_Erase p r s:p:self s:o:result s:p:node
 0BC8C0 FontMap_Destruct v c eax:p:self
 0BCD00 XFont_SetScale v c eax:i:font s:f:scale
 0BCD30 FontMap_Construct p c esi:p:self
@@ -1614,7 +1614,7 @@
 0B34B0 SurfaceList_Destruct v c eax:p:self
 0B3530 CreateEngineSurface p c
 105230 VoiceManager_Shutdown v c ecx:p:self
-0C3DF0 LoadScreen_FreeBundles v c
-0C3D00 LoadScreen_LoadBundle v c ebx:s:map edi:i:number
+0C3DF0 LoadScreen_Hide v c
+0C3D00 LoadScreen_LoadPicture v c ebx:s:mapname edi:i:number
 0C2AC0 LoadScreen_Draw v c
 0C8EE0 Hunk_Alloc p c eax:i:size

@@ -7,7 +7,7 @@ enum { CABLE_CHECK_TIME = 500, REFRESH_TIME = 500, LATENCY_TIME_MAX = 2000, ADDR
 void HostRestartMap(void);
 int Xbox_IsSinglePlayer(void);
 int Xbox_IsTraining(void);
-int LoadScreen_Progress(const char *text, int step, int x);
+void LoadScreen_Progress(const char *text, int step, int x);
 GLOBAL(byte, g_552309);                              /* 552309: the menus take commands */
 GLOBAL(int, loadscreen_max);                         /* 5520A8 */
 GLOBAL(int, loadscreen_count);                       /* 37A5B8 */

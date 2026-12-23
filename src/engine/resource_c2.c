@@ -98,6 +98,12 @@ int CXBPackedResource_Create(CXBPackedResource *self, unsigned bufferSize, const
     return 0;
 }
 
+/* 0C7500: CXBPackedResource_Destruct */
+void CXBPackedResource_Destruct(CXBPackedResource *self)
+{
+    CXBPackedResource_Destroy(self);
+}
+
 /* 0C78A0: CXBPackedResource_Destroy */
 void CXBPackedResource_Destroy(CXBPackedResource *self)
 {

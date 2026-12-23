@@ -24,8 +24,8 @@ LangNode **LangMap_InsertHint(LangMap *self, LangNode **result, LangNode *hint, 
 LangNode **LangMap_EraseRange(LangMap *self, LangNode **result, LangNode *first, LangNode *last);
 void LangMap_EraseSubtree(LangMap *self, LangNode *node);
 void LangMap_Destruct(LangMap *self);
-LangNode **LangMap_InsertAt(LangMap *self, LangNode **result, int addLeft, LangNode *where, const LangPair *value);      /* 0C9540 */
-LangNode **LangMap_Erase(LangMap *self, LangNode **result, LangNode *node);                                              /* 0C9760 */
+LangNode **AllocPlaces_InsertAt(LangMap *self, LangNode **result, int addLeft, LangNode *where, const LangPair *value);      /* 0C9540: the linker folded it with the one of alloc_places_c2.c */
+LangNode **AllocPlaces_Erase(LangMap *self, LangNode **result, LangNode *node);                                              /* 0C9760, folded too */
 void LanguageMap_Destruct(mapis_map *self);
 mapis_node **LanguageMap_EraseRange(mapis_map *self, mapis_node **result, mapis_node *first, mapis_node *last);
 mapis_node **LanguageMap_Erase(mapis_map *self, mapis_node **result, mapis_node *node);
