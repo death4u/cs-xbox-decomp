@@ -85,3 +85,32 @@ void R_BulletImpactParticles(const float *pos)
         p->die = cl_time + 0.5;
     }
 }
+
+/* 087AF0: R_Implosion: count tracers around end flying into it in life seconds */
+void R_Implosion(const float *end, float radius, int count, float life)
+{
+    int i;
+    float dist, factor, t0, t1;
+    xreal t2, r;
+    vec3_t start, vel;
+
+    dist = radius * 0.01;
+    if (count <= 0)
+        return;
+    factor = -1.0 / life;
+    for (i = count; i; i--) {
+        W42_RAND(r, -100.0f, 100.0f);
+        t0 = r * dist;
+        W42_RAND(r, -100.0f, 100.0f);
+        t1 = r * dist;
+        W42_RAND(r, 0.0f, 100.0f);
+        t2 = r * dist;
+        start[0] = t0 + end[0];
+        start[1] = t1 + end[1];
+        start[2] = t2 + end[2];
+        vel[0] = factor * t0;
+        vel[1] = factor * t1;
+        vel[2] = factor * t2;
+        R_TracerParticles(start, vel, life);
+    }
+}

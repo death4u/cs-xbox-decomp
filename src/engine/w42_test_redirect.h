@@ -16,6 +16,10 @@
 #define R_DrawTracers w42o_R_DrawTracers
 #undef R_DrawBeams
 #define R_DrawBeams w42o_R_DrawBeams
+#ifndef W42_DEFINES_R_TracerParticles
+#undef R_TracerParticles
+#define R_TracerParticles w42o_R_TracerParticles
+#endif
 #ifndef W42_DEFINES_R_BeamSetup
 #undef R_BeamSetup
 #define R_BeamSetup w42o_R_BeamSetup

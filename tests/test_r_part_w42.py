@@ -157,5 +157,10 @@ def _trail(r, u):
     wr(u, 0x551DFC, '3f', 0, 0, 0); wr(u, 0x49F684, 'i', r.randrange(1 << 31))
     import os; ty = os.environ.get('W42TY'); return [ORG, DIR, int(ty) if ty else r.choice(list(range(-1, 9)) + [128, 129, 133, 134, 200])]
 CASES += [dict(orig=0x085FA0, new='R_RocketTrail', args=_trail, out=OUT + [(ORG, 12, 'bytes'), (0x49F684, 4, 'bytes')], n=400)]
+def _impl(r, u):
+    s, n = base(r, u, 0); s.add(0x083EB0, ['s0*12', 's1*12', 's2'])
+    vec(u, ORG, rv(r))
+    return [ORG, f2i(r.uniform(-50, 500)), r.choice([0, 1, 5, 20, -3]), f2i(r.choice([0.5, 1.0, r.uniform(-1, 5)]))]
+CASES += [dict(orig=0x087AF0, new='R_Implosion', args=_impl, out=RNG + [logout(0x20)], n=100)]
 import os as _os
 if _os.environ.get('W42ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W42ONLY'].split(',')]

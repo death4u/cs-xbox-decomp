@@ -2,6 +2,7 @@
 #define W42_DEFINES_R_RunParticleEffect
 #define W42_DEFINES_R_SparkStreaks
 #define W42_DEFINES_R_FreeDeadParticles
+#define W42_DEFINES_R_TracerParticles
 #include "r_w42.h"
 
 /* 082E60: R_InitBeams: the MAX_BEAMS beams, one zeroed hunk block */
