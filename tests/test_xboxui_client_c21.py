@@ -115,12 +115,12 @@ def _edit(e):
 def _plist(e):
     prof(e); d = screen(e, tab=0); p = e.alloc(0x800); n = e.r.choice([0, 1, 2, 50]); e.wi(p + 0x50, n); s = e.r.randrange(max(n, 1)); e.h(p + 0x54 + 32 * s, 65, 66, 0); e.wi(p + 0x694, s, e.r.choice([s, 0])); e.wu(d + 0x390, p if B(e, .8) else 0); e.b(0x552375, B(e))
     e.stub('UIProfileList_LoadSelected', B(e)); e.stub('UIProfileList_DeleteSelected', B(e, .8), fn=lambda e, a: e.wi(p + 0x50, e.rs.choice([0, 1, 5]))); link(e, *((d,) if B(e, .95) else ())); return []
-def _live(e): e.wi(0x561A98, B(e)); e.stub('LiveAware_Restart'); e.stub('LiveAware_Start'); return []
+def _live(e): e.wi(0x561A98, B(e)); e.stub('Live_ManageFriends'); e.stub('Live_StartLogon'); return []
 def _root(e):
     t = table(e, e.r.randrange(4), cells=1); p = e.ru(t + 0x60)
     for i in range((e.ru(t + 0x64) - p) // 32): e.wu(p + 32 * i, e.cstr(e.r.choice(['!LiveAware', '!liveaware', 'other'])))
     d = screen(e, e.r.choice(['InGame_Root', 'InGame_Root_CS', 'Other']), tab=t); a, b = e.alloc(0x44), e.alloc(0x44); wstring(e, a + 0x20, 'x'); wstring(e, b + 0x20, 'y'); e.wu(d + 0x10C, a, b); link(e, *((d,) if B(e, .95) else ()))
-    now = e.r.choice([1000, 100, 0x7FFFFFFF]); e.stub('GetTickCount', now); e.wu(0x5D0E18, e.r.choice([now - 500, now - 501, now - 10, now + 5]), B(e)); e.b(0x5BD996, B(e)); e.stub('XNetGetEthernetLinkStatus', B(e)); e.stub('lstrcmpiA', lambda a: int(e.cs(a[0]).lower() != e.cs(a[1]).lower())); e.stub('LiveAware_GetStatusText')
+    now = e.r.choice([1000, 100, 0x7FFFFFFF]); e.stub('GetTickCount', now); e.wu(0x5D0E18, e.r.choice([now - 500, now - 501, now - 10, now + 5]), B(e)); e.b(0x5BD996, B(e)); e.stub('XNetGetEthernetLinkStatus', B(e)); e.stub('lstrcmpiA', lambda a: int(e.cs(a[0]).lower() != e.cs(a[1]).lower())); e.stub('Live_GetStatusText')
     e.wi(0x552084, B(e, .3)); e.wi(0x552080, B(e, .3)); e.wi(0x5259E0, e.r.choice([4, 4, 2])); e.wi(0x561AA4, e.r.randrange(3)); return []
 CASES = [U('UI_FindDialog', _find, n=60), U('UI_FindOpenDialog', _find, n=60), U('UI_JoinTeam', _join, n=20), U('UI_OpenScreen', _open, n=400), U('UIDialog_LoadImages', _images), U('UI_GetLanguageName', _lang, n=20), U('XboxUI_Init', _init, n=100), U('UI_FreeScreens', _free, n=20),
     U('UI_Restart', _restart, n=60), U('UI_PlayBuyFailure', _any, n=60), U('UITable_MoveSelection', _move, n=500), U('UITable_PlayVolume', _vol), U('UICell_FindValue', _fval, n=60), U('UI_StorePlayerData', _store, n=60, setup_after=_stored), U('UI_FetchPlayerData', _fetch, n=60),

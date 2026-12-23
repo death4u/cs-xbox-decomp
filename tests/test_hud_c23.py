@@ -23,7 +23,7 @@ def stats(e): o = obj(e, STATS, 0x530, 24); e.wu(G['g_pPlayerStats'], o); return
 def _msg(e):
     cl(e); viewport(e, .85); stats(e); e.b(G['g_bWasOnlineRanked'], B(e))
     for n in c2lib.SIGS:
-        if n.endswith('_') and n.startswith('MsgFunc_') or n.startswith('CHud_MsgFunc') or n.startswith('CounterStrikeViewport_MsgFunc') or n in ('Xbox_StartRoundEndFade', 'Xbox_StatsReport', 'Xbox_StatsStart'): e.stub(n, 7)
+        if n.endswith('_') and n.startswith('MsgFunc_') or n.startswith('CHud_MsgFunc') or n.startswith('CounterStrikeViewport_MsgFunc') or n in ('Xbox_StartRoundEndFade', 'Xbox_StatsFlush', 'Xbox_StatsStart'): e.stub(n, 7)
     for i in range(3): rbytes(e, XINFO + 16 * i, 16)
     return msg(e, e.r.choice([8, 8, 2, 1]), None if B(e, .7) else bytes(e.r.choice([0, 1, 200]) for _ in range(8)))
 def _menu(e):

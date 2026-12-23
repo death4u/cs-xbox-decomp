@@ -1057,7 +1057,7 @@
 0DC190 UICell_AddChoice v r edi:p:self s:p:label s:p:value s:b:isDefault s:b:localize
 0DC2B0 UIRow_Construct p c eax:p:self
 0DC2D0 UIRow_Destroy v c eax:p:self
-0DC2E0 UIRow_AddCell v r s:p:self s:p:cell
+0DC2E0 UIRow_AppendCell v r s:p:self s:p:cell
 0DC380 UICell_CopyConstruct p r s:p:self s:p:from
 0DC440 UIRow_AddLabel p r edx:p:self ecx:p:foreground s:p:label s:p:background
 0DC540 UIRow_AddText p r edx:p:self ecx:p:foreground s:p:text s:p:background
@@ -1147,7 +1147,7 @@
 0D96C0 WString_InsertAt p r eax:p:self s:p:result s:p:where s:h:character
 0D9710 WString_EraseAt p r eax:p:self s:p:result s:p:where
 0D96A0 WString_AssignText p r s:p:self esi:p:text
-0D98D0 WString_Append p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0D98D0 WString_AppendSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
 0D9A30 WString_Concat p c esi:p:result ecx:p:first s:p:second
 0D9AD0 WString_ConcatText p c esi:p:result ecx:p:first s:p:second
 019760 Profile_ListNames i c ecx:p:names s:i:max
@@ -1205,9 +1205,9 @@
 0CD6F0 UI_DelayCommand v c edi:s:command
 0CE220 UIProfileList_LoadSelected b c eax:p:self edx:p:profile
 0CE300 UIProfileList_DeleteSelected b c esi:p:self
-0F4340 LiveAware_Restart v c eax:p:self
-0F4190 LiveAware_Start v r esi:p:self s:i:mode s:i:unused
-0F36B0 LiveAware_GetStatusText v r eax:p:title s:p:message
+0F4340 Live_ManageFriends v c eax:p:self
+0F4190 Live_StartLogon v r esi:p:self s:i:mode s:p:state
+0F36B0 Live_GetStatusText v r eax:p:status s:p:name
 104B60 SoundSystem_ShowSoundtracks v r s:p:self
 106D30 SoundSystem_SetVolume v r ecx:p:self s:i:category s:b:volume
 0191F0 Profile_LoadData i c ebx:p:profile
@@ -1294,3 +1294,207 @@
 0DBE70 UI_SendShowHints v c
 0DEB20 UIFont_ConstructNamed p r s:p:self s:s:name s:s:size
 0DEC60 UI_FindBuyItem p c ebx:s:name
+# --- the menus in front of the game
+0C9B30 UI_ResetClock v c
+0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
+05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
+1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
+0F5EC0 LiveBrowse_ShowDetails v c
+0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
+0F74B0 LiveOptiMatch_LoadOptions v c
+0FBB30 Leaderboard_LoadOptions v c
+0FBBC0 Leaderboard_Request v c ecx:i:pageUp edx:i:pageDown s:i:first s:i:findMe
+0FBF40 Leaderboard_ShowDetails v c eax:p:screen
+0FB000 Leaderboard_Think v c
+0EFA90 GameSession_SetVoiceMask v c esi:p:self ecx:i:mask
+0EFA50 GameSession_SetVoiceOutput v r eax:p:self s:i:speakers
+0ED020 Live_SetOnlineStatus v r s:b:online
+0ECD40 GameSession_SendPlayerName v c edi:p:self eax:s:name
+0E18B0 XUI_LaunchTrainingMap v c
+0E19C0 AttractMovie_Simulate v c
+0E1A70 XUI_StartScreenSimulate v c
+0E1AC0 XUI_PrintProfileName v c
+0E1BC0 XUI_MainMenuSimulate v c
+0E1BF0 XUI_PlayCredits v c
+0E1C70 XUI_SinglePlayerMatchOptionsAccept v c
+0E1CC0 XUI_SinglePlayerMatchOptionsReset v c
+0E1D10 XUI_SinglePlayerMatchOptionsSimulate v c
+0E1D90 XUI_SinglePlayerMatchCustomOptionsReset v c
+0E1DE0 XUI_SinglePlayerMatchCustomOptionsSimulate v c
+0E1FB0 XUI_SinglePlayerMatchBotOptionsRecord v c
+0E2000 XUI_SinglePlayerMatchBotOptionsRestore v c
+0E2050 XUI_SinglePlayerMatchBotOptionsReset v c
+0E20A0 XUI_ControllerSetupSimulate v c
+0E2270 XUI_SinglePlayerStartSession v c
+0E2620 XUI_LocalServerOptionsAccept v c
+0E2670 XUI_LocalServerOptionsReset v c
+0E26C0 XUI_LocalServerOptionsSimulate v c
+0E2900 XUI_LocalServerCustomOptionsReset v c
+0E2950 XUI_LocalServerCustomOptionsSimulate v c
+0E2B20 UI_AddMaxPlayers v c s:p:command
+0E2D20 XUI_SystemLinkStartSession v c
+0E3040 XUI_LocalServerBrowseServersSimulate v c
+0E3930 XUI_LiveMainScreenSimulate v c
+0E3960 XUI_LiveServerOptionsInit v c
+0E3A50 XUI_LiveServerOptionsAccept v c
+0E3AA0 XUI_LiveServerOptionsReset v c
+0E3B00 XUI_LiveServerOptionsSimulate v c
+0E3EA0 XUI_LiveServerQOSSimulate v c
+0E3EC0 XUI_LiveServerCustomOptionsReset v c
+0E3F10 XUI_LiveServerCustomOptionsSimulate v c
+0E40E0 XUI_LiveBrowseServersSimulate v c
+0E41E0 XUI_LiveOptiMatchOptionsAccept v c
+0E4340 XUI_LiveOptiMatchOptionsInit v c
+0E4350 XUI_LiveOptiMatchOptionsReset v c
+0E43F0 XUI_LiveOptiMatchOptionsSimulate v c
+0E44D0 XUI_LivePlayersListSimulate v c
+0E4570 XUI_LiveLeaderboardOptionsInit v c
+0E4580 XUI_LiveLeaderboardOptionsAccept v c
+0E45E0 XUI_ControllerOptionsSimulate v c
+0E4650 XUI_LiveLeaderboardDisplayInit v c
+0E48B0 XUI_LiveLeaderboardDisplayTop v c
+0E48D0 XUI_LiveLeaderboardDisplayFindMe v c
+0E48F0 XUI_LiveLeaderboardDisplayDetails v c
+0E4910 XUI_LiveLeaderboardDisplayStop v c
+0E4930 XUI_LiveLeaderboardDisplayPageUp v c
+0E4950 XUI_LiveLeaderboardDisplayPageDown v c
+0E4970 XUI_LiveLeaderboardDisplaySimulate v c
+0E4CD0 LanGameVector_Size i c ecx:p:self
+0E4D30 Training_BombPlanted v c
+0E52F0 UI_SendPlayerName v c
+0E6050 XUI_InGameLivePlayersListSimulate v c
+0E60F0 XUI_InGameControllerOptionsSimulate v c
+0E6170 XUI_SetCurrentOnlineOptions v c
+0E61F0 XUI_SetCurrentControllerOptions v c
+0E6260 UI_BackIfNotPaused v c
+0E6370 XUI_SystemLinkEndSession v c
+2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
+20A4A6 XOnlineTaskClose_2 i r s:p:task
+# --- the menus over the game
+0CA550 UI_PopScreen v c
+0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
+1B6490 UTIL_GetPlayerStats v c esi:p:s
+1B92F0 ScorePanel_Simulate v c eax:p:panel
+0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
+0ECBA0 GameSession_SendLeaving v r s:p:self
+0E5000 XUI_ScoreboardSimulate v c
+0E5370 XUI_TeamSelectRootSimulate v c
+0E5770 XUI_TeamSelectRootSinglePlayerSimulate v c
+0E59E0 XUI_TeamSelectStartSimulate v c
+0E5DE0 XUI_TeamSelectStartSinglePlayerSimulate v c
+0E6160 XUI_AllowInputPolling v c
+0E6280 XUI_BuyButtonDown v c
+0E6430 XUI_SystemLinkHostEndSession v c
+0E6440 XUI_SystemLinkClientEndSession v c
+0E6480 XUI_InGameStatsDisplayInit v c
+0E6FE0 XUI_SetNextMap v c
+0E7220 XUI_ChangeMapsOnEntry v c
+0E7BA0 XUI_SetNextTeam v c
+0E7C00 XUI_ChangeTeamsConfirmed v c
+0E7C90 XUI_VoteMapOnEntry v c
+# --- Xbox Live matchmaking and downloads
+262FBB XNetRegisterKey i r s:p:id s:p:key
+262FC6 XNetUnregisterKey i r s:p:id
+263015 XNetQosListen i r s:p:id s:p:data s:i:size s:i:bitsPerSecond s:i:flags
+263024 XNetQosLookup i r s:i:count s:p:hosts s:p:ids s:p:keys s:i:gateways s:p:addresses s:p:services s:i:probes s:i:bitsPerSecond s:i:flags s:p:event s:p:qos
+263040 XNetQosRelease i r s:p:qos
+2758F7 XOnlineMatchSessionUpdate i r s:i:id0 s:i:id1 s:i:publicFilled s:i:publicOpen s:i:privateFilled s:i:privateOpen s:i:count s:p:attributes s:p:event s:p:task
+275927 XOnlineMatchSessionGetInfo i r s:p:task s:p:id s:p:key
+275950 XOnlineMatchSearch i r s:i:query s:i:results s:i:count s:o:attributes s:i:size s:p:event s:p:task
+275975 XOnlineMatchSearchResultsLen i r s:i:results s:i:attributes s:p:layout
+27595F XOnlineMatchSearchGetResults i r s:p:task s:o:results s:o:count
+27596A XOnlineMatchSearchParse i r s:p:result s:i:attributes s:p:layout s:p:to
+2758B1 XOnlineGetLogonState i r s:o:state
+2758D2 XOnlineOfferingIsNewContentAvailable i r s:i:kinds s:p:event s:p:task
+2758DD XOnlineOfferingEnumerateGetResults i r s:p:task s:o:offerings s:o:count s:o:partial
+2019A4 SetLastError v r s:i:error
+0F3610 Live_Shutdown v c esi:p:self
+0E08B0 LiveSearch_RemoveResult v c edx:p:self eax:i:index
+0E08F0 LiveSession_Reset v c eax:p:self
+0E0960 LiveSession_Update i c eax:p:self
+0E0A10 LiveSession_FinishCreate i c esi:p:self
+0E0AF0 LiveSession_FinishUpdate i c esi:p:self
+0E0B60 LiveSession_FinishDelete i c esi:p:self
+0E0BB0 LiveSession_WatchTask i c esi:p:self
+0E0C00 LiveSession_Process i c eax:p:self
+0E0C90 LiveSession_CloseTask v c esi:p:self
+0E0CC0 LiveSession_ForgetOldestId v c ebx:p:self
+0E0D30 LiveSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
+0E0DD0 LiveSession_SetQosData v r eax:p:self s:h:size s:p:data
+0E0E10 LiveSession_Construct v c edx:p:self
+0E0F20 LiveOldIdList_Add v r esi:p:self edi:p:id s:i:time
+0E0F60 LiveOldIdList_Remove v r ebx:p:id s:p:self
+0E0FC0 LiveSearch_Reset v c esi:p:self
+0E1020 LiveSearch_Start i r esi:p:self s:i:value0 s:i:value0h s:i:value1 s:i:value1h s:i:value2 s:i:value2h s:i:value3 s:i:value3h s:i:value4 s:i:value4h s:i:value5 s:i:value5h s:i:value6 s:i:value6h s:i:value7 s:i:value7h
+0E11E0 LiveSearch_Measure i c esi:p:self
+0E12A0 LiveSearch_Process i r s:p:self
+0E1540 LiveLookup_Start i r esi:p:self s:i:session0 s:i:session1
+0E15C0 LiveLookup_Process i r s:p:self
+0E16C0 Xbox_LaunchDownloader v r ecx:p:launchData edx:i:size s:i:pad
+0E1770 LiveDownload_Start v c edi:p:self
+0E17D0 LiveDownload_Continue i c eax:p:self
+# --- the plug-in that draws the screens of UIX (Xbox Live)
+207C65 UIXSkin_GetStyle i r s:p:uix s:h:id s:h:variant s:p:style
+207CA5 UIXSkin_GetPicture i r s:p:uix s:h:id s:i:picture s:p:texture
+207C87 UIXSkin_GetIcon i r s:p:uix s:i:picture s:p:texture
+208450 UIX_FindLineBreak i r s:p:uix s:p:text s:p:length
+30CFA0 D3DTexture_GetLevelDesc v c edi:p:texture ebx:i:level esi:o:desc
+200DFA OutputDebugStringA v r s:s:text
+1FFD21 lstrlenW i r s:p:text
+22CE73 ceil f c s:d:x
+22CF46 floor f c s:d:x
+310470 D3D_LazySetState v c
+3087C0 D3DDevice_SetVertexDataColor v r s:i:vertexRegister s:i:color
+308820 D3DDevice_End v r
+305A30 D3DDevice_SetRenderTarget v r s:p:surface s:p:depthStencil
+305880 D3DDevice_GetDisplayMode v r s:o:mode
+306240 D3DDevice_SetViewport v r s:o:viewport
+306CF0 D3DDevice_SetScreenSpaceOffset v r s:f:x s:f:y
+304200 D3DDevice_SetRenderState_TwoSidedLighting v r s:i:value
+304260 D3DDevice_SetRenderState_VertexBlend v r s:i:value
+303AB0 D3DDevice_SetRenderState_NormalizeNormals v r s:i:value
+304080 D3DDevice_SetRenderState_MultiSampleMode v r s:i:value
+307F90 D3DResource_AddRef i r s:p:resource
+0CE480 WString_FromText p c ecx:p:self eax:p:text
+0D99C0 WStringList_Append p r esi:p:self s:p:text
+0DECB0 LiveVisual_Init i r ecx:p:self
+0DECC0 LiveVisual_Property i r ecx:p:self s:i:item s:i:property s:i:value
+0DECD0 LiveVisual_RemoveItems i r ecx:p:self s:i:resetSelection
+0DECE0 LiveVisual_InsertItem i r ecx:p:self s:i:index s:p:inserted
+0DECF0 LivePicture_Init i r ecx:p:self
+0DED30 LivePicture_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DEF40 LiveText_Init i r ecx:p:self
+0DEF60 LiveText_Free v r ecx:p:self
+0DEFA0 LiveText_SetValue i r ecx:p:self s:i:item s:i:property s:i:value
+0DEFC0 LiveText_SetText i r ecx:p:self s:i:item s:p:text s:i:iconCount s:p:icons
+0DF100 LiveText_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DF620 LiveList_Init i r ecx:p:self
+0DF660 LiveList_Free v r ecx:p:self
+0DF680 LiveList_RemoveAll i r s:p:self
+0DF6E0 LiveVisual_Destruct v c eax:p:self
+0DF6F0 LiveList_InsertItem i r ecx:p:self s:i:index s:p:inserted
+0DF7A0 LiveList_RemoveItems i r ecx:p:self s:i:resetSelection
+0DF7C0 LiveList_SetValue i r ecx:p:self s:i:item s:i:property s:i:value
+0DF830 LiveList_GetValue i r ecx:p:self s:i:item s:i:property s:p:value
+0DF880 LiveList_SetText i r ecx:p:self s:i:item s:p:text s:i:iconCount s:p:icons
+0DF8C0 LiveList_Key i r ecx:p:self s:i:key
+0DF940 LiveList_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DFBB0 LiveText_WrapLines v r s:p:self
+0DFCB0 LiveSkin_DrawPicture v r eax:p:texture s:f:x s:f:y s:f:width s:f:height
+0DFFD0 LiveSkin_LoadPicture i r eax:p:self ecx:i:picture s:p:to
+0E0030 LiveSkin_Release i r s:p:self
+0E0060 LiveSkin_Init i r s:p:self s:p:uix
+0E00B0 LiveSkin_CreateVisual i r s:p:self s:i:kind s:i:group s:i:id s:i:variant s:p:index
+0E01B0 LiveSkin_DestroyVisual i r s:p:self s:i:index
+0E0200 LiveSkin_DestroyGroup i r s:p:self s:i:group
+0E0250 LiveSkin_RenderVisual i r s:p:self s:i:index
+0E02A0 LiveSkin_RemoveItems i r s:p:self s:i:index s:i:resetSelection
+0E02D0 LiveSkin_SetText i r s:p:self s:i:index s:i:item s:p:text s:i:iconCount s:p:icons
+0E0310 LiveSkin_InsertItem i r s:p:self s:i:index s:i:item s:p:inserted
+0E0340 LiveSkin_GetValue i r s:p:self s:i:index s:i:item s:i:property s:p:value
+0E0380 LiveSkin_SetValue i r s:p:self s:i:index s:i:item s:i:property s:i:value
+0E03C0 LiveSkin_Key i r s:p:self s:i:index s:i:key
+0E03F0 LiveSkin_Render i r s:p:self s:p:surface
+0E0410 LiveSkin_BeginRender i r s:p:surface
+0E0810 LiveSkin_EndRender i c
+22D3B4 wcscpy p c s:p:to s:p:from

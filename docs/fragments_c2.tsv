@@ -24,6 +24,8 @@ address	function	name	reason	evidence
 198CFF	-	Reserve of a mesh vector (0x198xxx)	catch block	compiler catch block (free, rethrow) after the function; named in the header comment in src/cl_dll/mesh_containers_c2.c
 198E3E	-	Reserve of a mesh vector (0x198xxx)	catch block	as 198CFF
 199550	-	Reserve of a mesh vector (0x199xxx)	catch block	as 198CFF
+0F371D	0F36B0	Live_GetStatusText	switch case	case 1 of the jump table 0F37FC, read by 0F36DE; covered by the test of 0F36B0
+0F3777	0F36B0	Live_GetStatusText	switch case	case 2 of the same jump table
 1D2036	1D2000	CStudioModelRenderer_StudioDrawPlayer	second part	1D2000 jumps into it (je 1D2036) after saving ebp and allocating the frame, and it ends with the epilogue of that frame; all its instructions run in test_studio_c24.py; no other caller
 0D05A3	0D0580	UIDialog_AddEditBox	part of the function	the je at 0D0593 jumps to 0D05C6; Ghidra split it at the return of the error branch
 0D9D4D	0D9D00	WStringVector_InsertN	part of the function	straight-line code from 0D9D00; run by test_xboxui_stl_c21.py

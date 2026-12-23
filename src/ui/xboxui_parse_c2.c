@@ -219,7 +219,7 @@ void UIRow_ParseElement(UIDialog *dialog, const char *word, UIRow *row)
         UICell_Construct(&cell);
         UICell_ParseList(&cell, dialog);
         cell.column = UIRow_CellCount(row);
-        UIRow_AddCell(row, &cell);
+        UIRow_AppendCell(row, &cell);
         UICell_Destroy(&cell);
     } else if (!stricmp(word, "CommandSelect")) {
         UI_ParseQuotedString(text);

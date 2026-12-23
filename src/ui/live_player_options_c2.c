@@ -16,7 +16,7 @@ static inline void LiveOptions_ShowFriendRequest(UIDialog *dialog, int sent)
 static inline UIDialog *LiveOptions_FindDialog(void) { return UI_FindDialog(LiveUI_Name(g_bSessionHost ? LIVEUI_HOST_OPTIONS : LIVEUI_PLAYER_OPTIONS)); }
 
 /* 1001C0: PlayerOptions_ToggleMute */
-void PlayerOptions_ToggleMute(void) { GameSession_SetMuted(g_GameSession, &g_LivePlayerId, !GameSession_IsMuted(g_GameSession, &g_LivePlayerId)); }
+void PlayerOptions_ToggleMute(void) { GameSession_SetMuted(&g_GameSession, &g_LivePlayerId, !GameSession_IsMuted(&g_GameSession, &g_LivePlayerId)); }
 
 /* 1001F0: PlayerOptions_FriendRequest */
 void PlayerOptions_FriendRequest(void)

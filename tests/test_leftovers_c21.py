@@ -1,16 +1,17 @@
 """functions the other rounds left over: the dirty disc screen, vector::_Xlen, a CNavArea vector and CCSBot::MoveTowardsPosition"""
 from botlib_c24 import *
 import test_nav_containers_c24 as nc
+def symbol(e, name): return e.mc.sym.get(name) or e.mc.sym['c2o_' + name]      # library functions are thunks
 def leave(e, name, nth=1):
     """a function that never returns: its nth call ends the test (the caller's return address and stack are restored)"""
-    a, rt, conv, args = SIGS[name]; k = [0]
+    a, rt, conv, args = SIGS[name]; k = [0]; own = symbol(e, name)
     def h(cb):
         def f(u):
             cb(u); k[0] += 1
             if k[0] == nth: u.reg_write(UC_X86_REG_ESP, c2lib._d.STACK_TOP - 0x1000); u.reg_write(UC_X86_REG_EIP, RET)
         return f
     e.mc.hook(a, h(e._mk(name, rt, args, conv, None, 0)))
-    if e.mc.sym[name] != a: e.mc.hook(e.mc.sym[name], h(e._mk(name, rt, [('s', t) for l, t in args], 'c', None, 0)))
+    if own != a: e.mc.hook(own, h(e._mk(name, rt, [('s', t) for l, t in args], 'c', None, 0)))
 def words(e, a, n): e.log[-1][1].extend(('i', x) for x in struct.unpack('<%dI' % n, bytes(e.u.mem_read(a, 4 * n))))
 def d3d(e):
     """the variables of the Direct3D library (314000-318000) are outside the memory c2lib watches: watch them too"""
@@ -32,11 +33,11 @@ def _throw(e):
     a, rt, conv, args = SIGS['CxxThrowException']
     def look(e, r):                          # the exception: virtual table, what(), flag and the message
         o = r[0]; w = struct.unpack('<10I', bytes(e.u.mem_read(o, 40))); size, cap = w[8], w[9]; t = bytes(e.u.mem_read(w[4] if cap >= 16 else o + 16, size)); e.log[-1][1].extend([('i', w[0]), ('i', w[1]), ('i', w[2]), ('s', t), ('i', cap)])
-    leave(e, 'CxxThrowException'); f = [e.mc.act[a], e.mc.act[e.mc.sym['CxxThrowException']]]
+    leave(e, 'CxxThrowException'); f = [e.mc.act[a], e.mc.act[symbol(e, 'CxxThrowException')]]
     def wrap(cb):
         def g(u): r = struct.unpack('<2I', bytes(u.mem_read(u.reg_read(UC_X86_REG_ESP) + 4, 8))); cb(u); look(e, r)
         return g
-    e.mc.act[a] = wrap(f[0]); e.mc.act[e.mc.sym['CxxThrowException']] = wrap(f[1]); return []
+    e.mc.act[a] = wrap(f[0]); e.mc.act[symbol(e, 'CxxThrowException')] = wrap(f[1]); return []
 def _resize(e):
     x = nc.other(e); v = [e.ru(x + 4 * i) for i in range(142)]
     if flip(e, .15): nc.empty(e); nc.mal(e); e.b(0x552B54, 1); n = 0

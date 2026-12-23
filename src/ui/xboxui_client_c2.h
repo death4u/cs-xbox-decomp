@@ -28,7 +28,11 @@ typedef struct {
     byte online[4];                             /* rows 1, 2, 0, 3 of the online options */
     byte controller[5];                         /* inverted look, sensitivity, fast look, ... */
     byte showHints;
-    char m_x31[0x4F - 0x31];
+    byte optiMatch[7];                          /* 31: rows of the search for a game on Xbox Live */
+    byte m_x38;
+    byte livePlayers;                           /* 39: for a game of one's own */
+    char m_x3A[0x4C - 0x3A];
+    byte leaderboard[3];
     byte stickLayout, buttonLayout;
     byte menuChoices[UIPROFILE_CHOICES];        /* the choices of all other menus: their number, then the choices in the order of the screens */
     byte gameMenuChoices[UIPROFILE_CHOICES];
