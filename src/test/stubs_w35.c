@@ -29,3 +29,13 @@ void w35_postruncmd(unsigned char *from, unsigned char *to, unsigned char *cmd, 
     *(unsigned *)(d + 0x16D8) = seed;
 }
 #endif
+#ifdef DECOMP_TEST
+void w5_printf_log(const char *fmt, ...);
+/* CL_RunUsercmd (032560): logs from, to, the command, runfuncs, the time's bits and the seed; time += 0.015 */
+void w35_runusercmd(unsigned char *from, unsigned char *to, unsigned char *cmd, int runfuncs, double *pfElapsed, unsigned seed)
+{
+    unsigned *t = (unsigned *)pfElapsed;
+    w5_printf_log("RU%x,%x,%x,%d,%x%x,%x|", (unsigned)from, (unsigned)to, (unsigned)cmd, runfuncs, t[1], t[0], seed);
+    *pfElapsed += 0.015;
+}
+#endif

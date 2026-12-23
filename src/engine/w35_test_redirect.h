@@ -3,10 +3,23 @@
 #undef CL_PM_PlaySound
 #undef CL_PM_PlaySoundNoPos
 #undef CL_PM_PrepSound
+#undef CL_PredictMove
 #undef CL_RunUsercmd
 #undef w35_strncpy
 #undef CL_WriteDemoSound
 #define CL_WriteDemoSound w35o_CL_WriteDemoSound
 #undef ClientDLL_PostRunCmd
 #define ClientDLL_PostRunCmd w35o_ClientDLL_PostRunCmd
+#undef CL_SetUpPlayerPrediction
+#define CL_SetUpPlayerPrediction w35o_CL_SetUpPlayerPrediction
+#undef CL_SetSolidPlayers
+#define CL_SetSolidPlayers w35o_CL_SetSolidPlayers
+#undef CL_SetIdealPitch
+#define CL_SetIdealPitch w35o_CL_SetIdealPitch
+#undef CL_PushPMStates
+#define CL_PushPMStates w35o_CL_PushPMStates
+#undef CL_PopPMStates
+#define CL_PopPMStates w35o_CL_PopPMStates
+#undef Cvar_DirectSet
+#define Cvar_DirectSet w35o_Cvar_DirectSet
 #endif

@@ -14,6 +14,11 @@
 #endif
 
 /* redeclared after the redirect (the test build renames them) */
+void CL_SetUpPlayerPrediction(int bIncludeLocalClient); /* 025EC0 */
+void CL_SetSolidPlayers(int playernum);   /* 026000 */
+void CL_SetIdealPitch(void);              /* 032CA0 */
+void CL_PushPMStates(void);               /* 033550 */
+void CL_PopPMStates(void);                /* 033590 */
 void CL_WriteDemoSound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 0205F0 (esi = sample) */
 void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 01C8A0 (edx = runfuncs, ecx = random_seed) */
 void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
@@ -59,4 +64,30 @@ GLOBAL(w35_clientmovefn_t, cl_funcs_pClientMove); /* 7D6CB8: the client dll's HU
 GLOBAL(int, g_lastground);                /* 371FEC: the physent info of what the predicted player stands on */
 GLOBAL(void *, g_pmovevars);              /* 6A9508: the movevars_t pmove gets */
 void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfElapsed, unsigned int random_seed);
+/* CL_PredictMove */
+#define FRAME_SIZE_W35 0x1B60
+#define FRAME_INVALID_W35 0x10
+#define FRAME_CLIENTDATA 0x10D0
+#define FRAME_WEAPONDATA 0x12A0
+#define FRAME_TIME_W35 0x10C8              /* double */
+#define FRAME_PLAYERSTATE_W35 0x18
+#define ES_SIZE_W35 0xFB
+#define LS_WEAPONDATA 0x2CC
+#define CMD_SIZE_W35 0x4C
+#define CL_CMDS_W35 (cl_commands + 0x10)   /* 7658A0: cl.commands[] */
+#define FL_ONGROUND_W35 0x200
+xreal Length(const float *v);             /* 1BA770 (eax = v) */
+void Q_memcpy(void *dest, const void *src, int count); /* 03DAA0 (eax, ecx, edx) */
+void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
+GLOBAL(double, realtime);                 /* 6CE040 */
+GLOBAL(int, cl_intermission);             /* 74A27C */
+GLOBAL(float, cl_simvel[3]);              /* 74A150 */
+GLOBAL(float, cl_punchangle_w35[3]);      /* 74A12C: cl.punchangle */
+GLOBAL(int, cl_usehull);                  /* 74A26C */
+GLOBAL(int, cl_stats_weapon);             /* 74A070: cl.stats[STAT_WEAPON] (the view model) */
+#define cl_moving g_interpSkipActive      /* 74A264: cl.moving */
+GLOBAL(int, cl_waterlevel);               /* 74A268 */
+GLOBAL(int, g_predict_count);             /* 5518CC: commands predicted in the last CL_PredictMove */
+GLOBAL(float, g_lastorigin[3]);           /* 3AEEE8: cl.simorg after the last prediction (smoothing) */
+void CL_PredictMove(int repredicting);
 #endif

@@ -52,3 +52,42 @@ RUNOUT = [(SCRATCH + 0x2000, 0xB4C, 'bytes'), (SCRATCH + 0x3100, 8, 'bytes'), (S
 CASES += [
     dict(orig=0x032560, new='CL_RunUsercmd', args=_fresh(runcmd), out=RUNOUT, n=300),
 ]
+def predict(r, u):
+    patch_printf(u); stub(u, 0x032560, 'w35_runusercmd'); jmp(u, 0x041F90, sym('w5_ptrstr_log'))
+    patch_reglog(u, 0x025EC0, 1); patch_reglog(u, 0x026000, 1); patch_reglog(u, 0x032CA0, 0)
+    u.mem_write(0x7812E0, I(r.choice([5] * 12 + [4]))); u.mem_write(0x78578C, I(r.choice([0] * 12 + [1])))
+    u.mem_write(0x6CE040, D(rt := r.uniform(10, 1000))); u.mem_write(0x74A27C, I(r.choice([0] * 12 + [1]))); u.mem_write(0x74A05C, I(r.choice([1] * 12 + [0])))
+    bk = r.choice([16, 16, 16, 8, 2]); u.mem_write(0x371CF0, I(bk)); u.mem_write(0x371CF4, I(r.choice([bk - 1, bk - 1, 4])))
+    ack = r.randrange(0, 2000); u.mem_write(0x781324, I(ack)); u.mem_write(0x781330, I(ack + r.choice([0, 1, 2, 5, 10, 30, 70])))
+    u.mem_write(0x74A120, F(*[r.uniform(-90, 90) for _ in range(3)])); u.mem_write(0x785458, I(r.choice([0] * 12 + [1])))
+    pcm = r.randrange(bk); u.mem_write(0x74A064, I(pcm)); u.mem_write(0x771224, I(r.randrange(17)))
+    fr = 0x74A2A0 + 0x1B60 * pcm
+    u.mem_write(fr, rnd(r, 0x1B60)); u.mem_write(fr + 0x10, I(r.choice([0] * 10 + [1]))); u.mem_write(fr + 0x10C8, D(r.uniform(0, 1000)))
+    base = [r.uniform(-3000, 3000) for _ in range(3)]
+    for k in range(bk):
+        p = 0x765D60 + 0xB4C * k
+        st = rnd(r, 0x140)
+        u.mem_write(p, st)
+        u.mem_write(p + 0x44, F(*[b + r.choice([0, 1, 10, 100, 200]) * r.uniform(-1, 1) for b in base]))
+        u.mem_write(p + 0x8F, I(r.choice([0, 1]))); u.mem_write(p + 0x124, I(r.choice([0, 0x200, 0x201])))
+        for o in (0x108, 0x118, 0x130): u.mem_write(p + o, F(*[r.uniform(-300, 300) for _ in range(3)]))
+    st0 = rt - r.uniform(0, 0.5)
+    for k in range(16):
+        c = 0x7658A0 + 0x4C * k
+        u.mem_write(c + 0x34, F(r.choice([st0 + 0.01 * k, st0 + 0.01 * k, st0, rt + 1, float('nan')]))); u.mem_write(c + 0x40, I(r.choice([0, 1])))
+    u.mem_write(0x371FEC, I(r.choice([-1, 0, 1, 3, 30]))); u.mem_write(0x778A70, I(r.choice([0, 5, 40])))
+    u.mem_write(0x551890, I(SCRATCH + 0x40000))
+    for k in range(5):
+        e = SCRATCH + 0x40000 + 0x74C * k
+        a = [r.uniform(-100, 100) for _ in range(2)]
+        u.mem_write(e + 0x242, F(*a)); u.mem_write(e + 0x147, F(*[x + r.choice([0, 0, 1]) for x in a]))
+    u.mem_write(0x5518D0, D(r.choice([0.0, 0.05, 0.3, -1.0, 0.1]))); u.mem_write(0x371FD0, F(r.choice([0.0, 0.0, 1.0])))
+    u.mem_write(0x371FE4, F(r.choice([0.0, 0.1, -0.1, 0.5]))); u.mem_write(0x6CE0E0, D(r.uniform(0, 0.1)))
+    u.mem_write(0x74A144, F(*[r.uniform(-3000, 3000) for _ in range(3)])); u.mem_write(0x3AEEE8, F(*[r.uniform(-3000, 3000) for _ in range(3)]))
+    u.mem_write(0x5518DC, I(0))
+    return [r.choice([0, 0, 1])]
+PREDOUT = PRINTOUT + [(0x74A120, 0x150, 'bytes'), (0x74A070, 4, 'bytes'), (0x5518CC, 12, 'bytes'), (0x3AEEE8, 12, 'bytes'), (0x552C34, 4, 'bytes'),
+                      (0x765D60, 0xB4C * 2, 'bytes'), (0x7658A0, 0x4C * 16, 'bytes'), (0x5518DC, 4, 'bytes')]
+CASES += [
+    dict(orig=0x032EB0, new='CL_PredictMove', args=_fresh(predict), out=PREDOUT, n=600),
+]
