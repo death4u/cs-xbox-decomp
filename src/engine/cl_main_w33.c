@@ -136,7 +136,7 @@ void CL_Move(void)
         len = buf.cursize - key - 1;
         if (len >= 255)
             len = 255;
-        COM_Munge2(buf.data + key + 1, len, cls_outgoing_sequence);
+        COM_Munge(buf.data + key + 1, len, cls_outgoing_sequence);   /* 040050 */
     }
 
     if (cls_state == ca_active && cls_signon == 2 && cls_outgoing_sequence - cls_incoming_acknowledged >= cl_update_mask
