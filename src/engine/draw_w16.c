@@ -36,9 +36,10 @@ void GL_UnloadTexture(const char *identifier);                              /* 0
 #undef Draw_CacheIndex
 #undef Draw_CacheGet
 #undef Draw_MiptexTexture
-int Draw_CacheIndex(cachewad_xbox_t *wad, const char *path);
-void *Draw_CacheGet(cachewad_xbox_t *wad, int index);
-void Draw_MiptexTexture(cachewad_xbox_t *wad, byte *data);
+int Draw_CacheIndex(cachewad_t *wad, const char *name);
+void *Draw_CacheGet(cachewad_t *wad, int index);
+void Draw_MiptexTexture(cachewad_t *wad, byte *data);
+/* model_w10.h declares these with its cachewad_t (same layout, +20 named numpaths there) */
 
 /* Q_strncpy (inlined everywhere it is used here) */
 static void Draw_strncpy(char *d, const char *s, int n)
@@ -56,8 +57,9 @@ static void Draw_strncpy(char *d, const char *s, int n)
 }
 
 /* 043CF0: Draw_CacheIndex (eax = wad): the cache slot of a name, added if new */
-int Draw_CacheIndex(cachewad_xbox_t *wad, const char *path)
+int Draw_CacheIndex(cachewad_t *wad_, const char *path)
 {
+    cachewad_xbox_t *wad = (cachewad_xbox_t *)wad_;
     cacheentry_t *pic = wad->cache;
     int i;
     for (i = 0; i < wad->cacheCount; i++, pic++)
@@ -70,8 +72,9 @@ int Draw_CacheIndex(cachewad_xbox_t *wad, const char *path)
 }
 
 /* 043790: Draw_CacheGet (ecx = index): the cached lump, loaded from the wad file when not in the cache */
-void *Draw_CacheGet(cachewad_xbox_t *wad, int index)
+void *Draw_CacheGet(cachewad_t *wad_, int index)
 {
+    cachewad_xbox_t *wad = (cachewad_xbox_t *)wad_;
     cacheentry_t *pic;
     lumpinfo_t *pLump;
     FileHandle_t file;
@@ -98,8 +101,9 @@ void *Draw_CacheGet(cachewad_xbox_t *wad, int index)
 
 /* 048BD0: Draw_MiptexTexture: a decal wad's miptex becomes a texture_t in place (the cache entry has
  * DECAL_EXTRASIZE bytes in front of it); '{' textures are transparent where the palette's last colour is blue */
-void Draw_MiptexTexture(cachewad_xbox_t *wad, byte *data)
+void Draw_MiptexTexture(cachewad_t *wad_, byte *data)
 {
+    cachewad_xbox_t *wad = (cachewad_xbox_t *)wad_;
     texture_t *tex = (texture_t *)data;
     miptex_t tmp;
     byte *pal;
