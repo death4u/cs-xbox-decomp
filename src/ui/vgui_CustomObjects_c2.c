@@ -12,7 +12,7 @@ GLOBAL(int, g_iTrainingTeam);
 typedef struct { void **vtbl; Button *m_pButton; CommandButton *m_pCommandButton; } CommandButtonHighlight;
 void Label_setText(Label *self, const char *format, ...); void Label_paint(Label *self); void Label_recomputeMinimumSize(Label *self);
 void CCommandMenu_ClearButtonsOfArmedState(CCommandMenu *self); CommandButton *CCommandMenu_FindButtonWithSubmenu(CCommandMenu *self, CCommandMenu *pSubMenu);
-void CounterStrikeViewport_HideVGUIMenu(CounterStrikeViewport *self); void CounterStrikeViewport_HideCommandMenu(CounterStrikeViewport *self);
+void CounterStrikeViewport_HideTopMenu(CounterStrikeViewport *self); void CounterStrikeViewport_HideCommandMenu(CounterStrikeViewport *self);
 BitmapTGA *BitmapTGA_Construct(BitmapTGA *self);
 void *fopen(const char *, const char *); char *strncpy(char *, const char *, unsigned);
 BitmapTGA *vgui_LoadTGA(const char *pFilename);
@@ -312,7 +312,7 @@ void CMenuHandler_StringCommandClassSelect_actionPerformed(CMenuHandler_StringCo
 {
     gEngfuncs.pfnClientCmd(self->m_pszCommand);
     if (self->m_iCloseVGUIMenu)
-        CounterStrikeViewport_HideVGUIMenu(gViewPort);
+        CounterStrikeViewport_HideTopMenu(gViewPort);
     else
         CounterStrikeViewport_HideCommandMenu(gViewPort);
     if (CVAR_GET_FLOAT_CL("hud_classautokill") != 0 && g_iPlayerClass != 0)

@@ -30,3 +30,8 @@ address	function	name	reason	evidence
 0DD5C1	0DD570	VecStr_InsertN	part of the function	straight-line code from 0DD570 (mstring_w12.c)
 0DE680	0DE610	UIRowVector_UninitializedFillN	catch block	ends with CxxThrowException(0, 0)
 1FDD7C	1FDD60	Button_Construct	second half	straight-line code (mov eax, edi at 1FDD7A, then mov [esi], Label_vtbl); all its instructions run in test_vgui_button_c24.py; no caller of its own
+1F964D	1F92D0	CFrustum_CalculateFrustum	second half	straight-line code (the split is between the fst and the fld of one normalisation); run by test_particleman_c24.py with the size 1F92D0-1F9912
+1C267A	1C2670	CC4_Spawn	rest of the function	straight-line code (mov eax, [pm_spectator_jump_enabled] / push ebx / cmp / jne); the weapons belong to the main chat
+1C95AC	1C93C0	(knife code of the main chat)	epilogue	pop ebp ... add esp, 0x78 / ret after the loop at 1C95A6
+1CB5E8	1CB5A0	(padding)	not code	int3 bytes between two functions
+1EA6DE	1EA500	EV_FireMAC10	rest of the function	straight-line code; no caller of its own

@@ -260,3 +260,5 @@ PROVIDE(CSmokeGrenadePuff_vtbl = 0x3656E0);
 PROVIDE(CGlassShard_vtbl = 0x365284);
 PROVIDE(g_szDecalName = 0x5BDAB0);
 PROVIDE(g_Corpses = 0x549670);
+PROVIDE(g_rgTracerCount = 0x549624);
+PROVIDE(g_szSmokeSprite = 0x549770);

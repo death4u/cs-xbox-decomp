@@ -923,9 +923,9 @@
 1DAE30 CommandButton_paint v r ecx:p:self
 1DAEB0 CommandButton_paintBackground v r ecx:p:self
 1DAFC0 CommandButton_cursorEntered v r ecx:p:self
-1AFD70 CCommandMenu_ClearButtonsOfArmedState v r ecx:p:self
+1AFD70 CCommandMenu_ClearButtonsOfArmedState v c ecx:p:self
 1AFDC0 CCommandMenu_FindButtonWithSubmenu p c esi:p:self edi:p:pSubMenu
-1B4D40 CounterStrikeViewport_HideVGUIMenu v c edi:p:self
+1B4D40 CounterStrikeViewport_HideTopMenu v c edi:p:self
 1BB950 CSchemeManager_getSchemeHandle i r edi:p:self s:s:schemeName
 1DB000 ClassButton_IsNotValid i r ecx:p:self
 1DB380 CCommandMenu_paintBackground v r ecx:p:self
@@ -1029,3 +1029,9 @@
 1DE1F0 CVoiceBanMgr_SaveState v r s:p:self ecx:s:pGameDir
 1DE320 CVoiceBanMgr_GetPlayerBan p r s:p:self s:p:playerID
 1DE2B0 CVoiceBanMgr_ForEachBannedPlayer v c eax:p:self ebx:p:callback
+1BB990 TimedList_Add b r esi:p:self s:f:time
+1BBA20 EV_IsLocal i c ecx:i:idx
+1BBA70 EV_GetGunPosition v c edi:p:args s:o:pos ebx:v:origin
+1BBB10 EV_EjectBrass v c ecx:i:idx s:v:origin s:v:velocity s:f:rotation s:i:turn ebx:i:model edi:i:soundtype
+1BBBF0 EV_GetDefaultShellInfo v c s:p:args s:v:origin esi:p:velocity s:o:ShellVelocity s:o:ShellOrigin ebx:v:forward s:v:right edi:v:up s:f:forwardScale s:f:upScale s:f:rightScale s:b:bReverseDirection
+1F35F0 EV_ExplodeSmokeGrenade v c esi:p:args

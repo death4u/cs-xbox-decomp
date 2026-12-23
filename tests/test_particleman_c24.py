@@ -1,4 +1,5 @@
 from hud24lib import *
+gaps(a1F92D0=0x642)
 SIZE, POOL, MAXSZ, MAXN, FREE, USED, FORCES = 0x5517F8, 0x5517FC, 0x552CE0, 0x551804, 0x5BD8C4, 0x5BD8D8, 0x5BD8B4
 def forces(e, n=None, t=100.0):
     n = c_(e, 0, 1, 2, 3, 5) if n is None else n; l = [e.alloc(0x30) for _ in range(n)]

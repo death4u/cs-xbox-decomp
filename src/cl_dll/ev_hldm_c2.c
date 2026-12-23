@@ -401,7 +401,7 @@ void EV_HLDM_FireBullets(int idx, float *forward, float *right, float *up, int c
 
         if (iBulletType != 4) {                  /* no circular gaussian spread: the prediction knows it already */
             for (k = 0; k < 3; k++) {
-                if (EV_IsLocal(idx))
+                if (EV_IsLocal_(idx))
                     vecDir[k] = (xreal)up[k] * vecSpread[1] + (xreal)right[k] * vecSpread[0] + vecDirShooting[k];
                 else
                     vecDir[k] = vecDirShooting[k];

@@ -111,7 +111,9 @@ typedef struct efx_api_s {
     TEMPENTITY *(*CL_TempEntAllocNoModel)(float *org);
     TEMPENTITY *(*CL_TempEntAllocHigh)(float *org, model_t *model);
     TEMPENTITY *(*CL_TentEntAllocCustom)(float *origin, model_t *model, int high, void (*callback)(TEMPENTITY *ent, float frametime, float currenttime));
-    void *R_GetPackedColor, *R_LookupColor, *R_DecalRemoveAll, *R_FireCustomDecal;
+    void *R_GetPackedColor, *R_LookupColor;
+    void (*R_DecalRemoveAll)(int textureIndex);                                 /* 120 */
+    void *R_FireCustomDecal;
 } efx_api_t;
 typedef struct event_api_s {
     int version;

@@ -26,7 +26,7 @@ def _cur(e):
     if gb: e.wu(gb[-1] + 0xF8, m)
     b = cbtn(e); e.wu(b + 0xFC, m if B(e, .8) else 0); return [b]
 def _cls(e): hud(e); v = e.alloc(0xB00); e.wi(VP, v); p = cbtn(e, 'ClassButton'); e.wi(p + 0x130, c_(e, -1, 1, 2, 3, 10)); e.wi(v + 0x818, c_(e, 0, 0, 2), *[c_(e, 0, 0, -1, 4) for _ in range(4)]); e.wi(0x548740, e.r.randrange(4)); e.wi(v + 0x83C, B(e)); e.wi(0x54873C, c_(e, 1, 2, 3)); clset(e, 'GetCvarFloat', c_(e, 0.0, 1.0)); return [p]
-def _cmd(e): hud(e); e.wi(VP, e.alloc(0xB00)); a = e.alloc(0x108); e.w(a + 4, b'joinclass 1\0'); e.wi(a + 0x104, B(e)); e.wi(0x54873C, c_(e, 0, 2)); clset(e, 'GetCvarFloat', c_(e, 0.0, 1.0)); [e.stub('CounterStrikeViewport_' + n) for n in ('HideVGUIMenu', 'HideCommandMenu')]; return [a, 0]
+def _cmd(e): hud(e); e.wi(VP, e.alloc(0xB00)); a = e.alloc(0x108); e.w(a + 4, b'joinclass 1\0'); e.wi(a + 0x104, B(e)); e.wi(0x54873C, c_(e, 0, 2)); clset(e, 'GetCvarFloat', c_(e, 0.0, 1.0)); [e.stub('CounterStrikeViewport_' + n) for n in ('HideTopMenu', 'HideCommandMenu')]; return [a, 0]
 def _ddb(e): a = real(e); return [a, T(e), 15, 6, 96, 20, B(e), B(e)]
 def _ib(e): a = real(e); return [a, e.cstr('arrowleft'), 126, 6, 24, 20, B(e), B(e)]
 def _tp(e): p = panel(e, 'CTransparentPanel', size=0x100); e.wi(p + 0xBC, c_(e, 0, 64)); return [p]

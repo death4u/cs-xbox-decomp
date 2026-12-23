@@ -10,6 +10,9 @@
 extern CBaseParticle *g_GlassPanes[MAX_GLASS_PANES][GLASS_PANE_SIZE][GLASS_PANE_SIZE];       /* 57F0A8 */
 void VectorAngles(const float *forward, float *angles);
 void GlassPane_Clear(CBaseParticle *(*pane)[GLASS_PANE_SIZE]);
+material_info_t *MaterialInfo_Copy(material_info_t *dst, const material_info_t *src);
+void CreateGlass(float x, float y, float z, float normalX, float normalY, float normalZ, float width, float height, int pane);
+void BreakGlass(int pane, float x, float y, int radius, float dirX, float dirY, float dirZ);
 void CreateWallPuff(float x, float y, float z, float dirX, float dirY, float dirZ, float r, float g, float b, int bDirt, int num);
 void CreateExploSmoke(float x, float y, float z, float velX, float velY, float velZ, float size, float life);
 void CreateGasSmoke(float x, float y, float z, float dirX, float dirY, float dirZ, int bDark, float life);
