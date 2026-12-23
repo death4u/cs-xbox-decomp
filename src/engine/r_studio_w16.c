@@ -455,3 +455,12 @@ void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float 
         else R_ConcatTransforms(bonetransform[pbones[j].parent], bonematrix, bonetransform[j]);
     }
 }
+
+/* 08C320: R_StudioTransformByRotation (eax = in, ecx = out): a point through rotationmatrix (the entity's frame) */
+void R_StudioTransformByRotation(const float *in, float *out)
+{
+    int i;
+    for (i = 0; i < 3; i++)
+        out[i] = (xreal)rotationmatrix[i][0] * in[0] + (xreal)rotationmatrix[i][2] * in[2] + (xreal)rotationmatrix[i][1] * in[1]
+               + rotationmatrix[i][3];
+}

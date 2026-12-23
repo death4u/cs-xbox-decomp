@@ -78,6 +78,7 @@ void R_AddToStudioCache(float frame, int sequence, const float *angles, const fl
 hull_t *Mod_HullForStudio(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
                           const float *size, const byte *pcontroller, const byte *pblending, int *pNumHulls,
                           const struct edict_s *pEdict, int bSkipShield);
+void R_StudioTransformByRotation(const float *in, float *out);
 void R_AngleQuaternion(const float *angles, float *quaternion);
 void R_QuaternionSlerp(const float *p, float *q, float t, float *qt);
 void QuaternionMatrix(const float *q, float (*m)[4]);
@@ -88,6 +89,7 @@ void R_StudioSlerpBones(vec4_t *q1, vec3_t *pos1, vec4_t *q2, vec3_t *pos2, floa
 mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc);
 void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
                          const byte *pcontroller, const byte *pblending, int iBone, const struct edict_s *pEdict);
+void R_StudioTransformByRotation(const float *in, float *out);
 void R_AngleQuaternion(const float *angles, float *quaternion);
 void R_QuaternionSlerp(const float *p, float *q, float t, float *qt);
 void QuaternionMatrix(const float *q, float (*m)[4]);

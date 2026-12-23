@@ -205,3 +205,7 @@ CASES += [
     dict(orig=0x08AF40, new='R_GetAnim', args=_getanim, orig_regs={'ebx': 1}, ret='eax', out=[(MOD + 0x7C, 4, 'bytes'), (0x0C400000, 0x100, 'bytes'), logout(4)], n=200, run=run),
     dict(orig=0x08AFE0, new='R_StudioSetupBones', args=_setup, out=BONES + SLERPG + [(0x6A61E0, 48 * NB, 'bytes'), logout(4)], n=300, run=run),
 ]
+def _rot(r, u):
+    wr(u, 0x6A61A0, '12f', *[r.uniform(-1, 1) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12)]); wr(u, A, '3f', *[r.uniform(-100, 100) for _ in range(3)])
+    return [A, A + 0x10]
+CASES += [dict(orig=0x08C320, new='R_StudioTransformByRotation', args=_rot, orig_regs={'eax': 0, 'ecx': 1}, out=[(A + 0x10, 12, 'bytes')], n=200, run=run)]
