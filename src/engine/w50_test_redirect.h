@@ -34,6 +34,8 @@
 #define D3DDevice_SetPixelShaderConstant w50o_D3DDevice_SetPixelShaderConstant
 #undef D3DDevice_GetPixelShaderConstant
 #define D3DDevice_GetPixelShaderConstant w50o_D3DDevice_GetPixelShaderConstant
+#undef GL_LoadXboxTexture
+#define GL_LoadXboxTexture w50o_GL_LoadXboxTexture
 #undef Cvar_RegisterVariable
 #define Cvar_RegisterVariable w50o_Cvar_RegisterVariable
 #undef Sys_Error

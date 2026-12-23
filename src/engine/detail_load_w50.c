@@ -270,3 +270,77 @@ void DetailTexture_LoadMap(const char *mapname)
 done:
     if (path.res >= 16 && path.bx.ptr) free(path.bx.ptr);
 }
+
+GLOBAL(int, numgltextures);                   /* 723268 */
+GLOBAL(int, xpr_numtextures);                 /* 377788 */
+#define MAX_GLTEXTURES 1500
+typedef struct { int key; detailtex_t *val; } dtmap_pair;
+typedef struct { void *node; unsigned char inserted; } w50_insert_result;
+int stricmp(const char *a, const char *b);
+void *FontMap_Insert(void *self, w50_insert_result *result, const void *value);      /* 0BCF00 (eax, stack, ebx): map<int, T *>::insert */
+void *LangMap_Insert(void *self, w50_insert_result *result, const void *value);      /* 0BB8B0 (stack, ebx, stack): map<string, int>::insert */
+mapsi_node *LangMap_LowerBound(const void *self, const msvc_string *key);           /* 0BBFF0 (eax, edi) */
+void MStr_Tidy(msvc_string *s);                                                       /* 1FCDD0 (esi) */
+int GL_LoadXboxTexture(const char *name, int mipmap, int type, int slot, int texnum); /* 0725E0 */
+void DT_LoadDetailTexture(const char *name, int texnum);
+
+/* 014040: DT_LoadDetailTexture - when the map's detail list has an entry for world texture name: its detail texture
+ * (loaded once per detail texture name: g_detailTextureNames) and texnum -> entry in g_detailTextureMap */
+void DT_LoadDetailTexture(const char *name, int texnum)
+{
+    msvc_string detail, tmp;
+    mapsi_pair named, namedCopy;
+    dtmap_pair entry;
+    w50_insert_result res;
+    unsigned n, i;
+    int tex;
+    mapsi_node *it, *found;
+    MSTR_INIT(&detail);
+    n = g_detailTextures.first ? g_detailTextures.last - g_detailTextures.first : 0;
+    for (i = 0; i < n; i++) {
+        int match;
+        MStr_ConstructCopyEsi(&tmp, &g_detailTextures.first[i]->texture);
+        match = stricmp(name, MSTR(&tmp)) == 0;
+        if (tmp.res >= 16 && tmp.bx.ptr) free(tmp.bx.ptr);
+        if (!match) continue;
+        MStr_ConstructSecond(&tmp, (const msvc_string *)g_detailTextures.first[i]);
+        MStr_AssignSub(&detail, &tmp, 0, MSTR_NPOS);
+        if (tmp.res >= 16 && tmp.bx.ptr) free(tmp.bx.ptr);
+        it = LangMap_LowerBound(&g_detailTextureNames, &detail);
+        found = g_detailTextureNames.head;
+        if (it != g_detailTextureNames.head && MStr_Compare(&detail, 0, detail.size, MSTR(&it->key), it->key.size) >= 0)
+            found = it;
+        if (found == g_detailTextureNames.head) {
+            tex = GL_LoadXboxTexture(MSTR(&detail), 1, 4, numgltextures, xpr_numtextures);
+            if (tex != -1) {
+                numgltextures++;
+                xpr_numtextures++;
+                if (numgltextures >= MAX_GLTEXTURES) {
+                    numgltextures--;
+                    tex = -1;
+                }
+            }
+            if (tex == -1)
+                Con_Printf("Detail texture load failed: %s\n", MSTR(&detail));
+            else {
+                g_detailTextures.first[i]->texnum = texnum;
+                g_detailTextures.first[i]->detailTexnum = tex;
+                entry.key = texnum;
+                entry.val = g_detailTextures.first[i];
+                FontMap_Insert(&g_detailTextureMap, &res, &entry);
+                MapSI_PairCopy(&namedCopy, MapSI_PairConstruct(&named, &detail, &tex));
+                LangMap_Insert(&g_detailTextureNames, &res, &namedCopy);
+                MStr_Tidy(&namedCopy.key);
+                MStr_Tidy(&named.key);
+            }
+        } else {
+            g_detailTextures.first[i]->texnum = texnum;
+            g_detailTextures.first[i]->detailTexnum = found->val;
+            entry.key = texnum;
+            entry.val = g_detailTextures.first[i];
+            FontMap_Insert(&g_detailTextureMap, &res, &entry);
+        }
+        break;
+    }
+    if (detail.res >= 16 && detail.bx.ptr) free(detail.bx.ptr);
+}

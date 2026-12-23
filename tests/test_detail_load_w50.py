@@ -79,3 +79,32 @@ NAMEBUF = S + 0x45F00
 def _lm2(r, u):
     a = _lm(r, u); u.mem_write(NAMEBUF, r.choice([b'de_dust\0', b'cs_italy2\0', b'x\0'])); return [NAMEBUF]
 CASES.append(dict(orig=0x013C60, new='DetailTexture_LoadMap', args=_lm2, out=[(0x552F50, 0x28, 'bytes'), (HEADS, 0x80, 'bytes'), (WAD + 0x230, 0x18, 'bytes'), logout(12)] + HEAPOUT, n=300))
+NAMES = [b'detail/rock', b'detail/sand', b'grass', b'detail/very_long_detail_name_01', b'metal']
+TEXN = [b'{BLUE', b'C1A0_FLOOR', b'crete3', b'out_wall_long_texture_name']
+NODES2 = S + 0x48000
+def _ld(r, u):
+    heap(u); c = Ctx(r, u); s = Stubs(u)
+    s.add(0x0725E0, ['s0$', 's1', 's2', 's3', 's4'], eax=r.choice([0xFFFFFFFF, 7, 300]))
+    s.add(0x040790, ['s0$', 's1$'])
+    wr(u, 0x723268, 'I', r.choice([10, 1498, 1499, 1500])); wr(u, 0x377788, 'I', r.randrange(50))
+    k = r.choice([0, 1, 3, 4]); arr = ENT + 0x800
+    for i in range(k):
+        e = ENT + 0x60 * i
+        mstr(c, e, r.choice(TEXN)); mstr(c, e + 0x1C, r.choice(NAMES)); wr(u, e + 0x38, 'ffii', 2.0, 3.0, 0, 0)
+        wr(u, arr + 4 * i, 'I', e)
+    wr(u, 0x552F68, 'IIII', 0, arr if k else 0, arr + 4 * k if k else 0, arr + 4 * k if k else 0)
+    # map<int, T*> empty; map<string, int> with some names in order (a degenerate right chain)
+    h = HEADS; u.mem_write(h, b'\0' * 0x30); wr(u, h, 'III', h, h, h); wr(u, h + 0x15, 'B', 1); wr(u, 0x552F50, 'III', 0, h, 0)
+    h2 = HEADS + 0x40; u.mem_write(h2, b'\0' * 0x30); wr(u, h2 + 0x2D, 'B', 1)
+    names = sorted(r.sample(NAMES, r.randrange(len(NAMES) + 1)))
+    nodes = [NODES2 + 0x30 * i for i in range(len(names))]
+    for i, (a, nm) in enumerate(zip(nodes, names)):
+        u.mem_write(a, b'\0' * 0x30); mstr(c, a + 0xC, nm, long=False if len(nm) < 16 else True)
+        wr(u, a, 'III', h2, nodes[i - 1] if i else h2, nodes[i + 1] if i + 1 < len(nodes) else h2)
+        wr(u, a + 0x28, 'I', 100 + i); wr(u, a + 0x2C, 'BB', 1, 0)
+    wr(u, h2, 'III', nodes[0] if nodes else h2, nodes[0] if nodes else h2, nodes[-1] if nodes else h2)
+    wr(u, 0x552F5C, 'III', 0, h2, len(nodes))
+    nm = (r.choice(TEXN).lower() if r.random() < 0.7 else b'nothing') + b'\0'
+    u.mem_write(NAMEBUF, nm)
+    return [NAMEBUF, r.randrange(1, 4000)]
+CASES.append(dict(orig=0x014040, new='DT_LoadDetailTexture', args=_ld, out=[(0x552F50, 0x28, 'bytes'), (0x723268, 4, 'bytes'), (0x377788, 4, 'bytes'), (ENT, 0x200, 'bytes'), (HEADS, 0x80, 'bytes'), (NODES2, 0x100, 'bytes'), logout(8)] + HEAPOUT, n=400))
