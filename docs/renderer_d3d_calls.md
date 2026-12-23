@@ -207,10 +207,12 @@ Draw_FillRGBA, Draw_FillRGBABlend, Draw_StringLen, Draw_UpdateConColor):
 | glColor4f / glColor3f | 6A8DE0 / 6A8A84 | 070550 / 070260 | GL_Set2D: white; Draw_FillRGBA(Blend): bytes / 255, white after |
 | glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | R_DrawParticles: ALPHA_TEST, BLEND on, both off after the tracers and beams; GL_Set2D: DEPTH_TEST, CULL_FACE, BLEND off, ALPHA_TEST on; GL_Finish2D: DEPTH_TEST, CULL_FACE, BLEND on; Draw_FillRGBA: TEXTURE_2D off while drawing |
 | glViewport | 6A8D3C | 072070 | GL_Set2D: glx, gly, glwidth, glheight |
+| glTexEnvf / glTexCoord2f / glVertex2f | 6A8608 / 6A8870 / 6A8B28 | | Draw_Pic: GL_REPLACE, a GL_QUADS quad with the pic's sl tl sh th (texture on, blend and depth test off, alpha test on, white) |
 | glMatrixMode / glPushMatrix / glPopMatrix / glLoadIdentity | 6A889C / 6A88C0 / 6A8CA8 / 6A84CC | | GL_Set2D: both matrices pushed and reset; GL_Finish2D pops them |
 | glOrtho | 6A86C0 | 0712D0 | GL_Set2D: (0, glwidth, glheight, 0, -99999, 99999) |
 
-Direct Xbox GL layer state, w42: Draw_FillRGBABlend (ecx = a texture) stores the texture into the layer's bound texture of the
+Not D3D: Draw_EnableScissor only stores the clamped rectangle (scissor_x .. scissor_enabled, 551964..551974; y flipped to bottom-up)
+for whoever applies it.  Direct Xbox GL layer state, w42: Draw_FillRGBABlend (ecx = a texture) stores the texture into the layer's bound texture of the
 active stage (xgl_boundTexture[xgl_activeTexture], 45280C / 45281C) for the draw, restores it after, and clears
 xgl_textureStagesValid (4527E4) both times; the GXM layer needs the same "bind this texture object" hook.
 The particle texture is particletexture (6E88A4) through GL_Bind.  R_DrawParticles calls R_DrawTracers (086AD0, triangle API:
