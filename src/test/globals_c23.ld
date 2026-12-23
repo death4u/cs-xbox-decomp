@@ -745,3 +745,7 @@ PROVIDE(ForceFeedbackLibrary_vtbl = 0x35EB80);
 PROVIDE(ForceFeedbackPlayer_vtbl = 0x35EB7C);
 PROVIDE(ForceFeedbackSystem_vtbl = 0x35EB78);
 PROVIDE(CPlayerStats_vtbl = 0x361C40);
+PROVIDE(vec3_origin_cl = 0x552F14);
+PROVIDE(nullrc = 0x5D0DF8);
+PROVIDE(g_szLocalisedText = 0x5C9870);
+PROVIDE(g_iPlayerClass = 0x54873C);

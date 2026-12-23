@@ -668,7 +668,7 @@
 18CA50 HUD_TempEntUpdate v c s:d:frametime s:d:client_time s:d:cl_gravity s:p:ppTempEntFree s:p:ppTempEntActive s:p:Callback_AddVisibleEntity s:p:Callback_TempEntPlaySound
 18F820 KeyDown v c esi:p:b
 18F880 KeyUp v c esi:p:b
-1AA680 CHudSpectator_AddOverviewEntity i r ebx:p:self ecx:i:type s:p:ent s:s:modelname
+1AA680 CHudSpectator_AddOverviewEntity b r ebx:p:self ecx:i:type s:p:ent s:s:modelname
 1B83B0 CVoiceStatus_CreateEntities v r s:p:self
 1BA870 VectorNormalize f c ecx:p:v
 1BA770 Length f c eax:v:v
@@ -1070,3 +1070,41 @@
 1A6540 MsgFunc_TeamInfo i c s:s:pszName s:i:iSize s:p:pbuf
 1A6560 MsgFunc_Spectator i c s:s:pszName s:i:iSize s:p:pbuf
 1A6580 MsgFunc_AllowSpec i c s:s:pszName s:i:iSize s:p:pbuf
+1A8020 SpectatorMode_f v c
+1A8090 SpectatorSpray_f v c
+1A8190 SpectatorHelp_f v c
+1A81F0 SpectatorMenu_f v c
+1A8240 ToggleScores_f v c
+1A82C0 CHudSpectator_Init i r ecx:p:self
+1A8470 UTIL_FindEntityInMap i c s:s:name s:o:origin s:o:angle
+1A8740 CHudSpectator_SetSpectatorStartPosition v c esi:p:self
+1A8830 CHudSpectator_VidInit i r ecx:p:self
+1A8910 CHudSpectator_Draw i r ecx:p:self s:f:flTime
+1A8C70 CHudSpectator_DirectorMessage v c edx:p:self eax:i:iSize ecx:p:pbuf
+1A9000 CHudSpectator_FindNextPlayer v r s:p:self ecx:b:bReverse
+1A91B0 CHudSpectator_FindPlayer v r s:p:self s:s:name
+1A9480 CHudSpectator_SetModes v r edx:p:self ecx:i:iNewMainMode s:i:iNewInsetMode
+1A9740 CHudSpectator_IsActivePlayer i c eax:p:ent
+1A9780 CHudSpectator_DrawOverviewLayer v r s:p:self
+1A9BD0 CHudSpectator_DrawOverviewEntities v c ebx:p:self
+1AA640 CHudSpectator_CheckOverviewEntities v r s:p:self
+1AA790 CHudSpectator_DeathMessage v c edi:p:self eax:i:victim
+1AA7F0 CHudSpectator_AddOverviewEntityToList b r edx:p:self s:i:sprite s:p:ent s:d:killTime
+1AA850 CHudSpectator_CheckSettings v c edi:p:self
+1AA980 CHudSpectator_Reset v r ecx:p:self
+1AA9F0 CHudSpectator_InitHUDData v r ecx:p:self
+1D8E80 SetLocalisedText v c eax:s:msg s:o:dst_buffer s:i:buffer_size
+1D8F60 BufferedLocaliseText p c eax:s:msg
+1DA6F0 SpectatorPanel_ShowMenu v c edi:p:self ebx:b:isVisible
+1DA890 SpectatorPanel_EnableInsetView v c esi:p:self
+1D6720 GetClientColor p c eax:i:clientIndex
+1CF450 AngleMatrix_cl v c ecx:v:angles eax:o:matrix
+0C32E0 LoadScreen_WriteHighPoint v c
+1D35B0 CHudMessage_MessageAdd v r edx:p:self s:p:msg
+1D5DD0 READ_FLOAT f c
+1D5E70 READ_COORD f c
+1B4E30 CounterStrikeViewport_GetAllPlayersInfo v c ebx:p:self
+1B4000 CounterStrikeViewport_UpdateSpectatorPanel v r s:p:self
+1B4B40 CounterStrikeViewport_ShowVGUIMenu v r ecx:p:self s:i:iMenu
+1B3F50 CounterStrikeViewport_ShowDuckMessage v c eax:s:text
+1DB1F0 CImageLabel_LoadImage v c esi:p:self ecx:s:fileName

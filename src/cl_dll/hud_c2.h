@@ -58,6 +58,8 @@ static inline int READ_LONG(void)
 }
 static inline cvar_t *CVAR_CREATE(const char *name, const char *value, int flags) { return gEngfuncs.pfnRegisterVariable(name, value, flags); }
 #define CVAR_GET_FLOAT_CL(name) gEngfuncs.pfnGetCvarFloat(name)
+/* the members of model_t (gl_model.h) that the HUD reads */
+typedef struct { char name[64]; int needload, type, numframes; byte _x4C[0x180 - 0x4C]; char *entities; } hud_model_t;
 /* the sprites of sprites/hud.txt, by the number that GetSpriteIndex gives */
 static inline int CHud_GetSprite(const CHud *self, int index) { return index < 0 ? 0 : self->m_rghSprites[index]; }
 static inline wrect_t *CHud_GetSpriteRect(const CHud *self, int index) { return &self->m_rgrcRects[index]; }

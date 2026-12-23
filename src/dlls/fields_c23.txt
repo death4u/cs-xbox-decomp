@@ -585,7 +585,7 @@ class CHud
   0x19A0 int m_iUseAction
 class CounterStrikeViewport
   0xA5C void *m_pScoreBoard
-  0xA60 void *m_pSpectatorPanel
+  0xA60 SpectatorPanel *m_pSpectatorPanel
 class CVoiceStatus
   0x7C40 void *m_pHelper
   0x7CAC unsigned char m_bInSquelchMode
@@ -834,3 +834,9 @@ class ForceFeedbackSystem
   0x44 int m_bSuspended
 virtual ForceFeedbackPlayback 0 p ScalarDeletingDtor i
 virtual ForceFeedbackSystem 0 p ScalarDeletingDtor i
+class CHud
+  0x1B4 int m_iHealthPlayer                  # m_Health: the player whose health is shown
+class SpectatorPanel : Panel
+  0xF8 void *m_TopBanner
+class CounterStrikeViewport
+  0xA60 SpectatorPanel *m_pSpectatorPanel
