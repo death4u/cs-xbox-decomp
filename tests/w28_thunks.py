@@ -13,7 +13,7 @@ T = [
     ('D3DDevice_SetPixelShader', 0x304F70, ['eax'], False),
     ('XGL_GetTexCoordScale', 0x072F30, ['edx', 'ecx'], False),
     ('XGL_SetRenderState', 0x06ECA0, ['esi', 'edi'], False),
-    ('R_DrawSurfaceVerticesUP', 0x015BC0, ['eax'], False),
+    ('R_DrawSurfaceVerticesUP', 0x015BC0, ['eax', 'edi'], False),
     ('EmitWaterPolys', 0x057660, ['eax', 's'], False),
     ('ScrollOffset', 0x050DD0, ['s', 'eax'], False),
     ('DrawGLPolyScroll', 0x050E60, ['ecx', 'eax'], False),

@@ -358,11 +358,11 @@ void R_StudioMergeBones(model_t *psubmodel)
  * (in the bone's space) through the light gamma table; v_lambert1 < 1 lights only the side facing the light */
 static xreal w48_StudioLighting(int bone, const float *normal)
 {
-    xreal illum = r_shadelight, lightcos, r;
+    xreal illum = r_ambientlight, lightcos, r;
     int i;
 
     if (bone == -1)
-        lightcos = (xreal)r_colormix[2] * normal[2] + (xreal)r_colormix[1] * normal[1] + (xreal)r_colormix[0] * normal[0];
+        lightcos = (xreal)r_plightvec[2] * normal[2] + (xreal)r_plightvec[1] * normal[1] + (xreal)r_plightvec[0] * normal[0];
     else
         lightcos = (xreal)normal[2] * r_blightvec[bone][2] + (xreal)normal[1] * r_blightvec[bone][1]
                  + (xreal)normal[0] * r_blightvec[bone][0];
@@ -372,19 +372,19 @@ static xreal w48_StudioLighting(int bone, const float *normal)
     if (r < 1.0) {
         lightcos = (r - lightcos) / (r + 1.0f);
         if (lightcos > 0.0f)
-            illum = r_ambientlight * lightcos + illum;
+            illum = r_shadelight * lightcos + illum;
     } else {
-        illum = illum + r_ambientlight;
+        illum = illum + r_shadelight;
         lightcos = (lightcos + (r - 1.0f)) / r;
         if (lightcos > 0.0f)
-            illum = illum - r_ambientlight * lightcos;
+            illum = illum - r_shadelight * lightcos;
     }
     if (illum <= 0.0f)
         illum = 0.0f;
     else if (illum > 255.0f)
         illum = 255.0f;
     i = w48_rint(illum * 4.0f);
-    return (xreal)(unsigned int)(lineargammatable[i] >> 2) * (float)(1.0f / 255);
+    return (xreal)(unsigned int)(lightgammatable[i] >> 2) * (float)(1.0f / 255);
 }
 
 /* the eight corners of a hit box through its bone's light transform (as R_StudioDrawHulls) */
@@ -508,6 +508,133 @@ void R_StudioDrawAbsBBox(void)
     W43_TRI->RenderMode(kRenderNormal);
 }
 
+/* 08E060: R_StudioDrawBones (agent w52; r_drawentities 2): each bone with a parent as a lit box from the parent's
+ * position to the bone's (light transforms), 2 units thick on two axes perpendicular to the bone */
+void R_StudioDrawBones(void)
+{
+    mstudiobone_t *pbones = (mstudiobone_t *)((byte *)pstudiohdr + pstudiohdr->boneindex);
+    vec3_t p[8], d, c, e, a, n;
+    xreal c0, e0, e1, e2, len;
+    float *b, *pp;
+    int i, j, k, parent;
+
+    W43_TRI->SpriteTexture(cl_sprite_white, 0);
+    for (i = 0; i < pstudiohdr->numbones; i++) {
+        parent = pbones[i].parent;
+        if (parent == -1)
+            continue;
+        b = &lighttransform[i][0][3];
+        pp = &lighttransform[parent][0][3];
+        d[0] = b[0] - pp[0];
+        d[1] = b[4] - pp[4];
+        d[2] = b[8] - pp[8];
+        a[0] = a[1] = a[2] = 1.0f;          /* the axis least along the bone is zeroed */
+        if (d[0] > d[1]) {
+            if (d[0] > d[2])
+                a[0] = 0;
+            else
+                a[2] = 0;
+        } else if (d[1] > d[2])
+            a[1] = 0;
+        else
+            a[2] = 0;
+        c0 = (xreal)d[1] * a[2] - (xreal)d[2] * a[1];       /* CrossProduct(d, a) */
+        c[1] = (xreal)d[2] * a[0] - (xreal)d[0] * a[2];
+        e2 = (xreal)d[0] * a[1] - (xreal)d[1] * a[0];
+        c[2] = e2;
+        len = R_sqrt(e2 * c[2] + (xreal)c[1] * c[1] + c0 * c0);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+            c0 = c0 * len;
+            c[1] = c[1] * len;
+            c[2] = len * c[2];
+        }
+        e0 = (xreal)c[2] * d[1] - (xreal)c[1] * d[2];         /* CrossProduct(c, d) */
+        e1 = c0 * d[2] - (xreal)c[2] * d[0];
+        e2 = (xreal)c[1] * d[0] - c0 * d[1];
+        e[2] = e2;
+        len = R_sqrt(e2 * e[2] + e1 * e1 + e0 * e0);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+            e0 = e0 * len;
+            e1 = e1 * len;
+            e[2] = len * e[2];
+        }
+        c[0] = c0 + c0;
+        c[1] = c[1] + c[1];
+        c[2] = c[2] + c[2];
+        e[0] = e0 + e0;
+        e[1] = e1 + e1;
+        e[2] = e[2] + e[2];
+        for (j = 0; j < 8; j++) {
+            p[j][0] = pp[0];
+            p[j][1] = pp[4];
+            p[j][2] = pp[8];
+            if (j & 1) {
+                p[j][0] = pp[0] - c[0];
+                p[j][1] = pp[4] - c[1];
+                p[j][2] = pp[8] - c[2];
+            } else {
+                p[j][0] = pp[0] + c[0];
+                p[j][1] = pp[4] + c[1];
+                p[j][2] = pp[8] + c[2];
+            }
+            if (j & 2) {
+                p[j][0] = p[j][0] - e[0];
+                p[j][1] = p[j][1] - e[1];
+                p[j][2] = p[j][2] - e[2];
+            } else {
+                p[j][0] = e[0] + p[j][0];
+                p[j][1] = e[1] + p[j][1];
+                p[j][2] = e[2] + p[j][2];
+            }
+            if (!(j & 4)) {
+                p[j][0] = d[0] + p[j][0];
+                p[j][1] = d[1] + p[j][1];
+                p[j][2] = d[2] + p[j][2];
+            }
+        }
+        len = R_sqrt((xreal)d[2] * d[2] + (xreal)d[1] * d[1] + (xreal)d[0] * d[0]);   /* VectorNormalize x3 */
+        if (len != 0.0f) {
+            len = 1.0f / len;
+            d[0] = d[0] * len;
+            d[1] = d[1] * len;
+            d[2] = len * d[2];
+        }
+        len = R_sqrt((xreal)c[2] * c[2] + (xreal)c[1] * c[1] + (xreal)c[0] * c[0]);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+            c[0] = c[0] * len;
+            c[1] = c[1] * len;
+            c[2] = len * c[2];
+        }
+        len = R_sqrt((xreal)e[2] * e[2] + (xreal)e[1] * e[1] + (xreal)e[0] * e[0]);
+        if (len != 0.0f) {
+            len = 1.0f / len;
+            e[0] = e[0] * len;
+            e[1] = e[1] * len;
+            e[2] = len * e[2];
+        }
+        W43_TRI->Begin(TRI_QUADS);
+        W43_TRI->Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        W43_TRI->TexCoord2f(0, 0);
+        for (j = 0; j < 6; j++) {
+            switch (j) {
+            case 0: n[0] = c[0]; n[1] = c[1]; n[2] = c[2]; break;
+            case 1: n[0] = e[0]; n[1] = e[1]; n[2] = e[2]; break;
+            case 2: n[0] = d[0]; n[1] = d[1]; n[2] = d[2]; break;
+            case 3: n[0] = c[0] * -1.0f; n[1] = c[1] * -1.0f; n[2] = c[2] * -1.0f; break;
+            case 4: n[0] = e[0] * -1.0f; n[1] = e[1] * -1.0f; n[2] = e[2] * -1.0f; break;
+            case 5: n[0] = d[0] * -1.0f; n[1] = d[1] * -1.0f; n[2] = d[2] * -1.0f; break;
+            }
+            W43_TRI->Brightness(w48_StudioLighting(-1, n));
+            for (k = 0; k < 4; k++)
+                W43_TRI->Vertex3fv(p[boxpnt[j][k]]);
+        }
+        W43_TRI->End();
+    }
+}
+
 /* 08E7A0: R_LightStrength (edi = bone): the vectors from each local light to vert, in the bone's space (the lights'
  * positions in the bone's space are cached per drawn model) */
 void R_LightStrength(int bone, const float *vert, float (*light)[4])
@@ -623,16 +750,16 @@ void R_StudioSetupLighting(alight_t *plighting)
     float (*m)[4];
     int i;
 
-    r_shadelight = plighting->ambientlight;
-    r_colormix[0] = plighting->plightvec[0];
-    r_colormix[1] = plighting->plightvec[1];
-    r_ambientlight = plighting->shadelight;
-    r_colormix[2] = plighting->plightvec[2];
+    r_ambientlight = plighting->ambientlight;
+    r_plightvec[0] = plighting->plightvec[0];
+    r_plightvec[1] = plighting->plightvec[1];
+    r_shadelight = plighting->shadelight;
+    r_plightvec[2] = plighting->plightvec[2];
     for (i = 0; i < pstudiohdr->numbones; i++) {        /* VectorIRotate */
         m = lighttransform[i];
-        r_blightvec[i][0] = (xreal)r_colormix[2] * m[2][0] + (xreal)r_colormix[0] * m[0][0] + (xreal)r_colormix[1] * m[1][0];
-        r_blightvec[i][1] = (xreal)r_colormix[2] * m[2][1] + (xreal)r_colormix[1] * m[1][1] + (xreal)r_colormix[0] * m[0][1];
-        r_blightvec[i][2] = (xreal)r_colormix[2] * m[2][2] + (xreal)r_colormix[1] * m[1][2] + (xreal)r_colormix[0] * m[0][2];
+        r_blightvec[i][0] = (xreal)r_plightvec[2] * m[2][0] + (xreal)r_plightvec[0] * m[0][0] + (xreal)r_plightvec[1] * m[1][0];
+        r_blightvec[i][1] = (xreal)r_plightvec[2] * m[2][1] + (xreal)r_plightvec[1] * m[1][1] + (xreal)r_plightvec[0] * m[0][1];
+        r_blightvec[i][2] = (xreal)r_plightvec[2] * m[2][2] + (xreal)r_plightvec[1] * m[1][2] + (xreal)r_plightvec[0] * m[0][2];
     }
     r_lightcolorfixed[0] = Q_ftol(plighting->color[0] * 49407.0f) & 0xFF00;
     r_lightcolorfixed[1] = Q_ftol(plighting->color[1] * 49407.0f) & 0xFF00;
@@ -640,9 +767,9 @@ void R_StudioSetupLighting(alight_t *plighting)
     r_lightcolorint[0] = Q_ftol(plighting->color[0] * 255.0f);
     r_lightcolorint[1] = Q_ftol(plighting->color[1] * 255.0f);
     r_lightcolorint[2] = Q_ftol(plighting->color[2] * 255.0f);
-    r_plightvec[0] = plighting->color[0];
-    r_plightvec[1] = plighting->color[1];
-    r_plightvec[2] = plighting->color[2];
+    r_colormix[0] = plighting->color[0];
+    r_colormix[1] = plighting->color[1];
+    r_colormix[2] = plighting->color[2];
 }
 
 /* 08F050: R_StudioSetupModel (eax = bodypart): the submodel of the body part chosen by curstate.body */

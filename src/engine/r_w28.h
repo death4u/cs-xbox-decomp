@@ -56,7 +56,7 @@ void XGL_GetTexCoordScale(int *width, int *height);  /* 072F30 (edx = width, ecx
 void XGL_SetRenderState(int state, int value);       /* 06ECA0 (esi = state, edi = value) */
 int DT_SetRenderState(int texnum);                    /* 014750: binds the detail texture of texnum (r_detailtextures); 0: none */
 void DT_SetTextureCoordinates(float s, float t);      /* 014340: the detail texture coordinate of the next vertex */
-void R_DrawSurfaceVerticesUP(msurface_t *fa);         /* 015BC0 (eax = fa): the turbulent surface through DrawVerticesUP */
+void R_DrawSurfaceVerticesUP(msurface_t *fa, int direction);   /* 015BC0 (eax = fa, edi = direction): the turbulent surface through DrawVerticesUP */
 void EmitWaterPolys(msurface_t *fa, int direction);   /* 057660 (eax = fa) */
 void R_DrawDecals(int multitexture);                  /* 054E60 */
 int RandomLong(int lLow, int lHigh);                  /* 07AB40 (pr_cmds_w6.c) */

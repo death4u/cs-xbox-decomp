@@ -14,10 +14,6 @@
 #define R_StudioEntityLight w48o_R_StudioEntityLight
 #undef R_StudioRenderModel
 #define R_StudioRenderModel w48o_R_StudioRenderModel
-#undef R_StudioDynamicLight
-#define R_StudioDynamicLight w48o_R_StudioDynamicLight
-#undef R_StudioDrawPlayerEngine
-#define R_StudioDrawPlayerEngine w48o_R_StudioDrawPlayerEngine
 #ifndef W48_DEFINES_R_StudioSetUpTransform
 #undef R_StudioSetUpTransform
 #define R_StudioSetUpTransform w48o_R_StudioSetUpTransform
@@ -37,5 +33,13 @@
 #ifndef W48_DEFINES_R_StudioSetupLighting
 #undef R_StudioSetupLighting
 #define R_StudioSetupLighting w48o_R_StudioSetupLighting
+#endif
+#ifndef W48_DEFINES_R_StudioDrawPlayerEngine
+#undef R_StudioDrawPlayerEngine
+#define R_StudioDrawPlayerEngine w48o_R_StudioDrawPlayerEngine
+#endif
+#ifndef W48_DEFINES_R_StudioDynamicLightEngine
+#undef R_StudioDynamicLightEngine
+#define R_StudioDynamicLightEngine w48o_R_StudioDynamicLightEngine
 #endif
 #endif

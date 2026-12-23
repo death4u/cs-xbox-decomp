@@ -60,7 +60,7 @@ void R_RenderBrushPoly(msurface_t *fa, int direction)
         if (fa->flags & SURF_DRAWTURB) {
             GL_DisableMultitexture();
             GL_Bind(fa->texinfo->texture->gl_texturenum);
-            R_DrawSurfaceVerticesUP(fa);
+            R_DrawSurfaceVerticesUP(fa, direction);
             EmitWaterPolys(fa, direction);
         }
         return;
