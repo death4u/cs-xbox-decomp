@@ -620,3 +620,72 @@ BB6A0 Str_ToWide p c ebx:s:str
 165910 GetClassPtr_CBreakable p c eax:p:pev
 165960 GetClassPtr_CPushable p c eax:p:pev
 1659B0 CPushable_CPushable v c eax:p:self
+# buttons.cpp
+1141E0 CBaseEntity_SUB_DoNothing v r ecx:p:self
+165A00 CMultiSource_ObjectCaps i r ecx:p:self
+165A10 CBaseButton_ObjectCaps i r ecx:p:self
+165A40 CEnvGlobal_Save i r ecx:p:self s:p:save
+165AA0 CEnvGlobal_Restore i r ecx:p:self s:p:restore
+165AD0 env_global v c s:p:pev
+165AE0 CEnvGlobal_KeyValue v r ecx:p:self s:p:pkvd
+165B80 CEnvGlobal_Spawn v r ecx:p:self
+165BF0 CEnvGlobal_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+165C90 CMultiSource_Save i r ecx:p:self s:p:save
+165CF0 CMultiSource_Restore i r ecx:p:self s:p:restore
+165D20 multisource v c s:p:pev
+165D30 CMultiSource_KeyValue v r ecx:p:self s:p:pkvd
+165DF0 CMultiSource_Spawn v r ecx:p:self
+165E30 CMultiSource_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+165F30 CMultiSource_IsTriggered i r ecx:p:self s:p:pActivator
+165FA0 CMultiSource_Register v r ecx:p:self
+1660F0 CBaseButton_Save i r ecx:p:self s:p:save
+166120 CBaseButton_Restore i r ecx:p:self s:p:restore
+166170 CBaseButton_Precache v r ecx:p:self
+166410 CBaseButton_KeyValue v r ecx:p:self s:p:pkvd
+166570 CBaseButton_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+166690 func_button v c s:p:pev
+1666A0 CBaseButton_Spawn v r ecx:p:self
+166A20 DoSpark v c ecx:p:pev eax:v:location
+166BB0 CBaseButton_ButtonSpark v r ecx:p:self
+166BF0 CBaseButton_ButtonUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+166CA0 CBaseButton_ButtonResponseToTouch i c ecx:p:self
+166D00 CBaseButton_ButtonTouch v r ecx:p:self s:p:pOther
+166E10 CBaseButton_ButtonActivate v r s:p:self
+166F40 CBaseButton_TriggerAndWait v r ecx:p:self
+167010 CBaseButton_ButtonReturn v r ecx:p:self
+1670B0 CBaseButton_ButtonBackHome v r ecx:p:self
+1671F0 func_rot_button v c s:p:pev
+167200 CRotButton_Spawn v r ecx:p:self
+167410 CMomentaryRotButton_ObjectCaps i r ecx:p:self
+167430 CMomentaryRotButton_Save i r ecx:p:self s:p:save
+167460 CMomentaryRotButton_Restore i r ecx:p:self s:p:restore
+1674B0 momentary_rot_button v c s:p:pev
+1674C0 CMomentaryRotButton_Spawn v r ecx:p:self
+1676B0 CMomentaryRotButton_KeyValue v r ecx:p:self s:p:pkvd
+167730 CMomentaryRotButton_PlaySound v c eax:p:self
+167770 CMomentaryRotButton_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1677E0 CMomentaryRotButton_UpdateAllButtons v r s:p:self s:f:value s:i:start
+167870 CMomentaryRotButton_UpdateSelf v r esi:p:self s:f:value
+1679D0 CMomentaryRotButton_UpdateTarget v r edi:p:self s:f:value
+167A40 CMomentaryRotButton_Off v r ecx:p:self
+167AC0 CMomentaryRotButton_Return v r ecx:p:self
+167B30 CMomentaryRotButton_UpdateSelfReturn v r ecx:p:self s:f:value
+167BF0 CEnvSpark_Save i r ecx:p:self s:p:save
+167C50 CEnvSpark_Restore i r ecx:p:self s:p:restore
+167C80 env_spark v c s:p:pev
+167C90 CEnvSpark_Spawn v r ecx:p:self
+167D10 CEnvSpark_Precache v r ecx:p:self
+167DA0 CEnvSpark_KeyValue v r ecx:p:self s:p:pkvd
+167E60 CEnvSpark_SparkThink v r ecx:p:self
+167EA0 CEnvSpark_SparkStart v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+167EE0 CEnvSpark_SparkStop v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+167F00 button_target v c s:p:pev
+167F10 CButtonTarget_Spawn v r ecx:p:self
+167F80 CButtonTarget_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+168080 GetClassPtr_CEnvGlobal p c eax:p:pev
+1680D0 GetClassPtr_CMultiSource p c eax:p:pev
+168120 GetClassPtr_CBaseButton p c eax:p:pev
+168170 GetClassPtr_CRotButton p c eax:p:pev
+1681C0 GetClassPtr_CMomentaryRotButton p c eax:p:pev
+168210 GetClassPtr_CEnvSpark p c eax:p:pev
+168260 GetClassPtr_CButtonTarget p c eax:p:pev

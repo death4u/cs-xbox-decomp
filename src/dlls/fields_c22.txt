@@ -354,3 +354,33 @@ class CPushable : CBreakable
   0x134 int m_lastSound
   0x138 float m_maxSpeed
   0x13C float m_soundTime
+# buttons.cpp
+class CEnvGlobal : CBaseEntity
+  0x94 string_t m_globalstate
+  0x98 int m_triggermode
+  0x9C int m_initialstate
+class CMultiSource : CBaseEntity
+  0x94 EHANDLE m_rgEntities[32]
+  0x194 int m_rgTriggered[32]
+  0x214 int m_iTotal
+  0x218 string_t m_globalstate
+class CBaseButton : CBaseToggle
+  0x130 int m_fStayPushed
+  0x134 int m_fRotating
+  0x138 string_t m_strChangeTarget
+  0x13C locksound_t m_ls
+  0x160 unsigned char m_bLockedSound
+  0x161 unsigned char m_bLockedSentence
+  0x162 unsigned char m_bUnlockedSound
+  0x163 unsigned char m_bUnlockedSentence
+  0x164 int m_sounds
+class CRotButton : CBaseButton
+class CMomentaryRotButton : CBaseToggle
+  0x130 int m_lastUsed
+  0x134 int m_direction
+  0x138 float m_returnSpeed
+  0x13C vec3_t m_start
+  0x148 vec3_t m_end
+  0x154 int m_sounds
+class CEnvSpark : CBaseEntity
+  0x94 float m_flDelay
