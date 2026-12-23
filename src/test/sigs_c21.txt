@@ -1558,7 +1558,7 @@
 03F450 COM_CreatePath v c edi:p:path
 03FF60 Auth_Init v c
 0411F0 MD5Init p c eax:p:context
-041220 MD5Update v c s:p:context s:p:buf s:i:len
+041220 MD5Update v c s:p:context eax:p:buf s:i:len
 041320 MD5Final v c eax:p:digest ebx:p:context
 041E30 MD5_Print s c ebx:p:hash
 041F20 Cvar_FindVar p c s:s:name
@@ -1566,7 +1566,7 @@
 043F80 DELTA_TestDelta i c s:p:from s:p:to s:p:delta
 044230 DELTA_MarkSendFields v c s:p:from s:p:to s:p:delta
 0444B0 DELTA_SetSendFlagBits v c s:p:delta ebx:p:bits s:p:bytecount
-044530 DELTA_WriteMarkedFields v c s:p:from s:p:to s:p:delta
+044530 DELTA_WriteMarkedFields v c s:p:to s:p:delta
 044800 DELTA_CheckDelta i c s:p:from s:p:to esi:p:delta
 044840 DELTA_WriteDelta v c s:p:from s:p:to s:i:force esi:p:delta eax:p:callback
 0468A0 FS_FPrintf v c s:p:file s:s:format ...
@@ -1695,7 +1695,7 @@
 0698D0 Netchan_Transmit v c s:p:chan s:i:length s:p:data
 06A2C0 Netchan_Process i c s:p:chan
 06A880 Netchan_FragSend v c eax:p:chan
-06A910 Netchan_CreateFragments v c s:p:chan s:p:msg
+06A910 Netchan_CreateFragments_ v c s:p:chan s:p:msg
 06AD60 Netchan_CopyNormalFragments i c s:p:chan
 06AE40 Netchan_CopyFileFragments i c s:p:chan
 06B3C0 NET_CompareAdr i c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4 s:i:bt s:i:b1 s:i:b2 s:i:b3 s:i:b4

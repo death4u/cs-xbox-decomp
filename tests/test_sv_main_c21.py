@@ -30,7 +30,7 @@ def _clearpe(e):
     pool(e); syserror(e); f = e.alloc(0x828); n = e.r.choice([0, 0, 1, 5, 40]); used = [a for a in e.pool if e.ru(a + 0xFC)]
     frame_with(e, f, [e.r.choice(used + ([e.pool[0]] if B(e, 0.1) else [])) for _ in range(n)]); return [0 if B(e, 0.05) else f]
 def _allocpe(e):
-    syserror(e); k = e.r.choice([4, 8]); e.wu(0x379970, k); mode = e.r.choice(['half', 'full', 'few', 'full']); pool(e, e.r.choice([1, 2]), mode != 'half', e.r.sample(range(256), 3) if mode == 'few' else ())
+    variadic(e, 'Sys_Error'); e.stub('Mem_ZeroMalloc', lambda a: e.alloc(a[0], 256)); k = e.r.choice([4, 8]); e.wu(0x379970, k); mode = e.r.choice(['half', 'full', 'few', 'full']); pool(e, e.r.choice([1, 2]), mode != 'half', e.r.sample(range(256), 3) if mode == 'few' else ())
     clients(e, frames=True); D(e, REALTIME, 5.0)
     keep = e.r.choice([1.0, 1.0, 0.5, 0.0]); i = 0; fr = [e.ru(c + C['frames']) + 0x828 * j for c in e.cl for j in range(k)]
     for f in fr:
@@ -57,7 +57,7 @@ def _models(e):
     n = e.r.choice([0, 1, 5, 512])
     for i in range(n): e.wu(SV + 0x30150 + 4 * i, e.late('m%d' % e.r.randrange(3), e.r.choice(['maps/a.bsp', 'models/player.mdl', 'Models/PLAYER.mdl', 'x'])))
     return []
-def _particle(e): sizebuf(e, SV + 0x3BC70, 4000, SV + 0x3BC70 + 20, e.r.choice([0, 7, 3968, 3969, 3999])); a = e.alloc(12); b = e.alloc(12); e.f(a, *[e.r.uniform(-4000, 4000) for _ in range(3)]); e.f(b, *[e.r.choice([e.r.uniform(-10, 10), 8.0, -8.0, 7.95]) for _ in range(3)]); return [a, b, e.r.randrange(256), e.r.randrange(256)]
+def _particle(e): sizebuf(e, SV + 0x3BC70, 4000, SV + 0x3BC70 + 20, e.r.choice([0, 7, 3984, 3985, 3999])); a = e.alloc(12); b = e.alloc(12); e.f(a, *[e.r.uniform(-4000, 4000) for _ in range(3)]); e.f(b, *[e.r.choice([e.r.uniform(-10, 10), 8.0, -8.0, 7.95]) for _ in range(3)]); return [a, b, e.r.randrange(256), e.r.randrange(256)]
 def ent1(e): clients(e, 3); edicts(e, 8); x = e.r.choice(e.ed); v = x + 0x80; e.f(v + 8, *[e.r.uniform(-900, 900) for _ in range(3)]); e.f(v + 0xDC, *[e.r.uniform(-90, 0) for _ in range(3)]); e.f(v + 0xE8, *[e.r.uniform(0, 90) for _ in range(3)]); return x
 def _startsound(e):
     x = ent1(e); e.wu(SV, B(e)); e.wu(0x778A5C, e.r.choice([1, 8])); e.wu(SVS + 8, e.r.choice([1, 3])); e.stub('SV_BuildSoundMsg', B(e, 0.9)); e.stub('SV_Multicast'); variadicless = 0

@@ -93,7 +93,6 @@ GLOBAL(unsigned int, g_maxEntityStates);                    /* 3791F8 */
 GLOBAL(shared_entity_t *, g_entityStateBlocks[256]);        /* 379200 */
 #define ENTITY_STATE(n) (&g_entityStateBlocks[(n) / ENTITY_STATE_BLOCK][(n) % ENTITY_STATE_BLOCK])
 GLOBAL(shared_entity_t *, g_frameEntities[1024]);           /* 6381A0: the states made in this server frame */
-GLOBAL(unsigned int, g_frameEntityCount);                   /* 551F30 */
 GLOBAL(unsigned int, g_nextEntityState);                    /* 551F34 */
 GLOBAL(unsigned int, g_entityStatesActive);                 /* 551F44 */
 GLOBAL(unsigned int, g_entityStatesActivePeak);             /* 551F48 */
@@ -353,7 +352,7 @@ void SV_FindModelNumbers(void)
 void SV_StartParticle(const float *org, const float *dir, int color, int count)
 {
     int i, v;
-    if (sv.datagram.cursize > MAX_DATAGRAM - 32) return;
+    if (sv.datagram.cursize > MAX_DATAGRAM - 16) return;
     MSG_WriteByte(&sv.datagram, svc_particle);
     MSG_WriteCoord(&sv.datagram, org[0]);
     MSG_WriteCoord(&sv.datagram, org[1]);

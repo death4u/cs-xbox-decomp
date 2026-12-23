@@ -362,6 +362,9 @@ enum {
 /* "to" of SV_Multicast; MSG_FL_ONE: not to the client that caused it */
 #define MSG_FL_BROADCAST 1
 #define MSG_FL_ONE 0x80
+#define RES_WASMISSING 2
+#define RES_CUSTOM 4
+#define IN_SCORE (1 << 15)
 /* svc_sound's bits; SND_STOP comes from the game */
 #define SND_VOLUME 1
 #define SND_ATTENUATION 2
@@ -400,6 +403,35 @@ byte *CM_LeafPVS(int leafnum);                                              /* 0
 byte *CM_LeafPAS(int leafnum);                                              /* 03D020 */
 GLOBAL(double, realtime);           /* 6CE040 */
 GLOBAL(int, cl_maxclients);         /* 778A5C */
+
+/* sv_send_c2.c */
+void SV_WriteMovevarsToClient(sizebuf_t *message);
+void SV_WriteDeltaDescriptionsToClient(sizebuf_t *msg);
+void SV_SetMoveVars(void);
+void SV_QueryMovevarsChanged(void);
+void SV_SendServerinfo(sizebuf_t *msg, client_t *client);
+void SV_SendResources(sizebuf_t *msg);
+void SV_WriteClientdataToMessage(client_t *client, sizebuf_t *msg);
+void SV_WriteSpawn(sizebuf_t *msg);
+void SV_SendUserReg(sizebuf_t *sb);
+int SV_CalcPing(client_t *cl);
+void SV_FullClientUpdate(client_t *cl, sizebuf_t *sb);
+void SV_EmitEvents(client_t *cl, packet_entities_t *pack, sizebuf_t *msg);
+void SV_WriteDeltaHeader(int num, qboolean remove, qboolean custom, int *numbase, qboolean newbl, int newblindex, qboolean full, int offset);
+void SV_InvokeCallback(void);
+int SV_FindBestBaseline(int index, entity_state_t **baseline, shared_entity_t **to, int num, qboolean custom);
+int SV_CreatePacketEntities(int type, client_t *client, packet_entities_t *to, sizebuf_t *msg);
+int SV_ShouldUpdatePing(client_t *cl);
+void SV_GetNetInfo(client_t *client, int *ping, int *packet_loss);
+void SV_EmitPings(sizebuf_t *msg);
+void SV_WriteEntitiesToClient(client_t *client, sizebuf_t *msg);
+qboolean SV_SendClientDatagram(client_t *client);
+void SV_UpdateToReliableMessages(void);
+void SV_ExtractFromUserinfo(client_t *cl);
+GLOBAL(int, sv_lastnum);            /* 551F00: the last entity that has a baseline */
+GLOBAL(unsigned int, g_frameEntityCount);  /* 551F30: entity states made in this server frame */
+GLOBAL(UserMsg *, sv_gpNewUserMsgs);    /* 551F28: registered since the last message */
+void SV_SendConsistencyList(void);  /* 0A8900 */
 
 /* NUM_FOR_EDICT / EDICT_NUM as the compiler inlines them */
 static inline int NUM_FOR_EDICT_inl(const edict_t *e)
