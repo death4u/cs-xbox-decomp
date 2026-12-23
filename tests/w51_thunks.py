@@ -12,6 +12,10 @@ T = [
     ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
     ('CL_QueueEvent', 0x031390, ['ebx', 's', 's', 's'], False),
     ('COM_ExpandFilename', 0x03F490, ['esi'], False),
+    ('Cmd_RemoveMallocedCommands', 0x03C990, ['ebx'], False),
+    ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Z_Malloc', 0x0C8E90, ['eax'], False),
+    ('Cache_Alloc', 0x0C9130, ['ebx', 'eax'], False),
     ('Draw_GetCharWidths', 0x046A00, ['edx'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('SCR_CenterPrint', 0x055180, ['esi'], False),
@@ -30,7 +34,22 @@ CDECL = {'S_FindName': 0x100CF0, 'HookServerMsg': 0x02C690, 'Info_ValueForKey': 
          'XCreateSaveGame': 0x1FF75E, 'XCalculateSignatureBegin': 0x200046, 'XCalculateSignatureUpdate': 0x20005A,
          'XCalculateSignatureEnd': 0x2000A8, 'XDeleteSaveGame': 0x1FF9C1, 'XFindFirstSaveGame': 0x1FFA91,
          'XFindNextSaveGame': 0x1FFB9B, 'XFindClose': 0x1FFBE2,
-         'CL_WriteDemoEvent': 0x020950, 'CL_WriteDemoWeaponAnim': 0x020530, 'Info_SetValueForStarKey': 0x065760}
+         'CL_WriteDemoEvent': 0x020950, 'CL_WriteDemoWeaponAnim': 0x020530, 'Info_SetValueForStarKey': 0x065760,
+         'NetAPI_CancelAllRequests': 0x067C40, 'NetAPI_ClearResponses': 0x067C70, 'SPR_Shutdown': 0x022C50,
+         'Cvar_RemoveHudCvars': 0x042400, 'CL_InitPlayerHulls': 0x02B910, 'CL_IsDevOverviewMode': 0x0335F0, 'PVSNode': 0x0779E0,
+         'CL_WriteDemoClientData': 0x020490, 'Cvar_SetValue': 0x0421F0, 'V_ScreenShake': 0x0B6460, 'V_ScreenFade': 0x0B6500,
+         # the client DLL's functions (ClientDLL_LoadFuncs stores their addresses: the test compares the originals')
+         'Initialize': 0x18B7A0, 'HUD_VidInit': 0x18B7E0, 'HUD_Init': 0x18B800, 'HUD_Redraw': 0x18B850,
+         'HUD_UpdateClientData': 0x18B870, 'HUD_Reset': 0x18B890, 'HUD_PlayerMove': 0x18B700, 'HUD_PlayerMoveInit': 0x18B6C0,
+         'HUD_PlayerMoveTexture': 0x18B6F0, 'XUI_InGameDoNothing': 0x1141E0, 'ClientDLL_DeactivateMouse': 0x0ACF30,
+         'ClientDLL_ClearStates': 0x0ACF50, 'CL_CreateMove': 0x190150, 'CL_IsThirdPerson': 0x18C4F0, 'CL_CameraOffset': 0x18C520,
+         'CAM_Think': 0x18BA60, 'KB_Find': 0x18F750, 'V_CalcRefdef': 0x1A0F10, 'HUD_AddEntity': 0x18C540,
+         'HUD_CreateEntities': 0x18C8F0, 'HUD_DrawNormalTriangles': 0x18F5D0, 'HUD_DrawTransparentTriangles': 0x18F5E0,
+         'HUD_StudioEvent': 0x18C900, 'HUD_Shutdown': 0x18B830, 'HUD_TxferLocalOverrides': 0x18C5A0,
+         'HUD_ProcessPlayerState': 0x18C5E0, 'HUD_TxferPredictionData': 0x18C780, 'Demo_ReadBuffer': 0x19EB20,
+         'HUD_ConnectionlessPacket': 0x18B6B0, 'HUD_GetHullBounds': 0x18B690, 'HUD_Frame': 0x18B8A0, 'HUD_Key_Event': 0x18F8F0,
+         'HUD_PostRunCmd': 0x18F330, 'HUD_TempEntUpdate': 0x18CA50, 'stub_PrecacheModel': 0x1A7550, 'HUD_VoiceStatus': 0x18B8F0,
+         'HUD_DirectorMessage': 0x18B970, 'HUD_GetStudioModelInterface': 0x193BF0, 'Hunk_TempAlloc': 0x0C8FA0}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -597,3 +597,301 @@ void *GetNextCmdFunctionHandle(void *cmd)
 {
     return ((void **)cmd)[1];
 }
+
+/* 01C5D0: ClientDLL_Init (the client DLL is linked in: the path is built and expanded, but nothing is loaded) */
+void ClientDLL_Init(void)
+{
+    char szDllName[512], szDllPath[512], *p;
+    int i;
+    g_bClientDllCall = 1;
+    Q_snprintf(szDllName, sizeof szDllName, "cl_dlls\\client.dll");
+    if (g_bShutdownHook) ClientDLL_Shutdown();
+    for (p = szDllName; *p; p++)
+        if (*p == '/') *p = '\\';
+    for (i = 0; (szDllPath[i] = szDllName[i]); i++) ;
+    COM_ExpandFilename(szDllPath);
+    for (p = szDllPath; *p; p++)
+        if (*p == '/') *p = '\\';
+    w51_cldll_785794 = 0;
+    ClientDLL_LoadFuncs();
+    HookServerMsg("ScreenShake", (void *)V_ScreenShake);
+    HookServerMsg("ScreenFade", (void *)V_ScreenFade);
+    cl_funcs.pInitFunc(cl_enginefuncs, 7);
+    if (cl_funcs.pClientMoveInit) cl_funcs.pClientMoveInit(g_clmove);
+    CL_InitPlayerHulls();
+    g_bClientDllCall = 0;
+}
+
+/* 01C6F0: ClientDLL_LoadFuncs (the client DLL's exports, linked statically) */
+void ClientDLL_LoadFuncs(void)
+{
+    void **f = (void **)&cl_funcs;
+    w51_cldll_551850 = 0;
+    g_bShutdownHook = 1;
+    f[0x00 / 4] = (void *)Initialize;
+    f[0x08 / 4] = (void *)HUD_VidInit;
+    f[0x04 / 4] = (void *)HUD_Init;
+    f[0x0C / 4] = (void *)HUD_Redraw;
+    f[0x10 / 4] = (void *)HUD_UpdateClientData;
+    f[0x14 / 4] = (void *)HUD_Reset;
+    f[0x18 / 4] = (void *)HUD_PlayerMove;
+    f[0x1C / 4] = (void *)HUD_PlayerMoveInit;
+    f[0x20 / 4] = (void *)HUD_PlayerMoveTexture;
+    f[0x24 / 4] = (void *)XUI_InGameDoNothing;          /* IN_ActivateMouse */
+    f[0x28 / 4] = (void *)ClientDLL_DeactivateMouse;    /* (calls this slot itself) */
+    f[0x2C / 4] = (void *)XUI_InGameDoNothing;          /* IN_MouseEvent */
+    f[0x30 / 4] = (void *)ClientDLL_ClearStates;
+    f[0x34 / 4] = (void *)XUI_InGameDoNothing;          /* IN_Accumulate */
+    f[0x38 / 4] = (void *)CL_CreateMove;
+    f[0x3C / 4] = (void *)CL_IsThirdPerson;
+    f[0x40 / 4] = (void *)CL_CameraOffset;
+    f[0x48 / 4] = (void *)CAM_Think;
+    f[0x44 / 4] = (void *)KB_Find;
+    f[0x4C / 4] = (void *)V_CalcRefdef;
+    f[0x50 / 4] = (void *)HUD_AddEntity;
+    f[0x54 / 4] = (void *)HUD_CreateEntities;
+    f[0x58 / 4] = (void *)HUD_DrawNormalTriangles;
+    f[0x5C / 4] = (void *)HUD_DrawTransparentTriangles;
+    f[0x60 / 4] = (void *)HUD_StudioEvent;
+    f[0x68 / 4] = (void *)HUD_Shutdown;
+    f[0x6C / 4] = (void *)HUD_TxferLocalOverrides;
+    f[0x70 / 4] = (void *)HUD_ProcessPlayerState;
+    f[0x74 / 4] = (void *)HUD_TxferPredictionData;
+    f[0x78 / 4] = (void *)Demo_ReadBuffer;
+    f[0x7C / 4] = (void *)HUD_ConnectionlessPacket;
+    f[0x80 / 4] = (void *)HUD_GetHullBounds;
+    f[0x84 / 4] = (void *)HUD_Frame;
+    f[0x88 / 4] = (void *)HUD_Key_Event;
+    f[0x64 / 4] = (void *)HUD_PostRunCmd;
+    f[0x8C / 4] = (void *)HUD_TempEntUpdate;
+    f[0x90 / 4] = (void *)stub_PrecacheModel;           /* HUD_GetUserEntity */
+    f[0x94 / 4] = (void *)HUD_VoiceStatus;
+    f[0x98 / 4] = (void *)HUD_DirectorMessage;
+    f[0x9C / 4] = (void *)HUD_GetStudioModelInterface;
+}
+
+/* 01C8A0: ClientDLL_PostRunCmd (edx = runfuncs, ecx = random_seed); without the client DLL, client weapons are off */
+void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed)
+{
+    g_bClientDllCall = 1;
+    if (cl_funcs.pPostRunCmd) {
+        cl_funcs.pPostRunCmd(from, to, cmd, runfuncs, time, random_seed);
+        g_bClientDllCall = 0;
+        return;
+    }
+    if (w51_cl_lw_value != 0.0f) Cvar_SetValue("cl_lw", 0);
+    g_bClientDllCall = 0;
+}
+
+/* 01C910: ClientDLL_AddEntity (edi = type, esi = ent): the client DLL decides, then (spectators) a PVS check */
+int ClientDLL_AddEntity(int type, void *ent)
+{
+    unsigned char *e = ent;
+    unsigned char *mod;
+    float mins[3], maxs[3];
+    if (!cl_funcs.pAddEntity) return 0;
+    mod = *(unsigned char **)(e + 0x70C);
+    if (!cl_funcs.pAddEntity(type, ent, mod ? (const char *)mod : "")) return 0;
+    g_pfnHook378620();
+    if (cls_spectator && !CL_IsDevOverviewMode() && type != 2) {
+        if (type == 3) goto beam;
+        if (e[0x206] != 0xC) {
+            const float *org = (const float *)(e + 0x6C0);
+            mins[0] = *(float *)(mod + 0x54) + org[0];
+            maxs[0] = *(float *)(mod + 0x60) + org[0];
+            mins[1] = *(float *)(mod + 0x58) + org[1];
+            maxs[1] = *(float *)(mod + 0x64) + org[1];
+            mins[2] = *(float *)(mod + 0x5C) + org[2];
+            maxs[2] = *(float *)(mod + 0x68) + org[2];
+            if (!PVSNode(*(void **)(cl_worldmodel + 0xA4), mins, maxs)) return 0;
+        }
+    }
+    if (type == 3) {
+beam:
+        if (cl_numbeamentities >= 0x40) return 0;
+        cl_beamentities[cl_numbeamentities++] = ent;
+        return 1;
+    }
+    if (cl_numvisedicts >= 0x200) return 0;
+    g_worldEntities[cl_numvisedicts++] = ent;
+    return 1;
+}
+
+/* 01CA40: ClientDLL_Shutdown */
+void ClientDLL_Shutdown(void)
+{
+    w51_usermsg_t *m, *next;
+    int i;
+    NetAPI_CancelAllRequests();
+    NetAPI_ClearResponses();
+    SPR_Shutdown();
+    if (cl_funcs.pShutdown) cl_funcs.pShutdown();
+    for (i = 0; i < 0x2B; i++) ((void **)&cl_funcs)[i] = 0;
+    Cvar_RemoveHudCvars();
+    Cmd_RemoveMallocedCommands(1);
+    if ((m = gClientUserMsgs)) {
+        do {
+            next = m->next;
+            free(m);
+            m = next;
+        } while (next);
+        gClientUserMsgs = 0;
+    }
+    g_bShutdownHook = 0;
+    w51_cldll_551850 = 0;
+}
+
+/* 01CAC0: ClientDLL_HudVidInit (the HUD sprite list is made here the first time) */
+void ClientDLL_HudVidInit(void)
+{
+    int i;
+    if (!cl_funcs.pHudVidInitFunc)
+        Sys_Error("\\Counter-Strike XBox\\GOLDSRC-XBOX\\engine\\cdll_int.c, line %d: could not link client DLL for HUD Vid initialization", 0x401);
+    g_bClientDllCall = 1;
+    if (!gpSprites) {
+        gCrosshair = 0;
+        nSprites = 0x80;
+        gpSprites = malloc(0x600);
+        for (i = 0; i < 0x180; i++) ((int *)gpSprites)[i] = 0;
+        gpSprite = 0;
+    }
+    cl_funcs.pHudVidInitFunc();
+    g_bClientDllCall = 0;
+}
+
+/* 01CB40: ClientDLL_HudInit (and the client's studio model interface) */
+void ClientDLL_HudInit(void)
+{
+    if (!cl_funcs.pHudInitFunc)
+        Sys_Error("\\Counter-Strike XBox\\GOLDSRC-XBOX\\engine\\cdll_int.c, line %d: could not link client DLL for HUD initialization", 0x416);
+    g_bClientDllCall = 1;
+    cl_funcs.pHudInitFunc();
+    pStudioAPI = w51_studioapi_default;
+    if (g_bShutdownHook && cl_funcs.pStudioInterface && !cl_funcs.pStudioInterface(1, &pStudioAPI, w51_studio_engine_api))
+        pStudioAPI = w51_studioapi_default;
+    r_righthand = Cvar_FindVar("cl_righthand");
+    g_bClientDllCall = 0;
+}
+
+/* 01CBD0: ClientDLL_Frame */
+void ClientDLL_Frame(double time)
+{
+    if (g_bShutdownHook && cl_funcs.pHudFrame) {
+        g_bClientDllCall = 1;
+        cl_funcs.pHudFrame(time);
+        g_bClientDllCall = 0;
+    }
+}
+
+/* 01CC10: ClientDLL_UpdateClientData (client_data_t: origin, viewangles, weapon bits, fov; recorded into demos) */
+void ClientDLL_UpdateClientData(void)
+{
+    struct { float origin[3], viewangles[3]; int iWeaponBits; float fov; } cdat, oldcdat;
+    if (!g_bLauncherUI && cls_state != 5) return;
+    if (cls_demoplayback) return;
+    g_bClientDllCall = 1;
+    Q_memset(&cdat, 0, sizeof cdat);
+    cdat.viewangles[0] = cl_viewangles[0];
+    cdat.viewangles[1] = cl_viewangles[1];
+    cdat.viewangles[2] = cl_viewangles[2];
+    if (cl_entities) {
+        const float *org = (const float *)(cl_entities + cl_viewentity * 0x74C + 0x6C0);
+        cdat.origin[0] = org[0];
+        cdat.origin[1] = org[1];
+        cdat.origin[2] = org[2];
+    }
+    cdat.fov = scr_fov_value;
+    cdat.iWeaponBits = cl_weapons;
+    if (cls_demorecording) oldcdat = cdat;
+    if (cl_funcs.pHudUpdateClientDataFunc && cl_funcs.pHudUpdateClientDataFunc(&cdat, (float)cl_time)) {
+        cl_viewangles[0] = cdat.viewangles[0];
+        cl_viewangles[1] = cdat.viewangles[1];
+        cl_viewangles[2] = cdat.viewangles[2];
+        scr_fov_value = cdat.fov;
+    }
+    if (cls_demorecording) CL_WriteDemoClientData(&oldcdat);
+    g_bClientDllCall = 0;
+}
+
+/* 01CE10: SPR_GetList (hud.txt-style lists: a count, then name, resolution, sprite, x, y, width, height per entry;
+ * COM_LoadFile with usehunk 2 is inlined, its hook included) */
+w51_client_sprite_t *SPR_GetList(char *psz, int *piCount)
+{
+    const char *path;
+    int usehunk, *pLength, len, count, i, n;
+    FileHandle_t f;
+    char base[0x20];
+    unsigned char *buf;
+    char *data, *d;
+    const char *s;
+    w51_client_sprite_t *list, *e;
+    engdst_pfnSPR_GetList(&psz, &piCount);
+    path = psz;
+    pLength = 0;
+    usehunk = 2;
+    g_pfnLoadFileHook(&path, &usehunk, &pLength);
+    if (pLength) *pLength = 0;
+    f = FS_Open(path, "rb");
+    if (!f) return 0;
+    len = ((int (FS_THISCALL *)(IFileSystem *, FileHandle_t))((void *const *)g_pFileSystem->vtbl)[0x3C / 4])(g_pFileSystem, f);
+    COM_FileBase(path, base);
+    switch (usehunk) {
+    case 1: buf = Hunk_Alloc(len + 1); break;
+    case 2: buf = Hunk_TempAlloc(len + 1); break;
+    case 0: buf = Z_Malloc(len + 1); break;
+    case 3: buf = Cache_Alloc(loadcache, len + 1); break;
+    case 4: buf = len + 1 > loadsize ? Hunk_TempAlloc(len + 1) : loadbuf; break;
+    case 5: buf = malloc(len + 1); break;
+    default: Sys_Error("COM_LoadFile: bad usehunk"); goto nospace;
+    }
+    if (!buf) {
+nospace:
+        Sys_Error("COM_LoadFile: not enough space for %s", path);
+        FS_Close(f);
+        return 0;
+    }
+    buf[len] = 0;
+    g_pFileSystem->vtbl->Read(g_pFileSystem, buf, len, f);
+    FS_Close(f);
+    if (pLength) *pLength = len;
+    data = eng_COM_Parse((char *)buf);
+    count = atol(eng_com_token);
+    if (!count) return 0;
+    list = malloc(count * sizeof *list);
+    memset(list, 0, count * sizeof *list);
+    if (!list) return 0;
+    for (i = 0, e = list; i < count; i++, e++) {
+        data = eng_COM_Parse(data);
+        d = e->szName; s = eng_com_token; n = 0x3F;
+        if (*s) {
+            do {
+                if (n-- == 0) break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0) *d = 0;
+        } else *d = 0;
+        e->szName[0x3F] = 0;
+        data = eng_COM_Parse(data);
+        e->iRes = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        d = e->szSprite; s = eng_com_token; n = 0x3F;
+        if (*s) {
+            do {
+                if (n-- == 0) break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0) *d = 0;
+        } else *d = 0;
+        e->szSprite[0x3F] = 0;
+        data = eng_COM_Parse(data);
+        e->left = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        e->top = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        e->right = atol(eng_com_token) + e->left;
+        data = eng_COM_Parse(data);
+        e->bottom = atol(eng_com_token) + e->top;
+    }
+    if (piCount) *piCount = count;
+    return list;
+}

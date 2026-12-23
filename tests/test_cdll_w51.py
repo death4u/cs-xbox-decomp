@@ -283,3 +283,113 @@ CASES.append(dict(orig=0x01DAE0, new='GetPlayerForTrackerID', args=_fortid, ret=
 CASES.append(dict(orig=0x01DB30, new='GetFirstCvarPtr', args=_simple(0, rnd(0x551924, 4)), ret='eax', n=3))
 CASES.append(dict(orig=0x01DB40, new='GetFirstCmdFunctionHandle', args=_simple(0, rnd(0x5518E4, 4)), ret='eax', n=3))
 CASES.append(dict(orig=0x01DB50, new='GetNextCmdFunctionHandle', args=_simple(0, rnd(OUT, 8), lambda r: [OUT]), ret='eax', n=3))
+# ---- ClientDLL_* (01C5D0-01CC10)
+CLF = 0x7D6CA0
+FN = lambda k: fake(40 + k)
+def clfuncs(r, u, slots):
+    """cl_funcs: the given slots (offset -> stub args, retn, eax/fn) point to stubs at fake addresses, or are 0"""
+    st = W8Stubs(u)
+    u.mem_write(CLF, bytes(0xAC))
+    for i, (off, args, kw) in enumerate(slots):
+        if kw.pop('always', False) or r.random() < 0.85:
+            st.add(FN(i), args, **kw); wr(u, CLF + off, 'I', FN(i))
+    return st
+CLOUT = [(CLF, 0xAC, 'bytes'), (0x55184C, 8, 'bytes'), (0x7D6D4C, 4, 'bytes')]
+def _loadfuncs(r, u):
+    u.mem_write(CLF, bytes(r.randrange(256) for _ in range(0xAC))); wr(u, 0x551850, 'i', 5); return []
+CASES.append(dict(orig=0x01C6F0, new='ClientDLL_LoadFuncs', args=_loadfuncs, out=CLOUT, n=2))
+def _init(r, u):
+    st = clfuncs(r, u, [(0x00, ['s0', 's1'], dict(always=True)), (0x1C, ['s0'], {})])
+    st.own(0x01CA40, [], 'ClientDLL_Shutdown').own(0x01C6F0, [], 'ClientDLL_LoadFuncs')
+    st.add(0x03F490, ['esi$']).add(0x02C690, ['s0$', 's1']).add(0x02B910, [])
+    wr(u, 0x55184C, 'i', r.choice([0, 1])); wr(u, 0x785794, 'i', 9)
+    return []
+CASES.append(dict(orig=0x01C5D0, new='ClientDLL_Init', args=_init, out=CLOUT + [(0x785794, 4, 'bytes')] + LOGO, n=20))
+def _postrun(r, u):
+    st = clfuncs(r, u, [(0x64, ['s0', 's1', 's2', 's3', 's4', 's5', 's6'], {})])
+    st.add(0x0421F0, ['s0$', 's1'])
+    wr(u, 0x371C50, 'f', r.choice([0.0, 1.0, -0.0]))
+    return [r.randrange(1 << 30) for _ in range(4)] + [r.randrange(1 << 32), r.randrange(1 << 32), r.randrange(1 << 32)]
+CASES.append(dict(orig=0x01C8A0, new='ClientDLL_PostRunCmd', args=_postrun, orig_regs={'edx': 3, 'ecx': 6}, out=CLOUT + LOGO, n=30))
+def _addent(r, u):
+    st = clfuncs(r, u, [(0x50, ['s0', 's1', 's2$'], dict(eax=r.choice([0, 1, 1])))])
+    hook(r, u, 0x378620, zero=True)
+    E, M, W = OUT, OUT + 0x800, OUT + 0x900
+    u.mem_write(E, bytes(0x710)); wr(u, E + 0x70C, 'I', r.choice([M, M, 0]))
+    u.mem_write(E + 0x206, bytes([r.choice([0, 0xC])])); wr(u, E + 0x6C0, 'fff', *[r.uniform(-500, 500) for _ in range(3)])
+    wr(u, M + 0x54, '6f', *[r.uniform(-50, 50) for _ in range(6)])
+    wr(u, 0x778A68, 'I', W); wr(u, W + 0xA4, 'I', fake(5))
+    wr(u, 0x78578C, 'i', r.choice([0, 1])); st.add(0x0335F0, [], eax=r.choice([0, 1]))
+    st.add(0x0779E0, ['s0', 's1*12', 's2*12'], eax=r.choice([0, 1]))
+    wr(u, 0x749D20, 'i', r.choice([0, 5, 0x200])); wr(u, 0x6A84C4, 'i', r.choice([0, 5, 0x40]))
+    return [r.choice([0, 1, 2, 3, 3]), E]
+CASES.append(dict(orig=0x01C910, new='ClientDLL_AddEntity', args=_addent, orig_regs={'edi': 0, 'esi': 1}, ret='eax',
+                  out=[(0x749D20, 4, 'bytes'), (0x6A84C4, 4, 'bytes'), (0x785BC0, 0x20, 'bytes'), (0x6A81C0, 0x20, 'bytes')] + LOGO, n=200))
+def _shutdown(r, u):
+    st = clfuncs(r, u, [(0x68, [], {})])
+    for a in (0x067C40, 0x067C70, 0x022C50, 0x042400): st.add(a, [])
+    st.add(0x03C990, ['ebx']).add(0x22C609, ['s0'])
+    n = r.randrange(0, 4)
+    for i in range(n): wr(u, OUT + 0x40 * i + 0x18, 'I', OUT + 0x40 * (i + 1) if i < n - 1 else 0)
+    wr(u, 0x5518AC, 'I', OUT if n else 0); wr(u, 0x55184C, 'ii', 1, 1)
+    return []
+CASES.append(dict(orig=0x01CA40, new='ClientDLL_Shutdown', args=_shutdown, out=CLOUT + [(0x5518AC, 4, 'bytes')] + LOGO, n=20))
+def _vidinit(r, u):
+    st = clfuncs(r, u, [(0x08, [], dict(always=True))]); heap(st, u)
+    st.add(0x0AC090, ['s0$', 's1'])
+    wr(u, 0x551870, 'IiI', r.choice([0, fake(8)]), 3, 7); wr(u, 0x7D6170, 'i', 4)
+    return []
+CASES.append(dict(orig=0x01CAC0, new='ClientDLL_HudVidInit', args=_vidinit, out=CLOUT + [(0x551870, 12, 'bytes'), (0x7D6170, 4, 'bytes'), (HEAP, 0x620, 'bytes')] + LOGO, n=20))
+def _hudinit(r, u):
+    st = clfuncs(r, u, [(0x04, [], dict(always=True)), (0x9C, ['s0', 's1', 's2'], dict(eax=r.choice([0, 1])))])
+    st.add(0x0AC090, ['s0$', 's1']); st.add(0x041F20, ['s0$'], eax=fake(9))
+    wr(u, 0x55184C, 'i', r.choice([0, 1])); wr(u, 0x378C90, 'I', 0x1234)
+    return []
+CASES.append(dict(orig=0x01CB40, new='ClientDLL_HudInit', args=_hudinit, out=CLOUT + [(0x378C90, 4, 'bytes'), (0x551ED8, 4, 'bytes')] + LOGO, n=20))
+def _frame(r, u):
+    clfuncs(r, u, [(0x84, ['s0', 's1'], {})]); wr(u, 0x55184C, 'i', r.choice([0, 1]))
+    return [r.randrange(1 << 32), r.randrange(1 << 32)]
+CASES.append(dict(orig=0x01CBD0, new='ClientDLL_Frame', args=_frame, out=CLOUT + LOGO, n=10))
+def _ucd(r, u):
+    def upd(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        uc.mem_write(p + 0xC, bytes(r.randrange(256) for _ in range(20))); return r.choice([0, 1])
+    st = clfuncs(r, u, [(0x10, ['s0*0x20', 's1'], dict(fn=upd))])
+    st.add(0x020490, ['s0*0x20'])
+    wr(u, 0x551854, 'i', r.choice([0, 1])); wr(u, 0x7812E0, 'i', r.choice([4, 5])); wr(u, 0x785458, 'i', r.choice([0, 0, 1]))
+    wr(u, 0x785454, 'i', r.choice([0, 1])); u.mem_write(0x74A120, bytes(r.randrange(256) for _ in range(12)))
+    wr(u, 0x551890, 'I', r.choice([0, OUT])); wr(u, 0x778A64, 'i', r.randrange(3))
+    u.mem_write(OUT, bytes(r.randrange(256) for _ in range(0x74C * 3)))
+    u.mem_write(0x377668, bytes(r.randrange(256) for _ in range(4))); wr(u, 0x74A0E8, 'i', r.randrange(1 << 30))
+    wr(u, 0x74A290, 'd', r.uniform(0, 1000))
+    return []
+CASES.append(dict(orig=0x01CC10, new='ClientDLL_UpdateClientData', args=_ucd, out=CLOUT + [(0x74A120, 12, 'bytes'), (0x377668, 4, 'bytes')] + LOGO, n=100))
+def _addapp(r, u):
+    hook(r, u, 0x378628); st = W8Stubs(u)
+    FS, VT = OUT + 0x100, OUT + 0x200
+    wr(u, 0x438C28, 'I', FS); wr(u, FS, 'I', VT); wr(u, VT + 0x10, 'I', FN(9))
+    st.add(FN(9), ['ecx', 's0$', 's1$'], retn=8)
+    return strs(u, 'cstrike', 'app')
+CASES.append(dict(orig=0x01D850, new='COM_AddAppDirectoryToSearchPath', args=_addapp, out=LOGO, n=5))
+def _sprlist(r, u):
+    hook(r, u, 0x3784E8); st = W8Stubs(u); heap(st, u)
+    wr(u, 0x3785FC, 'I', r.choice([0x1141E0, sym('w5_hook_log')]))
+    n = r.randrange(0, 5)
+    txt = '%d\n' % (n + r.choice([0, 0, 1])) + ''.join('%s %d %s %d %d %d %d\n' % (r.choice(['ammo', 'x' * 70, 'crosshair']), r.choice([320, 640]),
+          r.choice(['640hud1', 'y' * 80]), r.randrange(256), r.randrange(256), r.randrange(64), r.randrange(64)) for _ in range(n))
+    if r.random() < 0.1: txt = '0\n'
+    data = txt.encode()
+    FS, VT, BUF = OUT + 0x100, OUT + 0x200, HEAP + 0x8000
+    wr(u, 0x438C28, 'I', FS); wr(u, FS, 'I', VT)
+    for off, k in ((0x2C, 10), (0x3C, 11), (0x54, 12), (0x30, 13)): wr(u, VT + off, 'I', FN(k))
+    st.add(FN(10), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=0 if r.random() < 0.1 else fake(3))
+    st.add(FN(11), ['s0'], retn=4, eax=len(data))
+    def rd(uc, rg, esp):
+        p, nn = struct.unpack('<II', uc.mem_read(esp + 4, 8)); uc.mem_write(p, data[:nn]); return nn
+    st.add(FN(12), ['s1', 's2'], retn=12, fn=rd)
+    st.add(FN(13), ['s0'], retn=4)
+    st.add(0x0C8FA0, ['s0'], eax=0 if r.random() < 0.05 else BUF)
+    st.add(0x0AC090, ['s0$', 's1$'])
+    wr(u, OUT, 'i', -7)
+    return strs(u, 'sprites/hud.txt') + [r.choice([OUT, 0])]
+CASES.append(dict(orig=0x01CE10, new='SPR_GetList', args=_sprlist, ret='eax', out=[(OUT, 4, 'bytes'), (HEAP, 0x400, 'bytes')] + LOGO, n=100))

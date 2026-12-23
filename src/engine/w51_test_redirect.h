@@ -8,6 +8,14 @@
 #define CL_QueueEvent w51o_CL_QueueEvent
 #undef COM_ExpandFilename
 #define COM_ExpandFilename w51o_COM_ExpandFilename
+#undef Cmd_RemoveMallocedCommands
+#define Cmd_RemoveMallocedCommands w51o_Cmd_RemoveMallocedCommands
+#undef Hunk_Alloc
+#define Hunk_Alloc w51o_Hunk_Alloc
+#undef Z_Malloc
+#define Z_Malloc w51o_Z_Malloc
+#undef Cache_Alloc
+#define Cache_Alloc w51o_Cache_Alloc
 #undef Draw_GetCharWidths
 #define Draw_GetCharWidths w51o_Draw_GetCharWidths
 #undef S_StartDynamicSound
@@ -68,4 +76,104 @@
 #define CL_WriteDemoWeaponAnim w51o_CL_WriteDemoWeaponAnim
 #undef Info_SetValueForStarKey
 #define Info_SetValueForStarKey w51o_Info_SetValueForStarKey
+#undef NetAPI_CancelAllRequests
+#define NetAPI_CancelAllRequests w51o_NetAPI_CancelAllRequests
+#undef NetAPI_ClearResponses
+#define NetAPI_ClearResponses w51o_NetAPI_ClearResponses
+#undef SPR_Shutdown
+#define SPR_Shutdown w51o_SPR_Shutdown
+#undef Cvar_RemoveHudCvars
+#define Cvar_RemoveHudCvars w51o_Cvar_RemoveHudCvars
+#undef CL_InitPlayerHulls
+#define CL_InitPlayerHulls w51o_CL_InitPlayerHulls
+#undef CL_IsDevOverviewMode
+#define CL_IsDevOverviewMode w51o_CL_IsDevOverviewMode
+#undef PVSNode
+#define PVSNode w51o_PVSNode
+#undef CL_WriteDemoClientData
+#define CL_WriteDemoClientData w51o_CL_WriteDemoClientData
+#undef Cvar_SetValue
+#define Cvar_SetValue w51o_Cvar_SetValue
+#undef V_ScreenShake
+#define V_ScreenShake w51o_V_ScreenShake
+#undef V_ScreenFade
+#define V_ScreenFade w51o_V_ScreenFade
+#undef Initialize
+#define Initialize w51o_Initialize
+#undef HUD_VidInit
+#define HUD_VidInit w51o_HUD_VidInit
+#undef HUD_Init
+#define HUD_Init w51o_HUD_Init
+#undef HUD_Redraw
+#define HUD_Redraw w51o_HUD_Redraw
+#undef HUD_UpdateClientData
+#define HUD_UpdateClientData w51o_HUD_UpdateClientData
+#undef HUD_Reset
+#define HUD_Reset w51o_HUD_Reset
+#undef HUD_PlayerMove
+#define HUD_PlayerMove w51o_HUD_PlayerMove
+#undef HUD_PlayerMoveInit
+#define HUD_PlayerMoveInit w51o_HUD_PlayerMoveInit
+#undef HUD_PlayerMoveTexture
+#define HUD_PlayerMoveTexture w51o_HUD_PlayerMoveTexture
+#undef XUI_InGameDoNothing
+#define XUI_InGameDoNothing w51o_XUI_InGameDoNothing
+#undef ClientDLL_DeactivateMouse
+#define ClientDLL_DeactivateMouse w51o_ClientDLL_DeactivateMouse
+#undef ClientDLL_ClearStates
+#define ClientDLL_ClearStates w51o_ClientDLL_ClearStates
+#undef CL_CreateMove
+#define CL_CreateMove w51o_CL_CreateMove
+#undef CL_IsThirdPerson
+#define CL_IsThirdPerson w51o_CL_IsThirdPerson
+#undef CL_CameraOffset
+#define CL_CameraOffset w51o_CL_CameraOffset
+#undef CAM_Think
+#define CAM_Think w51o_CAM_Think
+#undef KB_Find
+#define KB_Find w51o_KB_Find
+#undef V_CalcRefdef
+#define V_CalcRefdef w51o_V_CalcRefdef
+#undef HUD_AddEntity
+#define HUD_AddEntity w51o_HUD_AddEntity
+#undef HUD_CreateEntities
+#define HUD_CreateEntities w51o_HUD_CreateEntities
+#undef HUD_DrawNormalTriangles
+#define HUD_DrawNormalTriangles w51o_HUD_DrawNormalTriangles
+#undef HUD_DrawTransparentTriangles
+#define HUD_DrawTransparentTriangles w51o_HUD_DrawTransparentTriangles
+#undef HUD_StudioEvent
+#define HUD_StudioEvent w51o_HUD_StudioEvent
+#undef HUD_Shutdown
+#define HUD_Shutdown w51o_HUD_Shutdown
+#undef HUD_TxferLocalOverrides
+#define HUD_TxferLocalOverrides w51o_HUD_TxferLocalOverrides
+#undef HUD_ProcessPlayerState
+#define HUD_ProcessPlayerState w51o_HUD_ProcessPlayerState
+#undef HUD_TxferPredictionData
+#define HUD_TxferPredictionData w51o_HUD_TxferPredictionData
+#undef Demo_ReadBuffer
+#define Demo_ReadBuffer w51o_Demo_ReadBuffer
+#undef HUD_ConnectionlessPacket
+#define HUD_ConnectionlessPacket w51o_HUD_ConnectionlessPacket
+#undef HUD_GetHullBounds
+#define HUD_GetHullBounds w51o_HUD_GetHullBounds
+#undef HUD_Frame
+#define HUD_Frame w51o_HUD_Frame
+#undef HUD_Key_Event
+#define HUD_Key_Event w51o_HUD_Key_Event
+#undef HUD_PostRunCmd
+#define HUD_PostRunCmd w51o_HUD_PostRunCmd
+#undef HUD_TempEntUpdate
+#define HUD_TempEntUpdate w51o_HUD_TempEntUpdate
+#undef stub_PrecacheModel
+#define stub_PrecacheModel w51o_stub_PrecacheModel
+#undef HUD_VoiceStatus
+#define HUD_VoiceStatus w51o_HUD_VoiceStatus
+#undef HUD_DirectorMessage
+#define HUD_DirectorMessage w51o_HUD_DirectorMessage
+#undef HUD_GetStudioModelInterface
+#define HUD_GetStudioModelInterface w51o_HUD_GetStudioModelInterface
+#undef Hunk_TempAlloc
+#define Hunk_TempAlloc w51o_Hunk_TempAlloc
 #endif

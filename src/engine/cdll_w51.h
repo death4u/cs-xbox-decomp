@@ -233,4 +233,130 @@ int GetPlayerForTrackerID(int trackerID);                            /* 01DAE0 *
 void *GetFirstCvarPtr(void);                                         /* 01DB30 */
 void *GetFirstCmdFunctionHandle(void);                               /* 01DB40 */
 void *GetNextCmdFunctionHandle(void *cmd);                           /* 01DB50 */
+
+/* ---- ClientDLL_* (cdll_int.c): the engine side of the client DLL interface.  The Xbox links the client DLL
+ * statically: ClientDLL_LoadFuncs fills cldll_func_t (cl_funcs, 7D6CA0, 0x2B pointers) with its functions. */
+typedef struct {
+    int (*pInitFunc)(void *pEnginefuncs, int iVersion);         /* 00 */
+    void (*pHudInitFunc)(void);                                 /* 04 */
+    int (*pHudVidInitFunc)(void);                               /* 08 */
+    void *pHudRedrawFunc;                                       /* 0C */
+    int (*pHudUpdateClientDataFunc)(void *cdata, float time);   /* 10 */
+    void *pHudResetFunc, *pClientMove;                          /* 14 */
+    void (*pClientMoveInit)(void *ppmove);                      /* 1C */
+    void *pClientTextureType, *pIN_ActivateMouse, *pIN_DeactivateMouse, *pIN_MouseEvent, *pIN_ClearStates,
+         *pIN_Accumulate, *pCL_CreateMove, *pCL_IsThirdPerson, *pCL_GetCameraOffsets, *pFindKey, *pCamThink,
+         *pCalcRefdef;                                          /* 20 */
+    int (*pAddEntity)(int type, void *ent, const char *modelname);   /* 50 */
+    void *pCreateEntities, *pDrawNormalTriangles, *pDrawTransparentTriangles, *pStudioEvent; /* 54 */
+    void (*pPostRunCmd)(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 64 */
+    void (*pShutdown)(void);                                    /* 68 */
+    void *pTxferLocalOverrides, *pProcessPlayerState, *pTxferPredictionData, *pReadDemoBuffer,
+         *pConnectionlessPacket, *pGetHullBounds;               /* 6C */
+    void (*pHudFrame)(double time);                             /* 84 */
+    void *pKeyEvent, *pTempEntUpdate, *pGetUserEntity, *pVoiceStatus, *pDirectorMessage; /* 88 */
+    int (*pStudioInterface)(int version, void *ppinterface, void *pstudio);   /* 9C */
+    void *pChatInputPosition, *pGetPlayerTeam, *pClientFactory; /* A0 */
+} w51_cldll_func_t;
+GLOBAL(w51_cldll_func_t, cl_funcs);          /* 7D6CA0 */
+GLOBAL(int, g_bShutdownHook);                /* 55184C: the client DLL's functions are linked */
+GLOBAL(int, w51_cldll_551850);               /* 551850 */
+GLOBAL(int, w51_cldll_785794);               /* 785794 */
+GLOBAL(char, cl_enginefuncs[]);              /* 371610 (cl_enginefunc_t) */
+GLOBAL(char, g_clmove[]);                    /* 78A6E0 (playermove_t) */
+GLOBAL(float, w51_cl_lw_value);              /* 371C50: cl_lw's value */
+GLOBAL(int, cls_spectator);                  /* 78578C */
+GLOBAL(unsigned char *, cl_worldmodel);      /* 778A68 */
+GLOBAL(void *, pStudioAPI);                  /* 378C90 */
+GLOBAL(char, w51_studioapi_default[]);       /* 378C84 */
+GLOBAL(char, w51_studio_engine_api[]);       /* 378BD0 */
+GLOBAL(void *, r_righthand);                 /* 551ED8 */
+GLOBAL(w51_usermsg_t *, gClientUserMsgs);    /* 5518AC */
+GLOBAL(int, g_bLauncherUI);                  /* 551854 */
+GLOBAL(int, cls_demoplayback);               /* 785458 */
+GLOBAL(int, cl_weapons);                     /* 74A0E8 */
+GLOBAL(float, scr_fov_value);                /* 377668 */
+GLOBAL(void *, gpSprite);                    /* 551878 */
+GLOBAL(int, gCrosshair);                     /* 7D6170 */
+typedef void (*w51_hook378620_t)(void);
+GLOBAL(w51_hook378620_t, g_pfnHook378620);   /* 378620 */
+void NetAPI_CancelAllRequests(void);         /* 067C40 */
+void NetAPI_ClearResponses(void);            /* 067C70 */
+void SPR_Shutdown(void);                     /* 022C50 */
+void Cvar_RemoveHudCvars(void);              /* 042400 */
+void Cmd_RemoveMallocedCommands(int flag);   /* 03C990 (ebx = flag) */
+void CL_InitPlayerHulls(void);               /* 02B910 */
+int CL_IsDevOverviewMode(void);              /* 0335F0 */
+int PVSNode(void *node, const float *mins, const float *maxs);   /* 0779E0 */
+void CL_WriteDemoClientData(void *cdata);    /* 020490 */
+void Cvar_SetValue(const char *name, float value);               /* 0421F0 */
+int V_ScreenShake(const char *pszName, int iSize, void *pbuf);   /* 0B6460 */
+int V_ScreenFade(const char *pszName, int iSize, void *pbuf);    /* 0B6500 */
+/* the client DLL functions cl_funcs gets (cl_dll; addresses of the originals) */
+int Initialize(void *pEnginefuncs, int iVersion);                 /* 18B7A0 */
+int HUD_VidInit(void);                                            /* 18B7E0 */
+void HUD_Init(void);                                              /* 18B800 */
+int HUD_Redraw(float time, int intermission);                     /* 18B850 */
+int HUD_UpdateClientData(void *cdata, float time);                /* 18B870 */
+void HUD_Reset(void);                                             /* 18B890 */
+void HUD_PlayerMove(void *ppmove, int server);                    /* 18B700 */
+void HUD_PlayerMoveInit(void *ppmove);                            /* 18B6C0 */
+char HUD_PlayerMoveTexture(char *name);                           /* 18B6F0 */
+void ClientDLL_DeactivateMouse(void);                             /* 0ACF30 */
+void ClientDLL_ClearStates(void);                                 /* 0ACF50 */
+void CAM_Think(void);                                             /* 18BA60 */
+void HUD_Shutdown(void);                                          /* 18B830 */
+void HUD_DirectorMessage(int iSize, void *pbuf);                  /* 18B970 */
+void XUI_InGameDoNothing(void);   /* 1141E0 (every empty function) */
+void CL_CreateMove(float frametime, void *cmd, int active);
+int CL_IsThirdPerson(void);
+void CL_CameraOffset(float *ofs);
+void *KB_Find(const char *name);
+void V_CalcRefdef(void *pparams);
+int HUD_AddEntity(int type, void *ent, const char *modelname);
+void HUD_CreateEntities(void);
+void HUD_DrawNormalTriangles(void);
+void HUD_DrawTransparentTriangles(void);
+void HUD_StudioEvent(const void *event, const void *entity);
+void HUD_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed);
+void HUD_TxferLocalOverrides(void *state, const void *client);
+void HUD_ProcessPlayerState(void *dst, const void *src);
+void HUD_TxferPredictionData(void *ps, const void *pps, void *pcd, const void *ppcd, void *wd, const void *pwd);
+void Demo_ReadBuffer(int size, unsigned char *buffer);
+int HUD_ConnectionlessPacket(const void *net_from, const char *args, char *response_buffer, int *response_buffer_size);
+int HUD_GetHullBounds(int hullnumber, float *mins, float *maxs);
+void HUD_Frame(double time);
+int HUD_Key_Event(int down, int keynum, const char *pszCurrentBinding);
+void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, void *ppTempEntFree, void *ppTempEntActive,
+    int (*Callback_AddVisibleEntity)(void *pEntity), void (*Callback_TempEntPlaySound)(void *pTemp, float damp));
+int stub_PrecacheModel(const char *s);   /* 1A7550 (its code is HUD_GetUserEntity's) */
+void HUD_VoiceStatus(int entindex, int bTalking);
+int HUD_GetStudioModelInterface(int version, void *ppinterface, void *pstudio);
+void ClientDLL_Init(void);                                        /* 01C5D0 */
+void ClientDLL_LoadFuncs(void);                                   /* 01C6F0 */
+void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 01C8A0 (edx = runfuncs, ecx = random_seed) */
+int ClientDLL_AddEntity(int type, void *ent);                     /* 01C910 (edi = type, esi = ent) */
+void ClientDLL_Shutdown(void);                                    /* 01CA40 */
+void ClientDLL_HudVidInit(void);                                  /* 01CAC0 */
+void ClientDLL_HudInit(void);                                     /* 01CB40 */
+void ClientDLL_Frame(double time);                                /* 01CBD0 */
+void ClientDLL_UpdateClientData(void);                            /* 01CC10 */
+
+/* ---- SPR_GetList */
+GLOBAL(w51_hook2_t, engdst_pfnSPR_GetList);  /* 3784E8 */
+GLOBAL(w51_hook3_t, g_pfnLoadFileHook);      /* 3785FC (COM_LoadFile's hook) */
+GLOBAL(void *, loadcache);                   /* 747DA0 */
+GLOBAL(int, loadsize);                       /* 74852C */
+GLOBAL(void *, loadbuf);                     /* 748520 */
+typedef struct { char szName[64], szSprite[64]; int hspr, iRes; int left, right, top, bottom; } w51_client_sprite_t; /* 0x98 */
+long atol(const char *s);
+void *Hunk_Alloc(int size);                  /* 0C8EE0 (eax = size) */
+void *Hunk_TempAlloc(int size);              /* 0C8FA0 */
+void *Z_Malloc(int size);                    /* 0C8E90 (eax = size) */
+void *Cache_Alloc(void *c, int size);        /* 0C9130 (ebx = c, eax = size) */
+w51_client_sprite_t *SPR_GetList(char *psz, int *piCount);       /* 01CE10 */
+
+/* ---- LoadBMP8 (an 8-bit Windows bitmap from an open file) */
+void *memmove(void *d, const void *s, size_t n);
+void LoadBMP8(FileHandle_t file, unsigned char **ppbPalette, unsigned char **ppbBits, int *width, int *height); /* 01BBC0 (eax = ppbPalette) */
 #endif
