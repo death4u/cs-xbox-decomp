@@ -35,12 +35,12 @@
 #define MD5_Hash_File w24o_MD5_Hash_File
 #undef R_GetStudioBounds
 #define R_GetStudioBounds w24o_R_GetStudioBounds
-#undef COM_Munge2
-#define COM_Munge2 w24o_COM_Munge2
-#undef UI_LoadXPR
-#define UI_LoadXPR w24o_UI_LoadXPR
 #undef COM_Munge
 #define COM_Munge w24o_COM_Munge
+#undef UI_LoadXPR
+#define UI_LoadXPR w24o_UI_LoadXPR
+#undef COM_Munge2
+#define COM_Munge2 w24o_COM_Munge2
 #undef MSG_WriteString
 #define MSG_WriteString w24o_MSG_WriteString
 #undef COM_BinPrintf

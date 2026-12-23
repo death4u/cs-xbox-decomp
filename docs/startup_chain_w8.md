@@ -279,3 +279,23 @@ Test isolation: Host_Shutdown's test stubs w38's own DELTA_Clear* by symbol too 
 not yet: 046290 EV_PlaySound (next in the event API), 0465E0.. rest of the event API, 040330/040240 CRC32_ProcessBuffer, 041220 MD5Update, 041320 MD5Final,
 041400 MD5Transform, 041C70, DELTA 044FA0-0459F0/045DA0/045F70/046150, then 0x012000-0x024000 (DetailTexture 014040.., NewWater, R_DrawSurfaceVerticesUP 015BC0,
 profile save, sequence.c, STL) and the console area 040650.
+## w40: event API rest, crc.c / md5.c, delta.c rest, common.c file helpers (src/engine/cl_events_w40.c (ev_w40.h, client chain), common_w40.c, crc_w40.c, md5_w40.c (common_w40.h), delta_w40.c, filesys_w40.c (delta_w40.h; both on w38.h); tests/test_{cl_events,common,crc,delta}_w40.py; thunks tests/w40_thunks.py)
+done (all difftest-verified):
+- event API: 046290 EV_PlaySound (S_StartStaticSound ecx = name / S_StartDynamicSound ecx = origin), 0465E0 EV_PlaybackEvent (sic: args.entindex = flags, args.flags 0),
+  0466E0 EV_KillEvents, 0464F0 EV_PlayerTrace, 046590 EV_PrecacheEvent (returns ax only).
+- common.c: 040050 COM_Munge, 040140 COM_UnMunge, 040240 COM_Munge2, 040330 COM_UnMunge2, 040430 COM_Munge3, 040520 COM_UnMunge3 (eax = len; tables 3720E8/F8/372108;
+  byte-wise word access: callers pass unaligned buffers). w24 had COM_Munge/COM_Munge2 swapped (040050 is COM_Munge): fixed in cl_w24.h, cl_parse_w24.c, cl_main_w33.c,
+  w24_thunks.py (CL_Move and CL_SendConsistencyInfo use 040050, CL_RegisterResources 040240).
+  03F540 COM_LoadFile (hook 3785FC; inlined as COM_LoadFile_w40 by DELTA_Load, COM_LoadCacheFile 03F7B0, COM_LoadFileForMe 03FD30), 03F6D0 COM_FreeFile (hook 378604),
+  03F6F0 COM_CopyFileChunk, 03F300 va (sic: the 16 buffers are 16 bytes apart), 03F340 COM_WriteFile, 03F490 COM_ExpandFilename (esi), 03F500 COM_FileSize,
+  03FED0 COM_CompareFileTime, 03FF30 COM_GetGameDir, 03FF60 Auth_Init, 03FCA0 COM_Log (ecx = file, varargs), 03D9F0 COM_SizeofResourceList (edi, ebx; Xbox resource_t: pNext at +80),
+  03FA70 COM_ListMaps, 046870 FS_Open (edx = options), 046890 FS_Close (edx), 0468A0 FS_FPrintf (IFileSystem +60 is a cdecl varargs member; the text is passed as format, sic).
+- crc.c: 040F20 CRC32_ProcessBuffer, 041120 COM_BlockSequenceCRCByte (edx = length, ecx = sequence). md5.c: 041220 MD5Update (eax = data), 041320 MD5Final (eax, ebx;
+  clears only 4 bytes of ctx, sic), 041400 MD5Transform (eax = in), 041C70 MD5_Hash_File (edx = name; ends with the file cache's slot +24).
+- delta.c: 043E50 DELTA_FindFieldIndex, 043F80 DELTA_TestDelta, 044FA0 DELTA_LookupEncoder (ecx), 045020 DELTA_BuildFromLinks, 045140 DELTA_FindOffset,
+  0451E0 DELTA_ParseType (ebx), 045440 DELTA_ParseField (eax = link, esi = pstream), 045670 DELTA_FreeDescription (esi), 0457B0 DELTA_FindDefinition (ecx),
+  045840 DELTA_SkipDescription (edi), 0458D0 DELTA_ParseOneField (eax), 0459F0 DELTA_ParseDescription, 045DA0 DELTA_Load, 045F70 DELTA_RegisterDescription (eax; the Xbox build
+  registers only the name), 046150 DELTA_PrintStats (eax, edi); 0460F0 DELTA_ClearStats_f and 0461B0 DELTA_DumpStats_f (not in functions.tsv: Ghidra missed them).
+Not functions: 03D950 (SEH funclet of 03D620), 03E570 (the body of MSG_ReadBits 03E560), 046830 (tail of 046770), 040310/04033C/040620 (pieces of the munge code).
+not yet in w40's range: the console 040720-040CE0 (040790 Con_Printf ...), draw/wad 042DC0-043BA0, 03B2A0-03B8A0, 03D470-03D620, 046970-046F40 (VGui?/key binding?),
+then 0x012000-0x024000 (DetailTexture 014040.., NewWater, 015BC0 R_DrawSurfaceVerticesUP, profile save, sequence.c, STL, client callbacks) and 0x058000-0x066000.

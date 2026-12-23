@@ -58,7 +58,7 @@ GLOBAL(consistency_t, cl_consistency_list[512]); /* 77322C */
 #define clc_fileconsistency 7
 int MD5_Hash_File(byte digest[16], const char *filename, int usefopen, int seed); /* 041C70 (edx = filename) */
 int R_GetStudioBounds(const char *filename, float *mins, float *maxs); /* 092880 (ecx = filename) */
-void COM_Munge2(byte *data, int len, int seq); /* 040050 (eax = len) */
+void COM_Munge(byte *data, int len, int seq); /* 040050 (eax = len) */
 void CL_SendConsistencyInfo(sizebuf_t *msg);
 /* CL_RegisterResources */
 void Unk_0C3B10(void);                    /* 0C3B10 (world setup after a map's resources: decals, spawn points) */
@@ -67,7 +67,7 @@ void Unk_04F8D0(void);                    /* 04F8D0 */
 void Unk_033A50(void);                    /* 033A50 */
 GLOBAL(int, cl_551D9C);                   /* 551D9C */
 GLOBAL(model_t *, cl_worldmodel);         /* 778A68 */
-void COM_Munge(byte *data, int len, int seq); /* 040240 (eax = len) */
+void COM_Munge2(byte *data, int len, int seq); /* 040240 (eax = len) */
 void MSG_WriteString(sizebuf_t *sb, const char *s); /* 03E030 (ecx = sb, esi = s) */
 void CL_RegisterResources(sizebuf_t *msg);
 /* CL_BatchUploadRequest */

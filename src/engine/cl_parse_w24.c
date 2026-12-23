@@ -57,7 +57,7 @@ void CL_SendConsistencyInfo(sizebuf_t *msg)
     MSG_EndBitWritingInline();
     length = msg->cursize - start - 2;
     *(short *)(msg->data + start) = length;
-    COM_Munge2(msg->data + start + 2, length, cl_servercount);
+    COM_Munge(msg->data + start + 2, length, cl_servercount);   /* 040050 (w40: was misnamed COM_Munge2) */
 }
 
 /* 02D350: CL_RegisterResources (eax = msg) - all resources are on hand: set up the world model and ask for spawn */
@@ -89,7 +89,7 @@ void CL_RegisterResources(sizebuf_t *msg)
     if (!cls_td_unk[0]) {
         crc = cl_77F7C0;   /* cl.mapCRC */
         *(byte *)SZ_GetSpace(msg, 1) = clc_stringcmd;
-        COM_Munge((byte *)&crc, 4, (-1 - cl_servercount) & 0xFF);
+        COM_Munge2((byte *)&crc, 4, (-1 - cl_servercount) & 0xFF);
         MSG_WriteString(msg, va("spawn %i %i", cl_servercount, crc));
     }
     Unk_033A50();
