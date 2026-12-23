@@ -73,3 +73,48 @@ CASES += [
     dict(orig=0x049EC0, new='CalcSurfaceExtents', args=_extents, out=[(AUX + 0x7000, 0x5C, 'bytes'), logout(4)], n=500, run=run),
     dict(orig=0x04A0A0, new='Mod_LoadFaces', args=_faces, orig_regs={'eax': 0}, out=OUT(), n=300, run=run),
 ]
+NODES, LEAFS, MARKS, VIS = AUX + 0x8000, AUX + 0xA000, AUX + 0xC000, AUX + 0xD000
+def _leafs(r, u):
+    _base(r, u); wr(u, MOD + 0xC8, 'iI', 10, MARKS); wr(u, MOD + 0x178, 'I', r.choice([0, VIS])); n = r.randrange(0, 20)
+    d = b''.join(struct.pack('<ii6hHH4B', r.choice([-1, -2, -3]), r.choice([-1, r.randrange(0, 100)]), *[r.randrange(-4096, 4096) for _ in range(6)],
+                             r.randrange(65536), r.randrange(65536), *[r.randrange(256) for _ in range(4)]) for _ in range(n))
+    return [lump(r, u, d, 28)]
+def _nodes(r, u):
+    _base(r, u); wr(u, MOD + 0x80, 'iI', 10, PLANES); n = r.randrange(1, 20); nl = 10
+    wr(u, MOD + 0x88, 'iI', nl, LEAFS)
+    for i in range(nl): wr(u, LEAFS + 0x3C * i, 'i', -1 - (i % 3))
+    d = b''
+    for i in range(n):
+        ch = [r.randrange(i + 1, n) if i + 1 < n and r.random() < 0.6 else -1 - r.randrange(nl) for _ in range(2)]
+        d += struct.pack('<ihh6hHH', r.randrange(10), *ch, *[r.randrange(-4096, 4096) for _ in range(6)], r.randrange(65536), r.randrange(65536))
+    return [lump(r, u, d, 24)]
+def _clipnodes(r, u):
+    _base(r, u); wr(u, MOD + 0x80, 'iI', 10, PLANES); n = r.randrange(0, 30)
+    return [lump(r, u, b''.join(struct.pack('<ihh', r.randrange(10), r.randrange(-3, 30), r.randrange(-3, 30)) for _ in range(n)), 8)]
+def _hull0(r, u):
+    _base(r, u); n = r.randrange(0, 20); wr(u, MOD + 0x80, 'iI', 10, PLANES); wr(u, MOD + 0xA0, 'iI', n, NODES)
+    for i in range(10): wr(u, LEAFS + 0x3C * i, 'i', -1 - (i % 3))
+    for i in range(n):
+        ch = [NODES + 0x34 * r.randrange(i + 1, n) if i + 1 < n and r.random() < 0.6 else LEAFS + 0x3C * r.randrange(10) for _ in range(2)]
+        u.mem_write(NODES + 0x34 * i, struct.pack('<ii6fII2I', r.randrange(0, 5), 0, *[0.0] * 6, 0, PLANES + 0x14 * r.randrange(10), *ch))
+    return []
+def _marks(r, u):
+    _base(r, u, 0); wr(u, MOD + 0xB0, 'iI', 30, AUX); n = r.randrange(0, 40)
+    return [lump(r, u, struct.pack('<%dh' % n, *[r.randrange(-5, 31) if r.random() < 0.1 else r.randrange(30) for _ in range(n)]), 2)]
+CASES += [
+    dict(orig=0x04A490, new='Mod_LoadLeafs', args=_leafs, orig_regs={'eax': 0}, out=OUT(), n=200, run=run),
+    dict(orig=0x04A2D0, new='Mod_LoadNodes', args=_nodes, orig_regs={'eax': 0}, out=OUT() + [(LEAFS, 0x3C * 10, 'bytes')], n=200, run=run),
+    dict(orig=0x04A600, new='Mod_LoadClipnodes', args=_clipnodes, orig_regs={'eax': 0}, out=OUT(), n=100, run=run),
+    dict(orig=0x04A7B0, new='Mod_MakeHull0', args=_hull0, out=OUT(), n=200, run=run),
+    dict(orig=0x04A8E0, new='Mod_LoadMarksurfaces', args=_marks, orig_regs={'eax': 0}, out=OUT(), n=200, run=run),
+]
+from w3lib import ftramp, FT_O, OUTF
+def _radius(r, u):
+    ftramp(u, 0x04AB70, 'RadiusFromBounds'); a = AUX
+    wr(u, a, '6f', *[r.choice([rf(r), 0.0, -0.0, 1e30]) for _ in range(6)]); return [a, a + 12]
+def _setparent(r, u):
+    _hull0(r, u); return [NODES, r.choice([0, AUX])]
+CASES += [
+    dict(orig=FT_O, new='w3_ftramp', args=_radius, orig_regs={'edx': 0, 'ecx': 1}, out=[(OUTF, 4, 'bytes')], n=200),
+    dict(orig=0x04A2A0, new='Mod_SetParent', args=_setparent, out=[(NODES, 0x34 * 20, 'bytes'), (LEAFS, 0x3C * 10, 'bytes')], n=100, run=run),
+]
