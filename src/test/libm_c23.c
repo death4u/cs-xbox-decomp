@@ -4,3 +4,5 @@ double pow(double x, double y) { double r; __asm__("call *%3" : "=t"(r) : "0"(y)
 long double sinl(long double x) { __asm__("fsin" : "+t"(x)); return x; }
 long double cosl(long double x) { __asm__("fcos" : "+t"(x)); return x; }
 long double sqrtl(long double x) { __asm__("fsqrt" : "+t"(x)); return x; }
+long double atan2l(long double y, long double x) { long double r; __asm__("fpatan" : "=t"(r) : "0"(x), "u"(y) : "st(1)"); return r; }
+long double fmodl(long double x, long double y) { __asm__("1: fprem; fnstsw %%ax; sahf; jp 1b" : "+t"(x) : "u"(y) : "ax", "cc"); return x; }

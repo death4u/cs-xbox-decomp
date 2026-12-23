@@ -23,6 +23,7 @@ def _put(e, a, tab, slot):
         if n == 'RandomLong': d = lambda a: e.rs.randint(c2lib._s(a[0]), max(c2lib._s(a[0]), c2lib._s(a[1])))
         if r == 's': d = lambda a: e.late('es', '')
         e.mc.act[f] = e._mk('cl.' + n, r, [('s', t) for t in at], 'c', None, d)
+clput = _put
 FAKE_CL = c2lib.FAKE + 0xB000             # slots B00-D10 of the fakes
 def cl(e):
     """install the client engine tables; call first in a setup"""

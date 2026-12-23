@@ -4,6 +4,7 @@
 #include "weapons_c2.h"
 #include "netstate_c2.h"
 typedef struct { int down[2]; int state; } kbutton_t;       /* key numbers holding the button down; bit 0 down, 1 impulse down, 2 impulse up */
+typedef unsigned char bool_t;
 typedef struct kblist_s { struct kblist_s *next; kbutton_t *pkey; char name[32]; } kblist_t;
 typedef struct { int _x0, _x4; long long start, elapsed; int running; } stopwatch_t;
 typedef struct { byte mouthopen, sndcount; int sndavg; } mouth_t;
@@ -35,8 +36,9 @@ typedef struct cl_entity_s {
     float syncbase;                          /* 718 */
     int visframe;                            /* 71C */
     struct { unsigned r, g, b, a; } cvFloorColor;   /* 720 */
+    int xbox[7];                             /* 730: used by the renderer only */
 } cl_entity_t;
-_Static_assert(__builtin_offsetof(cl_entity_t, curstate) == 0x1FE && __builtin_offsetof(cl_entity_t, ph) == 0x300 && __builtin_offsetof(cl_entity_t, latched) == 0x688 && __builtin_offsetof(cl_entity_t, origin) == 0x6C0 && __builtin_offsetof(cl_entity_t, model) == 0x70C, "cl_entity_t");
+_Static_assert(__builtin_offsetof(cl_entity_t, curstate) == 0x1FE && __builtin_offsetof(cl_entity_t, ph) == 0x300 && __builtin_offsetof(cl_entity_t, latched) == 0x688 && __builtin_offsetof(cl_entity_t, origin) == 0x6C0 && __builtin_offsetof(cl_entity_t, model) == 0x70C && sizeof(cl_entity_t) == 0x74C, "cl_entity_t");
 typedef struct { vec3_t normal; float dist; } pmplane_t;
 typedef struct pmtrace_s {
     int allsolid, startsolid, inopen, inwater;
@@ -245,7 +247,7 @@ GLOBAL(int, g_iUser3);                       /* 548738 */
 GLOBAL(int, g_iTeamNumber);                  /* 548740 */
 GLOBAL(CHud, gHUD);                          /* 5623D0 */
 GLOBAL(extra_player_info_t, g_PlayerExtraInfo[]);   /* 57E978 */
-long double sinl(long double); long double cosl(long double); long double sqrtl(long double);
+long double sinl(long double); long double cosl(long double); long double sqrtl(long double); long double atan2l(long double, long double); long double fmodl(long double, long double);
 /* input.cpp */
 void KeyDown(kbutton_t *b); void KeyUp(kbutton_t *b);
 float CL_KeyState(kbutton_t *key);

@@ -601,3 +601,21 @@ class IVoiceStatusHelper
 virtual IVoiceStatusHelper 2 v UpdateCursorState
 class Deletable
 virtual Deletable 0 p ScalarDeletingDtor i
+class CStudioModelRenderer
+virtual CStudioModelRenderer 4 p StudioGetAnim p p
+virtual CStudioModelRenderer 5 v StudioSetUpTransform i
+virtual CStudioModelRenderer 6 v StudioSetupBones
+virtual CStudioModelRenderer 7 v StudioCalcAttachments
+virtual CStudioModelRenderer 8 v StudioSaveBones
+virtual CStudioModelRenderer 9 v StudioMergeBones p
+virtual CStudioModelRenderer 11 f StudioEstimateFrame p
+virtual CStudioModelRenderer 12 v StudioFxTransform p p
+virtual CStudioModelRenderer 13 v StudioSlerpBones p p p p f
+virtual CStudioModelRenderer 18 v StudioCalcRotations p p p p f
+virtual CStudioModelRenderer 19 v StudioRenderModel
+virtual CStudioModelRenderer 23 v StudioPlayerBlend p o p
+virtual CStudioModelRenderer 24 v StudioEstimateGait p
+virtual CStudioModelRenderer 25 v StudioProcessGait p
+virtual CStudioModelRenderer 26 i _StudioDrawPlayer i p
+virtual CStudioModelRenderer 27 v CalculateYawBlend p
+virtual CStudioModelRenderer 28 v CalculatePitchBlend p

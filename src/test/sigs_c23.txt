@@ -793,7 +793,7 @@
 03CA10 Cmd_ExecuteString v c s:s:text eax:i:src
 200E2C QueryPerformanceCounter i r s:o:count
 190CF0 XGBuffer_Release i c esi:p:self
-190D20 CStudioModelRenderer_dtor v c eax:p:self
+190D20 CStudioModelRenderer_dtor p c eax:p:self
 190D30 CGameStudioModelRenderer_ctor p c eax:p:self
 190D50 CGameStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
 1CF590 CStudioModelRenderer_ctor p c eax:p:self
@@ -803,3 +803,29 @@
 18F5E0 HUD_DrawTransparentTriangles v c
 1AA5F0 CHudSpectator_DrawOverview v c eax:p:self
 1CD830 CEnvironment_Update v c eax:p:self
+190D80 CGameStudioModelRenderer_StudioSetupBones v r ecx:p:self
+191CE0 CGameStudioModelRenderer_StudioEstimateGait v r ecx:p:self s:p:pplayer
+191F70 CGameStudioModelRenderer_StudioPlayerBlend v r ecx:p:self s:p:pseqdesc s:p:pBlend s:p:pPitch
+192000 CGameStudioModelRenderer_CalculatePitchBlend v r ecx:p:self s:p:pplayer
+192080 CGameStudioModelRenderer_CalculateYawBlend v r ecx:p:self s:p:pplayer
+192200 CGameStudioModelRenderer_StudioProcessGait v r ecx:p:self s:p:pplayer
+192300 CGameStudioModelRenderer_SavePlayerState v r s:p:pplayer
+1923F0 ClientGetSequenceInfo v c ecx:p:pstudiohdr eax:p:pev esi:p:pflFrameRate edx:p:pflGroundSpeed
+192490 StudioFrameAdvance f c esi:p:st s:f:framerate s:f:flInterval
+192590 CGameStudioModelRenderer_SetupClientAnimation v r s:p:pplayer
+192820 CGameStudioModelRenderer_RestorePlayerState v r s:p:pplayer
+1929D0 CGameStudioModelRenderer_StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+192A40 WeaponHasAttachments b c eax:p:pplayer
+192A70 CGameStudioModelRenderer__StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+193390 cl_entity_Copy p c esi:p:dst edi:p:src
+193630 entity_state_Copy v c eax:p:dst ecx:p:src
+1938F0 CGameStudioModelRenderer_CachePlayerBoneIndices v c ebx:p:self
+1939F0 CGameStudioModelRenderer_GetPlayerBoneWorldPosition b r eax:p:self s:i:whichBone esi:o:pos
+193A50 CGameStudioModelRenderer_StudioFxTransform v r ecx:p:self s:p:ent s:p:transform
+193BC0 R_StudioDrawPlayer i c s:i:flags s:p:pplayer
+193BE0 R_StudioDrawModel i c s:i:flags
+193BF0 HUD_GetStudioModelInterface i c s:i:version s:p:ppinterface s:p:pstudio
+1D0760 CStudioModelRenderer_StudioSetupBones v r ecx:p:self
+1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
+1CF510 CStudioModelRenderer_Init v r ecx:p:self
+089600 R_DrawShadowQuad v c s:v:p1 s:v:p2 s:v:p3 s:v:p4 eax:h:modelindex
