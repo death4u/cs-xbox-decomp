@@ -156,3 +156,76 @@ void R_DrawEntitiesOnList(void)
         R_DrawSpriteModel(r_currententity);
     }
 }
+
+/* 04D300: R_DrawViewModel: the weapon in a third of the depth range; studio view models animate from the weapon's
+ * start time with the player's colours, alias ones get R_LightPoint plus the dynamic lights.  Otherwise only the light
+ * level under the view model is updated (the HUD's light meter) */
+void R_DrawViewModel(void)
+{
+    float lightvec[3] = { -1, 0, 0 };
+    colorVec c;
+    int j, lnum;
+    dlight_t *dl;
+    vec3_t dist;
+    xreal add;
+    byte *pi;
+
+    r_currententity = &cl_viewent;
+    if (r_drawviewmodel.value == 0 || (cl_funcs_CL_IsThirdPerson && cl_funcs_CL_IsThirdPerson())
+        || chase_active.value != 0 || envmap || r_drawentities.value == 0 || cl_stats_health <= 0
+        || !r_currententity->model || cl_viewentity > cl_maxclients) {
+        c = R_LightPoint(r_currententity->origin);
+        cl_light_level = (c.r + c.g + c.b) / 3;
+        return;
+    }
+
+    /* hack the depth range to prevent view model from poking into walls */
+    qglDepthRange(gldepthmin, (gldepthmax - gldepthmin) * 0.3 + gldepthmin);
+    R_Clear();
+    switch (r_currententity->model->type) {
+    case mod_brush:
+        R_DrawBrushModel(r_currententity);
+        break;
+    case mod_alias:
+        c = R_LightPoint(r_currententity->origin);
+        j = (c.r + c.g + c.b) / 3;
+        if (j < 24)
+            j = 24;   /* always give some light on gun */
+        ambientlight = j;
+        shadelight = j;
+        /* add dynamic lights */
+        for (lnum = 0; lnum < MAX_DLIGHTS; lnum++) {
+            dl = &cl_dlights[lnum];
+            if (dl->radius == 0 || dl->die < cl_time)
+                continue;
+            dist[0] = r_currententity->origin[0] - dl->origin[0];
+            dist[1] = r_currententity->origin[1] - dl->origin[1];
+            dist[2] = r_currententity->origin[2] - dl->origin[2];
+            add = dl->radius - Length(dist);
+            if (add > 0)
+                ambientlight = Q_ftol(ambientlight + add);
+        }
+        if (ambientlight > 128)
+            ambientlight = 128;
+        if (ambientlight + j > 192)
+            shadelight = 192 - ambientlight;
+        plightvec = lightvec;
+        R_DrawAliasModel(r_currententity);
+        break;
+    case mod_studio:
+        if (cl_weaponstarttime == 0)
+            cl_weaponstarttime = cl_time;
+        r_currententity->curstate.sequence = cl_weaponsequence;
+        r_currententity->curstate.frame = 0;
+        r_currententity->curstate.framerate = 1;
+        r_currententity->curstate.animtime = cl_weaponstarttime;
+        pi = cl_playerinfo + cl_playernum * PLAYERINFO_SIZE;
+        r_currententity->curstate.colormap = *(unsigned short *)(pi + 0x170) & 0xFF;
+        r_currententity->curstate.colormap = (pi[0x174] << 8) | (*(unsigned short *)(pi + 0x170) & 0xFF);
+        cl_light_level = 128;
+        pStudioAPI->StudioDrawModel(STUDIO_RENDER);
+        break;
+    }
+    qglDepthRange(gldepthmin, gldepthmax);
+    qglTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE_F);
+}

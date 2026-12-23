@@ -88,6 +88,23 @@ GLOBAL(vec3_t, r_entorigin);                /* 6E8770 */
 #define STUDIO_RENDER 1
 #define STUDIO_EVENTS 2
 
+GLOBAL(cvar_t, r_drawviewmodel);           /* 3772BC */
+GLOBAL(cl_entity_t, cl_viewent);            /* 778A78: the view model */
+GLOBAL(int, cl_viewentity);                 /* 778A64 */
+GLOBAL(int, cl_stats_health);               /* 74A068 */
+GLOBAL(int, cl_light_level);                /* 74A278 */
+GLOBAL(float, cl_weaponstarttime);          /* 7791E0 */
+GLOBAL(byte, cl_weaponsequence);            /* 7791E4 */
+GLOBAL(int, cl_playernum);                  /* 771224 */
+GLOBAL(byte, cl_playerinfo[]);              /* 7791F0: player_info_t (0x24C; topcolor at +170, bottomcolor at +174) */
+#define PLAYERINFO_SIZE 0x24C
+typedef int (*intfunc_t)(void);
+GLOBAL(intfunc_t, cl_funcs_CL_IsThirdPerson);   /* 7D6CDC */
+GLOBAL(int, ambientlight);                  /* 6E7B00 */
+GLOBAL(int, shadelight);                    /* 6E7B04 */
+GLOBAL(float *, plightvec);                 /* 6E7B14 */
+#define GL_MODULATE_F 8448.0f
+
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
 void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range: D3D device's view x projection, inverted, into 553160) */
@@ -97,7 +114,9 @@ void R_MarkLeaves(void);                          /* 052380 */
 void R_AddTEntity(cl_entity_t *e);                /* 093340 (edi = e; second chat's range) */
 void R_DrawBrushModel(cl_entity_t *e);            /* 051900 */
 void R_DrawSpriteModel(cl_entity_t *e);           /* 04C570 */
-void R_DrawWorld(void);                           /* 0521B0 */
+void R_DrawWorld(void);
+void R_DrawAliasModel(cl_entity_t *e);            /* 04CBD0 */
+xreal Length(const float *v);                     /* 1BA770 (eax = v; pm_math_w2.c) */                           /* 0521B0 */
 void R_DrawEntitiesOnList(void);                  /* 04D0D0 */
 void R_DrawViewModel(void);                       /* 04D300 */
 void R_PreDrawViewModel(void);                    /* 04D650 */

@@ -14,13 +14,14 @@ T = [
     ('D3DDevice_SetRenderState_Simple', 0x3042E0, ['ecx', 'edx'], False),
     ('Timer_GetSeconds', 0x0C82E0, ['esi'], False),
     ('R_AddTEntity', 0x093340, ['edi'], False),
+    ('R_LightPoint', 0x04BF10, ['esi', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w25.ld as w25o_NAME)
 CDECL = ['D3D_UpdateViewProjInverse', 'R_SetupFrame', 'R_SetFrustum', 'R_RenderFinalFog',
          'R_DrawTEntitiesOnList', 'R_RenderDlights', 'R_Clear']
 # own functions the drivers in gl_rview_w25.c call: originals in the test (the defining file sets W25_DEFINES_NAME)
 FORCE = ['R_SetupGL', 'R_DrawEntitiesOnList', 'R_DrawViewModel', 'R_PreDrawViewModel', 'R_PolyBlend', 'R_RenderScene',
-         'R_DrawSpriteModel', 'R_DrawBrushModel', 'R_DrawParticles', 'R_DrawWorld', 'R_MarkLeaves']
+         'R_DrawSpriteModel', 'R_DrawBrushModel', 'R_DrawParticles', 'R_DrawWorld', 'R_MarkLeaves', 'R_DrawAliasModel']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w25.c', 'w') as f:

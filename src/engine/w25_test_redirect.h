@@ -14,6 +14,8 @@
 #define Timer_GetSeconds w25o_Timer_GetSeconds
 #undef R_AddTEntity
 #define R_AddTEntity w25o_R_AddTEntity
+#undef R_LightPoint
+#define R_LightPoint w25o_R_LightPoint
 #undef D3D_UpdateViewProjInverse
 #define D3D_UpdateViewProjInverse w25o_D3D_UpdateViewProjInverse
 #undef R_SetupFrame
@@ -71,5 +73,9 @@
 #ifndef W25_DEFINES_R_MarkLeaves
 #undef R_MarkLeaves
 #define R_MarkLeaves w25o_R_MarkLeaves
+#endif
+#ifndef W25_DEFINES_R_DrawAliasModel
+#undef R_DrawAliasModel
+#define R_DrawAliasModel w25o_R_DrawAliasModel
 #endif
 #endif

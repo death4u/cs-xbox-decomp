@@ -105,3 +105,37 @@ def _entlist(r, u):
 CASES += [
     dict(orig=0x04D0D0, new='R_DrawEntitiesOnList', args=_entlist, out=[(HIST, 0x100, 'bytes'), (0x69DFA0, 4, 'bytes'), (0x6E8770, 12, 'bytes'), (0x6E7FA4, 4, 'bytes'), logout(0x40)], n=1500),
 ]
+VIEWENT = 0x778A78
+def lpfn(r):
+    def f(uc, regs, esp):
+        uc.mem_write(regs['esi'], struct.pack('<4I', *[r.choice([0, 10, 255, r.randrange(256)]) for _ in range(3)], 77))
+        return regs['esi']
+    return f
+def _viewmodel(r, u):
+    s = Stubs(u); qgl(s, u, ['glDepthRange', 'glTexEnvf'])
+    s.add(0x04BF10, ['eax'], fn=lpfn(r)); s.add(0x04E4C0, fn=histfn); s.add(0x051900, ['s0'], fn=histfn); s.add(0x04CBD0, ['s0'], fn=histfn)
+    s.add(PFAKE, ['s0'], fn=histfn); s.add(PFAKE + 0x10, [], eax=r.choice([0, 1]))
+    wr(u, PFAKE + 0x100, 'III', 1, PFAKE, PFAKE); wr(u, 0x378C90, 'I', PFAKE + 0x100)
+    u.mem_write(HIST, b'\0' * 0x100)
+    for k in range(4): wr(u, MODELS + 0x50 * k + 0x44, 'i', k)
+    wr(u, 0x7D6CDC, 'I', r.choice([0, 0, PFAKE + 0x10]))
+    def cv(a, *v): wr(u, a + 0xC, 'f', r.choice(v))
+    cv(0x3772BC, 1.0, 1.0, 1.0, 0.0); cv(0x3718D8, 0.0, 0.0, 0.0, 1.0); cv(0x3772A8, 1.0, 1.0, 1.0, 0.0)
+    wr(u, 0x6E7ACC, 'i', r.choice([0, 0, 0, 1])); wr(u, 0x74A068, 'i', r.choice([100, 100, 1, 0, -5]))
+    wr(u, VIEWENT + 0x70C, 'I', r.choice([0] + [MODELS + 0x50 * k for k in (0, 1, 2, 2, 2, 3, 3)]))
+    wr(u, 0x778A5C, 'i', r.choice([1, 16])); wr(u, 0x778A64, 'i', r.choice([1, 1, 2, 17]))
+    wr(u, 0x6CE1F8, 'f', r.choice([0.0, 0.5, rf(r, 0, 1)])); wr(u, 0x6CE200, 'f', r.choice([1.0, 0.5, rf(r, 0, 1)]))
+    vec(u, VIEWENT + 0x6C0, *[rf(r, -500, 500) for _ in range(3)])
+    for i in range(32):
+        a = 0x780DE0 + 0x28 * i
+        vec(u, a, *[rf(r, -600, 600) for _ in range(3)]); wr(u, a + 12, 'f', r.choice([0.0, rf(r, 0, 400), rf(r, 0, 2000)]))
+        wr(u, a + 0x14, 'f', r.choice([0.0, 100.0, 99.0, 101.0]))
+    wr(u, 0x74A290, 'd', 100.0)
+    wr(u, 0x7791E0, 'f', r.choice([0.0, 50.0])); wr(u, 0x7791E4, 'B', r.randrange(256)); wr(u, 0x771224, 'i', r.randrange(17))
+    for i in range(17): wr(u, 0x7791F0 + 0x24C * i + 0x170, 'II', r.randrange(1 << 32), r.randrange(1 << 32))
+    for o in (0x203, 0x20E, 0x21E, 0x22E, 0x232): wr(u, VIEWENT + o, 'I', 0x55555555)
+    wr(u, 0x6E7B00, 'ii', 3, 4); wr(u, 0x74A278, 'i', 5); wr(u, 0x6E7B14, 'I', 0)
+    return []
+VMOUT = [(HIST, 0x100, 'bytes'), (0x6E7FA4, 4, 'bytes'), (0x74A278, 4, 'bytes'), (0x6E7B00, 8, 'bytes'), (0x7791E0, 4, 'bytes'),
+         (VIEWENT + 0x1FE, 0x40, 'bytes'), logout(0x20)]
+CASES += [dict(orig=0x04D300, new='R_DrawViewModel', args=_viewmodel, out=VMOUT, n=2000)]
