@@ -291,7 +291,7 @@ void CL_CheckForResend(void);                          /* 0298F0 */
 void CL_297D0(void);                                   /* 0297D0 */
 int CL_2E230(void);                                    /* 02E230 */
 void CL_UpdateFade(void);                              /* 0269E0 */
-void CL_B70D0(void);                                   /* 0B70D0 */
+void Auth_ClientFrame(void);                                   /* 0B70D0 */
 void Host_5D280(void);                                 /* 05D280 */
 void S_Update_33B10(void);                             /* 033B10 */
 void SCR_UpdateScreen(int x);                          /* 055E10 */

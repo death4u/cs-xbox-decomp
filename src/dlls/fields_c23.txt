@@ -1107,3 +1107,41 @@ virtual CMenuPanel 128 v Open
 virtual CMenuPanel 129 v Close
 virtual CMenuPanel 132 v Update
 virtual CMenuPanel 133 v Initialize
+# engine: the surface VGUI draws on (GoldSrc vgui_EngineSurface.cpp, vgui_EngineSurfaceWrap.cpp)
+class EngineSurface
+  0x0 void **vtbl
+  0x4 int m_x4
+  0x8 int _drawColor[4]
+  0x18 int _drawTextColor[4]
+  0x28 int _drawTextPos[2]
+class EngineSurfaceWrap : SurfaceBase
+  0x24 BitmapTGA *_emulatedMouse
+  0x28 EngineSurface *_engineSurface
+  0x2C unsigned char _cursorLocked
+virtual EngineSurface 0 p DeletingDestructor i
+virtual EngineSurface 1 v pushMakeCurrent p p p b
+virtual EngineSurface 2 v popMakeCurrent
+virtual EngineSurface 3 v drawFilledRect i i i i
+virtual EngineSurface 4 v drawOutlinedRect i i i i
+virtual EngineSurface 5 v drawLine i i i i
+virtual EngineSurface 6 v drawPolyLine p i
+virtual EngineSurface 7 v drawSetTextureRGBA i p i i i
+virtual EngineSurface 8 v drawSetTexture i
+virtual EngineSurface 9 v drawTexturedRect i i i i
+virtual EngineSurface 10 i createNewTextureID
+virtual EngineSurface 11 v drawSetColor i i i i
+virtual EngineSurface 12 v drawSetTextColor i i i i
+virtual EngineSurface 13 v drawSetTextPos i i
+virtual EngineSurface 14 v drawGetTextPos o o
+virtual EngineSurface 15 v drawPrintChar i i i i f f f f
+virtual EngineSurface 16 v drawSetTextureFile i s i b
+virtual EngineSurface 17 v drawGetTextureSize i o o
+virtual EngineSurface 18 b isTextureIDValid i
+virtual EngineSurface 19 v drawUpdateRegionTextureRGBA i i i p i i
+virtual EngineSurface 20 v drawFlushText
+virtual EngineSurfaceWrap 35 v lockCursor
+virtual EngineSurfaceWrap 36 v unlockCursor
+virtual EngineSurfaceWrap 37 v drawLine i i i i
+virtual EngineSurfaceWrap 38 v drawPolyLine p i
+virtual EngineSurfaceWrap 39 v drawGetTextPos o o
+virtual EngineSurfaceWrap 40 v drawPrintChar i i i i f f f f

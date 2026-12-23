@@ -1162,7 +1162,7 @@
 0C78A0 CXBPackedResource_Destroy v c esi:p:self
 072490 GL_AttachXboxTexture v c eax:p:resource s:p:tag
 072560 GL_DetachXboxTexture v c s:s:name
-0B1390 X_GpuMemAlloc v c s:p:memory s:s:file edx:i:line ecx:i:category ebx:i:size
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
 0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
 0C4AC0 ExportPrecacheList_Construct p r s:p:self
 0C51B0 ExportPrecacheList_Destruct v r s:p:self

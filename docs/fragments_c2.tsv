@@ -45,3 +45,5 @@ address	function	name	reason	evidence
 0AC222	0AC190	Con_SafePrintf	tail	0AC1CB je 0AC222: stack check, add esp, ret of 0AC190; all of it run by test_sys_dll_c22.py
 0AFC47	0AFC00	Sys_CheckMMX	exception handler	only referred to by the SEH scope table at 366074; the CPU is known, the handlers never run
 0AFC77	0AFC00	Sys_CheckMMX	exception handler	only referred to by the SEH scope table at 366074, with the common end of 0AFC00
+0B53DE	0B53A0	VGui_LoadBMP	part of the function	straight-line code after the test of the file type (0B53DC jumps over it to 0B5498); covered by test_vgui_surface_c23.py; the call Ghidra saw at 0C89F1 is the middle of another instruction
+0B85C9	0B8240	SV_SingleClipMoveToEntity	second part of the function	0B8240 runs without a break into 0B85C9 (its 905 bytes end there) and the ret at 0B871E ends it; no call goes to 0B85C9 (1326DC is the middle of an instruction); part of SV_SingleClipMoveToEntity in src/engine/world_w1.c
