@@ -240,3 +240,113 @@ void XGLAPI glColor4fv(const float *v)
     xgl_color[2] = v[2];
     xgl_color[3] = v[3];
 }
+
+/* 0707F0: glDepthRange - D3D: D3DDevice_SetViewport with the device's viewport and MinZ = (n + f) * -1 / (f - n),
+ * MaxZ = ((n + f) - 2) * -1 / (f - n) (as the Xbox layer computes them) */
+void XGLAPI glDepthRange(double zNear, double zFar)
+{
+    w44_D3DVIEWPORT8 vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+    xreal sum = zNear + (xreal)zFar, d = zFar - (xreal)zNear;
+    vp.MinZ = (float)(sum * -1.0 / d);
+    vp.MaxZ = (float)((sum - 2.0) * -1.0 / d);
+    D3DDevice_SetViewport(&vp);
+}
+
+/* 0710D0: glFrustum - D3D: D3DDevice_MultiplyTransform of the current matrix (xgl_matrixMode) by GL's perspective
+ * matrix (row vectors: the transpose of GL's); the arguments are kept in xgl_frustum* */
+void XGLAPI glFrustum(double left, double right, double bottom, double top, double zNear, double zFar)
+{
+    float m[4][4];
+    xreal n2, d;
+    xgl_frustumLeft = (float)left;
+    xgl_frustumRight = (float)right;
+    xgl_frustumBottom = (float)bottom;
+    xgl_frustumTop = (float)top;
+    xgl_frustumNear = (float)zNear;
+    xgl_frustumFar = (float)zFar;
+    m[0][1] = m[0][2] = m[0][3] = 0;
+    m[1][0] = m[1][2] = m[1][3] = 0;
+    m[3][0] = m[3][1] = m[3][3] = 0;
+    m[2][3] = -1.0f;
+    n2 = (xreal)zNear + zNear;
+    d = right - (xreal)left;
+    m[0][0] = (float)(n2 / d);
+    m[2][0] = (float)((left + (xreal)right) / d);
+    d = top - (xreal)bottom;
+    m[1][1] = (float)(n2 / d);
+    m[2][1] = (float)((bottom + (xreal)top) / d);
+    d = zFar - (xreal)zNear;
+    m[2][2] = (float)-((zNear + (xreal)zFar) / d);
+    m[3][2] = (float)((xreal)zNear * zFar * -2.0 / d);
+    D3DDevice_MultiplyTransform(xgl_matrixMode, &m[0][0]);
+}
+
+/* 0711E0: glGetFloatv - only GL_MODELVIEW_MATRIX (the device's world transform) and GL_PROJECTION_MATRIX */
+void XGLAPI glGetFloatv(int pname, float *params)
+{
+    int i;
+    const float *src;
+    if (pname == GL_MODELVIEW_MATRIX)
+        src = D3DDEVICE_TRANSFORM(D3D__pDevice, D3DTS_WORLD);   /* +DE0 */
+    else if (pname == GL_PROJECTION_MATRIX)
+        src = D3DDEVICE_TRANSFORM(D3D__pDevice, D3DTS_PROJECTION);   /* +CA0 */
+    else
+        return;
+    for (i = 0; i < 16; i++)
+        params[i] = src[i];
+}
+
+/* 0712D0: glOrtho - D3D: D3DDevice_MultiplyTransform of the current matrix by GL's orthographic matrix */
+void XGLAPI glOrtho(double left, double right, double bottom, double top, double zNear, double zFar)
+{
+    float m[4][4];
+    xreal d;
+    m[0][1] = m[0][2] = m[0][3] = 0;
+    m[1][0] = m[1][2] = m[1][3] = 0;
+    m[2][0] = m[2][1] = m[2][3] = 0;
+    m[3][3] = 1.0f;
+    d = right - (xreal)left;
+    m[0][0] = (float)(2.0 / d);
+    m[3][0] = (float)-((left + (xreal)right) / d);
+    d = top - (xreal)bottom;
+    m[1][1] = (float)(2.0 / d);
+    m[3][1] = (float)-((bottom + (xreal)top) / d);
+    d = zFar - (xreal)zNear;
+    m[2][2] = (float)(-2.0 / d);
+    m[3][2] = (float)-((zNear + (xreal)zFar) / d);
+    D3DDevice_MultiplyTransform(xgl_matrixMode, &m[0][0]);
+}
+
+/* 0717A0: glScalef - D3D: D3DDevice_MultiplyTransform by diag(x, y, z, 1) */
+void XGLAPI glScalef(float x, float y, float z)
+{
+    float m[4][4] = { { 0 } };
+    m[0][0] = x;
+    m[1][1] = y;
+    m[2][2] = z;
+    m[3][3] = 1.0f;
+    D3DDevice_MultiplyTransform(xgl_matrixMode, &m[0][0]);
+}
+
+/* 071C30: glTranslatef - D3D: D3DDevice_MultiplyTransform by a translation (row 3 = x y z 1) */
+void XGLAPI glTranslatef(float x, float y, float z)
+{
+    float m[4][4] = { { 0 } };
+    m[0][0] = m[1][1] = m[2][2] = m[3][3] = 1.0f;
+    m[3][0] = x;
+    m[3][1] = y;
+    m[3][2] = z;
+    D3DDevice_MultiplyTransform(xgl_matrixMode, &m[0][0]);
+}
+
+/* 072070: glViewport - D3D: D3DDevice_SetViewport (x, y, width, height; the device's MinZ / MaxZ kept; y is not
+ * flipped: the callers pass top-down coordinates) */
+void XGLAPI glViewport(int x, int y, int width, int height)
+{
+    w44_D3DVIEWPORT8 vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+    vp.X = x;
+    vp.Y = y;
+    vp.Width = width;
+    vp.Height = height;
+    D3DDevice_SetViewport(&vp);
+}

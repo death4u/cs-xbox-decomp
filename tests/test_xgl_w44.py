@@ -64,3 +64,31 @@ def _col(k, kind):
 for a, n, k, kind in ((0x070260, 'glColor3f', 3, 'f'), (0x0702D0, 'glColor3ub', 3, 'b'), (0x070370, 'glColor3ubv', 3, 'bv'),
                       (0x070430, 'glColor4ub', 4, 'b'), (0x0704C0, 'glColor4ubv', 4, 'bv'), (0x070550, 'glColor4f', 4, 'f'), (0x0705C0, 'glColor4fv', 4, 'fv')):
     CASES.append(dict(orig=a, new=n, args=_col(k, kind), out=PBOUT + [logout(2)], n=100))
+from w3lib import i2f
+def _d(x): return list(struct.unpack('<II', struct.pack('<d', x)))
+def mstubs(r, u):
+    s = Stubs(u); s.add(0x3061F0, ['ebx', 'eax*64']); s.add(0x306240, ['s0*24'], retn=4)
+    wr(u, 0x316FE8, 'I', DEV); u.mem_write(DEV + 0xC60, struct.pack('<160f', *[r.uniform(-5, 5) for _ in range(160)]))
+    wr(u, DEV + 0xEE0, 'IIIIff', 1, 2, 640, 480, 0.0, 1.0); wr(u, 0x4527D4, 'i', r.choice([1, 6]))
+    return s
+def _dv(r): return r.choice([0.0, 1.0, -1.0, r.uniform(-1000, 1000), 4.0, 8192.0])
+def _dr(r, u):
+    mstubs(r, u); return _d(_dv(r)) + _d(_dv(r))
+CASES.append(dict(orig=0x0707F0, new='glDepthRange', args=_dr, out=[logout(2)], n=200))
+def _six(r, u):
+    mstubs(r, u); a = []
+    for _ in range(6): a += _d(_dv(r))
+    return a
+FR = [(0x49EE00, 0x18, 'bytes'), (0x45278C, 4, 'bytes')]
+CASES.append(dict(orig=0x0710D0, new='glFrustum', args=_six, out=[logout(2)] + FR, n=300))
+CASES.append(dict(orig=0x0712D0, new='glOrtho', args=_six, out=[logout(2)], n=300))
+def _three(r, u):
+    mstubs(r, u); return [f2i(r.uniform(-100, 100)) for _ in range(3)]
+CASES.append(dict(orig=0x0717A0, new='glScalef', args=_three, out=[logout(2)], n=50))
+CASES.append(dict(orig=0x071C30, new='glTranslatef', args=_three, out=[logout(2)], n=50))
+def _vp(r, u):
+    mstubs(r, u); return [r.randrange(-10, 1000) for _ in range(4)]
+CASES.append(dict(orig=0x072070, new='glViewport', args=_vp, out=[logout(2)], n=50))
+def _gf(r, u):
+    mstubs(r, u); u.mem_write(SCRATCH + 0x100, b'\x77' * 64); return [r.choice([0xBA6, 0xBA7, 0xBA8, 0]), SCRATCH + 0x100]
+CASES.append(dict(orig=0x0711E0, new='glGetFloatv', args=_gf, out=[(SCRATCH + 0x100, 64, 'bytes')], n=50))

@@ -78,6 +78,10 @@
 #define D3DDevice_SetTextureState_BumpEnv w44o_D3DDevice_SetTextureState_BumpEnv
 #undef D3DDevice_SetTexture
 #define D3DDevice_SetTexture w44o_D3DDevice_SetTexture
+#undef D3DDevice_SetViewport
+#define D3DDevice_SetViewport w44o_D3DDevice_SetViewport
+#undef D3DDevice_MultiplyTransform
+#define D3DDevice_MultiplyTransform w44o_D3DDevice_MultiplyTransform
 #undef D3D_MakeRequestedSpace
 #define D3D_MakeRequestedSpace w44o_D3D_MakeRequestedSpace
 #undef D3DDevice_SetVertexData4ub

@@ -98,7 +98,26 @@ long lrint(double x);
 #endif
 #define XGL_INV255 ((float)(1.0f / 255))
 
+/* transforms and the viewport: the layer keeps GL's matrices in the device's transforms (D3DTS_WORLD = modelview, D3DTS_PROJECTION) */
+typedef struct { DWORD X, Y, Width, Height; float MinZ, MaxZ; } w44_D3DVIEWPORT8;
+#define D3DDEVICE_VIEWPORT(dev) ((w44_D3DVIEWPORT8 *)((char *)(dev) + 0xEE0))
+#define D3DDEVICE_TRANSFORM(dev, ts) ((float *)((char *)(dev) + 0xC60 + 0x40 * (ts)))
+#define D3DTS_VIEW 0
+#define D3DTS_WORLD 6
+#define D3DTS_PROJECTION 1
+#define GL_MODELVIEW_MATRIX 0x0BA6
+#define GL_PROJECTION_MATRIX 0x0BA7
+void D3DDevice_SetViewport(const w44_D3DVIEWPORT8 *viewport);         /* 306240 (stdcall) */
+void D3DDevice_MultiplyTransform(int state, const float *matrix);     /* 3061F0 (ebx = state, eax = matrix): transform = matrix * transform */
+
 /* ---- the layer's state */
+GLOBAL(int, xgl_matrixMode);                       /* 4527D4: the D3DTS_ transform glMatrixMode selected */
+GLOBAL(float, xgl_frustumLeft);                    /* 49EE08: glFrustum's arguments, kept */
+GLOBAL(float, xgl_frustumRight);                   /* 49EE04 */
+GLOBAL(float, xgl_frustumBottom);                  /* 49EE14 */
+GLOBAL(float, xgl_frustumTop);                     /* 45278C */
+GLOBAL(float, xgl_frustumNear);                    /* 49EE10 */
+GLOBAL(float, xgl_frustumFar);                     /* 49EE00 */
 GLOBAL(float, xgl_color[4]);                       /* 452830: the current colour (glColor*) */
 GLOBAL(DWORD, xgl_clearColor);                     /* 452840: glClearColor as a D3DCOLOR (A R G B from the top) */
 #define XGL_MAX_RENDERSTATES 0xA6
