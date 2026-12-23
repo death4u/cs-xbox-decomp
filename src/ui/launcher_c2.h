@@ -84,7 +84,7 @@ void JoystickConfig_Load(int stickLayout, byte buttonLayout);
 int XOnlineTaskClose_2(void *task);              /* a second copy of XOnlineTaskClose in the library section of the statistics */
 const char *Live_FindSignedInUser(void *online);
 /* the network session and Xbox Live, 0E8000-0FFFFF */
-void LiveAware_GetStatusText(WString *title, WString *message);
+void Live_GetStatusText(WString *title, WString *message);
 void NetGame_ChangeMap(void *session, int isNewMap, const char *map);
 void GameSession_SendPlayerName(void *session, const char *name);
 void GameSession_SetVoiceMask(void *session, int mask);

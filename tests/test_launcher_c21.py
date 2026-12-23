@@ -45,8 +45,8 @@ def texts(e, d, n):
 def images(e, d, n):
     e.wi(d + 0xE4, n)
     for i in range(n): b, m = e.alloc(0x14), e.alloc(0x18); e.wu(b, m); e.wu(m + 0x14, e.alloc(64)); e.f(m + 0x10, 0.5); e.wu(d + 0xE8 + 4 * i, b)
-def _main(e): movie(e); d = screen(e, FRONT + 'MainScreen', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('LiveAware_GetStatusText')
-def _live(e): cr(e); d = screen(e, FRONT + 'Live', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('LiveAware_GetStatusText')
+def _main(e): movie(e); d = screen(e, FRONT + 'MainScreen', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('Live_GetStatusText')
+def _live(e): cr(e); d = screen(e, FRONT + 'Live', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('Live_GetStatusText')
 P = [0, 1, 2, 3, 4, 4]
 def _accept(n, k): return lambda e: menus(e, **{n: settings(e, *[P] * 10)}) and []
 def _opts(e): menus(e, SinglePlayerMatchOptions=settings(e, R(12), P, [0, 0, 1, 2], P))
