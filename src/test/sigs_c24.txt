@@ -702,3 +702,38 @@
 1CE870 CPartWindPuff_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
 1CEA50 CPartWindPuff_Think v r ecx:p:self s:f:time
 1CEB00 CEnvironment_CreateWindPuff v r eax:v:origin s:p:self
+# --- StudioModelRenderer.cpp
+194E80 StudioMesh_Draw b c ecx:i:bodypart eax:i:model s:p:header
+131E60 QuaternionMatrixZXY v c eax:p:quaternion ecx:o:matrix
+132540 ConcatTransforms v c s:p:in1 ecx:p:in2 edx:p:out
+1FDA38 Quaternion_Dot f r s:p:a s:p:b
+1FDA6E QuaternionRotationYawPitchRoll_xb v r ecx:o:quaternion s:f:yaw s:f:pitch s:f:roll
+1FDB46 QuaternionSlerp_xb v r s:o:out s:p:p s:p:q s:f:t
+1CF450 AngleMatrix_cl v c ecx:v:angles eax:o:matrix
+1CF510 CStudioModelRenderer_Init v r ecx:p:self
+1CF590 CStudioModelRenderer_ctor p c eax:p:self
+1CF5F0 CStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1CF610 CStudioModelRenderer_StudioCalcBoneAdj v r ecx:p:self s:f:dadt s:p:adj s:p:pcontroller1 s:p:pcontroller2 s:i:mouthopen
+1CF820 CStudioModelRenderer_StudioCalcBoneQuaterionPacked v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:q
+1CFA80 CStudioModelRenderer_StudioCalcBoneQuaterion v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:q
+1CFC40 CStudioModelRenderer_StudioCalcBonePosition v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:pos
+1CFD80 CStudioModelRenderer_StudioSlerpBones v r ecx:p:self s:p:q1 s:p:pos1 s:p:q2 s:p:pos2 s:f:s
+1CFEA0 CStudioModelRenderer_StudioGetAnim p r ecx:p:self s:p:model s:p:pseqdesc
+1CFF40 CStudioModelRenderer_StudioPlayerBlend v r ecx:p:self s:p:pseqdesc s:p:pBlend s:p:pPitch
+1D0020 CStudioModelRenderer_StudioSetUpTransform v r ecx:p:self s:i:trivial_accept
+1D02D0 CStudioModelRenderer_StudioEstimateInterpolant f r ecx:p:self
+1D0330 CStudioModelRenderer_StudioCalcRotations v r ecx:p:self s:p:pos s:p:q s:p:pseqdesc s:p:panim s:f:f
+1D0540 CStudioModelRenderer_StudioFxTransform v r ecx:p:self s:p:ent s:p:transform
+1D0660 CStudioModelRenderer_StudioEstimateFrame f r ecx:p:self s:p:pseqdesc
+1D0760 CStudioModelRenderer_StudioSetupBones v r ecx:p:self
+1D0F20 CStudioModelRenderer_StudioSaveBones v r ecx:p:self
+1D0FD0 CStudioModelRenderer_StudioMergeBones v r ecx:p:self s:p:m_pSubModel
+1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
+1D1AA0 CStudioModelRenderer_StudioEstimateGait v r ecx:p:self s:p:pplayer
+1D1D20 CStudioModelRenderer_StudioProcessGait v r ecx:p:self s:p:pplayer
+1D2000 CStudioModelRenderer_StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+1D2460 CStudioModelRenderer_StudioCalcAttachments v r ecx:p:self
+1D2530 CStudioModelRenderer_StudioRenderModel v r ecx:p:self
+1D25D0 CStudioModelRenderer_StudioRenderFinal_Software v r ecx:p:self
+1D26A0 CStudioModelRenderer_StudioRenderFinal_Hardware v r ecx:p:self
+1D27F0 CStudioModelRenderer_StudioRenderFinal v r ecx:p:self

@@ -439,3 +439,14 @@ class CPartSnowFlake : CBaseParticle
   0x118 unsigned char m_bSpiral
   0x119 unsigned char m_bTouched
   0x11C float m_flSpiralTime
+class CStudioModelRenderer
+virtual CStudioModelRenderer 1 v Init
+virtual CStudioModelRenderer 3 i StudioDrawPlayer i p
+virtual CStudioModelRenderer 10 f StudioEstimateInterpolant
+virtual CStudioModelRenderer 14 v StudioCalcBoneAdj f p p p i
+virtual CStudioModelRenderer 15 v StudioCalcBoneQuaterion i f p p p p
+virtual CStudioModelRenderer 16 v StudioCalcBoneQuaterionPacked i f p p p p
+virtual CStudioModelRenderer 17 v StudioCalcBonePosition i f p p p p
+virtual CStudioModelRenderer 20 v StudioRenderFinal
+virtual CStudioModelRenderer 21 v StudioRenderFinal_Software
+virtual CStudioModelRenderer 22 v StudioRenderFinal_Hardware
