@@ -130,4 +130,24 @@ void NET_OpenIP(void);                      /* 06CFD0 */
 void NET_GetLocalAddress(void);             /* 06D150 */
 void NetAPI_RemoveRequest(w18_net_request_t *req);   /* 067E20 (ebx = req) */
 void NetAPI_Status(w23_net_status_t *status);
+
+/* Netchan_Transmit */
+#define MAX_RELIABLE_PAYLOAD 1200
+#define MAX_ROUTEABLE_PACKET 1304
+/* fragbuf_t beyond frag_message (w18_fragbuf_t keeps them in _x534) */
+#define FRAGBUF_ISFILE(p)   (*(int *)((byte *)(p) + 0x534))
+#define FRAGBUF_ISBUFFER(p) (*(int *)((byte *)(p) + 0x538))
+#define FRAGBUF_FILENAME(p) ((char *)(p) + 0x53C)
+#define FRAGBUF_FOFFSET(p)  (*(int *)((byte *)(p) + 0x640))
+#define FRAGBUF_SIZE(p)     (*(int *)((byte *)(p) + 0x644))
+typedef void (*w23_processoutgoingnet_t)(void *chan, sizebuf_t *msg);
+GLOBAL(w23_processoutgoingnet_t, g_modfuncs_m_pfnProcessOutgoingNet);   /* 43EB40 */
+GLOBAL(int, netchan_forcesend);             /* 3799CC: set while the server sends an empty datagram */
+GLOBAL(int, sv_active);                     /* 5EF7C0 */
+GLOBAL(cvar_t, sv_lan);                     /* 3797B8 */
+GLOBAL(cvar_t, sv_lan_rate);                /* 3797CC */
+void COM_Munge2(byte *data, int len, int seq);   /* 040240 (eax = len) */
+void Netchan_FragSend(void *chan);          /* 06A880 (eax = chan) */
+void Netchan_CreateFragments_(void *chan, sizebuf_t *msg);   /* 06A910 */
+void Netchan_Transmit(void *chan, int length, byte *data);   /* 0698D0 */
 #endif

@@ -192,3 +192,68 @@ CASES += [
     dict(orig=0x0691A0, new='NetAPI_InitNetworking', args=initnet, out=TRACEOUT + [(0x448ABC, 4, 'bytes'), (0x378854, 4, 'bytes'), (0x551E6C, 4, 'bytes')], n=200),
     dict(orig=0x069250, new='NetAPI_Status', args=status, out=[(SCRATCH + 0x100, 0x48, 'bytes')], n=1000),
 ]
+
+from w4util import jmp
+PKT = SCRATCH + 0x78000      # NET_SendPacket's data, copied
+FSOBJ = SCRATCH + 0x7C000; FSFN = 0x0C0BD000
+def sendpacket_copy(u):
+    # NET_SendPacket (06CC70) -> copy s0 bytes from ecx to PKT, then the tracer stub at FSFN+0x100
+    c = b'\x56\x57\x51\x89\xce\xbf' + struct.pack('<I', PKT) + b'\x8b\x4c\x24\x10\xf3\xa4\x59\x5f\x5e'
+    c += b'\xe9' + struct.pack('<i', (FSFN + 0x100) - (FSFN + 0x200 + len(c) + 5))
+    u.mem_write(FSFN + 0x200, c); jmp(u, 0x06CC70, FSFN + 0x200)
+    stub(u, FSFN + 0x100, 20, ['ebx', 's0', 's1', 's2', 's3', 's4', 's5'])
+def fake_fs(u):
+    u.mem_write(0x438C28, I(FSOBJ)); u.mem_write(FSOBJ, I(FSOBJ + 0x10))
+    for k, (off, logs, pops) in enumerate([(0x2C, ['ecx', 'z0', 'z1', 's2'], 12), (0x30, ['ecx', 's0'], 4), (0x34, ['ecx', 's0', 's1', 's2'], 12), (0x54, ['ecx', 's1', 's2'], 12)]):
+        u.mem_write(FSOBJ + 0x10 + off, I(FSFN + 0x20 * k))
+        stub(u, FSFN + 0x20 * k, 30 + k, logs, [0x4444], pops)
+def fragbufs(r, u, chan):
+    k = 0
+    for i in range(2):
+        n = r.choice([0, 0, 1, 2])
+        for j in range(n):
+            p = FB + 0x648 * k; k += 1
+            u.mem_write(p, I(p + 0x648 if j + 1 < n else 0, r.randrange(1, 9), 0, 0, p + 0x1C, 0x518, r.choice([0, 8, 100, 400, 1300])))
+            u.mem_write(p + 0x1C, bytes(r.randrange(256) for _ in range(64)))
+            u.mem_write(p + 0x534, I(r.choice([0, 0, 1]), r.choice([0, 1]), 0))
+            u.mem_write(p + 0x53C, b'maps/de_dust.bsp\0'); u.mem_write(p + 0x640, I(r.randrange(10000), r.choice([16, 200, 1100])))
+        u.mem_write(chan + 0x1FBC + 4 * i, I(FB + 0x648 * (k - n) if n else 0))
+    u.mem_write(chan + 0x1FC4, I(r.randrange(1, 9), r.randrange(1, 9)))
+def transmit(r, u):
+    clear_trace(u); patch_printf(u)
+    which = r.choice(['cl', 'sv', 'other', 'other'])
+    nclients = r.randrange(0, 5)
+    u.mem_write(0x636CE4, I(CLIENTS)); u.mem_write(0x636CE8, I(nclients))
+    chan = 0x7812E8 if which == 'cl' else CLIENTS + 0x20 + 0x5010 * r.randrange(0, 4) if which == 'sv' else CHAN
+    randchan(r, u, chan)
+    u.mem_write(chan, I(r.randrange(3))); u.mem_write(chan + 4, adr(r))
+    u.mem_write(chan + 0x28, D(r.choice([2500.0, 9999.0, 20000.0]), r.uniform(0, 1000)))
+    u.mem_write(0x6CE040, D(r.uniform(0, 1000))); u.mem_write(0x74A290, D(r.uniform(0, 100))); u.mem_write(0x5EF7D0, D(r.uniform(0, 100)))
+    inc = r.randrange(100, 1000)
+    # incoming_sequence .. last_reliable_sequence
+    u.mem_write(chan + 0x38, I(inc, inc - r.randrange(3), r.randrange(2), r.randrange(2), inc + r.randrange(-3, 3), r.randrange(2), inc - r.randrange(-1, 3)))
+    u.mem_write(chan + 0x5C, I(0, r.choice([0, 0, 0, 1, 2]), chan + 0x70, 3990, r.choice([0, 0, 20, 300, 1250])))
+    u.mem_write(chan + 0x1008, I(r.choice([0, 0, 0, 30, 500])))
+    u.mem_write(chan + 0x1FAC, I(r.choice([0, 1]), r.choice([0, 1])))
+    fragbufs(r, u, chan)
+    u.mem_write(0x3799CC, I(r.choice([0, 0, 1]))); u.mem_write(0x785458, I(r.choice([0, 0, 0, 1])))
+    u.mem_write(0x5EF7C0, I(r.choice([0, 1]))); cvar(u, 0x3797B8, r.choice([0.0, 1.0])); cvar(u, 0x3797CC, r.choice([500.0, 1000.0, 20000.0]))
+    cvar(u, 0x378698, r.choice([0.0, 0.0, 1.0, 2.0, 3.0]))
+    u.mem_write(PKT, bytes(0x1000))
+    stub(u, 0x06A880, 1, ['eax']); stub(u, 0x06A910, 2, ['s0', 's1'])
+    stubc(u, 0x069390, 'Netchan_UnlinkFragment', 3, ['edx', 'ecx'], clogs=['s0', 's1'])
+    stubc(u, 0x069770, 'Netchan_UpdateFlow', 4, ['s0'])
+    stub(u, 0x040240, 5, ['eax', 's1'])
+    stub(u, 0x06B520, 6, ['s0', 's4'], [SCRATCH + 0x80]); u.mem_write(SCRATCH + 0x80, b'1.2.3.4:5\0')
+    if r.random() < 0.3:
+        stub(u, HOOK, 7, ['s0']); u.mem_write(0x43EB40, I(HOOK))
+    else:
+        u.mem_write(0x43EB40, I(0))
+    stub(u, 0x0AC090, 8)
+    sendpacket_copy(u); fake_fs(u)
+    n = r.choice([0, 0, 5, 100, 1500, 4000]); u.mem_write(SCRATCH + 0x8000, bytes(r.randrange(256) for _ in range(min(n, 0x1000))))
+    return [chan, n, SCRATCH + 0x8000]
+CASES += [dict(orig=0x0698D0, new='Netchan_Transmit', args=transmit, out=TRACEOUT + PRINTOUT + [(PKT, 0x1000, 'bytes'), (0x7812E8, CHANSZ, 'bytes'), (CLIENTS, 0x5010 * 4, 'bytes'), (CHAN, CHANSZ, 'bytes'), (FB, 0x648 * 4, 'bytes')], n=1500)]
+# W23ONLY=name1,name2: run only these cases
+import os as _os
+if _os.environ.get('W23ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W23ONLY'].split(',')]

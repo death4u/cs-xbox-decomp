@@ -272,3 +272,199 @@ void Netchan_Clear(void *vchan)
     }
     chan->tempbuffersize = 0;
 }
+
+static inline void MSG_WriteLongInline(sizebuf_t *sb, int c)
+{
+    byte *buf = SZ_GetSpace(sb, 4);
+    buf[0] = c;
+    buf[1] = c >> 8;
+    buf[2] = c >> 16;
+    buf[3] = c >> 24;
+}
+static inline void MSG_WriteShortInline(sizebuf_t *sb, int c)
+{
+    byte *buf = SZ_GetSpace(sb, 2);
+    buf[0] = c;
+    buf[1] = c >> 8;
+}
+
+/* 0698D0: Netchan_Transmit - sends the reliable message (resent, or built from chan->message and the next
+ * fragments) and the unreliable data, with the sequence header; updates the outgoing flow and the clear time.
+ * The Xbox build sends nothing when there is neither reliable nor unreliable data (unless netchan_forcesend). */
+void Netchan_Transmit(void *vchan, int length, byte *data)
+{
+    w23_netchan_t *chan = vchan;
+    sizebuf_t send;
+    byte send_buf[MAX_MSGLEN + 47];
+    int send_reliable = 0, send_resending = 0, send_reliable_fragment, send_from_regular;
+    int send_from_frag[MAX_STREAMS];
+    int i, j, fragment_size = 0, maxsize;
+    unsigned w1, w2;
+    w18_fragbuf_t *pbuf;
+    FileHandle_t hfile;
+    xreal fRate;
+    char name[8];
+
+    send.buffername = "Netchan_Transmit";
+    send.data = send_buf;
+    send.maxsize = sizeof(send_buf);
+    send.cursize = 0;
+    send.flags = 0;
+    if (chan->message.flags & FSB_OVERFLOWED) {
+        Con_Printf("%s:Outgoing message overflow\n", NET_AdrToString(chan->remote_address));
+        return;
+    }
+    /* the remote side dropped the last reliable message: resend it */
+    if (chan->incoming_acknowledged > chan->last_reliable_sequence
+        && chan->incoming_reliable_acknowledged != chan->reliable_sequence) {
+        send_reliable = 1;
+        send_resending = 1;
+    }
+
+    /* nothing in flight: a new reliable message from chan->message and / or the next fragments */
+    if (!chan->reliable_length) {
+        send_reliable_fragment = 0;
+        send_from_frag[0] = send_from_frag[1] = 0;
+        Netchan_FragSend(chan);
+        send_from_regular = chan->message.cursize != 0;
+        if (chan->fragbufs[0])
+            send_from_frag[0] = 1;
+        if (chan->fragbufs[1])
+            send_from_frag[1] = 1;
+        /* fragments stall the regular reliable data; when that grows too big, it becomes fragments too */
+        if (send_from_regular && send_from_frag[0]) {
+            send_from_regular = 0;
+            if (chan->message.cursize > MAX_RELIABLE_PAYLOAD) {
+                /* Netchan_CreateFragments (inlined) */
+                if (chan->message.cursize > 0) {
+                    Netchan_CreateFragments_(chan, &chan->message);
+                    chan->message.cursize = 0;
+                }
+                Netchan_CreateFragments_(chan, &chan->message);
+                chan->message.cursize = 0;
+            }
+        }
+        for (i = 0; i < MAX_STREAMS; i++) {
+            chan->frag_startpos[i] = 0;
+            chan->reliable_fragment[i] = 0;
+            chan->reliable_fragid[i] = 0;
+            chan->frag_length[i] = 0;
+            if (send_from_frag[i])
+                send_reliable_fragment = 1;
+        }
+        if (send_from_regular || send_reliable_fragment) {
+            chan->reliable_sequence ^= 1;
+            send_reliable = 1;
+            if (send_from_regular) {
+                Q_memcpyInline(chan->reliable_buf, chan->message_buf, chan->message.cursize);
+                chan->reliable_length = chan->message.cursize;
+                chan->message.cursize = 0;
+                /* the fragments start after the regular data */
+                chan->frag_startpos[0] = chan->reliable_length;
+                chan->frag_startpos[1] = chan->reliable_length;
+            }
+        }
+        for (i = 0; i < MAX_STREAMS; i++) {
+            pbuf = chan->fragbufs[i];
+            if (pbuf) {
+                fragment_size = pbuf->frag_message_cursize;
+                if (FRAGBUF_ISFILE(pbuf) && !FRAGBUF_ISBUFFER(pbuf))
+                    fragment_size = FRAGBUF_SIZE(pbuf);
+            }
+            if (send_from_frag[i] && pbuf && chan->reliable_length + fragment_size < MAX_RELIABLE_PAYLOAD) {
+                chan->reliable_fragid[i] = (pbuf->bufferid << 16) | (chan->fragbufcount[i] & 0xFFFF);
+                /* a file fragment: read its part of the file now */
+                if (FRAGBUF_ISFILE(pbuf) && !FRAGBUF_ISBUFFER(pbuf)) {
+                    hfile = FS_Open(FRAGBUF_FILENAME(pbuf), "rb");
+                    FS_Seek(hfile, FRAGBUF_FOFFSET(pbuf), 0);
+                    FS_Read(pbuf->frag_message_data + pbuf->frag_message_cursize, FRAGBUF_SIZE(pbuf), hfile);
+                    pbuf->frag_message_cursize += FRAGBUF_SIZE(pbuf);
+                    FS_Close(hfile);
+                }
+                Q_memcpyInline(chan->reliable_buf + chan->reliable_length, pbuf->frag_message_data,
+                               pbuf->frag_message_cursize);
+                chan->reliable_length += pbuf->frag_message_cursize;
+                chan->frag_length[i] = pbuf->frag_message_cursize;
+                Netchan_UnlinkFragment(pbuf, &chan->fragbufs[i]);
+                chan->reliable_fragment[i] = 1;
+                for (j = i + 1; j < MAX_STREAMS; j++)
+                    chan->frag_startpos[j] += chan->frag_length[i];
+            }
+        }
+    }
+
+    if (!netchan_forcesend && !send_reliable && !length)
+        return;
+
+    /* the header: sequence | reliable << 31 | fragmented << 30, acknowledgement | reliable sequence << 31 */
+    w1 = chan->outgoing_sequence | (send_reliable << 31);
+    w2 = chan->incoming_sequence | (chan->incoming_reliable_sequence << 31);
+    send_reliable_fragment = 0;
+    for (i = 0; i < MAX_STREAMS; i++) {
+        if (chan->reliable_fragment[i]) {
+            send_reliable_fragment = 1;
+            break;
+        }
+    }
+    if (send_reliable && send_reliable_fragment)
+        w1 |= 0x40000000;
+    chan->outgoing_sequence++;
+    MSG_WriteLongInline(&send, w1);
+    MSG_WriteLongInline(&send, w2);
+    if (send_reliable) {
+        if (send_reliable_fragment) {
+            for (i = 0; i < MAX_STREAMS; i++) {
+                if (chan->reliable_fragment[i]) {
+                    *(byte *)SZ_GetSpace(&send, 1) = 1;
+                    MSG_WriteLongInline(&send, chan->reliable_fragid[i]);
+                    MSG_WriteShortInline(&send, chan->frag_startpos[i]);
+                    MSG_WriteShortInline(&send, chan->frag_length[i]);
+                } else {
+                    *(byte *)SZ_GetSpace(&send, 1) = 0;
+                }
+            }
+        }
+        Q_memcpyInline(SZ_GetSpace(&send, chan->reliable_length), chan->reliable_buf, chan->reliable_length);
+        chan->last_reliable_sequence = chan->outgoing_sequence - 1;
+    }
+    /* the unreliable part, if it fits (a resent packet is kept small) */
+    maxsize = send_resending ? MAX_ROUTEABLE_PACKET : send.maxsize;
+    if (maxsize - send.cursize >= length)
+        Q_memcpyInline(SZ_GetSpace(&send, length), data, length);
+    /* pad short packets */
+    for (i = send.cursize; i < 16; i++)
+        *(byte *)SZ_GetSpace(&send, 1) = 1;
+
+    chan->flow[FLOW_OUTGOING].stats[chan->flow[FLOW_OUTGOING].current & (MAX_LATENT - 1)].size = send.cursize + 46;
+    chan->flow[FLOW_OUTGOING].stats[chan->flow[FLOW_OUTGOING].current & (MAX_LATENT - 1)].time = realtime;
+    chan->flow[FLOW_OUTGOING].current++;
+    Netchan_UpdateFlow(chan);
+
+    if (!cls_demoplayback) {
+        COM_Munge2(send.data + 8, send.cursize - 8, (chan->outgoing_sequence - 1) & 0xFF);
+        if (g_modfuncs_m_pfnProcessOutgoingNet)
+            g_modfuncs_m_pfnProcessOutgoingNet(chan, &send);
+        NET_SendPacket(chan->sock, send.cursize, send.data, chan->remote_address);
+    }
+
+    if (sv_active && sv_lan.value != 0.0f && sv_lan_rate.value > 1000.0f)
+        fRate = (xreal)1.0f / sv_lan_rate.value;
+    else
+        fRate = (xreal)1.0 / chan->rate;
+    if (chan->cleartime < realtime)
+        chan->cleartime = realtime;
+    chan->cleartime = (xreal)(send.cursize + 46) * fRate + chan->cleartime;
+
+    if (net_showpackets.value != 0.0f && net_showpackets.value != 2.0) {
+        if ((byte *)chan == cls_netchan) {
+            sprintf(name, "c  ");
+        } else {
+            for (i = 0; i < svs_maxclients; i++)
+                if ((byte *)chan == svs_clients + CLIENT_NETCHAN + i * CLIENT_T_SIZE)
+                    break;
+            sprintf(name, "s%2d", i);
+        }
+        Con_Printf(" %s --> sz=%i seq=%i ack=%i rel=%i tm=%f\n", name, send.cursize, chan->outgoing_sequence - 1,
+                   chan->incoming_sequence, send_reliable ? 1 : 0, (byte *)chan == cls_netchan ? cl_time : sv_time);
+    }
+}

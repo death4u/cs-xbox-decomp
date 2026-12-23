@@ -10,6 +10,7 @@ from w3_thunks import thunk
 T = [
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('COM_UnMunge2', 0x040330, ['s', 'eax', 's'], False),
+    ('COM_Munge2', 0x040240, ['s', 'eax', 's'], False),
     ('Netchan_FindBufferById', 0x06A160, ['ebx', 'esi', 's'], False),
     ('Netchan_Validate', 0x06A240, ['s', 'eax', 'edx', 'ecx'], False),
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
@@ -33,6 +34,7 @@ C = [
     ('MSG_ReadLong', 0x03E9F0), ('MSG_ReadShort', 0x03E960), ('SZ_GetSpace', 0x03ECE0),
     ('Netchan_UpdateFlow', 0x069770), ('Netchan_CheckForCompletion', 0x06A1D0),
     ('NET_OpenIP', 0x06CFD0), ('NET_GetLocalAddress', 0x06D150), ('vsnprintf', 0x22CDC6),
+    ('Netchan_CreateFragments_', 0x06A910),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

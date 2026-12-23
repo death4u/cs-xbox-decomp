@@ -9,3 +9,7 @@ net_configured = 0x551E6C;
 net_local_adr = 0x6CA600;
 rate_cvar = 0x371C1C;
 sz_netchan_message = 0x332DCC;
+g_modfuncs_m_pfnProcessOutgoingNet = 0x43EB40;
+netchan_forcesend = 0x3799CC;
+sv_lan = 0x3797B8;
+sv_lan_rate = 0x3797CC;
