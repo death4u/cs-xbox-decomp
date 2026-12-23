@@ -41,4 +41,25 @@ void CL_ParseVoiceData(void);
 #define MOD_HULL0_CLIP_MINS 0xE0          /* vec3 */
 void *SurfaceAtPoint(void *pModel, void *node, const float *start, const float *end); /* 0770C0 */
 const char *PM_TraceTexture(int ground, float *vstart, float *vend);
+/* cl_main.c: CL_SendConnectPacket */
+typedef int (*w30_authdatafn_t)(byte *buf, int *len);
+typedef int (*w30_uniqueidfn_t)(void);
+GLOBAL(w30_authdatafn_t, g_pfnGetAuthData);  /* 5EF13C: the certificate for authprotocol 1 */
+GLOBAL(w30_uniqueidfn_t, g_pfnGetUniqueId);  /* 5EF154 */
+GLOBAL(double, g_connectStartTime);       /* 551898: Sys_FloatTime() at the connect (fs_startup_timings) */
+GLOBAL(byte, cls_steamkey[0x400]);        /* 78579C: cls_785B9C bytes of it */
+#define PROTOCOL_VERSION 46
+#define PORT_SERVER "1001"
+int NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
+int Q_atoi(const char *str);              /* 03DC80 (edx = str) */
+int COM_CheckParm(const char *parm);      /* 03F160 (edi = parm) */
+char *COM_BinPrintf(const byte *buf, int len); /* 03DEE0 (ebx = len) */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize); /* 065760 */
+char *CL_GetCDKeyHash(void);              /* 029220 */
+void CL_Disconnect_f(void);               /* 0290D0 */
+void CL_Disconnect(void);                 /* 028F20 */
+void Host_ShutdownServer(int crash);      /* 05C9D0 */
+void NET_SendPacket(int sock, int length, void *data, netadr_t to); /* 06CC70 (ebx = sock, ecx = data) */
+int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax = n) */
+void CL_SendConnectPacket(void);
 #endif

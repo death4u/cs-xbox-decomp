@@ -6,6 +6,7 @@
 #undef CL_ParseReliableEvent
 #undef CL_ParseVoiceData
 #undef CL_ResetEvent
+#undef CL_SendConnectPacket
 #undef PM_TraceTexture
 #undef NormalizeAngles
 #define NormalizeAngles w30o_NormalizeAngles
@@ -13,6 +14,16 @@
 #define Voice_GetChannel w30o_Voice_GetChannel
 #undef Voice_AssignChannel
 #define Voice_AssignChannel w30o_Voice_AssignChannel
+#undef Q_atoi
+#define Q_atoi w30o_Q_atoi
+#undef COM_CheckParm
+#define COM_CheckParm w30o_COM_CheckParm
+#undef NET_SendPacket
+#define NET_SendPacket w30o_NET_SendPacket
+#undef Q_strncasecmp
+#define Q_strncasecmp w30o_Q_strncasecmp
+#undef COM_BinPrintf
+#define COM_BinPrintf w30o_COM_BinPrintf
 #undef Con_NPrintf
 #define Con_NPrintf w30o_Con_NPrintf
 #undef Voice_LocalPlayerTalkingAck
@@ -23,8 +34,16 @@
 #define SurfaceAtPoint w30o_SurfaceAtPoint
 #undef AngleVectors
 #define AngleVectors w30o_AngleVectors
+#undef Info_SetValueForStarKey
+#define Info_SetValueForStarKey w30o_Info_SetValueForStarKey
+#undef CL_GetCDKeyHash
+#define CL_GetCDKeyHash w30o_CL_GetCDKeyHash
+#undef CL_Disconnect_f
+#define CL_Disconnect_f w30o_CL_Disconnect_f
 #undef CL_FindEventHook
 #define CL_FindEventHook w27o_CL_FindEventHook
 #undef CL_QueueEvent
 #define CL_QueueEvent w27o_CL_QueueEvent
+#undef NET_StringToAdr
+#define NET_StringToAdr w27o_NET_StringToAdr
 #endif

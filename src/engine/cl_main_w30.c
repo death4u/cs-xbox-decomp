@@ -1,0 +1,87 @@
+/* cl_main_w30.c - client main (cl_main.c) continued; agent w30 */
+#include "cl_w30.h"
+
+/* 029310: CL_SendConnectPacket - "connect <protocol> <challenge> <protinfo> <userinfo>" (and the Steam key) */
+void CL_SendConnectPacket(void)
+{
+    char data[2048];
+    char szServerName[260];
+    char protinfo[1024];
+    char szProt[1024];
+    byte authdata[1024 - 4];
+    netadr_t adr;
+    int len = 0, uniqueid = -1, steam = 0, port;
+
+    memset(protinfo, 0, sizeof(protinfo));
+    if (fs_startup_timings.value != 0.0f)
+        g_connectStartTime = Sys_FloatTime();
+    Q_strncpyInline(szServerName, cls_servername, sizeof(szServerName));
+    szServerName[sizeof(szServerName) - 1] = 0;
+    if (!Q_strcasecmp("local", cls_servername))
+        Q_snprintf(szServerName, sizeof(szServerName), "%s", "localhost");
+    if (!NET_StringToAdr(szServerName, &adr)) {
+        Con_Printf("Unable to resolve %s\n", szServerName);
+        cls_connect_time = -99999;
+        cls_7847C8 = 0;
+        cls_state = 1;   /* ca_disconnected */
+        return;
+    }
+    if (adr.port == 0) {
+        port = Q_atoi(PORT_SERVER);
+        adr.port = (unsigned short)(((port & 0xFF) << 8) + ((port >> 8) & 0xFF));   /* BigShort */
+    }
+    switch (cls_authprotocol) {
+    case 1:   /* a certificate */
+        if (!g_pfnGetAuthData(authdata, &len)) {
+            Con_Printf("Error retrieving connection auth data\n");
+            CL_Disconnect_f();
+            return;
+        }
+        uniqueid = g_pfnGetUniqueId();
+        Q_strncpyInline(szProt, COM_BinPrintf(authdata, len), sizeof(szProt) - 1);
+        szProt[sizeof(szProt) - 1] = 0;
+        break;
+    case 3:   /* Steam */
+        if (!COM_CheckParm("-steam")) {
+            Con_Printf("Can't construct appropriate connection request, must be running through STEAM\n");
+            CL_Disconnect_f();
+            return;
+        }
+        steam = 1;
+        if ((unsigned int)cls_785B9C > 800) {
+            Con_Printf("Error retrieving STEAM connection auth data, steamkeybuffersize is bogus (%i)\n", cls_785B9C);
+            CL_Disconnect_f();
+            return;
+        }
+        break;
+    default:
+        cls_authprotocol = 2;
+        /* fall through */
+    case 2:   /* the hashed CD key */
+        len = strlen(CL_GetCDKeyHash());   /* (unused) */
+        Q_strncpyInline(szProt, CL_GetCDKeyHash(), sizeof(szProt) - 1);
+        szProt[sizeof(szProt) - 1] = 0;
+        break;
+    }
+    Info_SetValueForStarKey(protinfo, "prot", va("%i", cls_authprotocol), sizeof(protinfo));
+    Info_SetValueForStarKey(protinfo, "unique", va("%i", steam ? -1 : uniqueid), sizeof(protinfo));
+    Info_SetValueForStarKey(protinfo, "raw", steam ? "steam" : szProt, sizeof(protinfo));
+    if (cls_authprotocol != 2)
+        Info_SetValueForStarKey(protinfo, "cdkey", CL_GetCDKeyHash(), sizeof(protinfo));
+    cls_connect_time = realtime;
+    Q_snprintf(data, sizeof(data), "%c%c%c%cconnect %i %i \"%s\" \"%s\"\n", 255, 255, 255, 255, PROTOCOL_VERSION,
+        cls_challenge, protinfo, cls_userinfo);
+    len = strlen(data);
+    if (steam) {
+        if ((unsigned int)(len + cls_785B9C) > sizeof(data)) {
+            Con_Printf("CL_SendConnectPacket:  Potential buffer overrun (%i/%i>%i) copying steamkeybuffer into connection packet\n", len, cls_785B9C, (int)sizeof(data));
+            CL_Disconnect();
+            if (sv_active)
+                Host_ShutdownServer(0);
+            return;
+        }
+        memcpy(data + len, cls_steamkey, cls_785B9C);
+        len += cls_785B9C;
+    }
+    NET_SendPacket(0, len, data, adr);   /* NS_CLIENT */
+}

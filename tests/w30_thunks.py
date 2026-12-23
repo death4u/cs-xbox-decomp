@@ -13,9 +13,14 @@ T = [
     ("NormalizeAngles", 0x067600, ["ecx"], False),
     ("Voice_GetChannel", 0x1026A0, ["edx"], False),
     ("Voice_AssignChannel", 0x102620, ["edi"], False),
+    ("Q_atoi", 0x03DC80, ["edx"], False),
+    ("COM_CheckParm", 0x03F160, ["edi"], False),
+    ("NET_SendPacket", 0x06CC70, ["ebx", "s", "ecx", "s", "s", "s", "s", "s"], False),
+    ("Q_strncasecmp", 0x03DC30, ["ecx", "edx", "eax"], False),
+    ("COM_BinPrintf", 0x03DEE0, ["s", "ebx"], False),
 ]
-CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors']
-W27 = ['CL_FindEventHook', 'CL_QueueEvent']
+CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors', 'Info_SetValueForStarKey', 'CL_GetCDKeyHash', 'CL_Disconnect_f']
+W27 = ['CL_FindEventHook', 'CL_QueueEvent', 'NET_StringToAdr']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w30.c', 'w') as f:

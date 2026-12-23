@@ -24,3 +24,16 @@ void *w30_surfatpoint(void *model, void *node, const unsigned *start, const unsi
     return *(void **)0x0C0000F0;
 }
 #endif
+#ifdef DECOMP_TEST
+/* NET_StringToAdr (06B7F0, ecx = s; stack: adr): 0 for names starting with 'x'; port 0 unless the name has a ':' */
+__asm__(".globl w30_strtoadr\nw30_strtoadr:\n push %ecx\n call w30_strtoadr_c\n add $4, %esp\n ret\n");
+int w30_strtoadr_c(const char *s, unsigned ret, unsigned char *adr)
+{
+    unsigned h = 5381; int colon = 0;
+    w5_printf_log("A%s|", s);
+    for (const char *p = s; *p; p++) { h = h * 33 + (unsigned char)*p; if (*p == ':') colon = 1; }
+    for (int i = 0; i < 20; i++) adr[i] = (unsigned char)(h >> (i % 4 * 8)) + i;
+    if (!colon) adr[18] = adr[19] = 0;
+    return s[0] != 'x';
+}
+#endif
