@@ -1291,3 +1291,38 @@
 0C9760 AllocPlaces_Erase p r s:p:self s:o:result s:p:node
 0C9A50 AllocPlaces_EraseSubtree v r ecx:p:self s:p:node
 013660 MapSI_Destruct v c eax:p:self
+0C06D0 PostEffect_SaveStates i r s:p:self
+0C0870 PostEffect_RestoreStates i c eax:p:self
+0C0D00 PostEffect_AddToPicture i r eax:p:self s:i:blend
+0C10F0 PostEffect_Blur i r s:p:self s:p:target s:p:source s:i:count s:p:samples s:i:shrinkX s:i:shrinkY s:p:to s:p:from
+0C1A90 PostEffect_Shrink i r s:p:self s:p:target s:p:source s:i:shrinkX s:i:shrinkY s:p:to s:p:from
+0C1FA0 PostEffect_MakeBloom i r s:p:self
+0C2160 PostEffect_Draw v c
+0C21D0 PostEffect_Begin v c
+0C2210 PostEffect_End v c
+0C2230 IntVector_PushBack v c esi:p:self edx:p:value
+0C2290 StageValuesVector_Resize v r edi:p:self ecx:i:count s:i:v0 s:i:v1 s:i:v2 s:i:v3
+0C2300 IntVector_InsertN v r ecx:p:self s:p:pos s:i:count s:p:value
+0C2550 IntVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
+0C2570 StageValuesVector_Copy p c ecx:p:first edx:p:last eax:p:to
+0C25A0 BrushVertexVector_Fill v c eax:p:first ecx:p:last edx:p:value
+303980 D3DDevice_SetRenderState_FogColor v r s:i:value
+3041E0 D3DDevice_SetRenderState_BackFillMode v r s:i:value
+303C30 D3DDevice_SetRenderState_StencilFail v r s:i:value
+303A60 D3DDevice_SetRenderState_FrontFace v r s:i:value
+3040F0 D3DDevice_SetRenderState_MultiSampleMask v r s:i:value
+304050 D3DDevice_SetRenderState_MultiSampleMode0 v r s:i:value
+304110 D3DDevice_SetRenderState_SampleAlpha v r s:i:value
+303E60 D3DDevice_SetRenderState_OcclusionCullEnable v r s:i:value
+303ED0 D3DDevice_SetRenderState_StencilCullEnable v r s:i:value
+303F40 D3DDevice_SetRenderState_RopZCmpAlwaysRead v r s:i:value
+303F60 D3DDevice_SetRenderState_RopZRead v r s:i:value
+303F80 D3DDevice_SetRenderState_DoNotCullUncompressed v r s:i:value
+304420 D3DDevice_SetTextureState_BumpEnv v r eax:i:stage s:i:state s:i:value
+3067B0 D3DDevice_SetScissors v r s:i:count s:i:exclusive s:p:rects
+2D22A2 XG_EncodeFormat v r eax:b:cubemap s:i:width ecx:i:height s:i:depth s:i:levels s:i:format s:i:pitch s:i:usage s:p:formatWord s:p:sizeWord
+2D0C41 XGIsSwizzledFormat i r s:i:format
+0BF7B0 Color_ToARGB i c esi:p:rgba
+0BF8F0 Color_ToARGB_SSE i c ecx:p:rgba
+0BDFC0 GammaEffect_Draw v r s:p:gamma
+0BEE10 GammaEffect_Begin v c esi:p:gamma
