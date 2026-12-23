@@ -67,3 +67,28 @@ void Draw_FillRGBA(int x, int y, int w, int h, int r, int g, int b, int a)
     qglEnable(GL_TEXTURE_2D);
     qglDisable(GL_BLEND);
 }
+
+/* 0477F0: Draw_FillRGBABlend (ecx = texture): a rectangle alpha blended (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) in colour
+ * r g b a (0..255) with texture bound in the Xbox GL layer's active stage while it is drawn (restored after; both times
+ * the layer's stages are marked stale) */
+void Draw_FillRGBABlend(void *texture, int x, int y, int w, int h, int r, int g, int b, int a)
+{
+    void *old = xgl_boundTexture[xgl_activeTexture];
+
+    xgl_boundTexture[xgl_activeTexture] = texture;
+    xgl_textureStagesValid = 0;
+    qglTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    qglBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    qglColor4f(r * (double)(1.0 / 255), g * (double)(1.0 / 255), b * (double)(1.0 / 255), a * (double)(1.0 / 255));
+    qglBegin(GL_QUADS);
+    qglVertex2f(x, y);
+    qglVertex2f(x + w, y);
+    qglVertex2f(x + w, y + h);
+    qglVertex2f(x, y + h);
+    qglEnd();
+    qglColor3f(1.0f, 1.0f, 1.0f);
+    qglEnable(GL_TEXTURE_2D);
+    qglDisable(GL_BLEND);
+    xgl_boundTexture[xgl_activeTexture] = old;
+    xgl_textureStagesValid = 0;
+}

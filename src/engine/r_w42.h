@@ -89,6 +89,10 @@ typedef struct { int width, height, rowcount, rowheight; w42_charinfo_t fontinfo
 GLOBAL(w42_qfont_t *, draw_fonts[]);        /* 741EE0: the console fonts, draw_font picks one */
 GLOBAL(double, con_color_lastupdate);       /* 438C30: Draw_UpdateConColor's last update (realtime) */
 GLOBAL(cvar_t, con_color);                  /* 372154: "255 155 50" */
+GLOBAL(int, xgl_activeTexture);             /* 45281C: the Xbox GL layer's active texture stage */
+GLOBAL(void *, xgl_boundTexture[4]);        /* 45280C: its texture per stage */
+GLOBAL(int, xgl_textureStagesValid);        /* 4527E4: 0 = the stages must be applied again */
+void Draw_FillRGBABlend(void *texture, int x, int y, int w, int h, int r, int g, int b, int a);
 int sscanf(const char *s, const char *fmt, ...);
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 

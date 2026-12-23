@@ -21,3 +21,8 @@ def _fill(r, u):
     s = Stubs(u); qgl(s, u, ['glDisable', 'glEnable', 'glTexEnvf', 'glBlendFunc', 'glColor4f', 'glBegin', 'glVertex2f', 'glEnd', 'glColor3f'])
     return [r.randrange(-100, 700) for _ in range(4)] + [r.choice([0, 255, r.randrange(-10, 300)]) for _ in range(4)]
 CASES += [dict(orig=0x0476C0, new='Draw_FillRGBA', args=_fill, out=[logout(0x10)], n=200)]
+def _fillb(r, u):
+    s = Stubs(u); qgl(s, u, ['glDisable', 'glEnable', 'glTexEnvf', 'glBlendFunc', 'glColor4f', 'glBegin', 'glVertex2f', 'glEnd', 'glColor3f'])
+    wr(u, 0x45281C, 'i', r.randrange(4)); wr(u, 0x45280C, '4I', 1, 2, 3, 4); wr(u, 0x4527E4, 'i', 1)
+    return [r.randrange(1 << 32)] + [r.randrange(-100, 700) for _ in range(4)] + [r.choice([0, 255, r.randrange(-10, 300)]) for _ in range(4)]
+CASES += [dict(orig=0x0477F0, new='Draw_FillRGBABlend', args=_fillb, orig_regs={'ecx': 0}, out=[logout(0x10), (0x45280C, 0x10, 'bytes'), (0x4527E4, 4, 'bytes')], n=200)]
