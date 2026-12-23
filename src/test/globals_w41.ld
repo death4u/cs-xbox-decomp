@@ -24,3 +24,4 @@ w41o_Sys_FloatTime = 0x0AC240;
 w41o_HPAK_ResourceForHash = 0x05A5E0;
 w41o_HPAK_RemoveLump = 0x059D80;
 w41o_HPAK_GetDataPointer = 0x0590B0;
+w41o_CL_DemoCallback = 0x01CDB0;

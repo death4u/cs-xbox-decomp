@@ -1,0 +1,27 @@
+"""w41: the demo editing commands (cl_demo.c)"""
+import struct
+from difftest import SCRATCH
+from w3lib import Stubs, logout, wr
+from w5util import patch_fs5, FSOUT5, set_args, patch_printf, PRINTOUT, patch_heap
+from test_cl_demo_w5 import demofile
+WM = SCRATCH + 0x3000
+def append(r, u):
+    patch_heap(u); patch_printf(u)
+    data = bytearray(demofile(r, True))
+    if r.random() < 0.15: data[8:12] = struct.pack('<i', 4)
+    if r.random() < 0.1: data[12:16] = struct.pack('<i', 47)
+    patch_fs5(u, bytes(data), handles=(r.choice([0, 0x1234, 0x1234, 0x1234, 0x1234]), r.choice([0, 0x5678, 0x5678, 0x5678, 0x5678]), 0x9ABC, 0xDEF0))
+    s = Stubs(u); s.add(0x238F72, ['s0$']); s.add(0x03F6F0, ['ebx', 'edi', 's0'])
+    u.mem_write(0x748648, struct.pack('<I', r.choice([1, 1, 1, 1, 0])))
+    u.mem_write(0x785454, struct.pack('<II', r.random() < 0.05, r.random() < 0.05))
+    wr(u, 0x7812E0, 'i', r.choice([5, 5, 5, 5, 4]))
+    u.mem_write(WM, r.choice([b'maps/de_dust2.bsp\0', b'maps/de_dust2.bsp\0', b'maps/cs_office.bsp\0'])); wr(u, 0x778A68, 'I', WM)
+    wr(u, 0x6CE040, 'd', r.uniform(0, 5000)); wr(u, 0x6CE048, 'i', r.randrange(1 << 20))
+    args = ['appenddemo', r.choice(['demo1', 'x.dem', 'foo/bar', '../evil', 'a..b'])]
+    if r.random() < 0.4: args.append(r.choice(['3', '12', 'x']))
+    if r.random() < 0.05: args.append('z')
+    set_args(u, args)
+    return []
+OUT = PRINTOUT + FSOUT5 + [logout(8), (0x785454, 0x140, 'bytes'), (0x7D61A0, 0x220, 'bytes'), (0x551858, 0x10, 'bytes'), (0x7D6190, 4, 'bytes'),
+                           (0x0C00C000, 0x3000, "bytes")]
+CASES = [dict(orig=0x01E2C0, new='CL_AppendDemo_f', args=append, out=OUT, n=600)]
