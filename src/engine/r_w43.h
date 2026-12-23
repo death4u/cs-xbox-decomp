@@ -44,7 +44,25 @@ GLOBAL(cvar_t, tracergreen);                /* 372058 */
 GLOBAL(cvar_t, tracerblue);                 /* 37206C */
 GLOBAL(cvar_t, traceralpha);                /* 372080 */
 
+GLOBAL(byte *, cl_beamentities[64]);      /* 6A81C0: cl_entity_t pointers (custom beam entities of this frame) */
+GLOBAL(int, cl_numbeamentities);          /* 6A84C4 */
+int CL_FxBlend(byte *e);                  /* 03AF80 (eax = e) */
+#define FBEAM_STARTENTITY 0x00000001
+#define FBEAM_ENDENTITY 0x00000002
+#define FBEAM_FADEIN 0x00000004
+#define FBEAM_FADEOUT 0x00000008
+#define FBEAM_SINENOISE 0x00000010
+#define FBEAM_SOLID 0x00000020
+#define FBEAM_SHADEIN 0x00000040
+#define FBEAM_SHADEOUT 0x00000080
+#define FBEAM_STARTVISIBLE 0x10000000
+#define FBEAM_ENDVISIBLE 0x20000000
+#define FBEAM_ISACTIVE 0x40000000
+#define FBEAM_FOREVER 0x80000000
+
 /* ---- this module ---- */
+void R_DrawBeam(BEAM *pbeam, float frametime);   /* 0896E0 */
+void R_DrawCustomBeams(float frametime);         /* 0871D0 */
 int ScreenTransform(const float *point, float *screen);   /* 087D20 (eax = point, ecx = screen) */
 void ScreenToWorld(const float *screen, float *point);    /* 087DD0 (eax = screen, ecx = point) */
 #endif

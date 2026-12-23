@@ -10,10 +10,11 @@ from w3_thunks import thunk
 T = [
     ('ScreenTransform', 0x087D20, ['eax', 'ecx'], False),
     ('ScreenToWorld', 0x087DD0, ['eax', 'ecx'], False),
+    ('CL_FxBlend', 0x03AF80, ['eax'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w43.ld as w43o_NAME)
-CDECL = {}
-FORCE = ['ScreenTransform', 'ScreenToWorld']
+CDECL = {'R_DrawBeam': 0x0896E0, 'R_DrawCustomBeams': 0x0871D0}
+FORCE = ['ScreenTransform', 'ScreenToWorld', 'R_DrawBeam', 'R_DrawCustomBeams']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w43.c', 'w') as f:

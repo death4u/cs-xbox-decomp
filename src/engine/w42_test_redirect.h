@@ -14,8 +14,10 @@
 #define RandomFloat w42o_RandomFloat
 #undef Con_Printf
 #define Con_Printf w42o_Con_Printf
+#ifndef W42_DEFINES_R_DrawBeams
 #undef R_DrawBeams
 #define R_DrawBeams w42o_R_DrawBeams
+#endif
 #ifndef W42_DEFINES_R_DrawTracers
 #undef R_DrawTracers
 #define R_DrawTracers w42o_R_DrawTracers
