@@ -1069,11 +1069,30 @@
 0C82E0 CStopwatch_GetSeconds f c esi:p:self
 0C8330 Controller_ShowUnplugged v c eax:b:anyController s:b:unplugged
 0C84D0 Controller_Update v c
-0C5E70 CacheCopy_CheckDone v c
-200C04 GetExitCodeThread i r s:p:thread s:o:code
 0BDA30 XBInput_GetInput v r s:p:input
 03B970 Cbuf_AddText v c edi:s:text
 0BF010 GetLaunchData p c
 0E6260 UI_BackIfNotPaused v c
 0D7220 UI_FindOpenDialog p c edi:s:name
 014ED0 Xbox_IsTraining i c
+# cache_copy_c2.c
+0C5E70 CacheCopy_CheckDone v c
+200C04 GetExitCodeThread i r s:p:thread s:o:code
+0C5EC0 CreatePath v c s:s:path
+0C5F40 CacheCopy_Fatal v c s:p:context s:s:path
+0C5F60 CacheCopy_ExtractArchive b c s:s:archiveName
+0C6310 CacheCopy_Thread i r s:p:parameter
+0C6490 CacheCopy_Start b c esi:p:self
+0C64F0 CacheCopy_IsFolderOutdated b r ecx:p:self s:s:from s:s:to
+0C6670 CacheCopy_IsNeeded b r s:p:self
+1FCB50 SXWad_New p c esi:p:self
+1FBC00 SXWad_Open v c ebx:p:self edx:s:path
+0AEBD0 MStr_ConcatCS p c esi:p:result ecx:s:a s:p:b
+0AF920 MStr_ConcatSC p c esi:p:result s:p:a edi:s:b
+1FF0B2 SetFilePointerEx i r s:p:file s:i:distanceLow s:i:distanceHigh s:p:position s:i:method
+1FF1E0 SetFileTime i r s:p:file s:p:created s:p:accessed s:p:written
+20056F CompareFileTime i r s:p:a s:p:b
+201A4E CreateDirectoryA i r s:s:path s:p:security
+200BF2 ExitThread v r s:i:code
+2012E4 XQueryDriveD v c
+0BD770 CopyDirectory i c s:s:from s:s:to s:i:subdirectories s:i:overwrite

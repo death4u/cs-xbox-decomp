@@ -278,6 +278,3 @@ PROVIDE(s_bUnpluggedScreen = 0x5BD995);
 PROVIDE(cl_funcs_pIN_MouseEvent = 0x7D6CCC);
 PROVIDE(g_iMouseButtons = 0x526D44);
 PROVIDE(g_ListenerOrigin = 0x5541D0);
-PROVIDE(g_bCacheCopyStarted = 0x552D69);
-PROVIDE(g_hCacheCopyThread = 0x552D6C);
-PROVIDE(g_CacheCopyTime = 0x552D70);

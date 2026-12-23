@@ -175,22 +175,3 @@ void Controller_Update(void)
     if (g_bShutdownHook && cl_funcs_pIN_MouseEvent) cl_funcs_pIN_MouseEvent(g_iMouseButtons);
     if (g_bControllerUnplugged) Controller_ShowUnplugged(g_bLauncherUI && !g_552309, TRUE);
 }
-
-/* --- copying the maps to the hard disk in the background (cache_copy_c2.c) */
-GLOBAL(byte, g_bCacheReady552D68);              /* 552D68: everything is copied */
-GLOBAL(byte, g_bCacheCopyStarted);              /* 552D69 */
-GLOBAL(void *, g_hCacheCopyThread);             /* 552D6C */
-GLOBAL(UIStopwatch, g_CacheCopyTime);           /* 552D70 */
-int GetExitCodeThread(void *thread, int *code);
-
-/* 0C5E70: CacheCopy_CheckDone */
-void CacheCopy_CheckDone(void)
-{
-    int code = 0;
-    if (g_bCacheReady552D68 || !g_bCacheCopyStarted || !g_hCacheCopyThread) return;
-    GetExitCodeThread(g_hCacheCopyThread, &code);
-    if (code == 1) {
-        g_bCacheReady552D68 = TRUE;
-        CStopwatch_GetSeconds(&g_CacheCopyTime);        /* was logged once */
-    }
-}

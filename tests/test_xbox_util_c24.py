@@ -22,6 +22,5 @@ def launcher(e): e.wi(0x551854, B(e, .4)); e.wi(0x552084, B(e, .2)); e.wi(0x5520
 def _show(e): ctl(e); e.wi(0x3852F8, e.r.choice([0, 1, 2, 3, 4, -1])); return [B(e, .1), B(e)]
 def _upd(e):
     ctl(e); l = e.alloc(0xC00); e.wi(l, e.r.choice([1, 1, 2]), 0, e.r.randrange(4)); e.stub('GetLaunchData', e.r.choice([0, l, l])); e.wi(0x55184C, B(e)); e.wu(0x7D6CCC, e.r.choice([0, e.fn('IN_MouseEvent', args='i')])); e.wi(0x526D44, e.r.randrange(8)); return []
-def _done(e): clock(e); e.b(0x552D68, B(e, .3), B(e, .7)); e.wu(0x552D6C, e.r.choice([0, 7, 7])); e.stub_addr(0x200C04, 'GetExitCodeThread', 'i', 'r', [('s', 'p'), ('s', 'o')], 1, fn=lambda e, a: e.u.mem_write(a[1], struct.pack('<I', e.rs.choice([0, 1, 1, 259])))); e.wi(0x552D88, 1); return []
 CASES = [case('Socket_Select', _sel), case('CStopwatch_Construct', _watch), case('CStopwatch_Start', _watch), case('CStopwatch_Stop', _watch), case('CStopwatch_GetSeconds', _watch),
-    case('Controller_ShowUnplugged', _show, n=400), case('Controller_Update', _upd, n=600), case('CacheCopy_CheckDone', _done)]
+    case('Controller_ShowUnplugged', _show, n=400), case('Controller_Update', _upd, n=600)]
