@@ -64,6 +64,18 @@ int DELTA_ParseDelta(byte *from, byte *to, delta_t *pFields); /* 0448F0 */
 void MSG_StartBitReading(sizebuf_t *buf); /* 03E480 (eax = buf) */
 int MSG_ReadBits(int numbits);            /* 03E560 (eax = numbits) */
 int MSG_PeekBits(int numbits);            /* 03E670 */
+/* MSG_EndBitReading as the compiler inlines it (the function, 03E4D0, also checks for overruns) */
+static inline void MSG_EndBitReadingInline(sizebuf_t *buf)
+{
+    if (bfread.nMsgReadCount > buf->cursize)
+        msg_badread = 1;
+    msg_readcount = bfread.nMsgReadCount;
+    bfread.nBitFieldReadStartByte = 0;
+    bfread.nCurInputBit = 0;
+    bfread.nBytesRead = 0;
+    bfread.pInByte = 0;
+    bfread.pbuf = 0;
+}
 void Con_NXPrintf(con_nprint_t *info, const char *fmt, ...); /* 040CE0 */
 
 /* copies the bits (the original moves vectors with integer moves) */
@@ -86,6 +98,47 @@ void R_ResetLatchedFull(byte *ent, int full); /* 092430 (ebx = ent, eax = full);
 void CL_ProcessEntityUpdate(void *ent);   /* 023260 (esi = ent), w5 */
 void CL_CheckPredictionError(void);       /* 0323B0 */
 void CL_ProcessPacket(byte *frame);
+/* cls.netchan sequence numbers (781320, named by w4) */
+GLOBAL(int, cls_netchan_sequences[7]);
+#define cls_incoming_sequence cls_netchan_sequences[0]
+#define cls_incoming_acknowledged cls_netchan_sequences[1]
+GLOBAL(int, cl_update_backup);            /* 371CF0: CL_UPDATE_BACKUP (a variable on the Xbox) */
+GLOBAL(int, cls_spectator);               /* 78578C */
+GLOBAL(char, cls_physinfo[256]);          /* 785650 */
+GLOBAL(int, cl_last_incoming_sequence);   /* 3AE3CC (static of CL_ParseClientdata) */
+GLOBAL(int, cl_last_command_ack);         /* 3AE3C8 (static of CL_ParseClientdata; -1 at first) */
+GLOBAL(double, cl_parsecounttime);        /* 7492C0 */
+GLOBAL(float, cl_latency);                /* 3719BC */
+GLOBAL(float, cl_minlatency);             /* 785614: the lowest latency seen, creeping up 1 ms a packet */
+GLOBAL(int, cl_stats_health);             /* 74A068 */
+GLOBAL(int, cl_weapons);                  /* 74A0E8 */
+GLOBAL(float, cl_maxspeed);               /* 74A270 */
+GLOBAL(int, cl_pushmsec);                 /* 74A274 */
+extern double realtime;                   /* 6CE040 */
+/* usercmd history: cl.commands[] (0x4C each) */
+#define CMD_SIZE 0x4C
+GLOBAL(byte, cl_commands[]);              /* 765890 */
+#define CMD_SENTTIME 0x44                 /* float */
+#define CMD_RECEIVEDTIME 0x48             /* float */
+/* the predicted frames (0xB4C each: playerstate (0xFC), clientdata (0x1D0), weapon_data_t[32]) */
+GLOBAL(byte, cl_predicted_frames[]);      /* 765D60 */
+#define PFRAME_SIZE 0xB4C
+#define FRAME_WEAPONDATA 0x12A0           /* weapon_data_t[32] (0x44 each) */
+#define CD_SIZE 0x1D0                     /* clientdata_t */
+#define WD_SIZE 0x44
+#define CD_HEALTH 0x40
+#define CD_WEAPONS 0x48
+#define CD_MAXSPEED 0x5C
+#define CD_PUSHMSEC 0x84
+#define CD_PHYSINFO 0x8C
+/* the spectator's dummy prediction data */
+GLOBAL(byte, cl_spec_playerstate[]);      /* 748740 */
+GLOBAL(byte, cl_spec_clientdata[]);       /* 74883C */
+GLOBAL(byte, cl_spec_weapondata[]);       /* 748A0C */
+typedef void (*pfnTxferPredictionData_t)(void *ps, const void *pps, void *pcd, const void *ppcd, void *wd, const void *pwd);
+GLOBAL(pfnTxferPredictionData_t, cl_funcs_pTxferPredictionData); /* 7D6D14 */
+void CL_CheckLatencyTimeout(float latency); /* 0E9660 */
+void CL_ParseClientdata(void);
 void CL_ClearPacket(packet_entities_t *pack);
 int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t **ph0, position_history_t **ph1, int *ph0index);
 int CL_InterpolateModel(byte *ent);

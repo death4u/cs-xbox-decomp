@@ -100,3 +100,32 @@ CASES += [
     dict(orig=0x023B70, new='CL_ProcessPacket', args=processpacket, out=[(ES, 0xFB * 8, 'bytes'), (ENTS - 0x74C, 0x74C * 42, 'bytes'),
          (0x74A2A0, 0x1B60 * 16, 'bytes'), (0x7D6D4C, 4, 'bytes')] + LOGOUT + PRINTOUT, n=300),
 ]
+D = lambda *v: struct.pack('<%dd' % len(v), *v)
+def clientdata(r, u):
+    clear_log(u)
+    data = bytearray(rbytes(r, 40))
+    if r.random() < 0.5: data[r.randrange(1, 40)] = 0
+    set_msg(u, bytes(data), bitreading=False)
+    u.mem_write(0x748404, I(0))
+    inc = r.randrange(20, 1000); ack = inc - r.randrange(3)
+    u.mem_write(0x781320, I(inc, ack))
+    u.mem_write(0x3AE3CC, I(inc - r.randrange(0, 12))); u.mem_write(0x3AE3C8, I(r.choice([-1, ack - r.randrange(4)])))
+    rt = r.uniform(10, 1000); u.mem_write(0x6CE040, D(rt))
+    fr = bytearray(rbytes(r, 0x1B60 * 16))
+    for k in range(16): fr[0x1B60 * k:0x1B60 * k + 16] = D(r.choice([-1.0, r.uniform(-5, 1000)]), r.uniform(0, 1))
+    u.mem_write(0x74A2A0, bytes(fr))
+    cm = bytearray(rbytes(r, 0x4C * 16))
+    for k in range(16): cm[0x4C * k + 0x44:0x4C * k + 0x48] = F(rt - r.choice([r.uniform(0, 0.3), r.uniform(-0.1, 3)]))
+    u.mem_write(0x765890, bytes(cm))
+    u.mem_write(0x785614, F(r.uniform(0, 0.4))); u.mem_write(0x78578C, I(r.random() < 0.2))
+    u.mem_write(0x771224, I(r.randrange(16))); u.mem_write(0x74A280, D(r.uniform(0, 1000)))
+    u.mem_write(0x7D6D14, I(r.choice([0, sym('w11_hook6')])))
+    ret_ecx(u, 0x046070); stub(u, 0x0448F0, 'w11_ParseDelta'); stub(u, 0x0E9660, 'w11_hook1')
+    u.mem_write(0x785650, rbytes(r, 256))
+    return []
+CASES += [
+    dict(orig=0x023D10, new='CL_ParseClientdata', args=clientdata, out=[(0x74A2A0, 0x1B60 * 16, 'bytes'), (0x765890, 0x4C * 16, 'bytes'),
+         (0x781320, 8, 'bytes'), (0x3AE3C8, 8, 'bytes'), (0x7492C0, 8, 'bytes'), (0x3719BC, 4, 'bytes'), (0x785614, 4, 'bytes'),
+         (0x74A060, 8, 'bytes'), (0x74A068, 4, 'bytes'), (0x74A0E8, 4, 'bytes'), (0x74A270, 8, 'bytes'), (0x785650, 256, 'bytes'),
+         (0x7D6D4C, 4, 'bytes')] + MSGOUT + LOGOUT, n=300),
+]

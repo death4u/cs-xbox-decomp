@@ -19,3 +19,6 @@ void w11_printf(const char *fmt, unsigned a, unsigned b, unsigned c, unsigned d)
 void w11_nxprintf(int *np, const char *fmt) { w11_put32('N'); w11_put(np, 20); w11_puts(fmt); }
 /* a hook with two pointer arguments, and the callback flag (7D6D4C) as it was during the call */
 void w11_hook2(unsigned a, unsigned b) { w11_put32('H'); w11_put32(a); w11_put32(b); w11_put32(*(unsigned *)0x7D6D4C); }
+void w11_hook6(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f)
+{ w11_put32('6'); w11_put32(a); w11_put32(b); w11_put32(c); w11_put32(d); w11_put32(e); w11_put32(f); w11_put32(*(unsigned *)0x7D6D4C); }
+void w11_hook1(unsigned a) { w11_put32('1'); w11_put32(a); }

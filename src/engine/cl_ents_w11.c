@@ -94,16 +94,8 @@ void CL_FlushEntityPacket(qboolean needbitreading)
         else
             DELTA_ParseDelta(olde, newe, num >= 1 && num <= cl_maxclients ? *ppplayer : *ppentity);
     }
-    if (needbitreading) {   /* MSG_EndBitReading */
-        if (bfread.nMsgReadCount > net_message.cursize)
-            msg_badread = 1;
-        msg_readcount = bfread.nMsgReadCount;
-        bfread.nBitFieldReadStartByte = 0;
-        bfread.nCurInputBit = 0;
-        bfread.nBytesRead = 0;
-        bfread.pInByte = 0;
-        bfread.pbuf = 0;
-    }
+    if (needbitreading)
+        MSG_EndBitReadingInline(&net_message);
 }
 
 /* 023740: CL_ClearPacket (esi = pack) - frees a packet's entity states */
@@ -271,4 +263,110 @@ void CL_ProcessPacket(byte *frame)
                 CL_CheckPredictionError();
         }
     }
+}
+
+/* 023D10: CL_ParseClientdata - a new frame: the frames dropped since the last one, timing and latency, the client's
+ * prediction data handed to the client dll, then the clientdata and weapon data deltas */
+void CL_ParseClientdata(void)
+{
+    delta_t **ppclientdata = DELTA_LookupRegistration("clientdata_t");
+    delta_t **ppweapondata = DELTA_LookupRegistration("weapon_data_t");
+    byte nullcd[CD_SIZE], nullwd[WD_SIZE];
+    int i, command_ack, fromframe, hasfrom, idx;
+    byte *frame, *cd, *from, *cmd;
+    xreal latency;
+    float flat;
+    Q_memset(nullcd, 0, sizeof(nullcd));
+    i = cls_incoming_sequence;
+    command_ack = cls_incoming_acknowledged;
+    /* mark the frames in between as dropped */
+    for (idx = cl_last_incoming_sequence + 1; idx < i; idx++) {
+        byte *f = FRAME(idx % cl_update_backup);
+        if (EF(f, 0, double) >= 0.0) {
+            EF(f, 0, double) = -1.0;
+            EF(f, 8, double) = 0.0;
+        }
+    }
+    cl_parsecount = i;
+    cl_parsecountmod = i % cl_update_backup;
+    frame = FRAME(cl_parsecountmod);
+    EF(frame, FRAME_TIME, double) = cl_mtime0;
+    cmd = cl_commands + (command_ack % cl_update_backup) * CMD_SIZE;
+    cl_parsecounttime = EF(cmd, CMD_SENTTIME, float);
+    EF(cmd, CMD_RECEIVEDTIME, float) = realtime;
+    for (idx = 0; idx < 9; idx++)       /* frame->clientbytes .. graphbytes */
+        EF(frame, 0x1B48 + 2 * idx, short) = 0;
+    EF(frame, 0, double) = realtime;
+    if (cl_last_command_ack != -1) {
+        byte *ps, *pps, *pcd, *ppcd, *pwd, *ppwd;
+        if (cls_spectator) {
+            ps = cl_spec_playerstate;
+            pps = cl_spec_playerstate;
+            pcd = ppcd = cl_spec_clientdata;
+            pwd = ppwd = cl_spec_weapondata;
+        } else {
+            byte *pf = cl_predicted_frames + ((cl_update_backup * 64 - cl_last_command_ack + cl_last_incoming_sequence + command_ack) % cl_update_backup) * PFRAME_SIZE;
+            ps = frame + FRAME_PLAYERSTATE + cl_playernum * ES_SIZE;
+            pps = pf;
+            pcd = frame + FRAME_CLIENTDATA;
+            ppcd = pf + 0xFC;
+            pwd = frame + FRAME_WEAPONDATA;
+            ppwd = pf + 0x2CC;
+        }
+        g_inDemoStopCallback = 1;
+        if (cl_funcs_pTxferPredictionData)
+            cl_funcs_pTxferPredictionData(ps, pps, pcd, ppcd, pwd, ppwd);
+        g_inDemoStopCallback = 0;
+    }
+    cl_last_command_ack = command_ack;
+    cl_last_incoming_sequence = cls_incoming_sequence;
+    latency = realtime - cl_parsecounttime;
+    flat = latency;
+    EF(frame, 8, double) = latency;
+    cl_latency = flat;
+    if (flat >= 0.0f && latency <= 2.0) {
+        if (flat < cl_minlatency)
+            cl_minlatency = flat;
+        else
+            cl_minlatency = F32(cl_minlatency + 0.001);
+        CL_CheckLatencyTimeout(cl_minlatency);
+    }
+    if (cls_spectator) {
+        cl_stats_health = 1;
+        return;
+    }
+    cd = frame + FRAME_CLIENTDATA;
+    MSG_StartBitReading(&net_message);
+    hasfrom = MSG_ReadBits(1);
+    if (!hasfrom)
+        from = nullcd;
+    else {
+        fromframe = MSG_ReadBits(8);
+        from = FRAME(fromframe % cl_update_backup) + FRAME_CLIENTDATA;
+    }
+    DELTA_ParseDelta(from, cd, *ppclientdata);
+    Q_memset(nullwd, 0, sizeof(nullwd));
+    while (MSG_ReadBits(1)) {
+        idx = MSG_ReadBits(5);
+        from = hasfrom ? FRAME(fromframe % cl_update_backup) + FRAME_WEAPONDATA + idx * WD_SIZE : nullwd;
+        DELTA_ParseDelta(from, frame + FRAME_WEAPONDATA + idx * WD_SIZE, *ppweapondata);
+    }
+    MSG_EndBitReadingInline(&net_message);
+    {   /* Q_strncpy(cls.physinfo, cd->physinfo, 255) */
+        const char *src = (const char *)cd + CD_PHYSINFO;
+        char *dst = cls_physinfo;
+        int n = 255;
+        while (*src) {
+            if (n-- == 0)
+                break;
+            *dst++ = *src++;
+        }
+        if (n > 0)
+            *dst = 0;
+    }
+    cls_physinfo[255] = 0;
+    cl_stats_health = Q_ftol(EF(cd, CD_HEALTH, float));
+    cl_weapons = EF(cd, CD_WEAPONS, int);
+    *(int *)&cl_maxspeed = EF(cd, CD_MAXSPEED, int);
+    cl_pushmsec = EF(cd, CD_PUSHMSEC, int);
 }

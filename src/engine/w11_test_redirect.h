@@ -5,6 +5,7 @@
 #define MSG_ReadBits w11o_MSG_ReadBits
 #define CL_ProcessEntityUpdate w11o_CL_ProcessEntityUpdate
 #define R_ResetLatchedFull w11o_R_ResetLatchedFull
+#define CL_CheckLatencyTimeout w11o_CL_CheckLatencyTimeout
 #define CL_CheckPredictionError w11o_CL_CheckPredictionError
 #define Host_EndGame w11o_Host_EndGame
 #define DELTA_ParseDelta w11o_DELTA_ParseDelta
