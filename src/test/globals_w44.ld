@@ -24,3 +24,5 @@ xgl_frustumBottom = 0x49EE14;
 xgl_frustumTop = 0x45278C;
 xgl_frustumNear = 0x49EE10;
 xgl_frustumFar = 0x49EE00;
+xgl_texture2DEnabled = 0x4527E8;
+xgl_vertexFVF = 0x49EDFC;

@@ -110,7 +110,20 @@ typedef struct { DWORD X, Y, Width, Height; float MinZ, MaxZ; } w44_D3DVIEWPORT8
 void D3DDevice_SetViewport(const w44_D3DVIEWPORT8 *viewport);         /* 306240 (stdcall) */
 void D3DDevice_MultiplyTransform(int state, const float *matrix);     /* 3061F0 (ebx = state, eax = matrix): transform = matrix * transform */
 
+#define NV097_SET_VERTEX_DATA2F_M(slot) (0x81880 + 8 * (slot))   /* 2 floats */
+#define NV097_SET_TEXCOORD0_2F 0x818C8          /* SET_VERTEX_DATA2F_M(9) */
+#define NV097_SET_NORMAL4F 0x101A20             /* SET_VERTEX_DATA4F_M(2) */
+#define NV097_SET_VERTEX4F 0x101518             /* x y z w: emits a vertex */
+#define NV097_SET_VERTEX_POS2F 0x81880          /* SET_VERTEX_DATA2F_M(0): x y, emits a vertex */
+/* the FVF the immediate-mode vertices are built for (D3DFVF_ bits) */
+#define XGL_FVF_2D 0x144                        /* XYZRHW | DIFFUSE | TEX1 */
+#define XGL_FVF_3D 0x42                         /* XYZ | DIFFUSE */
+#define XGL_FVF_3D_TEX 0x242                    /* XYZ | DIFFUSE | TEX2 */
+
 /* ---- the layer's state */
+GLOBAL(int, xgl_activeTexture);                    /* 45281C: glSelectTexture / glActiveTexture stage */
+GLOBAL(int, xgl_texture2DEnabled);                 /* 4527E8: GL_TEXTURE_2D on stage 0 */
+GLOBAL(int, xgl_vertexFVF);                        /* 49EDFC: FVF of the vertices being sent */
 GLOBAL(int, xgl_matrixMode);                       /* 4527D4: the D3DTS_ transform glMatrixMode selected */
 GLOBAL(float, xgl_frustumLeft);                    /* 49EE08: glFrustum's arguments, kept */
 GLOBAL(float, xgl_frustumRight);                   /* 49EE04 */

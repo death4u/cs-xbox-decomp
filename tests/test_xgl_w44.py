@@ -92,3 +92,15 @@ CASES.append(dict(orig=0x072070, new='glViewport', args=_vp, out=[logout(2)], n=
 def _gf(r, u):
     mstubs(r, u); u.mem_write(SCRATCH + 0x100, b'\x77' * 64); return [r.choice([0xBA6, 0xBA7, 0xBA8, 0]), SCRATCH + 0x100]
 CASES.append(dict(orig=0x0711E0, new='glGetFloatv', args=_gf, out=[(SCRATCH + 0x100, 64, 'bytes')], n=50))
+def _vtx(kind):
+    def g(r, u):
+        s = d3d_stubs(u); pb(r, u, s)
+        wr(u, 0x45281C, 'i', r.choice([0, 0, 1, 2])); wr(u, 0x4527E8, 'i', r.choice([0, 1])); wr(u, 0x49EDFC, 'i', r.choice([0, 0x42, 0x144, 0x242]))
+        v = [f2i(r.uniform(-4000, 4000)) for _ in range(3)]
+        if kind == 2: return v[:2]
+        if kind == 3: return v
+        wr(u, SCRATCH + 0x100, 'III', *v); return [SCRATCH + 0x100]
+    return g
+VOUT = PBOUT + [(0x49EDFC, 4, 'bytes'), logout(2)]
+for a, n, k in ((0x071890, 'glTexCoord2f', 2), (0x071CD0, 'glNormal3fv', 1), (0x071D40, 'glVertex2f', 2), (0x071D90, 'glVertex3f', 3), (0x071E00, 'glVertex3fv', 1)):
+    CASES.append(dict(orig=a, new=n, args=_vtx(k), out=VOUT, n=100))

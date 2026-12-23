@@ -350,3 +350,83 @@ void XGLAPI glViewport(int x, int y, int width, int height)
     vp.Height = height;
     D3DDevice_SetViewport(&vp);
 }
+
+/* 071890: glTexCoord2f - D3D: the texture coordinate of the active stage into the push buffer (NV097
+ * SET_VERTEX_DATA2F slot 9 + stage); stages above 0 take it times 128 (their textures are linear: texel coordinates) */
+void XGLAPI glTexCoord2f(float s, float t)
+{
+    DWORD *put;
+    int stage = xgl_activeTexture;
+    if (stage) {
+        put = XGL_PushReserve();
+        put[0] = NV097_SET_VERTEX_DATA2F_M(stage + 9);
+        ((float *)put)[1] = s * 128.0f;
+        ((float *)put)[2] = t * 128.0f;
+        XGL_PushDone(put + 3);
+        return;
+    }
+    put = XGL_PushReserve();
+    put[0] = NV097_SET_TEXCOORD0_2F;
+    ((float *)put)[1] = s;
+    ((float *)put)[2] = t;
+    XGL_PushDone(put + 3);
+}
+
+/* 071CD0: glNormal3fv - D3D: NV097 SET_VERTEX_DATA4F normal (x y z 0) */
+void XGLAPI glNormal3fv(const float *v)
+{
+    float x = v[0], y = v[1], z = v[2];
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_NORMAL4F;
+    ((float *)put)[1] = x;
+    ((float *)put)[2] = y;
+    ((float *)put)[3] = z;
+    ((float *)put)[4] = 0;
+    XGL_PushDone(put + 5);
+}
+
+/* 071D40: glVertex2f - D3D: a 2D vertex (NV097 SET_VERTEX_DATA2F position); the FVF becomes XYZRHW | DIFFUSE | TEX1 */
+void XGLAPI glVertex2f(float x, float y)
+{
+    DWORD *put;
+    if (xgl_vertexFVF != XGL_FVF_2D)
+        xgl_vertexFVF = XGL_FVF_2D;
+    put = XGL_PushReserve();
+    put[0] = NV097_SET_VERTEX_POS2F;
+    ((float *)put)[1] = x;
+    ((float *)put)[2] = y;
+    XGL_PushDone(put + 3);
+}
+
+/* 071D90: glVertex3f - D3D: NV097 SET_VERTEX4F (x y z 1); the FVF becomes XYZ | DIFFUSE (| TEX2 with GL_TEXTURE_2D) */
+void XGLAPI glVertex3f(float x, float y, float z)
+{
+    DWORD *put;
+    int fvf = xgl_texture2DEnabled ? XGL_FVF_3D_TEX : XGL_FVF_3D;
+    if (xgl_vertexFVF != fvf)
+        xgl_vertexFVF = fvf;
+    put = XGL_PushReserve();
+    put[0] = NV097_SET_VERTEX4F;
+    ((float *)put)[1] = x;
+    ((float *)put)[2] = y;
+    ((float *)put)[3] = z;
+    ((float *)put)[4] = 1.0f;
+    XGL_PushDone(put + 5);
+}
+
+/* 071E00: glVertex3fv - as glVertex3f, always with the textured FVF */
+void XGLAPI glVertex3fv(const float *v)
+{
+    float x, y, z;
+    DWORD *put;
+    if (xgl_vertexFVF != XGL_FVF_3D_TEX)
+        xgl_vertexFVF = XGL_FVF_3D_TEX;
+    x = v[0]; y = v[1]; z = v[2];
+    put = XGL_PushReserve();
+    put[0] = NV097_SET_VERTEX4F;
+    ((float *)put)[1] = x;
+    ((float *)put)[2] = y;
+    ((float *)put)[3] = z;
+    ((float *)put)[4] = 1.0f;
+    XGL_PushDone(put + 5);
+}
