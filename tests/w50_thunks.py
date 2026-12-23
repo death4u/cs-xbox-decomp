@@ -8,6 +8,11 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('Lockit_Construct', 0x22BC6B, ['ecx', 's'], True),
+    ('Lockit_Destruct', 0x22BC8C, ['ecx'], False),
+    ('Locinfo_Construct', 0x22BAD0, ['ecx', 's'], True),
+    ('Locinfo_Destruct', 0x22BA0D, ['ecx'], False),
+    ('IosBase_Destruct', 0x22B60A, ['ecx'], False),
     ('StdException_Construct', 0x22C32F, ['ecx'], False),
     ('StdException_CopyConstruct', 0x22C385, ['ecx', 's'], True),
     ('StdException_Destruct', 0x22C3D4, ['ecx'], False),
@@ -15,7 +20,7 @@ T = [
     ('D3DDevice_GetPixelShaderConstant', 0x305450, ['s', 'eax', 'ecx'], True),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w50o_NAME = 0xADDR in src/test/funcs_w50.ld
-CDECL = {}
+CDECL = {'Locinfo_Getctype': 0x22BD1E, 'CRT_Tolower': 0x22BCE2, 'CRT_Toupper': 0x22BD8F}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

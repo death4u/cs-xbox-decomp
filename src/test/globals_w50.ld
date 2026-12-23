@@ -33,3 +33,5 @@ d3dsb_numRenderStates = 0x371164;
 d3dsb_renderStates = 0x370FF0;
 g_d3dStateStack = 0x552F3C;
 D3D__DeviceFlags = 0x314B48;
+facet_vftable = 0x32864C;
+ctype_char_vftable = 0x32865C;

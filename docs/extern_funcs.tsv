@@ -13,3 +13,11 @@ GL_ResampleTexture8	047CB0
 StdException_Construct	22C32F
 StdException_CopyConstruct	22C385
 StdException_Destruct	22C3D4
+Lockit_Construct	22BC6B
+Lockit_Destruct	22BC8C
+Locinfo_Construct	22BAD0
+Locinfo_Destruct	22BA0D
+Locinfo_Getctype	22BD1E
+CRT_Tolower	22BCE2
+CRT_Toupper	22BD8F
+IosBase_Destruct	22B60A
