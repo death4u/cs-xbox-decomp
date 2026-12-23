@@ -28,3 +28,6 @@ w39o_D3D_InitDevice = 0x093F70;
 w39o_QGL_Init = 0x07ED30;
 w39o_Sys_Error = 0x0AC090;
 w39o_COM_WriteFile = 0x03F340;
+w39o_Draw_UpdateConColor = 0x046F40;
+w39o_GL_ResetReservedPaletteSlots = 0x0487E0;
+w39o_R_LoadSkys = 0x057E50;

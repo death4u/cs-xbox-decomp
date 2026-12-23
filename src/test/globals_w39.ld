@@ -23,3 +23,7 @@ PROVIDE(qglPNTrianglesiATI = 0x551D68);
 PROVIDE(gl_hwtype = 0x551D5C);
 PROVIDE(gfMiniDriver = 0x6CE1FC);
 PROVIDE(targa_header = 0x6CE1A0);
+PROVIDE(skyname = 0x6A9544);
+PROVIDE(skysuf = 0x377BC0);
+PROVIDE(skytexnums = 0x6CE1E0);
+PROVIDE(gl_palette_tex_value = 0x3729A4);

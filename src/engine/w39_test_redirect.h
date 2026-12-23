@@ -62,6 +62,10 @@
 #define Sys_Error w39o_Sys_Error
 #undef COM_WriteFile
 #define COM_WriteFile w39o_COM_WriteFile
+#undef Draw_UpdateConColor
+#define Draw_UpdateConColor w39o_Draw_UpdateConColor
+#undef GL_ResetReservedPaletteSlots
+#define GL_ResetReservedPaletteSlots w39o_GL_ResetReservedPaletteSlots
 #ifndef W39_DEFINES_GL_BeginRendering
 #undef GL_BeginRendering
 #define GL_BeginRendering w39o_GL_BeginRendering
@@ -101,5 +105,9 @@
 #ifndef W39_DEFINES_LoadTGA
 #undef LoadTGA
 #define LoadTGA w39o_LoadTGA
+#endif
+#ifndef W39_DEFINES_R_LoadSkys
+#undef R_LoadSkys
+#define R_LoadSkys w39o_R_LoadSkys
 #endif
 #endif

@@ -30,9 +30,9 @@ CDECL = {'V_CheckGamma': 0x0B5960, 'V_UpdatePalette': 0x0B5A00, 'DynamicGamma_Be
          'FS_FPrintf': 0x0468A0, 'SCR_DrawConnectMsg': 0x056180, 'Draw_String': 0x047060, 'GLimp_LogNewFrame': 0x082E30,
          'CheckMultiTextureExtensions': 0x056340, 'CheckATINPatchExtensions': 0x056420, 'GL_Config': 0x056480, 'D3D_InitDevice': 0x093F70,
          'QGL_Init': 0x07ED30, 'Sys_Error': 0x0AC090,
-         'COM_WriteFile': 0x03F340}
+         'COM_WriteFile': 0x03F340, 'Draw_UpdateConColor': 0x046F40, 'GL_ResetReservedPaletteSlots': 0x0487E0, 'R_LoadSkys': 0x057E50}
 FORCE = ['GL_BeginRendering', 'Draw_FillBox', 'SCR_DrawConnectMsg', 'Draw_String', 'GLimp_LogNewFrame', 'CheckMultiTextureExtensions',
-         'CheckATINPatchExtensions', 'GL_Config', 'VID_WriteBuffer', 'LoadTGA']
+         'CheckATINPatchExtensions', 'GL_Config', 'VID_WriteBuffer', 'LoadTGA', 'R_LoadSkys']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w39.c', 'w') as f:

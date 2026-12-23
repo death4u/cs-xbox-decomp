@@ -44,7 +44,7 @@ GLOBAL(int, draw_font);                     /* 551960: the font Draw_String / Dr
 GLOBAL(float, draw_color[3]);               /* 372A08: Draw_String's colour (0..255) */
 GLOBAL(float, draw_defaultColor[3]);        /* 372A14 */
 int Draw_StringLen(const char *s);                  /* 0469C0 (edx = s) */
-int Draw_String(int x, int y, const char *str);
+void Draw_UpdateConColor(void);                     /* 046F40: draw_defaultColor from the con_color cvar ("r g b"), once a second */
 
 /* ---- the GL start-up (gl_vidnt.c) ---- */
 typedef struct { int left, top, right, bottom; } w39_rect_t;
@@ -102,6 +102,7 @@ struct w39_IFileSystem { const w39_IFileSystemVtbl *vtbl; };
 void *malloc(unsigned n);
 void *memset(void *d, int c, unsigned n);
 char *strcpy(char *to, const char *from);
+int strcmp(const char *a, const char *b);
 int Q_snprintf(char *buf, int size, const char *fmt, ...);  /* 22CB64 (CRT _snprintf) */
 void COM_CreatePath(const char *path);              /* 03F450 (edi = path) */
 void COM_WriteFile(const char *filename, void *data, int len);   /* 03F340 */
@@ -120,7 +121,17 @@ typedef struct {
 } TargaHeader;                              /* (C layout: 0x14) */
 GLOBAL(TargaHeader, targa_header);          /* 6CE1A0 */
 
+/* ---- sky boxes ---- */
+#define SKY_TEX 2500                        /* the GL texture numbers of the TGA sky sides (0x9C4 + side) */
+GLOBAL(char, skyname[64]);                  /* 6A9544: the sky the map asks for (cl.levelname's sky) */
+GLOBAL(const char *, skysuf[6]);            /* 377BC0: "rt" "bk" "lf" "ft" "up" "dn" */
+GLOBAL(int, skytexnums[6]);                 /* 6CE1E0: the six sides' textures, -1 = not loaded */
+GLOBAL(float, gl_palette_tex_value);        /* 3729A4: gl_palette_tex.value */
+void GL_ResetReservedPaletteSlots(void);            /* 0487E0 (w10) */
+
 /* ---- this module ---- */
+int Draw_String(int x, int y, const char *str);
+void R_LoadSkys(void);
 int LoadTGA(const char *name, byte *targa_rgba, int bufferSize, int *width, int *height);
 void GLimp_LogNewFrame(void);
 void CheckMultiTextureExtensions(void);

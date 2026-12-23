@@ -128,3 +128,11 @@ def _shot(r, u):
     u.mem_write(S1, m.encode() + b'\0'); wr(u, 0x3791EC, 'I', S1 - 0x100); wr(u, 0x63B00C, 'I', 0x100)
     return []
 CASES += [dict(orig=0x055A90, new='SCR_ScreenShot_f', args=_shot, out=[logout(0x60)], n=60)]
+from test_gl_screen_w36 import fonts, WLOG
+def _str(r, u):
+    s = Stubs(u); fonts(r, u, s); s.add(0x0BB6A0, ['ebx$'], eax=SCRATCH + 0x800); s.add(0x046F40, [])
+    u.mem_write(SCRATCH + 0x800, 'Hello'.encode('utf-16-le') + b'\0\0')
+    u.mem_write(S1, b'#Cstrike_Connecting\0')
+    wr(u, 0x372A08, '6f', *[r.choice([0.0, 0.5, 1.0, 192.0, 0.75]) for _ in range(6)]); wr(u, 0x551960, 'i', 2)
+    return [r.randrange(-50, 700), r.randrange(-50, 500), r.choice([0, S1, S1])]
+CASES += [dict(orig=0x047060, new='Draw_String', args=_str, ret='eax', out=[(0x372A08, 0x18, 'bytes'), (0x551960, 4, 'bytes'), logout(0x10), (WLOG, 0x100, 'bytes')], n=300)]
