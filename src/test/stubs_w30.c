@@ -37,3 +37,10 @@ int w30_strtoadr_c(const char *s, unsigned ret, unsigned char *adr)
     return s[0] != 'x';
 }
 #endif
+#ifdef DECOMP_TEST
+/* efx R_RocketTrail (3714C0): logs start (by value), end and type */
+void w30_rockettrail(const unsigned *start, const unsigned *end, int type)
+{
+    w5_printf_log("T%x,%x,%x,%x,%d|", start[0], start[1], start[2], (unsigned)end, type);
+}
+#endif

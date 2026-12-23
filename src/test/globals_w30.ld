@@ -103,3 +103,7 @@ cl_funcs_pAddEntity = 0x7D6CF0;
 g_pfnHook378620 = 0x378620;
 cl_beamentities = 0x6A81C0;
 cl_numbeamentities = 0x6A84C4;
+w30o_CL_ResetPositions = 0x026740;
+w30o_RandomFloat = 0x07AAF0;
+efx_R_EntityParticles = 0x37146C;
+efx_R_RocketFlare = 0x3714BC;

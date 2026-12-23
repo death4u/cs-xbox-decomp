@@ -93,3 +93,118 @@ void CL_AddBeamEntity(const byte *state, byte *ent)
     if (cl_numbeamentities < 64)
         cl_beamentities[cl_numbeamentities++] = e;
 }
+
+/* 024FE0: CL_LinkPacketEntities - the non-player entities of the current packet: their state, interpolation, the
+ * lights and particles of their effects, then the visible entity list */
+void CL_LinkPacketEntities(void)
+{
+    packet_entities_t *pack = (packet_entities_t *)(FRAME(cl_parsecountmod) + FRAME_PACKET_ENTITIES);
+    byte *s1, *ent, *model, *dl;
+    int pnum, num, i, movetype;
+
+    for (pnum = 0; pnum < pack->num_entities; pnum++) {
+        s1 = pack->entities + pnum * ES_SIZE;
+        num = EF(s1, ES_NUMBER, short);
+        if (num >= 1 && num <= cl_maxclients)
+            continue;   /* players are linked elsewhere */
+        if (!EF(s1, ES_MODELINDEX, int) || (EF(s1, ES_EFFECTS, signed char) < 0))
+            continue;   /* EF_NODRAW */
+        ent = cl_entities + num * CL_ENTITY_SIZE;
+        memcpy(ent + ENT_CURSTATE, s1, ES_SIZE);
+        model = EF(ent, ENT_MODEL, byte *);
+        if (!model) {
+            Con_Printf("Tried to link edict %i without model\n", EF(ent, ENT_INDEX, int));
+            continue;
+        }
+        if (EF(ent, ENT_CURSTATE + ES_ANIMTIME, float) == EF(ent, ENT_PREVSTATE + ES_ANIMTIME, float)
+            && !VectorCompare(EV(ent, ENT_CURSTATE + ES_ORIGIN), EV(ent, ENT_PREVSTATE + ES_ORIGIN)))
+            EF(ent, ENT_LASTMOVE, float) = (float)(cl_time + 0.2);
+        if ((ent[ENT_CURSTATE + ES_ENTITYTYPE] & 1) && EF(ent, ENT_CURSTATE + ES_ANIMTIME, float) != 0.0
+            && EF(model, MOD_TYPE, int) == MOD_TYPE_STUDIO) {
+            if (EF(ent, ENT_LASTMOVE, float) < cl_time)
+                ent[ENT_CURSTATE + ES_MOVETYPE] = 4;   /* MOVETYPE_STEP */
+            else {
+                ent[ENT_CURSTATE + ES_MOVETYPE] = 0;
+                R_ResetLatchedFull(ent, 1);
+                for (i = 0; i < 3; i++) {
+                    EV(ent, ENT_PREVORIGIN)[i] = EV(ent, ENT_CURSTATE + ES_ORIGIN)[i];
+                    EV(ent, ENT_PREVANGLES)[i] = EV(ent, ENT_CURSTATE + ES_ANGLES)[i];
+                }
+            }
+        }
+        if (*EF(ent, ENT_MODEL, char *) == '*')
+            CL_InterpolateModel(ent);   /* a brush model */
+        else {
+            movetype = ent[ENT_CURSTATE + ES_MOVETYPE];
+            if (movetype == 0 || movetype == 3 || movetype == 5 || movetype == 4) {
+                for (i = 0; i < 3; i++) {
+                    EV(ent, ENT_ORIGIN)[i] = EV(ent, ENT_CURSTATE + ES_ORIGIN)[i];
+                    EV(ent, ENT_ANGLES)[i] = EV(ent, ENT_CURSTATE + ES_ANGLES)[i];
+                }
+            } else if (!CL_InterpolateModel(ent))
+                continue;
+        }
+        if (!(s1[ES_STATE_4] & 1)) {
+            CL_AddBeamEntity(s1, ent);
+            continue;
+        }
+        if (cl_numvisedicts == MAX_VISEDICTS)
+            return;
+        if (EF(ent, ENT_CURSTATE + ES_AIMENT, short))
+            ent[ENT_CURSTATE + ES_MOVETYPE] = 12;   /* MOVETYPE_FOLLOW */
+        if (ent[ENT_CURSTATE + ES_EFFECTS] & EF_NOINTERP)
+            R_ResetLatchedFull(ent, 0);
+        if (CL_EntityTeleported(ent)) {
+            for (i = 0; i < 3; i++) {
+                EV(ent, ENT_PREVORIGIN)[i] = EV(ent, ENT_CURSTATE + ES_ORIGIN)[i];
+                EV(ent, ENT_PREVANGLES)[i] = EV(ent, ENT_CURSTATE + ES_ANGLES)[i];
+            }
+            CL_ResetPositions(ent);
+        }
+        if (ent[ENT_CURSTATE + ES_EFFECTS] & EF_BRIGHTFIELD)
+            efx_R_EntityParticles(ent);
+        if (EF(ent, ENT_INDEX, int) != 1) {
+            if (ent[ENT_CURSTATE + ES_EFFECTS] & EF_BRIGHTLIGHT) {
+                dl = efx_CL_AllocDlight(EF(ent, ENT_INDEX, int));
+                EV(dl, 0)[0] = EV(ent, ENT_ORIGIN)[0];
+                EV(dl, 0)[1] = EV(ent, ENT_ORIGIN)[1];
+                EV(dl, 0)[2] = EV(ent, ENT_ORIGIN)[2] + 16.0f;
+                dl[0x12] = 250;
+                dl[0x11] = 250;
+                dl[0x10] = 250;
+                EF(dl, 0xC, float) = RandomFloat(400, 431);
+                EF(dl, 0x14, float) = (float)(cl_time + 0.001);
+            }
+            if (ent[ENT_CURSTATE + ES_EFFECTS] & EF_DIMLIGHT) {
+                dl = efx_CL_AllocDlight(EF(ent, ENT_INDEX, int));
+                EV(dl, 0)[0] = EV(ent, ENT_ORIGIN)[0];
+                EV(dl, 0)[1] = EV(ent, ENT_ORIGIN)[1];
+                EV(dl, 0)[2] = EV(ent, ENT_ORIGIN)[2];
+                dl[0x12] = 100;
+                dl[0x11] = 100;
+                dl[0x10] = 100;
+                EF(dl, 0xC, float) = RandomFloat(200, 231);
+                EF(dl, 0x14, float) = (float)(cl_time + 0.001);
+            }
+        }
+        if (ent[ENT_CURSTATE + ES_EFFECTS] & EF_LIGHT) {
+            dl = efx_CL_AllocDlight(EF(s1, ES_NUMBER, short));
+            EV(dl, 0)[0] = EV(ent, ENT_ORIGIN)[0];
+            EV(dl, 0)[1] = EV(ent, ENT_ORIGIN)[1];
+            EV(dl, 0)[2] = EV(ent, ENT_ORIGIN)[2];
+            EF(dl, 0xC, float) = 200.0f;
+            dl[0x12] = 100;
+            dl[0x11] = 100;
+            dl[0x10] = 100;
+            EF(dl, 0x14, float) = (float)(cl_time + 0.001);
+            efx_R_RocketFlare(EV(ent, ENT_ORIGIN));
+        }
+        CL_EntityTrails((int)EF(ent, ENT_MODEL, byte *), ent, EF(s1, ES_NUMBER, short));
+        for (i = 0; i < 4; i++) {
+            EV(ent, ENT_ATTACHMENT0 + 12 * i)[0] = EV(ent, ENT_ORIGIN)[0];
+            EV(ent, ENT_ATTACHMENT0 + 12 * i)[1] = EV(ent, ENT_ORIGIN)[1];
+            EV(ent, ENT_ATTACHMENT0 + 12 * i)[2] = EV(ent, ENT_ORIGIN)[2];
+        }
+        CL_AddVisibleEntity(0, ent);
+    }
+}

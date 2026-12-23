@@ -247,4 +247,31 @@ GLOBAL(const char, g_szEmpty[]);             /* 329F2B: "" */
 #define ENT_LATCHED_PREVFRAME 0x6AC
 #define ENT_PREVANGLES 0x6A0
 void CL_AddBeamEntity(const byte *state, byte *ent);
+/* CL_LinkPacketEntities */
+int CL_InterpolateModel(byte *ent);       /* 023770 (eax = ent) */
+int CL_EntityTeleported(void *ent);       /* 023200 (eax = ent) */
+void CL_ResetPositions(byte *ent);        /* 026740 */
+void R_ResetLatchedFull(byte *ent, int full); /* 092430 (ebx = ent, eax = full) */
+int VectorCompare(const float *v1, const float *v2); /* 0677D0 (eax, ecx) */
+float RandomFloat(float flLow, float flHigh); /* 07AAF0 */
+int CL_AddVisibleEntity(int entityType, byte *ent); /* 01C910 (edi = type, esi = ent) */
+typedef void (*w30_entfn_t)(byte *ent);
+typedef void (*w30_vecfn_t)(float *org);
+GLOBAL(w30_entfn_t, efx_R_EntityParticles); /* 37146C */
+GLOBAL(w30_vecfn_t, efx_R_RocketFlare);     /* 3714BC */
+GLOBAL(int, cl_numvisedicts);             /* 749D20 */
+#define MAX_VISEDICTS 512
+#define ES_ENTITYTYPE 0x00                /* int (low byte tested) */
+#define ES_STATE_4 0x04                   /* byte: bit 0 clear = a beam (the packet's copy) */
+#define ES_EFFECTS 0x14                   /* byte */
+#define ES_AIMENT 0x16                    /* short */
+#define ENT_LASTMOVE 0x6BC                /* float */
+#define ENT_ATTACHMENT0 0x6D8
+#define EF_BRIGHTFIELD 1
+#define EF_BRIGHTLIGHT 4
+#define EF_DIMLIGHT 8
+#define EF_NOINTERP 0x20
+#define EF_LIGHT 0x40
+#define MOD_TYPE_STUDIO 3
+void CL_LinkPacketEntities(void);
 #endif

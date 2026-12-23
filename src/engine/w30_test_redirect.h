@@ -10,6 +10,7 @@
 #undef CL_GetEntityVelocity
 #undef CL_IncreaseSensitivity_f
 #undef CL_Init
+#undef CL_LinkPacketEntities
 #undef CL_Nop_f
 #undef CL_ParseEvent
 #undef CL_ParseReliableEvent
@@ -39,6 +40,10 @@
 #define Q_strncasecmp w30o_Q_strncasecmp
 #undef COM_BinPrintf
 #define COM_BinPrintf w30o_COM_BinPrintf
+#undef CL_InterpolateModel
+#define CL_InterpolateModel w30o_CL_InterpolateModel
+#undef CL_EntityTeleported
+#define CL_EntityTeleported w30o_CL_EntityTeleported
 #undef Sequence_ParseFile
 #define Sequence_ParseFile w30o_Sequence_ParseFile
 #undef DELTA_RegisterDescription
@@ -77,6 +82,10 @@
 #define CL_InitTEnts w30o_CL_InitTEnts
 #undef ClientDLL_HudInit
 #define ClientDLL_HudInit w30o_ClientDLL_HudInit
+#undef CL_ResetPositions
+#define CL_ResetPositions w30o_CL_ResetPositions
+#undef RandomFloat
+#define RandomFloat w30o_RandomFloat
 #undef CL_Connect_f
 #define CL_Connect_f w30o_CL_Connect_f
 #undef CL_AppendDemo_f
@@ -103,4 +112,10 @@
 #define CL_QueueEvent w27o_CL_QueueEvent
 #undef NET_StringToAdr
 #define NET_StringToAdr w27o_NET_StringToAdr
+#undef CL_AddVisibleEntity
+#define CL_AddVisibleEntity w16o_CL_AddVisibleEntity
+#undef VectorCompare
+#define VectorCompare w16o_VectorCompare
+#undef R_ResetLatchedFull
+#define R_ResetLatchedFull w11o_R_ResetLatchedFull
 #endif
