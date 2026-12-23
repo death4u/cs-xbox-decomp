@@ -207,3 +207,23 @@ def _hostmap(r, u):
     return [r.choice([0, 1]), s.add(r.choice(['', 'de_dust', 'm' * 80, 'n' * 63, 'o' * 62])), s.add('de_dust'), r.choice([0, 1])]
 CASES.append(dict(orig=0x05F520, new='Host_Map', args=_hostmap, orig_regs={'eax': 1},
                   out=[(0x784908, 64, 'bytes'), (0x784948, 0x800, 'bytes'), (0x5EF7C4, 8, 'bytes'), (0x551F28, 8, 'bytes'), (SCRATCH + 0x6800, 0x100, 'bytes'), (0x551DF0, 4, 'bytes'), (0x636CF4, 4, 'bytes'), logout(0x30)], n=200))
+def _mapf(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x040790)
+    st.add(0x028F20, []).add(0x03F160, ['edi$'], eax=r.choice([0, 1]))
+    fs = SCRATCH + 0x3000; wr(u, fs, 'I', fs + 0x10)
+    for k in range(0x30): wr(u, fs + 0x10 + 4 * k, 'I', fake(16 + k))
+    st.add(fake(16 + 0x98 // 4), ['ecx', 's0$'], retn=4); wr(u, 0x438C28, 'I', fs)
+    st.add(0x22D58D, [], fn=lambda uc, rg, esp: r.randrange(32768)).add(0x110280, ['ebx$'])
+    k = st.n; st.add(0x05F750, ['ecx$'], rid=k).add(sym('Host_WriteReleaseMap'), ['s0$'], rid=k)
+    st.add(0x05E0A0, []).add(0x055E10, ['s0']).add(0x0790D0, ['s0$'], eax=r.choice([0, 1, 1])).add(0x0AC190, ['s0$']).add(0x03FF60, [])
+    cv = SCRATCH + 0x5000; wr(u, cv, 'II', 0, s.add('x'))
+    st.add(0x041F20, ['s0$'], eax=r.choice([0, cv])).add(0x041F90, ['s0', 's1$'])
+    k = st.n; st.add(0x05F520, ['eax$', 's0', 's1$', 's2'], rid=k).add(sym('Host_Map'), ['s1$', 's0', 's2$', 's3'], rid=k)
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x5EF670, 'i', r.choice([0, 1])); wr(u, 0x551854, 'i', r.choice([0, 1]))
+    wr(u, 0x636CE0, 'i', r.choice([0, 1])); wr(u, 0x636CE8, 'i', r.choice([1, 2])); wr(u, 0x3797C4, 'f', r.choice([0.0, 1.0]))
+    wr(u, 0x551DA0, 'i', 7); wr(u, 0x5523B8, 'ii', r.choice([0, 1]), r.choice([0, 1]))
+    m = r.choice(['de_dust', 'de_dust2.bsp', 'random', 'random_cs_office', 'xrandomx', 'a.bsp', 'm' * 70, '.bsp', 'abc.BSP'])
+    words = ['map', m] + ['extra'] * r.choice([0, 0, 1, 8])
+    argv(u, s, words); wr(u, 0x5518E0, 'I', s.add(' '.join(words[1:])))
+    return []
+CASES.append(dict(orig=0x05FD50, new='Host_Map_f', args=_mapf, out=[PBUF_OUT, (0x551DA0, 4, 'bytes'), logout(0x30)], n=200))

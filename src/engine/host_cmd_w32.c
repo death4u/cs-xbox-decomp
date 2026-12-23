@@ -128,3 +128,87 @@ void Host_Map(qboolean bIsDemo, const char *mapstring, const char *mapName, qboo
     if (cls_state)
         Cmd_ExecuteString(1, "connect local");
 }
+
+/* 05FD50: Host_Map_f - "map <name>|random|random_<name>": starts a new game on the map */
+void Host_Map_f(void)
+{
+    char name[64];
+    char mapstring[64];
+    char buf[260];
+    int i, len;
+    if (cmd_source != 1)
+        return;
+    if (Cmd_Argc() > 1 && strlen(cmd_args) > 54) {
+        Con_Printf("map change failed: command string is too long.\n");
+        return;
+    }
+    CL_Disconnect();
+    if (COM_CheckParm("-steam") && isDedicated)
+        g_551DA0 = 1;
+    FS_LogLevelLoadStarted("Map_Common");
+    mapstring[0] = 0;
+    for (i = 0; i < Cmd_Argc(); i++) {
+        strncat(mapstring, Cmd_Argv(i), 62 - strlen(mapstring));
+        strncat(mapstring, " ", 62 - strlen(mapstring));
+    }
+    strcat_w32(mapstring, "\n");
+    {   /* Q_strncpy(name, Cmd_Argv(1), 63), inlined */
+        const char *s = Cmd_Argv(1);
+        char *d = name;
+        int n = 63;
+        if (*s) {
+            do {
+                if (n-- == 0)
+                    break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0)
+                *d = 0;
+        } else
+            *d = 0;
+        name[63] = 0;
+    }
+    if (strstr(name, "random")) {
+        if (strstr(name, "random_"))
+            strcpy(buf, name + 7);
+        else
+            Map_PickRandom("", buf);
+        strcpy(mapstring, "map ");
+        strcat_w32(mapstring, buf);
+        strcat_w32(mapstring, "\n");
+        strcpy(name, buf);
+    }
+    len = strlen(name);
+    if (len > 4 && !Q_strncasecmp(name + len - 4, ".bsp", 99999))
+        name[len - 4] = 0;
+    memset(buf, 0, sizeof buf);
+    strcpy(buf, "D:\\");
+    strcat_w32(buf, name);
+    strcat_w32(buf, ".sxwad");
+    SXWad_Load(buf);
+    if (g_bLauncherUI)
+        Host_WriteReleaseMap(name);
+    if (!svs_dll_initialized)
+        Host_InitializeGameDLL();
+    else
+        Host_WriteReleaseMap(name);
+    FS_LogLevelLoadStarted(name);
+    SCR_UpdateScreen(1);
+    SCR_UpdateScreen(1);
+    if (!PF_IsMapValid_I(name)) {
+        Con_Printf("map change failed: '%s' not found on server.\n", name);
+        if (COM_CheckParm("-steam") && isDedicated) {
+            g_551DA0 = 0;
+            Con_SafePrintf("\n");
+        }
+        return;
+    }
+    if (svs_maxclients > 1 && sv_lan.value == 0.0f)
+        Auth_Init();
+    {
+        w8_cvar_t *var = Cvar_FindVar("HostMap");
+        if (var)
+            Cvar_DirectSet(var, name);
+    }
+    Host_Map(0, mapstring, name, 0);
+}

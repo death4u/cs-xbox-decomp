@@ -18,3 +18,4 @@ cls_spawnparms = 0x784948;
 svs_serverflags = 0x636CF4;
 sv_loadgame = 0x5EF7C8;
 sv_gpNewUserMsgs = 0x551F28;
+g_551DA0 = 0x551DA0;

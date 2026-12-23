@@ -5,6 +5,7 @@
 #undef Host_EndGame
 #undef Host_Error
 #undef Host_Map
+#undef Host_Map_f
 #undef Host_ShutdownServer
 #undef Host_Stats_f
 #undef Host_Status_Formatted_f
@@ -47,6 +48,10 @@
 #define ED_LoadFromFile w32o_ED_LoadFromFile
 #undef Cmd_ExecuteString
 #define Cmd_ExecuteString w32o_Cmd_ExecuteString
+#undef COM_CheckParm
+#define COM_CheckParm w32o_COM_CheckParm
+#undef SXWad_Load
+#define SXWad_Load w32o_SXWad_Load
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString
@@ -99,6 +104,14 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef Auth_Init
+#define Auth_Init w32o_Auth_Init
+#undef Host_InitializeGameDLL
+#define Host_InitializeGameDLL w32o_Host_InitializeGameDLL
+#undef SCR_UpdateScreen
+#define SCR_UpdateScreen w32o_SCR_UpdateScreen
+#undef Cvar_DirectSet
+#define Cvar_DirectSet w32o_Cvar_DirectSet
 #undef LoadScreen_Init
 #define LoadScreen_Init w32o_LoadScreen_Init
 #undef SV_SpawnServer

@@ -119,6 +119,19 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+static inline char *strcat_w32(char *d, const char *s) { strcpy(d + strlen(d), s); return d; }   /* strcat, inlined by the compiler */
+void Host_Map_f(void);                                     /* 05FD50 */
+int COM_CheckParm(const char *parm);                       /* 03F160 (edi = parm) */
+void Auth_Init(void);                                      /* 03FF60 */
+void Host_InitializeGameDLL(void);                         /* 05E0A0 */
+void SXWad_Load(const char *wadname);                      /* 110280 (ebx = wadname): the map's D:\<map>.sxwad */
+void SCR_UpdateScreen(int x);                              /* 055E10 */
+void Cvar_DirectSet(w8_cvar_t *var, const char *value);    /* 041F90 */
+GLOBAL(int, g_551DA0);                                     /* 551DA0 (set while a -steam dedicated server changes map) */
+GLOBAL(w8_cvar_t, sv_lan);                                 /* 3797B8 */
+/* the file system's slot +98 (thiscall): called with "Map_Common" and the map name when a map starts loading */
+#define FS_LogLevelLoadStarted(name) \
+    ((void (W8_THISCALL *)(w26_IFileSystem *, const char *))((void **)W26_FS->vtbl)[0x98 / 4])(W26_FS, name)
 GLOBAL(char, cls_mapstring[64]);                           /* 784908 */
 GLOBAL(char, cls_spawnparms[2048]);                        /* 784948 */
 GLOBAL(int, svs_serverflags);                              /* 636CF4 */
