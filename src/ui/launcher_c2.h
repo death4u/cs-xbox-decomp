@@ -7,7 +7,7 @@
 typedef struct _iobuf FILE;
 /* what the next program finds at its start (Sys_RelaunchGame); the options of the match are in Z:\releasemap.txt */
 enum { LAUNCH_MENU = 1, LAUNCH_TRAINING, LAUNCH_SINGLEPLAYER, LAUNCH_SYSTEMLINK };
-typedef struct { int mode, returnScreen, controller; char m_xC[0x1F8]; int m_x204; char m_x208[0xC00 - 0x208]; } LaunchData;
+typedef struct { int mode, returnScreen, controller; char m_xC[0x1F8]; int isClient; char m_x208[0xC00 - 0x208]; } LaunchData;
 _Static_assert(sizeof(LaunchData) == 0xC00, "launch data");
 /* a game in the local network (HostInfo of net_session_c2.h) */
 typedef struct {
@@ -51,7 +51,7 @@ GLOBAL(const char *, g_pszLevelName);
 GLOBAL(char, g_szDelayedMenu[]);                /* 552408 */
 typedef struct __attribute__((aligned(8))) { float secondsPerTick; int m_x4; long long start, elapsed; int running; } UIStopwatch;
 GLOBAL(UIStopwatch, g_DelayedMenuTime);         /* 552E48 */
-typedef struct { char m_x0[0x40]; int enabled; } ForceFeedback;
+typedef struct { char m_x0[0x18]; byte player[0x28]; int enabled, paused; } ForceFeedback;
 GLOBAL(ForceFeedback *, g_pForceFeedback);      /* 552C70 */
 GLOBAL(byte, s_bVibrationOn); GLOBAL(byte, s_bInGameVibrationOn);   /* 3A4024, 3A4025 */
 GLOBAL(cvar_t *, joypitchinvert);

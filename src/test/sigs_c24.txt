@@ -1177,3 +1177,28 @@
 0C2690 GetDispatch p c s:s:name
 0C2980 ExportTable_Insert p r eax:p:self ebx:p:value s:p:result
 22C31D atexit i c s:o:function
+# xboxui_frame_c2.c
+0C9A90 UI_Floor f c s:f:x
+0C9B80 UI_UpdateClock v c
+0725E0 GL_LoadXboxTexture i c s:s:name s:i:a s:i:textureType s:i:texnum s:i:xprnum
+0C9E00 UIDelayedCommand_Construct p c ebx:p:self eax:s:command
+0CD760 UI_RunDelayedCommand v c
+0CA150 UI_LeaveMenus v c
+0CA3D0 UI_CheckTutorial v c
+0CA550 UI_PopScreen p c
+0CA5E0 UI_PopScreen_ p c
+0CA5F0 UI_ScaleToScreen v c eax:p:result ecx:p:point
+0CAB40 UI_OpenTeamMenu v c
+0CABB0 UI_CommandOfPiece v c
+0CAC40 UI_CommandOfNoPiece v c
+0CAC90 UI_HighlightPiece v c
+0CAF60 UI_BuyPrimaryAmmo v c
+0CAFA0 UI_BuySecondaryAmmo v c
+0CAFE0 UI_GetButtonLetter b c eax:i:button
+0CB0C0 UI_PassCodeEntered v c
+0CB130 UI_AddPassCodeButton v c ecx:i:button
+0CC350 UI_CanBuyAmmo b c esi:i:slot
+0CC440 UIPiece_IsGreyedOut b c esi:p:piece
+0CFB20 UIDialog_ResetProfileList v c edi:p:self
+107760 SoundSystem_Pause v r edi:p:self s:i:categories
+107860 SoundSystem_Resume v r ebx:p:self s:i:categories

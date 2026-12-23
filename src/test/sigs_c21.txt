@@ -1372,7 +1372,7 @@
 2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
 20A4A6 XOnlineTaskClose_2 i r s:p:task
 # --- the menus over the game
-0CA550 UI_PopScreen v c
+0CA550 UI_PopScreen p c
 0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 1B6490 UTIL_GetPlayerStats v c esi:p:s
 1B92F0 ScorePanel_Update v c eax:p:self
