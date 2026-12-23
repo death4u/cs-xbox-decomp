@@ -8,6 +8,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w53o_NAME = 0xADDR in src/test/funcs_w53.ld
 CDECL = {}
