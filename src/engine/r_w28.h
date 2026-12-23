@@ -30,7 +30,7 @@ typedef struct { int l, t, w, h; } glRect_t;
 GLOBAL(double, realtime);                   /* 6CE040 */
 GLOBAL(int, rtable[MOD_FRAMES][MOD_FRAMES]);   /* 43CD80: R_TextureAnimation's random table ('-' textures) */
 GLOBAL(float, gl_wireframe_value);          /* 3775D4: gl_wireframe.value */
-GLOBAL(int, r_maploading);                  /* 3775DC: 1 until R_NewMap (04F640) clears it: no decals before */
+GLOBAL(int, gl_texsort);                    /* 3775DC: texture-sorted world (chains); R_NewMap (04F640) clears it */
 GLOBAL(int, r_skipBaseTexture);             /* 5519B0: R_DrawWorld's pass that draws only lightmaps / decals */
 GLOBAL(int, filterMode);                    /* 551994: the lightmaps are replaced by one fixed texture */
 GLOBAL(int, r_filterTexture);               /* 741F24: that texture (046F10 sets it) */
@@ -61,7 +61,40 @@ void EmitWaterPolys(msurface_t *fa, int direction);   /* 057660 (eax = fa) */
 void R_DrawDecals(int multitexture);                  /* 054E60 */
 int RandomLong(int lLow, int lHigh);                  /* 07AB40 (pr_cmds_w6.c) */
 
+/* the world (gl_rsurf.c) */
+#define CONTENTS_SOLID (-2)
+enum { PLANE_X, PLANE_Y, PLANE_Z };
+#define BACKFACE_EPSILON 0.01
+#define MAX_LIGHTMAPS 128
+typedef void (*surffunc_t)(msurface_t *surf);
+GLOBAL(int, r_visframecount);               /* 6E7AEC */
+GLOBAL(vec3_t, modelorg);                   /* 6E8000 */
+GLOBAL(int, mirrortexturenum);              /* 6E877C */
+GLOBAL(msurface_t *, skychain);             /* 5519A0 */
+GLOBAL(msurface_t *, waterchain);           /* 5519A4 */
+GLOBAL(float, jcab_render_bsp_value);       /* 3771EC: jcab_render_bsp.value: the world as the prebuilt mesh (WorldMesh_*) */
+GLOBAL(int, r_worldMeshBuilt);              /* 5519B4 */
+GLOBAL(surffunc_t, r_leafSurfaceFunc);      /* 6E7A00: what R_WalkLeafSurfaces calls for every surface */
+GLOBAL(glpoly_t *, lightmap_polys[MAX_LIGHTMAPS]);   /* 6D5960 */
+GLOBAL(int, r_worldRenderColor[3]);         /* 6CE1C0: the world entity's rendercolor (low bytes) */
+GLOBAL(float, gl_alphamin_value);           /* 377548: gl_alphamin.value */
+GLOBAL(float, dev_overview_value);          /* 372000: dev_overview.value */
+byte *Mod_LeafPVS(mleaf_t *leaf, model_t *model);    /* 03CF30 (eax = leaf, edx = model) */
+void R_StoreEfrags(void **ppefrag);                   /* 04B4D0 (eax = ppefrag; gl_refrag_w16.c) */
+void R_ClearSkyBox(void);                             /* 058A40 */
+void DT_ClearRenderState(void);                       /* 014430: detail texture stage off */
+void R_BlendLightmaps(void);                          /* 051000 */
+void DrawTextureChains(void);                         /* 051630 */
+void WorldMesh_ExpandBounds(msurface_t *surf);        /* 196AC0 (second chat: brush_mesh_c2.c) */
+void WorldMesh_ClearSurfaces(void);                   /* 196D10 */
+void WorldMesh_AddSurface(msurface_t *surf);          /* 196D50 */
+void WorldMesh_Build(void);                           /* 1970D0 */
+void WorldMesh_Draw(void);                            /* 1986E0 */
+
 /* ---- this module ---- */
+void R_WalkLeafSurfaces(mnode_t *node);
+void R_RecursiveWorldNode(mnode_t *node);
+void R_DrawWorldNodes(mnode_t *node);
 texture_t *R_TextureAnimation(msurface_t *s);
 void GL_DisableMultitexture(void);
 void GL_EnableMultitexture(void);

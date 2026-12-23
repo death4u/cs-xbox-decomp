@@ -12,6 +12,12 @@
 #define XGL_SetRenderState w28o_XGL_SetRenderState
 #undef R_DrawSurfaceVerticesUP
 #define R_DrawSurfaceVerticesUP w28o_R_DrawSurfaceVerticesUP
+#undef Mod_LeafPVS
+#define Mod_LeafPVS w28o_Mod_LeafPVS
+#undef R_StoreEfrags
+#define R_StoreEfrags w28o_R_StoreEfrags
+#undef R_CullBox
+#define R_CullBox w28o_R_CullBox
 #undef RandomLong
 #define RandomLong w28o_RandomLong
 #undef DT_SetRenderState
@@ -20,6 +26,20 @@
 #define DT_SetTextureCoordinates w28o_DT_SetTextureCoordinates
 #undef R_DrawDecals
 #define R_DrawDecals w28o_R_DrawDecals
+#undef R_ClearSkyBox
+#define R_ClearSkyBox w28o_R_ClearSkyBox
+#undef DT_ClearRenderState
+#define DT_ClearRenderState w28o_DT_ClearRenderState
+#undef WorldMesh_ExpandBounds
+#define WorldMesh_ExpandBounds w28o_WorldMesh_ExpandBounds
+#undef WorldMesh_ClearSurfaces
+#define WorldMesh_ClearSurfaces w28o_WorldMesh_ClearSurfaces
+#undef WorldMesh_AddSurface
+#define WorldMesh_AddSurface w28o_WorldMesh_AddSurface
+#undef WorldMesh_Build
+#define WorldMesh_Build w28o_WorldMesh_Build
+#undef WorldMesh_Draw
+#define WorldMesh_Draw w28o_WorldMesh_Draw
 #ifndef W28_DEFINES_EmitWaterPolys
 #undef EmitWaterPolys
 #define EmitWaterPolys w28o_EmitWaterPolys
@@ -39,5 +59,29 @@
 #ifndef W28_DEFINES_R_TextureAnimation
 #undef R_TextureAnimation
 #define R_TextureAnimation w28o_R_TextureAnimation
+#endif
+#ifndef W28_DEFINES_R_RenderBrushPoly
+#undef R_RenderBrushPoly
+#define R_RenderBrushPoly w28o_R_RenderBrushPoly
+#endif
+#ifndef W28_DEFINES_R_WalkLeafSurfaces
+#undef R_WalkLeafSurfaces
+#define R_WalkLeafSurfaces w28o_R_WalkLeafSurfaces
+#endif
+#ifndef W28_DEFINES_R_RecursiveWorldNode
+#undef R_RecursiveWorldNode
+#define R_RecursiveWorldNode w28o_R_RecursiveWorldNode
+#endif
+#ifndef W28_DEFINES_R_DrawWorldNodes
+#undef R_DrawWorldNodes
+#define R_DrawWorldNodes w28o_R_DrawWorldNodes
+#endif
+#ifndef W28_DEFINES_R_BlendLightmaps
+#undef R_BlendLightmaps
+#define R_BlendLightmaps w28o_R_BlendLightmaps
+#endif
+#ifndef W28_DEFINES_DrawTextureChains
+#undef DrawTextureChains
+#define DrawTextureChains w28o_DrawTextureChains
 #endif
 #endif

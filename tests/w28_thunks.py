@@ -18,10 +18,18 @@ T = [
     ('ScrollOffset', 0x050DD0, ['s', 'eax'], False),
     ('DrawGLPolyScroll', 0x050E60, ['ecx', 'eax'], False),
     ('DrawGLSolidPoly', 0x050ED0, ['esi'], False),
+    ('R_RenderBrushPoly', 0x050420, ['s', 'eax'], False),
+    ('Mod_LeafPVS', 0x03CF30, ['eax', 'edx'], False),
+    ('R_StoreEfrags', 0x04B4D0, ['eax'], False),
+    ('R_CullBox', 0x04C320, ['edi', 'ebx'], False),
+    ('R_DrawWorldNodes', 0x051ED0, ['esi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w28.ld as w28o_NAME)
-CDECL = ['RandomLong', 'DT_SetRenderState', 'DT_SetTextureCoordinates', 'R_DrawDecals', 'R_TextureAnimation']
-FORCE = ['EmitWaterPolys', 'ScrollOffset', 'DrawGLPolyScroll', 'DrawGLSolidPoly', 'R_TextureAnimation']
+CDECL = ['RandomLong', 'DT_SetRenderState', 'DT_SetTextureCoordinates', 'R_DrawDecals', 'R_TextureAnimation', 'R_ClearSkyBox', 'DT_ClearRenderState', 'R_BlendLightmaps',
+         'DrawTextureChains', 'WorldMesh_ExpandBounds', 'WorldMesh_ClearSurfaces', 'WorldMesh_AddSurface', 'WorldMesh_Build',
+         'WorldMesh_Draw', 'R_WalkLeafSurfaces', 'R_RecursiveWorldNode']
+FORCE = ['EmitWaterPolys', 'ScrollOffset', 'DrawGLPolyScroll', 'DrawGLSolidPoly', 'R_TextureAnimation', 'R_RenderBrushPoly',
+         'R_WalkLeafSurfaces', 'R_RecursiveWorldNode', 'R_DrawWorldNodes', 'R_BlendLightmaps', 'DrawTextureChains']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w28.c', 'w') as f:

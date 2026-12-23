@@ -1,5 +1,6 @@
 /* gl_rpoly_w28.c - R_RenderBrushPoly (GoldSrc gl_rsurf.c), agent w28: a file of its own so that its test calls the
  * original R_TextureAnimation, ScrollOffset, DrawGLPolyScroll, DrawGLSolidPoly (tests/w28_thunks.py FORCE) */
+#define W28_DEFINES_R_RenderBrushPoly
 #include "r_w28.h"
 
 static void R_DrawWireframePoly(glpoly_t *p, int disableTexture)
@@ -136,7 +137,7 @@ void R_RenderBrushPoly(msurface_t *fa, int direction)
             if (r_currententity->curstate.rendermode == kRenderTransAlpha && !r_onlyClientDraws)
                 XGL_SetRenderState(0x3B, 0);   /* D3DRS_ALPHABLENDENABLE */
         }
-        if (!r_maploading && fa->pdecals) {
+        if (!gl_texsort && fa->pdecals) {
             R_AddDecalSurface(fa);
             if (r_currententity->curstate.rendermode == kRenderNormal && !r_onlyClientDraws)
                 R_DrawDecals(1);
@@ -162,7 +163,7 @@ void R_RenderBrushPoly(msurface_t *fa, int direction)
             qglEnd();
         }
     }
-    if (!r_maploading && fa->pdecals) {
+    if (!gl_texsort && fa->pdecals) {
         R_AddDecalSurface(fa);
         R_DrawDecals(0);
     }
