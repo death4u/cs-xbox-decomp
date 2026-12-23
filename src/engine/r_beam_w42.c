@@ -1,0 +1,78 @@
+/* r_beam_w42.c - beams (GoldSrc r_beam.c / cl_tent.c beams), agent w42 */
+#define W42_DEFINES_R_BeamSetup
+#include "r_w42.h"
+
+/* 0870B0: R_BeamSetup (esi = pbeam, eax = modelIndex, ebx = end): the beam from start to end with the sprite's frame
+ * count, life, width, amplitude, brightness and speed; segments from its length (finer when amplitude >= 0.5) */
+void R_BeamSetup(BEAM *pbeam, int modelIndex, const float *end, const float *start, float life, float width, float amplitude,
+                 float brightness, float speed)
+{
+    model_t *sprite = CL_GetModelByIndex(modelIndex);
+    int frames;
+    xreal dx, dy, dz, len;
+
+    if (!sprite)
+        return;
+    pbeam->type = 0;
+    pbeam->frame = 0;
+    pbeam->frameRate = 0;
+    pbeam->modelIndex = modelIndex;
+    frames = 1;
+    if (sprite->type == mod_sprite) {
+        frames = ((int *)sprite->cache.data)[3];   /* msprite_t numframes */
+        if (frames < 1)
+            frames = 1;
+    } else if (sprite->type == mod_studio) {
+        frames = R_StudioBodyVariations(sprite);
+        if (frames < 1)
+            frames = 1;
+    }
+    pbeam->frameCount = frames;
+    VectorCopy(start, pbeam->source);
+    VectorCopy(end, pbeam->target);
+    pbeam->delta[0] = end[0] - start[0];
+    pbeam->delta[1] = end[1] - start[1];
+    pbeam->delta[2] = end[2] - start[2];
+    pbeam->freq = speed * cl_time;
+    pbeam->die = life + cl_time;
+    pbeam->width = width;
+    pbeam->amplitude = amplitude;
+    pbeam->brightness = brightness;
+    pbeam->speed = speed;
+    dx = pbeam->delta[0];
+    dy = pbeam->delta[1];
+    dz = pbeam->delta[2];
+    len = R_sqrt(dx * dx + dy * dy + dz * dz);
+    if (amplitude >= 0.5)
+        pbeam->segments = Q_ftol(len * 0.25 + 3.0);
+    else
+        pbeam->segments = Q_ftol(len * 0.075 + 3.0);
+    pbeam->flags = 0;
+    pbeam->pFollowModel = 0;
+}
+
+/* 087390: R_BeamGetEntity (eax = index): the client entity, or the client dll's user entity for a negative index */
+cl_entity_t *R_BeamGetEntity(int index)
+{
+    if (index >= 0)
+        return &cl_entities[index & 0xFFF];
+    if (cl_funcs_pGetUserEntity)
+        return cl_funcs_pGetUserEntity(-index & 0xFFF);
+    return 0;
+}
+
+/* 0873D0: R_BeamEntityPosition (eax = index, ecx = ent): the attachment (index >> 12) of the entity, else its origin
+ * (the predicted one for the local player) */
+float *R_BeamEntityPosition(int index, cl_entity_t *ent)
+{
+    int attachment;
+
+    if (index < 0)
+        index = -index;
+    attachment = (index >> 12) & 0xF;
+    if (attachment)
+        return ent->attachment[attachment - 1];
+    if (ent->index == cl_playernum + 1)
+        return cl_simorg;
+    return ent->origin;
+}

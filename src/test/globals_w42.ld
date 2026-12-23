@@ -15,3 +15,4 @@ cl_active_beams = 0x49F67C;
 net_message_cursize = 0x6BA590;
 ramp3 = 0x378A08;
 r_tracercount = 0x49F684;
+cl_funcs_pGetUserEntity = 0x7D6D30;

@@ -77,6 +77,11 @@ GLOBAL(w42_movevars_t, movevars);           /* 6A9500 */
 GLOBAL(int, particletexture);               /* 6E88A4 */
 GLOBAL(byte *, host_basepal);               /* 6CE0A0: 8 bytes a colour, the components at 0, 2, 4 */
 #define GL_TRIANGLES 4
+model_t *CL_GetModelByIndex(int index);     /* 02C200 (edi = index) */
+int R_StudioBodyVariations(model_t *mod);   /* 08B9E0 (eax = mod) */
+typedef cl_entity_t *(*w42_getuserentfn_t)(int index);
+GLOBAL(w42_getuserentfn_t, cl_funcs_pGetUserEntity);   /* 7D6D30: the client dll's HUD_GetUserEntity */
+GLOBAL(float, cl_simorg[3]);                /* 74A144 */
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
@@ -128,4 +133,10 @@ void R_Blood(const float *org, float *ndir, int pcolor, int speed);
 void R_RocketTrail(float *start, const float *end, int type);
 void R_DrawTracers(void);                   /* 086AD0 */
 void R_DrawBeams(void);                     /* 089C60 */
+void R_BeamSetup(BEAM *pbeam, int modelIndex, const float *end, const float *start, float life, float width, float amplitude,
+                 float brightness, float speed);
+BEAM *R_BeamLightning(const float *start, const float *end, int modelIndex, float life, float width, float amplitude,
+                      float brightness, float speed);
+cl_entity_t *R_BeamGetEntity(int index);
+float *R_BeamEntityPosition(int index, cl_entity_t *ent);
 #endif
