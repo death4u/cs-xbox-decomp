@@ -14,7 +14,7 @@ def zero(u, a, n): u.mem_write(a, b'\0' * n)
 class FakeFS:
     def __init__(self, st, u, files=None, times=None, find=None, base=40):
         self.u = u; self.files = dict(files or {}); self.times = times or {}; self.find = list(find or [])
-        self.h = {}; self.nh = 0; self.fi = 0
+        self.h = {}; self.nh = 0; self.fi = 0; self.nowrite = False
         zero(u, WBUF, 0x8000); zero(u, NAMES, 0x4000); wr(u, WBUF, 'I', 4)
         wr(u, FSOBJ, 'I', FSVT)
         for k in range(0x40): wr(u, FSVT + 4 * k, 'I', fake(base + k))
@@ -22,6 +22,7 @@ class FakeFS:
         def slot(off, args, n, fn):
             st.add(fake(base + off // 4), ['ecx'] + args, retn=4 * n, fn=fn)
         slot(0x18, ['s0$', 's1'], 2, None)
+        slot(0x1C, ['s0$', 's1'], 2, None)
         slot(0x2C, ['s0$', 's1$', 's2'], 3, self.open)
         slot(0x30, ['s0'], 1, None)
         slot(0x34, ['s0', 's1', 's2'], 3, self.seek)
@@ -35,7 +36,9 @@ class FakeFS:
     def arg(self, esp, i): return struct.unpack('<I', self.u.mem_read(esp + 4 + 4 * i, 4))[0]
     def open(self, uc, rg, esp):
         name = cstr(uc, self.arg(esp, 0)).decode('latin-1'); mode = cstr(uc, self.arg(esp, 1))
-        if b'w' in mode: self.files[name] = b''
+        if b'w' in mode:
+            if self.nowrite: return 0
+            self.files[name] = b''
         elif name not in self.files: return 0
         self.nh += 1; hd = 0x100 + self.nh; self.h[hd] = [name, 0]; return hd
     def seek(self, uc, rg, esp):

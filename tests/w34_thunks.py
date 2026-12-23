@@ -11,7 +11,7 @@ T = [
 ]
 # plain cdecl originals
 C = [
-    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0),
+    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

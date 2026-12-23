@@ -504,3 +504,218 @@ int Host_Load(const char *pName)
     Host_Map(0, name, gameHeader.mapName, 1);
     return 1;
 }
+
+/* 062340: EntityPatchWrite (ebx = pSaveData) - <level>.HL3: the indices of the entities that left the level */
+void EntityPatchWrite(void *p, const char *level)
+{
+    w34_saverestore_t *pSaveData = p;
+    char name[0x104];
+    w20_FileHandle_t pFile;
+    int i, size;
+
+    Q_snprintf(name, sizeof name, "%s%s.HL3", Host_SaveGameDirectory(), level);
+    COM_FixSlashes_w34(name);
+    pFile = FS34_Open(name, "wb");
+    if (!pFile)
+        return;
+    size = 0;
+    for (i = 0; i < pSaveData->tableCount; i++)
+        if (pSaveData->pTable[i].flags & W34_FENTTABLE_REMOVED)
+            size++;
+    FS34_Write(&size, sizeof(int), pFile);
+    for (i = 0; i < pSaveData->tableCount; i++)
+        if (pSaveData->pTable[i].flags & W34_FENTTABLE_REMOVED)
+            FS34_Write(&i, sizeof(int), pFile);
+    FS34_Close(pFile);
+}
+
+/* 062490: EntityPatchRead - marks the entities listed in <level>.HL3 as removed */
+void EntityPatchRead(void *p, const char *level)
+{
+    w34_saverestore_t *pSaveData = p;
+    char name[0x104];
+    w20_FileHandle_t pFile;
+    int i, size, entityId;
+
+    Q_snprintf(name, sizeof name, "%s%s.HL3", Host_SaveGameDirectory(), level);
+    COM_FixSlashes_w34(name);
+    pFile = FS34_Open(name, "rb");
+    if (!pFile)
+        return;
+    FS34_Read(&size, sizeof(int), pFile);
+    for (i = 0; i < size; i++) {
+        FS34_Read(&entityId, sizeof(int), pFile);
+        pSaveData->pTable[entityId].flags = W34_FENTTABLE_REMOVED;
+    }
+    FS34_Close(pFile);
+}
+
+/* 061CA0: CL_Save - <level>.HL2: the decals of the level */
+void CL_Save(const char *name)
+{
+    w34_decallist_t decalList[W34_MAX_DECALLIST];
+    int decalCount, tag, i;
+    w20_FileHandle_t pFile;
+
+    decalCount = DecalListCreate(decalList);
+    pFile = FS34_Open(name, "wb");
+    if (!pFile)
+        return;
+    tag = W34_SAVEGAME_TAG;
+    FS34_Write(&tag, sizeof(int), pFile);
+    tag = W34_SAVEGAME_VERSION;
+    FS34_Write(&tag, sizeof(int), pFile);
+    FS34_Write(&decalCount, sizeof(int), pFile);
+    for (i = 0; i < decalCount; i++) {
+        FS34_Write(decalList[i].name, 16, pFile);
+        FS34_Write(&decalList[i].entityIndex, sizeof(short), pFile);
+        FS34_Write(&decalList[i].depth, 1, pFile);
+        FS34_Write(&decalList[i].flags, 1, pFile);
+        FS34_Write(decalList[i].position, sizeof(vec3_t), pFile);
+    }
+    FS34_Close(pFile);
+}
+
+/* 061DC0: EntityInit (ecx = pEdict, eax = className) - a fresh entity of the class (its private data released) */
+void EntityInit(w26_edict_t *pEdict, int className)
+{
+    int i;
+    void (*pEntityInit)(w26_entvars_t *);
+
+    if (!className)
+        Sys_Error("Bad class!!\n");
+    if (pEdict->pvPrivateData) {
+        if (gNewDLLFunctions)
+            gNewDLLFunctions((void *)pEdict);
+        free(pEdict->pvPrivateData);
+    }
+    pEdict->pvPrivateData = NULL;
+    pEdict->v.pContainingEntity = pEdict;
+    pEdict->v.classname = className;
+    for (i = 0; i < g_iextdllMac; i++) {
+        pEntityInit = (void (*)(w26_entvars_t *))GetDispatch(pr_strings + className);
+        if (pEntityInit) {
+            pEntityInit(&pEdict->v);
+            return;
+        }
+    }
+}
+
+/* 061680: SaveGamestate - writes the level's entities to SAVE/<map>.HL1 (and .HL2 / .HL3); NULL when the game DLL
+ * cannot change level */
+void *SaveGamestate(void)
+{
+    char name[256];
+    char *pTableData, *pTokenData, *pTok, *p, c;
+    w20_FileHandle_t pFile;
+    int i, dataSize, tableSize, tag;
+    w26_edict_t *pent;
+    w34_saveheader_t header;
+    w34_saverestore_t *pSaveData;
+    w34_savelightstyle_t light;
+
+    if (!gEntityInterface_ParmsChangeLevel)
+        return NULL;
+    pSaveData = SaveInit(0);
+    Q_snprintf(name, sizeof name, "%s%s.HL1", Host_SaveGameDirectory(), sv_name);
+    COM_FixSlashes_w34(name);
+    gEntityInterface_ParmsChangeLevel();
+
+    header.version = build_number();
+    header.skillLevel = Q_ftol(skill.value);
+    header.entityCount = pSaveData->tableCount;
+    header.connectionCount = pSaveData->connectionCount;
+    header.time = sv_time;
+    Q_strncpy_w32(header.skyName, sv_skyname.string, 31);
+    header.skyName[31] = 0;
+    header.skyColor_r = Q_ftol(sv_skycolor_r.value);
+    header.skyColor_g = Q_ftol(sv_skycolor_g.value);
+    header.skyColor_b = Q_ftol(sv_skycolor_b.value);
+    *(int *)&header.skyVec_x = *(int *)&sv_skyvec_x.value;
+    *(int *)&header.skyVec_y = *(int *)&sv_skyvec_y.value;
+    *(int *)&header.skyVec_z = *(int *)&sv_skyvec_z.value;
+    pSaveData->time = 0.0f;
+    Q_strncpy_w32(header.mapName, sv_name, 31);
+    header.mapName[31] = 0;
+    header.lightStyleCount = 0;
+    for (i = 0; i < 64; i++)
+        if (sv_lightstyles[i])
+            header.lightStyleCount++;
+    gEntityInterface_SaveWriteFields(pSaveData, "Save Header", &header, gSaveHeaderDescription, 13);
+    *(int *)&pSaveData->time = *(int *)&header.time;
+
+    for (i = 0; i < pSaveData->connectionCount; i++)
+        gEntityInterface_SaveWriteFields(pSaveData, "ADJACENCY", &pSaveData->levelList[i], gAdjacencyDescription, 4);
+    for (i = 0; i < 64; i++) {
+        if (sv_lightstyles[i]) {
+            light.index = i;
+            Q_strncpy_w32(light.style, sv_lightstyles[i], 63);
+            light.style[63] = 0;
+            gEntityInterface_SaveWriteFields(pSaveData, "LIGHTSTYLE", &light, gLightstyleDescription, 2);
+        }
+    }
+    for (i = 0; i < sv_num_edicts; i++) {
+        pent = &sv_edicts[i];
+        pSaveData->currentIndex = i;
+        pSaveData->pTable[i].location = pSaveData->size;
+        pSaveData->pTable[i].size = 0;
+        if (!pent->free) {
+            gEntityInterface.pfnSave(pent, pSaveData);
+            if (i > 0 && i < svs_maxclients + 1)
+                pSaveData->pTable[i].flags |= W34_FENTTABLE_PLAYER;
+        }
+    }
+
+    tableSize = pSaveData->size;
+    pTableData = pSaveData->pCurrentData;
+    for (i = 0; i < sv_num_edicts; i++)
+        gEntityInterface_SaveWriteFields(pSaveData, "ETABLE", &pSaveData->pTable[i], gEntityTableDescription, 5);
+    dataSize = pSaveData->size - tableSize;
+    pTokenData = pSaveData->pCurrentData;
+    if (pSaveData->pTokens) {
+        for (i = 0; i < pSaveData->tokenCount; i++) {
+            pTok = pSaveData->pTokens[i];
+            if (pTok) {
+                do
+                    *pSaveData->pCurrentData = *pTok++;
+                while (*pSaveData->pCurrentData++);
+            } else {
+                *pSaveData->pCurrentData = 0;
+                pSaveData->pCurrentData++;
+            }
+        }
+    }
+    pSaveData->tokenSize = pSaveData->pCurrentData - pTokenData;
+
+    /* FS_CreateDirHierarchy, inlined: every directory of the path */
+    for (p = name + 1; *p; p++) {
+        c = *p;
+        if (c == '/' || c == '\\') {
+            *p = 0;
+            FS34_CreateDirHierarchy(name);
+            *p = c;
+        }
+    }
+    pFile = FS34_Open(name, "wb");
+    if (!pFile) {
+        Con_Printf("Unable to open save game file %s.", name);
+        return NULL;
+    }
+    tag = W34_SAVEGAME_TAG;
+    FS34_Write(&tag, sizeof(int), pFile);
+    tag = W34_SAVEGAME_VERSION;
+    FS34_Write(&tag, sizeof(int), pFile);
+    FS34_Write(&pSaveData->size, sizeof(int), pFile);
+    FS34_Write(&pSaveData->tableCount, sizeof(int), pFile);
+    FS34_Write(&pSaveData->tokenCount, sizeof(int), pFile);
+    FS34_Write(&pSaveData->tokenSize, sizeof(int), pFile);
+    FS34_Write(pTokenData, pSaveData->tokenSize, pFile);
+    FS34_Write(pTableData, dataSize, pFile);
+    FS34_Write(pSaveData->pBaseData, tableSize, pFile);
+    FS34_Close(pFile);
+    EntityPatchWrite(pSaveData, sv_name);
+    Q_snprintf(name, sizeof name, "%s%s.HL2", Host_SaveGameDirectory(), sv_name);
+    COM_FixSlashes_w34(name);
+    CL_Save(name);
+    return pSaveData;
+}

@@ -190,3 +190,87 @@ def _load(r, u):
     return [r.choice([0, s.add(''), s.add('quick'), s.add('_3'), s.add('_12'), s.add('_13'), s.add('_0'), s.add('_x'), s.add('_000003'), s.add('x.sav'), s.add('_3abc')])]
 CASES.append(dict(orig=0x061450, new='Host_Load', args=_load, orig_regs={'ecx': 0}, ret='eax',
                   out=[(0x785250, 4, 'bytes'), (0x551F98, 4, 'bytes'), WBUF_OUT, PBUF_OUT, logout(0x40)], n=150))
+# ---- SaveGamestate and its helpers
+SDLOG = SCRATCH + 0x50000
+def sdlog_init(u): zero(u, SDLOG, 0x4000); wr(u, SDLOG, 'I', 4)
+def sdlog(uc, b):
+    cur = struct.unpack('<I', uc.mem_read(SDLOG, 4))[0]
+    if cur + len(b) < 0x4000: uc.mem_write(SDLOG + cur, b); wr(uc, SDLOG, 'I', cur + len(b))
+SDLOG_OUT = (SDLOG, 0x4000, 'bytes')
+def writefields(r):
+    def fn(uc, rg, esp):
+        sd, nm, base, desc, n = struct.unpack('<IIIII', uc.mem_read(esp + 4, 20)); name = cstr(uc, nm)
+        if name == b'Save Header':
+            b = bytes(uc.mem_read(base, 0x74)); rec = b[4:0x1C] + cstr(uc, base + 0x1C) + b'|' + cstr(uc, base + 0x3C) + b'|' + b[0x5C:0x74]
+        elif name == b'LIGHTSTYLE':
+            rec = bytes(uc.mem_read(base, 4)) + cstr(uc, base + 4)
+        else:
+            rec = bytes(uc.mem_read(base, 0x50))
+        sdlog(uc, name + b':' + rec + struct.pack('<II', desc, n))
+        k = r.choice([0, 4, 12]); pc = struct.unpack('<I', uc.mem_read(sd + 4, 4))[0]
+        uc.mem_write(pc, bytes([0x40 + k] * k)); wr(uc, sd + 4, 'I', pc + k)
+        wr(uc, sd + 8, 'i', struct.unpack('<i', uc.mem_read(sd + 8, 4))[0] + k)
+    return fn
+def edicts(r, u, n):
+    zero(u, ED, 0x318 * max(n, 1))
+    for i in range(n): wr(u, ED + 0x318 * i, 'i', r.choice([0, 0, 1])); wr(u, ED + 0x318 * i + 0x7C, 'I', r.choice([0, 0x777]))
+    wr(u, 0x62B418, 'i', n); wr(u, 0x62B420, 'I', ED)
+def _pwrite(r, u):
+    s = Strs(u); st = W8Stubs(u); FakeFS(st, u)
+    sd = SCRATCH + 0x60000; zero(u, sd, 0x574); tab = SCRATCH + 0x61000; n = r.choice([0, 1, 5, 20])
+    for i in range(n): wr(u, tab + 0x18 * i, 'iIiiIi', i, 0, 0, 0, r.choice([0, 0x40000000, 0x80000000, 0xC0000000]), 0)
+    wr(u, sd + 0x20, 'i', n); wr(u, sd + 0x28, 'I', tab)
+    return [sd, s.add(r.choice(['c1a0', 'x' * 300]))]
+CASES.append(dict(orig=0x062340, new='EntityPatchWrite', args=_pwrite, orig_regs={'ebx': 0}, out=[WBUF_OUT, SAVEDIR, logout(0x10)], n=40))
+def _pread(r, u):
+    s = Strs(u); st = W8Stubs(u); ids = [r.randrange(0, 20) for _ in range(r.choice([0, 1, 4]))]
+    FakeFS(st, u, files={'SAVE\\c1a0.HL3': struct.pack('<i', len(ids)) + b''.join(struct.pack('<i', i) for i in ids)})
+    sd = SCRATCH + 0x60000; zero(u, sd, 0x574); tab = SCRATCH + 0x61000; zero(u, tab, 0x18 * 20); wr(u, sd + 0x28, 'I', tab)
+    return [sd, s.add(r.choice(['c1a0', 'c2a0']))]
+CASES.append(dict(orig=0x062490, new='EntityPatchRead', args=_pread, out=[(SCRATCH + 0x61000, 0x18 * 20, 'bytes'), SAVEDIR, logout(0x10)], n=30))
+def decals(r, st, u):
+    s = Strs(u); n = r.choice([0, 1, 3])
+    names = [s.add(r.choice(['{scorch1', '{bigshot5'])) for _ in range(3)]
+    def fn(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        for i in range(n): uc.mem_write(p + 0x14 * i, struct.pack('<IhBBfff', names[i], i * 7, i, 0x40, 1.5 * i, 2.0, -i))
+        return n
+    st.add(0x0536D0, [], fn=fn)
+def _clsave(r, u):
+    s = Strs(u); st = W8Stubs(u); decals(r, st, u)
+    fs = FakeFS(st, u); nm = s.add('SAVE\\c1a0.HL2')
+    if r.random() < 0.2: st.add(fake(40 + 0x2C // 4), ['s0$'], retn=12)
+    return [nm]
+CASES.append(dict(orig=0x061CA0, new='CL_Save', args=_clsave, out=[WBUF_OUT, logout(0x10)], n=30))
+def _einit(r, u):
+    s = Strs(u); st = W8Stubs(u); edicts(r, u, 1)
+    st.add(0x0AC090, ['s0$']); st.add(0x22C609, ['s0']); st.add(fake(1), ['s0']); wr(u, 0x5EF4C0, 'I', r.choice([0, fake(1)]))
+    base = SCRATCH + 0x20000; wr(u, 0x3791EC, 'I', base); u.mem_write(base + 0x100, b'monster_x\0')
+    res = [r.choice([0, 0, fake(2)]) for _ in range(4)]
+    st.add(fake(2), ['s0']); st.add(0x0C2690, ['s0$'], fn=lambda uc, rg, esp: res.pop(0))
+    wr(u, 0x551FD0, 'i', r.choice([0, 1, 3]))
+    return [ED, r.choice([0x100, 0x100, 0])]
+CASES.append(dict(orig=0x061DC0, new='EntityInit', args=_einit, orig_regs={'ecx': 0, 'eax': 1}, out=[(ED, 0x318, 'bytes'), logout(0x10)], n=60))
+def _sgs(r, u):
+    s = Strs(u); st = W8Stubs(u); Heap(st, u, 0x10000); sdlog_init(u); decals(r, st, u)
+    n = r.choice([0, 1, 4]); edicts(r, u, n)
+    st.add(fake(3), []); wr(u, 0x5EF20C, 'I', r.choice([fake(3), fake(3), 0]))
+    def save(uc, rg, esp):
+        pent, sd = struct.unpack('<II', uc.mem_read(esp + 4, 8)); k = r.choice([0, 8])
+        pc = struct.unpack('<I', uc.mem_read(sd + 4, 4))[0]; uc.mem_write(pc, bytes([0x33] * k)); wr(uc, sd + 4, 'I', pc + k)
+        wr(uc, sd + 8, 'i', struct.unpack('<i', uc.mem_read(sd + 8, 4))[0] + k)
+    st.add(fake(4), ['s0', 's1'], fn=save); wr(u, 0x5EF1BC, 'I', fake(4))
+    st.add(fake(5), [], fn=writefields(r)); wr(u, 0x5EF1C8, 'I', fake(5))
+    own(st, 0x01BDE0, [], 'build_number', eax=0x1234)
+    printf_stub(st, u, 0x040790)
+    for i in range(64): wr(u, 0x62B318 + 4 * i, 'I', s.add(r.choice(['m', 'abcdefghijklmnopqrstuvwxyz' * 3])) if r.random() < 0.1 else 0)
+    u.mem_write(0x5EF7F0, r.choice([b'c1a0\0', b'x' * 40 + b'\0'])); wr(u, 0x5EF7D0, 'd', r.uniform(0, 1000))
+    wr(u, 0x377DF4, 'f', r.choice([1.0, 2.7, 3.0])); wr(u, 0x379AEC, 'I', s.add(r.choice(['desert', 'y' * 40])))
+    for a in (0x3798F0, 0x379904, 0x379918, 0x37992C, 0x379940, 0x379954): wr(u, a, 'f', r.uniform(-300, 300))
+    wr(u, 0x636CE8, 'i', r.choice([1, 2]))
+    fs = FakeFS(st, u)
+    if r.random() < 0.2: fs.nowrite = True
+    return []
+def _sgs_out():
+    return [HEAP_OUT(0x10000), SDLOG_OUT, WBUF_OUT, PBUF_OUT, (0x63B09C, 4, 'bytes'), SAVEDIR, logout(0x60)]
+CASES.append(dict(orig=0x061680, new='SaveGamestate', args=_sgs, ret='eax', out=_sgs_out(), n=80))

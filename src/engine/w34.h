@@ -11,6 +11,7 @@
 #define W34_FST(off, rt, ...) ((rt (W8_THISCALL *)(void *, __VA_ARGS__))W34_FSV(off))
 #define FS34_RemoveFile(p) W34_FST(0x18, void, const char *, const char *)(g_pFileSystem, (p), NULL)
 #define FS34_Open(p, m) W34_FST(0x2C, w20_FileHandle_t, const char *, const char *, const char *)(g_pFileSystem, (p), (m), NULL)
+#define FS34_CreateDirHierarchy(p) W34_FST(0x1C, void, const char *, const char *)(g_pFileSystem, (p), NULL)
 #define FS34_Close(f) W34_FST(0x30, void, w20_FileHandle_t)(g_pFileSystem, (f))
 #define FS34_Seek(f, pos, t) W34_FST(0x34, void, w20_FileHandle_t, int, int)(g_pFileSystem, (f), (pos), (t))
 #define FS34_Tell(f) W34_FST(0x38, int, w20_FileHandle_t)(g_pFileSystem, (f))
@@ -48,6 +49,38 @@ _Static_assert(sizeof(w34_saverestore_t) == 0x574 && __builtin_offsetof(w34_save
 typedef struct { char mapName[32]; char comment[80]; int mapCount; } w34_gameheader_t;   /* GAME_HEADER */
 #define W34_SAVEFILE_TAG 0x5641534A          /* 'JSAV' */
 #define W34_SAVEGAME_VERSION 0x71
+#define W34_SAVEGAME_TAG 0x564C4156          /* 'VALV' */
+#define W34_FENTTABLE_PLAYER 0x80000000
+#define W34_FENTTABLE_REMOVED 0x40000000
+typedef struct {                    /* SAVE_HEADER */
+    int saveId;                     /* never set */
+    int version, skillLevel, entityCount, connectionCount, lightStyleCount;
+    float time;                     /* +18 */
+    char mapName[32];               /* +1C */
+    char skyName[32];               /* +3C */
+    int skyColor_r, skyColor_g, skyColor_b;
+    float skyVec_x, skyVec_y, skyVec_z;
+} w34_saveheader_t;
+_Static_assert(sizeof(w34_saveheader_t) == 0x74, "w34 save header");
+typedef struct { int index; char style[64]; } w34_savelightstyle_t;
+typedef struct { char *name; short entityIndex; byte depth, flags; vec3_t position; } w34_decallist_t;   /* DECALLIST */
+#define W34_MAX_DECALLIST 300
+int DecalListCreate(w34_decallist_t *pList);               /* 0536D0 */
+GLOBAL(byte, gSaveHeaderDescription[1]);                   /* 377EA8 (TYPEDESCRIPTION[13]) */
+GLOBAL(byte, gAdjacencyDescription[1]);                    /* 377F78 [4] */
+GLOBAL(byte, gEntityTableDescription[1]);                  /* 377FB8 [5] */
+GLOBAL(byte, gLightstyleDescription[1]);                   /* 378008 [2] */
+GLOBAL(w8_cvar_t, sv_skyname);                             /* 379AE8 */
+GLOBAL(w8_cvar_t, sv_skycolor_r);                          /* 3798E4 */
+GLOBAL(w8_cvar_t, sv_skycolor_g);                          /* 3798F8 */
+GLOBAL(w8_cvar_t, sv_skycolor_b);                          /* 37990C */
+GLOBAL(w8_cvar_t, sv_skyvec_x);                            /* 379920 */
+GLOBAL(w8_cvar_t, sv_skyvec_y);                            /* 379934 */
+GLOBAL(w8_cvar_t, sv_skyvec_z);                            /* 379948 */
+GLOBAL(const char *, sv_lightstyles[64]);                  /* 62B318 */
+typedef void (*w34_freeprivfn_t)(void *pEdict);
+GLOBAL(w34_freeprivfn_t, gNewDLLFunctions);                /* 5EF4C0 (first member: pfnOnFreeEntPrivateData) */
+#define gEntityInterface_ParmsChangeLevel (*(void (**)(void))((byte *)&gEntityInterface + 0x6C))
 typedef struct { const char *pBSPName; const char *pTitleName; } w34_titlecomment_t;
 GLOBAL(w34_titlecomment_t, gTitleComments[27]);            /* 378040 */
 GLOBAL(void *, gSaveDataPtr);                              /* 63B09C gGlobalVariables.pSaveData */
@@ -73,7 +106,12 @@ void Cvar_SetValue(const char *name, float value);         /* 0421F0 */
 int rename(const char *from, const char *to);
 int sprintf(char *b, const char *fmt, ...);
 
-/* host_cmd.c: the save game code */
+/* host_cmd.c: the save game code (w32.h declared some of these under its test redirect) */
+void *SaveGamestate(void);                                 /* 061680 */
+void SaveExit(void *pSaveData);                            /* 060CE0 (esi = pSaveData) */
+char *Host_FindRecentSave(char *pNameBuf);                 /* 060290 */
+int LoadGamestate(const char *level, int createPlayers);   /* 0625A0 (ecx = level) */
+void LoadAdjacentEntities(const char *pOldLevel, const char *pLandmarkName);   /* 062C30 */
 const char *Host_SaveGameDirectory(void);                  /* 0607A0 */
 void Host_SavegameComment(char *pszBuffer);                /* 0607D0 */
 void Host_SaveAgeList(const char *pName, int count);       /* 060930 (ebx = pName, ecx = count) */
@@ -87,6 +125,10 @@ void DirectoryCopy(const char *pPath, w20_FileHandle_t pFile);   /* 062F20 */
 void DirectoryExtract(w20_FileHandle_t pFile, int fileCount);   /* 063100 (ecx = pFile) */
 int DirectoryCount(const char *pPath);                     /* 063220 */
 int SaveReadHeader(w20_FileHandle_t pFile, w34_gameheader_t *pHeader, int readGlobalState);   /* 061220 (ebx = pFile) */
+void EntityPatchWrite(void *pSaveData, const char *level);   /* 062340 (ebx = pSaveData) */
+void EntityPatchRead(void *pSaveData, const char *level);  /* 062490 */
+void CL_Save(const char *name);                            /* 061CA0 */
+void EntityInit(w26_edict_t *pEdict, int className);       /* 061DC0 (ecx = pEdict, eax = className) */
 void Host_Loadgame_f(void);                                /* 0613E0 */
 int Host_Load(const char *pName);                          /* 061450 (ecx = pName) */
 #endif
