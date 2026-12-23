@@ -147,3 +147,27 @@ def _scaled(r, u):
 CASES += [dict(orig=0x053D30, new='R_DecalShoot', args=_shootidx, out=[logout(4)], n=100),
           dict(orig=0x053D60, new='R_DecalShootScaled', args=_scaled,
                out=[(0x43CD64, 0x14, 'bytes'), (0x43A904, 8, 'bytes'), (0x43DF10, 8, 'bytes'), logout(4)], n=3000)]
+DTEXS = SCRATCH + 0x6000; CSURF = SCRATCH + 0x6400; CTI = SCRATCH + 0x6480; CTEX = SCRATCH + 0x6500
+def dtexfn(uc, regs, esp): return DTEXS + 0x50 * ((regs['ecx'] & 0xFFFF) % 4)
+def isurf(r, u):
+    s = Stubs(u); s.add(0x0431C0, ['ecx'], fn=dtexfn); s.add(0x0AC090, ['s0$'])
+    for k in range(4): wr(u, DTEXS + 0x50 * k + 0x10, 'II', r.choice([8, 16, 32, 64, 128]), r.choice([8, 16, 32, 64]))
+    u.mem_write(CSURF, b'\0' * 0x5C); wr(u, CSURF + 0x2C, 'I', CTI); wr(u, CTI + 0x24, 'I', CTEX)
+    wr(u, CTEX + 0x10, 'II', r.choice([64, 128, 256]), r.choice([64, 128, 256]))
+    wr(u, 0x43CD74, 'I', DTEXS + 0x50 * r.randrange(4))
+    prev = 0
+    for i in reversed(r.sample(range(300), r.randrange(0, 12))):
+        a = POOL + 0x1C * i
+        wr(u, a, 'II3fhhh', prev, CSURF, r.random(), r.random(), r.choice([1.0, 0.5, 0.1, 0.05]), r.randrange(8), r.choice([0, 0, 0, 1]), 0)
+        prev = a
+    wr(u, CSURF + 0x58, 'I', prev)
+    return s
+def _intersect(r, u):
+    pool(r, u); isurf(r, u); wr(u, SCRATCH, 'i', 77)
+    return [CSURF, SCRATCH, f2i(r.random()), f2i(r.random())]
+def _create(r, u):
+    pool(r, u); isurf(r, u); wr(u, 0x3772F8 + 0xC, 'f', r.choice([4096.0, 20.0]))
+    wr(u, 0x43DF10, 'i', r.randrange(0x40)); wr(u, 0x43DF14, 'i', r.randrange(100))
+    return [CSURF, r.randrange(50), f2i(r.choice([1.0, 0.5])), f2i(r.random()), f2i(r.random())]
+CASES += [dict(orig=0x054000, new='R_DecalIntersect', args=_intersect, orig_regs={'ecx': 0}, ret='eax', out=[(SCRATCH, 4, 'bytes')], n=3000),
+          dict(orig=0x0541E0, new='R_DecalCreate', args=_create, orig_regs={'esi': 0}, out=POUT + [(CSURF, 0x5C, 'bytes')], n=2000)]
