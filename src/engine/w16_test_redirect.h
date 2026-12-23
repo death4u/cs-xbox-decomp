@@ -12,6 +12,8 @@
 #define GL_ComputeScaledSize w16o_GL_ComputeScaledSize
 #undef GL_Upload16
 #define GL_Upload16 w16o_GL_Upload16
+#undef CL_AddVisibleEntity
+#define CL_AddVisibleEntity w16o_CL_AddVisibleEntity
 #undef SV_HullForEntity
 #define SV_HullForEntity w16o_SV_HullForEntity
 #undef Mod_Extradata

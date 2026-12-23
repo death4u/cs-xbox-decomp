@@ -13,6 +13,7 @@ T = [
     ('GL_SelectPalette', 0x048830, ['eax'], False),
     ('GL_ComputeScaledSize', 0x047990, ['eax', 'ebx', 's', 's'], False),
     ('GL_Upload16', 0x048420, ['s', 's', 's', 's', 's', 's', 'esi'], False),
+    ('CL_AddVisibleEntity', 0x01C910, ['edi', 'esi'], False),
     ('SV_HullForEntity', 0x0B74B0, ['ecx', 's', 'edi', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w16.ld as w16o_NAME)

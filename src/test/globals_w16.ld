@@ -34,3 +34,7 @@ w16o_GL_LoadXboxTexture = 0x0725E0;
 w16o_GL_Upload32 = 0x0480F0;
 w16o_LoadScreen_Progress = 0x0C2FE0;
 w16o_Sys_Error = 0x0AC090;
+r_framecount = 0x6E7FA0;
+cl_numvisedicts = 0x749D20;
+cl_lightstyle = 0x7863E0;
+d_lightstylevalue = 0x6E7BA0;
