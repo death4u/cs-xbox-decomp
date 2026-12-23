@@ -5,9 +5,13 @@
 #define COM_Parse w10o_COM_Parse
 #define CopyString w10o_CopyString
 #define COM_FileBase w10o_COM_FileBase
-#define Mod_LoadTextures w10o_Mod_LoadTextures
 #define GL_UnloadTexture w10o_GL_UnloadTexture
 #define COM_CheckParm w10o_COM_CheckParm
+#define XPR_FindTexture w10o_XPR_FindTexture
+#define TEX_InitFromWad w10o_TEX_InitFromWad
+#define TEX_LoadLump w10o_TEX_LoadLump
+#define Draw_CacheIndex w10o_Draw_CacheIndex
+#define Draw_CacheGet w10o_Draw_CacheGet
 #define Draw_CacheWadInit w10o_Draw_CacheWadInit
 #define X_AddBlockToListTail w10o_X_AddBlockToListTail
 #define Q_memset w10o_Q_memset
@@ -23,4 +27,9 @@
 #define COM_FileSize w10o_COM_FileSize
 #define Con_Printf w10o_Con_Printf
 #define Draw_MiptexTexture w10o_Draw_MiptexTexture
+#define Sys_FloatTime w10o_Sys_FloatTime
+#define GL_LoadXboxTexture w10o_GL_LoadXboxTexture
+#define DT_LoadDetailTexture w10o_DT_LoadDetailTexture
+#define TEX_AddAnimatingTextures w10o_TEX_AddAnimatingTextures
+#define TEX_CleanupWadInfo w10o_TEX_CleanupWadInfo
 #endif

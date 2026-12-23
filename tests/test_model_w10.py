@@ -177,7 +177,7 @@ def bsp(r, u, base=BUF, version=30, nsub=None):
     u.mem_write(base, hdr + data)
     return base
 def _world(r, u, n=3):
-    s = _base(r, u, n); s.add(0x057480, ['s0']); s.add(0x0AC240, []); s.add(0x049120, []); s.add(0x22C609, ['s0'])
+    s = _base(r, u, n); s.add(0x057480, ['s0']); s.add(0x0AC240, [], st0=0.0); wr(u, 0x551988, 'i', 1); s.add(0x22C609, ['s0'])
     wr(u, 0x6E7FC0, 'I', TEX); u.mem_write(TEX, b'notexture\0')
     wr(u, G_MOD_NUMKNOWN, 'i', 2)
     return s
@@ -285,6 +285,41 @@ def _adinit(r, u):
     u.mem_write(AUX + 0x100, b'ads.wad\0'); u.mem_write(AUX + 0x200, b'\0')
     return []
 CASES += [dict(orig=0x049120, new='Mod_AdInit', args=_adinit, out=[(0x723240, 0x2C, 'bytes'), (0x551988, 8, 'bytes'), logout(4)], n=100, run=run)]
+
+from w3lib import cstr
+TNAMES = [b'+0lava', b'+1lava', b'+alava', b'+Blava', b'-0x', b'-1x', b'sky', b'skyx', b'wall', b'{fence', b'DEFAULT', b'default', b'xprtex', b'+3gap', b'wadq']
+def miptex(r, name, w=None, h=None, ofs=None):
+    w = w or r.choice([16, 16, 32, 17]); h = h or r.choice([16, 16, 32])
+    pixels = (w * h >> 6) * 85; npal = r.choice([0, 1, 4, 16])
+    return (name.ljust(16, b'\0') + struct.pack('<6I', w, h, r.choice([0, 40]) if ofs is None else ofs, 0, 0, 0)
+            + bytes(r.randrange(256) for _ in range(pixels)) + struct.pack('<H', npal) + bytes(r.randrange(256) for _ in range(3 * npal)))
+def _textures(r, u):
+    s = _base(r, u, 1); n = r.randrange(0, 9)
+    s.add(0x0AC240, [], st0=0.0); s.add(0x22C609, ['s0']); s.add(0x03F160, ['edi$'], eax=0)
+    def xpr(uc, regs, esp): return 1 if b'x' in cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]) else 0
+    s.add(0x0C4C20, ['edi', 's0$'], retn=4, fn=xpr)
+    s.add(0x0725E0, ['s0$', 's1', 's2', 's3', 's4'], eax=r.choice([5, -1]))
+    s.add(0x014040, ['s0$', 's1']); s.add(0x0AFD60, ['ecx$']); s.add(0x0B02F0); s.add(0x0B00C0)
+    def lump_(uc, regs, esp):
+        nm = cstr(uc, regs['ecx'])
+        if b'q' in nm: return 0
+        uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], miptex(r, nm, 16, 16)); return 1
+    s.add(0x0B0130, ['ecx$', 's0'], fn=lump_)
+    s.add(0x043CF0, ['eax', 's0$'], eax=3); s.add(0x043790, ['ecx', 's0'], eax=r.choice([0, AUX + 0x9000]))
+    u.mem_write(AUX + 0x9000, bytes(r.randrange(256) for _ in range(0x800)))
+    s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*16', 's8'], eax=r.randrange(1, 100))
+    wr(u, 0x551988, 'ii', r.choice([0, 1, 1]), r.choice([0, 1])); wr(u, 0x3773B8, 'f', r.choice([0.0, 0.0, 1.0]))
+    wr(u, 0x723268, 'i', r.choice([3, 1499])); wr(u, 0x551980, 'I', AUX + 0xA000); u.mem_write(AUX + 0xA000, b'a.wad\0')
+    d = struct.pack('<i', n); body = b''; ofs = []
+    for i in range(n):
+        if r.random() < 0.1: ofs.append(-1); continue
+        ofs.append(4 + 4 * n + len(body)); body += miptex(r, r.choice(TNAMES))
+    d += struct.pack('<%di' % n, *ofs) + body
+    l = lump(r, u, d, 1)
+    if r.random() < 0.05: wr(u, LUMP + 4, 'i', 0)
+    return [l]
+TX_OUT = [(MOD, 0x188, 'bytes'), (HEAP, 0x8000, 'bytes'), logout(40), (0x552324, 8, 'bytes'), (0x723268, 4, 'bytes'), (0x377784, 8, 'bytes'), (0x551D6C, 4, 'bytes'), (0x551988, 8, 'bytes'), (BUF, 0x2000, 'bytes')]
+CASES += [dict(orig=0x0491F0, new='Mod_LoadTextures', args=_textures, orig_regs={'eax': 0}, out=TX_OUT, n=300, run=run)]
 
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

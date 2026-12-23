@@ -187,6 +187,147 @@ void Mod_LoadEntities(lump_t *l)
     }
 }
 
+/* 0491F0: Mod_LoadTextures: world textures come from the map's .xpr bundle when it has them, else from the BSP
+ * or the wads (8-bit + palette, uploaded with GL_LoadTexture); then the +0/+a animation chains */
+void Mod_LoadTextures(lump_t *l)
+{
+    dmiptexlump_t *m;
+    miptex_t *mt;
+    texture_t *tx, *tx2, *anims[10], *altanims[10];
+    int i, j, num, max, altmax, n, pixels, palsize, wads_parsed = 0;
+    byte *buf, *data, *pal;
+    Sys_FloatTime();
+    if (!ad_inited) Mod_AdInit();
+    if (!l->filelen) {
+        loadmodel->textures = 0;
+        return;
+    }
+    m = (dmiptexlump_t *)(mod_base + l->fileofs);
+    loadmodel->numtextures = m->nummiptex;
+    loadmodel->textures = Hunk_Alloc(m->nummiptex * sizeof(texture_t *));
+    buf = malloc(0x5534A);
+    for (i = 0; i < m->nummiptex; i++) {
+        if (m->dataofs[i] == -1) continue;
+        mt = (miptex_t *)((byte *)m + m->dataofs[i]);
+        if (XPR_FindTexture(g_ExportPrecacheList, mt->name)) {
+            tx = Hunk_Alloc(sizeof(texture_t));
+            loadmodel->textures[i] = tx;
+            Q_memcpy(tx->name, mt->name, sizeof(tx->name));
+            tx->width = mt->width;
+            tx->height = mt->height;
+            n = GL_LoadXboxTexture(mt->name, 1, 4, numgltextures, xpr_numtextures);
+            if (n != -1) {
+                numgltextures++;
+                xpr_numtextures++;
+                if (numgltextures >= 1500) {
+                    numgltextures--;
+                    n = -1;
+                }
+            }
+            tx->gl_texturenum = n;
+            if (!strncmp(mt->name, "sky", 3)) r_skytexture_loaded = 1;
+        } else {
+            if (!(r_wadtextures_value == 0) || !mt->offsets[0]) {   /* from the wads */
+                if (!wads_parsed) {
+                    TEX_InitFromWad(wadpath);
+                    TEX_AddAnimatingTextures();
+                    wads_parsed = 1;
+                }
+                if (!TEX_LoadLump(mt->name, buf)) {
+                    m->dataofs[i] = -1;
+                    continue;
+                }
+                mt = (miptex_t *)buf;
+            }
+            if ((mt->width & 15) || (mt->height & 15)) Sys_Error("Texture %s is not 16 aligned", mt->name);
+            pixels = (mt->width * mt->height >> 6) * 85;
+            palsize = *(unsigned short *)((byte *)(mt + 1) + pixels) * 3;
+            tx = Hunk_Alloc(sizeof(texture_t) + palsize);
+            loadmodel->textures[i] = tx;
+            for (j = 0; j < 16; j++) tx->name[j] = mt->name[j];
+            tx->width = mt->width;
+            tx->height = mt->height;
+            pal = (byte *)(mt + 1) + pixels + 2;
+            tx->pPal = (byte *)(tx + 1);
+            for (j = 0; j < palsize; j++) tx->pPal[j] = pal[j];
+            data = (byte *)(mt + 1);
+            if (ad_enabled && !Q_strncasecmp("DEFAULT", tx->name, 99999) && ad_inited) {
+                byte *p = Draw_CacheGet(&ad_wad, Draw_CacheIndex(&ad_wad, "img"));
+                if (p) {
+                    data = p + 0x48;
+                    pal = p + pixels + 0x4A;
+                }
+            }
+            if (!strncmp(mt->name, "sky", 3)) r_skytexture_loaded = 1;
+            gl_filter_min = 0x2701;   /* GL_LINEAR_MIPMAP_NEAREST */
+            tx->gl_texturenum = GL_LoadTexture(mt->name, 4, tx->width, tx->height, data, 1, mt->name[0] == '{', pal,
+                                               gl_texture_filter);
+            gl_filter_min = 0x2601;   /* GL_LINEAR */
+        }
+        DT_LoadDetailTexture(mt->name, tx->gl_texturenum);
+    }
+    if (wads_parsed) TEX_CleanupWadInfo();
+    /* sequence the animations */
+    for (i = 0; i < m->nummiptex; i++) {
+        tx = loadmodel->textures[i];
+        if (!tx || (tx->name[0] != '+' && tx->name[0] != '-')) continue;
+        if (tx->anim_next) continue;   /* already sequenced */
+        for (j = 0; j < 10; j++) anims[j] = altanims[j] = 0;
+        max = (signed char)tx->name[1];
+        altmax = 0;
+        if (max >= 'a' && max <= 'z') max -= 'a' - 'A';
+        if (max >= '0' && max <= '9') {
+            max -= '0';
+            altmax = 0;
+            anims[max] = tx;
+            max++;
+        } else if (max >= 'A' && max <= 'J') {
+            altmax = max - 'A';
+            max = 0;
+            altanims[altmax] = tx;
+            altmax++;
+        } else
+            Sys_Error("Bad animating texture %s", tx->name);
+        for (j = i + 1; j < m->nummiptex; j++) {
+            tx2 = loadmodel->textures[j];
+            if (!tx2 || (tx2->name[0] != '+' && tx2->name[0] != '-')) continue;
+            if (strcmp(tx2->name + 2, tx->name + 2)) continue;
+            num = (signed char)tx2->name[1];
+            if (num >= 'a' && num <= 'z') num -= 'a' - 'A';
+            if (num >= '0' && num <= '9') {
+                num -= '0';
+                anims[num] = tx2;
+                if (num + 1 > max) max = num + 1;
+            } else if (num >= 'A' && num <= 'J') {
+                num = num - 'A';
+                altanims[num] = tx2;
+                if (num + 1 > altmax) altmax = num + 1;
+            } else
+                Sys_Error("Bad animating texture %s", tx->name);
+        }
+        for (j = 0; j < max; j++) {   /* link them all together */
+            tx2 = anims[j];
+            if (!tx2) Sys_Error("Missing frame %i of %s", j, tx->name);
+            tx2->anim_total = max;
+            tx2->anim_min = j;
+            tx2->anim_max = j + 1;
+            tx2->anim_next = anims[(j + 1) % max];
+            if (altmax) tx2->alternate_anims = altanims[0];
+        }
+        for (j = 0; j < altmax; j++) {
+            tx2 = altanims[j];
+            if (!tx2) Sys_Error("Missing frame %i of %s", j, tx->name);
+            tx2->anim_total = altmax;
+            tx2->anim_min = j;
+            tx2->anim_max = j + 1;
+            tx2->anim_next = altanims[(j + 1) % altmax];
+            if (max) tx2->alternate_anims = anims[0];
+        }
+    }
+    Sys_FloatTime();
+    free(buf);
+}
+
 /* 0499B0: Mod_LoadVertexes */
 void Mod_LoadVertexes(lump_t *l)
 {

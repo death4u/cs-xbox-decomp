@@ -216,6 +216,12 @@ typedef struct cachewad_s {
 
 /* ---- globals of the original ---- */
 GLOBAL(int, ad_inited);                     /* 551988 */
+GLOBAL(int, g_ExportPrecacheList[]);         /* 553E78 (c21's name; here the object XPR_FindTexture searches) */
+GLOBAL(float, r_wadtextures_value);         /* 3773B8: r_wadtextures.value */
+GLOBAL(int, numgltextures);                 /* 723268 */
+GLOBAL(int, xpr_numtextures);               /* 377788: textures taken from the .xpr */
+GLOBAL(int, r_skytexture_loaded);           /* 551D6C: set when a "sky" texture is in the map */
+GLOBAL(int, gl_filter_min);                 /* 377784 */
 GLOBAL(int, ad_enabled);                    /* 55198C */
 GLOBAL(cachewad_t, ad_wad);                 /* 723240 */
 GLOBAL(char **, com_argv);                  /* 7482E4 */
@@ -246,6 +252,16 @@ char *CopyString(const char *s);                            /* 0C91D0 (eax = s) 
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in, ebx = out) */
 void CRC32_ProcessBuffer(unsigned *crc, const void *p, int len);   /* 040F20 */
 void GL_SubdivideSurface(msurface_t *fa);                   /* 057480 */
+double Sys_FloatTime(void);                                 /* 0AC240 */
+int XPR_FindTexture(void *bundle, const char *name);        /* 0C4C20 (edi = bundle; pops its argument) */
+int GL_LoadXboxTexture(const char *name, int a, int textureType, int texnum, int xprnum);   /* 0725E0 */
+void DT_LoadDetailTexture(const char *name, int texnum);    /* 014040: detail texture of a world texture */
+void TEX_InitFromWad(const char *path);                     /* 0AFD60 (ecx = path) */
+void TEX_AddAnimatingTextures(void);                        /* 0B02F0 */
+int TEX_LoadLump(const char *name, byte *dest);             /* 0B0130 (ecx = name) */
+void TEX_CleanupWadInfo(void);                              /* 0B00C0 */
+int Draw_CacheIndex(cachewad_t *wad, const char *name);     /* 043CF0 (eax = wad) */
+void *Draw_CacheGet(cachewad_t *wad, int index);            /* 043790 (ecx = index) */
 int COM_CheckParm(const char *parm);                        /* 03F160 (edi = parm) */
 int COM_FileSize(const char *filename);                     /* 03F500 */
 void Con_Printf(const char *fmt, ...);                      /* 040790 */
@@ -283,7 +299,7 @@ void Mod_LoadStudioModel(model_t *mod, void *buffer);
 void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum);
 void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum);
 void Mod_UnloadSpriteTextures(model_t *mod);
-void Mod_LoadTextures(lump_t *l);                           /* 0491F0 (eax = l) */
+void Mod_LoadTextures(lump_t *l);
 void Mod_LoadEntities(lump_t *l);
 void Mod_LoadVertexes(lump_t *l);
 void Mod_LoadSubmodels(lump_t *l);
