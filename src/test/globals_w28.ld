@@ -1,0 +1,21 @@
+/* w28: engine renderer (gl_rsurf.c and on).  Every name PROVIDEd (a function name never bound plainly; originals as w28o_NAME) */
+PROVIDE(rtable = 0x43CD80);
+PROVIDE(gl_wireframe_value = 0x3775D4);
+PROVIDE(r_maploading = 0x3775DC);
+PROVIDE(r_skipBaseTexture = 0x5519B0);
+PROVIDE(r_filterTexture = 0x741F24);
+PROVIDE(lightmap_modified = 0x6E7800);
+PROVIDE(lightmap_rectchange = 0x6E5B80);
+PROVIDE(lightmaps = 0x55199C);
+PROVIDE(lightmap_bytes = 0x6E6380);
+PROVIDE(gl_lightmap_format = 0x3729AC);
+PROVIDE(gDecalSurfCount = 0x43CD60);
+PROVIDE(gDecalSurfs = 0x43D740);
+PROVIDE(g_psBrushDetail = 0x3290C8);
+PROVIDE(g_psBrush = 0x328FD8);
+PROVIDE(qglMTexCoord2fSGIS = 0x6A8B30);
+w28o_RandomLong = 0x07AB40;
+w28o_DT_SetRenderState = 0x014750;
+w28o_DT_SetTextureCoordinates = 0x014340;
+w28o_R_DrawDecals = 0x054E60;
+w28o_R_TextureAnimation = 0x050180;
