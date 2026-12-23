@@ -285,3 +285,12 @@ def _newmap(r, u):
     for a in (0x0830F0, 0x053020, 0x0B6770, 0x0529C0, 0x057E50, 0x0486F0): s.add(a, [])
     return []
 CASES += [dict(orig=0x04F8D0, new='R_NewMap', args=_newmap, out=[(0x6E7BA0, 1024, 'bytes'), (0x6E8020, 0x74C, 'bytes'), (LEAFS, 0x3C * 10, 'bytes'), (TEXS, 0x50 * 8, 'bytes'), (0x6E77E4, 4, 'bytes'), (0x6E877C, 4, 'bytes'), (0x6E7FEC, 4, 'bytes'), (CLENTS, 0x74C, 'bytes'), logout(8)], n=N)]
+from w4util import patch_heap
+SMOD, HB = SCRATCH + 0x8D000, SCRATCH + 0x8D400
+def _sprb(r, u):
+    patch_heap(u); u.mem_write(SMOD, rnd(r, 0x190)); u.mem_write(SMOD, r.choice([b'sprites/fire.spr', b'x' * 63, b'a'])[:63] + b'\0')
+    u.mem_write(HB, rnd(r, 0x200)); wr(u, 0x3729B4, 'i', r.randrange(4))
+    s = Stubs(u); s.add(0x0C8EE0, ['eax'], eax=HB); s.add(0x0C86F0, ['esi', 'edi', 'esi*0x2C'])
+    s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'], eax=r.randrange(5000)); qgl(s, u, ['glTexParameterf'])
+    return [SMOD, 0x12340000, r.randrange(0, 4), r.randrange(0, 4)]
+CASES += [dict(orig=0x04E5D0, new='Mod_BuildSpriteFromFrames', args=_sprb, out=[(SMOD, 0x190, 'bytes'), (HB, 0x200, 'bytes'), logout(0x40)], n=N)]

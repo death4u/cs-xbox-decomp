@@ -104,6 +104,7 @@ void R_DrawSkyChain(msurface_t *s);         /* 058970 (ecx = s) */
 void R_ClearSkyBox(void);                   /* 058A40 */
 void MakeSkyVec(float s, float t, int axis);   /* 058B40 (ecx = axis) */
 void R_DrawSkyBox(void);                    /* 058D10 */
+void Mod_BuildSpriteFromFrames(model_t *mod, byte *data, int nx, int ny);   /* 04E5D0 */
 void R_InitEmptyTexture(void);              /* 04F1C0 */
 void R_InitParticleTexture(void);           /* 04F250 */
 void R_TimeRefresh_f(void);                 /* 04FA70 */

@@ -16,6 +16,10 @@
 #define GL_Bind w52o_GL_Bind
 #undef GL_SelectTexture
 #define GL_SelectTexture w52o_GL_SelectTexture
+#undef Hunk_Alloc
+#define Hunk_Alloc w52o_Hunk_Alloc
+#undef X_AddBlockToListTail
+#define X_AddBlockToListTail w52o_X_AddBlockToListTail
 #undef Mod_Extradata
 #define Mod_Extradata w52o_Mod_Extradata
 #undef Host_IsSinglePlayerGame
