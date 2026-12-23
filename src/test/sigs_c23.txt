@@ -1554,3 +1554,9 @@
 029310 CL_SendConnectPacket v c
 028F20 CL_Disconnect v c
 05C9D0 Host_ShutdownServer v c s:i:crash
+0B9300 CXBFont_CreateFontShaders i c
+0B9490 CXBFont_CreateFromTexture i r esi:p:self eax:p:texture s:p:fontData
+0B9650 CXBFont_Release i c edi:p:self
+0B9880 CXBFont_Begin i c edi:p:self
+0BA330 CXBFont_End i c eax:p:self
+307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:o:handle s:i:usage
