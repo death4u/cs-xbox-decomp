@@ -143,4 +143,3 @@ PROVIDE(gHUD_m_flTime = 0x562438);
 PROVIDE(g_PlayerFlash = 0x57E994);
 PROVIDE(g_ClientVoiceMgr = 0x56D6E8);
 PROVIDE(g_serversThinkActive = 0x552CA8);
-PROVIDE(g_viewportFrame = 0x552C70);

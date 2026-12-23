@@ -95,6 +95,7 @@
 #define XGAssembler_Assemble c2o_XGAssembler_Assemble
 #define XGBytesPerPixelFromFormat c2o_XGBytesPerPixelFromFormat
 #define XGSwizzleRect c2o_XGSwizzleRect
+#define XInputSetState c2o_XInputSetState
 #define XMemAlloc c2o_XMemAlloc
 #define XMemFree c2o_XMemFree
 #define XOnlineFeedbackSend c2o_XOnlineFeedbackSend

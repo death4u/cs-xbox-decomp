@@ -11,12 +11,12 @@ GLOBAL(float, gHUD_m_flTime);                     /* 562438 */
 GLOBAL(PlayerFlashInfo, g_PlayerFlash[]);         /* 57E994, 4C bytes each: a talking player flashes on the radar */
 GLOBAL(char, g_ClientVoiceMgr[]);                 /* 56D6E8 */
 GLOBAL(int, g_serversThinkActive);                /* 552CA8 */
-GLOBAL(void *, g_viewportFrame);                  /* 552C70 */
+GLOBAL(void *, g_pForceFeedback);                  /* 552C70 */
 void *malloc(unsigned);
 IParticleMan *CParticleMan_CParticleMan(void *memory);
 void ServersThink_cl(double time);
 void CVoiceStatus_Frame(void *self, double time);
-void Viewport_Frame(void *self);
+void ForceFeedbackSystem_Think(void *self);
 void CVoiceStatus_UpdateSpeakerStatus(void *self, int entindex, int bTalking);
 double fabs(double);
 
@@ -50,7 +50,7 @@ void HUD_Frame(double time)
 {
     if (g_serversThinkActive) ServersThink_cl(time);
     CVoiceStatus_Frame(g_ClientVoiceMgr, time);
-    if (g_viewportFrame) Viewport_Frame(g_viewportFrame);
+    if (g_pForceFeedback) ForceFeedbackSystem_Think(g_pForceFeedback);
 }
 
 /* 18B8F0: HUD_VoiceStatus - a player begins or stops talking */

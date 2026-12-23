@@ -735,8 +735,8 @@ class CHud
   0x1BC8 int m_HUD_number_0
   0x1BCC float m_flFlashTimes[2]
   0x1BD4 unsigned char m_bGunSmoke
-  0x1BD8 int m_iTexSort
-  0x1BDC int m_iZMax
+  0x1BD8 float m_flTexSort
+  0x1BDC float m_flZMax
   0x1BE0 unsigned char m_bAlphaMinZero
 class extra_player_info_t
   0x4 short m_x4
@@ -789,3 +789,48 @@ virtual CPlayerStats 15 i GetShots i b
 virtual CPlayerStats 16 i GetHits i b
 virtual CPlayerStats 17 b HasSurvived
 virtual CPlayerStats 18 v FindMostUsed
+class extra_player_info_t
+  0x40 float showhealth
+  0x44 int health
+class CounterStrikeViewport
+  0xC4 CCommandMenu *m_pCurrentCommandMenu
+  0x194 float m_flMenuOpenTime
+  0x83C int m_iRandomPC
+  0xA24 int m_StandardMenu
+  0xA64 char m_szServerName[32]
+class CCommandMenu : Panel
+class ProfileOptions
+  0x3 unsigned char leftHanded
+  0x4 char vibration
+class IVoiceStatusHelper
+  0x0 void **vtbl
+class CVoiceStatus
+  0x0 void **vtbl
+virtual CVoiceStatus 1 i VidInit
+virtual CVoiceStatus 7 i Init p p
+typedef struct ForceFeedbackStep { float time; unsigned char speed, ramp; struct ForceFeedbackStep *next; } ForceFeedbackStep;
+typedef struct { ForceFeedbackStep *left, *right; } ForceFeedbackEffect;
+class ForceFeedbackPlayback              # one effect that is running
+  0x0 void **vtbl
+  0x4 float m_flMultiplier
+  0x8 int m_iTime
+  0xC int m_xC
+  0x10 ForceFeedbackEffect *m_pEffect
+  0x14 ForceFeedbackStep *m_pLeft
+  0x18 ForceFeedbackStep *m_pRight
+  0x1C int _end[0]
+class ForceFeedbackLibrary
+  0x0 void **vtbl
+  0x4 ForceFeedbackEffect *m_pEffects[4]
+class ForceFeedbackPlayer
+  0x0 void **vtbl
+  0x4 ForceFeedbackPlayback *m_pPlaybacks[8]
+class ForceFeedbackSystem
+  0x0 void **vtbl
+  0x4 ForceFeedbackLibrary m_Library
+  0x18 ForceFeedbackPlayer m_Player
+  0x3C int m_iLastTime
+  0x40 int m_bEnabled
+  0x44 int m_bSuspended
+virtual ForceFeedbackPlayback 0 p ScalarDeletingDtor i
+virtual ForceFeedbackSystem 0 p ScalarDeletingDtor i

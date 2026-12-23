@@ -21,6 +21,13 @@ GLOBAL(byte *, gpBuf);
 GLOBAL(int, giBadRead);
 GLOBAL(int, giSize);
 char *READ_STRING(void);
+/* what the menus show of the statistics; [0] the round, [1] the match */
+typedef struct {
+    int favouriteWeapon[2], bestWeapon[2], kills[2], teamKills[2], suicides[2], deaths[2], headshots[2];
+    double accuracy[2] __attribute__((aligned(4)));
+    int damage[2], shots[2], hits[2], survived;
+} __attribute__((packed, aligned(4))) PlayerStatsSummary;
+_Static_assert(__builtin_offsetof(PlayerStatsSummary, accuracy) == 0x38 && __builtin_offsetof(PlayerStatsSummary, survived) == 0x60, "PlayerStatsSummary");
 #ifndef VectorSubtract
 #define VectorSubtract(a, b, c) ((c)[0] = (a)[0] - (b)[0], (c)[1] = (a)[1] - (b)[1], (c)[2] = (a)[2] - (b)[2])
 #endif
