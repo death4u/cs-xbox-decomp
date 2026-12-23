@@ -32,3 +32,8 @@ def _modp(r, u):
 CASES.append(dict(orig=0x04B480, new='Mod_Print', args=_modp, out=[logout(0x10), PBUF_OUT], n=20))
 def _dd(r, u): st = W8Stubs(u); st.add(0x108470, []); return []
 CASES.append(dict(orig=0x0BF330, new='FUN_000bf330', args=_dd, out=[logout(4)], n=3))
+def _gld(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    for a in (0x6CE22C, 0x6CE224, 0x6CE238, 0x6CE228): wr(u, a, 'I', r.choice([0, s.add('NVIDIA'), s.add('GL_ARB_x GL_EXT_y')]))
+    return []
+CASES.append(dict(orig=0x04F060, new='GL_Dump_f', args=_gld, out=[logout(0x10), PBUF_OUT], n=20))
