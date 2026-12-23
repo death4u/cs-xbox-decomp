@@ -88,13 +88,6 @@ void CBubbling_FizzThink(CBubbling *self)
 /* 12B9E0: CBeam_ObjectCaps */
 int CBeam_ObjectCaps(CBeam *self) { return self->pev->spawnflags & SF_BEAM_TEMPORARY ? FCAP_DONT_SAVE : 0; }
 
-/* CBeam::GetStartPos */
-static inline float *GetStartPos(CBeam *self)
-{
-    if (BeamType(self) == BEAM_ENTS) return g_engfuncs.pfnPEntityOfEntIndex(self->pev->sequence & 0xFFF)->v.origin;
-    return self->pev->origin;
-}
-
 /* 12C0C0: CBeam_GetEndPos */
 float *CBeam_GetEndPos(CBeam *self)
 {
@@ -470,13 +463,9 @@ void CLightning_Zap(CLightning *self, const float *src, const float *dest)
     CBeam_DoSparks((CBeam *)self, src, dest);
 }
 
-static void RandomVector(float *v)
-{
-    for (int i = 2; i >= 0; i--) v[i] = RandomFloat(-1, 1);     /* z first, as the original's compiler did */
-}
 static void PointAlong(const float *src, const float *dir, float radius, float *result)
 {
-    float y = dir[1] * radius, z = dir[2] * radius;
+    float y = FloatStore((xreal)dir[1] * radius), z = FloatStore((xreal)dir[2] * radius);
     result[0] = (xreal)dir[0] * radius + src[0];
     result[1] = src[1] + y;
     result[2] = src[2] + z;
@@ -495,13 +484,13 @@ void CLightning_RandomArea(CLightning *self)
         vec3_t src, dir1, dir2, random, end;
         TraceResult tr1, tr2;
         VectorCopy(self->pev->origin, src);
-        RandomVector(random);
+        RandomVector(random, 1);
         Vector_Normalize(random, dir1);
         PointAlong(src, dir1, self->m_radius, end);
         UTIL_TraceLine(src, end, 1, ENT(self->pev), &tr1);
         if (tr1.flFraction == 1.0) continue;
 
-        do RandomVector(random);
+        do RandomVector(random, 1);
         while ((xreal)dir1[0] * random[0] + (xreal)dir1[1] * random[1] + (xreal)dir1[2] * random[2] > 0);
         Vector_Normalize(random, dir2);
         PointAlong(src, dir2, self->m_radius, end);
@@ -522,7 +511,7 @@ void CLightning_RandomPoint(CLightning *self, const float *src)
     for (int i = 0; i < 10; i++) {
         vec3_t random, dir, end;
         TraceResult tr;
-        RandomVector(random);
+        RandomVector(random, 1);
         Vector_Normalize(random, dir);
         PointAlong(src, dir, self->m_radius, end);
         UTIL_TraceLine(src, end, 1, ENT(self->pev), &tr);

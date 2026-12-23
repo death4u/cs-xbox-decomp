@@ -143,4 +143,11 @@ static inline CNavArea *NeighborIterator_Next(NeighborIterator *it, int *how, CN
         if (next) return next;
     }
 }
+/* --- analysis of the map (nav_area.cpp) */
+void DestroyHidingSpots(void);
+void ApproachAreaAnalysisPrep(void);
+void CNavArea_ComputeHidingSpots(CNavArea *self);
+void CNavArea_ComputeSpotEncounters(CNavArea *self);
+void CNavArea_ComputeApproachAreas(CNavArea *self);
+void HidingSpot_ClassifySniperSpot(HidingSpot *spot);
 #endif
