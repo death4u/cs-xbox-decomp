@@ -41,7 +41,7 @@ void free(void *memory);
 GLOBAL(byte *, g_pCopyBuffer);                       /* 55204C: twice g_nCopyBufferSize */
 GLOBAL(int, g_nCopyBufferSize);                      /* 37A1F4 */
 GLOBAL(int, g_nCopySectorSize);                      /* 37A1F8 */
-typedef struct { int buffer; long long offset; overlapped_t overlapped; int pad; byte pending, ready; } copyside_t;    /* pending: an operation runs; ready: for the next */
+typedef struct { int buffer; int64_a4 offset; overlapped_t overlapped; int pad; byte pending, ready; } copyside_t;    /* pending: an operation runs; ready: for the next */
 
 /* 0BD0C0: CopyFileOverlapped */
 byte CopyFileOverlapped(const char *from, const char *to)

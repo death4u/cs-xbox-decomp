@@ -13,4 +13,4 @@ gb = sum(int(r['size']) for r in game); db = sum(int(r['size']) for r in game if
 with open('docs/progress.tsv', 'w') as w:
     w.write('addr\tname\tfile\n')
     for a in sorted(done): w.write('%s\t%s\t%s\n' % (a, done[a][0], done[a][1]))
-print('decompiled %d of %d game functions (%d of %d bytes, %.2f%%)' % (len([a for a in done if is_game(int(a, 16))]), len(game), db, gb, 100.0 * db / gb))
+print('decompiled %d of %d game functions (%d of %d bytes, %.2f%%)' % (len([r for r in game if r['addr'] in done]), len(game), db, gb, 100.0 * db / gb))
