@@ -28,3 +28,16 @@ def motd(r, u):
 CASES = [
     dict(orig=0x026AB0, new='CL_ParseMOTD', args=motd, out=PRINTOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes')], n=300),
 ]
+def svlist(r, u):
+    masters(r, u, 1)
+    data = bytes([r.randrange(256)])
+    for _ in range(r.randrange(0, 5)):
+        data += ('%d.%d.%d.%d:%d' % (r.randrange(256), 1, 2, 3, r.randrange(65536))).encode() * r.choice([1, 1, 20]) + b'\0'
+        data += str(r.randrange(-5, 1000)).encode() + b'\0' + str(r.randrange(100)).encode() + b'\0'
+    data += r.choice([b'end-of-list\0', b'MORE-in-list\0', b'more-in-list\0', b'', b'x\0', b'\0'])
+    set_msg(u, data[:r.choice([len(data), len(data), r.randrange(len(data) + 1)])], bitreading=False)
+    patch_printf(u); clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    return []
+CASES += [
+    dict(orig=0x026BF0, new='CL_ParseServerList', args=svlist, out=PRINTOUT + LOGOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes')], n=300),
+]

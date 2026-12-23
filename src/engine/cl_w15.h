@@ -26,4 +26,25 @@ static inline int NET_CompareBaseAdrInline(const netadr_t *a, const netadr_t *b)
     return 0;
 }
 void CL_ParseMOTD(void);
+void CL_ParseServerList(void);
+char *NET_AdrToString(netadr_t a);        /* 06B520 */
+void NET_SendPacket(int sock, int length, void *data, netadr_t to); /* 06CC70 (ebx = sock, ecx = data) */
+static inline int Q_strlenInline(const char *s) { int n = 0; while (s[n]) n++; return n; }
+#define NS_CLIENT 0
+#ifndef Q_strcasecmp
+#define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
+#endif
+/* Q_strncpy as the compiler inlines it */
+static inline void Q_strncpyInline(char *dst, const char *src, int count)
+{
+    for (;;) {
+        if (count-- == 0)
+            break;
+        *dst++ = *src;
+        if (!*++src)
+            break;
+    }
+    if (count > 0)
+        *dst = 0;
+}
 #endif
