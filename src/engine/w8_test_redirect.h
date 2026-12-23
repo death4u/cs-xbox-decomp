@@ -8,8 +8,8 @@
 #define Input_Init w8o_Input_Init
 #define SoundMgr_Init w8o_SoundMgr_Init
 #define GL_SetMode w8o_GL_SetMode
-#define Cbuf_AddText w8o_Cbuf_AddText
 #define Q_atof w8o_Q_atof
+#define Q_memcpy w8o_Q_memcpy
 #define Q_strncasecmp w8o_Q_strncasecmp
 #define Cbuf_InsertText w8o_Cbuf_InsertText
 #define Con_SafePrintf w8o_Con_SafePrintf
@@ -23,6 +23,7 @@
 #define Profile_LoadCurrent w8o_Profile_LoadCurrent
 #define XboxUI_InitLauncher w8o_XboxUI_InitLauncher
 #define XboxUI_InitGame w8o_XboxUI_InitGame
+#define SZ_GetSpace w8o_SZ_GetSpace
 #define Cvar_DirectSet w8o_Cvar_DirectSet
 #define Cbuf_Execute w8o_Cbuf_Execute
 #define Sys_FloatTime w8o_Sys_FloatTime

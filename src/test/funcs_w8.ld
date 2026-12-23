@@ -11,6 +11,7 @@ w8o_LinkEntityTable_Init = 0x0C2710;
 w8o_Profile_LoadCurrent = 0x019820;
 w8o_XboxUI_InitLauncher = 0x0E4980;
 w8o_XboxUI_InitGame = 0x0E8610;
+w8o_SZ_GetSpace = 0x03ECE0;
 w8o_Cvar_DirectSet = 0x041F90;
 w8o_Cbuf_Execute = 0x03BB50;
 w8o_Sys_FloatTime = 0x0AC240;

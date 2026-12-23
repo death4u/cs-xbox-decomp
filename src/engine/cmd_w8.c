@@ -112,3 +112,15 @@ void Memory_Init(void)
     Cmd_AddCommand("x_alloclocations", X_AllocLocations_f);
     Cmd_AddCommand("x_gpumemreport", X_GpuMemReport_f);
 }
+
+/* 03B970: Cbuf_AddText (edi = text) */
+void Cbuf_AddText(const char *text)
+{
+    int l = 0;
+    while (text[l]) l++;
+    if (cmd_text.cursize + l >= cmd_text.maxsize) {
+        Con_Printf("Cbuf_AddText: overflow\n");
+        return;
+    }
+    Q_memcpy(SZ_GetSpace(&cmd_text, l), text, l);
+}

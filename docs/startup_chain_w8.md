@@ -56,7 +56,7 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 056A70 | GL_SetMode (-> 07ED30 / 093F70 / 0720E0 video) | not yet (renderer) |
 | 05D9E0 | Host_Init | done |
 | 0AD380 | Sys_InitAuthentication | done |
-| 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | not yet |
+| 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | done / not yet |
 | 065D20 | Key_SetBinding (-> 0C8E90 Z_Malloc, 0C8690 Mem_DPrintf) | done |
 | 0AEDA0 | CEngine_Frame (-> 05D5D0 Host_Frame) | not yet |
 

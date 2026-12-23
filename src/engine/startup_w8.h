@@ -343,4 +343,6 @@ void X_ExpensiveChecks_f(void);/* 0C8DC0 */
 void X_AllocLocations_f(void); /* 0C8C70 */
 void X_GpuMemReport_f(void);   /* 0B1710 */
 GLOBAL(const char *, gamename);           /* 3720AC ("Half-Life") */
+void *SZ_GetSpace(w8_sizebuf_t *buf, int length);                    /* 03ECE0 */
+void Q_memcpy(void *dest, const void *src, int count);              /* 03DAA0 (eax = dest, ecx = src, edx = count) */
 #endif

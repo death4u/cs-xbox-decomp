@@ -226,7 +226,7 @@ def _engload(r, u):
     wr(u, E, 'I', E + 0x10); wr(u, E + 0x10 + 0xC, 'I', fake(70)); st.add(fake(70), ['ecx', 's0'], retn=4)
     wr(u, 0x379FAC, 'I', G); wr(u, G, 'I', G + 0x10); wr(u, G + 0x10 + 0x18, 'I', fake(71)); st.add(fake(71), ['ecx'], eax=0x4321)
     st.own(0x0AD540, ['ecx', 's0$', 's1'], 'Sys_InitGame', ['s0', 's1$', 's2'], eax=r.choice([0, 1]))
-    st.add(0x03B970, ['edi$']).add(0x03BB50, []).own(0x065D20, ['ebx', 'eax$'], 'Key_SetBinding', ['s0', 's1$'])
+    st.own(0x03B970, ['edi$'], 'Cbuf_AddText', ['s0$']).add(0x03BB50, []).own(0x065D20, ['ebx', 'eax$'], 'Key_SetBinding', ['s0', 's1$'])
     return [E, r.choice([0, 1, 0x101]), s.add('d:'), s.add('-dev')]
 CASES.append(dict(orig=0x0AED30, new='CEngine_Load', args=_engload, orig_regs={'ecx': 0}, ret='eax_lo8', out=[logout(6)], n=50))
 # ---- host_init_w8.c
@@ -350,3 +350,9 @@ CASES.append(dict(orig=0x0C8EE0, new='Hunk_Alloc', args=_hunkalloc, orig_regs={'
 def _gore(r, u):
     W8Stubs(u).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue'); return []
 CASES.append(dict(orig=0x05D710, new='CheckGore', args=_gore, out=[logout(5)], n=2))
+def _addtext(r, u):
+    s = Strs(u); B = OUT + 0x4000; u.mem_write(B, b'\x11' * 0x40)
+    wr(u, 0x748660, 'IHHIii', s.add('cmd_text'), 0, 0, B, 0x40, r.choice([0, 5, 30, 0x3F]))
+    W8Stubs(u).add(0x040790, ['s0$'])
+    return [s.add(r.choice(['exec config.cfg\n', 'map de_dust\n', '', 'x' * 20]))]
+CASES.append(dict(orig=0x03B970, new='Cbuf_AddText', args=_addtext, orig_regs={'edi': 0}, out=[(0x748660, 0x14, 'bytes'), (OUT + 0x4000, 0x40, 'bytes'), logout(2)], n=100))
