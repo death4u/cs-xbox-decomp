@@ -54,7 +54,7 @@ def clients(e, n=None, limit=None, frames=False, use=0.7, names=True):
     e.wu(HOSTCL, e.r.choice(e.cl)); return a
 def edicts(e, n, maxn=None):
     """sv.edicts; the clients' edicts are 1..n"""
-    m = maxn or n; a = e.alloc(0x318 * m); e.wu(SV + 0x3BC58, n, m, a); e.wu(SV + 0x3BC64, e.alloc(0xFB * m)); e.ed = [a + 0x318 * i for i in range(n)]
+    m = maxn or n; a = e.alloc(0x318 * max(m, n)); e.wu(SV + 0x3BC58, n, m, a); e.wu(SV + 0x3BC64, e.alloc(0xFB * max(m, n))); e.ed = [a + 0x318 * i for i in range(n)]
     for i, c in enumerate(getattr(e, 'cl', [])):
         if i + 1 < n: e.wu(c + C['edict'], e.ed[i + 1], e.ed[i + 1])
     return a

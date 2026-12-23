@@ -35,7 +35,7 @@ GLOBAL(delta_t, g_MetaDelta);               /* 37244C: the table that describes 
 int DELTA_TestDelta(const void *from, const void *to, delta_t *delta);          /* 043F80: size in bits */
 void DELTA_MarkSendFields(const void *from, const void *to, delta_t *delta);    /* 044230 */
 void DELTA_SetSendFlagBits(delta_t *delta, int *bits, int *bytecount);          /* 0444B0 (ebx = bits) */
-void DELTA_WriteMarkedFields(const void *from, const void *to, delta_t *delta); /* 044530 */
+void DELTA_WriteMarkedFields(const void *to, delta_t *delta);                    /* 044530 */
 int DELTA_CheckDelta(const void *from, const void *to, delta_t *delta);         /* 044800 (esi = delta) */
 void DELTA_WriteDelta(const void *from, const void *to, qboolean force, delta_t *delta, void (*callback)(void));  /* 044840 (esi = delta, eax = callback) */
 static inline void DELTA_ClearFlags_inl(delta_t *delta) { int i; for (i = 0; i < delta->fieldCount; i++) delta->pdd[i].flags = 0; }
@@ -44,5 +44,19 @@ static inline int DELTA_CountSendFields_inl(delta_t *delta)
     int i, c = 0;
     for (i = 0; i < delta->fieldCount; i++) if (delta->pdd[i].flags & FDT_MARK) { delta->pdd[i].sendcount++; c++; }
     return c;
+}
+/* DELTA_WriteDelta as the compiler inlines it */
+static inline void DELTA_WriteDelta_inl(const void *from, const void *to, qboolean force, delta_t *delta, void (*callback)(void))
+{
+    int bits[2], bytecount, sendfields;
+    DELTA_ClearFlags_inl(delta);
+    DELTA_MarkSendFields(from, to, delta);
+    sendfields = DELTA_CountSendFields_inl(delta);
+    if (!sendfields && !force) return;
+    DELTA_SetSendFlagBits(delta, bits, &bytecount);
+    if (callback) callback();
+    MSG_WriteBits(bytecount, 3);
+    MSG_WriteBitData((const byte *)bits, bytecount);
+    DELTA_WriteMarkedFields(to, delta);
 }
 #endif

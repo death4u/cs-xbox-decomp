@@ -76,6 +76,10 @@ static inline void MSG_WriteLong(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace
 static inline void MSG_WriteFloat(sizebuf_t *sb, float f) { memcpy(SZ_GetSpace(sb, 4), &f, 4); }
 static inline void MSG_WriteBuf(sizebuf_t *sb, const void *data, int n) { memcpy(SZ_GetSpace(sb, n), data, n); }   /* SZ_Write */
 
+static inline void MSG_WriteHiresAngle(sizebuf_t *sb, float f) { MSG_WriteShort(sb, Q_ftol(f * (65536.0f / 360.0f)) & 0xFFFF); }
+/* a string as bits, with its terminator */
+static inline void MSG_WriteBitString(const char *s) { for (; *s; s++) MSG_WriteBits(*s, 8); MSG_WriteBits(0, 8); }
+static inline void MSG_WriteBitData(const byte *src, int length) { for (; length > 0; length--) MSG_WriteBits(*src++, 8); }
 int MSG_ReadByte(void);             /* 03E920 */
 int MSG_ReadLong(void);             /* 03E9F0 */
 char *MSG_ReadString(void);         /* 03EA90 */
@@ -86,7 +90,7 @@ void Netchan_Setup(int sock, netchan_t *chan, netadr_t adr, int player_slot, voi
 void Netchan_Transmit(netchan_t *chan, int length, byte *data);             /* 0698D0 */
 qboolean Netchan_Process(netchan_t *chan);                                  /* 06A2C0 */
 void Netchan_FragSend(netchan_t *chan);                                     /* 06A880 (eax) */
-void Netchan_CreateFragments(netchan_t *chan, sizebuf_t *msg);              /* 06A910 */
+void Netchan_CreateFragments_(netchan_t *chan, sizebuf_t *msg);             /* 06A910 */
 qboolean Netchan_CopyNormalFragments(netchan_t *chan);                      /* 06AD60 */
 qboolean Netchan_CopyFileFragments(netchan_t *chan);                        /* 06AE40 */
 void Netchan_OutOfBandPrint(int sock, netadr_t adr, const char *fmt, ...);  /* 0694C0 */
@@ -99,6 +103,16 @@ char *NET_BaseAdrToString(netadr_t a);                                      /* 0
 qboolean NET_GetPacket(int sock);                                           /* 06C7C0 */
 void NET_SendPacket(int sock, int length, void *data, netadr_t to);         /* 06CC70 (ebx = sock, ecx = data) */
 void NET_Config(qboolean multiplayer);                                      /* 06D380 (edi) */
+
+/* Netchan_CreateFragments as the compiler inlines it: what waits in chan->message goes first */
+static inline void Netchan_CreateFragments(netchan_t *chan, sizebuf_t *msg)
+{
+    if (chan->message.cursize > 0) {
+        Netchan_CreateFragments_(chan, &chan->message);
+        chan->message.cursize = 0;
+    }
+    Netchan_CreateFragments_(chan, msg);
+}
 
 /* NET_CompareBaseAdr / NET_CompareAdr as the compiler inlines them */
 static inline qboolean NET_CompareBaseAdr_inl(const netadr_t *a, const netadr_t *b)

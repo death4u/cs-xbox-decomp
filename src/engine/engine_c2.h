@@ -36,6 +36,13 @@ static inline void Info_SetValueForKey_inl(char *s, const char *key, const char 
     else Info_SetValueForStarKey(s, key, value, maxsize);
 }
 
+/* md5.c */
+typedef struct { unsigned int buf[4], bits[2]; byte in[64]; } MD5Context_t;
+MD5Context_t *MD5Init(MD5Context_t *context);               /* 0411F0 (eax) */
+void MD5Update(MD5Context_t *context, const byte *buf, unsigned int len);   /* 041220 */
+void MD5Final(byte digest[16], MD5Context_t *context);      /* 041320 (eax, ebx) */
+char *MD5_Print(const byte hash[16]);                       /* 041E30 (ebx) */
+
 /* the C library */
 int time(int *t);
 struct tm { int tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_wday, tm_yday, tm_isdst; };
