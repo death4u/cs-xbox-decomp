@@ -20,6 +20,7 @@
 #undef CL_SetNormalJoystickMode_f
 #undef Info_SetValueForKeyW30
 #undef PM_TraceTexture
+#undef R_ParticlePoint
 #undef NormalizeAngles
 #define NormalizeAngles w30o_NormalizeAngles
 #undef Voice_GetChannel

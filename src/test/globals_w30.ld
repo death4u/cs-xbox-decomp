@@ -95,3 +95,5 @@ w30o_CL_PrintEntities_f = 0x02A040;
 w30o_CL_BeginUpload_f = 0x02B2B0;
 cls_netchan_rate = 0x781310;
 cl_serverinfo = 0x749E58;
+free_particles = 0x6A81A8;
+active_particles = 0x6A8198;

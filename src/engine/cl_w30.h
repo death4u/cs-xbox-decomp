@@ -206,4 +206,16 @@ void CL_Init(void);
 GLOBAL(cvar_t *, joypitchinvert);         /* 543A0C */
 GLOBAL(double, cls_netchan_rate);         /* 781310 */
 GLOBAL(char, cl_serverinfo[512]);         /* 749E58 */
+/* cl_ents.c: particles (hlsdk particle_t) */
+typedef struct w30_particle_s {
+    float org[3];                         /* 00 */
+    short color, packedColor;             /* 0C */
+    struct w30_particle_s *next;          /* 10 */
+    float vel[3];                         /* 14 */
+    float ramp, die;                      /* 20 */
+    int type;                             /* 28 */
+} w30_particle_t;
+GLOBAL(w30_particle_t *, free_particles);   /* 6A81A8 */
+GLOBAL(w30_particle_t *, active_particles); /* 6A8198 */
+void R_ParticlePoint(const float *org, short color, float life, int zoffset, int zvel);
 #endif
