@@ -32,7 +32,7 @@ def _sf(r, u):
         wr(u, c, 'i', r.choice([0, 1, 1])); wr(u, c + 0x24, 'i', r.choice([0, 1, 0])); wr(u, c + 0x253C, 'f', r.uniform(0, 1e4)); wr(u, c + 0x2324, 'f', r.uniform(0, 1e4))
     u.mem_write(OUT, b'\x55' * 16)
     return [OUT, OUT + 4, OUT + 8, OUT + 12]
-CASES.append(dict(orig=0x06DF50, new='NetGraph_GetServerFlow', args=_sf, orig_regs={'esi': 0, 'edx': 1}, out=[(OUT, 16, 'bytes')], n=200))
+CASES.append(dict(orig=0x06DF50, new='NetGraph_GetServerFlow', args=_sf, orig_regs={'esi': 0, 'edx': 1}, ret='eax', out=[(OUT, 16, 'bytes')], n=200))
 def _sp(r, u):
     wr(u, 0x378820, 'f', r.choice([0.0, 1.0, 2.0, 1.7, 3.0])); wr(u, 0x3776C8, 'f', r.uniform(0, 300))
     wr(u, RECT, 'iiii', *[r.randrange(-50, 700) for _ in range(4)]); u.mem_write(OUT, b'\x55' * 8)
