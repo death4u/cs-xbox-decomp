@@ -319,9 +319,9 @@
 14F620 CareerTasks_OnBombDefused v c
 14F640 CareerTasks_OnHostageRescued v c
 14F660 CareerTasks_HandleEnemyKill v c eax:i:bKilledByHuman s:i:bWasBlind s:s:weaponName
-126950 CCareerTaskManager_FindMapInfo p r s:p:self s:s:mapName s:i:x
+126950 CCareerTaskManager_FindMap p r s:p:self s:s:name s:b:onlyUnlocked
 1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
-126720 CCareerTaskManager_SetTaskComplete v r ebx:p:self s:s:mapName s:s:taskName s:b:complete
+126720 CCareerTaskManager_SetTaskCompleteness v r ebx:p:self s:s:mapName s:s:taskName s:b:isComplete
 040790 Con_Printf v c s:s:format
 03DC80 Q_atoi i c edx:s:string
 12A900 Bot_RegisterCvars v c
@@ -509,6 +509,6 @@
 159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
 159DC0 CBaseEntity_SUB_CallUseToggle v r ecx:p:self
 131750 LookupSequence i c esi:p:pmodel s:s:label
-1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:p:pflFrameRate edx:p:pflGroundSpeed
+1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
 131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
 1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue
