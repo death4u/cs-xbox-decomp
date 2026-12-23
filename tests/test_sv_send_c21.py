@@ -150,7 +150,7 @@ def _sendgram(e):
     clients(e, 2); prints(e); D(e, SV + 0x10, 33.5); c = e.r.choice(e.cl); big = B(e, 0.3)
     def fill(e, a):
         p = a[1]; k = 3990 if big else 7; e.u.mem_write(e.ru(p + 8) + e.ru(p + 0x10), b'\5' * 40); e.u.mem_write(p + 0x10, struct.pack('<I', e.ru(p + 0x10) + k))
-    e.stub('SV_WriteClientdataToMessage', 0, fill); e.stub('SV_WriteEntitiesToClient'); e.stub('Netchan_Transmit', 0, lambda e, a: e.log.append(('data', [('s', e.rd(a[2], 5)), ('s', e.rd(a[2] + 12, 40))])))
+    e.stub('SV_WriteClientdataToMessage', 0, fill); e.stub('SV_WriteEntitiesToClient'); e.stub('Netchan_Transmit', 0, lambda e, a: e.log.append(('data', [('s', e.rd(a[2], 5)), ('s', e.rd(a[2] + 12, max(0, min(40, a[1] - 12))))])))
     if B(e, 0.2): e.h(c + C['datagram'] + 4, 3)
     e.stub('Sys_Error'); return [c]
 def _toreliable(e):
