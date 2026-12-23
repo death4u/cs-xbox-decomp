@@ -14,3 +14,11 @@ with open('docs/progress.tsv', 'w') as w:
     w.write('addr\tname\tfile\n')
     for a in sorted(done): w.write('%s\t%s\t%s\n' % (a, done[a][0], done[a][1]))
 print('decompiled %d of %d game functions (%d of %d bytes, %.2f%%)' % (len([r for r in game if r['addr'] in done]), len(game), db, gb, 100.0 * db / gb))
+# addresses recorded in docs/fragments_c2.tsv are not separate functions (tails, labels, SEH funclets) or replaced library code
+frag = set()
+if os.path.exists('docs/fragments_c2.tsv'):
+    for r in csv.DictReader(open('docs/fragments_c2.tsv'), delimiter='\t'): frag.add(r['address'].strip().upper().zfill(6))
+fr = [r for r in game if r['addr'] not in done and r['addr'] in frag]
+op = [r for r in game if r['addr'] not in done and r['addr'] not in frag]
+print('accounted for (decompiled or recorded as fragment/library): %d of %d functions, %.2f%% of bytes; still open: %d (%d bytes)' % (
+    len(game) - len(op), len(game), 100.0 * (gb - sum(int(r['size']) for r in op)) / gb, len(op), sum(int(r['size']) for r in op)))
