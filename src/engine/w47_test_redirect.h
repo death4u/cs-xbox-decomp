@@ -3,6 +3,7 @@
 #undef CL_TentEntAllocCustom
 #undef COM_AddDefaultDir
 #undef COM_ClearCustomizationList
+#undef COM_CreateCustomization
 #undef Con_AddLine
 #undef Con_ConsoleDown_f
 #undef Con_ConsoleExecute_f
@@ -78,6 +79,8 @@
 #define Cache_Free w47o_Cache_Free
 #undef FileSystem_SetGameDirectory
 #define FileSystem_SetGameDirectory w47o_FileSystem_SetGameDirectory
+#undef Mem_ZeroMalloc
+#define Mem_ZeroMalloc w47o_Mem_ZeroMalloc
 #undef S_StartDynamicSound
 #define S_StartDynamicSound w47o_S_StartDynamicSound
 #undef Con_SafePrintf
@@ -106,6 +109,8 @@
 #define Draw_UpdateConColor w47o_Draw_UpdateConColor
 #undef Draw_TextureMode_f
 #define Draw_TextureMode_f w47o_Draw_TextureMode_f
+#undef HPAK_GetDataPointer
+#define HPAK_GetDataPointer w47o_HPAK_GetDataPointer
 #undef _open
 #define _open w47o__open
 #undef _write

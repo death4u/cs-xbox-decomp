@@ -1,4 +1,5 @@
 /* custom_w47.c - agent w47: common.c customization lists and the server PVS test (03D470-03D618) */
+#include "delta_w40.h"   /* COM_LoadFile_w40 */
 #include "w47.h"
 
 /* 03D470: SV_HeadnodeVisible - whether a leaf under node is set in visbits (its number to *visframe) */
@@ -53,4 +54,80 @@ void COM_ClearCustomizationList(w47_customization_t *pHead, int bCleanDecals)
         pCurrent = pNext;
     }
     pHead->pNext = 0;
+}
+
+/* 03D620: COM_CreateCustomization - a customization (logo decal ...) from the hpak or its file, added after
+ * pListHead unless it is bad; the original guards CustomDecal_Init with __try / __except (an exception is an error) */
+int COM_CreateCustomization(w47_customization_t *pListHead, byte *pResource, int playernumber, int flags,
+                            w47_customization_t **pCustomization, int *nLumps)
+{
+    w47_customization_t *pCust;
+    w20_cachewad_t *pWad;
+    int bError = 0;
+    int nDownloadSize = *(int *)(pResource + 0x48);
+    if (pCustomization)
+        *pCustomization = 0;
+    pCust = malloc(sizeof(w47_customization_t));
+    memset(pCust, 0, sizeof(w47_customization_t));
+    memcpy(pCust->resource, pResource, 0x88);
+    if (nDownloadSize <= 0) {
+        bError = 1;
+        goto done;
+    }
+    pCust->bInUse = 1;
+    if (flags & 1) {   /* FCUST_FROMHPAK */
+        if (!HPAK_GetDataPointer("custom.hpk", pResource, (byte **)&pCust->pBuffer, 0)) {
+            bError = 1;
+            goto done;
+        }
+    } else
+        pCust->pBuffer = COM_LoadFile_w40((const char *)pResource, 5, 0);
+    if ((pCust->resource[0x4C] & 4) && *(int *)(pCust->resource + 0x40) == 3) {   /* RES_CUSTOM, t_decal */
+        pCust->resource[0x5D] = (byte)playernumber;
+        if (!CustomDecal_Validate(pCust->pBuffer, nDownloadSize)) {
+            bError = 1;
+            goto done;
+        }
+        if (flags & 4)   /* FCUST_IGNOREINIT */
+            goto done;
+        pCust->pInfo = Mem_ZeroMalloc(sizeof(w20_cachewad_t));
+        pWad = pCust->pInfo;
+        if (nDownloadSize < 0x400 || nDownloadSize > 0x4000) {
+            bError = 1;
+            goto done;
+        }
+        bError = !CustomDecal_Init(pWad, pCust->pBuffer, nDownloadSize, playernumber);
+        if (bError)
+            goto done;
+        if (pWad->lumpCount <= 0) {
+            bError = 1;
+            goto done;
+        }
+        if (nLumps)
+            *nLumps = pWad->lumpCount;
+        pCust->bTranslated = 1;
+        pCust->nUserData1 = 0;
+        pCust->nUserData2 = pWad->lumpCount;
+        if (flags & 2) {   /* FCUST_WIPEDATA */
+            free(pWad->name);
+            free(pWad->cache);
+            free(pWad->lumps);
+            free(pCust->pInfo);
+            pCust->pInfo = 0;
+        }
+    }
+done:
+    if (!bError) {
+        if (pCustomization)
+            *pCustomization = pCust;
+        pCust->pNext = pListHead->pNext;
+        pListHead->pNext = pCust;
+    } else {
+        if (pCust->pBuffer)
+            free(pCust->pBuffer);
+        if (pCust->pInfo)
+            free(pCust->pInfo);
+        free(pCust);
+    }
+    return !bError;
 }

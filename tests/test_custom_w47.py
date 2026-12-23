@@ -32,3 +32,28 @@ def _clear(r, u):
             wr(u, w, 'IIiiI', 0x2222 + i, w + 0x40, r.choice([0, 1, 2]), 4, 0x3333 + i)
     return [HEAD, r.choice([0, 1])]
 CASES.append(dict(orig=0x03D500, new='COM_ClearCustomizationList', args=_clear, out=[(HEAD, 0xA4, 'bytes'), logout(0x30)], n=200))
+from w14util import Strs
+from w34util import FakeFS, Heap, HEAP_OUT
+RES = SCRATCH + 0x5000
+def _create(r, u):
+    st = W8Stubs(u); Heap(st, u); FakeFS(st, u, files={'logo.wad': b'L' * 0x500})
+    u.mem_write(HEAD, b'\0' * 0xA4); wr(u, HEAD + 0xA0, 'I', r.choice([0, 0x9999]))
+    u.mem_write(RES, b'\0' * 0x88); u.mem_write(RES, r.choice([b'logo.wad', b'missing.wad']) + b'\0')
+    wr(u, RES + 0x40, 'iii', r.choice([3, 3, 1]), 7, r.choice([0, 0x200, 0x500, 0x500, 0x5000]))
+    u.mem_write(RES + 0x4C, bytes([r.choice([4, 4, 0])]))
+    def hp(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 12, 4))[0]; wr(uc, p, 'I', SCRATCH + 0x6800); return r.choice([0, 1, 1])
+    st.add(0x0590B0, ['s0$', 's1', 's2'], fn=hp)
+    st.own(0x043560, ['s0', 'ebx'], 'CustomDecal_Validate', ['s0', 's1'], eax=r.choice([0, 1, 1, 1]))
+    nl = r.choice([0, 1, 3])
+    def ci(uc, rg, esp, cdecl):
+        w = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0] if cdecl else rg['eax']; wr(uc, w + 0x14, 'i', nl); return r.choice([0, 1, 1])
+    k = st.n
+    st.add(0x0435E0, ['eax', 'edx', 'ecx', 's0'], fn=lambda uc, rg, esp: ci(uc, rg, esp, False), rid=k)
+    from w3lib import sym
+    st.add(sym('CustomDecal_Init'), ['s0', 's1', 's2', 's3'], fn=lambda uc, rg, esp: ci(uc, rg, esp, True), rid=k)
+    u.mem_write(SCRATCH + 0x6900, b'\0' * 0x24); st.add(0x0C9170, ['eax'], eax=SCRATCH + 0x6900)
+    wr(u, SCRATCH + 0x6A00, 'II', 0x5555, 0x5555)
+    return [HEAD, RES, r.randrange(32), r.choice([0, 1, 2, 4, 6]), r.choice([0, SCRATCH + 0x6A00]), r.choice([0, SCRATCH + 0x6A04])]
+CASES.append(dict(orig=0x03D620, new='COM_CreateCustomization', args=_create, ret='eax',
+                  out=[(HEAD, 0xA4, 'bytes'), (SCRATCH + 0x6A00, 8, 'bytes'), (SCRATCH + 0x6900, 0x24, 'bytes'), HEAP_OUT(0x200), logout(0x20)], n=200))

@@ -155,4 +155,8 @@ void Draw_UpdateConColor(void);                            /* 046F40 */
 void Draw_TextureMode_f(void);                             /* 046C50 */
 void Draw_CacheWadInit(const char *name, int cacheMax, w20_cachewad_t *wad);
 void Draw_Texels_f(void);
+
+void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
+int HPAK_GetDataPointer(const char *pakname, void *pResource, byte **pbuffer, int *bufsize);   /* 0590B0 */
+int CustomDecal_Validate(void *raw, int nFileSize);
 #endif
