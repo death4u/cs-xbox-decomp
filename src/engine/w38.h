@@ -82,6 +82,21 @@ void DELTA_ClearDefinitions(void);                         /* 045770 */
 void DELTA_ClearRegistrations(void);                       /* 046000 */
 void Host_Shutdown(void);                                  /* 05DDA0 */
 
+/* 065130: the crosshair after the view (VGui_ViewportPaintBackground) */
+GLOBAL(int, crosshair_enable_37811C);                      /* 37811C (1) */
+GLOBAL(int, crosshair_drawn_6CE290);                       /* 6CE290 */
+typedef struct { int x, y, width, height; } w38_vrect_t;
+GLOBAL(w38_vrect_t, scr_vrect_w38);                        /* 6CE260 scr_vrect */
+GLOBAL(float, g_ggRestart);                                /* 6CE408 */
+GLOBAL(unsigned int, vid_height);                          /* 6CE2C0 */
+GLOBAL(float, cl_crosshairangle[3]);                       /* 74A138 */
+GLOBAL(vec3_t, r_refdef_viewangles);                       /* 6E7A9C */
+GLOBAL(vec3_t, r_origin);                                  /* 6E7FD0 */
+void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
+void ScreenTransform(const float *point, float *screen);   /* 087D20 (eax = point, ecx = screen) */
+void DrawCrosshair(int x, int y);                          /* 022AB0 (ecx = x, eax = y) */
+void V_DrawCrosshair(void);                                /* 065130 */
+
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */

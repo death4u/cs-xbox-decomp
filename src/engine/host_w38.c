@@ -104,3 +104,32 @@ void Host_Shutdown(void)
     sv_time = 0.0;
     cl_time = 0.0;
 }
+
+/* 065130: V_DrawCrosshair - the crosshair where the view (plus cl_crosshairangle) points, projected to the screen */
+void V_DrawCrosshair(void)
+{
+    float cx, cy;
+    vec3_t angles, forward, point, screen;
+    int x, y;
+
+    if (!crosshair_enable_37811C)
+        return;
+    if (g_ggRestart == (xreal)vid_height)   /* (the unsigned value, unrounded) */
+        return;
+    crosshair_drawn_6CE290 = 1;
+    if (crosshair.value == 0.0f)
+        return;
+    cx = (float)(scr_vrect_w38.x + scr_vrect_w38.width / 2);
+    cy = (float)(scr_vrect_w38.y + scr_vrect_w38.height / 2);
+    angles[0] = cl_crosshairangle[0] + r_refdef_viewangles[0];
+    angles[1] = cl_crosshairangle[1] + r_refdef_viewangles[1];
+    angles[2] = cl_crosshairangle[2] + r_refdef_viewangles[2];
+    AngleVectors(angles, forward, NULL, NULL);
+    point[0] = r_origin[0] + forward[0];
+    point[1] = r_origin[1] + forward[1];
+    point[2] = r_origin[2] + forward[2];
+    ScreenTransform(point, screen);
+    y = Q_ftol(((xreal)scr_vrect_w38.height * screen[1] + 1.0) * 0.5 + cy);
+    x = Q_ftol(((xreal)scr_vrect_w38.width * screen[0] + 1.0) * 0.5 + cx);
+    DrawCrosshair(x, y);
+}

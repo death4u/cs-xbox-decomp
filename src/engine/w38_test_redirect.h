@@ -16,6 +16,7 @@
 #undef HPAK_Validate_f
 #undef Host_Shutdown
 #undef MD5Init
+#undef V_DrawCrosshair
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w38o_Mem_ZeroMalloc
 #undef HPAK_FindResource
@@ -30,6 +31,10 @@
 #define Cmd_RemoveMallocedCommands w38o_Cmd_RemoveMallocedCommands
 #undef Draw_FreeWad
 #define Draw_FreeWad w38o_Draw_FreeWad
+#undef ScreenTransform
+#define ScreenTransform w38o_ScreenTransform
+#undef DrawCrosshair
+#define DrawCrosshair w38o_DrawCrosshair
 #undef HPAK_FlushHostQueue
 #define HPAK_FlushHostQueue w38o_HPAK_FlushHostQueue
 #undef Cmd_Argv
@@ -62,4 +67,6 @@
 #define DELTA_ClearRegistrations w38o_DELTA_ClearRegistrations
 #undef Log_Printf
 #define Log_Printf w38o_Log_Printf
+#undef AngleVectors
+#define AngleVectors w38o_AngleVectors
 #endif

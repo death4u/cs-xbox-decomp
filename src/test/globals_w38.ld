@@ -6,3 +6,6 @@ menu_wad = 0x551934;
 wads_w38 = 0x525610;
 g_pfnAuthStateClear = 0x5EF138;
 g_pfnShutdown5EF12C = 0x5EF12C;
+crosshair_enable_37811C = 0x37811C;
+crosshair_drawn_6CE290 = 0x6CE290;
+scr_vrect_w38 = 0x6CE260;

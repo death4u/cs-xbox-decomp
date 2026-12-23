@@ -24,3 +24,13 @@ def _shutdown(r, u):
     wr(u, 0x5EF138, 'I', r.choice([0, fake(1)])); wr(u, 0x5EF12C, 'I', fake(2)); wr(u, 0x5EF1A0 + 0x58, 'I', fake(3))
     return []
 CASES.append(dict(orig=0x05DDA0, new='Host_Shutdown', args=_shutdown, out=[(a, n, 'bytes') for a, n in G] + [PBUF_OUT, logout(0x60)], n=200))
+def _xhair(r, u):
+    st = W8Stubs(u); st.add(0x022AB0, ['ecx', 'eax'])
+    st.add(0x067330, ['s0*12', 's2', 's3'], fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 8, 4))[0], struct.pack('<3f', *[r.uniform(-1, 1) for _ in range(3)])))
+    st.add(0x087D20, ['eax*12'], fn=lambda uc, rg, esp: uc.mem_write(rg['ecx'], struct.pack('<3f', *[r.uniform(-1.5, 1.5) for _ in range(3)])))
+    wr(u, 0x37811C, 'i', r.choice([0, 1, 1, 1])); wr(u, 0x6CE290, 'i', 0)
+    h = r.choice([480, 0xFFFFFFF0, 600]); wr(u, 0x6CE2C0, 'I', h); wr(u, 0x6CE408, 'f', r.choice([float(h), 480.0, 0.0]))
+    wr(u, 0x37A17C, 'f', r.choice([0.0, 1.0, 1.0])); wr(u, 0x6CE260, 'iiii', r.randrange(-50, 50), r.randrange(-50, 50), r.randrange(-641, 641), r.randrange(-481, 481))
+    for a in (0x74A138, 0x6E7A9C, 0x6E7FD0): wr(u, a, 'fff', *[r.uniform(-400, 400) for _ in range(3)])
+    return []
+CASES.append(dict(orig=0x065130, new='V_DrawCrosshair', args=_xhair, out=[(0x6CE290, 4, 'bytes'), logout(0x10)], n=400))
