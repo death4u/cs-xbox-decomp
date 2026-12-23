@@ -12,6 +12,12 @@
 typedef void *HANDLE;
 typedef uint32_t DWORD;
 typedef int BOOL;
+/* Win32 / XAPI calls are stdcall on the Xbox: in the test image (which calls the originals) the attribute matters */
+#ifdef DECOMP_TEST
+#define WINAPI __attribute__((stdcall))
+#else
+#define WINAPI
+#endif
 #define INVALID_HANDLE_VALUE ((HANDLE)(intptr_t)-1)
 #define GENERIC_READ 0x80000000u
 #define GENERIC_WRITE 0x40000000u
@@ -44,7 +50,7 @@ BOOL WINAPI DeleteFileA(const char *name);
 /* 200AA0 */ DWORD WINAPI SleepEx(DWORD ms, BOOL alertable);
 /* 200B04 */ void WINAPI Sleep(DWORD ms);
 BOOL WINAPI QueryPerformanceCounter(int64_t *c);
-BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
+/* 200E3D */ BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
 
 typedef struct { int32_t lock[8]; } CRITICAL_SECTION;   /* SceKernelLwMutexWork (32 bytes) */
 void WINAPI InitializeCriticalSection(CRITICAL_SECTION *cs);
@@ -67,4 +73,13 @@ typedef struct { DWORD Internal, InternalHigh, Offset, OffsetHigh; HANDLE hEvent
 
 /* 202F3A */ void WINAPI XMemFree(void *p, DWORD attrs);
 void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
+/* start-up (agent w8) */
+/* 201372 */ DWORD WINAPI XGetDiskSectorSize(const char *root);
+/* 201E35 */ DWORD WINAPI XGetLaunchInfo(DWORD *type, void *data);
+/* 20098D */ void WINAPI GetSystemTimeAsFileTime(void *ft);        /* KeQuerySystemTime */
+/* 1FF17A */ BOOL WINAPI GetFileTime(HANDLE h, void *create, void *access, void *write);
+/* 1FE8E5 */ HANDLE WINAPI CreateFile(const char *name, DWORD access, DWORD share, void *sec, DWORD disp, DWORD flags, HANDLE t);
+/* 247A2D */ int WINAPI DirectSoundCreate(void *guid, void **ds, void *unk);
+typedef struct { DWORD dwLength, dwMemoryLoad, dwTotalPhys, dwAvailPhys, dwTotalPageFile, dwAvailPageFile, dwTotalVirtual, dwAvailVirtual; } MEMORYSTATUS;
+/* 200E51 */ void WINAPI GlobalMemoryStatus(MEMORYSTATUS *ms);
 #endif

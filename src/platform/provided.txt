@@ -32,3 +32,10 @@ GetLastError
 inflate
 inflateEnd
 inflateInit_
+CreateFile
+GetFileTime
+XGetDiskSectorSize
+XGetLaunchInfo
+GetSystemTimeAsFileTime
+DirectSoundCreate
+GlobalMemoryStatus

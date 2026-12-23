@@ -32,5 +32,8 @@
 #define SV_Move w6o_SV_Move
 #define SV_Trace_Toss w6o_SV_Trace_Toss
 #define SV_CheckBottom w6o_SV_CheckBottom
+#define Cvar_FindVar w6o_Cvar_FindVar
+#define Cvar_SetValue w6o_Cvar_SetValue
+#define Cvar_RegisterVariable w6o_Cvar_RegisterVariable
 #define Mod_Extradata w6o_Mod_Extradata
 #endif
