@@ -54,3 +54,107 @@ void COM_UnMunge2(byte *data, int len, int seq) { w40_unmunge(data, len, seq, mu
 void COM_Munge3(byte *data, int len, int seq) { w40_munge(data, len, seq, mungify_table3); }
 /* 040520: COM_UnMunge3 (eax = len) */
 void COM_UnMunge3(byte *data, int len, int seq) { w40_unmunge(data, len, seq, mungify_table3); }
+
+/* 03F300: va - printf into one of 16 rotating buffers (the Xbox build steps them 16 bytes apart, sic) */
+char *va(const char *fmt, ...)
+{
+    __builtin_va_list ap;
+
+    va_index = (va_index + 1) & 0x0F;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(va_string + va_index * 16, 1024, fmt, ap);
+    __builtin_va_end(ap);
+    return va_string + va_index * 16;
+}
+
+/* 03F340: COM_WriteFile */
+void COM_WriteFile(const char *filename, void *data, int len)
+{
+    char name[260];
+    char *p;
+    w20_FileHandle_t fp;
+
+    Q_snprintf(name, sizeof(name), "%s", filename);
+    for (p = name; *p; p++)   /* COM_FixSlashes, inlined */
+        if (*p == '/')
+            *p = '\\';
+    COM_CreatePath(name);
+    fp = FS34_Open(name, "wb");
+    if (!fp) {
+        Con_SafePrintf("COM_WriteFile: failed on %s\n", name);
+        return;
+    }
+    Con_SafePrintf("COM_WriteFile: %s\n", name);
+    FS34_Write(data, len, fp);
+    FS34_Close(fp);
+}
+
+/* 03F490: COM_ExpandFilename (esi = filename) - the file system's local path, in place; true if there is one */
+int COM_ExpandFilename(char *filename)
+{
+    char netpath[260];
+    int i;
+
+    FS40_GetLocalPath(filename, netpath, sizeof(netpath));
+    for (i = 0; (filename[i] = netpath[i]) != 0; i++)
+        ;
+    return *filename != 0;
+}
+
+/* 03F500: COM_FileSize - -1 if the file is not there */
+int COM_FileSize(const char *filename)
+{
+    int size = FS40_SizeByName(filename);
+
+    if (!size && !FS40_FileExists(filename))
+        return -1;
+    return size;
+}
+
+/* 03FED0: COM_CompareFileTime - *iCompare = -1 / 0 / 1 as file 1 is older / as old / newer */
+int COM_CompareFileTime(const char *filename1, const char *filename2, int *iCompare)
+{
+    int ft1, ft2;
+
+    *iCompare = 0;
+    if (!filename1 || !filename2)
+        return 0;
+    ft1 = FS34_GetFileTime(filename1);
+    ft2 = FS34_GetFileTime(filename2);
+    if (ft1 < ft2)
+        *iCompare = -1;
+    else if (ft1 > ft2)
+        *iCompare = 1;
+    return 1;
+}
+
+/* 03FF30: COM_GetGameDir */
+void COM_GetGameDir(char *szGameDir)
+{
+    if (szGameDir)
+        Q_snprintf(szGameDir, 0x103, "%s", com_gamedir);
+}
+
+/* 03FF60: Auth_Init - WON authentication data (g_authFailed if there is none); the time it took is added to
+ * cls.connect_time */
+void Auth_Init(void)
+{
+    char data[2048];
+    int size;
+    float start;
+
+    if (g_pfnAuthGetData && g_pfn5EF15C && !noip) {
+        start = (float)Sys_FloatTime();
+        if (g_pfnAuthGetData(data, &size) != 2) {
+            Con_Printf("Trying to authenticate with WON servers\n");
+            if (!g_pfn5EF15C() || g_pfnAuthGetData(data, &size) != 2)
+                goto failed;
+            Con_Printf("WON Authentication successful\n");
+        }
+        g_authFailed = 0;
+        cls_connect_time = (double)((Sys_FloatTime() - start) + cls_connect_time);
+        return;
+    }
+failed:
+    g_authFailed = 1;
+}
