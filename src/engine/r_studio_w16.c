@@ -162,3 +162,296 @@ hull_t *Mod_HullForStudio(model_t *pModel, float frame, int sequence, const floa
         R_AddToStudioCache(frame, sequence, angles, origin, size, pcontroller, pblending, pModel, studio_hull, n);
     return studio_hull;
 }
+
+/* ---- the engine's default bone set-up (GoldSrc r_studio.c; the game DLL's blending interface normally replaces
+ * it: Counter-Strike's is SV_StudioSetupBones 132680 in animation_c2.c).  The game DLL has its own copies of the
+ * math (animation_c2.c), hence the R_ names. ---- */
+#ifdef XREAL_X87
+static inline xreal XSIN(xreal x) { __asm__("fsin" : "+t"(x)); return x; }
+static inline xreal XCOS(xreal x) { __asm__("fcos" : "+t"(x)); return x; }
+#else
+double sin(double), cos(double), acos(double);
+#define XSIN(x) sin(x)
+#define XCOS(x) cos(x)
+#endif
+#ifdef DECOMP_TEST
+xreal w16o_CIacos(double x);    /* the original _CIacos (22EAC8), tests/w16_thunks.py */
+#define R_ACOS(x) w16o_CIacos(x)
+#else
+#define R_ACOS(x) acos(x)
+#endif
+
+/* 08A560: R_AngleQuaternion (ecx = angles, eax = quaternion) */
+void R_AngleQuaternion(const float *angles, float *quaternion)
+{
+    xreal angle = angles[ROLL] * 0.5, sy = XSIN(angle), cy = XCOS(angle);
+    angle = angles[YAW] * 0.5;
+    xreal sp = XSIN(angle), cp = XCOS(angle);
+    angle = angles[PITCH] * 0.5;
+    float sr = XSIN(angle), cr = XCOS(angle);
+    float srcp = sr * cp, crsp = cr * sp, crcp;
+    quaternion[0] = srcp * cy - crsp * sy;
+    quaternion[1] = crsp * cy + srcp * sy;
+    crcp = cr * cp;
+    xreal spsr = sp * sr;
+    quaternion[2] = crcp * sy - spsr * cy;
+    quaternion[3] = spsr * sy + crcp * cy;
+}
+
+/* 08A610: R_QuaternionSlerp (edi = p, esi = q, ebx = qt; t on the stack); q is negated when nearer that way */
+void R_QuaternionSlerp(const float *p, float *q, float t, float *qt)
+{
+    xreal a = 0, b = 0, cosom;
+    double cosd;
+    int i;
+    for (i = 0; i < 4; i++) a += ((xreal)p[i] - q[i]) * ((xreal)p[i] - q[i]);
+    for (i = 0; i < 4; i++) b += ((xreal)p[i] + q[i]) * ((xreal)p[i] + q[i]);
+    if (a > b)
+        for (i = 0; i < 4; i++) q[i] = -q[i];
+    cosom = (xreal)q[2] * p[2] + (xreal)q[1] * p[1] + (xreal)p[3] * q[3] + (xreal)p[0] * q[0];
+    r_slerp_cosom = cosom;
+    cosd = cosom;
+    if (cosom + 1.0 > 0.000001) {
+        if (1.0 - cosd > 0.000001) {
+            xreal omega = R_ACOS(cosd), sinom;
+            r_slerp_omega = omega;
+            sinom = XSIN(omega);
+            r_slerp_sinom = sinom;
+            r_slerp_sclp = XSIN((1.0 - (xreal)t) * omega) / sinom;
+            r_slerp_sclq = XSIN((xreal)r_slerp_omega * t) / sinom;
+        } else {
+            r_slerp_sclp = 1.0 - (xreal)t;
+            r_slerp_sclq = t;
+        }
+        for (i = 0; i < 4; i++) qt[i] = (xreal)r_slerp_sclp * p[i] + (xreal)r_slerp_sclq * q[i];
+    } else {
+        qt[0] = -q[1];
+        qt[1] = q[0];
+        qt[2] = -q[3];
+        qt[3] = q[2];
+        r_slerp_sclp = XSIN((1.0 - (xreal)t) * (0.5 * M_PI));
+        r_slerp_sclq = XSIN((xreal)t * (0.5 * M_PI));
+        for (i = 0; i < 3; i++) qt[i] = (xreal)r_slerp_sclp * p[i] + (xreal)r_slerp_sclq * qt[i];
+    }
+}
+
+/* 08A840: QuaternionMatrix (eax = quaternion, ecx = matrix) */
+void QuaternionMatrix(const float *q, float (*m)[4])
+{
+    xreal x = q[0], y = q[1], z = q[2], w = q[3];
+    m[0][0] = (1.0 - 2 * (y * y)) - 2 * (z * z);
+    m[1][0] = 2 * (z * w + x * y);
+    m[2][0] = 2 * (z * x) - 2 * (w * y);
+    m[0][1] = 2 * (x * y) - 2 * (z * w);
+    m[1][1] = (1.0 - 2 * (x * x)) - 2 * (z * z);
+    m[2][1] = 2 * (z * y + x * w);
+    m[0][2] = 2 * (z * x + w * y);
+    m[1][2] = 2 * (z * y) - 2 * (x * w);
+    m[2][2] = (1.0 - 2 * (x * x)) - 2 * (y * y);
+}
+
+/* 08A920: R_StudioCalcBoneAdj (ebx = pcontroller1): bone controller values (the 360 degree wrap reads the
+ * controllers at the controller's number, not its index, as in the SDK) */
+void R_StudioCalcBoneAdj(float dadt, float *adj, const byte *pcontroller1, const byte *pcontroller2, byte mouthopen)
+{
+    mstudiobonecontroller_t *ctl = (mstudiobonecontroller_t *)((byte *)pstudiohdr + pstudiohdr->bonecontrollerindex);
+    int j;
+    for (j = 0; j < pstudiohdr->numbonecontrollers; j++, ctl++) {
+        int i = ctl->index;
+        xreal value;
+        if (i <= 3) {
+            if (ctl->type & STUDIO_RLOOP) {
+                int c1 = pcontroller1[i], c2 = pcontroller2[i], d = c1 - c2;
+                if ((d < 0 ? -d : d) > 128) {
+                    int a = (pcontroller1[j] + 128) % 256, b = (pcontroller2[j] + 128) % 256;
+                    value = ((xreal)b * (1.0f - (xreal)dadt) + (xreal)a * dadt - 128.0f) * (360.0 / 256.0) + ctl->start;
+                } else
+                    value = ((1.0 - (xreal)dadt) * c2 + (xreal)c1 * dadt) * (360.0 / 256.0) + ctl->start;
+                goto store;
+            }
+            value = ((xreal)pcontroller2[i] * (1.0 - (xreal)dadt) + (xreal)pcontroller1[i] * dadt) * (1.0 / 255.0);
+            if (value < 0) value = 0.0f;
+        } else
+            value = (xreal)mouthopen * (1.0 / 64.0);
+        if (value > 1.0) value = 1.0f;
+        value = (1.0 - value) * ctl->start + value * ctl->end;
+store:
+        switch (ctl->type & STUDIO_TYPES) {
+        case STUDIO_XR: case STUDIO_YR: case STUDIO_ZR: adj[j] = value * (M_PI / 180.0); break;
+        case STUDIO_X: case STUDIO_Y: case STUDIO_Z: adj[j] = value; break;
+        }
+    }
+}
+
+/* the frame's two values of one compressed animation channel */
+static const mstudioanimvalue_t *R_AnimSpan(const mstudioanimvalue_t *value, int *pk)
+{
+    int k = *pk;
+    if (value->num.total < value->num.valid) k = 0;
+    while (value->num.total <= k) {
+        k -= value->num.total;
+        value += value->num.valid + 1;
+        if (value->num.total < value->num.valid) k = 0;
+    }
+    *pk = k;
+    return value;
+}
+
+/* 08AB30: R_StudioCalcBoneQuaterion */
+void R_StudioCalcBoneQuaterion(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *q)
+{
+    vec3_t angle1, angle2;
+    vec4_t q1, q2;
+    int j, k;
+    for (j = 0; j < 3; j++) {
+        if (panim->offset[j + 3] == 0)
+            angle2[j] = angle1[j] = pbone->value[j + 3];
+        else {
+            const mstudioanimvalue_t *value = (const mstudioanimvalue_t *)((byte *)panim + panim->offset[j + 3]);
+            k = frame;
+            value = R_AnimSpan(value, &k);
+            if (value->num.valid > k) {
+                angle1[j] = value[k + 1].value;
+                if (value->num.valid > k + 1) angle2[j] = value[k + 2].value;
+                else if (value->num.total > k + 1) angle2[j] = angle1[j];
+                else angle2[j] = value[value->num.valid + 2].value;
+            } else {
+                angle1[j] = value[value->num.valid].value;
+                if (value->num.total > k + 1) angle2[j] = angle1[j];
+                else angle2[j] = value[value->num.valid + 2].value;
+            }
+            angle1[j] = (xreal)pbone->scale[j + 3] * angle1[j] + pbone->value[j + 3];
+            angle2[j] = (xreal)pbone->scale[j + 3] * angle2[j] + pbone->value[j + 3];
+        }
+        if (pbone->bonecontroller[j + 3] != -1) {
+            angle1[j] = (xreal)angle1[j] + adj[pbone->bonecontroller[j + 3]];
+            angle2[j] = (xreal)angle2[j] + adj[pbone->bonecontroller[j + 3]];
+        }
+    }
+    for (j = 0; j < 3; j++)
+        if (angle1[j] != angle2[j]) break;
+    if (j < 3) {
+        R_AngleQuaternion(angle1, q1);
+        R_AngleQuaternion(angle2, q2);
+        R_QuaternionSlerp(q1, q2, s, q);
+    } else
+        R_AngleQuaternion(angle1, q);
+}
+
+/* 08ACD0: R_StudioCalcBonePosition (eax = pbone) */
+void R_StudioCalcBonePosition(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *pos)
+{
+    int j, k;
+    for (j = 0; j < 3; j++) {
+        xreal base = pos[j] = pbone->value[j];
+        if (panim->offset[j]) {
+            const mstudioanimvalue_t *value = (const mstudioanimvalue_t *)((byte *)panim + panim->offset[j]);
+            k = frame;
+            value = R_AnimSpan(value, &k);
+            if (value->num.valid > k) {
+                if (value->num.valid > k + 1)
+                    pos[j] = base + ((1.0 - (xreal)s) * value[k + 1].value + (xreal)value[k + 2].value * s) * pbone->scale[j];
+                else
+                    pos[j] = base + (xreal)value[k + 1].value * pbone->scale[j];
+            } else if (value->num.total <= k + 1)
+                pos[j] = base + ((1.0 - (xreal)s) * value[value->num.valid].value + (xreal)value[value->num.valid + 2].value * s) * pbone->scale[j];
+            else
+                pos[j] = base + (xreal)value[value->num.valid].value * pbone->scale[j];
+        }
+        if (pbone->bonecontroller[j] != -1 && adj) pos[j] = (xreal)adj[pbone->bonecontroller[j]] + pos[j];
+    }
+}
+
+/* 08AE10: R_StudioSlerpBones (edx = pos1, ecx = pos2) */
+void R_StudioSlerpBones(vec4_t *q1, vec3_t *pos1, vec4_t *q2, vec3_t *pos2, float s)
+{
+    vec4_t q3;
+    float s1;
+    int i, k;
+    if (s < 0) s = 0;
+    else if (s > 1.0) s = 1.0f;
+    s1 = 1.0 - (xreal)s;
+    for (i = 0; i < pstudiohdr->numbones; i++) {
+        R_QuaternionSlerp(q1[i], q2[i], s, q3);
+        for (k = 0; k < 4; k++) ((int *)q1[i])[k] = ((int *)q3)[k];
+        for (k = 0; k < 3; k++) pos1[i][k] = (xreal)s1 * pos1[i][k] + (xreal)s * pos2[i][k];
+    }
+}
+
+/* 08AF40: R_GetAnim (ebx = pseqdesc): the animations of a sequence, loaded on demand for the sequence groups */
+mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc)
+{
+    mstudioseqgroup_t *pseqgroup = (mstudioseqgroup_t *)((byte *)pstudiohdr + pstudiohdr->seqgroupindex) + pseqdesc->seqgroup;
+    cache_user_t *paSequences;
+    int i;
+    if (pseqdesc->seqgroup == 0)
+        return (mstudioanim_t *)((byte *)pstudiohdr + pseqgroup->data + pseqdesc->animindex);
+    paSequences = (cache_user_t *)psubmodel->submodels;
+    if (!paSequences) {
+        paSequences = malloc(16 * sizeof(cache_user_t));
+        for (i = 0; i < 16; i++) paSequences[i].data = 0;
+        psubmodel->submodels = (dmodel_t *)paSequences;
+    }
+    if (!Cache_Check(&paSequences[pseqdesc->seqgroup]))
+        COM_LoadCacheFile(pseqgroup->name, &paSequences[pseqdesc->seqgroup]);
+    return (mstudioanim_t *)((byte *)paSequences[pseqdesc->seqgroup].data + pseqdesc->animindex);
+}
+
+/* 08AFE0: R_StudioSetupBones: the engine's default SV_StudioSetupBones (bones of the chain up to iBone, or all with -1) */
+void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
+                         const byte *pcontroller, const byte *pblending, int iBone, const struct edict_s *pEdict)
+{
+    int i, j, chainlength = 0, iframe;
+    int chain[MAXSTUDIOBONES];
+    float adj[MAXSTUDIOCONTROLLERS], s;
+    matrix3x4_t bonematrix;
+    mstudiobone_t *pbones;
+    mstudioseqdesc_t *pseqdesc;
+    mstudioanim_t *panim;
+    xreal f;
+
+    if (sequence < 0 || sequence >= pstudiohdr->numseq) sequence = 0;
+    pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + sequence;
+    pbones = (mstudiobone_t *)((byte *)pstudiohdr + pstudiohdr->boneindex);
+    panim = R_GetAnim(pModel, pseqdesc);
+    if (iBone < -1 || iBone >= pstudiohdr->numbones) iBone = 0;
+    if (iBone == -1) {
+        chainlength = pstudiohdr->numbones;
+        for (i = 0; i < chainlength; i++) chain[chainlength - i - 1] = i;
+    } else
+        for (i = iBone; i != -1; i = pbones[i].parent) chain[chainlength++] = i;
+
+    if (pseqdesc->numframes > 1) f = (xreal)(pseqdesc->numframes - 1) * frame * (1.0 / 256.0);
+    else f = 0.0f;
+    iframe = Q_ftol(f);
+    s = f - (xreal)iframe;
+    R_StudioCalcBoneAdj(0, adj, pcontroller, pcontroller, 0);
+    for (i = chainlength - 1; i >= 0; i--) {
+        j = chain[i];
+        R_StudioCalcBoneQuaterion(iframe, s, &pbones[j], &panim[j], adj, r_boneq[j]);
+        R_StudioCalcBonePosition(iframe, s, &pbones[j], &panim[j], adj, r_bonepos[j]);
+    }
+    if (pseqdesc->numblends > 1) {
+        panim = R_GetAnim(pModel, (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + sequence);
+        panim += pstudiohdr->numbones;
+        for (i = chainlength - 1; i >= 0; i--) {
+            j = chain[i];
+            R_StudioCalcBoneQuaterion(iframe, s, &pbones[j], &panim[j], adj, r_boneq2[j]);
+            R_StudioCalcBonePosition(iframe, s, &pbones[j], &panim[j], adj, r_bonepos2[j]);
+        }
+        R_StudioSlerpBones(r_boneq, r_bonepos, r_boneq2, r_bonepos2, (xreal)pblending[0] * (1.0 / 255.0));
+    }
+    AngleMatrix(angles, rotationmatrix);
+    rotationmatrix[0][3] = origin[0];
+    rotationmatrix[1][3] = origin[1];
+    rotationmatrix[2][3] = origin[2];
+    for (i = chainlength - 1; i >= 0; i--) {
+        j = chain[i];
+        QuaternionMatrix(r_boneq[j], bonematrix);
+        bonematrix[0][3] = r_bonepos[j][0];
+        bonematrix[1][3] = r_bonepos[j][1];
+        bonematrix[2][3] = r_bonepos[j][2];
+        if (pbones[j].parent == -1) R_ConcatTransforms(rotationmatrix, bonematrix, bonetransform[j]);
+        else R_ConcatTransforms(bonetransform[pbones[j].parent], bonematrix, bonetransform[j]);
+    }
+}

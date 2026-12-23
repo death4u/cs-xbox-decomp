@@ -14,6 +14,10 @@
 #define GL_Upload16 w16o_GL_Upload16
 #undef CL_AddVisibleEntity
 #define CL_AddVisibleEntity w16o_CL_AddVisibleEntity
+#undef AngleMatrix
+#define AngleMatrix w16o_AngleMatrix
+#undef R_ConcatTransforms
+#define R_ConcatTransforms w16o_R_ConcatTransforms
 #undef SV_HullForEntity
 #define SV_HullForEntity w16o_SV_HullForEntity
 #undef Mod_Extradata
@@ -26,4 +30,8 @@
 #define LoadScreen_Progress w16o_LoadScreen_Progress
 #undef Sys_Error
 #define Sys_Error w16o_Sys_Error
+#undef COM_LoadCacheFile
+#define COM_LoadCacheFile w16o_COM_LoadCacheFile
+#undef Cache_Check
+#define Cache_Check w16o_Cache_Check
 #endif

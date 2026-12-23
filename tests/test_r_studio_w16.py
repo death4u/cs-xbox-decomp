@@ -115,3 +115,93 @@ CASES += [
     dict(orig=0x08BD40, new='GetBonePosition', args=_boneent, out=BOUT, n=200, run=run),
     dict(orig=0x08BE20, new='GetAttachment', args=_boneent, out=BOUT, n=200, run=run),
 ]
+# ---- the default bone set-up ----
+import struct as _st
+from w10env import heap
+def quat(r, u, a):
+    v = [r.gauss(0, 1) for _ in range(4)]; n = sum(x * x for x in v) ** 0.5; wr(u, a, '4f', *[x / n for x in v])
+def _aq(r, u):
+    wr(u, A, '3f', *[r.choice([0.0, 90.0, r.uniform(-360, 360)]) for _ in range(3)]); return [A, A + 0x10]
+def _slerp(r, u):
+    p, q = A, A + 0x10; quat(r, u, p); w = r.randrange(5)
+    if w == 0: u.mem_write(q, bytes(u.mem_read(p, 16)))
+    elif w == 1: wr(u, q, '4f', *[-x for x in _st.unpack('<4f', u.mem_read(p, 16))])
+    elif w == 2: v = _st.unpack('<4f', u.mem_read(p, 16)); wr(u, q, '4f', v[0] + 1e-4, v[1], v[2], v[3])
+    else: quat(r, u, q)
+    if r.random() < 0.1: v = _st.unpack('<4f', u.mem_read(p, 16)); wr(u, q, '4f', -v[1], v[0], -v[3], v[2])
+    return [p, q, _st.unpack('<I', _st.pack('<f', r.choice([0.0, 1.0, 0.5, r.random()])))[0], A + 0x20]
+SLERPG = [(0x6A3848, 4, 'bytes'), (0x6A2020, 4, 'bytes'), (0x6A3850, 4, 'bytes'), (0x6A61D4, 4, 'bytes'), (0x6A3840, 4, 'bytes')]
+def _qm(r, u): quat(r, u, A); return [A, A + 0x10]
+NB = 6
+def studio(r, u, nseq=3, valid=False):
+    """header (HDR), bones, controllers, sequences (2 groups), compressed animations"""
+    u.mem_write(HDR, b'\0' * 0x8000); nb = r.choice([1, 3, NB]); par = [-1] + [r.randrange(i) for i in range(1, nb)]
+    bones, ctl, seqs, grp, data = 0x200, 0x900, 0xA00, 0x1000, 0x1200; nc = r.randrange(0, 7)
+    wr(u, HDR + 0x8C, 'iiii', nb, bones, nc, ctl); wr(u, HDR + 0xA4, 'iiii', nseq, seqs, 2, grp)
+    for i in range(nb):
+        b = HDR + bones + 0x70 * i
+        wr(u, b + 0x20, 'ii6i', par[i], 0, *[r.choice([-1, -1, r.randrange(nc) if nc else -1] if valid else [-1, -1, r.randrange(6)]) for _ in range(6)])
+        wr(u, b + 0x40, '12f', *[r.uniform(-30, 30) for _ in range(3)], *[r.uniform(-3, 3) for _ in range(3)], *[r.uniform(0, 0.05) for _ in range(6)])
+    for i in range(6):
+        a = r.uniform(-180, 180)
+        wr(u, HDR + ctl + 0x18 * i, 'ii2fii', 0, r.choice([1, 2, 4, 8, 16, 32, 0x8008, 0x8010, 0x8020] + ([] if valid else [0, 3])), a, r.choice([a + 60, a + 360, a - 40]), 0, r.randrange(6))
+    wr(u, HDR + grp + 0x64, 'i', 0); u.mem_write(HDR + grp + 0x68 + 0x20, b'models/x01.mdl\0')
+    pos = data
+    for i in range(nseq):
+        s = HDR + seqs + 0xB0 * i; nf = r.choice([1, 2, 10, 30]); bl = r.choice([1, 2, 2]); g = r.choice([0, 0, 1])
+        an = pos; pos += 12 * nb * bl
+        wr(u, s + 0x38, 'i', nf); wr(u, s + 0x78, 'ii', bl, an); wr(u, s + 0x9C, 'i', g)
+        for k in range(nb * bl):
+            for c in range(6):
+                if r.random() < 0.3: continue
+                v = pos; off = v - (an + 12 * k); wr(u, HDR + an + 12 * k + 2 * c, 'H', off); left = nf + 1
+                while left > 0:
+                    tot = min(left, r.randrange(1, 6)); val = r.randrange(1, tot + 1)
+                    u.mem_write(HDR + pos, bytes([val, tot])); wr(u, HDR + pos + 2, '%dh' % val, *[r.randrange(-300, 300) for _ in range(val)]); pos += 2 + 2 * val; left -= tot
+                u.mem_write(HDR + pos, bytes([1, 50])); wr(u, HDR + pos + 2, '3h', r.randrange(-300, 300), 7, 8); pos += 8
+        pos = (pos + 3) & ~3
+    assert pos < 0x8000
+    wr(u, G_HDR, 'I', HDR)
+    return nb
+def _adj(r, u):
+    studio(r, u); c = A + 0x40; u.mem_write(c, bytes(r.choice([0, 1, 127, 128, 254, 255, r.randrange(256)]) for _ in range(16)))
+    return [_st.unpack('<I', _st.pack('<f', r.choice([0.0, 1.0, r.random()])))[0], A, c, c + 8 if r.random() < 0.8 else c, r.choice([0, 30, 64, 65, 255])]
+def _bq(r, u):
+    nb = studio(r, u); i = r.randrange(nb); s = r.randrange(3); an = _st.unpack('<i', u.mem_read(HDR + 0xA00 + 0xB0 * s + 0x7C, 4))[0]
+    nf = _st.unpack('<i', u.mem_read(HDR + 0xA00 + 0xB0 * s + 0x38, 4))[0]
+    wr(u, A, '8f', *[r.uniform(-1, 1) for _ in range(8)])
+    return [r.randrange(nf), _st.unpack('<I', _st.pack('<f', r.choice([0.0, r.random()])))[0], HDR + 0x200 + 0x70 * i, HDR + an + 12 * i, A, A + 0x40]
+def _bp(r, u):
+    a = _bq(r, u)
+    if r.random() < 0.2: a[4] = 0
+    return a
+def _sb(r, u):
+    studio(r, u); b = SCRATCH + 0x30000
+    for i in range(NB): quat(r, u, b + 16 * i); quat(r, u, b + 0x200 + 16 * i); wr(u, b + 0x400 + 12 * i, '3f', *[r.uniform(-20, 20) for _ in range(3)]); wr(u, b + 0x600 + 12 * i, '3f', *[r.uniform(-20, 20) for _ in range(3)])
+    return [b, b + 0x400, b + 0x200, b + 0x600, _st.unpack('<I', _st.pack('<f', r.choice([-1.0, 0.0, 0.4, 1.0, 2.0, r.random()])))[0]]
+def getanim_env(r, u, s):
+    heap(u); s.add(0x0C9080, ['s0'], eax=r.choice([0, 1])); s.add(0x03F7B0, ['s0$', 's1'])
+    cu = SCRATCH + 0x38000; wr(u, cu, '16I', *[HDR] * 16)
+    u.mem_write(MOD, b'\0' * 0x188); wr(u, MOD + 0x7C, 'I', r.choice([0, cu]))
+def _getanim(r, u):
+    s = Stubs(u); studio(r, u); getanim_env(r, u, s)
+    return [MOD, HDR + 0xA00 + 0xB0 * r.randrange(3)]
+BONES = [(0x4C04D8, 16 * NB, 'bytes'), (0x4C12E8, 12 * NB, 'bytes'), (0x4BE2D8, 16 * NB, 'bytes'), (0x4A48D0, 12 * NB, 'bytes'), (0x6A61A0, 48 * (NB + 1), 'bytes')]
+# adj[] entries of controllers that are not there, or of a type the switch skips, are stack garbage in the original:
+# the set-up test uses only valid controllers
+def _setup(r, u):
+    s = Stubs(u); nb = studio(r, u, valid=True); getanim_env(r, u, s)
+    wr(u, A, '6f', *[r.uniform(-180, 180) for _ in range(3)], *[r.uniform(-500, 500) for _ in range(3)]); c = A + 0x20; u.mem_write(c, bytes(r.randrange(256) for _ in range(8)))
+    u.mem_write(0x4C04D8, b'\0' * 16 * NB); u.mem_write(0x4BE2D8, b'\0' * 16 * NB)
+    return [MOD, _st.unpack('<I', _st.pack('<f', r.choice([0.0, r.uniform(0, 255)])))[0], r.choice([-1, 0, 1, 2, 3]), A, A + 12, c, c + 4, r.choice([-1, -1, -2, 0, 2, 5, 9]), 0]
+CASES += [
+    dict(orig=0x08A560, new='R_AngleQuaternion', args=_aq, orig_regs={'ecx': 0, 'eax': 1}, out=[(A + 0x10, 16, 'bytes')], n=300, run=run),
+    dict(orig=0x08A610, new='R_QuaternionSlerp', args=_slerp, orig_regs={'edi': 0, 'esi': 1, 'ebx': 3}, out=[(A, 0x30, 'bytes')] + SLERPG, n=500, run=run),
+    dict(orig=0x08A840, new='QuaternionMatrix', args=_qm, orig_regs={'eax': 0, 'ecx': 1}, out=[(A + 0x10, 48, 'bytes')], n=200, run=run),
+    dict(orig=0x08A920, new='R_StudioCalcBoneAdj', args=_adj, orig_regs={'ebx': 2}, out=[(A, 32, 'bytes')], n=500, run=run),
+    dict(orig=0x08AB30, new='R_StudioCalcBoneQuaterion', args=_bq, out=[(A, 0x50, 'bytes')] + SLERPG, n=500, run=run),
+    dict(orig=0x08ACD0, new='R_StudioCalcBonePosition', args=_bp, orig_regs={'eax': 2}, out=[(A, 0x50, 'bytes')], n=500, run=run),
+    dict(orig=0x08AE10, new='R_StudioSlerpBones', args=_sb, orig_regs={'edx': 1, 'ecx': 3}, out=[(SCRATCH + 0x30000, 0x800, 'bytes')] + SLERPG, n=300, run=run),
+    dict(orig=0x08AF40, new='R_GetAnim', args=_getanim, orig_regs={'ebx': 1}, ret='eax', out=[(MOD + 0x7C, 4, 'bytes'), (0x0C400000, 0x100, 'bytes'), logout(4)], n=200, run=run),
+    dict(orig=0x08AFE0, new='R_StudioSetupBones', args=_setup, out=BONES + SLERPG + [(0x6A61E0, 48 * NB, 'bytes'), logout(4)], n=300, run=run),
+]

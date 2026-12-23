@@ -50,7 +50,21 @@ GLOBAL(sv_blending_interface_t *, g_pSvBlendingAPI);    /* 378CAC */
 GLOBAL(matrix3x4_t, rotationmatrix);                    /* 6A61A0 */
 GLOBAL(matrix3x4_t, bonetransform[MAXSTUDIOBONES]);     /* 6A61E0 */
 
+GLOBAL(float, r_slerp_cosom);                          /* 6A3848 */
+GLOBAL(float, r_slerp_omega);                          /* 6A2020 */
+GLOBAL(float, r_slerp_sinom);                          /* 6A3850 */
+GLOBAL(float, r_slerp_sclp);                           /* 6A61D4 */
+GLOBAL(float, r_slerp_sclq);                           /* 6A3840 */
+GLOBAL(vec4_t, r_boneq[MAXSTUDIOBONES]);                 /* 4C04D8 */
+GLOBAL(vec3_t, r_bonepos[MAXSTUDIOBONES]);               /* 4C12E8 */
+GLOBAL(vec4_t, r_boneq2[MAXSTUDIOBONES]);                /* 4BE2D8 */
+GLOBAL(vec3_t, r_bonepos2[MAXSTUDIOBONES]);              /* 4A48D0 */
+
 /* ---- original functions called ---- */
+void AngleMatrix(const float *angles, float (*matrix)[4]);                  /* 067540 (ecx = angles, eax = matrix) */
+void R_ConcatTransforms(float (*in1)[4], float (*in2)[4], float (*out)[4]); /* 067AC0 (eax, ecx, edx) */
+void COM_LoadCacheFile(const char *path, cache_user_t *cu);                 /* 03F7B0 */
+void *Cache_Check(cache_user_t *c);                                         /* 0C9080 */
 void *Mod_Extradata(model_t *mod);                          /* 048D60 */
 void Q_memcpy(void *dest, const void *src, int count);      /* 03DAA0 (eax, ecx, edx) */
 int VectorCompare(const float *v1, const float *v2);        /* 0677D0 (eax, ecx) */
@@ -64,4 +78,24 @@ void R_AddToStudioCache(float frame, int sequence, const float *angles, const fl
 hull_t *Mod_HullForStudio(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
                           const float *size, const byte *pcontroller, const byte *pblending, int *pNumHulls,
                           const struct edict_s *pEdict, int bSkipShield);
+void R_AngleQuaternion(const float *angles, float *quaternion);
+void R_QuaternionSlerp(const float *p, float *q, float t, float *qt);
+void QuaternionMatrix(const float *q, float (*m)[4]);
+void R_StudioCalcBoneAdj(float dadt, float *adj, const byte *pcontroller1, const byte *pcontroller2, byte mouthopen);
+void R_StudioCalcBoneQuaterion(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *q);
+void R_StudioCalcBonePosition(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *pos);
+void R_StudioSlerpBones(vec4_t *q1, vec3_t *pos1, vec4_t *q2, vec3_t *pos2, float s);
+mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc);
+void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
+                         const byte *pcontroller, const byte *pblending, int iBone, const struct edict_s *pEdict);
+void R_AngleQuaternion(const float *angles, float *quaternion);
+void R_QuaternionSlerp(const float *p, float *q, float t, float *qt);
+void QuaternionMatrix(const float *q, float (*m)[4]);
+void R_StudioCalcBoneAdj(float dadt, float *adj, const byte *pcontroller1, const byte *pcontroller2, byte mouthopen);
+void R_StudioCalcBoneQuaterion(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *q);
+void R_StudioCalcBonePosition(int frame, float s, mstudiobone_t *pbone, mstudioanim_t *panim, float *adj, float *pos);
+void R_StudioSlerpBones(vec4_t *q1, vec3_t *pos1, vec4_t *q2, vec3_t *pos2, float s);
+mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc);
+void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
+                         const byte *pcontroller, const byte *pblending, int iBone, const struct edict_s *pEdict);
 #endif
