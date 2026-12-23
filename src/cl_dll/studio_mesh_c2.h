@@ -19,7 +19,6 @@ STD_VECTOR(unsigned short, IndexVector);
 /* ---- hlsdk engine/studio.h, the parts that studio_c2.h does not have (STUDIO_NF_*: texture flags) */
 enum { STUDIO_NF_FLATSHADE = 1, STUDIO_NF_CHROME = 2, STUDIO_NF_FULLBRIGHT = 4, STUDIO_NF_MASKED = 0x40 };
 typedef struct { char name[64]; int flags, width, height, index; } mstudiotexture_t;     /* index: GL texture, palette + 1 in the high half */
-typedef struct { char name[64]; int nummodels, base, modelindex; } mstudiobodyparts_t;
 typedef struct {
     char name[64]; int type; float boundingradius;
     int nummesh, meshindex;                     /* 48 */

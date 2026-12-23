@@ -9,7 +9,7 @@ typedef struct {
     short number;                    /* 0A */
     int modelindex;                  /* 0C */
     short colormap, skin, effects, aiment;   /* 10 */
-    byte pad18[8];
+    float msg_time; int messagenum;   /* 18 */
     float frame, scale;              /* 20 */
     int rendermode, renderfx;        /* 28 */
     float animtime, framerate;       /* 30 */

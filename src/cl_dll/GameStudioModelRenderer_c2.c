@@ -514,22 +514,22 @@ int WeaponHasAttachments(const entity_state_t *pplayer)
     return modelheader->numattachments != 0;
 }
 
-/* StudioDrawShadow: a round shadow on the floor below the player, smaller and fainter further down */
-static void StudioDrawShadow(const float *origin, float scale, int modelindex)
+/* StudioFindShadow: a round shadow on the floor below the player, smaller and fainter further down */
+int StudioFindShadow(const float *origin, float scale, vec3_t p1, vec3_t p2, vec3_t p3, vec3_t p4)
 {
-    vec3_t endPoint, xaxis = {1, 0, 0}, yaxis = {0, 1, 0}, right, up, p1, p2, p3, p4;
+    vec3_t endPoint, xaxis = {1, 0, 0}, yaxis = {0, 1, 0}, right, up;
     pmtrace_t tr;
     VectorCopy(origin, endPoint);
     endPoint[2] = origin[2] - 150.0f;
     gEngfuncs.pEventAPI->EV_SetTraceHull(2);
     gEngfuncs.pEventAPI->EV_PlayerTrace((float *)origin, endPoint, 2 | 8, -1, &tr);   /* PM_STUDIO_IGNORE | PM_WORLD_ONLY */
     if (tr.startsolid || !(tr.fraction < 1))
-        return;
+        return FALSE;
     vec3_t unit;
     const float *n = Vector_Normalize(tr.plane.normal, unit);
     VectorCopy(n, tr.plane.normal);
     if (((xreal)tr.plane.normal[1] + tr.plane.normal[0]) * 0.0f + tr.plane.normal[2] <= 0.7)
-        return;                              /* too steep */
+        return FALSE;                              /* too steep */
     tr.endpos[2] = tr.endpos[2] + 1.0f;
     scale = (1.0f - (xreal)tr.fraction) * scale;
     CrossProduct(tr.plane.normal, xaxis, right);
@@ -542,7 +542,13 @@ static void StudioDrawShadow(const float *origin, float scale, int modelindex)
         p3[i] = (xreal)tr.endpos[i] - right[i] - up[i];
         p4[i] = (xreal)tr.endpos[i] - right[i] + up[i];
     }
-    R_DrawShadowQuad(p1, p2, p3, p4, modelindex);
+    return TRUE;
+}
+static void StudioDrawShadow(const float *origin, float scale, int modelindex)
+{
+    vec3_t p1, p2, p3, p4;
+    if (StudioFindShadow(origin, scale, p1, p2, p3, p4))
+        R_DrawShadowQuad(p1, p2, p3, p4, modelindex);
 }
 
 int CGameStudioModelRenderer_GetPlayerBoneWorldPosition(CGameStudioModelRenderer *self, int whichBone, float *pos);
