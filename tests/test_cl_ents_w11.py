@@ -215,3 +215,19 @@ CASES += [
     dict(orig=0x0267C0, new='CL_GetInterpolatedPosition', args=interppos, orig_regs={'ebx': 0}, out=[(V, 24, 'bytes'), (ENT, 0x720, 'bytes')], n=500),
     dict(orig=0x026920, new='CL_ComputePlayerOrigin', args=playerorigin, orig_regs={'eax': 0}, out=[(ENT, 0x720, 'bytes')], n=500),
 ]
+def signon(r, u):
+    clear_log(u)
+    u.mem_write(0x7812E0, I(r.randrange(2, 7))); u.mem_write(0x784800, I(r.randrange(1, 4)))
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0])))
+    u.mem_write(0x0AC240, b'\xc7\x05\x00\x00\x0a\x0c\x01\x00\x00\x00\xd9\xee\xc3')   # mov [LOG], 1; fldz; ret
+    return []
+def fade(r, u):
+    st = r.uniform(0, 100); u.mem_write(0x785638, D(st))
+    u.mem_write(0x785640, I(r.choice([0, r.randrange(1, 4)]), r.randrange(0, 4), r.randrange(1, 4)))
+    u.mem_write(0x785630, I(r.choice([255, 128])))
+    u.mem_write(0x6CE040, D(st + r.uniform(-1, 12)))
+    return []
+CASES += [
+    dict(orig=0x0269A0, new='CL_SignonComplete', args=signon, out=[(0x7812E0, 4, 'bytes'), (LOG, 4, 'bytes')], n=100),
+    dict(orig=0x0269E0, new='CL_UpdateFade', args=fade, out=[(0x785634, 4, 'bytes')], n=500),
+]

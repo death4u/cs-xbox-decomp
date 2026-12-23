@@ -192,6 +192,17 @@ void CL_ResetPositions(byte *ent);
 void CL_ClampInterpolationFraction(float *frac);
 void CL_GetInterpolatedPosition(byte *ent, float targettime, float *origin, float *angles);
 void CL_ComputePlayerOrigin(byte *ent);
+extern int cls_state;                     /* 7812E0 */
+GLOBAL(cvar_t, fs_startup_timings);       /* 371CD0 */
+double Sys_FloatTime(void);               /* 0AC240 */
+GLOBAL(int, cl_fade_maxalpha);            /* 785630 */
+GLOBAL(int, cl_fade_alpha);               /* 785634 */
+GLOBAL(double, cl_fade_start);            /* 785638 */
+GLOBAL(int, cl_fade_in);                  /* 785640 */
+GLOBAL(int, cl_fade_hold);                /* 785644 */
+GLOBAL(int, cl_fade_out);                 /* 785648 */
+void CL_SignonComplete(void);
+void CL_UpdateFade(void);
 int CL_ParseDeltaHeader(int *numbase, qboolean *remove, qboolean *custom, qboolean *newbl, int *newblindex, qboolean full, int *offset);
 void CL_FlushEntityPacket(qboolean needbitreading);
 #endif

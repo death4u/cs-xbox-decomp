@@ -592,3 +592,31 @@ void CL_ComputePlayerOrigin(byte *ent)
     VectorCopy(angles, EV(ent, ENT_ANGLES));
     VectorCopy(origin, EV(ent, ENT_ORIGIN));
 }
+
+/* 0269A0: CL_SignonComplete - connected and the second signon stage done: the client is active (cls.state 5) */
+void CL_SignonComplete(void)
+{
+    if ((cls_state == 3 || cls_state == 4) && cls_signon == 2) {
+        cls_state = 5;
+        if (fs_startup_timings.value != 0.0f)
+            Sys_FloatTime();
+    }
+}
+
+/* 0269E0: CL_UpdateFade - the alpha of the timed fade (fade in, hold, fade out, in seconds from its start) */
+void CL_UpdateFade(void)
+{
+    xreal elapsed;
+    cl_fade_alpha = 0;
+    if ((xreal)(cl_fade_out + cl_fade_hold + cl_fade_in) + cl_fade_start <= realtime)
+        return;
+    elapsed = realtime - cl_fade_start;
+    if (cl_fade_in && elapsed < (xreal)cl_fade_in) {
+        cl_fade_alpha = Q_ftol(elapsed / cl_fade_in * cl_fade_maxalpha);
+        return;
+    }
+    if (elapsed < (xreal)(cl_fade_hold + cl_fade_in))
+        cl_fade_alpha = cl_fade_maxalpha;
+    else
+        cl_fade_alpha = Q_ftol((1.0f - (elapsed - (cl_fade_hold + cl_fade_in)) / cl_fade_in) * cl_fade_maxalpha); /* sic: the fade-out runs at the fade-in rate */
+}

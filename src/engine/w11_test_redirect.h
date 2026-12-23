@@ -7,6 +7,7 @@
 #define CL_EntityNum w11o_CL_EntityNum
 #define MSG_WriteString w11o_MSG_WriteString
 #define R_ResetLatchedFull w11o_R_ResetLatchedFull
+#define Sys_FloatTime w11o_Sys_FloatTime
 #define CL_SignonReply w11o_CL_SignonReply
 #define R_KillDeadBeams w11o_R_KillDeadBeams
 #define SZ_GetSpace w11o_SZ_GetSpace

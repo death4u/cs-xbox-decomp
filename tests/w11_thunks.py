@@ -15,7 +15,7 @@ T = [
     ('MSG_WriteString', 0x03E030, ['ecx', 'esi'], False),
     ('R_ResetLatchedFull', 0x092430, ['ebx', 'eax'], False),
 ]
-CDECL = ['CL_SignonReply', 'R_KillDeadBeams', 'SZ_GetSpace', 'Con_Printf', 'CL_CheckLatencyTimeout', 'CL_CheckPredictionError', 'Host_EndGame', 'DELTA_ParseDelta', 'MSG_PeekBits', 'Con_NXPrintf']
+CDECL = ['Sys_FloatTime', 'CL_SignonReply', 'R_KillDeadBeams', 'SZ_GetSpace', 'Con_Printf', 'CL_CheckLatencyTimeout', 'CL_CheckPredictionError', 'Host_EndGame', 'DELTA_ParseDelta', 'MSG_PeekBits', 'Con_NXPrintf']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w11.c', 'w') as f:
