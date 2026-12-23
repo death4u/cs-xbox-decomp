@@ -240,8 +240,31 @@ def sprite_bytes(r):
     for _ in range(nf):
         t = r.choice([0, 0, 1]); d += struct.pack('<i', t) + (sprframe(r) if t == 0 else sprgroup(r))
     return d
+from w3lib import fake
+GLT, SLOTS = 0x723280, 0x741F40
+GLNAMES = [b'models/a.spr_0', b'models/a.spr_1', b'x', b'models/a.spr_2', b'', b'y']
+def _gltex(r, u):
+    s = _base(r, u, 0); n = r.randrange(0, 8); wr(u, 0x723268, 'i', n)
+    s.add(0x046900, ['ecx']); s.add(fake(1), ['s0', 's1*4'], retn=8); s.add(fake(2), ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24)
+    wr(u, 0x6A8D94, 'I', fake(1)); wr(u, 0x6A88D8, 'I', r.choice([fake(2), fake(2), 0]))
+    wr(u, 0x741F30, 'i', r.randrange(100)); wr(u, 0x551D98, 'i', r.randrange(4)); wr(u, 0x372A20, 'i', r.randrange(-1, 4))
+    for i in range(8):
+        e = GLT + 0x54 * i; u.mem_write(e, bytes(r.randrange(256) for _ in range(0x54)))
+        wr(u, e, 'ihh', r.randrange(1000), r.randrange(-1, 4), r.choice([-1, r.randrange(0, 6), 344, 349]))
+        u.mem_write(e + 0x14, r.choice(GLNAMES).ljust(64, b'\0'))
+    for i in list(range(6)) + list(range(344, 350)): wr(u, SLOTS + 12 * i, 'iiI', r.randrange(10), r.randrange(0, 4), AUX + i)
+    return s
+GL_OUT = [(GLT, 0x54 * 8, 'bytes'), (SLOTS, 12 * 350, 'bytes'), (0x372A20, 4, 'bytes'), logout(12)]
+CASES += [
+    dict(orig=0x048630, new='GL_FreeTexture', args=lambda r, u: (_gltex(r, u), [GLT + 0x54 * r.randrange(8)])[1], orig_regs={'ebx': 0}, out=GL_OUT, n=200, run=run),
+    dict(orig=0x0486F0, new='GL_UnloadTextures', args=lambda r, u: (_gltex(r, u), [])[1], out=GL_OUT, n=200, run=run),
+    dict(orig=0x048740, new='GL_UnloadTexture', args=lambda r, u: (_gltex(r, u), u.mem_write(AUX + 0x7000, r.choice(GLNAMES) + b'\0'), [AUX + 0x7000])[2], orig_regs={'eax': 0}, out=GL_OUT, n=200, run=run),
+    dict(orig=0x0487B0, new='GL_ResetPaletteSlots', args=lambda r, u: (_gltex(r, u), [])[1], out=GL_OUT, n=10, run=run),
+    dict(orig=0x0487E0, new='GL_ResetReservedPaletteSlots', args=lambda r, u: (_gltex(r, u), [])[1], out=GL_OUT, n=10, run=run),
+    dict(orig=0x048830, new='GL_SelectPalette', args=lambda r, u: (_gltex(r, u), [r.choice([-1, 0, 1, 2, 3, 345])])[1], orig_regs={'eax': 0}, out=GL_OUT, n=200, run=run),
+]
 def _unloadspr(r, u):
-    s = _base(r, u); s.add(0x048740, ['eax$']); wr(u, MOD + 0x44, 'i', r.choice([1, 1, 2]))
+    s = _gltex(r, u); wr(u, MOD + 0x44, 'i', r.choice([1, 1, 2]))
     wr(u, MOD + 0x184, 'I', r.choice([0, AUX])); wr(u, AUX + 0xC, 'i', r.randrange(-1, 5)); return [MOD]
 SPR_OUT = [(AUX + 0x7000, 8, 'bytes'), (HEAP, 0x4000, 'bytes'), logout(16), (0x552324, 8, 'bytes'), (MOD, 0x188, 'bytes'), (0x723220, 4, 'bytes'), (0x43A8E8, 4, 'bytes')]
 CASES += [
@@ -332,6 +355,7 @@ CASES += [
     dict(orig=0x08B9E0, new='R_StudioBodyVariations', args=lambda r, u: [MOD] if _bodyvar(r, u) else 0, orig_regs={'eax': 0}, ret='eax', out=[logout(6)], n=200, run=run),
     dict(orig=0x08BF20, new='ModelFrames2', args=_bodyvar, orig_regs={'ecx': 0}, ret='eax', out=[logout(6)], n=200, run=run),
 ]
+
 
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

@@ -5,8 +5,8 @@
 #define COM_Parse w10o_COM_Parse
 #define CopyString w10o_CopyString
 #define COM_FileBase w10o_COM_FileBase
-#define GL_UnloadTexture w10o_GL_UnloadTexture
 #define COM_CheckParm w10o_COM_CheckParm
+#define GL_Bind w10o_GL_Bind
 #define XPR_FindTexture w10o_XPR_FindTexture
 #define TEX_InitFromWad w10o_TEX_InitFromWad
 #define TEX_LoadLump w10o_TEX_LoadLump

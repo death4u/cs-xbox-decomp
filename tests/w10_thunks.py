@@ -14,6 +14,7 @@ T = [
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('GL_UnloadTexture', 0x048740, ['eax'], False),
     ('COM_CheckParm', 0x03F160, ['edi'], False),
+    ('GL_Bind', 0x046900, ['ecx'], False),
     ('XPR_FindTexture', 0x0C4C20, ['edi', 's'], True),
     ('TEX_InitFromWad', 0x0AFD60, ['ecx'], False),
     ('TEX_LoadLump', 0x0B0130, ['ecx', 's'], False),
