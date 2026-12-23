@@ -63,3 +63,12 @@ def sphere(r, u):
 CASES += [
     dict(orig=0x0353D0, new='R_TempSphereModel', args=_fresh(sphere), out=OUT, n=300),
 ]
+def brk(r, u):
+    s = base(r, u, r.choice([2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    u.mem_write(TMOD, r.choice([b'models/gibs.mdl\0', b'models/gibs_x.spr\0', b'models/wood.mdl\0']))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r))); u.mem_write(SCRATCH + 0x10C, F(*[r.uniform(0, 100) for _ in range(3)])); u.mem_write(SCRATCH + 0x118, F(*vec(r, 300)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, SCRATCH + 0x118, f2i(r.uniform(0, 300)), f2i(r.uniform(0, 5)), r.choice([0, 0, 1, 3, 12, 150]), r.choice([0, 1, 5]),
+            r.choice([0, 1, 2, 4, 8, 0x10, 0x20, 0x31, 0x40, 0x80, 0xB1, r.randrange(256)])]
+CASES += [
+    dict(orig=0x035690, new='R_BreakModel', args=_fresh(brk), out=OUT, n=300),
+]

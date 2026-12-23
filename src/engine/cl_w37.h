@@ -72,4 +72,11 @@ void R_Sprite_Trail(int type, float *start, float *end, int modelIndex, int coun
 #define FTENT_SMOKETRAIL 0x10
 #define FTENT_FLICKER 0x40
 void R_TempSphereModel(float *pos, float speed, float life, int count, int modelIndex);
+/* R_BreakModel: the BREAK_* flags of TE_BREAKMODEL */
+#define BREAK_TYPEMASK_W37 0x4F
+#define BREAK_GLASS_W37 0x01
+#define BREAK_SMOKE_W37 0x10
+#define BREAK_TRANS_W37 0x20
+#define kRenderTransTexture_W37 2
+void R_BreakModel(float *pos, float *size, float *dir, float random, float life, int count, int modelIndex, char flags);
 #endif

@@ -306,3 +306,67 @@ void R_TempSphereModel(float *pos, float speed, float life, int count, int model
         F32(t, TE_DIE) = (float)(life + cl_time);
     }
 }
+
+/* 035690: R_BreakModel - the pieces of a broken func_breakable: count (or one per 432 units of box surface, at
+ * most 100; a tenth for gibs) models of the box pos +- size/2, thrown along dir +- random */
+void R_BreakModel(float *pos, float *size, float *dir, float random, float life, int count, int modelIndex, char flags)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i;
+    char type;
+    float org[3], lo;
+
+    if (!modelIndex)
+        return;
+    type = flags & BREAK_TYPEMASK_W37;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    frames = w37_framecount(mod);
+    if (!count)
+        count = Q_ftol((((xreal)size[0] + size[1]) * size[2] + (xreal)size[0] * size[1]) * (1.0 / 432.0));
+    if (count > 100)
+        count = 100;
+    if (strstr((const char *)mod, "gibs") && strstr((const char *)mod, ".mdl")) {
+        if (count > 10)
+            count /= 10;
+        else
+            count = 1;
+    }
+    for (i = 0; i < count; i++) {
+        org[0] = (float)(w37_randf(-0.5f, 0.5f) * size[0] + pos[0]);
+        org[1] = (float)(w37_randf(-0.5f, 0.5f) * size[1] + pos[1]);
+        org[2] = (float)(w37_randf(-0.5f, 0.5f) * size[2] + pos[2]);
+        t = efx_CL_TempEntAlloc(org, mod);
+        if (!t)
+            return;
+        I32(t, TE_HITSOUND) = type;
+        if (EF(mod, MOD_TYPE_W37, int) == 1)
+            F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+        else if (EF(mod, MOD_TYPE_W37, int) == 3)
+            I32(t, TE_BODY) = RandomLong(0, frames - 1);
+        I32(t, TE_FLAGS) |= FTENT_COLLIDEWORLD | FTENT_FADEOUT | FTENT_SLOWGRAVITY;
+        if (RandomLong(0, 255) < 200) {
+            I32(t, TE_FLAGS) |= FTENT_ROTATE;
+            F32(t, TE_AVEL) = RandomFloat(-256.0f, 255.0f);
+            F32(t, TE_AVEL + 4) = RandomFloat(-256.0f, 255.0f);
+            F32(t, TE_AVEL + 8) = RandomFloat(-256.0f, 255.0f);
+        }
+        if (RandomLong(0, 255) < 100 && (flags & BREAK_SMOKE_W37))
+            I32(t, TE_FLAGS) |= FTENT_SMOKETRAIL;
+        if (type == BREAK_GLASS_W37 || (flags & BREAK_TRANS_W37)) {
+            I32(t, TE_RENDERMODE) = kRenderTransTexture_W37;
+            EF(t, TE_RENDERAMT, byte) = 128;
+            EF(t, TE_BASERENDERAMT, byte) = 128;
+        } else {
+            I32(t, TE_RENDERMODE) = 0;
+            EF(t, TE_BASERENDERAMT, byte) = 255;
+        }
+        lo = -random;
+        F32(t, TE_VEL) = (float)(RandomFloat(lo, random) + (xreal)dir[0]);
+        F32(t, TE_VEL + 4) = (float)(RandomFloat(lo, random) + (xreal)dir[1]);
+        F32(t, TE_VEL + 8) = (float)(RandomFloat(0.0f, random) + (xreal)dir[2]);
+        F32(t, TE_DIE) = (float)(w37_randf(0.0f, 1.0f) + life + cl_time);
+    }
+}
