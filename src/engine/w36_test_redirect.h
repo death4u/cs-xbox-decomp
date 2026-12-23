@@ -2,6 +2,8 @@
 #ifdef DECOMP_TEST
 #undef UI_Localize
 #define UI_Localize w36o_UI_Localize
+#undef S_StopAllSounds
+#define S_StopAllSounds w36o_S_StopAllSounds
 #undef XFont_DrawText
 #define XFont_DrawText w36o_XFont_DrawText
 #undef FontMap_Index
@@ -28,6 +30,10 @@
 #define Cvar_RegisterVariable w36o_Cvar_RegisterVariable
 #undef Cmd_AddCommand
 #define Cmd_AddCommand w36o_Cmd_AddCommand
+#undef SCR_UpdateScreen
+#define SCR_UpdateScreen w36o_SCR_UpdateScreen
+#undef Draw_FillRGBA
+#define Draw_FillRGBA w36o_Draw_FillRGBA
 #ifndef W36_DEFINES_R_DecalClipInside
 #undef R_DecalClipInside
 #define R_DecalClipInside w36o_R_DecalClipInside

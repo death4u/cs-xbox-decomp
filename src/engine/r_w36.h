@@ -97,6 +97,16 @@ GLOBAL(cvar_t, scr_connectmsg2);            /* 37770C */
 GLOBAL(int, scr_initialized);               /* 6CE40C */
 void Cvar_RegisterVariable(cvar_t *var);            /* 0422A0 */
 void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
+GLOBAL(int, cls_state);                    /* 7812E0 */
+GLOBAL(int, cls_signon);                   /* 784800 */
+GLOBAL(float, g_ggRestart);                /* 6CE408: (w5's name) scr_con_current */
+GLOBAL(int, host_6CE288);                  /* 6CE288: (w15's name) scr_drawloading */
+GLOBAL(int, host_6CE278);                  /* 6CE278: (w15's name) scr_disabled_for_loading */
+GLOBAL(float, scr_disabled_time);          /* 6CE2F0 */
+GLOBAL(byte, g_553ED8[]);                  /* 553ED8: the sound system object (w15) */
+void S_StopAllSounds(void *p);                      /* 106380 (ebx = p) */
+void SCR_UpdateScreen(int x);                       /* 055E10 */
+void Draw_FillRGBA(int x, int y, int w, int h, int r, int g, int b, int a);   /* 0476C0 */
 GLOBAL(int, key_dest_menu);                 /* 551DF0: the menu has the keys (w18) */
 
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
@@ -120,6 +130,8 @@ void SCR_SizeUp_f(void);
 void SCR_SizeDown_f(void);
 void SCR_ScreenShot_f(void);                        /* 055A90 */
 void SCR_Init(void);
+void SCR_BeginLoadingPlaque(void);
+void SCR_TileClear(void);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);

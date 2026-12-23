@@ -19,6 +19,7 @@ T = [
     ('R_DecalMPoly', 0x054C80, ['ecx', 's', 's', 's'], False),
     ('BoundPoly', 0x056CD0, ['eax', 's', 'edx', 'esi'], False),
     ('UI_Localize', 0x0BB6A0, ['ebx'], False),
+    ('S_StopAllSounds', 0x106380, ['ebx'], False),
     ('XFont_DrawText', 0x0BCBC0, ['edi', 'ebx', 's', 's', 's', 's', 's', 's', 's', 's'], False),
     ('FontMap_Index', 0x0BCD60, ['ecx', 'eax'], False),
     ('Font_GetTextExtent', 0x0B96A0, ['s', 'eax', 's', 's', 's'], True),
@@ -28,7 +29,7 @@ T = [
 ]
 # cdecl originals (addresses in src/test/globals_w36.ld as w36o_NAME)
 CDECL = ['GetTickCount', 'AllocGLPoly', 'UI_LocalizeText', 'LoadFonts', 'swprintf', 'SCR_DrawCenterString', 'SCR_DrawRadioText', 'SCR_DrawChatText', 'Cvar_SetValue', 'Cvar_RegisterVariable', 'Cmd_AddCommand',
-         'SCR_SizeUp_f', 'SCR_SizeDown_f', 'SCR_ScreenShot_f']
+         'SCR_SizeUp_f', 'SCR_SizeDown_f', 'SCR_ScreenShot_f', 'SCR_UpdateScreen', 'Draw_FillRGBA']
 FORCE = ['R_DecalClipInside', 'R_DecalClipIntersect', 'R_DecalClipEdge', 'R_DecalVertsLight', 'R_DecalVertsClip', 'R_DecalVertsNoclip',
          'R_DecalPoly', 'R_DecalMPoly', 'BoundPoly', 'SubdividePolygon', 'SCR_DrawCenterLines', 'SCR_DrawCenterString', 'SCR_DrawRadioText', 'SCR_DrawChatText',
          'SCR_SizeUp_f', 'SCR_SizeDown_f', 'SCR_ScreenShot_f']

@@ -94,3 +94,14 @@ CASES += [dict(orig=0x055850, new='SCR_CalcRefdef', args=_calc,
 def _init(r, u):
     s = Stubs(u); s.add(0x0422A0, ['s0']); s.add(0x03C760, ['s0$', 's1']); return []
 CASES += [dict(orig=0x0559F0, new='SCR_Init', args=_init, out=[(0x6CE40C, 4, 'bytes'), logout(0x10)], n=5)]
+def _plaque(r, u):
+    s = Stubs(u); s.add(0x106380, ['ebx']); s.add(0x055E10, ['s0'])
+    wr(u, 0x7812E0, 'i', r.choice([0, 2, 3, 4, 5, 6])); wr(u, 0x784800, 'i', r.choice([1, 2, 2])); wr(u, 0x6CE040, 'd', rf(r, 0, 1000))
+    for a in (0x6CE280, 0x6CE408, 0x6CE288, 0x6CE240, 0x6CE2F0, 0x6CE278): wr(u, a, 'i', 7)
+    return []
+def _tile(r, u):
+    s = Stubs(u); s.add(0x0476C0, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'])
+    wr(u, 0x6E7A20, '4i', r.choice([0, 5, -3]), r.choice([0, 10]), r.choice([320, 300]), r.choice([152, 100, 160]))
+    return []
+CASES += [dict(orig=0x055CB0, new='SCR_BeginLoadingPlaque', args=_plaque, out=[(0x6CE240, 0x200, 'bytes'), logout(4)], n=200),
+          dict(orig=0x055D40, new='SCR_TileClear', args=_tile, out=[logout(4)], n=200)]

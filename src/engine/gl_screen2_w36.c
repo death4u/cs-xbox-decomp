@@ -82,3 +82,35 @@ void SCR_SizeDown_f(void)
         Cvar_SetValue("viewsize", scr_viewsize_value - 10);
     vid_recalc_refdef = 1;
 }
+
+/* 055CB0: SCR_BeginLoadingPlaque: sounds off; once connected and signed on, two frames with the loading plaque,
+ * then screen updates off until the map is loaded */
+void SCR_BeginLoadingPlaque(void)
+{
+    S_StopAllSounds(g_553ED8);
+    if ((cls_state == 3 || cls_state == 4 || cls_state == 5) && cls_signon == 2) {
+        scr_centertime_off = 0;
+        g_ggRestart = 0;                    /* scr_con_current */
+        host_6CE288 = 1;                    /* scr_drawloading */
+        scr_fullupdate = 0;
+        SCR_UpdateScreen(1);
+        SCR_UpdateScreen(1);
+        scr_disabled_time = realtime;
+        host_6CE278 = 1;                    /* scr_disabled_for_loading */
+        scr_fullupdate = 0;
+    }
+}
+
+/* 055D40: SCR_TileClear: black bars around a view smaller than the 320 x 152 screen (HL's width formula kept) */
+void SCR_TileClear(void)
+{
+    if (r_refdef_vrect.x > 0) {
+        Draw_FillRGBA(0, 0, r_refdef_vrect.x, 152, 0, 0, 0, 255);
+        Draw_FillRGBA(r_refdef_vrect.x + r_refdef_vrect.width, 0, 320 - r_refdef_vrect.x + r_refdef_vrect.width, 152, 0, 0, 0, 255);
+    }
+    if (r_refdef_vrect.height < 152) {
+        Draw_FillRGBA(r_refdef_vrect.x, 0, r_refdef_vrect.width, r_refdef_vrect.y, 0, 0, 0, 255);
+        Draw_FillRGBA(r_refdef_vrect.x, r_refdef_vrect.y + r_refdef_vrect.height, r_refdef_vrect.width,
+                      152 - r_refdef_vrect.y - r_refdef_vrect.height, 0, 0, 0, 255);
+    }
+}

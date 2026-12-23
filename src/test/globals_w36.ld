@@ -46,3 +46,6 @@ w36o_Cmd_AddCommand = 0x03C760;
 w36o_SCR_SizeUp_f = 0x055970;
 w36o_SCR_SizeDown_f = 0x0559B0;
 w36o_SCR_ScreenShot_f = 0x055A90;
+PROVIDE(scr_disabled_time = 0x6CE2F0);
+w36o_SCR_UpdateScreen = 0x055E10;
+w36o_Draw_FillRGBA = 0x0476C0;
