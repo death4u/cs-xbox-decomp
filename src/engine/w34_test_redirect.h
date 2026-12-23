@@ -2,12 +2,15 @@
 #ifdef DECOMP_TEST
 #undef CL_Save
 #undef COM_FixSlashes_w34
+#undef CreateEntityList
 #undef DirectoryCopy
 #undef DirectoryCount
 #undef DirectoryExtract
+#undef EntityInSolid
 #undef EntityInit
 #undef EntityPatchRead
 #undef EntityPatchWrite
+#undef EntryInTable
 #undef FileCopy
 #undef Host_AutoSave_f
 #undef Host_FindRecentSave
@@ -18,6 +21,12 @@
 #undef Host_SavegameComment
 #undef Host_Savegame_f
 #undef Host_ValidSave
+#undef Hunk_AllocBlock_w34
+#undef LandmarkOrigin
+#undef LoadAdjacentEntities
+#undef LoadGamestate
+#undef LoadSaveData
+#undef ParseSaveTables
 #undef SaveExit
 #undef SaveGameSlot
 #undef SaveGamestate
@@ -26,10 +35,20 @@
 #undef Sys_FindClose_w34
 #undef Sys_FindFirst_w34
 #undef Sys_FindNext_w34
+#undef SV_HullPointContents
+#define SV_HullPointContents w34o_SV_HullPointContents
+#undef ED_Free
+#define ED_Free w34o_ED_Free
+#undef SV_LinkEdict
+#define SV_LinkEdict w34o_SV_LinkEdict
 #undef TextMessageGet
 #define TextMessageGet w34o_TextMessageGet
 #undef Mem_Calloc
 #define Mem_Calloc w34o_Mem_Calloc
 #undef DecalListCreate
 #define DecalListCreate w34o_DecalListCreate
+#undef SV_LinkContents
+#define SV_LinkContents w34o_SV_LinkContents
+#undef CreateNamedEntity
+#define CreateNamedEntity w34o_CreateNamedEntity
 #endif

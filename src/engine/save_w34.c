@@ -719,3 +719,354 @@ void *SaveGamestate(void)
     CL_Save(name);
     return pSaveData;
 }
+
+/* 061E50: LoadSaveData - reads SAVE/<level>.HL1 into a new SAVERESTOREDATA (NULL if missing or not a level file) */
+void *LoadSaveData(const char *level)
+{
+    char name[0x104];
+    char *pszTokenList;
+    w20_FileHandle_t pFile;
+    int i, size, tokenCount, tokenSize, tableCount, tag;
+    w34_saverestore_t *pSaveData;
+
+    Q_snprintf(name, sizeof name, "%s%s.HL1", Host_SaveGameDirectory(), level);
+    COM_FixSlashes_w34(name);
+    Con_Printf("Loading game from %s...\n", name);
+    pFile = FS34_Open(name, "rb");
+    if (!pFile) {
+        Con_Printf("ERROR: couldn't open.\n");
+        return NULL;
+    }
+    FS34_Read(&tag, sizeof(int), pFile);
+    if (tag != W34_SAVEGAME_TAG)
+        return NULL;
+    FS34_Read(&tag, sizeof(int), pFile);
+    if (tag > W34_SAVEGAME_VERSION)
+        return NULL;
+    FS34_Read(&size, sizeof(int), pFile);
+    FS34_Read(&tableCount, sizeof(int), pFile);
+    FS34_Read(&tokenCount, sizeof(int), pFile);
+    FS34_Read(&tokenSize, sizeof(int), pFile);
+    pSaveData = Mem_Calloc(sizeof(w34_saverestore_t) + tableCount * sizeof(w34_entitytable_t) + tokenSize + size, 1);
+    pSaveData->tableCount = tableCount;
+    pSaveData->tokenCount = tokenCount;
+    pSaveData->tokenSize = tokenSize;
+    Q_strncpy_w32(pSaveData->szCurrentMapName, level, 31);
+    pSaveData->szCurrentMapName[31] = 0;
+    pszTokenList = (char *)(pSaveData + 1);
+    if (tokenSize > 0) {
+        FS34_Read(pszTokenList, pSaveData->tokenSize, pFile);
+        if (!pSaveData->pTokens)
+            pSaveData->pTokens = Mem_Calloc(tokenCount, sizeof(char *));
+        for (i = 0; i < tokenCount; i++) {
+            pSaveData->pTokens[i] = *pszTokenList ? pszTokenList : NULL;
+            while (*pszTokenList++)
+                ;
+        }
+    }
+    pSaveData->pTable = (w34_entitytable_t *)pszTokenList;
+    pSaveData->connectionCount = 0;
+    pSaveData->size = 0;
+    pSaveData->pBaseData = pszTokenList + pSaveData->tableCount * sizeof(w34_entitytable_t);
+    pSaveData->pCurrentData = pSaveData->pBaseData;
+    pSaveData->bufferSize = size;
+    pSaveData->fUseLandmark = 1;
+    pSaveData->time = 0.0f;
+    *(int *)&pSaveData->vecLandmarkOffset[0] = 0;
+    *(int *)&pSaveData->vecLandmarkOffset[1] = 0;
+    *(int *)&pSaveData->vecLandmarkOffset[2] = 0;
+    gGlobalVariables_pSaveData = pSaveData;
+    FS34_Read(pSaveData->pBaseData, size, pFile);
+    FS34_Close(pFile);
+    return pSaveData;
+}
+
+/* Hunk_Alloc as the compiler inlines it in ParseSaveTables: a zeroed block appended to the hunk's block list */
+static void *Hunk_AllocBlock_w34(int size)
+{
+    w34_hunkblock_t *blk = malloc(size + sizeof(w34_hunkblock_t));
+    if (blk) {
+        blk->prev = NULL;
+        blk->next = NULL;
+        blk->size = size;
+        blk->unk = 0;
+    }
+    memset(blk + 1, 0, size);
+    if (!blk)
+        Sys_Error("X_AddBlockToListTail : <block> was NULL!\n");
+    if (!g_HunkList.head) {
+        g_HunkList.head = blk;
+        g_HunkList.tail = blk;
+        blk->prev = NULL;
+        blk->next = NULL;
+    } else {
+        g_HunkList.tail->next = blk;
+        blk->prev = g_HunkList.tail;
+        blk->next = NULL;
+        g_HunkList.tail = blk;
+    }
+    return blk + 1;
+}
+
+/* 062110: ParseSaveTables (esi = pSaveData) - the entity table, the save header, the adjacency list and the light
+ * styles (into sv.lightstyles when updateGlobals) */
+void ParseSaveTables(void *p, w34_saveheader_t *pHeader, int updateGlobals)
+{
+    w34_saverestore_t *pSaveData = p;
+    w34_savelightstyle_t light;
+    int i;
+    char *s;
+
+    for (i = 0; i < pSaveData->tableCount; i++) {
+        gEntityInterface_SaveReadFields(pSaveData, "ETABLE", &pSaveData->pTable[i], gEntityTableDescription, 5);
+        pSaveData->pTable[i].pent = NULL;
+    }
+    pSaveData->pBaseData = pSaveData->pCurrentData;
+    pSaveData->size = 0;
+    gEntityInterface_SaveReadFields(pSaveData, "Save Header", pHeader, gSaveHeaderDescription, 13);
+    pSaveData->connectionCount = pHeader->connectionCount;
+    *(int *)&pSaveData->time = *(int *)&pHeader->time;
+    pSaveData->fUseLandmark = 1;
+    *(int *)&pSaveData->vecLandmarkOffset[0] = 0;
+    *(int *)&pSaveData->vecLandmarkOffset[1] = 0;
+    *(int *)&pSaveData->vecLandmarkOffset[2] = 0;
+    for (i = 0; i < pSaveData->connectionCount; i++)
+        gEntityInterface_SaveReadFields(pSaveData, "ADJACENCY", &pSaveData->levelList[i], gAdjacencyDescription, 4);
+    if (updateGlobals)
+        memset(sv_lightstyles, 0, sizeof sv_lightstyles);
+    for (i = 0; i < pHeader->lightStyleCount; i++) {
+        gEntityInterface_SaveReadFields(pSaveData, "LIGHTSTYLE", &light, gLightstyleDescription, 2);
+        if (updateGlobals) {
+            s = Hunk_AllocBlock_w34(strlen(light.style) + 1);
+            sv_lightstyles[light.index] = s;
+            Q_strncpy_w32(s, light.style, 3);
+            s[3] = 0;
+        }
+    }
+}
+
+/* 0625A0: LoadGamestate (ecx = level) - restores the level's entities from SAVE/<level>.HL1 */
+int LoadGamestate(const char *level, int createPlayers)
+{
+    int i;
+    w26_edict_t *pent;
+    w34_saveheader_t header;
+    w34_saverestore_t *pSaveData;
+    w34_entitytable_t *pEntInfo;
+    w8_cvar_t *pCvar;
+
+    pSaveData = LoadSaveData(level);
+    if (!pSaveData)
+        return 0;
+    ParseSaveTables(pSaveData, &header, 1);
+    EntityPatchRead(pSaveData, level);
+    Cvar_SetValue("skill", header.skillLevel);
+    Q_strncpy_w32(sv_name, header.mapName, 63);
+    sv_name[63] = 0;
+    pCvar = Cvar_FindVar("sv_skyname");
+    if (pCvar)
+        Cvar_DirectSet(pCvar, header.skyName);
+    Cvar_SetValue("sv_skycolor_r", header.skyColor_r);
+    Cvar_SetValue("sv_skycolor_g", header.skyColor_g);
+    Cvar_SetValue("sv_skycolor_b", header.skyColor_b);
+    Cvar_SetValue("sv_skyvec_x", header.skyVec_x);
+    Cvar_SetValue("sv_skyvec_y", header.skyVec_y);
+    Cvar_SetValue("sv_skyvec_z", header.skyVec_z);
+
+    for (i = 0; i < pSaveData->tableCount; i++) {
+        pEntInfo = &pSaveData->pTable[i];
+        pent = NULL;
+        if (pEntInfo->classname && pEntInfo->size && !(pEntInfo->flags & W34_FENTTABLE_REMOVED)) {
+            if (pEntInfo->id == 0) {
+                pent = sv_edicts;
+                EntityInit(pent, pEntInfo->classname);
+            } else if (pEntInfo->id < svs_maxclients + 1) {
+                if (!(pEntInfo->flags & W34_FENTTABLE_PLAYER))
+                    Sys_Error("ENTITY IS NOT A PLAYER: %d\n", i);
+                pent = W32_CL(pEntInfo->id - 1)->edict;
+                if (createPlayers && pent)
+                    EntityInit(pent, pEntInfo->classname);
+                else
+                    pent = NULL;
+            } else {
+                pent = CreateNamedEntity(pEntInfo->classname);
+            }
+        }
+        pEntInfo->pent = pent;
+    }
+    for (i = 0; i < pSaveData->tableCount; i++) {
+        pEntInfo = &pSaveData->pTable[i];
+        pent = pEntInfo->pent;
+        pSaveData->currentIndex = i;
+        pSaveData->size = pEntInfo->location;
+        pSaveData->pCurrentData = pSaveData->pBaseData + pEntInfo->location;
+        if (pent) {
+            if (gEntityInterface.pfnRestore(pent, pSaveData, 0) < 0) {
+                pSaveData->pTable[i].pent = NULL;
+                ED_Free(pent);
+            } else {
+                SV_LinkEdict(pent, 0);
+            }
+        }
+    }
+    SaveExit(pSaveData);
+    sv_time = header.time;
+    return 1;
+}
+
+/* 062870: EntryInTable (eax = pSaveData, ebx = pMapName, ecx = index) - the next adjacency entry for the map */
+int EntryInTable(void *p, const char *pMapName, int index)
+{
+    w34_saverestore_t *pSaveData = p;
+    int i;
+    for (i = index + 1; i < pSaveData->connectionCount; i++)
+        if (!strcmp(pSaveData->levelList[i].mapName, pMapName))
+            return i;
+    return -1;
+}
+
+/* 0628D0: LandmarkOrigin (edx = pLandmarkName) - the landmark's origin from the adjacency list (or 0 0 0) */
+void LandmarkOrigin(void *p, float *output, const char *pLandmarkName)
+{
+    w34_saverestore_t *pSaveData = p;
+    int i;
+    for (i = 0; i < pSaveData->connectionCount; i++) {
+        if (!strcmp(pSaveData->levelList[i].landmarkName, pLandmarkName)) {
+            ((int *)output)[0] = ((int *)pSaveData->levelList[i].vecLandmarkOrigin)[0];
+            ((int *)output)[1] = ((int *)pSaveData->levelList[i].vecLandmarkOrigin)[1];
+            ((int *)output)[2] = ((int *)pSaveData->levelList[i].vecLandmarkOrigin)[2];
+            return;
+        }
+    }
+    ((int *)output)[0] = 0;
+    ((int *)output)[1] = 0;
+    ((int *)output)[2] = 0;
+}
+
+/* 062960: EntityInSolid (eax = pent) - is the centre of the entity's box in solid (not for followers of a client) */
+int EntityInSolid(w26_edict_t *pent)
+{
+    vec3_t point;
+    int contents, c;
+
+    if (pent->v.movetype == MOVETYPE_FOLLOW && pent->v.aiment && (pent->v.aiment->v.flags & FL_CLIENT))
+        return 0;
+    point[0] = (pent->v.absmax[0] + pent->v.absmin[0]) * 0.5;
+    point[1] = (pent->v.absmax[1] + pent->v.absmin[1]) * 0.5;
+    point[2] = (pent->v.absmax[2] + pent->v.absmin[2]) * 0.5;
+    sv_groupmask = pent->v.groupinfo;
+    contents = SV_HullPointContents((byte *)sv_worldmodel + 0xD0, 0, point);
+    if (contents <= -9 && contents >= -14)
+        contents = -3;
+    else if (contents == -2)
+        return 1;
+    c = SV_LinkContents(sv_areanodes, point);
+    if (c != -1)
+        contents = c;
+    return contents == -2;
+}
+
+/* 062A30: CreateEntityList (edi = pSaveData) - creates the entities of an adjacent level that move into this one;
+ * returns how many moved */
+int CreateEntityList(void *p, int levelMask)
+{
+    w34_saverestore_t *pSaveData = p;
+    int i, active, movedCount = 0, num;
+    w26_edict_t *pent;
+    w34_entitytable_t *pEntInfo;
+
+    for (i = 0; i < pSaveData->tableCount; i++) {
+        pEntInfo = &pSaveData->pTable[i];
+        pent = NULL;
+        if (pEntInfo->classname && pEntInfo->size && pEntInfo->id > 0) {
+            active = (pEntInfo->flags & levelMask) ? 1 : 0;
+            if (pEntInfo->id < svs_maxclients + 1) {
+                pent = W32_CL(pEntInfo->id - 1)->edict;
+                if (active) {
+                    if (!(pEntInfo->flags & W34_FENTTABLE_PLAYER))
+                        Sys_Error("ENTITY IS NOT A PLAYER: %d\n", i);
+                    if (W32_CL(pSaveData->pTable[i].id - 1)->active && pent)
+                        EntityInit(pent, pEntInfo->classname);
+                    else
+                        pent = NULL;
+                }
+            } else if (active) {
+                pent = CreateNamedEntity(pEntInfo->classname);
+            }
+        }
+        pSaveData->pTable[i].pent = pent;
+    }
+    for (i = 0; i < pSaveData->tableCount; i++) {
+        pEntInfo = &pSaveData->pTable[i];
+        pent = pEntInfo->pent;
+        pSaveData->currentIndex = i;
+        pSaveData->size = pEntInfo->location;
+        pSaveData->pCurrentData = pSaveData->pBaseData + pEntInfo->location;
+        if (pent && (pEntInfo->flags & levelMask)) {
+            if (pEntInfo->flags & W34_FENTTABLE_GLOBAL) {
+                gEntityInterface.pfnRestore(pent, pSaveData, 1);
+                ED_Free(pent);
+            } else {
+                num = (unsigned int)((byte *)pent - (byte *)sv_edicts) / sizeof(w26_edict_t);
+                if (num < 0 || num >= sv_num_edicts)
+                    Sys_Error("NUM_FOR_EDICT: bad pointer");
+                if (gEntityInterface.pfnRestore(pent, pSaveData, 0) < 0) {
+                    ED_Free(pent);
+                } else {
+                    SV_LinkEdict(pent, 0);
+                    if (!(pSaveData->pTable[i].flags & W34_FENTTABLE_PLAYER) && EntityInSolid(pent)) {
+                        ED_Free(pent);
+                    } else {
+                        movedCount++;
+                        pSaveData->pTable[i].flags = W34_FENTTABLE_REMOVED;
+                    }
+                }
+            }
+        }
+    }
+    return movedCount;
+}
+
+/* 062C30: LoadAdjacentEntities - brings the entities of the adjacent levels that crossed into this level */
+void LoadAdjacentEntities(const char *pOldLevel, const char *pLandmarkName)
+{
+    w34_saveheader_t header;
+    w34_saverestore_t currentLevelData, *pSaveData;
+    int i, test, flags, index, movedCount = 0;
+    vec3_t landmarkOrigin;
+
+    memset(&currentLevelData, 0, sizeof currentLevelData);
+    gGlobalVariables_pSaveData = &currentLevelData;
+    gEntityInterface_ParmsChangeLevel();
+    for (i = 0; i < currentLevelData.connectionCount; i++) {
+        for (test = 0; test < i; test++)
+            if (!strcmp(currentLevelData.levelList[i].mapName, currentLevelData.levelList[test].mapName))
+                break;
+        if (test < i)
+            continue;
+        pSaveData = LoadSaveData(currentLevelData.levelList[i].mapName);
+        if (!pSaveData)
+            continue;
+        ParseSaveTables(pSaveData, &header, 0);
+        EntityPatchRead(pSaveData, currentLevelData.levelList[i].mapName);
+        pSaveData->time = sv_time;
+        pSaveData->fUseLandmark = 1;
+        flags = 0;
+        LandmarkOrigin(&currentLevelData, landmarkOrigin, pLandmarkName);
+        LandmarkOrigin(pSaveData, pSaveData->vecLandmarkOffset, pLandmarkName);
+        pSaveData->vecLandmarkOffset[0] = landmarkOrigin[0] - pSaveData->vecLandmarkOffset[0];
+        pSaveData->vecLandmarkOffset[1] = landmarkOrigin[1] - pSaveData->vecLandmarkOffset[1];
+        pSaveData->vecLandmarkOffset[2] = landmarkOrigin[2] - pSaveData->vecLandmarkOffset[2];
+        if (!strcmp(currentLevelData.levelList[i].mapName, pOldLevel))
+            flags |= W34_FENTTABLE_PLAYER;
+        index = -1;
+        while ((index = EntryInTable(pSaveData, sv_name, index)) >= 0)
+            flags |= 1 << index;
+        if (flags)
+            movedCount = CreateEntityList(pSaveData, flags);
+        if (movedCount)
+            EntityPatchWrite(pSaveData, currentLevelData.levelList[i].mapName);
+        SaveExit(pSaveData);
+    }
+    gGlobalVariables_pSaveData = NULL;
+}

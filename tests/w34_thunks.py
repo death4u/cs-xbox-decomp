@@ -8,10 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('SV_HullPointContents', 0x0B7B80, ['edi', 'eax', 'ebx'], False),
+    ('ED_Free', 0x07B4D0, ['esi'], False),
+    ('SV_LinkEdict', 0x0B79C0, ['esi', 's'], False),
 ]
 # plain cdecl originals
 C = [
-    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0),
+    ('TextMessageGet', 0x0B0E40), ('Mem_Calloc', 0x0C91A0), ('DecalListCreate', 0x0536D0), ('SV_LinkContents', 0x0B7C00), ('CreateNamedEntity', 0x077F20),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

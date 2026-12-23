@@ -2,3 +2,5 @@
 w34o_TextMessageGet = 0x0B0E40;
 w34o_Mem_Calloc = 0x0C91A0;
 w34o_DecalListCreate = 0x0536D0;
+w34o_SV_LinkContents = 0x0B7C00;
+w34o_CreateNamedEntity = 0x077F20;

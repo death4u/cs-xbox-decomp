@@ -274,3 +274,111 @@ def _sgs(r, u):
 def _sgs_out():
     return [HEAP_OUT(0x10000), SDLOG_OUT, WBUF_OUT, PBUF_OUT, (0x63B09C, 4, 'bytes'), SAVEDIR, logout(0x60)]
 CASES.append(dict(orig=0x061680, new='SaveGamestate', args=_sgs, ret='eax', out=_sgs_out(), n=80))
+# ---- loading levels
+def hl1(r, tag=None, ver=None):
+    toks = [r.choice([b'', b'classname', b'x' * 20]) for _ in range(r.choice([0, 3]))]
+    tl = b''.join(t + b'\0' for t in toks); ntab = r.choice([0, 2, 5])
+    tab = bytes(r.randrange(256) for _ in range(0x18 * ntab)); body = bytes(r.randrange(256) for _ in range(r.choice([0, 40])))
+    return struct.pack('<iiiiii', tag if tag is not None else r.choice([0x564C4156] * 6 + [0x5641534A]), ver if ver is not None else r.choice([0x71, 0x71, 0x70, 0x72]),
+                       len(body), ntab, len(toks), len(tl)) + tl + tab + body
+def _lsd(r, u):
+    s = Strs(u); st = W8Stubs(u); Heap(st, u); printf_stub(st, u, 0x040790)
+    FakeFS(st, u, files={'SAVE\\c1a0.HL1': hl1(r)} if r.random() < 0.9 else {})
+    return [s.add(r.choice(['c1a0', 'c1a0', 'x' * 40]))]
+CASES.append(dict(orig=0x061E50, new='LoadSaveData', args=_lsd, ret='eax', out=[HEAP_OUT(0x1000), (0x63B09C, 4, 'bytes'), PBUF_OUT, logout(0x20)], n=80))
+def readfields(r, nlight=None):
+    def fn(uc, rg, esp):
+        sd, nm, base, desc, n = struct.unpack('<IIIII', uc.mem_read(esp + 4, 20)); name = cstr(uc, nm)
+        sdlog(uc, name + struct.pack('<II', desc, n))
+        if name == b'ETABLE': uc.mem_write(base, struct.pack('<iIiiIi', r.randrange(0, 6), 0x9999, r.choice([0, 8]), r.choice([0, 4]), r.choice([0, 0x80000000, 0x40000000, 0x10000000, 1, 3]), r.choice([0, 0x100])))
+        elif name == b'Save Header':
+            uc.mem_write(base, struct.pack('<iiiiiif', 0, 1, 2, 0, r.choice([0, 1, 3]), nlight if nlight is not None else r.choice([0, 1, 3]), r.uniform(0, 99))
+                         + b'c2a0'.ljust(32, b'\0') + r.choice([b'desert', b'']).ljust(32, b'\0') + struct.pack('<iiifff', 1, 2, 3, 0.5, -0.5, 1.0))
+        elif name == b'ADJACENCY': uc.mem_write(base, r.choice([b'c1a0', b'c2a0', b'c3a0']).ljust(32, b'\0') + r.choice([b'lm1', b'lm2']).ljust(32, b'\0') + struct.pack('<Ifff', 0, r.uniform(-9, 9), 1.0, 2.0))
+        elif name == b'LIGHTSTYLE': uc.mem_write(base, struct.pack('<i', r.randrange(0, 64)) + r.choice([b'a', b'abcdefg', b'mmnmmommommnonmmonqnmmo']) + b'\0')
+    return fn
+def _pst(r, u):
+    st = W8Stubs(u); Heap(st, u); sdlog_init(u); st.add(0x0AC090, ['s0$'])
+    st.add(fake(5), [], fn=readfields(r)); wr(u, 0x5EF1CC, 'I', fake(5))
+    sd = SCRATCH + 0x60000; zero(u, sd, 0x574); tab = SCRATCH + 0x61000; zero(u, tab, 0x18 * 8); n = r.choice([0, 1, 5])
+    wr(u, sd + 0x20, 'i', n); wr(u, sd + 0x28, 'I', tab); wr(u, sd + 4, 'I', SCRATCH + 0x62000)
+    for i in range(64): wr(u, 0x62B318 + 4 * i, 'I', 0x1000 + i)
+    wr(u, 0x552324, 'II', r.choice([0, SCRATCH + 0x63000]), SCRATCH + 0x63000); zero(u, SCRATCH + 0x63000, 0x10)
+    zero(u, BUF, 0x80)
+    return [sd, BUF, r.choice([0, 1])]
+CASES.append(dict(orig=0x062110, new='ParseSaveTables', args=_pst, orig_regs={'esi': 0},
+                  out=[(SCRATCH + 0x60000, 0x574, 'bytes'), (SCRATCH + 0x61000, 0x18 * 8, 'bytes'), (BUF, 0x80, 'bytes'), (0x62B318, 0x100, 'bytes'), (0x552324, 8, 'bytes'),
+                       (SCRATCH + 0x63000, 0x10, 'bytes'), HEAP_OUT(0x200), SDLOG_OUT, logout(0x20)], n=80))
+def _eit(r, u):
+    s = Strs(u); sd = SCRATCH + 0x60000; zero(u, sd, 0x574); n = r.choice([0, 1, 4, 16])
+    for i in range(16): u.mem_write(sd + 0x2C + 0x50 * i, r.choice([b'c1a0', b'c2a0', b'c1a0x', b'']).ljust(32, b'\0'))
+    wr(u, sd + 0x24, 'i', n)
+    return [sd, s.add(r.choice(['c1a0', 'c2a0', ''])), r.choice([-1, 0, 2, 20])]
+CASES.append(dict(orig=0x062870, new='EntryInTable', args=_eit, orig_regs={'eax': 0, 'ebx': 1, 'ecx': 2}, ret='eax', n=80))
+def _lmo(r, u):
+    s = Strs(u); sd = SCRATCH + 0x60000; zero(u, sd, 0x574); n = r.choice([0, 1, 4, 16])
+    for i in range(16): u.mem_write(sd + 0x4C + 0x50 * i, r.choice([b'lm1', b'lm2', b'']).ljust(32, b'\0') + struct.pack('<Ifff', 0, i, -i, float('nan') if i == 3 else 0.5))
+    wr(u, sd + 0x24, 'i', n); u.mem_write(BUF, b'\x77' * 16)
+    return [sd, BUF, s.add(r.choice(['lm1', 'lm2', '']))]
+CASES.append(dict(orig=0x0628D0, new='LandmarkOrigin', args=_lmo, orig_regs={'edx': 2}, out=[(BUF, 16, 'bytes')], n=60))
+def _eis(r, u):
+    st = W8Stubs(u); zero(u, ED, 0x318 * 2); e2 = ED + 0x318
+    wr(u, ED + 0x188, 'i', r.choice([12, 12, 0])); wr(u, ED + 0x214, 'I', r.choice([0, e2])); wr(u, e2 + 0x224, 'i', r.choice([0, 8]))
+    wr(u, ED + 0x144, 'ffffff', *[r.uniform(-100, 100) for _ in range(6)]); wr(u, ED + 0x2C0, 'i', r.randrange(0, 9))
+    wm = SCRATCH + 0x9000; wr(u, 0x5EF8F0, 'I', wm)
+    st.add(0x0B7B80, ['edi', 'eax', 'ebx*12'], eax=r.choice([-1, -2, -9, -14, -15, -3, -8]))
+    st.add(0x0B7C00, ['s0', 's1*12'], eax=r.choice([-1, -1, -2, -3]))
+    return [ED]
+CASES.append(dict(orig=0x062960, new='EntityInSolid', args=_eis, orig_regs={'eax': 0}, ret='eax', out=[(0x551EC8, 4, 'bytes'), logout(0x10)], n=120))
+def tablestate(r, u, n, sd):
+    tab = SCRATCH + 0x61000; zero(u, sd, 0x574); wr(u, sd + 0x20, 'i', n); wr(u, sd + 0x28, 'I', tab); wr(u, sd, 'I', SCRATCH + 0x62000)
+    for i in range(n):
+        wr(u, tab + 0x18 * i, 'iIiiIi', r.choice([0, 1, 2, 5, -1]), 0, r.choice([0, 16]), r.choice([0, 4]), r.choice([0, 0x80000000, 0x40000000, 0x10000000, 1, 2, 0x80000001, 0x10000002]), r.choice([0, 0x100, 0x200]))
+    zero(u, CL, 0x5010 * 2)
+    for i in range(2): wr(u, CL + 0x5010 * i, 'i', r.choice([0, 1])); wr(u, CL + 0x5010 * i + 0x4B9C, 'I', r.choice([0, ED + 0x318 * (i + 1)]))
+    wr(u, 0x636CE4, 'I', CL); wr(u, 0x636CE8, 'i', 2); edicts(r, u, 4)
+def entstubs(r, st, u):
+    printf_stub(st, u, 0x0AC090)
+    st.own(0x061DC0, ['ecx', 'eax'], 'EntityInit', cargs=['s0', 's1'])
+    st.add(0x077F20, ['s0'], fn=lambda uc, rg, esp: r.choice([0, ED + 0x318 * 3, 0x12345678]))
+    st.add(fake(6), ['s0', 's1', 's2', 'f:s1+8*8'], fn=lambda uc, rg, esp: r.choice([0, 1, -1])); wr(u, 0x5EF1C0, 'I', fake(6))
+    st.add(0x07B4D0, ['esi']); st.add(0x0B79C0, ['esi', 's0'])
+def _cel(r, u):
+    st = W8Stubs(u); sd = SCRATCH + 0x60000; tablestate(r, u, r.choice([0, 1, 6]), sd); entstubs(r, st, u)
+    own(st, 0x062960, ['eax'], 'EntityInSolid', cargs=['s0'], eax=r.choice([0, 1]))
+    return [sd, r.choice([0, 1, 3, 0x80000000, -1])]
+CASES.append(dict(orig=0x062A30, new='CreateEntityList', args=_cel, orig_regs={'edi': 0}, ret='eax',
+                  out=[(SCRATCH + 0x60000, 0x574, 'bytes'), (SCRATCH + 0x61000, 0x18 * 6, 'bytes'), PBUF_OUT, logout(0x30)], n=200))
+def _lgs(r, u):
+    s = Strs(u); st = W8Stubs(u); Heap(st, u); sdlog_init(u)
+    st.own(0x061E50, ['s0$'], 'LoadSaveData', fn=lambda uc, rg, esp: r.choice([0, SCRATCH + 0x60000, SCRATCH + 0x60000]))
+    tablestate(r, u, r.choice([0, 1, 6]), SCRATCH + 0x60000); entstubs(r, st, u)
+    st.own(0x062110, ['esi', 'f:s0', 's1'], 'ParseSaveTables', cargs=['s0', 'f:s1', 's2'], fn=lambda uc, rg, esp: readfields(r, 0)(uc, rg, esp) if False else
+           uc.mem_write(struct.unpack('<I', uc.mem_read(esp + (4 if rg['esi'] == SCRATCH + 0x60000 else 8), 4))[0], struct.pack('<iiiiiif', 0, 1, 3, 0, 0, 0, 12.5)
+                        + b'c2a0'.ljust(32, b'\0') + b'desert'.ljust(32, b'\0') + struct.pack('<iiifff', 1, 2, 3, 0.5, -0.5, 1.0)))
+    st.own(0x062490, ['s0', 's1$'], 'EntityPatchRead')
+    st.own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue'); st.add(0x041F20, ['s0$'], eax=r.choice([0, 0x1234])); st.add(0x041F90, ['s0', 's1$'])
+    return [s.add('c2a0'), r.choice([0, 1])]
+CASES.append(dict(orig=0x0625A0, new='LoadGamestate', args=_lgs, orig_regs={'ecx': 0}, ret='eax',
+                  out=[(0x5EF7D0, 8, 'bytes'), (0x5EF7F0, 64, 'bytes'), (SCRATCH + 0x61000, 0x18 * 6, 'bytes'), (0x63B09C, 4, 'bytes'), PBUF_OUT, logout(0x40)], n=150))
+def _lae(r, u):
+    s = Strs(u); st = W8Stubs(u); Heap(st, u)
+    maps = [r.choice([b'c1a0', b'c2a0', b'c3a0', b'c1a0b']) for _ in range(16)]; ncon = r.choice([0, 1, 3, 6])
+    def pcl(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(0x63B09C, 4))[0]; wr(uc, p + 0x24, 'i', ncon)
+        for i in range(16): uc.mem_write(p + 0x2C + 0x50 * i, maps[i].ljust(32, b'\0') + r.choice([b'lm1', b'lm2']).ljust(32, b'\0') + struct.pack('<Ifff', 0, i, 2.5, -i))
+    st.add(fake(3), [], fn=pcl); wr(u, 0x5EF20C, 'I', fake(3))
+    sd = SCRATCH + 0x60000
+    def lsd(uc, rg, esp):
+        if r.random() < 0.2: return 0
+        zero(uc, sd, 0x574); wr(uc, sd + 0x24, 'i', r.choice([0, 2, 4]))
+        for i in range(4): uc.mem_write(sd + 0x2C + 0x50 * i, r.choice([b'c1a0', b'c2a0', b'x']).ljust(32, b'\0') + r.choice([b'lm1', b'lm2']).ljust(32, b'\0') + struct.pack('<Ifff', 0, 1.5, i, 3))
+        return sd
+    st.own(0x061E50, ['s0$'], 'LoadSaveData', fn=lsd)
+    st.own(0x062110, ['esi', 'f:s0', 's1'], 'ParseSaveTables', cargs=['s0', 'f:s1', 's2'])
+    st.own(0x062490, ['s0', 's1$'], 'EntityPatchRead')
+    st.own(0x062A30, ['edi', 's0'], 'CreateEntityList', cargs=['s0', 's1'], fn=lambda uc, rg, esp: r.choice([0, 0, 2]))
+    st.own(0x062340, ['ebx', 's0$'], 'EntityPatchWrite', cargs=['s0', 's1$'])
+    u.mem_write(0x5EF7F0, r.choice([b'c2a0\0', b'c1a0\0'])); wr(u, 0x5EF7D0, 'd', r.uniform(0, 500))
+    return [s.add(r.choice(['c1a0', 'c3a0'])), s.add(r.choice(['lm1', 'lm2', 'lm3']))]
+CASES.append(dict(orig=0x062C30, new='LoadAdjacentEntities', args=_lae, out=[(SCRATCH + 0x60000, 0x574, 'bytes'), (0x63B09C, 4, 'bytes'), logout(0x60)], n=150))

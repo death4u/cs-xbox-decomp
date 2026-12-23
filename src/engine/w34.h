@@ -81,6 +81,19 @@ GLOBAL(const char *, sv_lightstyles[64]);                  /* 62B318 */
 typedef void (*w34_freeprivfn_t)(void *pEdict);
 GLOBAL(w34_freeprivfn_t, gNewDLLFunctions);                /* 5EF4C0 (first member: pfnOnFreeEntPrivateData) */
 #define gEntityInterface_ParmsChangeLevel (*(void (**)(void))((byte *)&gEntityInterface + 0x6C))
+#define W34_FENTTABLE_GLOBAL 0x10000000
+typedef struct w34_hunkblock_s { int size, unk; struct w34_hunkblock_s *next, *prev; } w34_hunkblock_t;   /* 0x10 */
+typedef struct { w34_hunkblock_t *head, *tail; } w34_hunklist_t;
+#define g_HunkList (*(w34_hunklist_t *)g_HunkList552324)    /* 552324 */
+GLOBAL(int, sv_groupmask);                                 /* 551EC8 */
+GLOBAL(byte, sv_areanodes[1]);                             /* 5E0F80 */
+#define MOVETYPE_FOLLOW 12
+#define FL_CLIENT 8
+int SV_HullPointContents(void *hull, int num, const float *p);   /* 0B7B80 (edi = hull, eax = num, ebx = p) */
+int SV_LinkContents(void *node, const float *pos);         /* 0B7C00 */
+w26_edict_t *CreateNamedEntity(int className);             /* 077F20 */
+void ED_Free(w26_edict_t *ed);                             /* 07B4D0 (esi = ed) */
+void SV_LinkEdict(w26_edict_t *ent, int touch_triggers);   /* 0B79C0 (esi = ent) */
 typedef struct { const char *pBSPName; const char *pTitleName; } w34_titlecomment_t;
 GLOBAL(w34_titlecomment_t, gTitleComments[27]);            /* 378040 */
 GLOBAL(void *, gSaveDataPtr);                              /* 63B09C gGlobalVariables.pSaveData */
@@ -129,6 +142,12 @@ void EntityPatchWrite(void *pSaveData, const char *level);   /* 062340 (ebx = pS
 void EntityPatchRead(void *pSaveData, const char *level);  /* 062490 */
 void CL_Save(const char *name);                            /* 061CA0 */
 void EntityInit(w26_edict_t *pEdict, int className);       /* 061DC0 (ecx = pEdict, eax = className) */
+void *LoadSaveData(const char *level);                     /* 061E50 */
+void ParseSaveTables(void *pSaveData, w34_saveheader_t *pHeader, int updateGlobals);   /* 062110 (esi = pSaveData) */
+int EntryInTable(void *pSaveData, const char *pMapName, int index);   /* 062870 (eax, ebx, ecx) */
+void LandmarkOrigin(void *pSaveData, float *output, const char *pLandmarkName);   /* 0628D0 (edx = pLandmarkName) */
+int EntityInSolid(w26_edict_t *pent);                      /* 062960 (eax = pent) */
+int CreateEntityList(void *pSaveData, int levelMask);      /* 062A30 (edi = pSaveData) */
 void Host_Loadgame_f(void);                                /* 0613E0 */
 int Host_Load(const char *pName);                          /* 061450 (ecx = pName) */
 #endif
