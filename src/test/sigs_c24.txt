@@ -876,3 +876,69 @@
 012000 NextUseEntity b c s:p:index s:v:origin s:f:radius s:o:entityOrigin s:o:maxs s:o:mins s:o:isItem s:o:model s:o:distance
 0BCB40 XFont_TextWidth f c eax:i:font s:p:text
 0BCB80 XFont_TextHeight f c eax:i:font s:p:text
+# --- vgui::Button, borders, BorderLayout
+1FDC10 DefaultButtonController_addSignals v r ecx:p:self s:p:button
+1FDC30 DefaultButtonController_removeSignals v r ecx:p:self s:p:button
+1FDC50 DefaultButtonController_mousePressed v r ecx:p:self s:i:code s:p:panel
+1FDC90 DefaultButtonController_mouseReleased v r ecx:p:self s:i:code s:p:panel
+1FDCE0 Button_init v c esi:p:self
+1FDD60 Button_Construct p r s:p:mem s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+1FDDD0 Button_setButtonBorderEnabled v r ecx:p:self s:b:state
+1FDDF0 Button_setSelected v r ecx:p:self s:b:state
+1FDE10 Button_setSelectedDirect v r ecx:p:self s:b:state
+1FDE30 Button_setArmed v r ecx:p:self s:b:state
+1FDE50 Button_isArmed b r ecx:p:self
+1FDE60 Button_doClick v r ecx:p:self
+1FDE90 Button_isSelected b r ecx:p:self
+1FDEA0 Button_paintBackground v r ecx:p:self
+1FE0D0 Button_setButtonGroup v r ecx:p:self s:p:buttonGroup
+1FE0F0 Button_setMouseClickEnabled v r ecx:p:self s:i:code s:b:state
+1FE130 Button_isMouseClickEnabled b r ecx:p:self s:i:code
+1FE150 Button_addActionSignal v r ecx:p:self s:p:s
+1FE170 Button_fireActionSignal v r ecx:p:self
+1FE1B0 Button_setButtonController v r ecx:p:self s:p:buttonController
+1FE1E0 Button_createPropertyPanel p r ecx:p:self
+1FE320 BorderLayout_createLayoutInfo p r ecx:p:self s:i:alignment
+1FE350 BorderLayout_performLayout v r ecx:p:self s:p:panel
+1FE5D0 LineBorder_Construct p r esi:p:mem s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+1FE670 LineBorder_init v r ecx:p:self s:i:thickness s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+1FE6B0 LineBorder_paint v r ecx:p:self s:p:panel
+1FE770 Border_setInset v r ecx:p:self s:i:left s:i:top s:i:right s:i:bottom
+1FE790 Border_getInset v r ecx:p:self s:o:left s:o:top s:o:right s:o:bottom
+1FE7C0 Border_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+# --- vgui_CustomObjects, SpectatorPanel, history
+1DAAF0 GetTGANameForRes p c ecx:s:pszName
+1DAB40 LoadTGAForRes p c s:s:pImageName
+1F68A0 vgui_LoadTGA p c eax:s:pFilename
+1DB0A0 CImageLabel_Construct p r edx:p:mem s:s:pImageName ecx:i:x eax:i:y
+1DB110 CImageLabel_Construct_Size p r s:p:mem s:s:pImageName s:i:x edx:i:y ecx:i:wide eax:i:tall
+1DB190 CImageLabel_getImageWide i r ecx:p:self
+1DB1C0 CImageLabel_getImageTall i r ecx:p:self
+1DACE0 CommandButton_init v c esi:p:self
+1DAB90 CommandButton_Construct_NoFlat p r s:p:mem s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight
+1DAC00 CommandButton_Construct_Class p r s:p:mem s:i:iPlayerClass s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bFlat
+1DAC70 CommandButton_Construct p r s:p:mem s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight s:b:bFlat
+1DAD60 CommandButton_RecalculateText v c esi:p:self
+1DAE00 CommandButton_setText v r ecx:p:self s:s:text
+1DAE30 CommandButton_paint v r ecx:p:self
+1DAEB0 CommandButton_paintBackground v r ecx:p:self
+1DAFC0 CommandButton_cursorEntered v r ecx:p:self
+1AFD70 CCommandMenu_ClearButtonsOfArmedState v r ecx:p:self
+1AFDC0 CCommandMenu_FindButtonWithSubmenu p c esi:p:self edi:p:pSubMenu
+1B4D40 CounterStrikeViewport_HideVGUIMenu v c edi:p:self
+1BB950 CSchemeManager_getSchemeHandle i r edi:p:self s:s:schemeName
+1DB000 ClassButton_IsNotValid i r ecx:p:self
+1DB380 CCommandMenu_paintBackground v r ecx:p:self
+1DB3D0 CMenuHandler_StringCommandClassSelect_actionPerformed v r ecx:p:self s:p:panel
+1D92F0 ColorButton_paintBackground v r ecx:p:self
+1D9380 ColorButton_paint v r ecx:p:self
+1D9460 DropDownButton_Construct p r esi:p:mem s:s:text s:i:x s:i:y s:i:wide edx:i:tall ecx:b:bNoHighlight s:b:bFlat
+1D95E0 ImageButton_setVisible v r ecx:p:self s:b:state
+1D9600 ImageButton_Construct p r esi:p:mem s:s:pImageName s:i:x edx:i:y s:i:wide ebx:i:tall ecx:b:bNoHighlight s:b:bFlat
+1D96D0 CTransparentPanel_paintBackground v r ecx:p:self
+1D9740 SpectatorPanel_ActionSignal v r s:p:self eax:i:cmd
+1D9710 CSpectatorHandler_Command_actionPerformed v r ecx:p:self s:p:panel
+1D9720 SpectatorPanel_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1D97E0 SpectatorPanel_Initialize v r s:p:self
+1DA840 GetSpectatorLabel p c eax:i:iMode
+1DA920 SpectatorPanel_UpdateTopBar v c eax:p:self

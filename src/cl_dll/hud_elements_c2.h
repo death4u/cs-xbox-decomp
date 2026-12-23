@@ -57,6 +57,7 @@ static inline int FadeAlpha(float *fade)
 GLOBAL(int, g_iPlayerClass);                 /* 54873C */
 GLOBAL(char, g_szLocalisedText[1024]);       /* 5C9870 */
 void SetLocalisedText(const char *msg, char *dst_buffer, int buffer_size);
+char *BufferedLocaliseText(const char *msg);
 void CHudStatusIcons_EnableIcon(CHudStatusIcons *self, const char *pszIconName, byte red, byte green, byte blue, byte flash);
 void CHudStatusIcons_DisableIcon(CHudStatusIcons *self, const char *pszIconName);
 /* a menu covers the texts: a menu of the types 2, 3, 5, 6 before the player has chosen a class */

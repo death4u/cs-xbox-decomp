@@ -27,7 +27,7 @@ GLOBAL(int, g_iWhiteTexture);                /* 37A5B4 */
 void CHudMenu_SelectMenuItem(void *menu, int menu_item);
 void CHudAmmo_SlotInput(int iSlot); void CHudAmmo_SlotInputPos(int iSlot, int iPos); void CHudAmmo_NextWeapon(CHudAmmo *self); void CHudCrosshair_NextColor(void *self);
 int CHudAmmo_MsgFunc_WeaponList(const char *pszName, int iSize, void *pbuf);
-void HistoryResource_AddToHistory(HistoryResource *self, int iId, int iCount); void HistoryResource_AddItemToHistory(HistoryResource *self, int iType, const char *szName, int iCount); int HistoryResource_DrawAmmoHistory(HistoryResource *self, float flTime);
+void HistoryResource_AddToHistory(HistoryResource *self, int iType, int iId, int iCount); void HistoryResource_AddItemToHistory(HistoryResource *self, int iType, const char *szName, int iCount); int HistoryResource_DrawAmmoHistory(HistoryResource *self, float flTime);
 void CHudAmmo_NextGrenade(CHudAmmo *self); void CHudAmmo_UserCmd_NextWeapon(CHudAmmo *self); void CHudAmmo_UserCmd_PrevWeapon(CHudAmmo *self);
 int CHudAmmo_MsgFunc_CurWeapon(CHudAmmo *self, int iSize, void *pbuf); int CHudAmmo_MsgFunc_AmmoX(int iSize, void *pbuf); int CHudAmmo_MsgFunc_AmmoPickup(int iSize, void *pbuf); int CHudAmmo_MsgFunc_WeapPickup(int iSize, void *pbuf);
 int CHudAmmo_MsgFunc_HideWeapon(CHudAmmo *self, int iSize, void *pbuf); int CHudAmmo_MsgFunc_Crosshair(CHudAmmo *self, int iSize, void *pbuf);
@@ -365,7 +365,7 @@ int CHudAmmo_MsgFunc_AmmoPickup(int iSize, void *pbuf)
     BEGIN_READ(pbuf, iSize);
     iIndex = READ_BYTE();
     iCount = READ_BYTE();
-    HistoryResource_AddToHistory(&gHR, iIndex, abs_(iCount));         /* add ammo to the history */
+    HistoryResource_AddToHistory(&gHR, HISTSLOT_AMMO, iIndex, abs_(iCount));         /* add ammo to the history */
     return 1;
 }
 

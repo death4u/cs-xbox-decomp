@@ -563,3 +563,102 @@ class CHud
   0x20 float m_x20
 class CHudUseIcon
   0x14 int m_x14[6]
+# --- VGUI: buttons, borders (vgui_button_c2.c) and Valve's own controls (vgui_CustomObjects.h, vgui_SpectatorPanel.h)
+class ButtonGroup
+  0x0 void **vtbl
+class ButtonController
+  0x0 void **vtbl
+class Button : Label
+  0xD0 char *_text
+  0xD4 unsigned char _armed
+  0xD5 unsigned char _selected
+  0xD6 unsigned char _buttonBorderEnabled
+  0xD8 Dar _actionSignalDar
+  0xE4 int _mouseClickMask                 # bit code + 1
+  0xE8 ButtonGroup *_buttonGroup
+  0xEC ButtonController *_buttonController
+virtual ButtonGroup 0 v addButton p
+virtual ButtonGroup 1 v setSelected p
+virtual ButtonController 0 v addSignals p
+virtual ButtonController 1 v removeSignals p
+virtual Button 139 v setSelected b
+virtual Button 140 v setSelectedDirect b
+virtual Button 141 v setArmed b
+virtual Button 142 b isSelected
+virtual Button 143 v doClick
+virtual Button 144 v addActionSignal p
+virtual Button 145 v setButtonGroup p
+virtual Button 146 b isArmed
+virtual Button 147 v setButtonBorderEnabled b
+virtual Button 148 v setMouseClickEnabled i b
+virtual Button 149 b isMouseClickEnabled i
+virtual Button 150 v fireActionSignal
+virtual Button 151 v setButtonController p
+class LineBorder : Border
+  0x38 Color _lineColor
+class CommandButton : Button
+  0xF0 int m_iPlayerClass
+  0xF4 unsigned char m_bFlat
+  0xF8 CCommandMenu *m_pSubMenu
+  0xFC CCommandMenu *m_pParentMenu
+  0x100 CommandButton *m_pSubLabel
+  0x104 char m_sMainText[32]
+  0x124 char m_cBoundKey                   # -1: the text only
+  0x12C unsigned char m_bNoHighlight
+  0x130 int _end[0]
+virtual CommandButton 152 i IsNotValid
+virtual CommandButton 153 v setText s
+class CCommandMenu : Panel
+  0xBC CCommandMenu *m_pParentMenu
+  0xC8 CommandButton *m_aButtons[100]
+  0x258 int m_iButtons
+  0x268 int m_iSpectCmdMenu
+class ClassButton : CommandButton
+  0x130 int m_iClass
+class ColorButton : CommandButton
+  0x130 Color *ArmedColor
+  0x134 Color *UnArmedColor
+  0x138 Color *ArmedBorderColor
+  0x13C Color *UnArmedBorderColor
+class CImageLabel : Label
+  0xD0 BitmapTGA *m_pTGA
+virtual CImageLabel 139 i getImageTall
+virtual CImageLabel 140 i getImageWide
+class ImageButton : ColorButton              # also DropDownButton
+  0x140 CImageLabel *m_pTGA
+class CTransparentPanel : Panel
+  0xBC int m_iTransparency
+class CMenuHandler_StringCommandClassSelect
+  0x0 void **vtbl
+  0x4 char m_pszCommand[256]
+  0x104 int m_iCloseVGUIMenu
+class SpectatorPanel : Panel
+  0xBC ColorButton *m_OptionButton
+  0xC0 ColorButton *m_PrevPlayerButton
+  0xC4 ColorButton *m_NextPlayerButton
+  0xC8 ColorButton *m_CamButton
+  0xCC CTransparentPanel *m_TopBorder
+  0xD0 CTransparentPanel *m_BottomBorder
+  0xD4 ColorButton *m_InsetViewButton
+  0xD8 ColorButton *m_BottomMainButton
+  0xDC CImageLabel *m_TimerImage
+  0xE0 Label *m_BottomMainLabel
+  0xE4 Label *m_CurrentTime
+  0xE8 Label *m_ExtraInfo
+  0xEC Panel *m_Separator
+  0xF0 Label *m_TeamScores[2]
+  0xFC unsigned char m_menuVisible
+  0xFD unsigned char m_insetVisible
+class CSpectatorHandler_Command
+  0x0 void **vtbl
+  0x4 SpectatorPanel *m_pFather
+  0x8 int m_iCommand
+typedef struct { char name[88]; void *font; char pad[32]; } CScheme;
+class CSchemeManager
+  0x4 CScheme *m_pSchemeList
+  0x8 int m_iNumSchemes
+class CounterStrikeViewport
+  0x1B8 CSchemeManager m_SchemeManager
+  0x818 int m_iValidClasses[5]
+  0xA30 int m_PlayerMenu
+virtual InputStream 7 v closeQuietly

@@ -1156,7 +1156,7 @@
 1AD3B0 CHudAmmo_DrawCrosshair i r s:p:self eax:i:weaponid
 1AD800 CHudAmmo_DrawWList i r s:p:self
 1D7E00 CHudMenu_SelectMenuItem v c esi:p:menu edx:i:menu_item
-1DB440 HistoryResource_AddToHistory v r eax:p:self s:i:iId ebx:i:iCount
+1DB440 HistoryResource_AddToHistory v r eax:p:self edi:i:iType s:i:iId ebx:i:iCount
 1DB4D0 HistoryResource_AddItemToHistory v r eax:p:self ecx:i:iType s:s:szName s:i:iCount
 1DB570 HistoryResource_DrawAmmoHistory i r s:p:self s:f:flTime
 022ED0 SPR_SetRGBA v c s:i:hspr s:i:r s:i:g s:i:b s:i:a
