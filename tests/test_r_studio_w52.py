@@ -131,3 +131,24 @@ def _dlight(r, u):
     return [ENT, AL]
 CASES += [dict(orig=0x08FDA0, new='R_StudioDynamicLightEngine', args=_dlight,
                out=[(AL, 0x18, 'bytes'), (LVEC, 12, 'bytes'), (ENT + 0x720, 12, 'bytes'), logout(8)], n=N)]
+import zlib
+QRANGES = [(0x6A84C0, 0xB00, 'bytes'), (0x6CE200, 0x40, 'bytes'), (0x4E50A4, 4, 'bytes'), (0x5519AC, 4, 'bytes'), (0x6A8E20, 4, 'bytes')]
+def qfill(r, u):
+    for a, n, k in QRANGES: u.mem_write(a, rnd(r, n))
+def _qinit(r, u):
+    qfill(r, u); u.mem_write(0x6A8E10, rnd(r, 4))
+    s = Stubs(u)
+    def gd(uc, regs, esp):
+        a = regs['eax']; b = bytes(uc.mem_read(a, 64)).split(b'\0')[0]; return zlib.crc32(b) if b[-1:] != b'z' else 0
+    s.add(0x0BEF00, [], fn=gd)
+    return [SCRATCH, SCRATCH + 4]
+CASES += [dict(orig=0x07ED30, new='QGL_Init', args=_qinit, ret='eax', out=QRANGES, n=20)]
+TMS, ASC = SCRATCH + 0x84000, SCRATCH + 0x84100
+def _qlog(r, u):
+    qfill(r, u); wr(u, 0x6A8E20, 'I', r.choice([0, 0x12345678]))
+    u.mem_write(ASC, b'Wed Dec 23 08:14:00 2026\n\0')
+    s = Stubs(u)
+    s.add(0x22D890, []); s.add(0x22D9D3, [], eax=TMS); s.add(0x22D8C8, ['s0'], eax=ASC)
+    s.add(0x046870, ['s0$', 'edx$'], eax=0x9ABC0000); s.add(0x046890, ['edx']); s.add(0x0468A0, ['s0', 's1$', 's2$'])
+    return []
+CASES += [dict(orig=0x081140, new='GLimp_EnableLogging', args=_qlog, out=QRANGES + [logout(8)], n=20)]

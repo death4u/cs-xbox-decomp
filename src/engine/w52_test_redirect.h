@@ -6,6 +6,12 @@
 #define Mod_LoadModel w52o_Mod_LoadModel
 #undef R_LightVec
 #define R_LightVec w52o_R_LightVec
+#undef GetEntityDispatch
+#define GetEntityDispatch w52o_GetEntityDispatch
+#undef FS_Open
+#define FS_Open w52o_FS_Open
+#undef FS_Close
+#define FS_Close w52o_FS_Close
 #undef Mod_Extradata
 #define Mod_Extradata w52o_Mod_Extradata
 #undef Host_IsSinglePlayerGame
