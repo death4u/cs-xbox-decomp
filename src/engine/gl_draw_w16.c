@@ -3,6 +3,10 @@
  * gltexture_t as in gl_texture_w10.c (w10), which keeps it private: candidate for a shared header. */
 #include "model_w10.h"
 #include "w16_test_redirect.h"
+#ifdef DECOMP_TEST
+#undef GL_Upload16
+#define GL_Upload16 w16o_GL_Upload16   /* the tests stub the original (gl_upload_w16.c decompiles it) */
+#endif
 
 typedef struct { int id, refcount; void *palette; } paletteslot_t;     /* 0x0C */
 typedef struct {
@@ -17,6 +21,8 @@ _Static_assert(sizeof(gltexture_t) == 0x54, "gltexture_t");
 #define GLT_WORLD 4
 #define GLT_SPRITE 5
 #define TEX_TYPE_RGBA 4
+#define TEX_TYPE_ALPHA 1
+#define TEX_TYPE_LUM 3
 
 #ifdef DECOMP_TEST
 #define GLAPI __attribute__((stdcall))
@@ -42,7 +48,7 @@ int GL_LoadXboxTexture(const char *name, int mipmap, int textureType, int texnum
 void GL_SelectPalette(int slot);                                            /* 048830 (eax = slot), gl_texture_w10.c */
 void GL_ComputeScaledSize(int width, int height, int *scaled_width, int *scaled_height);   /* 047990 (eax, ebx; stack) */
 void GL_Upload32(byte *data, int width, int height, int mipmap, int iType, int filter);   /* 0480F0 */
-void GL_Upload16(byte *data, int width, int height, int mipmap, int iType, int filter, byte *pPal);   /* 048420 (esi = pPal) */
+void GL_Upload16(byte *data, int width, int height, int mipmap, int iType, int filter, byte *pPal);   /* 048420 (esi = pPal), gl_upload_w16.c */
 void LoadScreen_Progress(const char *name, int count, float frac);         /* 0C2FE0: the level loading screen */
 #undef GL_Bind
 #undef GL_LoadTexture
@@ -148,4 +154,5 @@ retry:
     if (glt->paletteslot < 0) return glt->texnum;
     return (glt->paletteslot + 1) << 16 | glt->texnum;
 }
+
 

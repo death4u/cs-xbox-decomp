@@ -23,7 +23,7 @@ T = [
     ('SV_HullForEntity', 0x0B74B0, ['ecx', 's', 'edi', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w16.ld as w16o_NAME)
-CDECL = ['Mod_Extradata', 'GL_LoadXboxTexture', 'GL_Upload32', 'LoadScreen_Progress', 'Sys_Error', 'COM_LoadCacheFile', 'Cache_Check']
+CDECL = ['Mod_Extradata', 'GL_LoadXboxTexture', 'GL_Upload32', 'LoadScreen_Progress', 'Sys_Error', 'Con_Printf', 'COM_LoadCacheFile', 'Cache_Check']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w16.c', 'w') as f:

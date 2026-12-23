@@ -69,3 +69,12 @@ CASES += [
     dict(orig=0x043790, new='Draw_CacheGet', args=_cget, orig_regs={'ecx': 1}, ret='eax', out=[logout(6)], n=400, run=run),
     dict(orig=0x048BD0, new='Draw_MiptexTexture', args=_miptex, out=[(DATA, 0x60, 'bytes'), logout(4)], n=300, run=run),
 ]
+def _up16(r, u):
+    s = Stubs(u); s.add(0x0AC090, ['s0$']); s.add(0x040790, ['s0$']); heap(u)
+    s.add(0x0480F0, ['s0*64', 's1', 's2', 's3', 's4', 's5']); s.add(0x22C609, ['s0'])
+    w, h = r.choice([(8, 8), (4, 2), (3, 3), (16, 4)]); d = SCRATCH + 0x8000; pal = SCRATCH + 0x9000
+    u.mem_write(d, bytes(r.choice([0, 1, 255, r.randrange(256)]) for _ in range(w * h)) if r.random() < 0.8 else bytes(r.randrange(255) for _ in range(w * h)))
+    u.mem_write(pal, bytes(r.randrange(256) for _ in range(772)))
+    return [d, w, h, r.randrange(2), r.choice([0, 1, 2, 3, 4, 5]), r.randrange(3), r.choice([pal, pal, pal, 0])]
+from w10env import heap
+CASES += [dict(orig=0x048420, new='GL_Upload16', args=_up16, orig_regs={'esi': 6}, out=[(SCRATCH + 0x9000, 772, 'bytes'), (0x0C400000, 0x400, 'bytes'), logout(4)], n=500, run=run)]

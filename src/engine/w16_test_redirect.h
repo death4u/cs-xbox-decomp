@@ -10,8 +10,6 @@
 #define GL_SelectPalette w16o_GL_SelectPalette
 #undef GL_ComputeScaledSize
 #define GL_ComputeScaledSize w16o_GL_ComputeScaledSize
-#undef GL_Upload16
-#define GL_Upload16 w16o_GL_Upload16
 #undef CL_AddVisibleEntity
 #define CL_AddVisibleEntity w16o_CL_AddVisibleEntity
 #undef AngleMatrix
@@ -38,6 +36,8 @@
 #define LoadScreen_Progress w16o_LoadScreen_Progress
 #undef Sys_Error
 #define Sys_Error w16o_Sys_Error
+#undef Con_Printf
+#define Con_Printf w16o_Con_Printf
 #undef COM_LoadCacheFile
 #define COM_LoadCacheFile w16o_COM_LoadCacheFile
 #undef Cache_Check
