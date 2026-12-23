@@ -170,7 +170,7 @@ static void Session_ShowFrame(void)
 {
     SCR_UpdateScreen(TRUE);
     Cbuf_Execute();
-    X_C84D0();
+    Controller_Update();
     IN_Commands(TRUE);
 }
 static void Session_ShowMessageForever(void)
