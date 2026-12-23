@@ -22,3 +22,4 @@ PROVIDE(g_bATINPatch = 0x551990);
 PROVIDE(qglPNTrianglesiATI = 0x551D68);
 PROVIDE(gl_hwtype = 0x551D5C);
 PROVIDE(gfMiniDriver = 0x6CE1FC);
+PROVIDE(targa_header = 0x6CE1A0);

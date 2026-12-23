@@ -98,4 +98,8 @@
 #undef VID_WriteBuffer
 #define VID_WriteBuffer w39o_VID_WriteBuffer
 #endif
+#ifndef W39_DEFINES_LoadTGA
+#undef LoadTGA
+#define LoadTGA w39o_LoadTGA
+#endif
 #endif

@@ -20,6 +20,7 @@ T = [
     ('XGL_CreateContext', 0x0720E0, ['eax'], False),
     ('VID_WriteBuffer', 0x056B30, ['edx'], False),
     ('COM_CreatePath', 0x03F450, ['edi'], False),
+    ('LoadTGA', 0x057810, ['ecx', 's', 's', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w39.ld as w39o_NAME)
 CDECL = {'V_CheckGamma': 0x0B5960, 'V_UpdatePalette': 0x0B5A00, 'DynamicGamma_BeginFrame': 0x0C21D0, 'DynamicGamma_EndFrame': 0x0C2210,
@@ -31,7 +32,7 @@ CDECL = {'V_CheckGamma': 0x0B5960, 'V_UpdatePalette': 0x0B5A00, 'DynamicGamma_Be
          'QGL_Init': 0x07ED30, 'Sys_Error': 0x0AC090,
          'COM_WriteFile': 0x03F340}
 FORCE = ['GL_BeginRendering', 'Draw_FillBox', 'SCR_DrawConnectMsg', 'Draw_String', 'GLimp_LogNewFrame', 'CheckMultiTextureExtensions',
-         'CheckATINPatchExtensions', 'GL_Config', 'VID_WriteBuffer']
+         'CheckATINPatchExtensions', 'GL_Config', 'VID_WriteBuffer', 'LoadTGA']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w39.c', 'w') as f:

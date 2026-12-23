@@ -91,7 +91,9 @@ typedef struct {
     void *pad0[11];
     void *(W39_THISCALL *Open)(w39_IFileSystem *fs, const char *name, const char *mode, const char *pathID);  /* +2C */
     void (W39_THISCALL *Close)(w39_IFileSystem *fs, void *file);                                            /* +30 */
-    void *pad1[8];
+    void *pad1[2];
+    unsigned (W39_THISCALL *Size)(w39_IFileSystem *fs, void *file);                                         /* +3C */
+    void *pad2[5];
     int (W39_THISCALL *Read)(w39_IFileSystem *fs, void *out, int size, void *file);                         /* +54 */
     int (W39_THISCALL *Write)(w39_IFileSystem *fs, const void *in, int size, void *file);                   /* +58 */
 } w39_IFileSystemVtbl;
@@ -108,7 +110,18 @@ typedef struct { float time, frametime, force_retouch; int mapname; } w39_global
 GLOBAL(w39_globalvars_t, gGlobalVariables); /* 63B000 */
 void free(void *p);
 
+/* ---- TGA loading (the sky boxes) ---- */
+typedef struct {
+    byte id_length, colormap_type, image_type;
+    unsigned short colormap_index, colormap_length;
+    byte colormap_size;
+    unsigned short x_origin, y_origin, width, height;
+    byte pixel_size, attributes;
+} TargaHeader;                              /* (C layout: 0x14) */
+GLOBAL(TargaHeader, targa_header);          /* 6CE1A0 */
+
 /* ---- this module ---- */
+int LoadTGA(const char *name, byte *targa_rgba, int bufferSize, int *width, int *height);
 void GLimp_LogNewFrame(void);
 void CheckMultiTextureExtensions(void);
 void CheckATINPatchExtensions(void);
