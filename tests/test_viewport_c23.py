@@ -3,7 +3,7 @@ from hud23lib import *
 import vgui21lib as VG, xui21lib as X
 from vgui21lib import new, vt, world, VT_BY_NAME
 VG.SLOTS.update(CounterStrikeViewport=128, SpectatorPanel=128, ScorePanel=128, Button=152, CommandButton=154, CCommandMenu=128, CMenuPanel=134, CImageLabel=141)
-size(a1AF400=30)
+size(a1AF400=30, a1AF710=101)
 C = 'CounterStrikeViewport_'; XI = 0x57E978; TI = 0x548A28
 def setv(e, cls, name, val):
     """what a fake virtual function of vt(cls) returns"""
@@ -148,7 +148,7 @@ def _spec(e):
     e.wi(G['g_fOnlineGame'], B(e)); e.wi(G['g_fLinkGame'], B(e)); e.wi(G['g_iGameMode'], e.r.choice([1, 2, 3])); hud(e, m_iIntermission=B(e, .1), m_pCvarDraw=cvarp(e, float(B(e, .93))), m_iHealthPlayer=e.r.randrange(17), m_flRoundEnd=e.r.uniform(0, 200))
     e.wu(HUD + 0x2A0 + 0xF0C, cvarp(e, float(B(e))), cvarp(e, float(B(e)))); e.wi(HUD + 0x2A0 + 0xEEC, 5); clset(e, 'IsSpectateOnly', B(e, .3)); clset(e, 'GetLevelName', e.cstr('maps/de_dust.bsp')); clset(e, 'GetMaxClients', 16); e.wi(G['g_iTeamNumber'], e.r.randrange(4))
     for i in range(17): e.w(TI + 0x2C * i, e.r.choice([b'\0', b'TERRORIST\0', b'CT\0', b'SPECTATOR\0', b'\0'])); e.h(TI + 0x2C * i + 0x12, e.r.randrange(30)); e.f(XI + 0x4C * i + 0x40, e.r.choice([5.0, 6.5]), 0); e.wi(XI + 0x4C * i + 0x44, e.r.choice([0, 50, 100]))
-    e.f(0x552F04, 0, 0, 0, 0); col = e.alloc(12); e.f(col, .25, .5, .75); e.stub('GetClientColor', col); e.stub('UI_IsDialogActive', B(e))
+    e.f(0x552F04, 0, 0, 0, 0); col = e.alloc(12); e.f(col, .25, .5, .75); e.stub('GetClientColor', col); e.stub('UI_IsDialogOpen', B(e))
     u1, u2, hp = e.ri(G['g_iUser1']), e.ri(G['g_iUser2']), e.ri(HUD + 0x1B4); p = u2 if 0 < u2 <= 16 and u1 != 3 else hp if e.rf(XI + 0x4C * hp + 0x40) > 6 else 0
     if not p or not e.ru(PINFO + 0x14 * p) or u1 == 5 and e.rf(e.ru(HUD + 0x2A0 + 0xF10) + 12) == 0: e.wi(G['g_iUser1'], 0)      # nobody to name: the original copies uninitialised text
     [e.stub(n) for n in ('CHudSpectator_CheckSettings', 'SpectatorPanel_ShowMenu', 'ClientUI_Command', 'SpectatorPanel_Update')]; return [v]

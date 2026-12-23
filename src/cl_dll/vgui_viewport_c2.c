@@ -19,7 +19,7 @@ void SpectatorPanel_Initialize(SpectatorPanel *self); void SpectatorPanel_ShowMe
 CSchemeManager *CSchemeManager_Construct(CSchemeManager *self, int xRes); int CSchemeManager_getSchemeHandle(CSchemeManager *self, const char *schemeName);
 void CHudSpectator_CheckSettings(CHudSpectator *self); void CHudMessage_MessageAdd(void *self, client_textmessage_t *msg);
 int UTIL_ReplaceKeyBindings(const char *pszText, char **ppszResult); void HUD_FileBase(const char *in, char *out); const float *GetClientColor(int clientIndex);
-UIDialog *UI_FindDialog(const char *name); int UI_IsDialogActive(const char *name); int UI_OpenGameMenu(int iMenu); void ClientUI_Command(const char *command);
+UIDialog *UI_FindDialog(const char *name); int UI_IsDialogOpen(const char *name); int UI_OpenGameMenu(int iMenu); void ClientUI_Command(const char *command);
 const wchar16 *UI_Localize(const char *text); WString *WString_AssignText(WString *self, const wchar16 *text);
 int swprintf(wchar16 *, const wchar16 *, ...); wchar16 *wcscpy(wchar16 *, const wchar16 *); int _snprintf(char *, unsigned, const char *, ...);
 char *strchr(const char *, int); char *strncat(char *, const char *, unsigned);
@@ -304,7 +304,7 @@ void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self)
             V_Panel_setVisible(panel, TRUE);         /* show spectator panel, but */
             SpectatorPanel_ShowMenu(panel, FALSE);   /* dsiable all menus/buttons */
         }
-        if (!UI_IsDialogActive(screen->name)) ClientUI_Command("open spectator");
+        if (!UI_IsDialogOpen(screen->name)) ClientUI_Command("open spectator");
         sprintf(title, "#Spec_Mode%d", g_iUser1);
         sprintf(bottomText, "#Spec_Mode%d", g_iUser1);
         if (gEngfuncs.IsSpectateOnly()) AppendText(bottomText, "-HLTV");

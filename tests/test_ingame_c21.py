@@ -21,7 +21,7 @@ def _stats(e):
     v = [e.r.choice([0, 5, 12345678, -1, 77]) for _ in range(26)]; v[20:24] = [e.r.choice([0, 1, 30, 777, 0xFFFFFFFF]), e.r.choice([0, 3, 9]), e.r.randrange(30), e.r.choice([0, 3, 0x80000001])]
     e.stub('UTIL_GetPlayerStats', fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<26I', *[x & 0xFFFFFFFF for x in v])))
 def _score(e):
-    d = screen(e, 'Scoreboard', 'x', 0); texts(e, d, 5); link(e, d); e.wu(0x552B7C, e.alloc(0xB00)); e.stub('ScorePanel_Simulate'); e.stub('UI_PopScreen'); e.stub('GetRoundTimeLeft', e.r.choice([0.0, 59.9, 125.2])); e.stub('CStopwatch_GetSeconds', e.r.choice([3.0, 10.0, 10.5]))
+    d = screen(e, 'Scoreboard', 'x', 0); texts(e, d, 5); link(e, d); e.wu(0x552B7C, e.alloc(0xB00)); e.stub('ScorePanel_Update'); e.stub('UI_PopScreen'); e.stub('GetRoundTimeLeft', e.r.choice([0.0, 59.9, 125.2])); e.stub('CStopwatch_GetSeconds', e.r.choice([3.0, 10.0, 10.5]))
     e.wi(0x74A27C, B(e)); e.f(0x37772C, e.r.choice([0.0, 1.0, 1.0])); e.b(0x3A4026, B(e)); e.b(0x5BD9B8, B(e), B(e)); e.b(0x5D3508, B(e)); e.h(0x5548D0, *[ord(c) for c in 'Corruption'], 0)
     e.stub('QueryPerformanceCounter', 1, fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<q', 123456))); e.stub_addr(0x200E3D, 'QueryPerformanceFrequency', 'i', 'r', [('s', 'o')], 1, fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<q', 733333333)))
     def fmt(e, a): sp = e.u.reg_read(UC_X86_REG_ESP); m, s = e.ri(sp + 12), e.ri(sp + 16); e.log[-1][1].append(('i', m * 100 + s)); e.u.mem_write(a[0], ('%d:%02d' % (m, s)).encode('utf-16le') + b'\0\0')

@@ -1350,7 +1350,7 @@
 1B4E70 CounterStrikeViewport_paintBackground v r ecx:p:self
 1B4F90 CounterStrikeViewport_SlotInput b c eax:p:self edx:i:iSlot
 0B4560 VGui_ViewportPaintBackground v c s:p:extents
-0CC9B0 UI_IsDialogActive i c edi:s:name
+0CC9B0 UI_IsDialogOpen i c edi:s:name
 0CB810 UI_OpenGameMenu i c ecx:i:iMenu
 1DA920 SpectatorPanel_Update v c eax:p:self
 1D97E0 SpectatorPanel_Initialize v r s:p:self

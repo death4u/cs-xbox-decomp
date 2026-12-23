@@ -1374,7 +1374,7 @@
 0CA550 UI_PopScreen v c
 0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 1B6490 UTIL_GetPlayerStats v c esi:p:s
-1B92F0 ScorePanel_Simulate v c eax:p:panel
+1B92F0 ScorePanel_Update v c eax:p:self
 0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
 0ECBA0 GameSession_SendLeaving v r s:p:self
 0E5000 XUI_ScoreboardSimulate v c
