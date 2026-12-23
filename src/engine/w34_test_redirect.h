@@ -18,6 +18,7 @@
 #undef HPAK_FindResource
 #undef HPAK_FlushHostQueue
 #undef Host_AutoSave_f
+#undef Host_EndSection
 #undef Host_FindRecentSave
 #undef Host_Load
 #undef Host_Loadgame_f

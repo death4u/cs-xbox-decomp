@@ -382,3 +382,8 @@ def _lae(r, u):
     u.mem_write(0x5EF7F0, r.choice([b'c2a0\0', b'c1a0\0'])); wr(u, 0x5EF7D0, 'd', r.uniform(0, 500))
     return [s.add(r.choice(['c1a0', 'c3a0'])), s.add(r.choice(['lm1', 'lm2', 'lm3']))]
 CASES.append(dict(orig=0x062C30, new='LoadAdjacentEntities', args=_lae, out=[(SCRATCH + 0x60000, 0x574, 'bytes'), (0x63B09C, 4, 'bytes'), logout(0x60)], n=150))
+def _endsec(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); st.add(0x03B970, ['edi$'])
+    for a in (0x5EF7A0, 0x5EF188, 0x551F98): wr(u, a, 'i', 9)
+    return [r.choice([0, s.add(''), s.add('_oem_end_training'), s.add('_OEM_END_LOGO'), s.add('_oem_end_demo'), s.add('other')])]
+CASES.append(dict(orig=0x064720, new='Host_EndSection', args=_endsec, out=[(0x5EF7A0, 4, 'bytes'), (0x5EF188, 4, 'bytes'), (0x551F98, 4, 'bytes'), PBUF_OUT, logout(4)], n=40))

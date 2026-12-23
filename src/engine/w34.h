@@ -187,6 +187,7 @@ int EntryInTable(void *pSaveData, const char *pMapName, int index);   /* 062870 
 void LandmarkOrigin(void *pSaveData, float *output, const char *pLandmarkName);   /* 0628D0 (edx = pLandmarkName) */
 int EntityInSolid(w26_edict_t *pent);                      /* 062960 (eax = pent) */
 int CreateEntityList(void *pSaveData, int levelMask);      /* 062A30 (edi = pSaveData) */
+void Host_EndSection(const char *pszSection);              /* 064720 */
 void Host_Loadgame_f(void);                                /* 0613E0 */
 int Host_Load(const char *pName);                          /* 061450 (ecx = pName) */
 #endif

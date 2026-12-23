@@ -1070,3 +1070,21 @@ void LoadAdjacentEntities(const char *pOldLevel, const char *pLandmarkName)
     }
     gGlobalVariables_pSaveData = NULL;
 }
+
+/* 064720: Host_EndSection - the end of a training / logo / demo section: back to the menu (disconnect) */
+void Host_EndSection(const char *pszSection)
+{
+    giActive = 2;
+    giSubState5EF188 = 1;
+    giStateInfo = 1;
+    if (!pszSection || !*pszSection) {
+        Con_Printf(" endsection with no arguments\n");
+    } else if (!Q_strncasecmp("_oem_end_training", pszSection, 99999)) {
+        giStateInfo = 1;
+    } else if (!Q_strncasecmp("_oem_end_logo", pszSection, 99999)) {
+        giStateInfo = 2;
+    } else if (!Q_strncasecmp("_oem_end_demo", pszSection, 99999)) {
+        giStateInfo = 3;
+    }
+    Cbuf_AddText("\ndisconnect\n");
+}
