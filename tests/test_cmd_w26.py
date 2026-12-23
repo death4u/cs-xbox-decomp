@@ -53,3 +53,33 @@ def _defext(r, u):
     s = Strs(u); p = OUT + 0x100; u.mem_write(p, r.choice(PATHS + ['x' * 250]).encode().ljust(0x120, b'\0'))
     return [p, s.add(r.choice(['.cfg', '.bsp', '']))]
 CASES.append(dict(orig=0x03EF20, new='COM_DefaultExtension', args=_defext, orig_regs={'edx': 0}, out=[(OUT + 0x100, 0x120, 'bytes')], n=100))
+ALIAS = SCRATCH + 0x40000
+def _alias(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); heap(st, u); wr(u, 0x552318, 'i', 3)
+    n = r.choice([0, 1, 3]); prev = 0
+    for i in range(n):
+        a = ALIAS + 0x30 * i; u.mem_write(a, b'\0' * 0x28)
+        wr(u, a, 'I', prev); u.mem_write(a + 4, r.choice([b'jump', b'buy', b'x' * 31]) + b'\0'); wr(u, a + 0x24, 'I', s.add(r.choice(['+jump\n', 'say hi\n', '\n']))); prev = a
+    wr(u, 0x748644, 'I', prev)
+    words = ['alias', r.choice(['jump', 'buy', 'new', 'y' * 31, 'z' * 32]), '+jump', 'say', 'hi', 'w' * 300, 'v' * 400, 'u' * 400]
+    argv(u, s, words[:r.choice([1, 2, 2, 3, 5, 8])])
+    return []
+CASES.append(dict(orig=0x03C260, new='Cmd_Alias_f', args=_alias, out=[PBUF_OUT, (ALIAS, 0x90, 'bytes'), (0x748644, 4, 'bytes'), (BIG, 0x800, 'bytes'), (0x552318, 4, 'bytes')], n=300))
+FS = OUT + 0x3000
+CMDS = SCRATCH + 0x50000
+def _cmdlist(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    vt = FS + 0x10; wr(u, FS, 'I', vt)
+    for k in range(0x34): wr(u, vt + 4 * k, 'I', fake(16 + k))
+    st.add(fake(16 + 0x2C // 4), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=r.choice([0, 0x4444, 0x4444])).add(fake(16 + 0x30 // 4), ['ecx', 's0'], retn=4)
+    wr(u, 0x438C28, 'I', FS)
+    st.add(0x0468A0, ['s0', 's1$', 's2$'])
+    names = ['map', 'maps', 'MaxPlayers', 'echo', 'exec', 'a_very_long_command_name_here', 'm']
+    prev = 0
+    for i, nm in enumerate(names):
+        a = CMDS + 0x10 * i; wr(u, a, 'IIII', prev, s.add(nm), 0, 0); prev = a
+    wr(u, 0x5518E4, 'I', prev)
+    words = ['cmdlist', r.choice(['?', 'log', 'LOG', 'ma', 'M', '', 'x']), r.choice(['ma', 'e', '', 'zz'])]
+    argv(u, s, words[:r.choice([1, 2, 2, 3])])
+    return []
+CASES.append(dict(orig=0x03CCD0, new='Cmd_CmdList_f', args=_cmdlist, out=[PBUF_OUT, logout(16)], n=300))

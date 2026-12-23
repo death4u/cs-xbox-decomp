@@ -47,6 +47,7 @@ C = [
     ('Host_NextDemo', 0x0644E0), ('build_number', 0x01BDE0), ('SV_CalcPing', 0x09C900),
     ('Info_ValueForKey', 0x065290), ('Info_RemoveKey', 0x065390), ('Info_SetValueForStarKey', 0x065760),
     ('Cbuf_Execute', 0x03BB50), ('Cbuf_InsertTextLines', 0x03BA80), ('COM_LoadFileForMe', 0x03FD30),
+    ('CopyString', 0x03C1E0), ('FS_FPrintf', 0x0468A0),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),

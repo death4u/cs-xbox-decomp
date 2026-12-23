@@ -385,6 +385,10 @@ void Cbuf_InsertTextLines(const char *text);               /* 03BA80 */
 char *COM_ParseLine(char *data);                           /* 03F0A0 (eax = data) */
 byte *COM_LoadFileForMe(const char *filename, int *pLength);   /* 03FD30 */
 void Cmd_StuffCmds_f(void);                                /* 03BCD0 */
+void Cmd_Alias_f(void);                                    /* 03C260 */
+void Cmd_CmdList_f(void);                                  /* 03CCD0 */
+char *CopyString(const char *in);                          /* 03C1E0 */
+void FS_FPrintf(void *f, const char *fmt, ...);            /* 0468A0 */
 void Cmd_Exec_f(void);                                     /* 03BF60 */
 GLOBAL(char, com_exten[8]);                                /* 4339D0 (COM_FileExtension's result) */
 char *COM_SkipPath(char *pathname);                        /* 03EDF0 (edx = pathname) */
