@@ -167,9 +167,9 @@ void CL_TempEntPlaySound(byte *pTemp, float damp)
                         fvol, 1.0f, pitch, 1);
 }
 
-/* 03AE00: CL_AddVisibleEntity - a temp entity's cl_entity_t into the visible list when its box is in the PVS and the
+/* 03AE00: CL_TEntAddVisible - a temp entity's cl_entity_t into the visible list when its box is in the PVS and the
  * client dll wants it */
-int CL_AddVisibleEntity(byte *ent)
+int CL_TEntAddVisible(byte *ent)
 {
     float mins[3], maxs[3];
     byte *model = EF(ent, ENT_MODEL_W35, byte *);
@@ -199,5 +199,63 @@ void CL_TempEntUpdate(void)
 {
     if (cl_worldmodel && cl_funcs_pTempEntUpdate)
         cl_funcs_pTempEntUpdate(cl_time - cl_oldtime, cl_time, movevars.gravity, &gpTempEntFree, &gpTempEntActive,
-                                (int (*)(byte *))W35FN(CL_AddVisibleEntity), (void (*)(byte *, float))W35FN(CL_TempEntPlaySound));
+                                (int (*)(byte *))W35FN(CL_TEntAddVisible), (void (*)(byte *, float))W35FN(CL_TempEntPlaySound));
+}
+
+/* S_PrecacheSound's test, inlined by the original: no sound when the sound system is off */
+static void *w35_precachesound(const char *name)
+{
+    if (!sound_started || nosound.value != 0)
+        return NULL;
+    return S_FindName(name, NULL);
+}
+
+static model_t *w35_loadmodel(const char *name)
+{
+    model_t *mod;
+
+    mod = Mod_FindName(name, 0);
+    mod = Mod_LoadModel(mod, 1, 0);
+    EF(mod, 0x40, int) = 3;               /* needload: keep it loaded */
+    return mod;
+}
+
+/* 033DE0: CL_InitTEnts - the tracer cvars, the temp entities' sounds and models, the pool */
+void CL_InitTEnts(void)
+{
+    static const struct { const char *name; int addr; } sounds[] = {
+        { "weapons/ric1.wav", 0x7486A4 }, { "weapons/ric2.wav", 0x7486CC }, { "weapons/ric3.wav", 0x748700 },
+        { "weapons/ric4.wav", 0x7486BC }, { "weapons/ric5.wav", 0x748724 },
+        { "weapons/explode3.wav", 0x74868C }, { "weapons/explode4.wav", 0x748708 }, { "weapons/explode5.wav", 0x7486AC },
+        { "player/pl_shell1.wav", 0x748674 }, { "player/pl_shell2.wav", 0x7486A8 }, { "player/pl_shell3.wav", 0x74870C },
+        { "weapons/sshell1.wav", 0x74869C }, { "weapons/sshell2.wav", 0x748730 }, { "weapons/sshell3.wav", 0x748714 },
+        { "debris/wood1.wav", 0x7486E0 }, { "debris/wood2.wav", 0x748680 }, { "debris/wood3.wav", 0x7486B0 },
+        { "debris/metal1.wav", 0x7486FC }, { "debris/metal2.wav", 0x7486D8 }, { "debris/metal3.wav", 0x748734 },
+        { "debris/glass1.wav", 0x74872C }, { "debris/glass2.wav", 0x7486DC }, { "debris/glass3.wav", 0x74871C },
+        { "debris/concrete1.wav", 0x748688 }, { "debris/concrete2.wav", 0x7486C4 }, { "debris/concrete3.wav", 0x748710 },
+        { "debris/flesh1.wav", 0x748718 }, { "debris/flesh2.wav", 0x7486A0 }, { "debris/flesh3.wav", 0x748694 },
+        { "debris/flesh5.wav", 0x7486B8 }, { "debris/flesh6.wav", 0x748720 }, { "debris/flesh7.wav", 0x748684 },
+        { "player/geiger1.wav", 0x748690 }, { "player/geiger2.wav", 0x74867C }, { "player/geiger3.wav", 0x748698 },
+        { "player/geiger4.wav", 0x7486B4 }, { "player/geiger5.wav", 0x748678 }, { "player/geiger6.wav", 0x7486D0 },
+    };
+    static const struct { const char *name; int addr; } models[] = {
+        { "sprites/dot.spr", 0x7486D4 }, { "sprites/white.spr", 0x748728 }, { "sprites/animglow01.spr", 0x7486C8 },
+        { "sprites/muzzleflash1.spr", 0x7486F0 }, { "sprites/muzzleflash2.spr", 0x7486F4 },
+        { "sprites/muzzleflash3.spr", 0x7486F8 }, { "sprites/richo1.spr", 0x7486C0 }, { "sprites/shellchrome.spr", 0x748704 },
+    };
+    unsigned i;
+
+    Cvar_RegisterVariable(&tracerspeed);
+    Cvar_RegisterVariable(&traceroffset);
+    Cvar_RegisterVariable(&tracerlength);
+    Cvar_RegisterVariable(&tracerred);
+    Cvar_RegisterVariable(&tracergreen);
+    Cvar_RegisterVariable(&tracerblue);
+    Cvar_RegisterVariable(&traceralpha);
+    for (i = 0; i < sizeof(sounds) / sizeof(sounds[0]); i++)
+        TRES(sounds[i].addr) = w35_precachesound(sounds[i].name);
+    XPR_LoadBundle("launcher_common");
+    for (i = 0; i < sizeof(models) / sizeof(models[0]); i++)
+        TRES(models[i].addr) = w35_loadmodel(models[i].name);
+    CL_TempEntInit();
 }

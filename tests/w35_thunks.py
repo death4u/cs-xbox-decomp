@@ -10,8 +10,10 @@ from w3_thunks import thunk
 T = [
     ("CL_WriteDemoSound", 0x0205F0, ["s", "esi", "s", "s", "s", "s"], False),
     ("ClientDLL_PostRunCmd", 0x01C8A0, ["s", "s", "s", "edx", "s", "s", "ecx"], False),
+    ("Mod_FindName", 0x048E40, ["eax", "s"], False),
+    ("Mod_LoadModel", 0x048F30, ["eax", "s", "s"], False),
 ]
-CDECL = ['CL_SetUpPlayerPrediction', 'CL_SetSolidPlayers', 'CL_SetIdealPitch', 'CL_PushPMStates', 'CL_PopPMStates', 'Cvar_DirectSet', 'PVSNode']
+CDECL = ['CL_SetUpPlayerPrediction', 'CL_SetSolidPlayers', 'CL_SetIdealPitch', 'CL_PushPMStates', 'CL_PopPMStates', 'Cvar_DirectSet', 'PVSNode', 'Cvar_RegisterVariable', 'S_FindName', 'XPR_LoadBundle']
 W27 = []
 OTHER = {}
 if __name__ == '__main__':

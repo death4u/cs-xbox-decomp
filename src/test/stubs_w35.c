@@ -59,3 +59,27 @@ void w35_tentupdate(double ft, double t, double g, void *pfree, void *pactive, v
     w5_printf_log("TU%x%x,%x%x,%x%x,%x,%x,%x,%x|", a[1], a[0], b[1], b[0], c[1], c[0], (unsigned)pfree, (unsigned)pactive, (unsigned)add, (unsigned)snd);
 }
 #endif
+#ifdef DECOMP_TEST
+/* S_FindName (100CF0): logs the name, returns SCRATCH+0x5000 + 0x10 * (call number) */
+void *w35_findname(const char *name, int *pf)
+{
+    unsigned n = (*(unsigned *)W35_SCR(0x7F10))++;
+    w5_printf_log("SF%s,%x|", name, (unsigned)pf);
+    return W35_SCR(0x5000 + 0x10 * n);
+}
+/* Mod_FindName (048E40, eax = name): logs the name, returns SCRATCH+0x6000 + 0x80 * (call number) */
+__asm__(".globl w35_modfindname\nw35_modfindname:\n push %eax\n call w35_modfindname_c\n add $4, %esp\n ret\n");
+void *w35_modfindname_c(const char *name, int ret, int crc)
+{
+    unsigned n = (*(unsigned *)W35_SCR(0x7F14))++;
+    w5_printf_log("MF%s,%d|", name, crc);
+    return W35_SCR(0x6000 + 0x80 * n);
+}
+/* Mod_LoadModel (048F30, eax = mod): logs, returns mod */
+__asm__(".globl w35_modload\nw35_modload:\n push %eax\n call w35_modload_c\n add $4, %esp\n ret\n");
+void *w35_modload_c(void *mod, int ret, int crash, int crc)
+{
+    w5_printf_log("ML%x,%d,%d|", (unsigned)mod, crash, crc);
+    return mod;
+}
+#endif

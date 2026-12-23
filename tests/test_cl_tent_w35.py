@@ -57,6 +57,15 @@ CASES = [
     dict(orig=0x03A9C0, new='CL_TempEntAllocNoModel', args=alloc1, out=TEOUT, ret='eax', n=40),
     dict(orig=0x03AA30, new='CL_TempEntAllocHigh', args=alloc, out=TEOUT, ret='eax', n=80),
     dict(orig=0x03AAB0, new='CL_TempEntPlaySound', args=_fresh(playsound), out=PRINTOUT, n=600),
-    dict(orig=0x03AE00, new='CL_AddVisibleEntity', args=_fresh(addvis), out=PRINTOUT + [(SCRATCH + 0x1000, 0x74C, 'bytes'), (0x749D20, 4, 'bytes'), (0x785BC0, 0x800, 'bytes')], ret='eax', n=200),
+    dict(orig=0x03AE00, new='CL_TEntAddVisible', args=_fresh(addvis), out=PRINTOUT + [(SCRATCH + 0x1000, 0x74C, 'bytes'), (0x749D20, 4, 'bytes'), (0x785BC0, 0x800, 'bytes')], ret='eax', n=200),
     dict(orig=0x03AF20, new='CL_TempEntUpdate', args=_fresh(update), out=PRINTOUT, n=50),
+]
+def initte(r, u):
+    patch_printf(u); patch_reglog(u, 0x0422A0, 1); stub(u, 0x100CF0, 'w35_findname'); jmp(u, 0x0C40B0, sym('w5_strlog1'))
+    stub(u, 0x048E40, 'w35_modfindname'); stub(u, 0x048F30, 'w35_modload')
+    u.mem_write(0x5526B4, I(r.choice([0, 1, 1]))); u.mem_write(0x37B100, F(r.choice([0.0, 0.0, 1.0])))
+    u.mem_write(0x748674, rnd(r, 0xC4)); u.mem_write(SCRATCH + 0x6000, rnd(r, 0x400)); u.mem_write(TE, rnd(r, 0x100))
+    return []
+CASES += [
+    dict(orig=0x033DE0, new='CL_InitTEnts', args=_fresh(initte), out=PRINTOUT + TEOUT + [(0x748674, 0xC4, 'bytes'), (SCRATCH + 0x6000, 0x400, 'bytes')], n=10),
 ]

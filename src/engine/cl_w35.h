@@ -20,6 +20,11 @@ void CL_SetIdealPitch(void);              /* 032CA0 */
 void CL_PushPMStates(void);               /* 033550 */
 void CL_PopPMStates(void);                /* 033590 */
 int PVSNode(void *node, const float *mins, const float *maxs); /* 0779E0 */
+model_t *Mod_FindName(const char *name, int trackCRC); /* 048E40 (eax = name) */
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC); /* 048F30 (eax = mod) */
+void Cvar_RegisterVariable(cvar_t *var);  /* 0422A0 */
+void *S_FindName(const char *name, int *pfInCache); /* 100CF0 */
+void XPR_LoadBundle(const char *name);    /* 0C40B0: d:\media\textures\NAME.xpr */
 void CL_WriteDemoSound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 0205F0 (esi = sample) */
 void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 01C8A0 (edx = runfuncs, ecx = random_seed) */
 void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
@@ -154,7 +159,7 @@ GLOBAL(w35_tempentupdatefn_t, cl_funcs_pTempEntUpdate); /* 7D6D2C: the client dl
 GLOBAL(double, cl_oldtime);               /* 74A298 */
 int RandomLong(int lLow, int lHigh);      /* 07AB40 */
 #ifdef DECOMP_TEST
-extern char w35o_CL_AddVisibleEntity[], w35o_CL_TempEntPlaySound[];
+extern char w35o_CL_TEntAddVisible[], w35o_CL_TempEntPlaySound[];
 #endif
 void CL_TempEntInit(void);
 void CL_PrepareTEnt(byte *ent, model_t *model);
@@ -162,5 +167,16 @@ byte *CL_TempEntAlloc(const float *org, model_t *model);
 byte *CL_TempEntAllocNoModel(const float *org);
 byte *CL_TempEntAllocHigh(const float *org, model_t *model);
 void CL_TempEntPlaySound(byte *pTemp, float damp);
-int CL_AddVisibleEntity(byte *ent);
+int CL_TEntAddVisible(byte *ent);
+/* CL_InitTEnts */
+GLOBAL(int, sound_started);               /* 5526B4 */
+GLOBAL(cvar_t, nosound);                  /* 37B0F4 */
+GLOBAL(cvar_t, tracerspeed);              /* 372008 */
+GLOBAL(cvar_t, traceroffset);             /* 37201C */
+GLOBAL(cvar_t, tracerlength);             /* 372030 */
+GLOBAL(cvar_t, tracerred);                /* 372044 */
+GLOBAL(cvar_t, tracergreen);              /* 372058 */
+GLOBAL(cvar_t, tracerblue);               /* 37206C */
+GLOBAL(cvar_t, traceralpha);              /* 372080 */
+void CL_InitTEnts(void);
 #endif
