@@ -1520,8 +1520,8 @@
 309C20 D3DDevice_CreateVertexBuffer2 p r s:i:length
 309D10 D3DDevice_InsertFence i r s:i:flags
 3083B0 D3DDevice_DrawVertices v r s:i:primitiveType ecx:i:startVertex eax:i:vertexCount
-0C4E80 XPR_Create p r s:p:self s:s:filename s:i:numTags s:p:tags
-0C4D30 XPR_Destroy v r s:p:self s:p:bundle
+0C4E80 ExportPrecacheList_Load p r s:p:self s:s:fileName s:p:buffer s:i:bufferSize
+0C4D30 ExportPrecacheList_Free v r s:p:self s:p:resource
 0C40B0 XPR_LoadByName v c s:s:name
 015290 XPR_GetTexture p c ecx:p:bundle eax:s:name
 073290 XGL_Init v c

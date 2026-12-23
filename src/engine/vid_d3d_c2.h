@@ -42,8 +42,8 @@ void D3DDevice_DrawVertices(int primitiveType, int startVertex, int vertexCount)
 DWORD D3DDevice_InsertFence(int flags);
 D3DVertexBuffer *D3DDevice_CreateVertexBuffer2(int length);
 int D3DResource_Release(void *resource);
-void *XPR_Create(void *self, const char *filename, int numTags, void *tags);
-void XPR_Destroy(void *self, void *bundle);
+void *ExportPrecacheList_Load(void *self, const char *filename, int numTags, void *tags);
+void ExportPrecacheList_Free(void *self, void *bundle);
 void *XPR_GetTexture(void *bundle, const char *name);
 void XPR_LoadByName(const char *name);
 void XGL_Init(void);
