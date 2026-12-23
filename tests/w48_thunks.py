@@ -8,6 +8,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('R_StudioFxTransform', 0x03B2A0, ['ecx', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w48.ld as w48o_NAME)
 CDECL = {}

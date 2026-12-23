@@ -161,3 +161,101 @@ xreal CL_StudioEstimateFrame(cl_entity_t *ent)
     r_currententity = saved;
     return f;
 }
+
+/* 08CB50: R_StudioSetupBonesClient (GoldSrc's client-side R_StudioSetupBones; the name R_StudioSetupBones is w16's
+ * server default 08AFE0): the bones of the current entity at its estimated frame, the blends of the sequence mixed
+ * by curstate.blending (interpolated with the latched blending), mixed over 0.2 s from the previous sequence, the
+ * legs from the player's gait sequence (bones before "Bip01 Spine"); then every bone's transform (rotationmatrix for
+ * the roots, with the render fx distortions) into bonetransform and lighttransform. */
+void R_StudioSetupBonesClient(void)
+{
+    cl_entity_t *ent = r_currententity;
+    mstudioseqdesc_t *pseqdesc;
+    mstudioanim_t *panim;
+    mstudiobone_t *pbones;
+    float f, dadtf, s;
+    double oneminus;
+    xreal dadt;
+    matrix3x4_t bonematrix;
+    int i;
+
+    if (ent->curstate.sequence >= pstudiohdr->numseq)
+        ent->curstate.sequence = 0;
+    pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + ent->curstate.sequence;
+    f = R_StudioEstimateFrame(pseqdesc);
+    panim = R_GetAnim(r_model, pseqdesc);
+    R_StudioCalcRotations(sb_pos, sb_q, pseqdesc, panim, f);
+    ent = r_currententity;
+    if (pseqdesc->numblends > 1) {
+        panim += pstudiohdr->numbones;
+        R_StudioCalcRotations(sb_pos2, sb_q2, pseqdesc, panim, f);
+        dadt = R_StudioEstimateInterpolant();
+        dadtf = dadt;
+        oneminus = 1.0 - dadt;
+        s = ((xreal)ent->curstate.blending[0] * dadtf + (xreal)ent->latched.prevblending[0] * oneminus) * (double)(1.0 / 255.0);
+        R_StudioSlerpBones(sb_q, sb_pos, sb_q2, sb_pos2, s);
+        if (pseqdesc->numblends == 4) {
+            panim += pstudiohdr->numbones;
+            R_StudioCalcRotations(sb_pos3, sb_q3, pseqdesc, panim, f);
+            R_StudioCalcRotations(sb_pos4, sb_q4, pseqdesc, panim + pstudiohdr->numbones, f);
+            s = ((xreal)ent->curstate.blending[0] * dadtf + (xreal)ent->latched.prevblending[0] * oneminus) * (double)(1.0 / 255.0);
+            R_StudioSlerpBones(sb_q3, sb_pos3, sb_q4, sb_pos4, s);
+            s = ((xreal)ent->curstate.blending[1] * dadtf + (xreal)ent->latched.prevblending[1] * oneminus) * (double)(1.0 / 255.0);
+            R_StudioSlerpBones(sb_q, sb_pos, sb_q3, sb_pos3, s);
+        }
+    }
+    if (r_dointerp && ent->latched.sequencetime != 0.0f && ent->latched.sequencetime + 0.2 > cl_time
+        && ent->latched.prevsequence < pstudiohdr->numseq) {
+        pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + ent->latched.prevsequence;
+        panim = R_GetAnim(r_model, pseqdesc);
+        ent = r_currententity;
+        R_StudioCalcRotations(sb_pos1b, sb_q1b, pseqdesc, panim, ent->latched.prevframe);
+        if (pseqdesc->numblends > 1) {
+            panim += pstudiohdr->numbones;
+            R_StudioCalcRotations(sb_pos2, sb_q2, pseqdesc, panim, ent->latched.prevframe);
+            s = (xreal)ent->latched.prevseqblending[0] * (double)(1.0 / 255.0);
+            R_StudioSlerpBones(sb_q1b, sb_pos1b, sb_q2, sb_pos2, s);
+            if (pseqdesc->numblends == 4) {
+                panim += pstudiohdr->numbones;
+                R_StudioCalcRotations(sb_pos3, sb_q3, pseqdesc, panim, ent->latched.prevframe);
+                R_StudioCalcRotations(sb_pos4, sb_q4, pseqdesc, panim + pstudiohdr->numbones, ent->latched.prevframe);
+                s = (xreal)ent->latched.prevseqblending[0] * (double)(1.0 / 255.0);
+                R_StudioSlerpBones(sb_q3, sb_pos3, sb_q4, sb_pos4, s);
+                s = (xreal)ent->latched.prevseqblending[1] * (double)(1.0 / 255.0);
+                R_StudioSlerpBones(sb_q1b, sb_pos1b, sb_q3, sb_pos3, s);
+            }
+        }
+        s = 1.0 - (cl_time - ent->latched.sequencetime) * 5.0;
+        R_StudioSlerpBones(sb_q, sb_pos, sb_q1b, sb_pos1b, s);
+    } else {
+        ent->latched.prevframe = f;
+    }
+    pbones = (mstudiobone_t *)((byte *)pstudiohdr + pstudiohdr->boneindex);
+    if (r_playerinfo && r_playerinfo->gaitsequence) {
+        if (r_playerinfo->gaitsequence >= pstudiohdr->numseq)
+            r_playerinfo->gaitsequence = 0;
+        pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + r_playerinfo->gaitsequence;
+        panim = R_GetAnim(r_model, pseqdesc);
+        R_StudioCalcRotations(sb_pos2, sb_q2, pseqdesc, panim, r_playerinfo->gaitframe);
+        for (i = 0; i < pstudiohdr->numbones; i++) {
+            if (!strcmp(pbones[i].name, "Bip01 Spine"))
+                break;
+            Q_memcpy(sb_pos[i], sb_pos2[i], sizeof(sb_pos[i]));
+            Q_memcpy(sb_q[i], sb_q2[i], sizeof(sb_q[i]));
+        }
+    }
+    for (i = 0; i < pstudiohdr->numbones; i++) {
+        QuaternionMatrix(sb_q[i], bonematrix);
+        bonematrix[0][3] = sb_pos[i][0];
+        bonematrix[1][3] = sb_pos[i][1];
+        bonematrix[2][3] = sb_pos[i][2];
+        if (pbones[i].parent == -1) {
+            R_ConcatTransforms(rotationmatrix, bonematrix, bonetransform[i]);
+            R_ConcatTransforms(rotationmatrix, bonematrix, lighttransform[i]);
+            R_StudioFxTransform((byte *)r_currententity, bonetransform[i]);
+        } else {
+            R_ConcatTransforms(bonetransform[pbones[i].parent], bonematrix, bonetransform[i]);
+            R_ConcatTransforms(lighttransform[pbones[i].parent], bonematrix, lighttransform[i]);
+        }
+    }
+}

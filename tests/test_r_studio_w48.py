@@ -79,3 +79,39 @@ def _rot(r, u):
     return [POS, Q, SEQ, ANIM, f2i(f)]
 CASES += [dict(orig=0x08C800, new='R_StudioCalcRotations', args=_rot, orig_regs={'eax': 3},
                out=[(POS, 12 * 8, 'bytes'), (Q, 16 * 8, 'bytes')], n=N)]
+PINFO = SCRATCH + 0x58000
+def studioseqs(r, u, nb):
+    """sequences 0..nseq-1 at HDR + 0x100 with 1, 2 or 4 blends; their animations at ANIM (seqgroup 0, data 0)"""
+    nseq = r.randrange(1, 4); wr(u, HDR + 0xA4, 'ii', nseq, 0x100)
+    wr(u, HDR + 0xAC, 'ii', 1, 0x900); u.mem_write(HDR + 0x900, rnd(r, 0x68)); wr(u, HDR + 0x900 + 0x64, 'i', ANIM - HDR)
+    for i in range(nseq):
+        a = HDR + 0x100 + 0xB0 * i; seqdesc(r, u, a)
+        wr(u, a + 0x48, 'i', r.randrange(max(nb, 1)))
+        wr(u, a + 0x78, 'ii', r.choice([1, 2, 4, 4]), 0)
+        wr(u, a + 0x9C, 'i', 0)
+    return nseq
+def _bones(r, u):
+    entity(r, u); nb = r.randrange(0, 6); studiohdr(r, u, nb)
+    # 4 blends x nb bones of animations: copy the first set
+    u.mem_write(ANIM + 12 * nb, bytes(u.mem_read(ANIM, 12 * nb)) * 3)
+    for k in range(1, 4):
+        for i in range(nb):
+            offs = struct.unpack('<6H', u.mem_read(ANIM + 12 * i, 12))
+            wr(u, ANIM + 12 * (k * nb + i), '6H', *[o - 12 * k * nb if o else 0 for o in offs])
+    for i in range(nb):
+        if r.random() < 0.3: u.mem_write(HDR + 0x1000 + 0x70 * i, b'Bip01 Spine\0')
+    nseq = studioseqs(r, u, nb)
+    wr(u, ENT + 0x203, 'B', r.choice([0, nseq - 1, nseq, 77]))
+    wr(u, ENT + 0x680, 'B', r.randrange(256)); wr(u, ENT + 0x25D, '4B', *rnd(r, 4)); wr(u, ENT + 0x6B4, '4B', *rnd(r, 4))
+    wr(u, ENT + 0x68C, 'f', r.choice([0.0, struct.unpack('<d', u.mem_read(CLTIME, 8))[0] - r.uniform(0, 0.3)]))
+    wr(u, ENT + 0x6AC, 'if', r.choice([0, nseq - 1, nseq, 0]), r.uniform(-1, 40))
+    wr(u, 0x4D2F64, 'I', SCRATCH + 0x5F000)
+    if r.random() < 0.5:
+        wr(u, 0x4C2F30, 'I', PINFO); u.mem_write(PINFO, rnd(r, 0x24C))
+        wr(u, PINFO + 0x17C, 'if', r.choice([0, 1, nseq - 1, nseq, 9]), r.uniform(0, 40))
+    else: wr(u, 0x4C2F30, 'I', 0)
+    u.mem_write(ROTMAT, struct.pack('<12f', *[r.uniform(-1, 1) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12)]))
+    s = Stubs(u); s.add(0x03B2A0, ['ecx', 'eax'])
+    return []
+CASES += [dict(orig=0x08CB50, new='R_StudioSetupBonesClient', args=_bones,
+               out=[(BONEXF, 48 * 6, 'bytes'), (0x6A0820, 48 * 6, 'bytes'), (ENT + 0x1FE, 0x74C - 0x1FE, 'bytes'), (PINFO, 0x200, 'bytes'), logout(8)], n=N)]

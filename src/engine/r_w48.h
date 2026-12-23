@@ -13,6 +13,24 @@ GLOBAL(int, r_dointerp);                    /* 378AC4 (w26.h) */
 #define STUDIO_LZ 0x100
 #define STUDIO_LOOPING 1
 
+int strcmp(const char *a, const char *b);
+void R_StudioFxTransform(byte *ent, float transform[3][4]);  /* 03B2A0 (ecx = ent, eax = transform; cl_tent_w41.c) */
+GLOBAL(model_t *, r_model);                 /* 4D2F64: the model being drawn (m_pRenderModel) */
+typedef struct { byte _x0[0x17C]; int gaitsequence; float gaitframe; } w48_player_info_t;   /* player_info_t, 0x24C */
+GLOBAL(w48_player_info_t *, r_playerinfo);  /* 4C2F30: m_pPlayerInfo (NULL but for players) */
+GLOBAL(matrix3x4_t, lighttransform[MAXSTUDIOBONES]);   /* 6A0820 */
+/* R_StudioSetupBones' static bone sets */
+GLOBAL(vec3_t, sb_pos[MAXSTUDIOBONES]);     /* 4A42A0 */
+GLOBAL(vec4_t, sb_q[MAXSTUDIOBONES]);       /* 4C1D28 */
+GLOBAL(vec3_t, sb_pos2[MAXSTUDIOBONES]);    /* 4D3768 */
+GLOBAL(vec4_t, sb_q2[MAXSTUDIOBONES]);      /* 4DAD68 */
+GLOBAL(vec3_t, sb_pos3[MAXSTUDIOBONES]);    /* 4C2F38 */
+GLOBAL(vec4_t, sb_q3[MAXSTUDIOBONES]);      /* 4D2F68 */
+GLOBAL(vec3_t, sb_pos4[MAXSTUDIOBONES]);    /* 4C0CD8 */
+GLOBAL(vec4_t, sb_q4[MAXSTUDIOBONES]);      /* 4C2528 */
+GLOBAL(vec3_t, sb_pos1b[MAXSTUDIOBONES]);   /* 49F698 */
+GLOBAL(vec4_t, sb_q1b[MAXSTUDIOBONES]);     /* 4BEAD8 */
+
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
 xreal R_StudioEstimateInterpolant(void);                     /* 08C7A0 */
@@ -20,4 +38,5 @@ void R_StudioCalcRotations(float (*pos)[3], float (*q)[4], mstudioseqdesc_t *pse
                            float f);                         /* 08C800 (eax = panim) */
 xreal R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);     /* 08C9F0 (ecx = pseqdesc) */
 xreal CL_StudioEstimateFrame(cl_entity_t *ent);              /* 08CAF0 (eax = ent) */
+void R_StudioSetupBonesClient(void);                         /* 08CB50 */
 #endif
