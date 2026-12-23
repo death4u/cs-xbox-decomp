@@ -43,6 +43,26 @@ GLOBAL(msurface_t *, warpface);             /* 6CE180 */
 glpoly_t *AllocGLPoly(int numverts);                /* 0B34E0: a glpoly_t (0x14) and its vertices on the hunk */
 double floor(double x);
 
+/* ---- screen (gl_screen.c; Xbox: the texts are wide strings localised by the UI) ---- */
+typedef unsigned short wchar16;
+GLOBAL(char, scr_centerstring[128]);        /* 551CD8 */
+GLOBAL(float, scr_centertime_start);        /* 6CE28C */
+GLOBAL(float, scr_centertime_off);          /* 6CE280 */
+GLOBAL(float, scr_centertime_value);        /* 37768C: scr_centertime.value */
+GLOBAL(const wchar16 *, scr_centerstringW); /* 551CC4: the localised centre text */
+GLOBAL(const wchar16 *, scr_centerstringW_prev);   /* 551CC8: the one before it, kept while they differ */
+GLOBAL(wchar16, ui_radioName[32]);          /* 6CE3E0 */
+GLOBAL(wchar16, ui_radioText[64]);          /* 6CE460 */
+GLOBAL(float, ui_radioTime);                /* 551CCC */
+GLOBAL(wchar16, ui_chatName[32]);           /* 6CE420 */
+GLOBAL(wchar16, ui_chatText[112]);          /* 6CE300 */
+GLOBAL(float, ui_chatTime);                 /* 551CD0 */
+const wchar16 *UI_Localize(const char *text);       /* 0BB6A0 (ebx = text; second chat) */
+const wchar16 *UI_LocalizeText(const char *text);   /* 0BA690 (second chat) */
+wchar16 *wcscpy(wchar16 *to, const wchar16 *from);  /* 22D3B4 (CRT, 16-bit) */
+int wcscmp(const wchar16 *a, const wchar16 *b);     /* 22D382 (CRT, 16-bit) */
+char *strncpy(char *d, const char *s, unsigned n);
+
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
 void *memcpy(void *d, const void *s, unsigned n);
 
@@ -51,6 +71,9 @@ void R_AddDynamicLights(msurface_t *surf);
 void BoundPoly(int numverts, float *verts, vec3_t mins, vec3_t maxs);
 void SubdividePolygon(int numverts, float *verts);
 void GL_SubdivideSurface(msurface_t *fa);
+void SCR_CenterPrint(const char *str);
+void UI_SetRadioText(const char *name, const char *text);
+void UI_SetChatText(const char *name, const char *text);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);
