@@ -12,6 +12,8 @@
 #undef EntityPatchWrite
 #undef EntryInTable
 #undef FileCopy
+#undef HPAK_AddToQueue
+#undef HPAK_FindResource
 #undef Host_AutoSave_f
 #undef Host_FindRecentSave
 #undef Host_Load

@@ -119,6 +119,31 @@ void Cvar_SetValue(const char *name, float value);         /* 0421F0 */
 int rename(const char *from, const char *to);
 int sprintf(char *b, const char *fmt, ...);
 
+/* hashpak.c */
+typedef struct w34_resource_s {     /* resource_t (0x88) */
+    char szFileName[64];
+    int type, nIndex, nDownloadSize;   /* +40, +44, +48 */
+    byte ucFlags;                   /* +4C */
+    byte rgucMD5_hash[16];          /* +4D */
+    byte playernum;                 /* +5D */
+    byte rguc_reserved[32];         /* +5E */
+    struct w34_resource_s *pNext, *pPrev;   /* +80, +84 */
+} w34_resource_t;
+_Static_assert(sizeof(w34_resource_t) == 0x88, "w34 resource");
+typedef struct { w34_resource_t resource; int nOffset, nFileLength; } w34_hpakentry_t;   /* hash_pack_entry_t (0x90) */
+typedef struct { int nEntries; w34_hpakentry_t *p_rgEntries; } w34_hpakdir_t;          /* hash_pack_directory_t */
+typedef struct w34_hpakqueue_s {    /* hash_pack_queue_t (0x98) */
+    char *pakname;                  /* +00 */
+    w34_resource_t resource;        /* +04 */
+    int datasize;                   /* +8C */
+    void *data;                     /* +90 */
+    struct w34_hpakqueue_s *next;   /* +94 */
+} w34_hpakqueue_t;
+_Static_assert(sizeof(w34_hpakqueue_t) == 0x98, "w34 hpak queue");
+GLOBAL(void *, hash_pak_queue);                            /* 551D70 */
+int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry);   /* 059490 (eax = pDir, edx = hash) */
+void HPAK_AddToQueue(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 059500 (eax = pakname) */
+
 /* host_cmd.c: the save game code (w32.h declared some of these under its test redirect) */
 void *SaveGamestate(void);                                 /* 061680 */
 void SaveExit(void *pSaveData);                            /* 060CE0 (esi = pSaveData) */
