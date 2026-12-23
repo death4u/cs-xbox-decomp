@@ -323,9 +323,9 @@ void CMiniMem_ProcessAll(CMiniMem *self)
             block = block->next;
     }
     qsort(self->m_pVisibleParticles, self->m_iParticlesDrawn, sizeof(CBaseParticle *), CompareParticleDistance);
-    memcpy(world, D3D__pDevice->m_Transform[D3DTS_WORLD], sizeof(D3DMATRIX));
-    memcpy(view, D3D__pDevice->m_Transform[D3DTS_VIEW], sizeof(D3DMATRIX));
-    memcpy(g_ParticleProjection, D3D__pDevice->m_Transform[D3DTS_PROJECTION], sizeof(D3DMATRIX));
+    memcpy(world, DEVICE_TRANSFORM(D3DTS_WORLD), sizeof(D3DMATRIX));
+    memcpy(view, DEVICE_TRANSFORM(D3DTS_VIEW), sizeof(D3DMATRIX));
+    memcpy(g_ParticleProjection, DEVICE_TRANSFORM(D3DTS_PROJECTION), sizeof(D3DMATRIX));
     D3DXMatrixMultiply(g_ParticleWorldView, world, view);
     g_flParticleArea = 0;
     D3DDevice_SetRenderState_Simple(0x4033C, D3DCMP_GREATER);

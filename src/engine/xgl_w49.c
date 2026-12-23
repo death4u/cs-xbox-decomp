@@ -172,7 +172,6 @@ done:
 int XGL_CreateContext(int dc)
 {
     int i;
-    char *dev;
 
     xgl_dc = dc;
     xgl_context3A[0] = 0x3A;
@@ -210,10 +209,9 @@ int XGL_CreateContext(int dc)
         t->addressU = D3DTADDRESS_WRAP;
         t->addressV = D3DTADDRESS_WRAP;
     }
-    dev = D3D__pDevice;
     D3D__DirtyFlags |= 0xFF0200;
-    memcpy(XGL_DEVICE_VIEW(dev), xgl_identityMatrix, 64);
-    memcpy(XGL_DEVICE_WORLD(dev), xgl_identityMatrix, 64);
+    memcpy(D3DDevice_TransformPtr_X(D3DTS_VIEW), xgl_identityMatrix, 64);
+    memcpy(D3DDevice_TransformPtr_X(D3DTS_WORLD), xgl_identityMatrix, 64);
     D3DDevice_SetTransform(D3DTS_PROJECTION, xgl_identityMatrix);
     memcpy(&xgl_renderStateCache[1], &D3D__RenderState[1], 0xFF * 4);
     memcpy(&xgl_textureStateCache[0][1], &D3D__TextureState[0][1], 0x17 * 4);
@@ -228,7 +226,7 @@ int XGL_CreateContext(int dc)
         XGL_SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
     XGL_SetRenderState(D3DRS_0x66, 0);
     xgl_savedViewport = malloc(0x18);
-    memcpy(xgl_savedViewport, XGL_DEVICE_VIEWPORT(D3D__pDevice), 0x18);
+    memcpy(xgl_savedViewport, D3DDevice_ViewportPtr_X(), 0x18);
     return 1;
 }
 

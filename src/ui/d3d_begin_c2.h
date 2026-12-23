@@ -8,30 +8,7 @@ enum { D3DPT_QUADLIST = 8, D3DVSDE_DIFFUSE = 3, D3DDEVICE_IN_BEGIN = 0x800 };
 void D3D_LazySetState(void);
 void D3DDevice_SetVertexDataColor(int vertexRegister, unsigned color);
 void D3DDevice_End(void);
-static inline DWORD *D3D_ReservePushBuffer(void)
-{
-    DWORD *put = D3D__pDevice->m_pPut;
-    if (put >= D3D__pDevice->m_pThreshold) put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-    return put;
-}
-static inline void D3DDevice_Begin(int primitive)
-{
-    DWORD *put;
-    D3D_LazySetState();
-    put = D3D_ReservePushBuffer();
-    put[0] = NV_SET_BEGIN_END;
-    put[1] = primitive;
-    D3D__pDevice->m_pPut = put + 2;
-    D3D__pDevice->m_Flags |= D3DDEVICE_IN_BEGIN;
-}
-static inline void D3DDevice_SetVertex4f(float a, float b, float c, float d)
-{
-    DWORD *put = D3D_ReservePushBuffer();
-    put[0] = NV_SET_VERTEX4F;
-    ((float *)put)[1] = a;
-    ((float *)put)[2] = b;
-    ((float *)put)[3] = c;
-    ((float *)put)[4] = d;
-    D3D__pDevice->m_pPut = put + 5;
-}
+#include "inline_d3d.h"
+static inline void D3DDevice_Begin(int primitive) { D3DDevice_Begin_X(primitive); }
+static inline void D3DDevice_SetVertex4f(float a, float b, float c, float d) { D3DDevice_SetVertexData4f_X(D3DVSDE_VERTEX, a, b, c, d); }
 #endif

@@ -3,6 +3,7 @@
 #include "d3d8_xbox_c2.h"
 #include "stl_w12.h"
 #include "vid_d3d_c2.h"
+#include "inline_d3d.h"
 #define D3D__TextureState0 ((DWORD *)D3D__TextureState)
 
 typedef struct { float x, y, z, rhw, u, v; } quadvertex_t;
@@ -106,9 +107,7 @@ void VID_InitD3D(void)
 /* the GPU has not reached the fence yet */
 static inline int FencePending(DWORD fence)
 {
-    D3DDevice *device = D3D__pDevice;
-    DWORD gpuTime = *device->m_pGpuTime;
-    return device->m_CpuTime - fence < device->m_CpuTime - gpuTime;
+    return D3DDevice_IsFencePending_X(fence);
 }
 
 /* 0ACFE0: Sys_VID_FlipScreen (shows the frame; keeps the GPU at most two frames behind) */

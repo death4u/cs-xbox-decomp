@@ -43,7 +43,6 @@ PROVIDE(cl_funcs_DrawNormalTriangles = 0x7D6CF8);
 PROVIDE(oldtarget = 0x3729B8);
 PROVIDE(cnttextures = 0x372A28);
 PROVIDE(qglSelectTextureSGIS = 0x5519AC);
-PROVIDE(D3D__RenderState_ZWRITEENABLE = 0x3170F8);
 PROVIDE(c_brush_polys = 0x6E8824);
 PROVIDE(r_worldentity_model = 0x6E872C);
 PROVIDE(g_frameTimer = 0x552D08);

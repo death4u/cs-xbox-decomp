@@ -1,15 +1,12 @@
 /* detail_w50.c - DetailTexture.cpp (agent w50): binding the detail texture of a world texture on stage 2 */
 #include "detail_w50.h"
+#include "inline_d3d.h"
 
 /* the XDK's inline D3DDevice_SetVertexData2f(D3DVSDE_TEXCOORD2, s, t): one NV2A method into the push buffer.
  * The GXM layer replaces this (a per-vertex attribute of the immediate-mode vertex). */
 void XGL_PushTexCoord2(float s, float t)
 {
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_TEXCOORD2_2F;
-    ((float *)put)[1] = s;
-    ((float *)put)[2] = t;
-    XGL_PushDone(put + 3);
+    D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD2, s, t);   /* NV097_SET_TEXCOORD2_2F */
 }
 
 /* 014340: DT_SetTextureCoordinates - the detail texture coordinate of the next vertex (R_RenderBrushPoly) */
@@ -46,7 +43,7 @@ void DT_EnableTextureStage(void)
 static void DT_SetTextureMatrix(float scaleS, float scaleT)
 {
     float m[16] = { 0 };
-    float *dst = D3DDEVICE_TRANSFORM(D3D__pDevice, D3DTS_TEXTURE2);
+    float *dst = D3DDevice_TransformPtr_X(D3DTS_TEXTURE2);
     int i;
     m[0] = scaleS;
     m[5] = scaleT;
@@ -96,12 +93,12 @@ int DT_BindDetailTexture(int texnum)
     int found;
     if (g_detailTextureLast == texnum) {
         /* D3DDevice_GetTexture(2) inline (AddRef), then Release */
-        DWORD *t = D3DDEVICE_TEXTURE(D3D__pDevice, 2);
+        DWORD *t = (DWORD *)D3DDevice_PeekTexture_X(2);
         if (t) {
             if (!(*t & 0xFFFF) && (*t & 0x70000) == 0x50000 && t[5]) D3DResource_AddRef((void *)t[5]);
             (*t)++;
         }
-        t = D3DDEVICE_TEXTURE(D3D__pDevice, 2);
+        t = (DWORD *)D3DDevice_PeekTexture_X(2);
         if (t) {
             D3DResource_Release(t);
             return 1;

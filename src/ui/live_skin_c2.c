@@ -1,5 +1,6 @@
 /* live_skin_c2.c - the drawing plug-in for the ready-made screens of Xbox Live: see live_skin_c2.h */
 #include "live_skin_c2.h"
+#include "inline_d3d.h"
 
 /* --- drawing: four corners written straight into the push buffer of the GPU */
 
@@ -16,43 +17,9 @@ GLOBAL(D3DResource *, g_pGammaTable);        /* 552054 */
 GLOBAL(byte, g_bGammaShader);                /* 552058 */
 GLOBAL(byte, g_bFrontEnd);                   /* 5619C8 */
 
-static inline DWORD *PushBuffer_Reserve(void)
-{
-    DWORD *put = D3D__pDevice->m_pPut;
-    if (put >= D3D__pDevice->m_pThreshold) put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-    return put;
-}
-
-static inline void D3DDevice_Begin_(int primitive)
-{
-    DWORD *put;
-    D3D_LazySetState();
-    put = PushBuffer_Reserve();
-    put[0] = NV097_SET_BEGIN_END;
-    put[1] = primitive;
-    D3D__pDevice->m_pPut = put + 2;
-    D3D__pDevice->m_Flags |= D3DFLAG_IN_BEGIN;
-}
-
-static inline void D3DDevice_TexCoord(float u, float v)
-{
-    DWORD *put = PushBuffer_Reserve();
-    put[0] = NV097_SET_TEXCOORD0_2F;
-    ((float *)put)[1] = u;
-    ((float *)put)[2] = v;
-    D3D__pDevice->m_pPut = put + 3;
-}
-
-static inline void D3DDevice_Vertex(float x, float y, float z, float rhw)
-{
-    DWORD *put = PushBuffer_Reserve();
-    put[0] = NV097_SET_VERTEX4F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    ((float *)put)[3] = z;
-    ((float *)put)[4] = rhw;
-    D3D__pDevice->m_pPut = put + 5;
-}
+static inline void D3DDevice_Begin_(int primitive) { D3DDevice_Begin_X(primitive); }
+static inline void D3DDevice_TexCoord(float u, float v) { D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD0, u, v); }
+static inline void D3DDevice_Vertex(float x, float y, float z, float rhw) { D3DDevice_SetVertexData4f_X(D3DVSDE_VERTEX, x, y, z, rhw); }
 
 /* stages 1 and 2 hold the table */
 static inline void SetGammaTextures(void)
@@ -642,10 +609,9 @@ void D3DDevice_SetScreenSpaceOffset(float x, float y);
 void D3DDevice_SetRenderState_TwoSidedLighting(int value); void D3DDevice_SetRenderState_VertexBlend(int value); void D3DDevice_SetRenderState_NormalizeNormals(int value);
 void D3DDevice_SetRenderState_EdgeAntiAlias(int value); void D3DDevice_SetRenderState_MultiSampleMode(int value); void D3DDevice_SetRenderState_Dxt1NoiseEnable(int value);
 void D3DDevice_SetTextureState_TexCoordIndex(int stage, int value);
-#define DEVICE_FIELD(type, offset) (*(type *)((byte *)D3D__pDevice + (offset)))
-#define DEVICE_DEPTHSTENCIL DEVICE_FIELD(D3DResource *, 0x1A08)
-#define DEVICE_PRESENTFLAGS DEVICE_FIELD(DWORD, 0x1DDC)
-#define DEVICE_ODDFIELD DEVICE_FIELD(int, 0x1DF8)
+#define DEVICE_DEPTHSTENCIL ((D3DResource *)D3DDevice_PeekDepthStencil_X())
+#define DEVICE_PRESENTFLAGS D3DDevice_GetPresentFlags_X()
+#define DEVICE_ODDFIELD D3DDevice_GetOddField_X()
 enum { PRESENT_INTERLACED = 0x1200000 };
 
 static inline void SetSimpleState(int state, int method, int value)
