@@ -939,7 +939,7 @@
 0C8230 CStopwatch_Construct v c esi:p:self
 0C8260 CStopwatch_Start v c esi:p:self
 0C82E0 CStopwatch_GetSeconds f c esi:p:self
-19EAB0 Demo_WriteBuffer v c ecx:i:type s:i:size edx:p:buffer
+19EAB0 ClientDemo_WriteBuffer v c ecx:i:type s:i:size edx:p:buffer
 19EB20 Demo_ReadBuffer v c s:i:size s:p:buffer
 19EBA0 V_CalcBob f c edi:p:pparams
 19ECC0 V_CalcRoll f c s:f:pitch s:f:yaw s:f:roll s:f:vx s:f:vy s:f:vz s:f:rollangle s:f:rollspeed

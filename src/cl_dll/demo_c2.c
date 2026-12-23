@@ -14,8 +14,8 @@ typedef struct {
     } u;
 } demo_buffer_t;
 
-/* 19EAB0: Demo_WriteBuffer (write some data to the demo stream) */
-void Demo_WriteBuffer(int type, int size, const byte *buffer)
+/* 19EAB0: ClientDemo_WriteBuffer (Demo_WriteBuffer of the client DLL; the engine has a function of the same name) */
+void ClientDemo_WriteBuffer(int type, int size, const byte *buffer)
 {
     struct { int type; byte data[32 * 1024]; } buf;
     buf.type = type;

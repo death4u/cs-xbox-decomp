@@ -8,5 +8,5 @@ def _w(e):
 def _r(e):
     cl(e); b = e.alloc(64); e.wi(b, e.r.choice([0, 0, 1, 2, -1])); e.wi(b + 4, e.r.choice([0, 1, 7]), e.r.randrange(100)); e.f(b + 12, *vec(e), *vec(e))
     e.wi(SNIPER, 5, 6); e.f(ANGLES, 1, 2, 3, 4, 5, 6, 7); return [36, b]
-CASES = [case('Demo_WriteBuffer', _w, n=60), case('Demo_ReadBuffer', _r, n=80)]
+CASES = [case('ClientDemo_WriteBuffer', _w, n=60), case('Demo_ReadBuffer', _r, n=80)]
 size(a19EB20=0x72)

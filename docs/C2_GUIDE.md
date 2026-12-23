@@ -69,3 +69,19 @@ faster than one by one). Big functions count too: do not skip them, only defer t
 `git add -A && git -c user.name=agent -c user.email=agent@local commit -qm "c2-N: ..."`. The machine has 2 cores shared by 4 agents: keep n=200 or less, run only
 your own test files, and do not print large outputs. Keep going until your context is nearly used up; do not stop early to ask. Final report
 (short): functions done (count, address range), left out or untested with reasons, bugs in shared files, next address to continue from.
+
+## Round 2 (0x0D0000-0x100000 and 0x190000-0x1FE800: front end, client DLL)
+- master and chat2 share this tree now. `git grep "/\* ADDR:"` before starting any address; weapons 0x1BD000-0x1CC350, HUD weapon selection
+  0x1ABF30-0x1AC6E0, player movement 0x1A1040-0x1A5B20, 0x1B7B20-0x1B7BA0, 0x1B7140 and SXWad 0x1FB9F0-0x1FD9E0 are done (tests in the main chat's
+  own style, sources without the _c2 suffix).
+- Read the last sections of docs/AGENT_BRIEF.md: library calls (0x1FE800+ = XAPI/CRT: call by native name, src/platform/xapi/xapi.h,
+  docs/xapi_names.tsv; never decompile), test isolation (automatic for *_c2 files: NAME is redirected to the original through c2o_NAME when the main
+  chat has decompiled it; so a function of yours must never have the name of a function in a non-_c2 file: the build then reports a multiple
+  definition; pick a distinct name).
+- .ld files: only `PROVIDE(NAME = 0xADDR);`, one per line, one name per address, one address per name. `git grep 0xADDR -- 'src/test/*.ld'` first.
+- Never cast a va_list to void *; use VA_AS_PTR(ap) from src/dlls/filesystem/fs_base_c2.h.
+- Folders: src/ui (front end, VGUI), src/cl_dll (client DLL). Existing headers to build on: src/ui/*_c2.h (VGUI Panel, Label ... with vtables),
+  src/cl_dll/cl_dll_c2.h, studio_c2.h, hl_weapons, input; tests/ui21lib.py (VGUI objects), tests/clc23.py (fake client engine).
+- What the project knows about the front end is in the project doc claude/xbox-frontend.md (Projects tool, project_read), also
+  claude/xbox-controls-buymenu.md.
+- Entries that turn out to be tails or catch blocks go into docs/fragments_c2.tsv with the evidence, after checking they are covered.
