@@ -61,4 +61,9 @@ typedef void (FS_THISCALL *fs_removefn_t)(IFileSystem *fs, const char *name, con
 #define FS_FileExists(n) ((fs_existsfn_t)((void *const *)g_pFileSystem->vtbl)[0x20 / 4])(g_pFileSystem, n)
 #define FS_RemoveFile(n, p) ((fs_removefn_t)((void *const *)g_pFileSystem->vtbl)[0x18 / 4])(g_pFileSystem, n, p)
 void CL_Shutdown(void);
+/* the Xbox Live session check */
+GLOBAL(byte, cl_liveVerifyPending);       /* 5518A8: set while the server's Live verification is pending */
+GLOBAL(int, g_liveState);                 /* 4E50B8: 7 = verified, 8 = still verifying */
+void CL_LiveSessionEnd(int reason);       /* 0B24E0 (ecx = reason) */
+void CL_CheckServerVerification(void);
 #endif

@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef CL_AllocDlight
 #undef CL_AllocElight
+#undef CL_CheckServerVerification
 #undef CL_ComputeClientInterpAmount
 #undef CL_ComputePacketLoss
 #undef CL_DecayLights
@@ -9,6 +10,8 @@
 #undef CL_HudMessage
 #undef CL_InitPlayerHulls
 #undef CL_Shutdown
+#undef CL_LiveSessionEnd
+#define CL_LiveSessionEnd w19o_CL_LiveSessionEnd
 #undef Cvar_FindVar
 #define Cvar_FindVar w19o_Cvar_FindVar
 #undef Cvar_DirectSet

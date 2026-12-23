@@ -16,3 +16,5 @@ w19o_NET_FreeList551E0C = 0x067C40;
 w19o_NET_FreeList551E10 = 0x067C70;
 cl_551FF8 = 0x551FF8;
 cl_funcs_pGetHullBounds = 0x7D6D20;
+cl_liveVerifyPending = 0x5518A8;
+g_liveState = 0x4E50B8;

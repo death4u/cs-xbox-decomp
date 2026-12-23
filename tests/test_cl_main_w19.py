@@ -95,3 +95,9 @@ CASES += [
     dict(orig=0x02B910, new='CL_InitPlayerHulls', args=hulls, out=PRINTOUT + [(0x378890, 0x60, 'bytes')], n=50),
 ]
 for _c in CASES[-3:]: _c['args'] = _fresh(_c['args'])
+from w5util import patch_reglog
+def verify(r, u):
+    patch_printf(u); u.mem_write(0x5518A8, bytes([r.choice([0, 1, 1])])); u.mem_write(0x4E50B8, I(r.choice([7, 8, 0, 3])))
+    patch_reglog(u, 0x0B24E0, 0, 'ecx'); patch_reglog(u, 0x028F20, 0)
+    return []
+CASES += [dict(orig=0x0297D0, new='CL_CheckServerVerification', args=_fresh(verify), out=PRINTOUT + [(0x5518A8, 1, 'bytes')], n=60)]

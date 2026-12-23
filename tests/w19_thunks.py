@@ -7,6 +7,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('CL_LiveSessionEnd', 0x0B24E0, ['ecx'], False),
 ]
 CDECL = ['Cvar_FindVar', 'Cvar_DirectSet', 'va', 'Con_Printf', 'DispatchDirectUserMsg', 'CL_FreeEventHooks', 'NET_FreeList551E0C', 'NET_FreeList551E10']
 if __name__ == '__main__':

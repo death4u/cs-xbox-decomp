@@ -228,3 +228,21 @@ void CL_InitPlayerHulls(void)
             return;
     }
 }
+
+/* 0297D0: CL_CheckServerVerification - (Xbox Live) once the server's verification ends: verified closes the
+ * pending session state, anything but "still verifying" is a failure that disconnects */
+void CL_CheckServerVerification(void)
+{
+    char msg[36] = "Error! Server verification failed.\n";
+    if (!cl_liveVerifyPending)
+        return;
+    if (g_liveState == 7) {
+        CL_LiveSessionEnd(0);
+        return;
+    }
+    if (g_liveState == 8)
+        return;
+    Con_Printf(msg);
+    cl_liveVerifyPending = 0;
+    CL_Disconnect();
+}
