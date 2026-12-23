@@ -12,24 +12,20 @@
 #define D3DDevice_SetRenderState_Simple w25o_D3DDevice_SetRenderState_Simple
 #undef Timer_GetSeconds
 #define Timer_GetSeconds w25o_Timer_GetSeconds
+#undef R_AddTEntity
+#define R_AddTEntity w25o_R_AddTEntity
 #undef D3D_UpdateViewProjInverse
 #define D3D_UpdateViewProjInverse w25o_D3D_UpdateViewProjInverse
 #undef R_SetupFrame
 #define R_SetupFrame w25o_R_SetupFrame
 #undef R_SetFrustum
 #define R_SetFrustum w25o_R_SetFrustum
-#undef R_MarkLeaves
-#define R_MarkLeaves w25o_R_MarkLeaves
-#undef R_DrawWorld
-#define R_DrawWorld w25o_R_DrawWorld
 #undef R_RenderFinalFog
 #define R_RenderFinalFog w25o_R_RenderFinalFog
 #undef R_DrawTEntitiesOnList
 #define R_DrawTEntitiesOnList w25o_R_DrawTEntitiesOnList
 #undef R_RenderDlights
 #define R_RenderDlights w25o_R_RenderDlights
-#undef R_DrawParticles
-#define R_DrawParticles w25o_R_DrawParticles
 #undef R_Clear
 #define R_Clear w25o_R_Clear
 #ifndef W25_DEFINES_R_SetupGL
@@ -55,5 +51,25 @@
 #ifndef W25_DEFINES_R_RenderScene
 #undef R_RenderScene
 #define R_RenderScene w25o_R_RenderScene
+#endif
+#ifndef W25_DEFINES_R_DrawSpriteModel
+#undef R_DrawSpriteModel
+#define R_DrawSpriteModel w25o_R_DrawSpriteModel
+#endif
+#ifndef W25_DEFINES_R_DrawBrushModel
+#undef R_DrawBrushModel
+#define R_DrawBrushModel w25o_R_DrawBrushModel
+#endif
+#ifndef W25_DEFINES_R_DrawParticles
+#undef R_DrawParticles
+#define R_DrawParticles w25o_R_DrawParticles
+#endif
+#ifndef W25_DEFINES_R_DrawWorld
+#undef R_DrawWorld
+#define R_DrawWorld w25o_R_DrawWorld
+#endif
+#ifndef W25_DEFINES_R_MarkLeaves
+#undef R_MarkLeaves
+#define R_MarkLeaves w25o_R_MarkLeaves
 #endif
 #endif

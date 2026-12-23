@@ -65,12 +65,38 @@ GLOBAL(byte, g_frameTimer[0x1C]);           /* 552D08: a performance-counter tim
 GLOBAL(float, g_frameTimerRate);            /* 371184 */
 GLOBAL(int, r_frameSeq17);                  /* 55182C: elapsed time * rate, mod 17 */
 
+#define MAX_VISEDICTS 512
+GLOBAL(int, cl_numvisedicts);               /* 749D20 */
+GLOBAL(cl_entity_t *, g_worldEntities[MAX_VISEDICTS]);   /* 785BC0: cl_visedicts */
+GLOBAL(cl_entity_t *, r_currententity);     /* 6E7FA4: currententity */
+GLOBAL(cl_entity_t *, cl_entities);         /* 551890 */
+GLOBAL(int, cl_parsecount);                 /* 74A060 */
+GLOBAL(int, cl_update_backup);              /* 371CF0 */
+GLOBAL(byte, cl_frames[]);                  /* 74A2A0: frame_t (0x1B60 each), playerstate[] (entity_state_t) at +0x18 */
+#define CL_FRAME_SIZE 0x1B60
+#define CL_FRAME_PLAYERSTATE 0x18
+typedef struct {
+    int version;
+    int (*StudioDrawModel)(int flags);
+    int (*StudioDrawPlayer)(int flags, entity_state_t *pplayer);
+} r_studio_interface_t;
+GLOBAL(r_studio_interface_t *, pStudioAPI); /* 378C90: the client DLL's studio renderer */
+GLOBAL(float, r_blend);                     /* 69DFA0 */
+GLOBAL(vec3_t, r_entorigin);                /* 6E8770 */
+#define kRenderNormal 0
+#define MOVETYPE_FOLLOW 12
+#define STUDIO_RENDER 1
+#define STUDIO_EVENTS 2
+
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
 void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range: D3D device's view x projection, inverted, into 553160) */
 
 void V_RefApplyOverview(void *refdef);           /* 033C10 (ecx = &r_refdef) */
 void R_MarkLeaves(void);                          /* 052380 */
+void R_AddTEntity(cl_entity_t *e);                /* 093340 (edi = e; second chat's range) */
+void R_DrawBrushModel(cl_entity_t *e);            /* 051900 */
+void R_DrawSpriteModel(cl_entity_t *e);           /* 04C570 */
 void R_DrawWorld(void);                           /* 0521B0 */
 void R_DrawEntitiesOnList(void);                  /* 04D0D0 */
 void R_DrawViewModel(void);                       /* 04D300 */

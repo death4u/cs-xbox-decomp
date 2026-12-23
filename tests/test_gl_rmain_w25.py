@@ -68,3 +68,40 @@ CASES += [
     dict(orig=0x04EC60, new='R_RenderScene', args=_scene, out=SCENEOUT, n=1500),
     dict(orig=0x04EF00, new='R_RenderView', args=_view, out=[(0x6E7FA8, 4, 'bytes'), (0x55182C, 4, 'bytes'), (0x6E8824, 4, 'bytes'), (0x6E7AD0, 4, 'bytes'), logout(0x20)], n=1500),
 ]
+ENTS = SCRATCH + 0x10000    # cl_entity_t 0x74C each
+CLENTS = SCRATCH + 0x20000  # cl_entities[] (8 of them, for the sprite attachments)
+MODELS = SCRATCH + 0x800    # model_t heads (type at +0x44), 0x50 apart
+HIST = SCRATCH + 0x300      # r_currententity at each call (stub fn)
+def histfn(uc, regs, esp):
+    n = struct.unpack('<I', uc.mem_read(HIST, 4))[0]
+    if n < 60: uc.mem_write(HIST + 4 + 4 * n, bytes(uc.mem_read(0x6E7FA4, 4)))
+    uc.mem_write(HIST, struct.pack('<I', n + 1))
+def visedicts(r, u, n):
+    u.mem_write(HIST, b'\0' * 0x100)
+    for k in range(4): wr(u, MODELS + 0x50 * k + 0x44, 'i', k)
+    idx = r.sample(range(1, 40), n)
+    for i in range(n):
+        e = ENTS + 0x74C * i
+        u.mem_write(e, bytes(r.randrange(256) for _ in range(0x74C)))
+        wr(u, e, 'ii', idx[i], r.choice([0, 0, 1]))
+        wr(u, e + 0x226, 'i', r.choice([0, 0, 0, 0, 2, 5]))
+        wr(u, e + 0x70C, 'I', MODELS + 0x50 * r.choice([0, 1, 1, 2, 3, 3]))
+        wr(u, e + 0x206, 'B', r.choice([0, 12, 12, 5]))
+        wr(u, e + 0x214, 'h', r.choice(idx + [0, 99]))
+        wr(u, e + 0x236, 'i', r.choice([0, 0, 1, 2, 3, 4])); wr(u, e + 0x210, 'h', r.randrange(8))
+        wr(u, 0x785BC0 + 4 * i, 'I', e)
+    wr(u, 0x749D20, 'i', n)
+    u.mem_write(CLENTS, bytes(r.randrange(256) for _ in range(0x74C * 8))); wr(u, 0x551890, 'I', CLENTS)
+def _entlist(r, u):
+    s = Stubs(u)
+    s.add(0x093340, ['edi'], fn=histfn); s.add(0x051900, ['s0'], fn=histfn); s.add(0x04C570, ['s0', 'f:'], fn=histfn)
+    s.add(PFAKE, ['s0'], fn=histfn); s.add(PFAKE + 0x10, ['s0', 's1'], fn=histfn)
+    wr(u, PFAKE + 0x100, 'III', 1, PFAKE, PFAKE + 0x10); wr(u, 0x378C90, 'I', PFAKE + 0x100)
+    wr(u, 0x3772A8 + 0xC, 'f', r.choice([1.0, 1.0, 1.0, 0.0]))
+    visedicts(r, u, r.randrange(0, 12))
+    wr(u, 0x74A060, 'i', r.randrange(1000)); wr(u, 0x371CF0, 'i', r.choice([16, 64, 30]))
+    wr(u, 0x69DFA0, 'f', 0.5)
+    return []
+CASES += [
+    dict(orig=0x04D0D0, new='R_DrawEntitiesOnList', args=_entlist, out=[(HIST, 0x100, 'bytes'), (0x69DFA0, 4, 'bytes'), (0x6E8770, 12, 'bytes'), (0x6E7FA4, 4, 'bytes'), logout(0x40)], n=1500),
+]

@@ -95,3 +95,64 @@ void R_SetupGL(void)
     InvertMatrix(gWorldToScreen, gScreenToWorld);
     D3D_UpdateViewProjInverse();
 }
+
+static entity_state_t *R_PlayerState(cl_entity_t *e)
+{
+    return (entity_state_t *)(cl_frames + (cl_parsecount % cl_update_backup) * CL_FRAME_SIZE + CL_FRAME_PLAYERSTATE)
+           + (e->index - 1);
+}
+
+/* 04D0D0: R_DrawEntitiesOnList: the solid entities (brush models, studio models through the client DLL; a model that
+ * follows another is drawn after it), translucent ones go to the sorted list; then the sprites */
+void R_DrawEntitiesOnList(void)
+{
+    int i, j;
+
+    if (r_drawentities.value == 0)
+        return;
+    for (i = 0; i < cl_numvisedicts; i++) {
+        r_currententity = g_worldEntities[i];
+        if (r_currententity->curstate.rendermode != kRenderNormal) {
+            R_AddTEntity(r_currententity);
+            continue;
+        }
+        switch (r_currententity->model->type) {
+        case mod_brush:
+            R_DrawBrushModel(r_currententity);
+            break;
+        case mod_studio:
+            if (r_currententity->player) {
+                pStudioAPI->StudioDrawPlayer(STUDIO_RENDER | STUDIO_EVENTS, R_PlayerState(r_currententity));
+            } else if (r_currententity->curstate.movetype == MOVETYPE_FOLLOW) {
+                for (j = 0; j < cl_numvisedicts; j++) {
+                    if (g_worldEntities[j]->index == r_currententity->curstate.aiment) {
+                        r_currententity = g_worldEntities[j];
+                        if (r_currententity->player)
+                            pStudioAPI->StudioDrawPlayer(0, R_PlayerState(r_currententity));
+                        else
+                            pStudioAPI->StudioDrawModel(0);
+                        r_currententity = g_worldEntities[i];
+                        pStudioAPI->StudioDrawModel(STUDIO_RENDER | STUDIO_EVENTS);
+                        break;
+                    }
+                }
+            } else {
+                pStudioAPI->StudioDrawModel(STUDIO_RENDER | STUDIO_EVENTS);
+            }
+            break;
+        }
+    }
+
+    r_blend = 1.0f;
+    for (i = 0; i < cl_numvisedicts; i++) {
+        r_currententity = g_worldEntities[i];
+        if (r_currententity->curstate.rendermode != kRenderNormal || r_currententity->model->type != mod_sprite)
+            continue;
+        if (r_currententity->curstate.body) {
+            VectorCopy(cl_entities[r_currententity->curstate.skin].attachment[r_currententity->curstate.body - 1], r_entorigin);
+        } else {
+            VectorCopy(r_currententity->origin, r_entorigin);
+        }
+        R_DrawSpriteModel(r_currententity);
+    }
+}
