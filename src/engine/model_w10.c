@@ -72,7 +72,6 @@ model_t *Mod_FindName(const char *name, int trackCRC)
     return mod;
 }
 
-#define IDSTUDIOHEADER 0x54534449   /* "IDST" */
 #define IDPOLYHEADER 0x4F504449     /* "IDPO" */
 
 /* 048F30: Mod_LoadModel */
@@ -723,4 +722,52 @@ void Mod_LoadSpriteModel(model_t *mod, void *buffer)
             pframetype = Mod_LoadSpriteGroup(pframetype + 1, &psprite->frames[i].frameptr, i);
     }
     mod->type = mod_sprite;
+}
+
+/* ===================== studio models ===================== */
+
+/* 0668A0: Mod_LoadStudioModel: the whole file goes into a cache block (up to the texture pixels when the textures
+ * are in the file); textures are uploaded from the file buffer first */
+void Mod_LoadStudioModel(model_t *mod, void *buffer)
+{
+    studiohdr_t *phdr = buffer, *pout;
+    mstudiotexture_t *ptexture;
+    memblock_t *block;
+    int i, total;
+    char name[256];
+    if (phdr->version != 10 && phdr->version != 11) {
+        Q_memset(phdr, 0, sizeof(studiohdr_t));
+        strcpy(phdr->name, "bogus");
+        phdr->length = sizeof(studiohdr_t);
+        phdr->texturedataindex = sizeof(studiohdr_t);
+    }
+    mod->type = mod_studio;
+    mod->flags = phdr->flags;
+    total = phdr->length;
+    if (phdr->textureindex) total = phdr->texturedataindex;
+    Cache_MakeRoom(total);
+    block = malloc(total + sizeof(memblock_t));
+    if (block) {
+        block->prev = 0;
+        block->next = 0;
+        block->size = total;
+        block->user = 0;
+    }
+    X_AddBlockToListTail(block, &mem_cachelist);
+    block->user = &mod->cache;
+    pout = (studiohdr_t *)(block + 1);
+    mod->cache.data = pout;
+    if (!pout) return;
+    if (phdr->textureindex) {
+        for (i = 0; i < phdr->numtextures; i++) {
+            ptexture = (mstudiotexture_t *)((byte *)phdr + phdr->textureindex) + i;
+            snprintf(name, sizeof(name), "%s%s", mod->name, ptexture->name);
+            ptexture->index = GL_LoadTexture(name, 3, ptexture->width, ptexture->height, (byte *)phdr + ptexture->index,
+                                             (ptexture->flags & STUDIO_NF_FLATSHADE) != 0, (ptexture->flags & STUDIO_NF_MASKED) != 0,
+                                             (byte *)phdr + ptexture->height * ptexture->width + ptexture->index, gl_texture_filter);
+        }
+    }
+    Q_memcpy(pout, phdr, total);   /* (inlined) */
+    pout->length = total;
+    if (Q_strncasecmp("models/v_", mod->name, 9)) R_StudioSetupViewModel(pout);
 }

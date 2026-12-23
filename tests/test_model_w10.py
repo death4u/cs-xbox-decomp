@@ -189,17 +189,19 @@ CASES += [
     dict(orig=0x04ABE0, new='Mod_LoadBrushModel', args=_brush, orig_regs={'ecx': 1}, out=BR_OUT, n=100, run=run),
 ]
 FSCFG = SCRATCH + 0x8F00
-def _loadmodel(r, u, nerr=1):
+def _loadmodel(r, u, nerr=0):
     s = _world(r, u, nerr); wr(u, 0x438C28, 'I', sym('w10_test_fs'))
     s.add(0x0C9080, ['s0'], eax=r.choice([0, 0, AUX + 0x500]))
     tmp = SCRATCH + 0x50000; s.add(0x0C8FA0, ['s0'], eax=r.choice([tmp, tmp, tmp, 0]))
-    s.add(0x04B2E0, ['s0', 's1']); s.add(0x0668A0, ['s0', 's1'])
+    s.add(0x0C89E0, ['s0']); s.add(0x1948C0, ['s0']); s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*16', 's8'], eax=7)
     i = r.randrange(0, 4); m = G_MOD_KNOWN + 0x188 * i
     u.mem_write(m, b'\0' * 0x188); u.mem_write(m, r.choice([b'models/x.mdl', b'sprites/y.spr', b'maps/z.bsp']) + b'\0')
     wr(u, m + 0x40, 'ii', r.randrange(4), r.randrange(4)); wr(u, G_MOD_NUMKNOWN, 'i', 4)
     wr(u, G_MOD_INFO + 12 * i, 'iiI', r.choice([0, 1]), r.choice([0, 1]), r.choice([0, 0x12345678, 0x9F3D3F5B]))
     kind = r.choice(['IDPO', 'IDSP', 'IDST', 'bsp'])
     if kind == 'bsp': bsp(r, u, AUX + 0x10000); data = bytes(u.mem_read(AUX + 0x10000, 0x1000))
+    elif kind == 'IDSP': data = sprite_bytes(r)
+    elif kind == 'IDST': data = bytes(u.mem_read(studio(r, u, AUX + 0x10000), 0x1000))
     else: data = kind.encode() + bytes(r.randrange(256) for _ in range(60))
     rb = AUX + 0x10000; u.mem_write(rb, data)
     wr(u, FSCFG, 'IIIII', r.choice([0, 0x777, 0x777, 0x777]), r.choice([0, rb]), len(data), len(data), rb)
@@ -230,12 +232,14 @@ def _sprframe(r, u):
 def _sprgroup(r, u):
     _sprite_env(r, u); u.mem_write(BUF, sprgroup(r)); return [BUF, AUX + 0x7000, r.randrange(0, 30)]
 def _sprmodel(r, u):
-    _sprite_env(r, u); npal = r.choice([0, 1, 16, 256]); nf = r.choice([0, 1, 2, 3, 5])
+    _sprite_env(r, u); u.mem_write(BUF, sprite_bytes(r)); return [MOD, BUF]
+def sprite_bytes(r):
+    npal = r.choice([0, 1, 16, 256]); nf = r.choice([0, 1, 2, 3, 5])
     d = struct.pack('<4ifiiifi', 0x50534449, r.choice([2, 2, 2, 1]), r.randrange(5), r.randrange(4), 10.0, r.randrange(-3, 64), r.randrange(-3, 64), nf, r.uniform(0, 100), r.randrange(2))
     d += struct.pack('<h', npal) + bytes(r.randrange(256) for _ in range(3 * npal))
     for _ in range(nf):
         t = r.choice([0, 0, 1]); d += struct.pack('<i', t) + (sprframe(r) if t == 0 else sprgroup(r))
-    u.mem_write(BUF, d); return [MOD, BUF]
+    return d
 def _unloadspr(r, u):
     s = _base(r, u); s.add(0x048740, ['eax$']); wr(u, MOD + 0x44, 'i', r.choice([1, 1, 2]))
     wr(u, MOD + 0x184, 'I', r.choice([0, AUX])); wr(u, AUX + 0xC, 'i', r.randrange(-1, 5)); return [MOD]
@@ -245,6 +249,31 @@ CASES += [
     dict(orig=0x04B1B0, new='Mod_LoadSpriteGroup', args=_sprgroup, ret='eax', out=SPR_OUT, n=200, run=run),
     dict(orig=0x04B2E0, new='Mod_LoadSpriteModel', args=_sprmodel, out=SPR_OUT, n=300, run=run),
     dict(orig=0x04B140, new='Mod_UnloadSpriteTextures', args=_unloadspr, orig_regs={'ebx': 0}, out=[(MOD, 0x188, 'bytes'), logout(8)], n=50, run=run),
+]
+
+def studio(r, u, base):
+    nt = r.choice([0, 1, 3]); ver = r.choice([10, 10, 11, 9])
+    hdr = bytearray(bytes(r.randrange(256) for _ in range(0xF4)))
+    struct.pack_into('<ii', hdr, 0, 0x54534449, ver); hdr[8:8 + 16] = b'model.mdl'.ljust(16, b'\0')
+    texi = 0xF4 if nt else 0; texdata = 0xF4 + 0x50 * nt
+    texs = b''; pix = b''
+    for i in range(nt):
+        w, h = r.choice([4, 8]), r.choice([2, 4]); idx = texdata + len(pix)
+        texs += (b'tex%d.bmp' % i).ljust(64, b'\0') + struct.pack('<4i', r.choice([0, 8, 0x40, 0x48, 3]), w, h, idx)
+        pix += bytes(r.randrange(256) for _ in range(w * h + 0x300))
+    length = texdata + len(pix) + r.randrange(0, 64)
+    struct.pack_into('<i', hdr, 0x48, length); struct.pack_into('<i', hdr, 0x88, r.randrange(1 << 16))
+    struct.pack_into('<3i', hdr, 0xB4, nt, texi, texdata if r.random() < 0.9 else texdata + 4)
+    d = bytes(hdr) + texs + pix; d += bytes(r.randrange(256) for _ in range(length - len(d) + 8))
+    u.mem_write(base, d); return base
+def _studio(r, u):
+    s = _base(r, u, 0); s.add(0x0C89E0, ['s0']); s.add(0x1948C0, ['s0'])
+    s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'], eax=r.randrange(1, 100))
+    u.mem_write(MOD, r.choice([b'models/v_ak47.mdl', b'models/p_ak47.mdl', b'MODELS/V_x.mdl']) + b'\0')
+    wr(u, 0x3729B4, 'i', r.randrange(3))
+    return [MOD, studio(r, u, BUF)]
+CASES += [
+    dict(orig=0x0668A0, new='Mod_LoadStudioModel', args=_studio, out=[(MOD, 0x188, 'bytes'), (HEAP, 0x8000, 'bytes'), logout(8), (0x55232C, 8, 'bytes'), (BUF, 0x2000, 'bytes')], n=200, run=run),
 ]
 
 import os

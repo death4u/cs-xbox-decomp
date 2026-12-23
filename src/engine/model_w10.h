@@ -178,7 +178,30 @@ typedef struct {
     mspriteframedesc_t frames[1];   /* +1C, then the palette (short count at frames[numframes]) */
 } msprite_t;
 
+/* ---- studio models (only the header fields the loader touches) ---- */
+#define IDSTUDIOHEADER 0x54534449   /* "IDST" */
+typedef struct {
+    int id, version;
+    char name[64];                  /* +08 */
+    int length;                     /* +48 */
+    byte _x4C[0x88 - 0x4C];
+    int flags;                      /* +88 */
+    byte _x8C[0xB4 - 0x8C];
+    int numtextures, textureindex, texturedataindex;   /* +B4 */
+    byte _xC0[0xF4 - 0xC0];
+} studiohdr_t;                      /* 0xF4 */
+typedef struct { char name[64]; int flags, width, height, index; } mstudiotexture_t;   /* 0x50 */
+#define STUDIO_NF_FLATSHADE 8       /* -> GL_LoadTexture's mipmap argument */
+#define STUDIO_NF_MASKED 0x40
+CHECKOFF(studiohdr_t, flags, 0x88); CHECKOFF(studiohdr_t, texturedataindex, 0xBC);
+_Static_assert(sizeof(studiohdr_t) == 0xF4, "studiohdr_t");
+
+/* the Xbox memory blocks (zone replacement): malloc'ed, 16-byte header, kept on lists */
+typedef struct memblock_s { int size; cache_user_t *user; struct memblock_s *next, *prev; } memblock_t;
+typedef struct { memblock_t *head, *tail; } memlist_t;
+
 /* ---- globals of the original ---- */
+GLOBAL(memlist_t, mem_cachelist);           /* 55232C: blocks of the model cache */
 GLOBAL(byte *, pspritepal);                 /* 723220: palette of the sprite being loaded */
 GLOBAL(int, gSpriteTextureFormat);          /* 43A8E8 */
 GLOBAL(int, gSpriteMipMap);                 /* 371930 */
@@ -204,12 +227,17 @@ char *COM_Parse(char *data);                                /* 03EF80 (eax = dat
 char *CopyString(const char *s);                            /* 0C91D0 (eax = s) */
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in, ebx = out) */
 void CRC32_ProcessBuffer(unsigned *crc, const void *p, int len);   /* 040F20 */
-void Mod_LoadStudioModel(model_t *mod, void *buffer);       /* 0668A0 */
 void GL_SubdivideSurface(msurface_t *fa);                   /* 057480 */
+void X_AddBlockToListTail(memblock_t *block, memlist_t *list);   /* 0C86F0 (esi = block, edi = list) */
+void Cache_MakeRoom(int size);                              /* 0C89E0: frees cache blocks until size fits */
+void Q_memset(void *dest, int fill, int count);             /* 03DA50 (edx, eax, ecx) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
+void R_StudioSetupViewModel(studiohdr_t *phdr);             /* 1948C0: GPU set-up of v_ models (renderer) */
 int GL_LoadTexture(const char *identifier, int textureType, int width, int height, byte *data, int mipmap, int iType,
                    byte *pPal, int filter);                 /* 048880 */
 void GL_UnloadTexture(const char *identifier);              /* 048740 (eax = identifier) */
 int sprintf(char *buf, const char *fmt, ...);
+char *strcpy(char *dst, const char *src);
 int snprintf(char *buf, size_t n, const char *fmt, ...);
 int strnicmp(const char *a, const char *b, size_t n);
 double floor(double), ceil(double), sqrt(double);
@@ -227,6 +255,7 @@ model_t *Mod_FindName(const char *name, int trackCRC);
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 void Mod_LoadBrushModel(model_t *mod, void *buffer);
 void Mod_LoadSpriteModel(model_t *mod, void *buffer);
+void Mod_LoadStudioModel(model_t *mod, void *buffer);
 void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum);
 void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum);
 void Mod_UnloadSpriteTextures(model_t *mod);

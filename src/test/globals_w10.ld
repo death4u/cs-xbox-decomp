@@ -22,3 +22,6 @@ pspritepal = 0x723220;
 gSpriteTextureFormat = 0x43A8E8;
 gl_texture_filter = 0x3729B4;
 w10o_GL_LoadTexture = 0x048880;
+mem_cachelist = 0x55232C;
+w10o_Cache_MakeRoom = 0x0C89E0;
+w10o_R_StudioSetupViewModel = 0x1948C0;

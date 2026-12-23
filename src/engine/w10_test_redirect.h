@@ -7,11 +7,15 @@
 #define COM_FileBase w10o_COM_FileBase
 #define Mod_LoadTextures w10o_Mod_LoadTextures
 #define GL_UnloadTexture w10o_GL_UnloadTexture
+#define X_AddBlockToListTail w10o_X_AddBlockToListTail
+#define Q_memset w10o_Q_memset
+#define Q_strncasecmp w10o_Q_strncasecmp
 #define Sys_Error w10o_Sys_Error
 #define Cache_Check w10o_Cache_Check
 #define Hunk_TempAlloc w10o_Hunk_TempAlloc
 #define CRC32_ProcessBuffer w10o_CRC32_ProcessBuffer
-#define Mod_LoadStudioModel w10o_Mod_LoadStudioModel
 #define GL_SubdivideSurface w10o_GL_SubdivideSurface
 #define GL_LoadTexture w10o_GL_LoadTexture
+#define Cache_MakeRoom w10o_Cache_MakeRoom
+#define R_StudioSetupViewModel w10o_R_StudioSetupViewModel
 #endif

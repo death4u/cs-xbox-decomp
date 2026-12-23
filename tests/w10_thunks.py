@@ -14,9 +14,12 @@ T = [
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('Mod_LoadTextures', 0x0491F0, ['eax'], False),
     ('GL_UnloadTexture', 0x048740, ['eax'], False),
+    ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
+    ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w10.ld as w10o_NAME)
-CDECL = ['Sys_Error', 'Cache_Check', 'Hunk_TempAlloc', 'CRC32_ProcessBuffer', 'Mod_LoadStudioModel', 'GL_SubdivideSurface', 'Mod_LoadSpriteModel', 'GL_LoadTexture']
+CDECL = ['Sys_Error', 'Cache_Check', 'Hunk_TempAlloc', 'CRC32_ProcessBuffer', 'Mod_LoadStudioModel', 'GL_SubdivideSurface', 'Mod_LoadSpriteModel', 'GL_LoadTexture', 'Cache_MakeRoom', 'R_StudioSetupViewModel']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w10.c', 'w') as f:
