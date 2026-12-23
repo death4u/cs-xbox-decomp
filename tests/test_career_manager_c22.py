@@ -34,7 +34,7 @@ def manager(e, team=None, pool=None, progress=None, tasks=None):
         t = e.alloc(0x20); e.wu(t, e.vtable('CCareerTask'), r.choice([0, 1, 1]), e.cstr(r.choice(['kill', 'win', 'killall']))); e.w(t + 12, pad(r.choice(order[:3 * n] + TIERS[:n] + ['any']), 12)); l.append(struct.pack('<I', t))
     vector(e, l, 4, None, m + 4); e.tasks = l
     characters(e, team, None, m + 0x14); characters(e, pool, None, m + 0x24)
-    e.stub_addr(0x40790, 'AlertMessage', 'v', 'c', [('s', 's')]); return m
+    e.stub('Con_Printf'); return m
 def args(e, *a):
     """the arguments of the console command"""
     e.wi(0x4253E8, len(a)); e.wu(0x4251A8, *[e.cstr(str(x)) for x in a]); e.wu(0x4251A8 + 4 * len(a), 0)
@@ -120,7 +120,7 @@ def _dtor(e):
     if e.ru(m + 8) != e.ru(m + 12) and chance(e): e.wi(e.ru(m + 8), 0)
     return [m]
 def _add(e): m = manager(e); e.stub('CareerTaskVector_InsertN'); return [m, 0x1234]
-def _setdone(e): m = manager(e); e.stub('CareerTask_MatchesMap', lambda a: e.rs.random() < 0.7); return [m, e.cstr('de_dust'), e.cstr(e.r.choice(['kill', 'win', 'killall', 'k'])), e.r.randrange(2)]
+def _setdone(e): m = manager(e); e.stub('CCareerTask_IsForMap', lambda a: e.rs.random() < 0.7); return [m, e.cstr('de_dust'), e.cstr(e.r.choice(['kill', 'win', 'killall', 'k'])), e.r.randrange(2)]
 def _event(e): m = manager(e); e.wi(e.globals + 0xC, e.string('de_dust')); return [m, e.r.randrange(9)]
 def _savemaps(e): m = manager(e); r = e.alloc(4); e.wi(r, 900); return [m, e.alloc(1000), r]
 def _find(e): m = manager(e); return [m, e.cstr(e.r.choice(e.maps * 3 + ['DE_DUST', 'zz'])), e.r.choice([0, 1, 1])]
@@ -155,7 +155,7 @@ def _load(e):
 def _install(e):
     libc(e); e.wi(0x551854, chance(e, 0.8)); e.stub('Cbuf_AddText'); e.stub_addr(0x3BB50, 'Cbuf_Execute', 'v', 'c', [])
     def add(e, a):
-        s = [k for k, (ad, *_) in SIGS.items() if ad == a[1] or e.mc.sym.get(k) == a[1]]; e.log.append(('command', [('s', e.cs(a[0])), ('s', s[:1])]))
+        s = ['empty'] if a[1] == 0x1141E0 or not any(ad == a[1] or e.mc.sym.get(k) == a[1] for k, (ad, *_) in SIGS.items()) else [k for k, (ad, *_) in SIGS.items() if ad == a[1] or e.mc.sym.get(k) == a[1]]; e.log.append(('command', [('s', e.cs(a[0])), ('s', s[:1])]))
     e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'o')], 0, add); return []
 # --- bots
 def _botdtor(e):

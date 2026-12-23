@@ -23,7 +23,7 @@ void CBaseToggle_KeyValue(void *self, KeyValueData *pkvd);
 void CBaseToggle_LinearMove(void *self, float destx, float desty, float destz, float flSpeed);
 void CBaseToggle_AngularMove(void *self, float destx, float desty, float destz, float flSpeed);
 void CBaseToggle_AxisDir(entvars_t *pev);
-int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int ipick, int freset, int flags, int pitch);
+int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch, int ipick, BOOL freset);
 const char *ButtonSound(int sound);
 void *GetClassPtr_CBaseDoor(entvars_t *pev);
 void PlayLockSounds(entvars_t *pev, locksound_t *pls, int flocked, int fbutton);
@@ -58,7 +58,7 @@ GLOBAL(TYPEDESCRIPTION, CBaseDoor_m_SaveData[7]);
 /* 1343C0: CBaseDoor_Save */
 int CBaseDoor_Save(CBaseDoor *self, void *save)
 {
-    if (!CBaseMonster_Save(self, save)) return 0;
+    if (!CBaseToggle_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CBaseDoor", self, CBaseDoor_m_SaveData, 7);
 }
 
@@ -86,7 +86,7 @@ void PlayLockSounds(entvars_t *pev, locksound_t *pls, int flocked, int fbutton)
         }
         if (fplaysentence) {
             int iprev = pls->iLockedSentence;
-            pls->iLockedSentence = SENTENCEG_PlaySequentialSz(ENT(pev), STRING(pls->sLockedSentence), 0.85f, ATTN_NORM, iprev, FALSE, 0, 100);
+            pls->iLockedSentence = SENTENCEG_PlaySequentialSz(ENT(pev), STRING(pls->sLockedSentence), 0.85f, ATTN_NORM, 0, 100, iprev, FALSE);
             pls->iUnlockedSentence = 0;
             pls->bEOFLocked = iprev == pls->iLockedSentence;    /* only one sentence left: stop */
             pls->flwaitSentence = gpGlobals->time + 6;
@@ -101,7 +101,7 @@ void PlayLockSounds(entvars_t *pev, locksound_t *pls, int flocked, int fbutton)
         }
         if (fplaysentence) {
             int iprev = pls->iUnlockedSentence;
-            pls->iUnlockedSentence = SENTENCEG_PlaySequentialSz(ENT(pev), STRING(pls->sUnlockedSentence), 0.85f, ATTN_NORM, iprev, FALSE, 0, 100);
+            pls->iUnlockedSentence = SENTENCEG_PlaySequentialSz(ENT(pev), STRING(pls->sUnlockedSentence), 0.85f, ATTN_NORM, 0, 100, iprev, FALSE);
             pls->iLockedSentence = 0;
             pls->bEOFUnlocked = iprev == pls->iUnlockedSentence;
             pls->flwaitSentence = gpGlobals->time + 6;
@@ -443,7 +443,7 @@ GLOBAL(TYPEDESCRIPTION, CMomentaryDoor_m_SaveData[1]);
 /* 136020: CMomentaryDoor_Save */
 int CMomentaryDoor_Save(CMomentaryDoor *self, void *save)
 {
-    if (!CBaseMonster_Save(self, save)) return 0;
+    if (!CBaseToggle_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CMomentaryDoor", self, CMomentaryDoor_m_SaveData, 1);
 }
 

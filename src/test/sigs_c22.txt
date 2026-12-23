@@ -276,7 +276,7 @@
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
 159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
 159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
-150110 CBaseMonster_Save i r ecx:p:self s:p:save
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
 150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
 1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
 1375F0 CBasePlayerItem_DefaultTouch v r ecx:p:self s:p:other
@@ -465,7 +465,7 @@
 150270 CBaseToggle_LinearMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
 1503E0 CBaseToggle_AngularMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
 150540 CBaseToggle_AxisDir v c ecx:p:pev
-152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation s:i:ipick s:i:freset ebx:i:flags edi:i:pitch
+152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch s:i:ipick s:i:freset
 166930 ButtonSound s c eax:i:sound
 134350 FClassnameIs_edict i c eax:p:pent ecx:s:name
 134440 PlayLockSounds v c s:p:pev s:p:pls s:i:flocked eax:i:fbutton
@@ -506,10 +506,9 @@ BB6A0 Str_ToWide p c ebx:s:str
 160F80 SaveGame_WriteFile i c s:p:name s:p:data s:i:size
 161570 SaveGame_ReadFile p c s:s:name
 1814C0 CareerTaskVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
-14EF90 CareerTask_MatchesMap b r s:p:self eax:s:mapName
-1141E0 Career_ShowHonors_f v c
-14F1E0 Career_AddTask_f v c
-14F540 Career_SetTask_f v c
+14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
+14F1E0 AddTask_f v c
+14F540 SetTask_f v c
 126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
 1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
 126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last

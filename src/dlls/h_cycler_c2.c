@@ -25,7 +25,7 @@ GLOBAL(TYPEDESCRIPTION, CCycler_m_SaveData[1]);
 /* 1308B0: CCycler_Save */
 int CCycler_Save(CCycler *self, void *save)
 {
-    if (!CBaseMonster_Save(self, save)) return 0;
+    if (!CBaseToggle_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CCycler", self, CCycler_m_SaveData, 1);
 }
 
@@ -270,7 +270,7 @@ GLOBAL(TYPEDESCRIPTION, CWreckage_m_SaveData[1]);
 /* 131250: CWreckage_Save */
 int CWreckage_Save(CWreckage *self, void *save)
 {
-    if (!CBaseMonster_Save(self, save)) return 0;
+    if (!CBaseToggle_Save(self, save)) return 0;
     return CSave_WriteFields(save, "CWreckage", self, CWreckage_m_SaveData, 1);
 }
 

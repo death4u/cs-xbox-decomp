@@ -122,7 +122,7 @@
 11C6F0 CBasePlayer_StartDeathCam v c edx:p:self
 11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posX s:f:posY s:f:posZ s:f:viewX s:f:viewY s:f:viewZ
 1202A0 CBasePlayer_HasWeapons i c ecx:p:self
-125550 CopyToBodyQue v c esi:p:self
+125550 SendClientCorpse v c esi:p:self
 13AC10 respawn v c esi:p:pevDead s:i:fCopyCorpse
 13B420 CheckStartMoney v c
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
@@ -183,7 +183,7 @@
 14B810 UTIL_DecalTrace v c edi:p:trace eax:i:decalNumber
 14B910 UTIL_PlayerDecalTrace v c edx:p:trace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
 14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
-150110 CBaseMonster_Save i r ecx:p:self s:p:save
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
 1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:origin s:i:iVolume s:f:duration
 18DED0 ClientSide_SelectLastItem v c esi:p:player
@@ -251,3 +251,191 @@
 124F90 CInfoIntermission_Think v c ecx:p:self
 150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
 131750 LookupSequence i c esi:p:pmodel s:s:label
+115AE0 CUtlSymbol_Initialize v c
+115B70 CUtlSymbol_Construct p r esi:p:self s:s:pStr
+115BA0 CUtlSymbolTable_SymLess b c s:p:a s:p:b
+115C20 CUtlSymbolTable_SymLessi b c s:p:a s:p:b
+115C70 CUtlSymbolTable_Construct p r esi:p:self eax:i:initSize ecx:b:caseInsensitive s:i:growSize
+115CE0 CUtlSymbolTable_Destruct v c edi:p:self
+115D10 CUtlSymbolTable_AddString p r ebx:p:self s:p:result eax:s:string
+115DC0 SymbolTree_Find h r edi:p:self s:p:search
+115E40 SymbolTree_InsertNode h c edi:p:self eax:p:insert
+115EC0 SymbolTree_Links p r s:p:self eax:h:i
+115F20 SymbolTree_InsertAt h r eax:p:self ebx:h:parent s:b:leftchild
+115FC0 SymbolTree_NewNode h c esi:p:self
+116050 SymbolTree_InsertRebalance v r eax:p:self s:h:elem
+116210 SymbolTree_RotateLeft v c esi:p:self edi:h:elem
+1162F0 SymbolTree_RotateRight v c esi:p:self ebx:h:elem
+113460 StringPool_InsertMultiple i c ecx:p:self eax:i:num
+113A40 StringPool_GrowVector v c esi:p:self edi:i:num
+1139F0 CUtlVector_PurgeBytes v c esi:p:self
+114110 CPackFileEntry_Construct v c eax:p:self
+113AB0 PackFileTree_Links p r s:p:self eax:i:i
+113D30 PackFileTree_NewNode i c esi:p:self
+113F70 PackFileTree_RotateLeft v c esi:p:self edi:i:elem
+114040 PackFileTree_RotateRight v c esi:p:self ebx:i:elem
+113DC0 PackFileTree_InsertRebalance v r eax:p:self s:i:elem
+113B00 PackFileTree_InsertAt i r ecx:p:self eax:i:parent s:b:leftchild
+113820 PackFileTree_InsertNode i c edi:p:self ebx:p:insert
+1134D0 PackFileTree_Find i r edi:p:self s:p:entry
+113890 CPackFileEntry_CopyConstruct v c eax:p:self ecx:p:from
+1134A0 PackFileTree_Insert i c ecx:p:self eax:p:entry
+114880 CPackFileEntry_Less b c s:p:a s:p:b
+1139B0 CUtlMemory_PurgeFn v c esi:p:self
+113290 COpenedFile_CopyConstruct v c edi:p:self esi:p:from
+1132E0 COpenedFile_SetName v c edi:p:self esi:s:name
+113BE0 COpenedFile_CopyConstructAt v c eax:p:self esi:p:from
+113B70 OpenedFileVector_GrowVector v c esi:p:self edi:i:num
+113570 OpenedFileVector_AddToTail i r eax:p:self s:p:file
+1135C0 OpenedFileVector_FindAndRemove v r edi:p:self s:p:file
+1138B0 OpenedFileVector_Destruct v c esi:p:self
+113630 FileVector_Find i r ecx:p:self s:p:file
+113660 FileVector_FindAndRemove v c esi:p:self ecx:p:file
+113320 CSearchPath_Construct p r s:p:self
+113CF0 CSearchPath_ConstructAt v c s:p:self
+1133D0 CSearchPath_Destruct v r s:p:self
+113C80 SearchPathVector_GrowVector v c esi:p:self edi:i:num
+113780 SearchPathVector_AddToTail i c eax:p:self
+1137D0 SearchPathVector_RemoveAll v c edi:p:self
+113720 SearchPathVector_Destruct v r s:p:self
+113C60 FindData_Construct v c eax:p:self
+1139E0 FindData_Destruct v c eax:p:self
+113BF0 FindDataVector_GrowVector v c esi:p:self edi:i:num
+113900 FindDataVector_InsertBefore i c eax:p:self ebx:i:elem
+1136E0 FindDataVector_FastRemove v c ebx:p:self eax:i:elem
+113960 FindDataVector_Destruct v c edi:p:self
+115AC0 CCacheEntry_Construct v c eax:p:self
+114D60 CCacheEntry_Destruct v c eax:p:self
+115610 CacheTree_Links p r s:p:self eax:i:i
+115860 CacheTree_NewNode i c esi:p:self
+115660 CacheTree_RotateLeft v c esi:p:self edi:i:elem
+115720 CacheTree_RotateRight v c esi:p:self ebx:i:elem
+115920 CacheTree_InsertRebalance v r eax:p:self s:i:elem
+1157F0 CacheTree_InsertAt i r eax:p:self ebx:i:parent s:b:leftchild
+115480 CacheTree_InsertNode i c edi:p:self eax:p:entry
+114EA0 CacheTree_Find i r edi:p:self s:p:entry
+1151B0 CacheTree_RemoveRebalance v r eax:p:self s:i:elem
+114F10 CacheTree_RemoveAt v c esi:p:self ebx:i:elem
+115140 CacheTree_RemoveAll v c edi:p:self
+114E70 CacheTree_Purge v c esi:p:self
+1154F0 CUtlLinkedList_AllocInternal i r esi:p:self s:b:multilist
+1155A0 CUtlLinkedList_Unlink v c ecx:p:self edx:i:elem
+114DA0 CUtlLinkedList_AddToHead i r eax:p:self s:p:src
+114E20 CUtlLinkedList_RemoveAll v c edx:p:self
+114D70 CUtlLinkedList_Destruct v c esi:p:self
+114440 CFileCache_Construct p r s:p:self
+1145C0 CFileCache_Destruct v r s:p:self
+114590 CFileCache_DeletingDestructor p r ecx:p:self s:i:flags
+114680 CFileCache_FindEntry i r s:p:self s:s:fullPath
+1147E0 CFileCache_Seek v r ecx:p:self eax:i:entry edx:i:pos s:i:whence
+114820 CFileCache_Read i r edx:p:self ecx:i:entry s:p:output eax:i:size
+1148A0 CFileCache_LoadFile v r ecx:p:self s:s:name
+1149B0 CFileCache_LoadPreloadList v r ecx:p:self s:s:listName
+114AD0 CFileCache_RemoveUsed v c ecx:p:self
+114B40 CFileCache_RemoveAll v c ecx:p:self
+114BD0 CFileCache_Pause v c ecx:p:self
+114BE0 CFileCache_Resume v c ecx:p:self
+114BF0 CFileCache_Enable v r ecx:p:self s:b:enable
+114C10 CFileCache_IsLoaded b r ecx:p:self s:s:name s:b:relative
+114D30 CFileCache_ReleaseFile v r ecx:p:self s:p:file
+2009BD CreateEvent_xb p r s:p:security s:i:manualReset s:i:initialState s:p:name
+200A1E SetEvent_xb i r s:p:event
+1FF2F2 CloseHandle_xb i r s:p:handle
+200D7F CreateThread_xb p r s:p:security s:i:stackSize s:p:start s:p:parameter s:i:flags s:p:threadId
+110030 LogCacheTree v c ecx:s:fullPath s:s:name
+110280 FileSystem_SetLanguageFile v c ebx:s:name
+110420 CBaseFileSystem_Construct p c eax:p:self
+110480 CBaseFileSystem_DeletingDestructor p r ecx:p:self s:i:flags
+1104B0 CBaseFileSystem_Destruct v r s:p:self
+110580 CBaseFileSystem_CreateDirHierarchy v r ecx:p:self s:s:relativePath s:s:pathID
+1106B0 CBaseFileSystem_PrintOpenedFiles v c ecx:p:self
+1106C0 CBaseFileSystem_GetCurrentDirectory b r ecx:p:self s:p:pDirectory s:i:maxlen
+110730 CBaseFileSystem_AddSearchPath v r ecx:p:self s:s:pPath s:s:pathID
+110840 CBaseFileSystem_RemoveSearchPath b r ecx:p:self s:s:pPath
+110900 CBaseFileSystem_GetWritePath p c ecx:p:self eax:s:pathID
+110960 CBaseFileSystem_IsDirectory b r ecx:p:self s:s:pFileName
+110AD0 CBaseFileSystem_FindFile p r eax:p:path s:p:self s:s:pFileName s:s:pOptions
+110DD0 CBaseFileSystem_FileExists b r ecx:p:self s:s:pFileName
+110E50 CBaseFileSystem_SizeByName i r ecx:p:self s:s:pFileName
+110F00 CBaseFileSystem_Open p r ecx:p:self s:s:pFileName s:s:pOptions s:s:pathID
+1113A0 CBaseFileSystem_Close v r ecx:p:self s:p:file
+111470 CBaseFileSystem_Seek v r ecx:p:self s:p:file s:i:pos s:i:whence
+1115E0 CBaseFileSystem_Tell i r ecx:p:self s:p:file
+111680 CBaseFileSystem_Size i r ecx:p:self s:p:file
+1116F0 CBaseFileSystem_EndOfFile b r ecx:p:self s:p:file
+1117D0 CBaseFileSystem_Read i r ecx:p:self s:p:pOutput s:i:size s:p:file
+1118B0 CBaseFileSystem_Write i r ecx:p:self s:p:pInput s:i:size s:p:file
+111910 CBaseFileSystem_FPrintf i c s:p:self s:p:file s:s:pFormat s:i s:i
+111970 CBaseFileSystem_GetReadBuffer p r ecx:p:self s:p:file s:p:outBufferSize s:b:failIfNotInCache
+1119E0 CBaseFileSystem_IsOk b r ecx:p:self s:p:file
+111A50 CBaseFileSystem_Flush v r ecx:p:self s:p:file
+111AB0 CBaseFileSystem_ReadLine p r ecx:p:self s:p:pOutput s:i:maxChars s:p:file
+111B00 CBaseFileSystem_RemoveFile v r ecx:p:self s:s:pRelativePath s:s:pathID
+111C10 CBaseFileSystem_GetLocalPath p r ecx:p:self s:s:pFileName s:p:pLocalPath s:i:localPathBufferSize
+111EE0 CBaseFileSystem_Trace_FOpen p c ebx:p:self edx:s:filename ecx:s:options
+111F90 CBaseFileSystem_Trace_FClose v r s:p:self s:p:fp
+112090 CBaseFileSystem_PrintOpenedFilesFn v c eax:p:self
+1120E0 CBaseFileSystem_Prepare b r ecx:p:self s:p:packfile s:i:offsetOfPack
+1122E0 CBaseFileSystem_AddPackFiles v r s:p:self s:s:pPath
+112600 IsWildcardMatch i c eax:s:name s:s:wildcard
+1126F0 CBaseFileSystem_SearchPakFile p r ebx:p:self ecx:i:pathIndex eax:b:first s:s:pattern
+1127A0 CBaseFileSystem_FindFirst p r ecx:p:self s:s:pWildCard s:p:pHandle
+112A40 CBaseFileSystem_FindNextFileHelper b r s:p:self s:p:find
+112CB0 CBaseFileSystem_FindNext p r ecx:p:self s:i:handle
+112CF0 CBaseFileSystem_FindIsDirectory b r ecx:p:self s:i:handle
+112D10 CBaseFileSystem_FindClose v r ecx:p:self s:i:handle
+112D90 InitBreakSets v c
+112E00 CBaseFileSystem_ParseFile p r ecx:p:self s:p:data s:p:pToken s:p:pWasQuoted
+112EF0 CBaseFileSystem_GetFileTime i r ecx:p:self s:s:pFileName
+112F50 CBaseFileSystem_FileTimeToString v r ecx:p:self s:p:pString s:i:maxCharsIncludingTerminator s:i:fileTime
+112F80 CBaseFileSystem_SetWarningFunc v r ecx:p:self s:p:pfnWarning
+112F90 CBaseFileSystem_SetWarningLevel v r ecx:p:self s:i:level
+112FA0 CBaseFileSystem_Warning v c esi:p:self s:i:level s:s:fmt s:i s:i s:i
+113020 CBaseFileSystem_FullPathToRelativePath b r ecx:p:self s:s:pFullpath s:p:pRelative
+113200 CBaseFileSystem_RemoveAllSearchPaths v c ecx:p:self
+113240 AppendSlash v c ecx:p:path
+114120 CFileSystem_Stdio_Construct p c eax:p:self
+114130 CFileSystem_Stdio_DeletingDestructor p r ecx:p:self s:i:flags
+114160 CFileSystem_Stdio_Destruct v r s:p:self
+1141E0 CFileSystem_Stdio_Mount v c ecx:p:self
+1141F0 CFileSystem_Stdio_FS_fopen p r ecx:p:self s:s:filename s:s:options
+114210 CFileSystem_Stdio_FS_fclose v r ecx:p:self s:p:fp
+114220 CFileSystem_Stdio_FS_fseek v r ecx:p:self s:p:fp s:i:pos s:i:seekType
+114240 CFileSystem_Stdio_FS_ftell i r ecx:p:self s:p:fp
+114250 CFileSystem_Stdio_FS_feof i r ecx:p:self s:p:fp
+114260 CFileSystem_Stdio_FS_fread i r ecx:p:self s:p:dest s:i:size s:i:count s:p:fp
+114280 CFileSystem_Stdio_FS_fwrite i r ecx:p:self s:p:src s:i:size s:i:count s:p:fp
+1142A0 CFileSystem_Stdio_FS_vfprintf i r ecx:p:self s:p:fp s:s:fmt s:p:list
+1142C0 CFileSystem_Stdio_FS_ferror i r ecx:p:self s:p:fp
+1142D0 CFileSystem_Stdio_FS_fflush i r ecx:p:self s:p:fp
+1142E0 CFileSystem_Stdio_FS_fgets p r ecx:p:self s:p:dest s:i:destSize s:p:fp
+114300 CFileSystem_Stdio_FS_stat i r ecx:p:self s:s:path s:p:buf
+114320 CFileSystem_Stdio_FS_FindFirstFile i r ecx:p:self s:s:findname s:p:dat
+114330 CFileSystem_Stdio_FS_FindNextFile b r ecx:p:self s:i:handle s:p:dat
+114350 CFileSystem_Stdio_FS_FindClose b r ecx:p:self s:i:handle
+114370 CFileSystem_Stdio_IsFileCacheEnabled b r ecx:p:self
+114380 CFileSystem_Stdio_IsFileImmediatelyAvailable b r ecx:p:self s:s:pFileName
+114390 CFileSystem_Stdio_HintResourceNeed i r ecx:p:self s:s:hintlist s:i:forgetEverything
+1143A0 CFileSystem_Stdio_ReleaseReadBuffer v r ecx:p:self s:p:file s:p:readBuffer
+1143B0 CFileSystem_Stdio_SetVBuf i r ecx:p:self s:p:stream s:p:buffer s:i:mode s:i:size
+1143F0 CFileSystem_Stdio_GetInterfaceVersion v r ecx:p:self s:p:p s:i:maxlen
+114410 GetFileSystem_Stdio p c
+114430 GetFileCache p c
+0B1290 PointerVector_GrowVector v c esi:p:self edi:i:num
+0C9F50 stristr_ p c eax:s:string ebx:s:find
+03F430 COM_FixSlashes v c eax:p:path
+10FFD0 DirtyDiscError v c eax:s:name
+1FC4F0 CLangArchive_FileExists b r edi:p:self s:s:name
+1FC5D0 CLangArchive_FindFile i r edi:p:self s:s:name
+1FC6B0 CLangArchive_OpenFile b r edi:p:self s:s:name
+1FC970 CLangArchive_Read i r esi:p:self s:p:output s:i:size
+1FCAB0 CLangArchive_Seek i r ecx:p:self s:i:position
+1FCC40 CLangFile_Close v c eax:p:self
+1FC020 CLangArchive_Destruct v r s:p:self
+1FCBB0 CLangFile_Construct p r esi:p:self s:s:name
+200193 GetFileAttributes_xb i r s:s:name
+201FFF lstrcpyn_xb p r s:p:to s:s:from s:i:count
+20179E GetLanguage_xb i c
+201BB4 FindFirstFile_xb i r s:s:wildcard s:p:data
+201CC1 FindNextFile_xb i r s:i:handle s:p:data
+114420 CAutoLock_Destruct v c eax:p:self

@@ -115,17 +115,15 @@ class entvars_t
   0x24C int iuser3
   0x250 int iuser4
   0x254 float fuser1
-  0x258 float fuser2
-  0x25C float fuser3
-  0x260 float fuser4
-  0x264 vec3_t vuser1
-  0x270 vec3_t vuser2
-  0x27C vec3_t vuser3
-  0x288 vec3_t vuser4
-  0x294 edict_t *euser1
-  0x298 edict_t *euser2
-  0x29C edict_t *euser3
-  0x2A0 edict_t *euser4
+# no fuser2-4: the Xbox structure ends at 0x298 (sizeof edict_t 0x318; AddToFullPack, CreateBaseline and UpdateClientData copy these)
+  0x258 vec3_t vuser1
+  0x264 vec3_t vuser2
+  0x270 vec3_t vuser3
+  0x27C vec3_t vuser4
+  0x288 edict_t *euser1
+  0x28C edict_t *euser2
+  0x290 edict_t *euser3
+  0x294 edict_t *euser4
 
 class edict_t
   0x7C void *pvPrivateData

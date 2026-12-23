@@ -1,4 +1,4 @@
-/* career_tasks_c2.h - the career mode manager (tournament maps, hired bots, tasks) and its console commands */
+/* career_manager_c2.h - the career mode manager (tournament maps, hired bots, tasks) and its console commands */
 #ifndef CAREER_TASKS_C2_H
 #define CAREER_TASKS_C2_H
 #include "cbase_c2.h"
@@ -66,5 +66,5 @@ CCareerMap *CCareerTaskManager_FindMap(CCareerTaskManager *self, const char *nam
 unsigned char CCareerTaskManager_Save(CCareerTaskManager *self, const char *name);
 void CCareerTaskManager_PrintTasks(CCareerTaskManager *self);
 void CCareerTaskManager_PrintMapSets(CCareerTaskManager *self);
-unsigned char CareerTask_MatchesMap(CCareerTask *self, const char *mapName);     /* 14EF90 */
+byte CCareerTask_IsForMap(const char *mapName, const CCareerTask *task);     /* 14EF90 */
 #endif

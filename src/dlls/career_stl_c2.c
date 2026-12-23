@@ -1,6 +1,6 @@
 /* career_stl_c2.c - the C++ library templates that the career mode and the player code use: std::vector of maps, map sets and
    characters, std::sort of characters and of scored items (decompiled from default.xbe) */
-#include "career_tasks_c2.h"
+#include "career_manager_c2.h"
 
 /* 126160: ScoredItem_UninitializedCopy */
 ScoredItem *ScoredItem_UninitializedCopy(ScoredItem *first, ScoredItem *last, ScoredItem *dest)
