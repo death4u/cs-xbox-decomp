@@ -95,3 +95,100 @@ def outs_process():
          (0x6CA720, 4, 'bytes'), (FB, 0x648 * 2, 'bytes')]
     return o
 CASES += [dict(orig=0x06A2C0, new='Netchan_Process', args=process, out=outs_process(), ret='eax', n=1500)]
+
+NODES = SCRATCH + 0x60000
+def node_list(r, u, base, n, size=0x20):
+    for j in range(n):
+        u.mem_write(base + size * j, I(base + size * (j + 1) if j + 1 < n else 0, r.randrange(5)))
+    return base if n else 0
+def chan_lists(r, u, chan):
+    k = [0]
+    def lst(n):
+        b = NODES + 0x400 * k[0]; k[0] += 1
+        return node_list(r, u, b, n)
+    for i in range(2):
+        nw = r.randrange(0, 3); w = NODES + 0x8000 + 0x100 * i
+        for j in range(nw):
+            u.mem_write(w + 0x20 * j, I(w + 0x20 * (j + 1) if j + 1 < nw else 0, 3, lst(r.randrange(0, 3))))
+        u.mem_write(chan + 0x1FA4 + 4 * i, I(w if nw else 0))
+        u.mem_write(chan + 0x1FBC + 4 * i, I(lst(r.randrange(0, 3))))
+        u.mem_write(chan + 0x1FD4 + 4 * i, I(lst(r.randrange(0, 3))))
+    u.mem_write(chan + 0x20E8, I(r.choice([0, SCRATCH + 0x7F000])))
+CHANOUT = [(CHAN, CHANSZ, 'bytes')]
+def clearfrags(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0'])
+    randchan(r, u, CHAN); chan_lists(r, u, CHAN)
+    u.mem_write(0x6BA580, I(0, r.randrange(4), 0, 100, 50)); u.mem_write(0x748404, I(9))
+    return [CHAN]
+def setup(r, u):
+    a = clearfrags(r, u)
+    u.mem_write(0x6CE040, D(r.uniform(0, 1000)))
+    return [CHAN, r.randrange(3)] + list(struct.unpack('<5I', adr(r))) + [r.randrange(32), r.randrange(1 << 30), r.randrange(1 << 30)]
+def unlink(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0'])
+    n = r.randrange(1, 5); node_list(r, u, NODES, n)
+    u.mem_write(SCRATCH + 0x10, I(NODES))
+    buf = r.choice([NODES + 0x20 * r.randrange(n), NODES + 0x20 * r.randrange(n), SCRATCH + 0x7000])
+    return [buf, r.choice([SCRATCH + 0x10] * 9 + [0])]
+NETOUT = [(0x6BA580, 20, 'bytes'), (0x748404, 4, 'bytes')]
+CASES += [
+    dict(orig=0x069390, new='Netchan_UnlinkFragment', args=lambda r, u: (patch_printf(u), unlink(r, u))[1], orig_regs={'edx': 0, 'ecx': 1},
+         out=TRACEOUT + PRINTOUT + [(NODES, 0xA0, 'bytes'), (SCRATCH + 0x10, 4, 'bytes')], n=500),
+    dict(orig=0x069540, new='Netchan_ClearFragments', args=clearfrags, orig_regs={'ecx': 0}, out=TRACEOUT + CHANOUT + NETOUT, n=500),
+    dict(orig=0x069630, new='Netchan_Clear', args=clearfrags, orig_regs={'esi': 0}, out=TRACEOUT + CHANOUT + NETOUT, n=500),
+    dict(orig=0x0696A0, new='Netchan_Setup', args=setup, orig_regs={'ebx': 0}, out=TRACEOUT + CHANOUT + NETOUT, n=500),
+]
+def oob(r, u):
+    clear_trace(u)
+    u.mem_write(0x785458, I(r.choice([0, 0, 1])))
+    stub(u, 0x06CC70, 1, ['ebx', 's0', 'r:ecx', 's1', 's2', 's3', 's4', 's5'])
+    n = r.randrange(0, 11); u.mem_write(SCRATCH + 0x100, bytes(r.randrange(1, 256) for _ in range(n)) + b'\0' * 4)
+    return [r.randrange(3)] + list(struct.unpack('<5I', adr(r))) + [n + 1, SCRATCH + 0x100]   # the NUL ends the logged 16 bytes
+def oobprint(r, u):
+    a = oob(r, u)
+    u.mem_write(SCRATCH + 0x200, r.choice([b'ping\n\0', b'%s %d\0', b'challenge %d\n\0']))
+    u.mem_write(SCRATCH + 0x300, b'hello\0')
+    return a[:6] + [SCRATCH + 0x200, SCRATCH + 0x300, r.randrange(-100000, 100000)]
+CASES += [
+    dict(orig=0x0693F0, new='Netchan_OutOfBand', args=oob, orig_regs={'ebx': 0, 'esi': 6}, out=TRACEOUT, n=300),
+    dict(orig=0x0694C0, new='Netchan_OutOfBandPrint', args=oobprint, out=TRACEOUT + [(0x43EBB0, 64, 'bytes')], n=300),
+]
+REQ = SCRATCH + 0x70000
+def reqs(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0'])
+    n = r.randrange(0, 5); u.mem_write(0x551E0C, I(node_list(r, u, REQ, n, 0x40)))
+    m = r.randrange(0, 5); u.mem_write(0x551E10, I(node_list(r, u, REQ + 0x400, m, 0x40)))
+    return [REQ + 0x40 * r.randrange(max(n, 1))] if n and r.random() < 0.9 else [r.choice([0, SCRATCH + 0x7000])]
+LISTOUT = TRACEOUT + [(0x551E0C, 8, 'bytes'), (REQ, 0x100, 'bytes'), (REQ + 0x400, 0x100, 'bytes')]
+def cancelreq(r, u):
+    reqs(r, u); stubc(u, 0x067E20, 'NetAPI_RemoveRequest', 2, ['ebx'], clogs=['s0'])
+    return [r.randrange(6)]
+def apiadr(r, u):
+    clear_trace(u)
+    stub(u, 0x06B520, 1, ['s0', 's1', 's2', 's3', 's4'], [SCRATCH + 0x80]); stub(u, 0x06B7F0, 2, ['ecx', 's0'], [r.randrange(2)])
+    u.mem_write(SCRATCH + 0x100, adr(r)); u.mem_write(SCRATCH + 0x200, adr(r) if r.random() < 0.5 else bytes(u.mem_read(SCRATCH + 0x100, 20)))
+    return [SCRATCH + 0x100, SCRATCH + 0x200]
+def initnet(r, u):
+    clear_trace(u); stub(u, 0x06CFD0, 1); stub(u, 0x06D150, 2)
+    u.mem_write(0x448ABC, I(r.choice([0, 1]))); u.mem_write(0x551E1C, I(r.choice([0, 1])))
+    u.mem_write(0x378854, I(r.choice([0, 1]))); u.mem_write(0x551E6C, I(r.choice([0, 7])))
+    return []
+def status(r, u):
+    u.mem_write(0x7812E0, I(r.choice([0, 1, 2, 3, 4, 5, 5])))
+    u.mem_write(0x6CA600, adr(r)); u.mem_write(0x7812EC, adr(r))
+    u.mem_write(0x785618, F(r.choice([-5.0, 0.0, 3.7, 50.2, 99.9, 100.5, 300.0])))
+    u.mem_write(0x3719BC, F(r.uniform(0, 500))); u.mem_write(0x781308, F(r.uniform(0, 500))); u.mem_write(0x6CE040, D(r.uniform(0, 1000)))
+    u.mem_write(0x371C28, F(r.uniform(1000, 30000)))
+    u.mem_write(SCRATCH + 0x100, bytes(0x48))
+    return [r.choice([SCRATCH + 0x100] * 9 + [0])]
+CASES += [
+    dict(orig=0x067C40, new='NetAPI_CancelAllRequests', args=lambda r, u: (reqs(r, u), [])[1], out=LISTOUT, n=200),
+    dict(orig=0x067C70, new='NetAPI_ClearResponses', args=lambda r, u: (reqs(r, u), [])[1], out=LISTOUT, n=200),
+    dict(orig=0x067E20, new='NetAPI_RemoveRequest', args=reqs, orig_regs={'ebx': 0}, out=LISTOUT, n=500),
+    dict(orig=0x069350, new='NetAPI_CancelRequest', args=cancelreq, out=LISTOUT, n=500),
+    dict(orig=0x069150, new='NetAPI_AdrToString', args=lambda r, u: apiadr(r, u)[:1], out=TRACEOUT, ret='eax', n=100),
+    dict(orig=0x069180, new='NetAPI_StringToAdr', args=apiadr, out=TRACEOUT, ret='eax', n=100),
+    dict(orig=0x0691F0, new='NetAPI_CompareAdr', args=apiadr, ret='eax', n=300),
+    dict(orig=0x0691A0, new='NetAPI_InitNetworking', args=initnet, out=TRACEOUT + [(0x448ABC, 4, 'bytes'), (0x378854, 4, 'bytes'), (0x551E6C, 4, 'bytes')], n=200),
+    dict(orig=0x069250, new='NetAPI_Status', args=status, out=[(SCRATCH + 0x100, 0x48, 'bytes')], n=1000),
+]

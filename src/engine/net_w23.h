@@ -60,6 +60,7 @@ _Static_assert(__builtin_offsetof(w23_netchan_t, incomingfilename) == 0x1FE4, "i
 #define FLOW_INCOMING 1
 #define FLOW_INTERVAL 0.1
 #define FLOW_AVG (2.0 / 3.0)
+#define FSB_ALLOWOVERFLOW 1
 #define FSB_OVERFLOWED 2
 #define CLIENT_T_SIZE 0x5010
 #define CLIENT_NETCHAN 0x20
@@ -92,4 +93,41 @@ int MSG_ReadShort(void);                    /* 03E960 */
 void COM_UnMunge2(byte *data, int len, int seq);   /* 040330 (eax = len) */
 void Q_memcpy(void *dest, const void *src, int count);   /* 03DAA0 (eax, ecx, edx) */
 void Netchan_UpdateFlow(void *chan);        /* 069770 */
+void Netchan_UnlinkFragment(w18_fragbuf_t *buf, w18_fragbuf_t **list);   /* 069390 (edx, ecx) */
+void NET_SendPacket(int sock, int length, void *data, netadr_t to);   /* 06CC70 (ebx = sock, ecx = data) */
+void Netchan_OutOfBand(int sock, netadr_t adr, int length, byte *data);   /* 0693F0 (ebx = sock, esi = length) */
+void Netchan_OutOfBandPrint(int sock, netadr_t adr, const char *format, ...);   /* 0694C0 */
+int vsnprintf(char *buf, unsigned int n, const char *fmt, __builtin_va_list ap);   /* 22CDC6 */
+GLOBAL(char, sz_netchan_message[17]);       /* 332DCC "netchan->message" (the original's string: tests compare the pointer) */
+GLOBAL(char, oob_string[8192]);             /* 43EBB0 Netchan_OutOfBandPrint's buffer */
+void Netchan_ClearFragments(void *chan);    /* 069540 (ecx = chan) */
+void Netchan_Clear(void *chan);             /* 069630 (esi = chan) */
+void Netchan_Setup(void *chan, int socketnumber, netadr_t adr, int player_slot, void *connection_status,
+                   int (*pfnNetchan_Blocksize)(void *));   /* 0696A0 (ebx = chan) */
+
+/* net_api.c */
+typedef struct {
+    int connected;                          /* +00 */
+    netadr_t local_address;                 /* +04 */
+    netadr_t remote_address;                /* +18 */
+    int packet_loss;                        /* +2C */
+    double latency;                         /* +30 */
+    double connection_time;                 /* +38 */
+    double rate;                            /* +40 */
+} w23_net_status_t;
+GLOBAL(w18_net_request_t *, g_netapi_responses);   /* 551E10 */
+GLOBAL(int, net_old_config);                /* 448ABC NET_Config's old_config */
+GLOBAL(int, net_first_config);              /* 378854 NET_Config's bFirst */
+GLOBAL(int, net_configured);                /* 551E6C */
+GLOBAL(int, noip);                          /* 551E1C */
+GLOBAL(netadr_t, net_local_adr);            /* 6CA600 */
+GLOBAL(float, cl_packet_loss);              /* 785618 */
+GLOBAL(float, cl_latency);                  /* 3719BC (the value of the cl_latency cvar) */
+GLOBAL(cvar_t, rate_cvar);                  /* 371C1C "rate" */
+extern int cls_state;                       /* 7812E0 */
+int NET_StringToAdr(const char *s, netadr_t *a);   /* 06B7F0 (ecx = s) */
+void NET_OpenIP(void);                      /* 06CFD0 */
+void NET_GetLocalAddress(void);             /* 06D150 */
+void NetAPI_RemoveRequest(w18_net_request_t *req);   /* 067E20 (ebx = req) */
+void NetAPI_Status(w23_net_status_t *status);
 #endif

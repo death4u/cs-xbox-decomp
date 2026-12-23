@@ -18,6 +18,13 @@ T = [
     ('Netchan_FragSend', 0x06A880, ['eax'], False),
     ('Netchan_AddBufferToList', 0x06A8D0, ['ecx', 'edx'], False),
     ('Netchan_FlushIncoming', 0x06AD10, ['ebx', 'edi'], False),
+    ('NET_StringToAdr', 0x06B7F0, ['ecx', 's'], False),
+    ('NetAPI_RemoveRequest', 0x067E20, ['ebx'], False),
+    ('Netchan_UnlinkFragment', 0x069390, ['edx', 'ecx'], False),
+    ('Netchan_OutOfBand', 0x0693F0, ['ebx', 's', 's', 's', 's', 's', 'esi', 's'], False),
+    ('Netchan_ClearFragments', 0x069540, ['ecx'], False),
+    ('Netchan_Clear', 0x069630, ['esi'], False),
+    ('Netchan_Setup', 0x0696A0, ['ebx'] + ['s'] * 9, False),
 ]
 # plain cdecl originals
 C = [
@@ -25,6 +32,7 @@ C = [
     ('NET_CompareAdr', 0x06B3C0), ('NET_AdrToString', 0x06B520),
     ('MSG_ReadLong', 0x03E9F0), ('MSG_ReadShort', 0x03E960), ('SZ_GetSpace', 0x03ECE0),
     ('Netchan_UpdateFlow', 0x069770), ('Netchan_CheckForCompletion', 0x06A1D0),
+    ('NET_OpenIP', 0x06CFD0), ('NET_GetLocalAddress', 0x06D150), ('vsnprintf', 0x22CDC6),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

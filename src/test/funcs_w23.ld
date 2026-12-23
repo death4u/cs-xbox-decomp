@@ -10,3 +10,6 @@ w23o_MSG_ReadShort = 0x03E960;
 w23o_SZ_GetSpace = 0x03ECE0;
 w23o_Netchan_UpdateFlow = 0x069770;
 w23o_Netchan_CheckForCompletion = 0x06A1D0;
+w23o_NET_OpenIP = 0x06CFD0;
+w23o_NET_GetLocalAddress = 0x06D150;
+w23o_vsnprintf = 0x22CDC6;

@@ -161,3 +161,114 @@ int Netchan_Process(void *vchan)
     }
     return 1;
 }
+
+/* 069390: Netchan_UnlinkFragment (edx = buf, ecx = list) - takes buf out of the list and frees it */
+void Netchan_UnlinkFragment(w18_fragbuf_t *buf, w18_fragbuf_t **list)
+{
+    w18_fragbuf_t *search;
+    if (!list) {
+        Con_Printf("Netchan_UnlinkFragment:  Asked to unlink fragment from empty list, ignored\n");
+        return;
+    }
+    if (*list == buf) {
+        *list = buf->next;
+        free(buf);
+        return;
+    }
+    for (search = *list; search->next; search = search->next) {
+        if (search->next == buf) {
+            search->next = buf->next;
+            free(buf);
+            return;
+        }
+    }
+    Con_Printf("Netchan_UnlinkFragment:  Couldn't find fragment\n");
+}
+
+/* 0693F0: Netchan_OutOfBand (ebx = sock, esi = length) - a connectionless packet: -1, then the data */
+void Netchan_OutOfBand(int sock, netadr_t adr, int length, byte *data)
+{
+    sizebuf_t send;
+    byte send_buf[MAX_MSGLEN + 47];
+    byte *p;
+    send.buffername = "Netchan_OutOfBand";
+    send.data = send_buf;
+    send.maxsize = sizeof(send_buf);
+    send.cursize = 0;
+    send.flags = FSB_ALLOWOVERFLOW;
+    p = SZ_GetSpace(&send, 4);
+    p[0] = p[1] = p[2] = p[3] = 0xFF;
+    Q_memcpy(SZ_GetSpace(&send, length), data, length);
+    if (!cls_demoplayback)
+        NET_SendPacket(sock, send.cursize, send.data, adr);
+}
+
+/* 0694C0: Netchan_OutOfBandPrint - a connectionless text packet (with its NUL) */
+void Netchan_OutOfBandPrint(int sock, netadr_t adr, const char *format, ...)
+{
+    __builtin_va_list argptr;
+    __builtin_va_start(argptr, format);
+    vsnprintf(oob_string, sizeof(oob_string), format, argptr);
+    __builtin_va_end(argptr);
+    Netchan_OutOfBand(sock, adr, Q_strlenInline(oob_string) + 1, (byte *)oob_string);
+}
+
+/* frees a list of fragment buffers (inlined Netchan_ClearFragbufs) */
+static inline void Netchan_ClearFragbufsInline(w18_fragbuf_t **ppbuf)
+{
+    w18_fragbuf_t *buf, *n;
+    if (!ppbuf)
+        return;
+    for (buf = *ppbuf; buf; buf = n) {
+        n = buf->next;
+        free(buf);
+    }
+    *ppbuf = 0;
+}
+
+/* 069540: Netchan_ClearFragments (ecx = chan) - drops every queued, outgoing and incoming fragment */
+void Netchan_ClearFragments(void *vchan)
+{
+    w23_netchan_t *chan = vchan;
+    w18_fragbufwaiting_t *wait, *next;
+    int i;
+    for (i = 0; i < MAX_STREAMS; i++) {
+        for (wait = chan->waitlist[i]; wait; wait = next) {
+            next = wait->next;
+            Netchan_ClearFragbufsInline(&wait->fragbufs);
+            free(wait);
+        }
+        chan->waitlist[i] = 0;
+        Netchan_ClearFragbufsInline(&chan->fragbufs[i]);
+        /* Netchan_FlushIncoming(chan, i) */
+        net_message.flags &= ~FSB_OVERFLOWED;
+        net_message.cursize = 0;
+        msg_readcount = 0;
+        Netchan_ClearFragbufsInline(&chan->incomingbufs[i]);
+        chan->incomingbufs[i] = 0;
+        chan->incomingready[i] = 0;
+    }
+}
+
+/* 069630: Netchan_Clear (esi = chan) */
+void Netchan_Clear(void *vchan)
+{
+    w23_netchan_t *chan = vchan;
+    int i;
+    Netchan_ClearFragments(chan);
+    chan->cleartime = 0.0;
+    chan->reliable_length = 0;
+    for (i = 0; i < MAX_STREAMS; i++) {
+        chan->reliable_fragid[i] = 0;
+        chan->reliable_fragment[i] = 0;
+        chan->fragbufcount[i] = 0;
+        chan->frag_startpos[i] = 0;
+        chan->frag_length[i] = 0;
+        chan->incomingready[i] = 0;
+    }
+    if (chan->tempbuffer) {
+        free(chan->tempbuffer);
+        chan->tempbuffer = 0;
+    }
+    chan->tempbuffersize = 0;
+}
