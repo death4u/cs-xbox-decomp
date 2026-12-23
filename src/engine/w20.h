@@ -92,4 +92,23 @@ void SV_SetMaxclients(void);                               /* 0A1960 */
 GLOBAL(char, gpszVersionString[32]);                       /* 7481C0 */
 int build_number(void);                                    /* 01BDE0 */
 void Host_Version(void);                                   /* 05D7B0 */
+/* ---- common_w20.c: the bit reader of common.c (MSG_*) */
+typedef struct {
+    int nMsgReadCount;         /* +00: copy of msg_readcount */
+    w8_sizebuf_t *pbuf;        /* +04 */
+    int nBitFieldReadStartByte;/* +08 */
+    int nBytesRead;            /* +0C */
+    int nCurInputBit;          /* +10 */
+    byte *pInByte;             /* +14 */
+} w20_bfread_t;
+#define bfr (*(w20_bfread_t *)&bfread)   /* 42FFF8 (w14's opaque bfread) */
+GLOBAL(int, msg_readcount);                                /* 748404 */
+GLOBAL(int, msg_badread);                                  /* 748524 */
+GLOBAL(const unsigned int, BITTABLE[32]);                  /* 328A40: 1 << i */
+GLOBAL(const unsigned int, ROWBITTABLE[34]);               /* 328AC8: (1 << i) - 1 */
+GLOBAL(const unsigned int, INVBITTABLE[34]);               /* 328B50: ~(1 << i) */
+void MSG_StartBitReading(w8_sizebuf_t *msg);               /* 03E480 (eax = msg) */
+int MSG_ReadOneBit(void);                                  /* 03E4D0 */
+unsigned int MSG_ReadBits(int numbits);                    /* 03E560 (eax = numbits) */
+unsigned int MSG_PeekBits(int numbits);                    /* 03E670 */
 #endif
