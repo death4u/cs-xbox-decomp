@@ -778,7 +778,7 @@
 19E160 IN_Move v c s:f:frametime edi:p:cmd
 19E660 IN_Init v c
 19DE80 IN_SetSensitivityLevel v c eax:b:level
-1A0F50 V_Init v c
+1A0F50 V_InitView v c
 1A7F70 ForceFeedback_Init v c
 1B6670 JoystickConfig_Init v c
 1B6850 JoystickConfig_Load v c s:i:stickLayout ebx:b:buttonLayout
@@ -935,3 +935,13 @@
 046970 GL_SelectTexture v c esi:i:target
 046900 GL_Bind v c ecx:i:texnum
 0146C0 DetailTexture_Find p c s:i:texture s:p:scaleS s:p:scaleT
+1A0000 MaxAngleBetweenAngles f c esi:p:a1 edx:p:a2
+1A0110 V_GetDoubleTargetsCam v c ecx:p:ent1 edx:p:ent2 edi:o:angle s:o:origin
+1A0320 V_GetDirectedChasePosition v c ecx:p:ent1 edx:p:ent2 s:o:angle ebx:o:origin
+1A0440 V_GetChasePos v c eax:i:target s:v:cl_angles ecx:o:origin esi:o:angles
+1A0600 V_GetInEyePos v c eax:i:target edi:o:origin esi:o:angles
+1A06D0 V_GetMapFreePosition v c ecx:v:cl_angles esi:o:origin eax:o:angles
+1A0780 V_GetMapChasePosition v c s:i:target s:v:cl_angles edi:o:origin eax:o:angles
+1A08B0 V_FindViewModelByWeaponModel i c eax:i:weaponindex
+1A0920 V_CalcSpectatorRefdef v c s:p:pparams
+1A0F10 V_CalcRefdef v c s:p:pparams

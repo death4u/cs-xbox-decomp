@@ -79,7 +79,6 @@
 #define SetEvent_xb c2o_SetEvent_xb
 #define SetThreadPriority_xb c2o_SetThreadPriority_xb
 #define Sleep_xb c2o_Sleep_xb
-#define V_Init c2o_V_Init
 #define VectorNormalize c2o_VectorNormalize
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin
