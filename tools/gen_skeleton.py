@@ -76,3 +76,7 @@ with open(out + '/xdata.S', 'w') as w:
     w.write('/* the original .rdata .. .XTLID contents (0x%X-0x%X) */\n    .section .xdata, "aw"\n    .balign 4096\n    .global xdata_start\nxdata_start:\n    .incbin "%s/ref/cs_image.bin", 0x%X, 0x%X\n'
             % (XDATA_LO, XDATA_HI, ROOT, XDATA_LO - 0xFFF8, XDATA_HI - XDATA_LO))
 print('decompiled %d, stubs %d, data symbols %d' % (len([a for a in done if 0x12000 <= a < 0x240220]), len(game) - len([a for a in done if 0x12000 <= a < 0x240220]), sum(1 for a in named.values() if XDATA_LO <= a < XDATA_HI)))
+# pointers inside xdata (vtables, function tables, pointers to data), the kernel imports and the static constructors:
+# port/gen/relocs.c (tools/gen_relocs.py)
+sys.path.insert(0, ROOT + '/tools'); import gen_relocs
+gen_relocs.run(done, defname, named, defined, libc, game, out)
