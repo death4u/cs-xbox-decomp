@@ -446,7 +446,7 @@ void XUI_SystemLinkEndSession(void);
 void SCR_UpdateScreen(int x);
 void Cbuf_AddText(const char *text);
 void Cbuf_Execute(void);
-void X_C84D0(void);
+void Controller_Update(void);
 void IN_Commands(byte bActive);
 void Sys_RelaunchGame(void *launchData);
 int lstrcpynW(wchar16 *to, const wchar16 *from, int count);

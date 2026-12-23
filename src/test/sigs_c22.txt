@@ -1160,7 +1160,7 @@
 0F4CD0 Scr_F4CD0 v c
 0F79F0 Session_F79F0 v r ecx:p:leaderboard
 055E10 SCR_UpdateScreen v c s:i:x
-0C84D0 X_C84D0 v c
+0C84D0 Controller_Update v c
 0E96C0 GameSession_Construct p r s:p:self
 0E8CB0 GameSession_Destruct v r s:p:self
 0E9A50 GameSession_Init i r ecx:p:self
