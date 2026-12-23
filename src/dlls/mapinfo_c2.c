@@ -69,3 +69,9 @@ void CMapInfo_Spawn(CMapInfo *self)
     self->pev->solid = SOLID_NOT;
     self->pev->effects |= EF_NODRAW;
 }
+
+/* 143830: info_map_parameters */
+void info_map_parameters(entvars_t *pev) { GetClassPtr_CMapInfo(pev); }
+
+/* 1436F0: CHalfLifeMultiplay_GetGameDescription */
+const char *CHalfLifeMultiplay_GetGameDescription(void *self) { return "Counter-Strike"; }

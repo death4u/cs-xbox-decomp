@@ -138,7 +138,7 @@ enum { WEAPON_P228 = 1, WEAPON_SCOUT = 3, WEAPON_HEGRENADE, WEAPON_XM1014, WEAPO
        WEAPON_FAMAS, WEAPON_USP, WEAPON_GLOCK18, WEAPON_AWP, WEAPON_MP5N, WEAPON_M249, WEAPON_M3, WEAPON_M4A1, WEAPON_TMP, WEAPON_G3SG1, WEAPON_FLASHBANG, WEAPON_DEAGLE, WEAPON_SG552, WEAPON_AK47, WEAPON_KNIFE, WEAPON_P90 };
 GLOBAL(cvar_t, mp_friendlyfire);                  /* 37D498 */
 GLOBAL(bool, g_bClientShield);                    /* 552BA8 */
-int isdigit(int); int tolower(int);
+int isspace(int); int tolower(int);
 float Vector_NormalizeInPlace(float *self);       /* returns the length */
 bool Vector2D_IsLengthLessThan(const float *self, float length);
 float Vector2D_NormalizeInPlace(float *self);

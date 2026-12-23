@@ -3,12 +3,12 @@
 (outside all ranges: the first file).  Pure renames are applied to the whole tree; type differences take the owner's line;
 a different argument order is only reported (calls must be changed by hand)."""
 import glob, re, collections, subprocess
-OWN = [(0x100000, 0x126000, '1'), (0x126000, 0x13A800, '2'), (0x13A800, 0x160000, '3'), (0x160000, 0x190000, '4')]
+OWN = [(0x100000, 0x126000, "1"), (0x126000, 0x13A800, "2"), (0x13A800, 0x160000, "3"), (0x163300, 0x168000, "2"), (0x16A400, 0x172000, "2"), (0x18C000, 0x1A0000, "3"), (0x160000, 0x18C000, "4")]
 files = sorted(glob.glob('src/test/sigs_c2*.txt')); A = collections.defaultdict(dict); used = collections.defaultdict(set)
 for f in files:
     for l in open(f):
         p = l.split('#')[0].split()
-        if len(p) > 3: A[p[0].upper()][f] = p; used[p[1]].add(p[0].upper())
+        if len(p) > 3: A[p[0].upper().zfill(6)][f] = p; used[p[1]].add(p[0].upper().zfill(6))
 ren = {}; todo = 0
 import sys; sys.path.insert(0, 'tools'); import gen_c2; tiny = gen_c2.small()
 for a, d in sorted(A.items()):
@@ -36,8 +36,8 @@ for f in files:
     out = []
     for l in open(f):
         p = l.split('#')[0].split()
-        if len(p) > 3 and p[0].upper() in A and f in A[p[0].upper()] and A[p[0].upper()][f][1] == p[1]:
-            q = A[p[0].upper()][f]
+        if len(p) > 3 and p[0].upper().zfill(6) in A and f in A[p[0].upper().zfill(6)] and A[p[0].upper().zfill(6)][f][1] == p[1]:
+            q = A[p[0].upper().zfill(6)][f]
             if q != p: l = ' '.join(q) + '\n'
         out.append(l)
     open(f, 'w').write(''.join(out))

@@ -316,10 +316,6 @@ typedef struct { int allocator; CCareerMap *begin, *end, *capacity; } CareerMapV
 typedef struct { int allocator; CareerMapVector *begin, *end, *capacity; } CareerMapSetVector;
 typedef struct { int allocator; CCareerCharacter *begin, *end, *capacity; } CareerCharacterVector;
 typedef struct { int allocator; union CCareerTask **begin, **end, **capacity; } CareerTaskVector;
-class CCareerTask
-  0x4 unsigned char m_isComplete
-  0x8 const char *m_name
-  0xC char m_mapName[12]
 virtual CCareerTask 0 v OnEvent s i
 virtual CCareerTask 1 v Reset
 class CCareerTaskManager

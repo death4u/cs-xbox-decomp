@@ -159,7 +159,6 @@ PROVIDE(cmd_argv = 0x4251A8);
 PROVIDE(cmd_null_string = 0x3720A8);
 PROVIDE(g_pfnCmdArgcHook = 0x378558);
 PROVIDE(g_pfnCmdArgvHook = 0x37855C);
-PROVIDE(Con_Printf = 0x40790);
 PROVIDE(Cmd_AddCommand = 0x3C760);
 PROVIDE(Cbuf_Execute = 0x3BB50);
 PROVIDE(Sys_RelaunchGame = 0xBF0E0);

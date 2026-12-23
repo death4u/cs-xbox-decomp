@@ -1,7 +1,7 @@
 #ifndef BOT_CVARS_C2_H
 #define BOT_CVARS_C2_H
 /* bot_cvars_c2.h: console variables of the bots (bot_xxx -> cv_bot_xxx), registered by Bot_RegisterCvars */
-typedef struct cvar_s { const char *name, *string; int flags; float value; struct cvar_s *next; } cvar_t;
+#include "cvar_c2.h"
 GLOBAL(cvar_t, cv_bot_traceview);                 /* 37BEC8, default "0" */
 GLOBAL(cvar_t, cv_bot_stop);                      /* 37BEDC, default "0" */
 GLOBAL(cvar_t, cv_bot_show_nav);                  /* 37BEF0, default "0" */

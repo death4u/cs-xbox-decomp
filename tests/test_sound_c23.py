@@ -116,3 +116,8 @@ CASES = [case('CSoundEnt_Spawn', _spawn, n=5), case('CSoundEnt_Think', _think), 
     case(S + 'Save', _saves, n=40), case(S + 'Restore', _rest, n=20), case(S + 'Spawn', _sspawn, n=40), case(S + 'Precache', _one, n=10), case(S + 'SpeakerThink', _sthink, n=300), case(S + 'ToggleUse', _suse, n=60), case(S + 'KeyValue', _skv, n=20)]
 # entity factories: the engine finds them by class name
 CASES += [case(n, _fac(0x8A4), n=20) for n in ('info_null', 'info_player_deathmatch', 'DelayedUse', 'soundent', 'ambient_generic', 'env_sound', 'speaker')]
+def _tfind(e):
+    n = e.r.randrange(4); e.wi(0x552B04, n)
+    for i, (t, c) in enumerate([('METAL1', 'M'), ('duct', 'V'), ('TWELVELETTER', 'W')][:n]): e.w(0x538120 + 13 * i, t.encode() + b'\0'); e.w(0x539B20 + i, c.encode())
+    return [e.cstr(e.r.choice(['metal1', 'METAL', 'DUCT', 'TWELVELETTERS', 'none']))]
+CASES += [case('TEXTURETYPE_Find', _tfind, n=80)]

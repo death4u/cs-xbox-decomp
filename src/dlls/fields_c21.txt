@@ -285,3 +285,26 @@ virtual IFileSystem 64 i FS_FindFirstFile s p
 virtual IFileSystem 65 b FS_FindNextFile i p
 virtual IFileSystem 66 b FS_FindClose i
 virtual IFileSystem 67 b IsFileCacheEnabled
+
+# --- voice chat of the engine (src/cl_dll/voice_c2.h)
+class IVoiceRecord
+virtual IVoiceRecord 1 v Release
+virtual IVoiceRecord 2 b RecordStart
+virtual IVoiceRecord 3 v RecordStop
+virtual IVoiceRecord 4 v Idle
+virtual IVoiceRecord 5 i GetRecordedData o i
+class IVoiceCodec
+virtual IVoiceCodec 2 v Release
+virtual IVoiceCodec 3 i Compress o i o i b
+virtual IVoiceCodec 4 i Decompress o i o i
+virtual IVoiceCodec 5 v ResetState
+class IMixerControls
+virtual IMixerControls 1 v Release
+virtual IMixerControls 2 v GetValue_Float i o
+virtual IMixerControls 3 v SetValue_Float i f
+class IVoiceGameMgrHelper
+virtual IVoiceGameMgrHelper 1 b CanPlayerHearPlayer p p
+virtual IFileSystem 11 p Open s s s
+virtual IFileSystem 22 i Write p i p
+class CNetPlayer
+  0x34 int m_xuid[2]
