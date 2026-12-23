@@ -8,6 +8,9 @@
 void *SZ_GetSpace(sizebuf_t *buf, int length); /* 03ECE0 */
 void Host_Error(const char *fmt, ...);    /* 05BD30 */
 int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+void Sys_Error(const char *fmt, ...);     /* 0AC090 */
+double Sys_FloatTime(void);               /* 0AC240 */
+char *va(const char *fmt, ...);           /* 03F300 */
 
 /* bit writing state (hlsdk bf_write, 4319C0; w14.h names the bytes bfwrite) */
 typedef struct {
@@ -51,4 +54,14 @@ int MD5_Hash_File(byte digest[16], const char *filename, int usefopen, int seed)
 int R_GetStudioBounds(const char *filename, float *mins, float *maxs); /* 092880 (ecx = filename) */
 void COM_Munge2(byte *data, int len, int seq); /* 040050 (eax = len) */
 void CL_SendConsistencyInfo(sizebuf_t *msg);
+/* CL_RegisterResources */
+void Unk_0C3B10(void);                    /* 0C3B10 (world setup after a map's resources: decals, spawn points) */
+void UI_LoadXPR(const char *name);        /* 0C4770 (edx = name): loads media/<name>.xpr */
+void Unk_04F8D0(void);                    /* 04F8D0 */
+void Unk_033A50(void);                    /* 033A50 */
+GLOBAL(int, cl_551D9C);                   /* 551D9C */
+GLOBAL(model_t *, cl_worldmodel);         /* 778A68 */
+void COM_Munge(byte *data, int len, int seq); /* 040240 (eax = len) */
+void MSG_WriteString(sizebuf_t *sb, const char *s); /* 03E030 (ecx = sb, esi = s) */
+void CL_RegisterResources(sizebuf_t *msg);
 #endif

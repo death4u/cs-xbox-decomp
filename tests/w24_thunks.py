@@ -11,8 +11,11 @@ T = [
     ("MD5_Hash_File", 0x041C70, ["s", "edx", "s", "s"], False),
     ("R_GetStudioBounds", 0x092880, ["ecx", "s", "s"], False),
     ("COM_Munge2", 0x040050, ["s", "eax", "s"], False),
+    ("UI_LoadXPR", 0x0C4770, ["edx"], False),
+    ("COM_Munge", 0x040240, ["s", "eax", "s"], False),
+    ("MSG_WriteString", 0x03E030, ["ecx", "esi"], False),
 ]
-CDECL = ['SZ_GetSpace', 'Host_Error', 'Q_snprintf']
+CDECL = ['SZ_GetSpace', 'Host_Error', 'Q_snprintf', 'Sys_Error', 'Sys_FloatTime', 'va', 'Unk_0C3B10', 'Unk_04F8D0', 'Unk_033A50']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w24.c', 'w') as f:

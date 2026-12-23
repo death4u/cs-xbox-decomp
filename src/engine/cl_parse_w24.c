@@ -59,3 +59,40 @@ void CL_SendConsistencyInfo(sizebuf_t *msg)
     *(short *)(msg->data + start) = length;
     COM_Munge2(msg->data + start + 2, length, cl_servercount);
 }
+
+/* 02D350: CL_RegisterResources (eax = msg) - all resources are on hand: set up the world model and ask for spawn */
+void CL_RegisterResources(sizebuf_t *msg)
+{
+    int crc;
+
+    if (cls_dl_custom) {
+        cls_dl_custom = 0;
+        return;
+    }
+    if (cls_signon == 2 && cls_state == ca_active)
+        return;
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    if (!cls_demoplayback)
+        CL_SendConsistencyInfo(msg);
+    cl_worldmodel = cl_model_precache[1];
+    *(model_t **)(cl_entities + 0x70C) = cl_model_precache[1];   /* cl_entities[0].model */
+    if (!cl_worldmodel)
+        Sys_Error("Client world model is NULL\n");
+    Unk_0C3B10();
+    CL_PrecacheBSPModels((const char *)cl_model_precache[1]);    /* its name */
+    if (cls_state == 1)
+        return;
+    UI_LoadXPR("PieMenuUI");
+    Unk_04F8D0();
+    cl_551D9C = 0;
+    if (!cls_td_unk[0]) {
+        crc = cl_77F7C0;   /* cl.mapCRC */
+        *(byte *)SZ_GetSpace(msg, 1) = clc_stringcmd;
+        COM_Munge((byte *)&crc, 4, (-1 - cl_servercount) & 0xFF);
+        MSG_WriteString(msg, va("spawn %i %i", cl_servercount, crc));
+    }
+    Unk_033A50();
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+}

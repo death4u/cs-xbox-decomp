@@ -25,3 +25,20 @@ def consist(r, u):
 CASES = [
     dict(orig=0x02CFA0, new='CL_SendConsistencyInfo', args=_fresh(consist), orig_regs={'ebx': 0}, out=PRINTOUT + SBOUT + [(0x749E54, 4, 'bytes'), (0x77322C, 0x2C * 6, 'bytes'), (0x4319C0, 12, 'bytes')], n=300),
 ]
+import w18util
+from w18util import clear_trace, stubc, TRACEOUT, fld1
+def regres(r, u):
+    clear_trace(u); patch_printf(u, 0x0AC090); fld1(u, 0x0AC240)
+    w18util.stub(u, 0x0C3B10, 1); w18util.stub(u, 0x0C4770, 2, logs=('r:edx',)); w18util.stub(u, 0x04F8D0, 3); w18util.stub(u, 0x033A50, 4)
+    stubc(u, 0x02CED0, 'CL_PrecacheBSPModels', 5, logs=('eax',), clogs=('s0',))
+    stubc(u, 0x02CFA0, 'CL_SendConsistencyInfo', 6, logs=('ebx',), clogs=('s0',))
+    u.mem_write(0x785610, I(r.choice([0, 0, 0, 1]))); u.mem_write(0x784800, I(r.choice([0, 2, 2]))); u.mem_write(0x7812E0, I(r.choice([5, 1, 3, 4])))
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0]))); u.mem_write(0x785458, I(r.choice([0, 1]))); u.mem_write(0x785788, I(r.choice([0, 0, 1])))
+    u.mem_write(SCRATCH + 0x100, b'maps/de_dust.bsp\0'); u.mem_write(0x77222C, I(r.choice([SCRATCH + 0x100] * 5 + [0])))
+    u.mem_write(0x551890, I(SCRATCH + 0x1000)); u.mem_write(0x77F7C0, I(r.randrange(-1 << 31, 1 << 31))); u.mem_write(0x74A058, I(r.randrange(1 << 31)))
+    u.mem_write(0x551D9C, I(7))
+    sbuf(r, u, cur=r.choice([0, 5, 0x30, 0x3F8]))
+    return [SB]
+CASES += [
+    dict(orig=0x02D350, new='CL_RegisterResources', args=_fresh(regres), orig_regs={'eax': 0}, out=PRINTOUT + SBOUT + TRACEOUT + [(0x785610, 4, 'bytes'), (0x778A68, 4, 'bytes'), (SCRATCH + 0x170C, 4, 'bytes'), (0x551D9C, 4, 'bytes')], n=300),
+]
