@@ -223,3 +223,30 @@ def addcustom(r, u):
     return [RES]
 CASES += [dict(orig=0x028550, new='CL_MoveToOnHandList', args=movetoonhand, orig_regs={'eax': 0}, out=PRINTOUT, n=20),
           dict(orig=0x028570, new='CL_AddCustomization', args=addcustom, orig_regs={'esi': 0}, out=PRINTOUT, n=300)]
+def evclear(r, u):
+    n = r.randrange(0, 6)
+    for i in range(1, 8):
+        u.mem_write(0x771228 + 16 * i, I(i, SCRATCH + 0x100 * i, 7, 0x32BBFC if i <= n else 0))
+    patch_printf(u); patch_reglog(u, 0x22C609, 1)
+    return []
+def lists(r, u):
+    for head, base in ((0x749DCC, RES), (0x749D44, RES + 0x800)):
+        n = r.randrange(0, 4); nodes = [base + 0x100 * i for i in range(n)]
+        for i, a in enumerate(nodes): u.mem_write(a + 0x80, I(nodes[i + 1] if i + 1 < n else r.choice([head, head, 0]), 0))
+        u.mem_write(head + 0x80, I(nodes[0] if n else r.choice([head, 0]), 0))
+    u.mem_write(0x371CF0, I(r.choice([0, 4, 16, 64])))
+    for i in range(64): u.mem_write(0x74A2A0 + 0x1B60 * i + 0x1B20, I(r.randrange(10)) + bytes(32) + I(r.choice([0, SCRATCH + 0x50 * i])))
+    evclear(r, u)
+    patch_reglog(u, 0x02D500, 0, 'esi'); patch_reglog(u, 0x03D500, 2)
+CLOUT = [(0x749D40, 0x37088, 'bytes'), (0x0C010000, 0x1000, 'bytes'), (0x0C010FFC, 4, 'bytes')]
+def clearclient(r, u):
+    lists(r, u); return []
+def clearstate(r, u):
+    lists(r, u)
+    u.mem_write(0x5EF7C0, I(r.randrange(2))); u.mem_write(0x785BA0, I(r.choice([0, SCRATCH + 0x7000]), 5))
+    u.mem_write(0x781344, I(0, 0xFF, 0, 0, 77))
+    patch_reglog(u, 0x05CC60, 0); patch_reglog(u, 0x03A8A0, 0)
+    return []
+CASES += [dict(orig=0x028D00, new='CL_ClearEventPrecache', args=evclear, out=PRINTOUT + [(0x771228, 0x100, 'bytes')], n=30),
+          dict(orig=0x028D50, new='CL_ClearClientState', args=clearclient, out=CLOUT, n=100),
+          dict(orig=0x028E60, new='CL_ClearState', args=clearstate, out=CLOUT + [(0x781344, 20, 'bytes'), (0x787EE0, 0x2800, 'bytes'), (0x778A6C, 4, 'bytes'), (0x780DE0, 0x500, 'bytes'), (0x7874E0, 0xA00, 'bytes'), (0x7863E0, 0x1100, 'bytes'), (0x785BA0, 8, 'bytes')], n=100)]

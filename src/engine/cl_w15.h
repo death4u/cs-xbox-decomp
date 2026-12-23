@@ -4,6 +4,7 @@
 #define CL_W15_H
 #include "cl_w11.h"
 #include "w15_test_redirect.h"
+void free(void *p);                       /* 22C609 (redeclared: the test build redirects it) */
 
 GLOBAL(netadr_t, net_from);               /* 6BA5E0 */
 /* the master server list (551D80): the address the MOTD / server lists must come from */
@@ -171,10 +172,27 @@ typedef struct customization_s {
 } customization_t;
 #define PLAYERINFO_SIZE 0x24C
 #define PI_CUSTOMDATA 0x00                /* customization_t (list head) */
-GLOBAL(byte, cl_players[]);               /* 779384: player_info_t[32] (0x24C each) */
+#define CL_MAXPLAYERS 17                  /* the Xbox build's cl.players[] (16 players and one more) */
+GLOBAL(byte, cl_players[]);               /* 779384: player_info_t[17] (0x24C each) */
 int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, int playernumber, int flags,
     customization_t **pCustomization, int *nLumps); /* 03D620 */
 void CL_AddCustomization(resource_t *p);
+GLOBAL(resource_t, cl_resourcesneeded);   /* 749DCC */
+GLOBAL(byte, cl_state[0x37088]);          /* 749D40: client_state_t cl (cleared whole) */
+void COM_ClearCustomizationList(customization_t *pHead, int bCleanDecals); /* 03D500 */
+void Host_ClearMemory(void);              /* 05CC60 */
+void CL_TempEntInit(void);                /* 03A8A0: clears the temp entity pool and links its free list */
+typedef struct efrag_s { void *leaf; struct efrag_s *leafnext; void *entity; struct efrag_s *entnext; } efrag_t;
+GLOBAL(efrag_t, cl_efrags[640]);          /* 787EE0 */
+GLOBAL(efrag_t *, cl_free_efrags);        /* 778A6C */
+GLOBAL(byte, cl_dlights[0x500]);          /* 780DE0 */
+GLOBAL(byte, cl_lightstyles[0xA00]);      /* 7874E0 */
+GLOBAL(byte, cl_7863E0[0x1100]);          /* 7863E0 */
+GLOBAL(void *, cls_785BA0);               /* 785BA0: a downloaded buffer (freed on clear) */
+GLOBAL(int, cls_785BA4);                  /* 785BA4: its size */
+void CL_ClearEventPrecache(void);
+void CL_ClearClientState(void);
+void CL_ClearState(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

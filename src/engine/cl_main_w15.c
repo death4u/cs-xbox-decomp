@@ -571,3 +571,80 @@ void CL_AddCustomization(resource_t *p)
     if (!COM_CreateCustomization((customization_t *)(cl_players + p->playernum * PLAYERINFO_SIZE), p, p->playernum, 1, 0, 0))
         Con_Printf("Unable to create custom decal for player %i\n", p->playernum);
 }
+
+/* 028D00: CL_ClearEventPrecache - frees the event names (from index 1 up to the first unused entry) */
+void CL_ClearEventPrecache(void)
+{
+    event_t *ev;
+
+    for (ev = &cl_event_precache[1]; ev < &cl_event_precache[256]; ev++) {
+        if (!ev->pszScript)
+            break;
+        free((void *)ev->filename);
+        memset(ev, 0, sizeof(*ev));
+    }
+}
+
+/* 028D50: CL_ClearClientState - frees the frames' entity states, both resource lists and the customizations, then
+ * clears cl */
+void CL_ClearClientState(void)
+{
+    resource_t *p, *next;
+    packet_entities_t *pack;
+    int i;
+
+    for (i = 0; i < cl_update_backup; i++) {
+        pack = (packet_entities_t *)(FRAME(i) + FRAME_PACKET_ENTITIES);
+        if (pack->entities)
+            free(pack->entities);
+        pack->entities = 0;
+        pack->num_entities = 0;
+    }
+    for (p = cl_resourcesneeded.pNext; p && p != &cl_resourcesneeded; p = next) {
+        next = p->pNext;
+        CL_RemoveFromResourceList(p);
+        free(p);
+    }
+    cl_resourcesneeded.pPrev = &cl_resourcesneeded;
+    cl_resourcesneeded.pNext = &cl_resourcesneeded;
+    for (p = cl_resourcesonhand.pNext; p && p != &cl_resourcesonhand; p = next) {
+        next = p->pNext;
+        CL_RemoveFromResourceList(p);
+        free(p);
+    }
+    cl_resourcesonhand.pPrev = &cl_resourcesonhand;
+    cl_resourcesonhand.pNext = &cl_resourcesonhand;
+    for (i = 0; i < CL_MAXPLAYERS; i++)
+        COM_ClearCustomizationList((customization_t *)(cl_players + i * PLAYERINFO_SIZE), 0);
+    CL_ClearEventPrecache();
+    memset(cl_state, 0, sizeof(cl_state));
+    cl_resourcesonhand.pPrev = &cl_resourcesonhand;
+    cl_resourcesonhand.pNext = &cl_resourcesonhand;
+    cl_resourcesneeded.pPrev = &cl_resourcesneeded;
+    cl_resourcesneeded.pNext = &cl_resourcesneeded;
+}
+
+/* 028E60: CL_ClearState - before a new map: client state, the netchan's message, efrags, dlights, lightstyles */
+void CL_ClearState(void)
+{
+    int i;
+
+    if (!sv_active)
+        Host_ClearMemory();
+    CL_ClearClientState();
+    cls_netchan_message.flags &= ~2;
+    cls_netchan_message.cursize = 0;
+    if (cls_785BA0)
+        free(cls_785BA0);
+    memset(cl_efrags, 0, sizeof(cl_efrags));
+    memset(cl_dlights, 0, sizeof(cl_dlights));
+    memset(cl_lightstyles, 0, sizeof(cl_lightstyles));
+    cls_785BA0 = 0;
+    cls_785BA4 = 0;
+    memset(cl_7863E0, 0, sizeof(cl_7863E0));
+    CL_TempEntInit();
+    cl_free_efrags = cl_efrags;
+    for (i = 0; i < 639; i++)
+        cl_free_efrags[i].entnext = &cl_free_efrags[i + 1];
+    cl_free_efrags[639].entnext = 0;
+}
