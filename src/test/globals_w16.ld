@@ -18,3 +18,7 @@ bonetransform = 0x6A61E0;
 w16o_Mod_Extradata = 0x048D60;
 sv_clienttrace_value = 0x379760;
 g_eGameType = 0x551F64;
+mod_decompressed = 0x4257F8;
+gPVSRowBytes = 0x4257F0;
+gPVS = 0x5518EC;
+gPAS = 0x5518E8;
