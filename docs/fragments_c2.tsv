@@ -24,3 +24,5 @@ address	function	name	reason	evidence
 198CFF	-	Reserve of a mesh vector (0x198xxx)	catch block	compiler catch block (free, rethrow) after the function; named in the header comment in src/cl_dll/mesh_containers_c2.c
 198E3E	-	Reserve of a mesh vector (0x198xxx)	catch block	as 198CFF
 199550	-	Reserve of a mesh vector (0x199xxx)	catch block	as 198CFF
+0F371D	0F36B0	Live_GetStatusText	switch case	case 1 of the jump table 0F37FC, read by 0F36DE; covered by the test of 0F36B0
+0F3777	0F36B0	Live_GetStatusText	switch case	case 2 of the same jump table
