@@ -1108,3 +1108,97 @@
 1B4B40 CounterStrikeViewport_ShowVGUIMenu v r ecx:p:self s:i:iMenu
 1B3F50 CounterStrikeViewport_ShowDuckMessage v c eax:s:text
 1DB1F0 CImageLabel_LoadImage v c esi:p:self ecx:s:fileName
+1AAAB0 WeaponsResource_LoadAllWeaponSprites v c eax:p:weapons
+1AAAE0 WeaponsResource_HasAmmo i c edx:p:self ecx:p:p
+1AAB50 WeaponsResource_LoadWeaponSprites v c esi:p:pWeapon
+1AB070 WeaponsResource_GetFirstPos p c edi:p:self eax:i:iSlot
+1AB1D0 Slot1_f v c
+1AB1E0 Slot2_f v c
+1AB1F0 Slot3_f v c
+1AB200 Slot4_f v c
+1AB210 Slot5_f v c
+1AB220 Slot6_f v c
+1AB230 Slot7_f v c
+1AB270 Slot8_f v c
+1AB2B0 Slot9_f v c
+1AB2F0 Slot10_f v c
+1AB330 CancelSelect_f v c
+1AB370 NextWeapon_f v c
+1AB380 PrevWeapon_f v c
+1AB390 AdjustCrosshair_f v c
+1AB3A0 CycleWeapon_f v c
+1AB3B0 CycleGrenade_f v c
+1AB3C0 CHudAmmo_Init i r ecx:p:self
+1AB690 CHudAmmo_Reset v r ecx:p:self
+1AB6E0 CHudAmmo_VidInit i r ecx:p:self
+1AB840 CHudAmmo_Think v r ecx:p:self
+1AB8B0 WeaponsResource_GetAmmoPicFromWeapon p c eax:p:weapons edi:i:iAmmoId ecx:o:rect
+1AB930 CHudAmmo_MsgFunc_AmmoX i c esi:i:iSize ecx:p:pbuf
+1AB9B0 CHudAmmo_MsgFunc_AmmoPickup i c esi:i:iSize ecx:p:pbuf
+1ABA20 CHudAmmo_MsgFunc_WeapPickup i c ecx:i:iSize eax:p:pbuf
+1ABAE0 CHudAmmo_MsgFunc_HideWeapon i c esi:p:self eax:i:iSize ecx:p:pbuf
+1ABC20 CHudAmmo_MsgFunc_Crosshair i c ebx:p:self eax:i:iSize ecx:p:pbuf
+1ABD10 CHudAmmo_MsgFunc_CurWeapon i r s:p:self edx:i:iSize ecx:p:pbuf
+1ABF30 CHudAmmo_MsgFunc_WeaponList i c s:s:pszName edx:i:iSize ecx:p:pbuf
+1AC1A0 CHudAmmo_SlotInput v c eax:i:iSlot
+1AC320 CHudAmmo_SlotInputPos v r eax:i:iSlot s:i:iPos
+1AC3F0 CHudCrosshair_NextColor v c eax:p:self
+1AC490 CHudAmmo_NextWeapon v c s:p:self
+1AC6E0 CHudAmmo_NextGrenade v c s:p:self
+1AC940 CHudAmmo_UserCmd_NextWeapon v c s:p:self
+1ACA10 CHudAmmo_UserCmd_PrevWeapon v c s:p:self
+1ACAD0 CHudAmmo_HasC4 b r s:p:self s:b:bInHand
+1ACB50 DrawSniperScope v c
+1ACC70 CHudAmmo_Draw i r ecx:p:self s:f:flTime
+1AD200 GetWeaponAccuracyFlags i c eax:i:weaponid
+1AD2E0 GetWeaponAccuracySpeed i c eax:i:weaponid
+1AD340 DrawShadowedBar v c ebx:i:image s:i:x s:i:y edi:i:w esi:i:h s:i:r s:i:g s:i:b s:i:a
+1AD3B0 CHudAmmo_DrawCrosshair i r s:p:self eax:i:weaponid
+1AD800 CHudAmmo_DrawWList i r s:p:self
+1D7E00 CHudMenu_SelectMenuItem v c esi:p:menu edx:i:menu_item
+1DB440 HistoryResource_AddToHistory v r eax:p:self s:i:iId ebx:i:iCount
+1DB4D0 HistoryResource_AddItemToHistory v r eax:p:self ecx:i:iType s:s:szName s:i:iCount
+1DB570 HistoryResource_DrawAmmoHistory i r s:p:self s:f:flTime
+022ED0 SPR_SetRGBA v c s:i:hspr s:i:r s:i:g s:i:b s:i:a
+0477F0 Draw_FillImage v c ecx:i:image s:i:x s:i:y s:i:w s:i:h s:i:r s:i:g s:i:b s:i:a
+06F080 Draw_TexturedQuad v c s:f:x s:f:y s:f:w s:f:h s:f:s1 s:f:t1 s:f:s2 s:f:t2
+072840 GL_LoadPicture i c edx:i:type s:s:name s:i:flags
+1AE260 GetSpriteList p c eax:p:pList ebx:s:psz ecx:i:iCount s:i:iRes
+1AE2D0 HUD_HasAmmoInSlot b c edx:i:iSlot edi:i:iSlotPos ebx:i:iCount
+1AE360 HUD_HasGun b c edi:i:iId
+1AE3A0 HUD_GetWeaponInSlot i c eax:i:iSlot
+1AE3D0 HUD_NeedsAmmo i c eax:i:iSlot
+1AE430 CHud_Think v r s:p:self
+1AE680 CHud_Redraw i r edi:p:self s:f:flTime s:i:intermission
+1AEAF0 ScaleColors v c ebx:p:r edi:p:g esi:p:b s:i:a
+1AEB20 CHud_DrawHudString i r eax:s:szText s:i:xpos s:i:ypos s:i:r s:i:g s:i:b
+1AEC00 CHud_DrawHudNumberString i r s:p:self s:i:xpos s:i:ypos s:i:iMinX s:i:iNumber s:i:r s:i:g s:i:b
+1AEC60 CHud_DrawHudStringReverse i r ecx:s:szString eax:i:xpos s:i:ypos s:i:iMinX s:i:r s:i:g s:i:b
+1AECD0 CHud_DrawHudNumber2 i r esi:p:self s:i:x s:i:y eax:i:iNumber s:i:r s:i:g s:i:b
+1AEDB0 CHud_DrawHudNumber i r esi:p:self eax:i:x s:i:y s:i:iFlags s:i:iNumber s:i:r s:i:g s:i:b
+1B3AE0 CounterStrikeViewport_ShowScoreBoard v c esi:p:self
+1B3B10 CounterStrikeViewport_HideScoreBoard v c eax:p:self
+1BA8C0 LoadSprite i c ecx:s:pszName
+1DC0C0 DetailTexture_LoadMap v c
+1CCD50 CEnvironment_Reset v c esi:p:self
+0BC900 LoadFonts v c
+0BCD60 FontMap_Index p c ecx:p:map eax:p:key
+0B96A0 XFont_GetTextExtent v r eax:p:text s:p:font s:o:w s:o:h s:i:bNoWrap
+0BCBC0 XFont_DrawText f c edi:p:text ebx:i:flags s:f:x s:f:y s:i:r s:i:g s:i:b s:i:a s:i:width s:i:bShadow
+1ADCC0 CHudAccountBalance_Init i r ecx:p:self
+1ADD60 CHudAccountBalance_VidInit i r ecx:p:self
+1ADDA0 CHudAccountBalance_Reset v r ecx:p:self
+1ADDC0 CHudAccountBalance_Draw i r ecx:p:self s:f:flTime
+1AE160 CHudAccountBalance_MsgFunc_Money i c esi:p:self eax:i:iSize ebx:p:pbuf
+1AE200 CHudAccountBalance_MsgFunc_BlinkAcct i c esi:p:self ecx:i:iSize edx:p:pbuf
+1AB0E0 MsgFunc_CurWeapon i c s:s:pszName s:i:iSize s:p:pbuf
+1AB100 MsgFunc_WeaponList i c s:s:pszName s:i:iSize s:p:pbuf
+1AB110 MsgFunc_AmmoX i c s:s:pszName s:i:iSize s:p:pbuf
+1AB120 MsgFunc_AmmoPickup i c s:s:pszName s:i:iSize s:p:pbuf
+1AB130 MsgFunc_WeapPickup i c s:s:pszName s:i:iSize s:p:pbuf
+1AB140 MsgFunc_HideWeapon i c s:s:pszName s:i:iSize s:p:pbuf
+1AB160 MsgFunc_ItemPickup i c s:s:pszName s:i:iSize s:p:pbuf
+1AB1B0 MsgFunc_Crosshair i c s:s:pszName s:i:iSize s:p:pbuf
+1ADC40 MsgFunc_Money i c s:s:pszName s:i:iSize s:p:pbuf
+1ADC60 MsgFunc_BlinkAcct i c s:s:pszName s:i:iSize s:p:pbuf
+1ADC80 MsgFunc_SrtBuyMenu i c s:s:pszName s:i:iSize s:p:pbuf

@@ -21,6 +21,12 @@ GLOBAL(byte *, gpBuf);
 GLOBAL(int, giBadRead);
 GLOBAL(int, giSize);
 char *READ_STRING(void);
+/* a list of client side pieces that live for a fixed time (shells, smoke puffs) */
+typedef struct TimedItem { float time; int _x4; struct TimedItem *next; } TimedItem;
+typedef struct { int m_nCount, m_nMax; float m_flLife; void *m_xC; TimedItem *m_pHead, *m_pTail; } TimedList;
+GLOBAL(TimedList, g_Shells);                 /* 3A3E84 */
+GLOBAL(TimedList, g_SmokePuffs);             /* 3A3E9C */
+void TimedList_RemoveOld(TimedList *self, float time);
 /* what the menus show of the statistics; [0] the round, [1] the match */
 typedef struct {
     int favouriteWeapon[2], bestWeapon[2], kills[2], teamKills[2], suicides[2], deaths[2], headshots[2];
@@ -60,6 +66,44 @@ static inline cvar_t *CVAR_CREATE(const char *name, const char *value, int flags
 #define CVAR_GET_FLOAT_CL(name) gEngfuncs.pfnGetCvarFloat(name)
 /* the members of model_t (gl_model.h) that the HUD reads */
 typedef struct { char name[64]; int needload, type, numframes; byte _x4C[0x180 - 0x4C]; char *entities; } hud_model_t;
+/* ammohistory.h, ammo.h: the weapons of the player and what is shown of them */
+#define MAX_WEAPONS 32
+#define MAX_WEAPON_SLOTS 5
+#define MAX_WEAPON_POSITIONS 21              /* the rows are one longer */
+#define HUD_MAX_AMMO_TYPES 32
+#define HISTSLOT_AMMO 1
+#define HISTSLOT_WEAP 2
+#define HISTSLOT_ITEM 3
+#define MAX_HISTORY 12
+GLOBAL(WEAPON, rgWeapons[MAX_WEAPONS]);      /* 545B08: gWR (WeaponsResource) from here to iOldWeaponBits */
+GLOBAL(WEAPON *, g_rgWeaponSlots[MAX_WEAPON_SLOTS + 1][MAX_WEAPON_POSITIONS + 1]);   /* 548488 */
+GLOBAL(int, riAmmo[HUD_MAX_AMMO_TYPES]);     /* 548698: count of each ammo type */
+GLOBAL(int, iOldWeaponBits);                 /* 548718 */
+GLOBAL(HistoryResource, gHR);                /* 549560: what was picked up */
+GLOBAL(WEAPON *, gpActiveSel);               /* the selection in the weapon menu; WEAPON_MENU_EMPTY: the menu is up with nothing */
+#define WEAPON_MENU_EMPTY ((WEAPON *)1)
+static inline int CountAmmo(int iId) { return iId < 0 ? 0 : riAmmo[iId]; }
+static inline int WEAPON_HasAmmo(const WEAPON *p)
+{
+    if (p->iMax1 == -1) return TRUE;         /* weapons with no max ammo can always be selected */
+    return p->iAmmoType == -1 || p->iClip > 0 || CountAmmo(p->iAmmoType) || CountAmmo(p->iAmmo2Type) || (p->iFlags & 1 /* ITEM_FLAG_SELECTONEMPTY */);
+}
+WEAPON *WeaponsResource_GetFirstPos(void *self, int iSlot);
+WEAPON *WeaponsResource_GetNextActivePos(int iSlot, int iSlotPos);
+#define gWR ((void *)rgWeapons)
+client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, int iCount, int iRes);
+/* the parts of the screen that a television hides: the HUD of 544 x 408 pixels is drawn in the middle of 640 x 480 */
+#define SAFE_X 32
+#define SAFE_Y 24
+#define DHN_DRAWZERO 1
+#define DHN_2DIGITS 2
+#define DHN_3DIGITS 4
+#define DHN_LEADINGZERO 8
+int CHud_DrawHudNumber(CHud *self, int x, int y, int iFlags, int iNumber, int r, int g, int b);
+void ScaleColors(int *r, int *g, int *b, int a);
+typedef void (*SetCrosshairFn)(int hspr, wrect_t rc, int r, int g, int b);
+#define SetCrosshair(h, rc, r, g, b) ((SetCrosshairFn)gEngfuncs.pfnSetCrosshair)(h, rc, r, g, b)
+GLOBAL(wrect_t, nullrc);                     /* 5D0DF8: the original has one in each function */
 /* the sprites of sprites/hud.txt, by the number that GetSpriteIndex gives */
 static inline int CHud_GetSprite(const CHud *self, int index) { return index < 0 ? 0 : self->m_rghSprites[index]; }
 static inline wrect_t *CHud_GetSpriteRect(const CHud *self, int index) { return &self->m_rgrcRects[index]; }
