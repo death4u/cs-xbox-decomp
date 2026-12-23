@@ -85,3 +85,26 @@ CASES += [
     dict(orig=0x07B1C0, new='PF_ForceUnmodified', args=_unmod, out=[(CONS, 0x2C * 8, 'bytes'), logout(2)], n=300),
     dict(orig=0x07B310, new='PF_GetPlayerStats', args=_stats, out=[(V, 8, 'bytes'), logout(1)], n=100),
 ]
+def _edfields(r, u, rnd=True):
+    edicts(r, u)
+    for i in range(NED):
+        wr(u, ed(i), 'ii', r.choice([0, 1, 1]), r.randrange(100)); wr(u, ed(i) + 0x78, 'fI', r.choice([0.5, 1.0, 5.0, r.uniform(0, 100)]), r.choice([0, 0x1000 + i]))
+        wr(u, ed(i) + 8, 'II', 0, 0)
+    wr(u, 0x5EF7D0, 'd', r.uniform(0, 100)); wr(u, G_MAXCLIENTS, 'i', r.randrange(0, 4))
+    wr(u, 0x5EF4C0, 'I', r.choice([0, fake(3)]))
+    Stubs(u).add(0x22C609, ['s0']).add(fake(3), ['s0']).add(0x0AC090, ['s0$'])
+def _edalloc(r, u):
+    _edfields(r, u); wr(u, G_SV_NUM_EDICTS, 'ii', r.randrange(4, NED), NED); return []
+def _edfree(r, u):
+    _edfields(r, u); e = ed(r.randrange(NED))
+    if r.random() < 0.5: wr(u, e + 8, 'II', ed(1) + 8, ed(2) + 8)
+    return [e]
+ED_OUT = [(EDICTS, EDSZ * NED, 'bytes'), (G_SV_NUM_EDICTS, 4, 'bytes'), logout(4)]
+def _newstring(r, u):
+    s = Strs(u); Stubs(u).add(0x0C8EE0, ['eax'], eax=BUF)
+    return [s.add(r.choice(['abc', 'a\\nb', 'x\\\\y\\', '\\q\\n\\n', '']))]
+CASES += [
+    dict(orig=0x07B3B0, new='ED_Alloc', args=_edalloc, ret='eax', out=ED_OUT, n=200),
+    dict(orig=0x07B4D0, new='ED_Free', args=_edfree, orig_regs={'esi': 0}, out=ED_OUT, n=200),
+    dict(orig=0x07B5C0, new='ED_NewString', args=_newstring, orig_regs={'ebx': 0}, ret='eax', out=[(BUF, 0x20, 'bytes'), logout(1)], n=50),
+]

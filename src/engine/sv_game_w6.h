@@ -289,6 +289,8 @@ GLOBAL(int, cls_state);                     /* 7812E0 cls.state */
 GLOBAL(byte *, cl_entities);                /* 551890 cl_entity_t[], 0x74C each (cvFloorColor at +720) */
 GLOBAL(const char, g_szEmpty[]);            /* 329F2B "" */
 GLOBAL(int, g_iextdllMac);
+typedef void (*pfnOnFreeEntPrivateData_t)(edict_t *);
+GLOBAL(pfnOnFreeEntPrivateData_t, gNewDLLFunctions);   /* 5EF4C0 gNewDLLFunctions (first member: pfnOnFreeEntPrivateData) */
 GLOBAL(consistency_t, sv_consistency_list[512]);   /* 61A10C */
 GLOBAL(qboolean, sv_active);                /* 5EF7C0 sv.active */
 GLOBAL(int, isDedicated);                   /* 5EF670 */
@@ -409,6 +411,7 @@ const char *SV_GetClientIDString(client_t *cl);            /* 0A2B90 (ebx = cl) 
 void SV_BuildSoundMsg(edict_t *entity, int channel, const char *sample, int volume, float attenuation, int fFlags,
                       int pitch, const float *origin, sizebuf_t *buffer);   /* 095E10 (ecx = sample, eax = fFlags) */
 void Cvar_DirectSet(void *var, const char *value);         /* 041F90 */
+void *Hunk_Alloc(int size);                                 /* 0C8EE0 (eax = size) */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B7380 (ebx = ent, esi = offset) */
 
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

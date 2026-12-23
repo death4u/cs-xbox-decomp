@@ -258,13 +258,18 @@ def _sphere(r, u):
     wr(u, G_SV_NUM_EDICTS, 'i', r.randrange(6, NED + 1))
     return [r.choice([0, ed(0), ed(1), ed(4)]), vec(r, u, V, -300, 300), F(r.uniform(0, 200))]
 NEWED = SCRATCH + 0x7E000
+def _edenv(r, u):
+    edicts(r, u)
+    for i in range(NED): wr(u, ed(i), 'ii', r.choice([0, 1]), 0); wr(u, ed(i) + 8, 'II', 0, 0); wr(u, ed(i) + 0x78, 'fI', 0.0, 0)
+    wr(u, G_SV_NUM_EDICTS, 'ii', 8, NED); wr(u, G_MAXCLIENTS, 'i', 2); wr(u, 0x5EF4C0, 'I', 0)
+    Stubs(u).add(0x22C609, ['s0'])
 def _named(r, u):
-    u.mem_write(NEWED, b'\0' * 0x318); wr(u, G_PRSTRINGS, 'I', STR - 0x100); wr(u, 0x551FD0, 'i', r.randrange(0, 3))
+    _edenv(r, u); wr(u, G_PRSTRINGS, 'I', STR - 0x100); wr(u, 0x551FD0, 'i', r.randrange(0, 3))
     s = Strs(u); cn = s.add('weapon_ak47') - (STR - 0x100)
-    Stubs(u).add(0x07B3B0, [], eax=NEWED).add(0x07B4D0, ['esi']).add(0x0C2690, ['s0$'], eax=r.choice([0, fake(1)])).add(fake(1), ['s0'])
+    Stubs(u).add(0x0C2690, ['s0$'], eax=r.choice([0, fake(1)])).add(fake(1), ['s0'])
     return [cn]
 def _remove(r, u):
-    Stubs(u).add(0x07B4D0, ['esi']); return [ed(3)]
+    _edenv(r, u); return [ed(r.randrange(NED))]
 def _find(r, u):
     edicts(r, u); s = Strs(u); wr(u, G_PRSTRINGS, 'I', STR - 0x100)
     vals = [s.add(x) - (STR - 0x100) for x in ['info_player_start', 'weapon_ak47', 'func_door', '']]
@@ -289,8 +294,8 @@ CASES += [
     dict(orig=0x077D40, new='PF_localcmd_I', args=_localcmd, out=[logout(2)], n=50),
     dict(orig=0x077D80, new='PF_localexec_I', args=_localexec, out=[logout(2)], n=2),
     dict(orig=0x077D90, new='FindEntityInSphere', args=_sphere, ret='eax', n=500),
-    dict(orig=0x077F20, new='CreateNamedEntity', args=_named, ret='eax', out=[logout(4), (NEWED, 0x318, 'bytes')], n=30),
-    dict(orig=0x077F90, new='PF_Remove_I', args=_remove, out=[logout(1)], n=2),
+    dict(orig=0x077F20, new='CreateNamedEntity', args=_named, ret='eax', out=[logout(4)] + edict_out(0, NED), n=30),
+    dict(orig=0x077F90, new='PF_Remove_I', args=_remove, out=edict_out(0, NED), n=20),
     dict(orig=0x077FA0, new='PF_find_Shared', args=_find, orig_regs={'eax': 0, 'ebx': 2}, ret='eax', n=300),
     dict(orig=0x078010, new='iGetIndex', args=_igetindex, orig_regs={'ecx': 0}, ret='eax', n=200),
     dict(orig=0x078370, new='FindEntityByString', args=_findbystring, ret='eax', n=300),
@@ -509,7 +514,8 @@ def _makestatic(r, u):
     e = ed(r.randrange(NED)); wr(u, e + 0x138, 'i', s.add('models/x.mdl') - (STR - 0x100))
     wr(u, e + 0x1B0, 'f', r.uniform(0, 30)); vec(r, u, e + 0x88, -3000, 3000); vec(r, u, e + 0xD0, -360, 360)
     wr(u, e + 0x1C8, 'if3f', r.choice([0, 0, 1, 5]), r.uniform(0, 255), *[r.uniform(0, 255) for _ in range(3)])
-    Stubs(u).add(0x09EB30, ['edi$'], eax=r.randrange(600)).add(0x07B4D0, ['esi'])
+    wr(u, e, 'i', 0); wr(u, e + 8, 'II', 0, 0); wr(u, e + 0x7C, 'I', 0)
+    Stubs(u).add(0x09EB30, ['edi$'], eax=r.randrange(600))
     return [e]
 def _staticdecal(r, u):
     _signon(r, u); return [vec(r, u, V, -3000, 3000), r.randrange(300), r.choice([0, 0, 5, 300]), r.randrange(300)]
@@ -518,7 +524,7 @@ def _changelevel(r, u):
     Stubs(u).add(0x0E7040, ['s0$']).add(0x09E390, []).add(0x03B970, ['edi$'])
     return [s.add('de_dust'), r.choice([0, s.add('landmark')])]
 CASES += [
-    dict(orig=0x07A700, new='PF_makestatic_I', args=_makestatic, out=SG_OUT + [logout(2)], n=200),
+    dict(orig=0x07A700, new='PF_makestatic_I', args=_makestatic, out=SG_OUT + [logout(2)] + edict_out(0, NED), n=200),
     dict(orig=0x07A8C0, new='PF_StaticDecal', args=_staticdecal, out=SG_OUT, n=100),
     dict(orig=0x07A9B0, new='PF_changelevel_I', args=_changelevel, out=[(0x49F678, 4, 'bytes'), logout(3)], n=50),
 ]

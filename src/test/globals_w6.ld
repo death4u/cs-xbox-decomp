@@ -93,3 +93,4 @@ sv_instance_baselines = 0x62B428;
 PROVIDE(Cvar_DirectSet = 0x41F90);
 g_szEmpty = 0x329F2B;
 sv_consistency_list = 0x61A10C;
+gNewDLLFunctions = 0x5EF4C0;
