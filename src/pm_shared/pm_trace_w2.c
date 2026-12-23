@@ -28,6 +28,9 @@ hull_t *Mod_HullForStudio(model_t *mod, float frame, int sequence, float *angles
                           byte *pcontroller, byte *pblending, int *pNumHulls, void *pEdict, int bSkipShield);
 void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);
 /* engine services the init hands to the game */
+#ifdef DECOMP_TEST
+#define Info_ValueForKey w2o_Info_ValueForKey   /* PM_Init's test expects the original's address (w26 decompiled it) */
+#endif
 const char *Info_ValueForKey(const char *s, const char *key);
 void PM_Particle(float *origin, int color, float life, int zpos, int zvel);
 void Con_NPrintf(int idx, char *fmt, ...);

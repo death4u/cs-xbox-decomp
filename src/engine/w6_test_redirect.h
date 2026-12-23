@@ -37,4 +37,7 @@
 #define Cvar_RegisterVariable w6o_Cvar_RegisterVariable
 #define Mod_Extradata w6o_Mod_Extradata
 #define Cvar_DirectSet w6o_Cvar_DirectSet
+#define Info_ValueForKey w6o_Info_ValueForKey
+#define Info_RemoveKey w6o_Info_RemoveKey
+#define Info_SetValueForStarKey w6o_Info_SetValueForStarKey
 #endif

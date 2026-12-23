@@ -4,7 +4,7 @@ from difftest import SCRATCH
 from w3lib import wr, logout, fake, sym
 from w8util import W8Stubs
 from w14util import Strs
-from w26util import printf_stub, PBUF_OUT
+from w26util import printf_stub, PBUF_OUT, run_str
 CASES = []
 BUF = SCRATCH + 0x30000
 KEYS = ['name', 'model', 'team', 'rate', 'topcolor', '*hltv', '*sid', 'cl_lw', 'x', 'longkey' * 5, '', 'Name', '_pw', 'mo']
@@ -22,7 +22,7 @@ OUTB = [(BUF, 0x800, 'bytes')]
 def _vfk(r, u):
     s = Strs(u); setbuf(r, u); wr(u, 0x43EA18, 'i', r.randrange(-2, 6))
     return [BUF, s.add(r.choice(KEYS))]
-CASES.append(dict(orig=0x065290, new='Info_ValueForKey', args=_vfk, ret='eax', out=[(0x43E218, 0x804, 'bytes')], n=400))
+CASES.append(dict(run=run_str, orig=0x065290, new='Info_ValueForKey', args=_vfk, out=[(0x43E218, 0x804, 'bytes')], n=400))
 def _rk(r, u):
     s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); setbuf(r, u)
     return [BUF, s.add(r.choice(KEYS + ['a\\b']))]
