@@ -30,3 +30,11 @@ def swap(r, u):
     set_args(u, r.choice([['swapdemo', r.choice(['demo1', 'x.dem', '../evil']), str(r.randrange(0, 4)), str(r.randrange(1, 4))]] * 5 + [['swapdemo', 'a', '2']]))
     return []
 CASES += [dict(orig=0x01E8E0, new='CL_SwapDemo_f', args=swap, out=OUT, n=600)]
+OPTS = ['title', '"My title"', 'TITLE', '-title', 'play', '7', 'PLAY', '-play', 'fade', 'in', 'out', 'fast', 'slow', 'FAST', '-fade', 'bogus', 'x' * 80, '']
+def setinfo(r, u):
+    append(r, u)
+    if r.random() < 0.05: args = ['setdemoinfo', 'demo1']
+    else: args = ['setdemoinfo', r.choice(['demo1', 'x.dem', '../evil']), str(r.choice([0, 1, 2, 2, 3, 3]))] + [r.choice(OPTS) for _ in range(r.randrange(0, 7))]
+    set_args(u, args)
+    return []
+CASES += [dict(orig=0x01EE20, new='CL_SetDemoInfo_f', args=setinfo, out=OUT, n=1500)]
