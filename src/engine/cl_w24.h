@@ -176,7 +176,7 @@ void SCR_CenterPrint(const char *str);    /* 055180 (esi = str) */
 void Cbuf_AddText(const char *text);      /* 03B970 (edi = text) */
 float MSG_ReadHiresAngle(void);           /* 03EBD0 */
 void CL_ParseServerInfo(void);            /* 02E780 */
-int CL_ParsePacketEntities(int delta, int *playerbits); /* 0242F0 */
+void CL_ParsePacketEntities(int delta, int *playerbits); /* 0242F0 */
 void CL_25BF0(void);                      /* 025BF0 */
 void CL_Restore(const char *filename);    /* 02FCC0 (edx = filename) */
 void CL_Parse_Disconnect(void);
