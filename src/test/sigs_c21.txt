@@ -1709,7 +1709,7 @@
 078FC0 PF_precache_generic_I v c s:s:s
 0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
 0A6470 SV_Physics v c
-0A73E0 CRC_MapFileMD5_A73E0 v c s:p:digest s:s:filename
+0A73E0 SV_InstallSecurityModules v c
 0A7760 SV_ClearResourceLists v c esi:p:cl
 0A7AE0 SV_MoveToOnHandList v c eax:p:pResource
 0A8710 SV_TransferConsistencyInfo i c

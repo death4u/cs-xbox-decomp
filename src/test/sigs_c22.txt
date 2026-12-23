@@ -1605,3 +1605,53 @@
 0A2A90 SV_GetIDString s c s:p:id
 0A2B90 SV_GetClientIDString s c ebx:p:cl
 0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
+# sv_custom_c2.c, sv_secure_c2.c, sv_init_c2.c, tex_wad_c2.c
+0A75C0 SV_CheckFile i c s:p:msg ecx:s:filename
+0A7760 SV_ClearResourceLists v c esi:p:cl
+0A7790 SV_CreateCustomizationList v c edi:p:pHost
+0A7880 SV_Customization v c s:p:pPlayer esi:p:pResource s:i:bSkipPlayer
+0A7A90 SV_RegisterResources v c
+0A7AE0 SV_MoveToOnHandList v c eax:p:pResource
+0A7B80 SV_ClearResourceList v c edi:p:pList
+0A7BF0 SV_EstimateNeededResources i c
+0A7C50 SV_RequestMissingResourcesFromClients v c
+0A7CD0 SV_BatchUploadRequest v c s:p:cl
+0590B0 HPAK_GetDataPointer i c s:s:pakname s:p:pResource s:p:pbuffer s:p:size
+05A5E0 HPAK_ResourceForHash i c s:s:pakname s:p:hash s:p:pResourceEntry
+03D9F0 COM_SizeofResourceList i c edi:p:pList ebx:o:ri
+03D500 COM_ClearCustomizationList v c s:p:pHead s:i:bCleanDecals
+0A6A10 SV_GetServerModuleName s c
+0A6AB0 SV_GetClientModuleName s c
+0A6B50 SV_PrintSecurityDownloaded v c
+0A6D20 SV_PrintSecurityError v c
+0A6EC0 SV_PrintSecurityUpdated v c
+0A6FF0 SV_CheckSecurityUpdate v c
+0A7160 SV_InitSecurityModules v c
+0A73E0 SV_InstallSecurityModules v c
+0A7580 SV_FreeSecureModule v c ebx:p:module
+0A0690 SV_LoadEntities v c
+0A06A0 SV_ClearEntities v c
+0A0700 RegUserMsg i c s:s:pszName s:i:iSize
+0A18A0 SV_InactivateClients v c
+0A1E40 SV_Drop_f v c
+0A1EA0 SV_Receipt_f v c
+0A1EB0 SV_RegisterDelta v c ebx:s:name edi:s:loadfile
+0A1F30 SV_InitDeltas v c
+0A2050 SV_InitEncoders v c
+0A2090 SV_Init v c
+0A2780 SV_Shutdown v c
+09B690 SV_ResetRcon_f v c
+07B930 ED_LoadFromFile v c eax:s:data
+045DA0 DELTA_Load i c s:s:name s:p:ppdesc s:s:pszFile
+044FA0 DELTA_LookupEncoder p c ecx:s:name
+074830 PM_Init v c s:p:ppmove
+0AFCB0 CleanupName v c eax:s:in s:p:out
+0AFD10 lump_sorter i c s:p:lump1 s:p:lump2
+0AFD60 TEX_InitFromWad i c ecx:s:path
+0B2490 Secure_PickMaster v c
+0B2C80 Secure_IsDownloading i c
+0B2CA0 Secure_FinishDownload v c
+0B2E10 Secure_SendRequest v c
+0B33A0 Secure_BeginDownload v c s:s:filename s:p:cached eax:p:result
+0B3440 Secure_DownloadModule i c ecx:s:filename ebx:p:result
+03C760 Cmd_AddCommand v c s:s:cmd_name s:p:function

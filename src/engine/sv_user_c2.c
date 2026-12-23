@@ -14,35 +14,6 @@ GLOBAL(sizebuf_t, cls_netchan_message);          /* 781344 */
 enum { svc_voicedata = 53 };
 #define MAX_VOICE_CLIENTS 17
 
-/* MSG_ReadByte, MSG_ReadShort, MSG_ReadBuf as the compiler inlines them */
-static inline int MSG_ReadByte_inl(void)
-{
-    if (msg_readcount + 1 > net_message.cursize) {
-        msg_badread = TRUE;
-        return -1;
-    }
-    return net_message.data[msg_readcount++];
-}
-static inline int MSG_ReadShort_inl(void)
-{
-    int c;
-    if (msg_readcount + 2 > net_message.cursize) {
-        msg_badread = TRUE;
-        return -1;
-    }
-    c = (short)(net_message.data[msg_readcount] | net_message.data[msg_readcount + 1] << 8);
-    msg_readcount += 2;
-    return c;
-}
-static inline void MSG_ReadBuf_inl(int size, void *buf)
-{
-    if (msg_readcount + size > net_message.cursize) {
-        msg_badread = TRUE;
-        return;
-    }
-    memcpy(buf, &net_message.data[msg_readcount], size);
-    msg_readcount += size;
-}
 static inline void MSG_StartBitReading_inl(sizebuf_t *buf)
 {
     bfread.nCurInputBit = 0;
@@ -357,7 +328,7 @@ void SV_ParseMove(client_t *pSenderClient)
     }
     host_client->packet_loss = packet_loss;
     player = sv_player;
-    if (!sv.paused && (svs.maxclients > 1 || !key_dest_menu) && !(player->v.flags & FL_FROZEN)) {
+    if (!sv.paused && (svs.maxclients > 1 || !key_dest) && !(player->v.flags & FL_FROZEN)) {
         VectorCopy(cmds[0].viewangles, player->v.v_angle);
     } else {                                     /* nobody moves */
         for (i = 0; i < numcmds; i++) {
