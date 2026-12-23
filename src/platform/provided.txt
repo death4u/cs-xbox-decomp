@@ -27,3 +27,9 @@ ResetEvent
 WaitForSingleObject
 XMemAlloc
 XMemFree
+CreateFile
+GetFileTime
+XGetDiskSectorSize
+XGetLaunchInfo
+GetSystemTimeAsFileTime
+DirectSoundCreate

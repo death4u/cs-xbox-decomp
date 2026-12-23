@@ -7,6 +7,12 @@
 typedef void *HANDLE;
 typedef uint32_t DWORD;
 typedef int BOOL;
+/* Win32 / XAPI calls are stdcall on the Xbox: in the test image (which calls the originals) the attribute matters */
+#ifdef DECOMP_TEST
+#define WINAPI __attribute__((stdcall))
+#else
+#define WINAPI
+#endif
 #define INVALID_HANDLE_VALUE ((HANDLE)(intptr_t)-1)
 #define GENERIC_READ 0x80000000u
 #define GENERIC_WRITE 0x40000000u
@@ -25,35 +31,43 @@ typedef int BOOL;
 /* path of an Xbox path on the Vita: D:\ -> the disc, T:\ U:\ Z:\ -> save / cache folders */
 const char *xapi_path(const char *xbox_path, char *out, unsigned cap);
 
-/* 1FF75E */ HANDLE CreateFileA(const char *name, DWORD access, DWORD share, void *sec, DWORD disposition, DWORD flags, HANDLE templ);
-/* 1FED71 */ BOOL ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
-/* 1FEE5E */ BOOL WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
-/* 1FF2F2 */ BOOL CloseHandle(HANDLE h);
-DWORD SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
-DWORD GetFileSize(HANDLE h, DWORD *hi);
-/* 200193 */ DWORD GetFileAttributesA(const char *name);
-BOOL CreateDirectoryA(const char *name, void *sec);
-BOOL DeleteFileA(const char *name);
+/* 1FF75E */ HANDLE WINAPI CreateFileA(const char *name, DWORD access, DWORD share, void *sec, DWORD disposition, DWORD flags, HANDLE templ);
+/* 1FED71 */ BOOL WINAPI ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
+/* 1FEE5E */ BOOL WINAPI WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
+/* 1FF2F2 */ BOOL WINAPI CloseHandle(HANDLE h);
+DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
+DWORD WINAPI GetFileSize(HANDLE h, DWORD *hi);
+/* 200193 */ DWORD WINAPI GetFileAttributesA(const char *name);
+BOOL WINAPI CreateDirectoryA(const char *name, void *sec);
+BOOL WINAPI DeleteFileA(const char *name);
 
-/* 200487 */ DWORD GetTickCount(void);
-/* 200AA0 */ DWORD SleepEx(DWORD ms, BOOL alertable);
-void Sleep(DWORD ms);
-BOOL QueryPerformanceCounter(int64_t *c);
-BOOL QueryPerformanceFrequency(int64_t *f);
+/* 200487 */ DWORD WINAPI GetTickCount(void);
+/* 200AA0 */ DWORD WINAPI SleepEx(DWORD ms, BOOL alertable);
+void WINAPI Sleep(DWORD ms);
+BOOL WINAPI QueryPerformanceCounter(int64_t *c);
+BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
 
 typedef struct { int32_t lock[8]; } CRITICAL_SECTION;   /* SceKernelLwMutexWork (32 bytes) */
-void InitializeCriticalSection(CRITICAL_SECTION *cs);
-void EnterCriticalSection(CRITICAL_SECTION *cs);
-void LeaveCriticalSection(CRITICAL_SECTION *cs);
-void DeleteCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI InitializeCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI EnterCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI LeaveCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI DeleteCriticalSection(CRITICAL_SECTION *cs);
 
 typedef DWORD (*LPTHREAD_START_ROUTINE)(void *);
-HANDLE CreateThread(void *sec, DWORD stack, LPTHREAD_START_ROUTINE fn, void *arg, DWORD flags, DWORD *id);
-HANDLE CreateEventA(void *sec, BOOL manual, BOOL initial, const char *name);
-BOOL SetEvent(HANDLE e);
-BOOL ResetEvent(HANDLE e);
-DWORD WaitForSingleObject(HANDLE h, DWORD ms);
+HANDLE WINAPI CreateThread(void *sec, DWORD stack, LPTHREAD_START_ROUTINE fn, void *arg, DWORD flags, DWORD *id);
+HANDLE WINAPI CreateEventA(void *sec, BOOL manual, BOOL initial, const char *name);
+BOOL WINAPI SetEvent(HANDLE e);
+BOOL WINAPI ResetEvent(HANDLE e);
+DWORD WINAPI WaitForSingleObject(HANDLE h, DWORD ms);
 
-/* 202F3A */ void XMemFree(void *p, DWORD attrs);
-void *XMemAlloc(DWORD size, DWORD attrs);
+/* 202F3A */ void WINAPI XMemFree(void *p, DWORD attrs);
+void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
+
+/* start-up (agent w8) */
+/* 201372 */ DWORD WINAPI XGetDiskSectorSize(const char *root);
+/* 201E35 */ DWORD WINAPI XGetLaunchInfo(DWORD *type, void *data);
+/* 20098D */ void WINAPI GetSystemTimeAsFileTime(void *ft);        /* KeQuerySystemTime */
+/* 1FF17A */ BOOL WINAPI GetFileTime(HANDLE h, void *create, void *access, void *write);
+/* 1FE8E5 */ HANDLE WINAPI CreateFile(const char *name, DWORD access, DWORD share, void *sec, DWORD disp, DWORD flags, HANDLE t);
+/* 247A2D */ int WINAPI DirectSoundCreate(void *guid, void **ds, void *unk);
 #endif
