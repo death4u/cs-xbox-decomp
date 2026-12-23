@@ -39,6 +39,36 @@ static inline void D3DResource_ReleaseInline(D3DResource *resource)
     }
     resource->Common--;
 }
+/* IDirect3DResource8::Register, inlined: a resource from a file; its data begins at "base" (a push buffer keeps the virtual address) */
+static inline void D3DResource_Register(D3DResource *resource, const void *base)
+{
+    unsigned data = resource->Data + (unsigned)base;
+    if ((resource->Common & 0x70000) != 0x20000) data &= 0x0FFFFFFF;
+    resource->Data = data;
+    resource->Common++;
+}
+/* D3DDevice_SetTexture(stage, NULL), inlined */
+GLOBAL(unsigned, D3D__DirtyFlags);              /* 316FF0 */
+GLOBAL(unsigned, D3D__PushBufferSegmentSize);   /* 3181A4 */
+unsigned *D3D_MakeRequestedSpace(unsigned requested, unsigned minimum);
+static inline void D3DDevice_ClearTexture(int stage)
+{
+    unsigned *device = (unsigned *)D3D__pDevice, *put;
+    D3DResource *old = *(D3DResource **)&device[0xF88 / 4 + stage];
+    if (old) {
+        old->Lock = device[0x2C / 4];           /* the GPU may still use it: until this fence */
+        old->Common -= 0x80000;
+        if (!(old->Common & 0x78FFFF)) D3D_DestroyResource(old);
+    }
+    device[0xF88 / 4 + stage] = 0;
+    put = (unsigned *)device[0];
+    if (put >= (unsigned *)device[1]) put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
+    put[0] = 0x41B0C + 0x40 * stage;            /* NV097_SET_TEXTURE_CONTROL0: off */
+    put[1] = 0;
+    device[0] = (unsigned)(put + 2);
+    device[0xC / 4 + stage] = 0x80000000;
+    D3D__DirtyFlags |= 0x4800;
+}
 static inline int D3DDevice_GetOverlayUpdateStatus(void)
 {
     const int *device = (const int *)D3D__pDevice;

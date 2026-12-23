@@ -289,3 +289,5 @@ PROVIDE(vid_conwidth = 0x6CE2D8);
 PROVIDE(vid_conheight = 0x6CE2DC);
 PROVIDE(qglViewport = 0x6A8D3C);
 PROVIDE(g_iPresentationInterval = 0x553650);
+PROVIDE(s_iExportTableInit = 0x5CFDF4);
+PROVIDE(s_ExportTable = 0x5CFDE8);

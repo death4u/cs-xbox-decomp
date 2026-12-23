@@ -44,6 +44,7 @@ void S_SetListener(const float *up, const float *origin, const float *front)
     listener->origin[2] = origin[2];
 }
 
+static int StartsWith(const char *text, const char *start) { while (*start && *text == *start) text++, start++; return !*start; }
 static unsigned BankCount(void) { return g_SoundSystem->banks.begin ? g_SoundSystem->banks.end - g_SoundSystem->banks.begin : 0; }
 /* name in the engine -> name in the banks: no extension, backslashes */
 static void GetCueName(char *cue, const char *name)
@@ -82,10 +83,10 @@ void S_Play3D(const char *name, const float *origin, float volume)
     dx = origin[0] - (xreal)g_SoundSystem->listener.origin[0];
     dy = origin[1] - (xreal)g_SoundSystem->listener.origin[1];
     dz = origin[2] - (xreal)g_SoundSystem->listener.origin[2];
-    distance = exact = sqrtl(dx * dx + dy * dy + dz * dz);
+    distance = exact = __builtin_sqrtl(dx * dx + dy * dy + dz * dz);
     if (exact < RING_DISTANCE) {
-        int debris = !strncmp_(name + 8, "debris", 6);
-        if (debris || !strncmp_(name + 8, "flash", 5)) {
+        int debris = StartsWith(name + 8, "debris");
+        if (debris || StartsWith(name + 8, "flash")) {
             CStopwatch_Start(&g_SoundSystem->ringTime);
             g_SoundSystem->ringVolume = debris ? (1.0f - (xreal)distance * 0.0005f) * 0.9 : 1.0f - (xreal)distance * 0.0005f;
             if (!g_SoundSystem->ringCue) {
