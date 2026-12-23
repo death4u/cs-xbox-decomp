@@ -106,4 +106,15 @@ void R_PlayerSprites(int client, int modelIndex, int count, int size);
 #define TEFIRE_FLAG_ADDITIVE 0x20
 #define kRenderTransAdd_W37 5
 void R_FireField(float *org, int radius, int modelIndex, int count, int flags, float life);
+/* R_AttachTentToPlayer, R_KillAttachedTents, R_SparkEffect, R_RicochetSprite */
+#define ENT_MESSAGENUM_W37 0x21A          /* curstate.messagenum */
+typedef void (*w37_sparkstreaksfn_t)(float *pos, int count, int velocityMin, int velocityMax);
+typedef void (*w37_ricochetspritefn_t)(float *pos, model_t *model, float duration, float scale);
+GLOBAL(w37_sparkstreaksfn_t, efx_R_SparkStreaks);         /* 3714D4: R_SparkStreaks (083FE0) */
+GLOBAL(w37_ricochetspritefn_t, efx_R_RicochetSprite);     /* 3714B8: R_RicochetSprite (0372F0) */
+void R_AttachTentToPlayer2(int client, model_t *model, float zoffset, float life);
+void R_AttachTentToPlayer(int client, int modelIndex, float zoffset, float life);
+void R_KillAttachedTents(int client);
+void R_SparkEffect(float *pos, int count, int velocityMin, int velocityMax);
+void R_RicochetSprite(float *pos, model_t *model, float duration, float scale);
 #endif

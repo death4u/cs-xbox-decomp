@@ -746,3 +746,103 @@ void R_FireField(float *org, int radius, int modelIndex, int count, int flags, f
             F32(t, TE_VEL + 8) = (float)w37_randf(10.0f, 30.0f);   /* drift upward */
     }
 }
+
+/* 036C90: R_AttachTentToPlayer2 (edi = client) - model on player client (when in the last packet), zoffset above
+ * its origin, for life seconds; a sprite animates in a loop */
+void R_AttachTentToPlayer2(int client, model_t *model, float zoffset, float life)
+{
+    byte *ent, *t;
+    float pos[3];
+
+    if (client < 0 || client > cl_maxclients) {
+        Con_Printf("Bad client in R_AttachTentToPlayer()!\n");
+        return;
+    }
+    ent = cl_entities + client * ENT_SIZE_W35;
+    if (I32(ent, ENT_MESSAGENUM_W37) != cl_parsecount)
+        return;
+    pos[0] = F32(ent, ENT_ORIGIN_W35);
+    pos[1] = F32(ent, ENT_ORIGIN_W35 + 4);
+    pos[2] = zoffset + F32(ent, ENT_ORIGIN_W35 + 8);
+    t = efx_CL_TempEntAllocHigh(pos, model);
+    if (!t) {
+        Con_Printf("No temp ent.\n");
+        return;
+    }
+    EF(t, TE_RENDERAMT, byte) = 255;
+    EF(t, TE_BASERENDERAMT, byte) = 255;
+    I32(t, TE_RENDERMODE) = 0;
+    I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+    F32(t, TE_FRAMERATE) = 1.0f;
+    EF(t, TE_CLIENTINDEX, short) = (short)client;
+    I32(t, TE_TENTOFFSET) = 0;
+    I32(t, TE_TENTOFFSET + 4) = 0;
+    F32(t, TE_TENTOFFSET + 8) = zoffset;
+    I32(t, TE_FLAGS) |= FTENT_PLYRATTACHMENT | FTENT_PERSIST;
+    F32(t, TE_DIE) = (float)(life + cl_time);
+    if (EF(EF(t, TE_ENTMODEL, byte *), MOD_TYPE_W37, int) == 1) {
+        F32(t, TE_FRAMEMAX) = (float)ModelFrameCount(model);
+        I32(t, TE_FRAME) = 0;
+        I32(t, TE_FLAGS) |= FTENT_SPRANIMATE | FTENT_SPRANIMATELOOP;
+        F32(t, TE_FRAMERATE) = 10.0f;
+    } else {
+        I32(t, TE_FRAMEMAX) = 0;
+        I32(t, TE_FRAME) = 0;
+    }
+}
+
+/* 036DD0: R_AttachTentToPlayer - the same by model index */
+void R_AttachTentToPlayer(int client, int modelIndex, float zoffset, float life)
+{
+    model_t *mod = CL_GetModelByIndex(modelIndex);
+
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    R_AttachTentToPlayer2(client, mod, zoffset, life);
+}
+
+/* 036E10: R_KillAttachedTents - the temp entities attached to player client die now */
+void R_KillAttachedTents(int client)
+{
+    byte *t;
+
+    if (client < 0 || client > cl_maxclients) {
+        Con_Printf("Bad client in R_KillAttachedTents()!\n");
+        return;
+    }
+    for (t = gpTempEntActive; t; t = EF(t, TE_NEXT, byte *))
+        if ((I32(t, TE_FLAGS) & FTENT_PLYRATTACHMENT) && EF(t, TE_CLIENTINDEX, short) == client)
+            F32(t, TE_DIE) = (float)cl_time;
+}
+
+/* 036E60: R_SparkEffect - spark streaks and a ricochet sprite at pos */
+void R_SparkEffect(float *pos, int count, int velocityMin, int velocityMax)
+{
+    efx_R_SparkStreaks(pos, count, velocityMin, velocityMax);
+    efx_R_RicochetSprite(pos, (model_t *)TRES(0x7486C0), 0.1f, (float)w37_randf(0.5f, 1.0f));
+}
+
+/* 0372F0: R_RicochetSprite - a quickly fading glow sprite at pos, randomly rolled (duration is not used) */
+void R_RicochetSprite(float *pos, model_t *model, float duration, float scale)
+{
+    byte *t = efx_CL_TempEntAlloc(pos, model);
+
+    if (!t)
+        return;
+    EF(t, TE_RENDERAMT, byte) = 200;
+    EF(t, TE_BASERENDERAMT, byte) = 200;
+    I32(t, TE_RENDERMODE) = kRenderGlow_W37;
+    I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+    F32(t, TE_SCALE) = scale;
+    I32(t, TE_FLAGS) = FTENT_FADEOUT;
+    I32(t, TE_VEL) = 0;
+    I32(t, TE_VEL + 4) = 0;
+    I32(t, TE_VEL + 8) = 0;
+    memcpy(t + TE_ORIGIN, pos, 12);
+    F32(t, TE_FADESPEED) = 8.0f;
+    F32(t, TE_DIE) = (float)cl_time;
+    I32(t, TE_FRAME) = 0;
+    F32(t, TE_ANGLES + 8) = (float)(45 * RandomLong(0, 7));
+}

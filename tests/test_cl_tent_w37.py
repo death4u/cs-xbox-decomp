@@ -113,6 +113,32 @@ def firefield(r, u):
 CASES += [
     dict(orig=0x036880, new='R_FireField', args=_fresh(firefield), out=TOUT, n=400),
 ]
+def attach2(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u); wr(u, 0x778A5C, 'i', r.choice([1, 16, 32])); wr(u, 0x551890, 'I', ENTS)
+    pc = r.randrange(1 << 20); wr(u, 0x74A060, 'i', pc)
+    c = r.choice([-1, 0, 1, 2, 16, 17, 32, 33])
+    if 0 <= c <= 33: u.mem_write(ENTS + 0x74C * c + 0x6C0, F(*vec(r))); wr(u, ENTS + 0x74C * c + 0x21A, 'i', r.choice([pc, pc, pc - 1]))
+    return [c, r.choice([0, TMOD, TMOD]), f2i(r.uniform(-50, 50)), f2i(r.uniform(0, 5))]
+def attach(r, u):
+    a = attach2(r, u); a[1] = r.choice([0, 1, 5]); return a
+def kill(r, u):
+    base(r, u); wr(u, 0x778A5C, 'i', r.choice([1, 16, 32]))
+    for k in range(N): wr(u, TE + TS * k + 0x34, 'h', r.choice([-1, 0, 1, 2, 3]))
+    return [r.choice([-1, 0, 1, 2, 3, 33])]
+def sparkfx(r, u):
+    s = base(r, u); s.add(0x083FE0, ['s0*12', 's1', 's2', 's3']); s.add(0x0372F0, ['s0*12', 's1', 's2', 's3'])
+    wr(u, 0x7486C0, 'I', TMOD); u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.randrange(50), r.randrange(500), r.randrange(500)]
+def ricspr(r, u):
+    base(r, u, r.choice([0, 2, 5])); u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.choice([0, TMOD, TMOD]), f2i(r.uniform(0, 1)), f2i(r.uniform(0, 3))]
+CASES += [
+    dict(orig=0x036C90, new='R_AttachTentToPlayer2', args=_fresh(attach2), orig_regs={'edi': 0}, out=TOUT, n=300),
+    dict(orig=0x036DD0, new='R_AttachTentToPlayer', args=_fresh(attach), out=TOUT, n=200),
+    dict(orig=0x036E10, new='R_KillAttachedTents', args=_fresh(kill), out=TOUT, n=100),
+    dict(orig=0x036E60, new='R_SparkEffect', args=_fresh(sparkfx), out=TOUT, n=100),
+    dict(orig=0x0372F0, new='R_RicochetSprite', args=_fresh(ricspr), out=TOUT, n=100),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]
