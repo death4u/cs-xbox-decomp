@@ -76,7 +76,7 @@ void CCareerTaskManager_AddTask(CCareerTaskManager *self, CCareerTask *task)
 void CCareerTaskManager_SetTaskCompleteness(CCareerTaskManager *self, const char *mapName, const char *taskName, unsigned char isComplete)
 {
     for (CCareerTask **task = self->m_tasks.begin; task != self->m_tasks.end; task++)
-        if (CareerTask_MatchesMap(*task, mapName) && FStrEq(taskName, (*task)->m_name)) (*task)->m_isComplete = isComplete;
+        if (CCareerTask_IsForMap(mapName, *task) && FStrEq(taskName, (*task)->m_name)) (*task)->m_isComplete = isComplete;
 }
 
 /* 126790: CCareerTaskManager_HandleEvent */
@@ -430,8 +430,8 @@ void Career_LoadCareer_f(void)
 }
 
 void Career_ShowHonors_f(void);     /* 1141E0: an empty function */
-void Career_AddTask_f(void);        /* 14F1E0 */
-void Career_SetTask_f(void);        /* 14F540 */
+void AddTask_f(void);        /* 14F1E0 */
+void SetTask_f(void);        /* 14F540 */
 
 /* 127A10: InstallCareerTaskManager */
 void InstallCareerTaskManager(void)
@@ -452,8 +452,8 @@ void InstallCareerTaskManager(void)
     Cmd_AddCommand("addmapset", Career_AddMapSet_f);
     Cmd_AddCommand("savecareer", Career_SaveCareer_f);
     Cmd_AddCommand("loadcareer", Career_LoadCareer_f);
-    Cmd_AddCommand("addtask", Career_AddTask_f);
-    Cmd_AddCommand("settask", Career_SetTask_f);
+    Cmd_AddCommand("addtask", AddTask_f);
+    Cmd_AddCommand("settask", SetTask_f);
     Cmd_AddCommand("defeatmap", Career_DefeatMap_f);
 
     void *memory = malloc(sizeof(CCareerTaskManager));

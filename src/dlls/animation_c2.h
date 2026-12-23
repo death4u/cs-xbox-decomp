@@ -39,7 +39,6 @@ typedef struct { unsigned short offset[6]; } mstudioanim_t;
 typedef union { struct { byte valid, total; } num; short value; } mstudioanimvalue_t;
 typedef struct { void *data; } cache_user_t;
 typedef struct { byte unknown[0x7C]; cache_user_t *submodels; } model_t;        /* the sequence groups of a studio model */
-typedef struct { int event; char *options; } MonsterEvent_t;
 typedef struct {
     void *(*Mem_Calloc)(int number, unsigned size);
     void *(*Cache_Check)(cache_user_t *c);
