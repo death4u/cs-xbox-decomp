@@ -8,11 +8,15 @@ GLOBAL(char, g_szCacheTreeLog[]);                /* 552750: "" = no log */
 typedef struct { int data[7]; } critsect_t;
 GLOBAL(critsect_t, g_CacheThreadLock);           /* 527830 */
 #ifdef DECOMP_TEST
-GLOBAL(void, (__attribute__((stdcall)) *EnterCriticalSection)(critsect_t *cs));      /* 3210C0 */
-GLOBAL(void, (__attribute__((stdcall)) *LeaveCriticalSection)(critsect_t *cs));      /* 3210C4 */
+/* the test image calls through the kernel import slots */
+GLOBAL(void, (__attribute__((stdcall)) *c2imp_EnterCriticalSection)(critsect_t *cs));      /* 3210C0 */
+GLOBAL(void, (__attribute__((stdcall)) *c2imp_LeaveCriticalSection)(critsect_t *cs));      /* 3210C4 */
+#define EnterCriticalSection(cs) c2imp_EnterCriticalSection(cs)
+#define LeaveCriticalSection(cs) c2imp_LeaveCriticalSection(cs)
 #else
-GLOBAL(void, (*EnterCriticalSection)(critsect_t *cs));
-GLOBAL(void, (*LeaveCriticalSection)(critsect_t *cs));
+/* the Vita: native critical sections (src/platform/vita/xapi_sys.c) */
+void EnterCriticalSection(void *cs);
+void LeaveCriticalSection(void *cs);
 #endif
 const char *stristr_(const char *string, const char *find);
 void COM_FixSlashes(char *path);
@@ -195,7 +199,7 @@ void CBaseFileSystem_Warning(CFileSystem *self, int level, const char *fmt, ...)
     char warningtext[4096];
     __builtin_va_list argptr;
     __builtin_va_start(argptr, fmt);
-    vsnprintf_xb(warningtext, sizeof(warningtext), fmt, (void *)argptr);
+    vsnprintf_xb(warningtext, sizeof(warningtext), fmt, VA_AS_PTR(argptr));
     __builtin_va_end(argptr);
     printf(warningtext);
     if (self->m_pfnWarning) self->m_pfnWarning(warningtext);
@@ -851,7 +855,7 @@ int CBaseFileSystem_FPrintf(CFileSystem *self, CFileHandle *file, const char *pF
     }
     __builtin_va_list args;
     __builtin_va_start(args, pFormat);
-    int len = V_IFileSystem_FS_vfprintf(self, file->m_pFile, pFormat, (void *)args);
+    int len = V_IFileSystem_FS_vfprintf(self, file->m_pFile, pFormat, VA_AS_PTR(args));
     __builtin_va_end(args);
     return len;
 }

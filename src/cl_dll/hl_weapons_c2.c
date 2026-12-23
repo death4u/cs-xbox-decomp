@@ -32,7 +32,8 @@ void CBaseEntity_SUB_DoNothing(void);
 void CLIENT_PlaybackEvent(int flags, const edict_t *pInvoker, int eventindex, float delay, const float *origin, const float *angles, float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
 float UTIL_SharedRandomFloat(unsigned seed, float low, float high);
 void CBasePlayer_SetAnimation(CBasePlayer *self, int playerAnim); void CBasePlayer_Killed(CBasePlayer *self, entvars_t *pevAttacker, int iGib); void CBasePlayer_Spawn(CBasePlayer *self);
-int vsprintf(char *, const char *, void *);
+#include <stdarg.h>
+int vsprintf(char *, const char *, va_list);
 #ifndef EF_MUZZLEFLASH
 #define EF_MUZZLEFLASH 2
 #define FEV_NOTHOST 1
@@ -78,7 +79,7 @@ void ClientAlertMessage(int atype, const char *szFmt, ...)
 {
     __builtin_va_list argptr;
     __builtin_va_start(argptr, szFmt);
-    vsprintf(s_szAlertBuffer, szFmt, (void *)argptr);
+    vsprintf(s_szAlertBuffer, szFmt, argptr);
     __builtin_va_end(argptr);
     gEngfuncs.Con_Printf("cl:  ");
     gEngfuncs.Con_Printf(s_szAlertBuffer);

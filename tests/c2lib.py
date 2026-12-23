@@ -176,6 +176,7 @@ class Env:
         a, rt, conv, args = SIGS[name]
         self.mc.hook(a, self._mk(name, rt, args, conv, fn, ret))
         s = self.mc.sym.get(name)
+        if s is None: s = self.mc.sym.get('c2o_' + name)     # library thunks exist only as c2o_NAME (tools/gen_c2.py)
         if s is None: raise KeyError(name + ' is not in the test image')
         if s != a: self.mc.hook(s, self._mk(name, rt, [('s', t) for l, t in args], 'c', fn, ret))
     def stub_addr(self, addr, name, ret, conv, args, val=0, fn=None):

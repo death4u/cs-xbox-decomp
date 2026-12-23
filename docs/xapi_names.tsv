@@ -1,0 +1,19 @@
+addr	name	note
+1FE8E5	CreateFileA	NtCreateFile (29 callers; the SXWad reader, maps, saves)
+1FF75E	(CreateFile variant?)	NtCreateFile, RtlNtStatusToDosError (4 callers; was listed as CreateFileA)
+1FED71	ReadFile	NtReadFile, NtWaitForSingleObject
+1FEE5E	WriteFile	NtWriteFile
+1FF2F2	CloseHandle	NtClose
+200193	GetFileAttributesA	NtQueryFullAttributesFile
+200487	GetTickCount	KeTickCount
+200AA0	SleepEx	KeDelayExecutionThread
+200D7F	CreateThread	(PsCreateSystemThreadEx wrapper; used by the start-up)
+202F3A	XMemFree
+1FF2B7	GetFileSize	NtQueryInformationFile (1FF279)
+2009BD	CreateEventA	NtCreateEvent
+200A1E	SetEvent	NtSetEvent
+200A3E	ResetEvent	NtClearEvent
+200AF2	WaitForSingleObject	(WaitForSingleObjectEx 200A5C)
+200B04	Sleep	(SleepEx)
+2019E9	GetOverlappedResult
+20197C	GetLastError

@@ -1,0 +1,127 @@
+# Start-up chain (agent w8)
+
+The path from the C runtime to a running engine, in call order. Status: **done** = decompiled and difftest-verified
+(tests/test_startup_w8.py), **done (untested)**, **lib** = XAPI/CRT/XACT, called by its native name,
+**other** = another agent's range, **not yet** = still a stub (the Vita build stops there).
+
+The Vita build (src/platform/vita/main.c) calls `CS_main(0, 0, 0)`. (w13: CS_main's own callees are now all done or lib except
+Xbox_Startup108340/110280 (chat2 range); see the w13 section at the end for RunEngine and the frame.) The first stub it reaches today is
+**Xbox_Startup108340 (108340)**, the first call in CS_main. That function is in the 0x100000-0x1A0000 range, which belongs to the other chat.
+
+## CS_main (0BF470) - src/engine/startup_w8.c
+| addr | function | status |
+|---|---|---|
+| 0BF470 | CS_main (the game's main) | done |
+| 108340 | Xbox_Startup108340 | other (0x10xxxx) - **first stop on the Vita** |
+| 110280 | Xbox_Startup110280 | other |
+| 0B10A0 | CInitTracker_Init (+ 0B1290 InitVec_Grow) | done |
+| 046730 | FileSystem_Create (calls 110420 CFileSystem ctor: other) | done |
+| 03FA00 | FileSystem_Init -> 03F970 COM_ParmValueByName, 03F160 COM_CheckParm, 046770 FileSystem_SetGameDirectory | done |
+| 201372 | XGetDiskSectorSize | lib (Vita native: 0x800) |
+| 20098D | GetSystemTimeAsFileTime | lib (Vita native) |
+| 0BF290 | Xbe_GetFileTime (CreateFile/GetFileTime/CloseHandle) | done (Vita natives added) |
+| 22D580 | srand | lib |
+| 0BA550 | Lang_Init (language id -> name map<int,string> at 553850) | done (w13) |
+| 0BABF0 | Lang_SetGame (edx = "cstrike"; -> 0BAD30 Lang_LoadFile, 0BAAA0 Lang_Clear, 0AE5E0 map operator[]) | done (w13); callees not yet |
+| 201E35 | XGetLaunchInfo | lib (Vita native: 0x490 = none) |
+| 0BEF10 | ReadReleaseMapFile | done |
+| 0BF010 | GetLaunchData | done |
+| 0C9F50 | Q_stristr | done |
+| 0BF340 | StartupCvars_Register | done |
+| 0C2710 | LinkEntityTable_Init (export table: name -> function, multimap at 5CFDE8; 0C25D0 ExportTable_Get, 0C2980 ExportTable_Insert) | done (w13); callees not yet |
+| 247A2D | DirectSoundCreate | lib (Vita native: fails, so 1066A0 is skipped) |
+| 1066A0 | SoundMgr_Init | lib range (XACT) |
+| 0BD7E0 | Input_Init (XBInput_CreateGamepads; XInitDevices/XGetDevices/XInputOpen/GetCapabilities/GetState) | done (w13); XInput Vita stand-in src/platform/vita/xapi_input.c |
+| 019820 | Profile_LoadCurrent (T:\CurrentProfile.dat) | done (w13) |
+| 0191F0 | Profile_LoadData (U:\<save "Profile: name">\data.bin; ebx) | done (w13); XCreateSaveGame/XCalculateSignature*/lstrcpynW Vita stand-ins in xapi_save.c |
+| 0E4980 | XboxUI_InitLauncher (54 front-end commands XUI_*, 0E18B0..0E4970) | done (w13); the XUI_* command functions not yet |
+| 105550 / 0E8610 | SoundMgr_105550 / XboxUI_InitGame | lib range / not yet (not reached: launcher path) |
+| 0AD8A0 | RunEngine (launcher: videomode, game->Init, eng->Load, movies, menus, frame loop) | done (w13; the reboot path 108470 untested) |
+
+## RunEngine (0AD8A0) -> engine
+Objects: `eng` = CEngine at 5535B0 (vtable 339E20: +04 Load 0AED30, +1C Frame 0AEDA0, +3C GetQuitting, +40 SetQuitting),
+`game` = IGame at 5535E8 (vtable 339FBC, +04 Init 0AFAF0), videomode at 551FE8 (created by 0AF8B0, vtable 339E68).
+Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23CA10, 23CA30).
+
+| addr | function | status |
+|---|---|---|
+| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv not yet |
+| 0C2960, 0AF8B0 | Launcher_C2960 (empty) / VideoMode_Create | done (w13) |
+| 0AF820 | videomode->Init (vtable 339E68 +04) | not yet: **first stop on the Vita now** (called through the original vtable in xdata) |
+| 0AFAF0 | game->Init (CGame_Init) | done (w13) |
+| 0AED30 | CEngine_Load | done |
+| 0AD540 | Sys_InitGame | done |
+| 0AD190 | Sys_Init (-> 0AC360 Sys_InitFloatTime -> 0AC240 Sys_FloatTime) | done (Sys_FloatTime not yet) |
+| 0AD310 | Sys_InitMemory | done |
+| 0AFC00 | Sys_CheckMMX | done (untested: cpuid + SEH) |
+| 056A70 | GL_SetMode (-> 07ED30 / 093F70 / 0720E0 video) | not yet (renderer) |
+| 05D9E0 | Host_Init | done |
+| 0AD380 | Sys_InitAuthentication | done |
+| 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | done / done (w14; -> 03CA10 Cmd_ExecuteString, 03C620 Cmd_TokenizeString: done) |
+| 065D20 | Key_SetBinding (-> 0C8E90 Z_Malloc, 0C8690 Mem_DPrintf) | done |
+| 0AEDA0 | CEngine_Frame (-> 05D5D0 Host_Frame -> 05D2E0 Host_RunFrame = _Host_Frame) | done (w13) |
+
+## Host_Init (05D9E0), in call order - src/engine/host_init_w8.c, cmd_w8.c, cvar_w8.c
+| addr | function | status |
+|---|---|---|
+| 0C9220 | Memory_Init | done |
+| 101DE0 | Host_Init_101DE0 | other |
+| 0422A0 | Cvar_RegisterVariable (-> 042BA0 Cvar_LowerBound, 03DC30 Q_strncasecmp, 03C9D0 Cmd_Exists, 03DD30 Q_atof) | done (Q_strncasecmp, Q_atof: w14, common_w14.c) |
+| 041F90 | Cvar_DirectSet | done (w14, cvar_w14.c) |
+| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: not yet) | done (w14, init_w14.c) |
+| 0421F0 | Cvar_SetValue (-> 041F20 Cvar_FindVar) | done |
+| 03B900 | Cbuf_Init (-> 0C86F0 X_AddBlockToListTail) | done |
+| 03C560 | Cmd_Init (-> 03C760 Cmd_AddCommand) | done |
+| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: not yet, renderer) | done (w14) |
+| 03E0D0 | COM_Init | done (w14) |
+| 05BA60 | HPAK_Init | done (w14) |
+| 0662B0 | Key_Init | done (w14) |
+| 040650 | Con_Init | done (w14) |
+| 0433B0 | Decal_Init (WAD loading, 418 bytes) | not yet |
+| 06D530 | NET_Init (+ 06D900 NetGraph_InitColors, 06C950 NET_AllocateQueues) | done (w14, net_w14.c; no network calls here: the WinSock/XNet sockets open later in NET_Config, e.g. 06CDE0) |
+| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: not yet) | done (w14) |
+| 0A2090 | SV_Init (2049 bytes) | not yet |
+| 05D7B0 | Host_Version | not yet |
+| 04F0C0 | R_InitTextures | done (w14) |
+| client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc (done), 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
+| 03B9D0 | Cbuf_InsertText | done (w14, cmd_w14.c) |
+| 0B6E40 | Host_ClearState_B6E40 | done (w14) |
+| 0C86F0 | X_AddBlockToListTail | done |
+| 05D710 | CheckGore | done |
+
+## The launcher path after w13 (src/engine/startup_w13.c, tests/test_startup_w13.py)
+RunEngine's remaining callees, in call order (all **not yet** unless marked):
+- 0AF820 videomode->Init: called through the ORIGINAL vtable 339E68 (VideoMode_Create stores &g_CVideoMode_vtbl, which on the
+  Vita is the xdata copy holding Xbox addresses). Same for CFileSystem's vtable 345A58 that RunEngine stores, and for the
+  CEngine/CGame vtables (339E20, 339FBC) that the static constructors set. These need C vtables before the Vita gets past here.
+- 0F2CF0, 0F1770, 0F07D0 (ReadMultiplayCvars-like), 0F0640, 0F04C0: the game session object g_GameSession (554208)
+- 0CA0B0 ClientUI_Init, 0CA6F0 ClientUI_Command (edx), 0D71E0 UI_FindDialog (edi)
+- 20179E XGetLanguage, 2017D8 XGetGameRegion, 2012E4 XQueryDriveD, 2016D6 WideCharToMultiByte: lib, Vita natives in xapi_sys.c
+- 0AE5E0 map<int,string>::operator[], 0AEBD0 MStr_ConcatCS (w12, done), 012BC0 MStr_Destroy (w12, done)
+- 0C6670 Cache_NeedsCopy, 0C6490 Cache_StartCopy, 0AD870 RunEngine_CacheIdle, 0C6F70 Movie_Play (.xmv), 0C5E70 Movie_Idle
+- 105CA0 SoundMgr_LoadBank, 1055D0 SoundMgr_LoadStreamBank: XACT range (lib)
+- 0ACFA0 Live_FindSignedInUser: done (w13); 041F90 Cvar_DirectSet; 0BEE90 Xbox_PlayMapAmbience; 02F420; 03B970 Cbuf_AddText (done w8)
+- 108470 Xbox_Reboot (jumped to, does not return; chat2 range)
+- CEngine vtable: +04 CEngine_Load (done w8), +08 Unload, +0C SetState, +1C CEngine_Frame (done w13), +3C GetQuitting, +40 SetQuitting
+- CGame vtable: +04 CGame_Init (done w13), +08 Shutdown, +10 SleepUntilInput, +28 IsActiveApp
+
+Host_Frame (05D5D0, done) -> 0E9C00 GameSession_Frame (thiscall), Host_RunFrame (05D2E0, done; GoldSrc _Host_Frame), Cbuf_Execute.
+Host_RunFrame's callees (GoldSrc names where the order of _Host_Frame makes them clear; all not yet unless marked):
+0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), **05CD00 Host_FilterTime** (520 bytes, x87),
+the Xbox file cache vtable +1C (fs_preload), 0269A0 CL_SignonComplete (done, w11), 01CC10 ClientDLL_UpdateClientData, 02AC80 CL_Move,
+0A1D20 SV_Frame, 0A1CC0, 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
+101FD0 Voice_Idle (done, chat2), 0264E0, 0298F0 CL_CheckForResend, 0297D0, 02E230 (loop until 0), 0269E0 CL_UpdateFade (done, w11),
+0B70D0, 05D280, the client DLL frame pointer 7D6CE8, 033B10 (S_Update?), 055E10 SCR_UpdateScreen (renderer), 02A7F0, 05D1E0,
+05CFF0 Host_Speeds (esi), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
+host_abortserver (6CE060) / host_enddemo (6CE000): setjmp targets. In the test image the original jmp_bufs and _setjmp3; on the Vita
+native jmp_bufs host_abortserver_native / host_enddemo_native (startup_w13.h HOST_ABORTSERVER / HOST_ENDDEMO): Host_Error /
+Host_EndGame must longjmp to those when decompiled.
+## w14: cvar.c / cmd.c / common.c (src/engine/cvar_w14.c, cmd_w14.c, common_w14.c; tests/test_cvar_w14.py)
+done: 041F90 Cvar_DirectSet, 0421D0 Cvar_Set (eax = name), 042400 Cvar_RemoveHudCvars, 042500 Cvar_IsMultipleTokens,
+042580 Cvar_Command, 0426C0 Cvar_WriteVariables, 041E30 MD5_Print, 03C5D0 Cmd_Argc, 03C5E0 Cmd_Argv, 03C610 Cmd_Args,
+03B8F0 Cmd_Wait_f, 03B9D0 Cbuf_InsertText, 03BA80 Cbuf_InsertTextLines, 03BB50 Cbuf_Execute, 03C1E0 CopyString,
+03C620 Cmd_TokenizeString, 03C8C0 Cmd_AddMallocCommand, 03C970 Cmd_AddGameCommand, 03C990 Cmd_RemoveMallocedCommands,
+03CA10 Cmd_ExecuteString, 03CB30 Cmd_ForwardToServerInternal, 03CCC0 Cmd_ForwardToServer, 03C170 Cmd_Echo_f,
+03DC30 Q_strncasecmp, 03DC80 Q_atoi, 03DD30 Q_atof.
+not yet: 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f, 03CCD0 Cmd_CmdList_f, 042700 Cvar_CvarList_f(?),
+042BF0, 05D7B0 Host_Version, 0A2090 SV_Init, 0433B0 Decal_Init, 064D80 Host_InitCommands.

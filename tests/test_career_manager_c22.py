@@ -150,10 +150,10 @@ def _addset(e): argn(e, 11, e.r.choice(['tier1', 'a', 'longer tier']), *sum([[e.
 def _defeat(e): argn(e, 2, e.r.choice(e.maps * 5 + ['zz']))
 def _savec(e): files(e, 0.5); argn(e, 2, 'mygame')
 def _load(e):
-    e.stub('Cbuf_AddText'); e.stub_addr(0x3BB50, 'Cbuf_Execute', 'v', 'c', []); b = e.cstr('hire x'); e.stub('SaveGame_ReadFile', e.r.choice([0, b, b]))
+    e.stub('Cbuf_AddText'); e.stub('Cbuf_Execute'); b = e.cstr('hire x'); e.stub('SaveGame_ReadFile', e.r.choice([0, b, b]))
     args(e, *['loadcareer', 'mygame', 'x'][:e.r.choice([1, 2, 2, 2, 3])])
 def _install(e):
-    libc(e); e.wi(0x551854, chance(e, 0.8)); e.stub('Cbuf_AddText'); e.stub_addr(0x3BB50, 'Cbuf_Execute', 'v', 'c', [])
+    libc(e); e.wi(0x551854, chance(e, 0.8)); e.stub('Cbuf_AddText'); e.stub('Cbuf_Execute')
     def add(e, a):
         s = e.mc.orig_of.get(a[1], a[1] if a[1] < 0x240000 else 0x1141E0);      # showhonors is a static empty function in the C
         e.log.append(('command', [('s', e.cs(a[0])), ('i', s)]))

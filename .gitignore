@@ -2,7 +2,11 @@ ghidra/proj/
 ghidra/*.log
 ghidra/export/fn_*.c
 ref/*.bin
+port/vita/build/
+port/vita/*.vpk
 build/
 __pycache__/
+*.pyc
+port/gen/
 src/test/thunks_c2.c
 src/dlls/classes_c2.h

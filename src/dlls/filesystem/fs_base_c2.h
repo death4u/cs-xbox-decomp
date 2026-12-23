@@ -12,6 +12,13 @@ void *fopen(const char *name, const char *mode);
 int fclose(void *file);
 int fprintf(void *file, const char *format, ...);
 int printf(const char *format, ...);
+/* a va_list passed on as the CRT's 'void *list': on x86 it is the pointer itself; on ARM (AAPCS) va_list is a
+ * struct holding that pointer (src/platform rebuilds the va_list from it) */
+#ifdef __arm__
+#define VA_AS_PTR(ap) (*(void **)&(ap))
+#else
+#define VA_AS_PTR(ap) ((void *)(ap))
+#endif
 int vsnprintf_xb(char *buffer, unsigned count, const char *format, void *list);
 char *strstr(const char *string, const char *find);
 char *strchr(const char *string, int c);
