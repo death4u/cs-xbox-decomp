@@ -22,3 +22,4 @@ g_551DA0 = 0x551DA0;
 gfNoMasterServer = 0x377D6C;
 info_writevars_index = 0x43E100;
 g_pfnClientFindKey = 0x7D6CE4;
+g_HunkList552324 = 0x552324;

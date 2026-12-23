@@ -1,0 +1,39 @@
+"""w32: host.c, part 2 (memory, host info)"""
+import struct
+from difftest import SCRATCH
+from w3lib import wr, logout, fake, cstr, sym
+from w8util import W8Stubs
+from w14util import Strs
+from w26util import printf_stub, PBUF_OUT
+CASES = []
+CL = SCRATCH + 0x100000
+def clients(r, u, n):
+    u.mem_write(CL, b'\0' * (0x5010 * max(n, 1)))
+    for i in range(n): wr(u, CL + 0x5010 * i + 0x3598, 'I', r.choice([0, 0x1000 + i]))
+    wr(u, 0x636CE4, 'I', r.choice([CL, CL, 0]) if n else CL); wr(u, 0x636CE8, 'i', n); wr(u, 0x636CEC, 'i', n)
+def _ccf(r, u):
+    st = W8Stubs(u); st.add(0x0956E0, ['s0']); clients(r, u, r.choice([0, 1, 4]))
+    return []
+CASES.append(dict(orig=0x05CC10, new='Host_ClearClientFrames', args=_ccf, out=[logout(8)], n=40))
+def _clrmem(r, u):
+    st = W8Stubs(u); st.add(0x22C609, ['s0']).add(0x0A06A0, []).add(0x048E10, []).add(0x0C8B10, ['eax', 'ecx']).add(0x028D50, [])
+    st.own(0x05CC10, [], 'Host_ClearClientFrames').own(0x05CBB0, [], 'SV_ClearClientStates')
+    wr(u, 0x5518E8, 'II', r.choice([0, 0x111]), r.choice([0, 0x222])); wr(u, 0x6CE0D8, 'i', r.choice([0, 0x5000]))
+    wr(u, 0x784800, 'i', 3); u.mem_write(0x5EF7C0, b'\x11' * 0x1000)
+    for i in range(1, 256): wr(u, 0x620B10 + 0x10 * i, 'IIII', 1, (0x2222 if i < 30 else 0), 3, 4)
+    return []
+CASES.append(dict(orig=0x05CC60, new='Host_ClearMemory', args=_clrmem, out=[(0x5518E8, 8, 'bytes'), (0x784800, 4, 'bytes'), (0x5EF7C0, 0x46418, 'bytes'), (0x620B10, 0x1004, 'bytes'), logout(0x10)], n=20))
+def _lan(r, u):
+    st = W8Stubs(u); st.add(0x03F160, ['edi$'], eax=r.choice([0, 1]))
+    wr(u, 0x551FCC, 'i', r.choice([0, 1])); wr(u, 0x3797C4, 'f', r.choice([0.0, 1.0, -0.0]))
+    return []
+CASES.append(dict(orig=0x05CF10, new='Host_IsLanGame', args=_lan, ret='eax', out=[logout(4)], n=40))
+O = SCRATCH + 0x5000
+def _hinfo(r, u):
+    st = W8Stubs(u); n = r.randrange(0, 9)
+    st.add(0x095B10, [], fn=lambda uc, rg, esp: uc.mem_write(rg['edx'], struct.pack('<i', n)))
+    wr(u, 0x551D88, 'd', r.choice([0.0, -1.0, 0.016, 0.1])); u.mem_write(0x5EF7F0, r.choice([b'\0', b'de_dust\0']))
+    wr(u, 0x636CE8, 'i', r.randrange(1, 32)); u.mem_write(O, b'\x77' * 0x80)
+    return [O, O + 4, r.choice([0, O + 8]), O + 12, r.choice([0, O + 0x10])]
+CASES.append(dict(orig=0x05CF50, new='Host_GetHostInfo', args=_hinfo, orig_regs={'ecx': 0, 'edi': 2, 'ebx': 3, 'esi': 4},
+                  out=[(O, 0x80, 'bytes'), (0x551D88, 8, 'bytes')], n=60))

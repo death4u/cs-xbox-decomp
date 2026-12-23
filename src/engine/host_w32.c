@@ -540,3 +540,73 @@ void Host_WriteCustomConfig(void)
     Host_WriteConfigBody_w32(f);
     Con_Printf("%s successfully created!\n", configname);
 }
+
+/* 05CC10: Host_ClearClientFrames - frees every client slot's frames */
+void Host_ClearClientFrames(void)
+{
+    int i;
+    w32_client_t *cl = W32_CL(0);
+    if (!cl)
+        return;
+    for (i = 0; i < svs_maxclientslimit && cl; i++, cl++) {
+        if (cl->frames)
+            SV_ClearFrames(&cl->frames);
+    }
+}
+
+/* 05CC60: Host_ClearMemory - frees the level: PAS/PVS, entities, models, the hunk above host_hunklevel, the server */
+void Host_ClearMemory(void)
+{
+    w32_event_t *ev;
+    if (gPAS)
+        free(gPAS);
+    if (gPVS)
+        free(gPVS);
+    gPAS = NULL;
+    gPVS = NULL;
+    SV_ClearEntities();
+    Mod_ClearAll();
+    if (host_hunklevel) {
+        Host_ClearClientFrames();
+        Hunk_FreeToLowMark(g_HunkList552324, host_hunklevel);
+    }
+    cls_signon = 0;
+    for (ev = &sv_event_precache[1]; ev < &sv_event_precache[256] && ev->filename; ev++) {   /* SV_ClearCaches */
+        ev->filename = NULL;
+        ev->pszScript = NULL;
+    }
+    memset(&sv_active, 0, SV_SIZEOF_SERVER);
+    CL_ClearClientState();
+    SV_ClearClientStates();
+}
+
+/* 05CF10: Host_IsLanGame - no authentication (and not -steam), or sv_lan */
+int Host_IsLanGame(void)
+{
+    if (g_authFailed && !COM_CheckParm("-steam"))
+        return 1;
+    return sv_lan.value != 0.0f;
+}
+
+/* 05CF50: Host_GetHostInfo - fps, players, max players and the map, for the server browser / UI */
+void Host_GetHostInfo(float *fps, int *nActive, int *unused, int *nMaxPlayers, char *pszMap)
+{
+    int clients = 0;
+    if (rolling_fps > 0.0)
+        *fps = (float)(1.0 / rolling_fps);
+    else {
+        rolling_fps = 0.0;
+        *(int *)fps = 0;
+    }
+    SV_CountPlayers(&clients);
+    *nActive = clients;
+    if (unused)
+        *unused = 0;
+    if (pszMap) {
+        if (sv_name[0])
+            strcpy(pszMap, sv_name);
+        else
+            *pszMap = 0;
+    }
+    *nMaxPlayers = svs_maxclients;
+}

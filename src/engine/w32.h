@@ -119,6 +119,19 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+GLOBAL(byte *, gPAS);                                      /* 5518E8 */
+GLOBAL(byte *, gPVS);                                      /* 5518EC */
+GLOBAL(int, host_hunklevel);                               /* 6CE0D8 */
+GLOBAL(byte, g_HunkList552324[8]);                         /* 552324: the hunk's block list */
+GLOBAL(int, g_authFailed);                                 /* 551FCC */
+GLOBAL(double, rolling_fps);                               /* 551D88 */
+void Host_ClearClientFrames(void);                         /* 05CC10 */
+void Host_ClearMemory(void);                               /* 05CC60 */
+int Host_IsLanGame(void);                                  /* 05CF10 */
+void Host_GetHostInfo(float *fps, int *nActive, int *unused, int *nMaxPlayers, char *pszMap);
+                                         /* 05CF50 (ecx = fps, edi = unused, ebx = nMaxPlayers, esi = pszMap) */
+void Mod_ClearAll(void);                                   /* 048E10 */
+void Hunk_FreeToLowMark(void *list, int mark);             /* 0C8B10 (eax = list, ecx = mark) */
 GLOBAL(int, info_writevars_index);                         /* 43E100 (Info_WriteVars' value buffer index) */
 typedef struct { int down[2]; int state; } w32_kbutton_t;
 typedef w32_kbutton_t *(*w32_findkey_t)(const char *name);

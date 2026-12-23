@@ -5,11 +5,15 @@
 #undef Host_BotKick_f
 #undef Host_Changelevel2_f
 #undef Host_Changelevel_f
+#undef Host_ClearClientFrames
 #undef Host_ClearClients
 #undef Host_ClearGameState_w32
+#undef Host_ClearMemory
 #undef Host_EndGame
 #undef Host_Error
 #undef Host_FullInfo_f
+#undef Host_GetHostInfo
+#undef Host_IsLanGame
 #undef Host_KickCommon_w32
 #undef Host_Kick_f
 #undef Host_Map
@@ -91,6 +95,8 @@
 #define Key_WriteBindings w32o_Key_WriteBindings
 #undef Cvar_WriteVariables
 #define Cvar_WriteVariables w32o_Cvar_WriteVariables
+#undef Hunk_FreeToLowMark
+#define Hunk_FreeToLowMark w32o_Hunk_FreeToLowMark
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString
@@ -143,6 +149,8 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef Mod_ClearAll
+#define Mod_ClearAll w32o_Mod_ClearAll
 #undef Key_CountBindings
 #define Key_CountBindings w32o_Key_CountBindings
 #undef _chmod

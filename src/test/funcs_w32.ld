@@ -20,6 +20,7 @@ w32o_Voice_GetCompressedData = 0x102440;
 w32o_SZ_GetSpace = 0x03ECE0;
 w32o_SV_GetFragmentSize = 0x098B20;
 w32o_Sys_FloatTime = 0x0AC240;
+w32o_Mod_ClearAll = 0x048E10;
 w32o_Key_CountBindings = 0x0661A0;
 w32o__chmod = 0x22D3F3;
 w32o_NET_OpenIP = 0x06CFD0;
