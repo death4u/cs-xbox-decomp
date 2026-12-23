@@ -53,18 +53,18 @@ int send_xb(int s, const void *buffer, int size, int flags);
 int sendto_xb(int s, const void *buffer, int size, int flags, const SockAddr *to, int toSize);
 unsigned short htons_xb(int port);
 SockAddr *SockAddr_Set(SockAddr *self, const unsigned *address, int port);                       /* 0B9150 (result, address, port) */
-int Socket_Select(int *readable, int *writable, int *failed, const int *s);                    /* 0C80C0 */
+int Socket_Select(int *readable, const int *s, int *writable, int *failed);                    /* 0C80C0 */
 
 /* XHV: voice chat */
 typedef struct XHVEngine_s XHVEngine;
-typedef struct { int maxLocalTalkers, maxRemoteTalkers, maxPlaybackStreams, maxCompressedBuffers; int m_x10[2]; void *effectImageDesc; int stackSize, priority; int m_x24[1]; } XHVParams;
+typedef struct { int maxRemoteTalkers, maxLocalTalkers, maxCompressedBuffers, flags; void *effectImage; int effectsStart, outOfSyncThreshold, customVAD, bufferLockTime; } XHVParams;
 typedef struct { int mixBin, volume; } MixBinVolume;
 typedef struct { int count; const MixBinVolume *volumes; } MixBins;
 enum { XHV_VOICE_PRIORITY_NEVER = -1, XHV_VOICE_PRIORITY_MAX = 0, XHV_TV_SPEAKERS = 4, MIXBIN_FRONT_CENTER = 2, DSBVOLUME_MIN_ = -10000 };
 enum { XHV_COMMUNICATOR_INSERTED = 0, XHV_COMMUNICATOR_REMOVED = 1 };
-GLOBAL(const void *const, XHV_LOOPBACK_MODE);      /* 322048 */
+GLOBAL(const void *const, XHV_INACTIVE_MODE);      /* 322048 */
 GLOBAL(const void *const, XHV_VOICECHAT_MODE);     /* 3220B8 */
-GLOBAL(const void *const, XHV_INACTIVE_MODE);      /* 322124 */
+GLOBAL(const void *const, XHV_LOOPBACK_MODE);      /* 322124 */
 int XHVEngineCreate(const XHVParams *params, XHVEngine **engine);
 int XHVEngine_EnableProcessingMode(XHVEngine *engine, const void *mode);
 int XHVEngine_SetCallbackInterface(XHVEngine *engine, void *callbacks);

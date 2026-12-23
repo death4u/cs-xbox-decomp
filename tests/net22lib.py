@@ -76,3 +76,34 @@ def names(e, live=True, user=True):
 def put(e, a, b): e.u.mem_write(a, bytes(b)) if a < 0x0C000000 or a >= 0x0CE00000 else e.w(a, b)
 def cvarf(e, a, v): e.f(a + 12, float(v))
 def match(e): e.wu(0x559008, B(e)); e.wu(0x561A98, B(e)); [e.wu(0x556E58 + 16 * i, e.r.choice([0, 0, 1, 1, 2]), e.r.choice([0, 0, 0, 1])) for i in range(17)]
+def escape(e, name, calls, ret=0, nstk=0):
+    """a loop without an end: the calls-th call of the stub `name` returns straight out of the tested function"""
+    n = [calls]; sp0 = 0x0E000000 - 0x1000 - 4 * nstk - 4
+    def f(e, a):
+        n[0] -= 1
+        if n[0] == 0:
+            at = struct.unpack('<I', e.u.mem_read(e.u.reg_read(UC_X86_REG_ESP), 4))[0]
+            def out(u): u.reg_write(UC_X86_REG_ESP, sp0 + 4); u.reg_write(UC_X86_REG_EIP, 0x0F000000)
+            e.mc.hook(at, out)
+    e.stub(name, ret, f)
+def rows(e, t, n, cells=3):
+    """a UITable with n rows; the labels are WStrings"""
+    cap = n + e.r.randrange(2); a = e.alloc(0x20 * (cap + 1)); e.wu(t + 0x5C, 0, a if cap else 0, a + 0x20 * n if cap else 0, a + 0x20 * cap if cap else 0); out = []
+    for i in range(n):
+        c = e.alloc(0x78 * cells); r = a + 0x20 * i; e.wu(r, 0, e.r.randrange(8), 0, c, c + 0x78 * cells, c + 0x78 * cells); out.append(r)
+        for k in range(cells): e.wu(c + 0x78 * k + 8, 0, *(3 * [wstr(e, 'Zelle%d_%d' % (i, k))])); e.wu(c + 0x78 * k + 0x10, e.ru(c + 0x78 * k + 0xC) + 28)
+    return out
+def wstr(e, s, a=None, big=None):
+    a = a or e.alloc(28); big = len(s) > 7 if big is None else big; h = [ord(c) for c in s] + [0]
+    if big: b = e.alloc(2 * len(s) + 10); e.h(b, *h); e.wu(a, 0, b, 0, 0, 0, len(s), len(s) + 4)
+    else: e.h(a + 4, *h); e.wu(a + 20, len(s), 7)
+    return a
+def wread(e, a): p = e.ru(a + 4) if e.ru(a + 24) > 7 else a + 4; return e.rd(p, 2 * e.ru(a + 20)).hex()
+def cells(e):
+    """the functions that fill rows, logging the texts"""
+    f = lambda e, a: e.log.append(('cell', [('s', wread(e, a[2]))]))
+    e.stub('UIRow_AddCell', 0, f); e.stub('UIRow_AddCellNoGlow', 0, f); e.stub('UIRowVector_PushBack'); e.stub('UICellVector_Destroy'); e.stub('UITable_Clear')
+def table(e, n=0):
+    d = e.alloc(0x398); t = e.alloc(0x158); e.wu(d + 0x380, t); e.stub('UI_FindDialog', d); return t, rows(e, t, n)
+def unstub(e, name):
+    a = SIGS[name][0]; e.mc.act.pop(a, None); s = e.mc.sym.get(name); e.mc.act.pop(s, None)

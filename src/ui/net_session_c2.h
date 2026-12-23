@@ -205,7 +205,7 @@ GLOBAL(const GameSessionVtbl, GameSession_vtbl); /* 340654 */
 GLOBAL(HostInfo, g_JoinHost);                    /* 526FD8 */
 
 /* what the launcher and the game hand to each other over a restart (0xC00 bytes at 5259E0, then the name of the map) */
-enum { LAUNCH_MODE_HOST = 3, LAUNCH_MODE_SYSTEM_LINK_CLIENT, LAUNCH_MODE_LIVE };
+enum { LAUNCH_MODE_TRAINING = 2, LAUNCH_MODE_SINGLE_PLAYER, LAUNCH_MODE_SYSTEM_LINK_CLIENT, LAUNCH_MODE_LIVE };
 #pragma pack(push, 1)
 typedef struct {
     int mode, previousMode, pad;
@@ -219,7 +219,7 @@ typedef struct {
     XNetAddr address;                     /* 309 */
     XNetId hostNonce;                     /* 32D */
     XNetId oldSessionId;                  /* 335 */
-    byte noReservation;                   /* 33D */
+    byte hasReservation;                  /* 33D */
     byte setting0, setting1;
     char m_x340[0xC00 - 0x340];
 } LaunchData;
@@ -354,6 +354,12 @@ const XNetAddr *GameSession_WaitForAddress(void);
 void GameSession_RunGame(GameSession *self);
 void GameSession_RunBrowse(GameSession *self);
 void GameSession_RunConnect(GameSession *self);
+/* the names that the other parts of the program use (startup_w13.h) */
+void GameSession_F1770(int live, GameSession *self, int secure);
+void GameSession_F0640(GameSession *self);
+void GameSession_F04C0(GameSession *self);
+void GameSession_ReadCvars(GameSession *self);
+int GameSession_Frame(GameSession *self);
 /* session_voice_c2.c */
 enum { VOICEFLAG_SPEAKERS = 1, VOICEFLAG_HEADSET = 0x10, VOICEFLAG_NOT_ALLOWED = 0x100, VOICEFLAG_MUTED = 0x1000, VOICEFLAG_ONLINE = 0x10000 };
 void GameSession_FreeSlot(GameSession *self, int isPrivate);
@@ -395,6 +401,22 @@ void SessionScreen_LiveConnectionLostSurvivable(void);
 void SessionScreen_HostKicked(void);
 void SessionScreen_HostChangeMap(int changeMap);
 void SessionScreen_HighLatency(void);
+void ServerBrowser_Reset(void);
+void ServerBrowser_ShowStatus(UITable *table, const wchar16 *lastCell);
+GLOBAL(float, g_ColorTableText[4]);              /* 385554 */
+GLOBAL(float, g_ColorTableBack[4]);              /* 552E88 */
+static inline UITable *ServerBrowser_Table(void) { return UI_FindDialog("SuperLauncher_BrowseForLocalServers")->table; }
+UIRow *UIRow_Construct(UIRow *self);
+UICell *UIRow_AddCell(UIRow *self, const float *foreground, const WString *text, const float *background);
+UICell *UIRow_AddCellNoGlow(UIRow *self, const float *foreground, const WString *text, const float *background);
+void UIRowVector_PushBack(UIRowVector *self, const UIRow *row);
+void UICellVector_Destroy(UICellVector *self);
+void UITable_Clear(UITable *self);
+WString *WString_Construct(WString *self, const wchar16 *text);
+void WString_Destroy(WString *self);
+WString *WString_FromLocalized(WString *self, const CString *text);
+CString *CString_FromWide(CString *self, const WString *text);
+CString *StdString_Assign(CString *self, const char *text, int length);
 /* elsewhere */
 void Live_UpdateSlots(int privateFilled, int publicFilled, int publicOpen, int privateOpen);
 void Live_LeaveForNextMap(void);
@@ -427,6 +449,11 @@ static inline void Stopwatch_Restart(Stopwatch *watch)
     watch->running = 1;
 }
 static inline void GameSession_UpdateSlots(const GameSession *self) { Live_UpdateSlots(self->m_privateFilled, self->m_publicFilled, self->m_publicOpen, self->m_privateOpen); }
+static inline void Stopwatch_Reset(Stopwatch *watch)
+{
+    CStopwatch_Stop(watch);
+    watch->elapsed = 0;
+}
 /* the sum of players and reserved places */
 static inline int GameSession_PlacesTaken(const GameSession *self) { return VECTOR_SIZE(&self->m_players) + VECTOR_SIZE(&self->m_reservations); }
 #endif

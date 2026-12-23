@@ -1124,3 +1124,71 @@
 01C150 CL_PlayerIndexFromUserID i c esi:i:userId
 05C5C0 SV_KickUserID v c ebx:i:userId
 05FA20 Map_NameFromIndex v c eax:o:name ecx:i:index
+0E8790 WString_Append p c edx:p:self ecx:p:text eax:i:length
+0D98D0 WString_AppendSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0BC7C0 WString_Grow v r s:p:self s:i:keep eax:i:size
+0E8B60 BusyLoop_Tick v c
+0C2FE0 LoadScreen_Progress i c s:s:text s:i:step s:i:x
+0E8E00 ServerBrowser_Reset v c
+0F12F0 GameSession_StartBrowse v r s:p:self
+0E9000 Cmd_SystemLinkRefreshServerList v c
+0E90A0 Cmd_SystemLinkStopBrowseRequest v c
+0E9090 Cmd_SystemLinkSendBrowseRequest v c
+0E8DF0 Cmd_SystemLinkConnect v c
+0E90F0 Cmd_SystemLinkSetup v c
+0E9110 Cmd_HostRestart v c
+0E9170 NetCable_UpdateDialog v c
+0E9240 NetCable_Check v c esi:i:time
+0E9320 CL_OnDisconnect v c
+0E93A0 SessionScreen_HostFull v c
+0E9420 SessionScreen_NetworkNotFound v c
+0E9480 SessionScreen_LiveConnectionLost v c
+0E94E0 SessionScreen_LiveConnectionLostSurvivable v c
+0E9600 SessionScreen_HighLatency v c
+0E9660 CL_CheckLatencyTimeout v c s:f:latency
+0F1270 GameSession_PollAddress v c eax:p:self
+0F1770 GameSession_F1770 v r eax:b:live esi:p:self s:b:secure
+0CC9B0 UI_IsDialogOpen i c edi:s:name
+0DC2B0 UIRow_Construct p c eax:p:self
+0DC440 UIRow_AddCell p r edx:p:self ecx:p:foreground s:p:text s:p:background
+0DC540 UIRow_AddCellNoGlow p r edx:p:self ecx:p:foreground s:p:text s:p:background
+0DD2F0 UIRowVector_PushBack v c esi:p:self ecx:p:row
+0DD4D0 UICellVector_Destroy v c ebx:p:self
+0DC6C0 UITable_Clear v c esi:p:self
+0BBA30 WString_Construct p c esi:p:self edi:p:text
+0BBA60 WString_Destroy v c ecx:p:self
+0C9C20 WString_FromLocalized p c esi:p:self eax:p:text
+0C9C70 CString_FromWide p c esi:p:self s:p:text
+0F3840 Live_Frame v r ecx:p:online
+0F4CD0 Scr_F4CD0 v c
+0F79F0 Session_F79F0 v r ecx:p:leaderboard
+055E10 SCR_UpdateScreen v c s:i:x
+0C84D0 X_C84D0 v c
+0E96C0 GameSession_Construct p r s:p:self
+0E8CB0 GameSession_Destruct v r s:p:self
+0E9A50 GameSession_Init i r ecx:p:self
+0E9C00 GameSession_Frame i r ecx:p:self
+0F04C0 GameSession_F04C0 v r s:p:self
+0EA380 GameSession_SendChangedPlayers v r s:p:self
+0EA610 GameSession_SendDeadPlayers v c eax:p:self
+0EA4E0 GameSession_RunGame v c eax:p:self
+0EA690 GameSession_RunBrowse v r s:p:self
+0EAF40 GameSession_RunConnect v c ecx:p:self
+0EB490 GameSession_ConnectTo v r ebx:p:self ecx:p:from s:i:index
+0F0070 GameSession_JoinHost v r ecx:b:acceptOnly s:p:self s:i:h0 s:i:h1 s:i:h2 s:i:h3 s:i:h4 s:i:h5 s:i:h6 s:i:h7 s:i:h8 s:i:h9 s:i:h10 s:i:h11 s:i:h12 s:i:h13 s:i:h14 s:i:h15 s:i:h16 s:i:h17 s:i:h18 s:i:h19 s:i:h20 s:i:h21 s:i:h22 s:i:h23 s:i:h24 s:i:h25 s:i:h26 s:i:h27 s:i:h28 s:i:h29 s:i:h30 s:b:fromGame
+0EB610 GameSession_StartMuteList v c eax:p:self
+0EB820 GameSession_Close v c eax:p:self
+0EBA50 GameSession_OpenSockets i c ecx:p:self
+0EF8D0 GameSession_SetUserIdByAddress b c edx:i:userId eax:b:a s:b:b s:b:c s:b:d
+0EF930 GameSession_DropPlayer v c edx:i:userId s:i:kicked
+0EFE40 GameSession_FreeHosts v c esi:p:self
+0EFF40 GameSession_FreePlayers v c esi:p:self
+0F0560 Config_GetInt b c esi:p:value s:s:key s:i:x
+0F05D0 Config_GetFloat b c esi:p:value s:s:key s:i:x
+0F0640 GameSession_F0640 v r s:p:self
+0F07D0 GameSession_ReadCvars v r s:p:self
+0F5BB0 Live_HostMatch v c eax:p:setup
+0F4400 Live_ProcessHost v r ecx:p:online
+0F7130 MapTitle_IndexFromName i c s:s:name
+202064 lstrlenA_xb i r s:s:text
+1FF252 FlushFileBuffers_xb i r s:p:file

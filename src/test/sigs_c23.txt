@@ -206,7 +206,7 @@
 0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
 0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
 0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
-0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
+0F0500 Xbox_GetConfigString p c edi:p:buffer eax:s:key
 0FBAC0 Xbox_StatsAvailable b c
 0FC690 Xbox_StatsStart v c
 # --- client.cpp

@@ -385,7 +385,7 @@ void GameSession_OnJoinApproved(GameSession *self, const MsgJoinApproved *approv
     self->m_hasReservation = FALSE;
     if (!self->m_talkerRegistered) {
         XHVEngine_RegisterLocalTalker(self->m_voiceEngine, (unsigned short)g_iActiveGamepad);
-        XHVEngine_SetProcessingMode(self->m_voiceEngine, (unsigned short)g_iActiveGamepad, XHV_LOOPBACK_MODE);
+        XHVEngine_SetProcessingMode(self->m_voiceEngine, (unsigned short)g_iActiveGamepad, XHV_INACTIVE_MODE);
         self->m_voiceChatMode = FALSE;
         self->m_talkerRegistered = TRUE;
     }

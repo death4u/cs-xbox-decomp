@@ -60,6 +60,7 @@
 #define D3D_MakeRequestedSpace c2o_D3D_MakeRequestedSpace
 #define FindFirstFile_xb c2o_FindFirstFile_xb
 #define FindNextFile_xb c2o_FindNextFile_xb
+#define FlushFileBuffers_xb c2o_FlushFileBuffers_xb
 #define GL_Bind c2o_GL_Bind
 #define GetFileAttributes_xb c2o_GetFileAttributes_xb
 #define GetFileSize c2o_GetFileSize
@@ -149,6 +150,7 @@
 #define lstrcpyW_xb c2o_lstrcpyW_xb
 #define lstrcpynW_xb c2o_lstrcpynW_xb
 #define lstrcpyn_xb c2o_lstrcpyn_xb
+#define lstrlenA_xb c2o_lstrlenA_xb
 #define recv_xb c2o_recv_xb
 #define recvfrom_xb c2o_recvfrom_xb
 #define send_xb c2o_send_xb
