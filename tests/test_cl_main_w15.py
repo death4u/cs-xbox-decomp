@@ -52,3 +52,19 @@ def userlist(r, u):
 CASES += [
     dict(orig=0x026EB0, new='CL_ParseUserList', args=userlist, out=PRINTOUT + LOGOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes'), (0x371CE4, 4, 'bytes')], n=300),
 ]
+from w5util import set_args, patch_reglog
+def accepted(r, u):
+    u.mem_write(0x7812E0, I(r.choice([3, 1, 2, 4, 5])))
+    u.mem_write(0x6BA5E0, r.choice([I(1) + bytes(16), adr(r)]))
+    set_args(u, r.choice([['B', str(r.randrange(-9, 999)), str(r.randrange(99)), 'x' * r.randrange(0, 50)], ['B'], ['B', '1', '2', '', '4'], ['B', '7', '8', '']]))
+    u.mem_write(0x551E14, I(r.randrange(2), 0)); u.mem_write(0x371CDC, struct.pack('<f', r.choice([0.0, 1.0])))
+    u.mem_write(0x37A5B8, I(r.randrange(-3, 3)))
+    u.mem_write(0x781344, I(0, 0, SCRATCH + 0x6000, 64, r.randrange(70)))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 1000)))
+    u.mem_write(0x0AC240, b'\xd9\xe8\xc3')        # Sys_FloatTime: fld1
+    patch_printf(u)
+    patch_reglog(u, 0x0B6ED0, 0, 'ebx'); patch_reglog(u, 0x0696A0, 9, 'ebx'); patch_reglog(u, 0x06BC20, 0, 'ebx')
+    return []
+CASES += [
+    dict(orig=0x0272D0, new='CL_ParseConnectionAccepted', args=accepted, out=PRINTOUT + [(0x7847C0, 0x40, 'bytes'), (0x7812E0, 4, 'bytes'), (0x781344, 20, 'bytes'), (SCRATCH + 0x6000, 80, 'bytes'), (0x785248, 12, 'bytes'), (0x784800, 4, 'bytes'), (0x74A05C, 4, 'bytes'), (0x771220, 4, 'bytes'), (0x37A5B8, 4, 'bytes')], n=300),
+]

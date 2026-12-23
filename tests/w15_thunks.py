@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
+    ('ClearHookedState', 0x0B6ED0, ['ebx'], False),
 ]
 CDECL = ['MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
 if __name__ == '__main__':

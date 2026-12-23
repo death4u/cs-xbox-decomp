@@ -114,3 +114,43 @@ void CL_ParseUserList(void)
     g_userCount = 0;
     Con_Printf("Done.\n");
 }
+
+/* 0272D0: CL_ParseConnectionAccepted - the server accepted the connection ("B userid n trueaddress"): netchan set up,
+ * state connected, "new" sent */
+void CL_ParseConnectionAccepted(void)
+{
+    ClearHookedState(g_hookedState);
+    if (cls_state == 3)
+        return;
+    cls_userid = 0;
+    cls_userid2 = 0;
+    cls_trueaddress[0] = 0;
+    if (Cmd_ArgcInline() == 4) {
+        cls_userid = Q_atoi(Cmd_ArgvInline(1));
+        cls_userid2 = Q_atoi(Cmd_ArgvInline(2));
+        Q_strncpyInline(cls_trueaddress, Cmd_ArgvInline(3), 31);
+        cls_trueaddress[31] = 0;
+    }
+    Netchan_Setup(cls_netchan, 0, net_from, -1, &cls_state, CL_GetFragmentSize);
+    if (g_netThreaded[0] && g_netThreaded[1])
+        pRtlEnterCriticalSection(g_netCritSec);
+    NET_ClearLagData(g_netLagData);
+    if (g_netThreaded[0] && g_netThreaded[1])
+        pRtlLeaveCriticalSection(g_netCritSec);
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    if (g_37A5B8 < 0)
+        g_37A5B8 = 0;
+    if (Q_strcasecmp(NET_AdrToString(net_from), "loopback"))
+        Con_Printf("Connection accepted by %s\n", NET_AdrToString(net_from));
+    cls_state = 3;
+    MSG_WriteByteInline(&cls_netchan_message, clc_stringcmd);
+    MSG_WriteString(&cls_netchan_message, "new");
+    cls_connect_time = realtime;
+    cls_demonum = -1;
+    cls_signon = 0;
+    cls_demoplaystart = realtime;
+    cl_validsequence = 0;
+    cl_771220 = -1;
+    cls_demoplayframe = -1;
+}

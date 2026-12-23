@@ -36,12 +36,50 @@ void *memset(void *d, int c, size_t n);
 int MSG_ReadLong(void);                   /* 03E9F0 */
 GLOBAL(int, g_userCount);                 /* 371CE4: users printed so far by CL_ParseUserList */
 void CL_ParseUserList(void);
+/* globals named by w5 (cl_demo_w5.c) */
+typedef void (*voidfn_t)(void);
+GLOBAL(voidfn_t, g_pfnCmdArgcHook);       /* 378558 */
+GLOBAL(int, cmd_argc);                    /* 4253E8 */
+GLOBAL(char *, cmd_argv[80]);             /* 4251A8 */
+GLOBAL(int, cls_demonum);                 /* 785250 */
+GLOBAL(float, cls_demoplaystart);         /* 785248 */
+GLOBAL(int, cls_demoplayframe);           /* 78524C */
+GLOBAL(unsigned char, cls_netchan[1]);    /* 7812E8 */
+GLOBAL(unsigned char, g_netLagData[1]);   /* 448AC8 */
+GLOBAL(int, g_netThreaded[2]);            /* 551E14 */
+GLOBAL(unsigned char, g_netCritSec[1]);   /* 6BA5C0 */
+typedef void (__attribute__((stdcall)) *critsecfn_w15_t)(void *cs);
+GLOBAL(critsecfn_w15_t, pRtlEnterCriticalSection); /* 3210C0 */
+GLOBAL(critsecfn_w15_t, pRtlLeaveCriticalSection); /* 3210C4 */
+/* Cmd_Argc / Cmd_Argv as the compiler inlines them (each calls an empty hook first) */
+typedef void (*argvhook_t)(int *i);
+GLOBAL(argvhook_t, g_pfnCmdArgvHook);     /* 37855C */
+GLOBAL(char *, g_pszEmptyString);         /* 3720A8: "" */
+static inline int Cmd_ArgcInline(void) { g_pfnCmdArgcHook(); return cmd_argc; }
+static inline char *Cmd_ArgvInline(int i) { g_pfnCmdArgvHook(&i); return (unsigned)i < (unsigned)cmd_argc ? cmd_argv[i] : g_pszEmptyString; }
+/* what the connection-accepted packet sets (cls fields) */
+GLOBAL(int, cls_userid);                  /* 7847D4 */
+GLOBAL(int, cls_userid2);                 /* 7847D8: the second number of the packet */
+GLOBAL(char, cls_trueaddress[32]);        /* 7847DC */
+GLOBAL(double, cls_connect_time);         /* 7847C0 */
+GLOBAL(int, cl_771220);                   /* 771220: -1 on connect */
+GLOBAL(int, g_37A5B8);                    /* 37A5B8: clamped to >= 0 on connect */
+GLOBAL(byte, g_hookedState[0x38]);        /* 5E13A0 */
+void ClearHookedState(void *p);           /* 0B6ED0 (ebx = p): calls the hook at 5EF138 (if set), then zeros 0x38 bytes */
+void Netchan_Setup(void *chan, int sock, netadr_t adr, int player_slot, void *connection_status, int (*pfnGetFragmentSize)(void *));
+void NET_ClearLagData(void *list);
+void CL_ParseConnectionAccepted(void);
+static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
 #endif
 /* Q_strncpy as the compiler inlines it */
 static inline void Q_strncpyInline(char *dst, const char *src, int count)
 {
+    if (!*src) {
+        *dst = 0;
+        return;
+    }
     for (;;) {
         if (count-- == 0)
             break;
