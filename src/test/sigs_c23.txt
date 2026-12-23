@@ -634,3 +634,5 @@
 1604E0 GetClassPtr_CFuncMonsterClip p c eax:p:pev
 160530 GetClassPtr_CFuncRotating p c eax:p:pev
 160580 GetClassPtr_CPendulum p c eax:p:pev
+143830 info_map_parameters v c s:p:pev
+1436F0 CHalfLifeMultiplay_GetGameDescription s r ecx:p:self

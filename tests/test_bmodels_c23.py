@@ -1,7 +1,7 @@
 """tests of bmodels.cpp up to 15FFFF (agent 3)"""
 from c23lib import *
 from test_combat_c23 import mon, _fac
-size(a15EA30=9, a15EB10=9, a15EC40=9, a15ED40=39, a15ED70=9, a15EE40=9, a15EF30=9, a15F4F0=243, a15FA50=22, a15FBE0=9, a15FED0=267, a15FFE0=77)
+size(a143830=9, a1436F0=6, a15EA30=9, a15EB10=9, a15EC40=9, a15ED40=39, a15ED70=9, a15EE40=9, a15EF30=9, a15F4F0=243, a15FA50=22, a15FBE0=9, a15FED0=267, a15FFE0=77)
 Z = [0.0] * 3
 def dirs(e): m = [0.0] * 3; m[e.r.randrange(3)] = e.r.choice([1.0, -1.0]); return m
 def bm(e, cls='CBaseEntity', **kw):
@@ -34,3 +34,7 @@ CASES = [case(n, _fac(z), n=20) for n, z in (('func_wall', 0x94), ('func_wall_to
     case(T + 'Spawn', _s, n=40), case(T + 'TurnOff', _s, n=20), case(T + 'TurnOn', _s, n=20), case(T + 'Use', _use, n=80), case(C + 'Spawn', _con, n=80), case(C + 'UpdateSpeed', _upd, n=40), case(C + 'Use', _use, n=20), case(I + 'KeyValue', _ikv, n=60), case(I + 'Spawn', _s, n=20), case('CFuncMonsterClip_Spawn', _clip, n=20),
     case(R + 'Save', _saves, n=40), case(R + 'Restore', _rest, n=20), case(R + 'KeyValue', _rkv, n=300), case(R + 'Spawn', _rot, n=400), case(R + 'Precache', _rot, n=300), case(R + 'HurtTouch', _hurt, n=60), case(R + 'RampPitchVol', _spin, n=300), case(R + 'SpinUp', _spin, n=600), case(R + 'SpinDown', _spin, n=600), case(R + 'Rotate', _rot, n=5),
     case(R + 'RotatingUse', _ruse, n=100), case(R + 'Blocked', _hurt, n=10), case(P + 'Save', _saves, n=40), case(P + 'Restore', _rest, n=20), case(P + 'KeyValue', _pkv, n=40), case(P + 'Spawn', _pen, n=300), case(P + 'PendulumUse', _puse, n=300), case(P + 'Stop', _pen, n=5)]
+
+# two small ones of mapinfo
+def _desc(e): return [rules(e)]
+CASES += [case('info_map_parameters', _fac(0xA8), n=20), case('CHalfLifeMultiplay_GetGameDescription', _desc, n=3)]
