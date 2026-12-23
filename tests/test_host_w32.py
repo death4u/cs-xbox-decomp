@@ -41,7 +41,7 @@ CL = SCRATCH + 0x100000
 MSG = SCRATCH + 0x70000
 FR = SCRATCH + 0x80000
 def clients(r, u, n):
-    u.mem_write(CL, bytes(r.randrange(256) for _ in range(64)) * (0x5010 * n // 64 + 1))
+    u.mem_write(CL, bytes(r.randrange(256) for _ in range(64)) * (0x5010 * max(n, 1) // 64 + 1))
     for i in range(n):
         c = CL + 0x5010 * i
         wr(u, c, 'iiii', r.choice([0, 1, 1]), r.choice([0, 1]), r.choice([0, 1]), r.choice([0, 1]))
@@ -109,3 +109,27 @@ def _voice(r, u):
     wr(u, 0x783808, 'IHHIii', 0, 0, 0, DG, 0x800, r.choice([0, 10, 1700, 2000])); u.mem_write(DG, b'\0' * 0x1000)
     return [r.choice([0, 1])]
 CASES.append(dict(orig=0x05D120, new='CL_AddVoiceToDatagram', args=_voice, out=[(0x783808, 0x14, 'bytes'), (DG, 0x1000, 'bytes'), logout(4)], n=80))
+# ---- stats
+def _ustats(r, u):
+    st = W8Stubs(u); t = [r.uniform(0, 5000)]
+    def ft(uc, rg, esp):
+        t[0] += r.choice([0, 0.5, 2.0, 7.0]); uc.mem_write(TS, struct.pack('<f', t[0]))
+    st.add(0x0AC240, [], fn=ft, st0=0.0)
+    st.add(0x20098D, [], retn=4, fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], struct.pack('<q', r.randrange(10**9, 10**12))))
+    wr(u, 0x43E108, 'i', r.choice([0, 0, 1234]))
+    wr(u, 0x551DB0, 'ff', r.choice([0.0, t[0] - 3, t[0] + 50]), r.choice([0.0, t[0] - 10, t[0]]))
+    wr(u, 0x551DB8, 'qq', r.randrange(0, 10**8), r.choice([0, r.randrange(1, 10**9)]))
+    wr(u, 0x6CDFE0, 'q', r.randrange(0, 10**8))
+    return []
+from w3lib import TRAMP
+TS = TRAMP + 0x18   # slot 0: the st0 value Sys_FloatTime returns
+CASES.append(dict(orig=0x05E410, new='Host_UpdateStats', args=_ustats, out=[(0x43E108, 4, 'bytes'), (0x551DA8, 0x20, 'bytes'), logout(8)], n=150))
+def _stats(r, u):
+    st = W8Stubs(u); st.add(0x0AC240, [], st0=r.uniform(1000, 9000)); printf_stub(st, u, 0x040790)
+    n = r.choice([0, 1, 3, 4, 5, 9]); clients(r, u, n)
+    for i in range(n):
+        wr(u, CL + 0x5010 * i + 0x253C, 'f', r.uniform(0, 30)); wr(u, CL + 0x5010 * i + 0x2324, 'f', r.uniform(0, 30))
+    wr(u, 0x43E108, 'i', r.randrange(0, 900)); wr(u, 0x551DA8, 'd', r.random()); wr(u, 0x3791E8, 'i', r.randrange(0, 20))
+    wr(u, 0x6CE0E0, 'd', r.choice([0.01, 0.033, 0.1]))
+    return []
+CASES.append(dict(orig=0x05E530, new='Host_Stats_f', args=_stats, out=[PBUF_OUT, (0x6CDFEC, 4, 'bytes')], n=100))

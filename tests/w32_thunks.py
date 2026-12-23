@@ -26,7 +26,7 @@ C = [
     ('COM_ClearCustomizationList', 0x03D500), ('SV_ClearFrames', 0x0956E0), ('SV_AllocClientFrames', 0x0951E0),
     ('SV_ClearEntities', 0x0A06A0), ('FreeAllEntPrivateData', 0x07BC60), ('CL_ClearClientState', 0x028D50),
     ('HPAK_FlushHostQueue', 0x0596E0), ('Voice_GetCompressedData', 0x102440), ('SZ_GetSpace', 0x03ECE0),
-    ('SV_GetFragmentSize', 0x098B20),
+    ('SV_GetFragmentSize', 0x098B20), ('Sys_FloatTime', 0x0AC240),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

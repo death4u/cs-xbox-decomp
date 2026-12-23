@@ -19,3 +19,4 @@ w32o_HPAK_FlushHostQueue = 0x0596E0;
 w32o_Voice_GetCompressedData = 0x102440;
 w32o_SZ_GetSpace = 0x03ECE0;
 w32o_SV_GetFragmentSize = 0x098B20;
+w32o_Sys_FloatTime = 0x0AC240;

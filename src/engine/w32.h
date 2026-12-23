@@ -93,11 +93,23 @@ GLOBAL(w32_event_t, sv_event_precache[256]);               /* 620B10 */
 #define gEntityInterface_ClientDisconnect ((void (*)(w26_edict_t *))gEntityInterface.pfnClientDisconnect)
 #define gEntityInterface_ServerDeactivate (*(void (**)(void))((byte *)&gEntityInterface + 0x58))
 
+/* host.c: the stats (Host_UpdateStats / Host_Stats_f) */
+GLOBAL(int, host_stats_starttime);                         /* 43E108 (Sys_FloatTime at the first update) */
+GLOBAL(double, host_cpu_percent);                          /* 551DA8 */
+GLOBAL(float, host_stats_lasttime);                        /* 551DB0 */
+GLOBAL(float, host_stats_lastupdate);                      /* 551DB4 */
+GLOBAL(long long, host_stats_lastbusy);                    /* 551DB8 */
+GLOBAL(long long, host_stats_lastsystime);                 /* 551DC0 */
+GLOBAL(int, g_userid);                                     /* 3791E8 */
+void Host_UpdateStats(void);                               /* 05E410 */
+void Host_Stats_f(void);                                   /* 05E530 */
+
 /* callees, declared again after the test redirect (which renames them) */
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
 void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
+double Sys_FloatTime(void);                                /* 0AC240 */
 void Con_Printf(const char *fmt, ...);                     /* 040790 */
 void CL_Disconnect(void);                                  /* 028F20 */
 void Host_NextDemo(void);                                  /* 0644E0 */

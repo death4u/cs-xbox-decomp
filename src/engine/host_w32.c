@@ -221,3 +221,46 @@ void CL_AddVoiceToDatagram(int bFinal)
         Q_memcpy(SZ_GetSpace(&cls_datagram, size), data, size);
     }
 }
+
+/* 05E410: Host_UpdateStats - the CPU load (the share of the system time not spent idle) every second */
+void Host_UpdateStats(void)
+{
+    long long now, busy;
+    if (!host_stats_starttime)
+        host_stats_starttime = Q_ftol(Sys_FloatTime());
+    if (!((xreal)host_stats_lasttime + 1.0f < Sys_FloatTime()))
+        return;
+    GetSystemTimeAsFileTime(&now);
+    if (!host_stats_lastsystime)
+        host_stats_lastsystime = *(long long *)g_SystemTime;
+    busy = now - *(long long *)g_SystemTime;
+    host_cpu_percent = (double)((xreal)(busy - host_stats_lastbusy) / (xreal)(now - host_stats_lastsystime));
+    if ((xreal)host_stats_lastupdate + 5.0f < Sys_FloatTime()) {
+        host_stats_lastsystime = now;
+        host_stats_lastbusy = busy;
+        host_stats_lastupdate = host_stats_lasttime;
+    }
+    host_stats_lasttime = (float)Sys_FloatTime();
+}
+
+/* 05E530: Host_Stats_f - "stats": CPU, traffic, uptime, users, fps, players */
+void Host_Stats_f(void)
+{
+    xreal in = 0.0f, out = 0.0f;
+    int i, players = 0;
+    float fin, fout;
+    W32_HOST_CLIENT = W32_CL(0);
+    for (i = 0; i < svs_maxclients; i++, W32_HOST_CLIENT++) {
+        w32_client_t *cl = W32_HOST_CLIENT;
+        if ((cl->active || cl->connected || cl->spawned) && !cl->fakeclient) {
+            players++;
+            in += *(float *)((byte *)cl + 0x253C);    /* netchan.flow[FLOW_INCOMING].avgkbytespersec */
+            out += *(float *)((byte *)cl + 0x2324);   /* netchan.flow[FLOW_OUTGOING].avgkbytespersec */
+        }
+    }
+    fin = (float)in;
+    fout = (float)out;
+    Con_Printf(" CPU   In    Out   Uptime  Users   FPS    Players\n");
+    Con_Printf("%5.2f %5.2f %5.2f %7i %5i %7.2f %7i\n", host_cpu_percent * 100.0, (double)fin, (double)fout,
+               Q_ftol(Sys_FloatTime() - host_stats_starttime) / 60, g_userid - 1, 1.0 / host_frametime, players);
+}

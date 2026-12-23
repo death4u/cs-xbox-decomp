@@ -5,6 +5,8 @@
 #undef Host_EndGame
 #undef Host_Error
 #undef Host_ShutdownServer
+#undef Host_Stats_f
+#undef Host_UpdateStats
 #undef SV_ClearClientStates
 #undef SV_DropClient
 #undef Netchan_Clear
@@ -63,4 +65,6 @@
 #define SZ_GetSpace w32o_SZ_GetSpace
 #undef SV_GetFragmentSize
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
+#undef Sys_FloatTime
+#define Sys_FloatTime w32o_Sys_FloatTime
 #endif
