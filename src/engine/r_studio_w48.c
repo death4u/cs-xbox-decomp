@@ -502,3 +502,68 @@ void R_StudioDrawAbsBBox(void)
     W43_TRI->End();
     W43_TRI->RenderMode(kRenderNormal);
 }
+
+/* 08E7A0: R_LightStrength (edi = bone): the vectors from each local light to vert, in the bone's space (the lights'
+ * positions in the bone's space are cached per drawn model) */
+void R_LightStrength(int bone, const float *vert, float (*light)[4])
+{
+    float (*m)[4] = lighttransform[bone];
+    const float *o;
+    xreal t0, t1, t2;
+    int i;
+
+    if (lightbonecache[bone] != r_smodels_total) {
+        for (i = 0; i < numlights; i++) {               /* VectorITransform */
+            o = locallight[i];
+            t0 = (xreal)o[0] - m[0][3];
+            t1 = (xreal)o[1] - m[1][3];
+            t2 = (xreal)o[2] - m[2][3];
+            lightbonepos[bone][i][0] = t0 * m[0][0] + t2 * m[2][0] + t1 * m[1][0];
+            lightbonepos[bone][i][1] = t0 * m[0][1] + t2 * m[2][1] + t1 * m[1][1];
+            lightbonepos[bone][i][2] = t0 * m[0][2] + t2 * m[2][2] + t1 * m[1][2];
+        }
+        lightbonecache[bone] = r_smodels_total;
+    }
+    for (i = 0; i < numlights; i++) {
+        light[i][0] = vert[0] - lightbonepos[bone][i][0];
+        light[i][1] = vert[1] - lightbonepos[bone][i][1];
+        light[i][2] = vert[2] - lightbonepos[bone][i][2];
+        light[i][3] = 0;
+    }
+}
+
+/* 08EAE0: R_StudioSetupChrome (eax = bone, edi = normal): the chrome texture coordinates of a vertex (fixed point:
+ * (n + 1) * 32768) from the normal against the bone's chrome axes, which are made once per drawn model from the
+ * direction of the chrome origin and vright */
+void R_StudioSetupChrome(int *pchrome, int bone, const float *normal)
+{
+    float (*m)[4] = lighttransform[bone];
+    vec3_t tmp, up, right;
+
+    if (g_chromeage[bone] != r_smodels_total) {
+        tmp[0] = (xreal)g_chromeorigin[0] * -1.0f + m[0][3];
+        tmp[1] = (xreal)g_chromeorigin[1] * -1.0f + m[1][3];
+        tmp[2] = (float)(g_chromeorigin[2] * -1.0f);
+        tmp[2] = (xreal)tmp[2] + m[2][3];
+        VectorNormalize(tmp);
+        up[0] = (xreal)vright[2] * tmp[1] - (xreal)vright[1] * tmp[2];
+        up[1] = (xreal)vright[0] * tmp[2] - (xreal)vright[2] * tmp[0];
+        up[2] = (xreal)vright[1] * tmp[0] - (xreal)vright[0] * tmp[1];
+        VectorNormalize(up);
+        right[0] = (xreal)up[1] * tmp[2] - (xreal)up[2] * tmp[1];
+        right[1] = (xreal)up[2] * tmp[0] - (xreal)up[0] * tmp[2];
+        right[2] = (xreal)up[0] * tmp[1] - (xreal)up[1] * tmp[0];
+        VectorNormalize(right);
+        g_chromeup[bone][0] = (xreal)up[2] * m[2][0] + (xreal)up[1] * m[1][0] + (xreal)up[0] * m[0][0];
+        g_chromeup[bone][1] = (xreal)up[2] * m[2][1] + (xreal)up[1] * m[1][1] + (xreal)up[0] * m[0][1];
+        g_chromeage[bone] = r_smodels_total;
+        g_chromeup[bone][2] = (xreal)up[2] * m[2][2] + (xreal)up[1] * m[1][2] + (xreal)up[0] * m[0][2];
+        g_chromeright[bone][0] = (xreal)right[2] * m[2][0] + (xreal)right[1] * m[1][0] + (xreal)right[0] * m[0][0];
+        g_chromeright[bone][1] = (xreal)right[2] * m[2][1] + (xreal)right[1] * m[1][1] + (xreal)right[0] * m[0][1];
+        g_chromeright[bone][2] = (xreal)right[2] * m[2][2] + (xreal)right[1] * m[1][2] + (xreal)right[0] * m[0][2];
+    }
+    pchrome[0] = Q_ftol(((xreal)g_chromeright[bone][1] * normal[1] + (xreal)g_chromeright[bone][0] * normal[0]
+                         + (xreal)g_chromeright[bone][2] * normal[2] + 1.0) * 32768.0);
+    pchrome[1] = Q_ftol(((xreal)g_chromeup[bone][1] * normal[1] + (xreal)g_chromeup[bone][0] * normal[0]
+                         + (xreal)g_chromeup[bone][2] * normal[2] + 1.0) * 32768.0);
+}

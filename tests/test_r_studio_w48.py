@@ -166,3 +166,24 @@ def _absbox(r, u):
     for i in range(3): seqdesc(r, u, HDR + 0x100 + 0xB0 * i); wr(u, HDR + 0x100 + 0xB0 * i + 0x60, '6f', *[r.uniform(-60, 60) for _ in range(6)])
     lighting(r, u); tri_stubs(u); return []
 CASES += [dict(orig=0x08DDD0, new='R_StudioDrawAbsBBox', args=_absbox, out=[bigout()], n=N)]
+LIGHTS, VERT, OUTL = SCRATCH + 0x7F000, SCRATCH + 0x7F100, SCRATCH + 0x7F200
+def lxf(r, u):
+    wr(u, 0x6A0820, '%df' % (12 * 8), *[r.uniform(-1, 1) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12 * 8)])
+def _lstr(r, u):
+    lxf(r, u); nl = r.randrange(0, 4); wr(u, 0x6A3844, 'i', nl)
+    for i in range(3): wr(u, LIGHTS + 0x40 * i, '3f', *rv(r, 600)); wr(u, 0x69DFD0 + 4 * i, 'I', LIGHTS + 0x40 * i)
+    bone = r.randrange(8); age = r.randrange(5); wr(u, 0x6A79E0, 'i', age)
+    u.mem_write(0x4C2D30, rnd(r, 32)); wr(u, 0x4C2D30 + 4 * bone, 'i', r.choice([age, age + 1]))
+    u.mem_write(0x4BF2D8, rnd(r, 0x24 * 8)); wr(u, VERT, '3f', *rv(r, 50)); u.mem_write(OUTL, rnd(r, 48))
+    return [bone, VERT, OUTL]
+CASES += [dict(orig=0x08E7A0, new='R_LightStrength', args=_lstr, orig_regs={'edi': 0},
+               out=[(OUTL, 48, 'bytes'), (0x4BF2D8, 0x24 * 8, 'bytes'), (0x4C2D30, 32, 'bytes')], n=N)]
+def _chrome(r, u):
+    lxf(r, u); bone = r.randrange(8); age = r.randrange(5); wr(u, 0x6A79E0, 'i', age)
+    u.mem_write(0x4C7348, rnd(r, 32)); wr(u, 0x4C7348 + 4 * bone, 'i', r.choice([age, age + 1, age + 1]))
+    wr(u, 0x4C7138, '3f', *rv(r, 4000)); wr(u, 0x6E7AC0, '3f', *[r.uniform(-1, 1) for _ in range(3)])
+    wr(u, 0x49FC98, '24f', *[r.uniform(-1, 1) for _ in range(24)]); wr(u, 0x4DA768, '24f', *[r.uniform(-1, 1) for _ in range(24)])
+    wr(u, VERT, '3f', *[r.uniform(-1, 1) for _ in range(3)]); u.mem_write(OUTL, rnd(r, 8))
+    return [OUTL, bone, VERT]
+CASES += [dict(orig=0x08EAE0, new='R_StudioSetupChrome', args=_chrome, orig_regs={'eax': 1, 'edi': 2},
+               out=[(OUTL, 8, 'bytes'), (0x49FC98, 96, 'bytes'), (0x4DA768, 96, 'bytes'), (0x4C7348, 32, 'bytes')], n=N)]

@@ -63,6 +63,15 @@ static inline int w48_rint(float x)
     return (int)__builtin_lrintf(x);
 #endif
 }
+#define MAXLOCALLIGHTS 3
+GLOBAL(int, numlights);                     /* 6A3844 (globals_c22.ld) */
+GLOBAL(const float *, locallight[MAXLOCALLIGHTS]);   /* 69DFD0 (globals_c22.ld): dlight_t *, only the origin is used */
+GLOBAL(int, r_smodels_total);               /* 6A79E0: studio models drawn so far (the per-bone caches' age) */
+GLOBAL(int, lightbonecache[MAXSTUDIOBONES]);   /* 4C2D30: r_smodels_total when lightbonepos[bone] was made */
+GLOBAL(vec3_t, lightbonepos[MAXSTUDIOBONES][MAXLOCALLIGHTS]);   /* 4BF2D8: the local lights in each bone's space */
+GLOBAL(vec3_t, g_chromeup[MAXSTUDIOBONES]);    /* 49FC98 */
+GLOBAL(vec3_t, g_chromeright[MAXSTUDIOBONES]); /* 4DA768 */
+xreal VectorNormalize(float *v);            /* 1BA870 (ecx = v; pm_math_w2.c) */
 
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
@@ -77,4 +86,6 @@ void R_StudioMergeBones(model_t *psubmodel);                 /* 08D310 */
 void R_StudioDrawHulls(void);                                /* 08D600 */
 void R_StudioCalcHitboxBounds(void);                         /* 08D920 */
 void R_StudioDrawAbsBBox(void);                              /* 08DDD0 */
+void R_LightStrength(int bone, const float *vert, float (*light)[4]);   /* 08E7A0 (edi = bone) */
+void R_StudioSetupChrome(int *pchrome, int bone, const float *normal);  /* 08EAE0 (eax = bone, edi = normal) */
 #endif
