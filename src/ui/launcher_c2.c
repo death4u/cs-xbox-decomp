@@ -794,7 +794,7 @@ void XUI_SetCurrentOnlineOptions(void)
 void XUI_SetCurrentControllerOptions(void)
 {
     joypitchinvert->value = g_ProfileState.controller[0] ? 1 : 0;
-    lookspring_->value = g_ProfileState.controller[3] ? 0 : 1;
+    r_righthand->value = g_ProfileState.controller[3] ? 0 : 1;
     g_pForceFeedback->enabled = (signed char)g_ProfileState.controller[4];
     IN_SetSensitivityLevel(g_ProfileState.controller[1]);
     JoystickConfig_Load(g_ProfileState.stickLayout, g_ProfileState.buttonLayout);

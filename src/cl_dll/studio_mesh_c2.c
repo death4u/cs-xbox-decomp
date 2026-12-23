@@ -7,8 +7,8 @@ GLOBAL(const DWORD, g_vafStudio[]);             /* 3A4FB0: vertex attributes: 3 
 /* the lighting of the current model (gl_studio.c) */
 #define MAXLOCALLIGHTS 3
 GLOBAL(int, g_ForcedFaceFlags);                 /* 69DFC4 */
-GLOBAL(float, r_ambientlight); GLOBAL(float, r_shadelight);   /* 69DFC0, 6A384C: 0 .. 255 */
-GLOBAL(vec3_t, r_colormix); GLOBAL(vec3_t, r_plightvec);      /* 6E7AE0, 69DFE0 */
+GLOBAL(float, r_shadelight); GLOBAL(float, r_ambientlight);   /* 69DFC0, 6A384C: 0 .. 255 */
+GLOBAL(vec3_t, r_plightvec); GLOBAL(vec3_t, r_colormix);      /* 6E7AE0, 69DFE0 */
 GLOBAL(int, numlights);                         /* 6A3844 */
 GLOBAL(const float *, locallight[MAXLOCALLIGHTS]);   /* 69DFD0: dlight_t *, of which only the origin is used */
 GLOBAL(float, locallightR2[MAXLOCALLIGHTS]);    /* 6A0800 */
@@ -276,8 +276,8 @@ typedef struct {
     vec4_t center, extent;                      /* of the bounds; w = 0, 1 */
     float centerST[2], extentST[2];
     D3DMATRIX worldViewProjection;              /* transposed */
-    float ambientAndShade, ambient, twoThirds, oneThird;   /* light 0 .. 1; the constants wrap the light around the model (lambert) */
-    vec4_t color, lightDirection;               /* w = 1 */
+    float ambientAndShade, shade, twoThirds, oneThird;   /* light 0 .. 1; the constants wrap the light around the model (lambert) */
+    vec4_t lightDirection, color;               /* w = 1 */
     struct { vec3_t origin; float radius2; vec3_t color; float zero; } lights[MAXLOCALLIGHTS];
 } studioconstants_t;
 _Static_assert(sizeof(studioconstants_t) == 0x100, "studioconstants_t");
@@ -324,17 +324,17 @@ bool_t StudioMesh_Draw(int bodypart, int model, const studiohdr_t *header)
     for (k = 0; k < 3; k++) {
         c.center[k] = ((xreal)mesh->maxs[k] + mesh->mins[k]) * 0.5;
         c.extent[k] = ((xreal)mesh->maxs[k] - mesh->mins[k]) * 0.5;
-        c.color[k] = r_colormix[k];
         c.lightDirection[k] = r_plightvec[k];
+        c.color[k] = r_colormix[k];
     }
     c.center[3] = 0.0f;
-    c.extent[3] = c.color[3] = c.lightDirection[3] = 1.0f;
+    c.extent[3] = c.lightDirection[3] = c.color[3] = 1.0f;
     for (k = 0; k < 2; k++) {
         c.centerST[k] = ((xreal)mesh->maxs[3 + k] + mesh->mins[3 + k]) * 0.5;
         c.extentST[k] = ((xreal)mesh->maxs[3 + k] - mesh->mins[3 + k]) * 0.5;
     }
-    c.ambientAndShade = ((xreal)r_ambientlight + r_shadelight) * 0.003921568859368563f;   /* 1 / 255 */
-    c.ambient = r_ambientlight * 0.003921568859368563f;
+    c.ambientAndShade = ((xreal)r_shadelight + r_ambientlight) * 0.003921568859368563f;   /* 1 / 255 */
+    c.shade = r_shadelight * 0.003921568859368563f;
     c.twoThirds = 0.6666667f;
     c.oneThird = 0.33333334f;
     memset(c.lights, 0, sizeof(c.lights));
