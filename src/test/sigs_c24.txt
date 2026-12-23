@@ -580,7 +580,7 @@
 19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
 # --- round 2: particleman.cpp (src/cl_dll/particleman_c2.c)
-0AC090 Sys_Error v c s:s:format
+0AC090 Sys_Error v c s:s:format ...
 240220 D3DXVec3Transform p r s:o:out s:v:v s:p:m
 2402AB D3DXVec4Transform p r s:o:out s:v:v s:p:m
 1BA870 VectorNormalize f c ecx:p:v

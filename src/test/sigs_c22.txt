@@ -1414,3 +1414,180 @@
 0FFE50 PlayersList_Select v c
 0FFFD0 PlayerOptions_Show v c
 20D9C1 XHVEngine_IsTalking i r s:p:engine s:i:id0 s:i:id1 s:i:id2
+
+# ---- round 3: the engine 0x0A0000-0x0AFFFF
+# system layer: sys_dll_c2.c, sys_engine_c2.c, sys_mainwind_c2.c, sys_getmodes_c2.c, vid_d3d_c2.c, language_map_c2.c
+0AC090 Sys_Error v c s:s:format ...
+0AC190 Con_SafePrintf v c s:s:fmt ...
+0AC480 FindNameInTable i c eax:p:pDll s:s:pName
+0AC4F0 FunctionFromName i c s:s:pName
+0AC610 ParseGenericGameInfo v c ebx:s:szKey eax:s:szValue edi:p:info
+0AC820 LoadEntityDLLs v c s:s:szBaseDir
+0ACD30 ReleaseEntityDlls v c
+0ACDB0 EngineFprintf v c s:p:pfile s:p:szFmt ...
+0ACDD0 AlertMessage v c s:i:atype s:s:szFmt ...
+0ACFE0 Sys_VID_FlipScreen v c
+0AD0E0 Sys_GetSurfaceCacheSize i c s:i:width s:i:height
+0AD130 Legacy_Sys_Printf v c s:s:fmt ...
+0AD420 Sys_FSWarning v c s:p:fmt ...
+0AD7B0 Sys_ShutdownGame v c
+0AD8A0 RunEngine i c ecx:s:basedir s:p:instance s:s:cmdline s:s:launchcmd
+0AD250 Sys_InitArgv v c eax:s:cmdline
+0B10A0 CInitTracker_Init v r s:p:t s:s:init s:s:shutdown s:i:listnum
+0B1130 CInitTracker_Shutdown v r s:p:t s:s:shutdown ebx:i:listnum
+05DDA0 Host_Shutdown v c
+06D380 NET_Config v c edi:i:multiplayer
+05CF50 Host_UpdateStatus i c ecx:o:fps s:p:nActive edi:p:nBots ebx:p:nMaxPlayers esi:p:pszMap
+066510 Key_Event v c s:i:key s:i:down
+065CD0 Key_KeynumToString s c ecx:i:keynum
+03F110 COM_TokenWaiting i c eax:s:buffer
+03F940 FileSystem_AddFallbackGameDir v c eax:s:dir
+07BC60 FreeAllEntPrivateData v c
+0ACF80 IBaseInterface_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AE450 IBaseInterface_Destruct p c eax:p:self
+0AE5A0 CEngineAPI_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0ADF00 IEngineAPI_Construct p c eax:p:self
+0ADEF0 CEngineAPI_Construct p c esi:p:self
+0ADF10 CreateCEngineAPI p c
+0ADED0 CEngineAPI_Run i r ecx:p:self s:p:instance s:s:basedir s:s:cmdline s:s:postRestartCmdLineArgs s:p:launcherFactory
+0ADF20 BuildMapCycleListHints i c s:p:hints
+0AE290 CDedicatedServerAPI_Init b r ecx:p:self s:s:basedir s:s:cmdline s:p:launcherFactory
+0AE370 CDedicatedServerAPI_Shutdown i r ecx:p:self
+0AE3D0 CDedicatedServerAPI_RunFrame b r ecx:p:self
+0AE3F0 CDedicatedServerAPI_AddConsoleText v r ecx:p:self s:s:text
+0AE400 CDedicatedServerAPI_UpdateStatus v r ecx:p:self s:p:fps s:p:nActive s:p:nMaxPlayers s:p:pszMap
+0AE440 IDedicatedServerAPI_Construct p c eax:p:self
+0AE430 CDedicatedServerAPI_Construct p c esi:p:self
+0AE460 CreateCDedicatedServerAPI p c
+0AE470 CGameUIFuncs_IsKeyDown b r ecx:p:self s:s:keyname s:p:isdown
+0AE4A0 CGameUIFuncs_Key_NameForKey s r ecx:p:self s:i:keynum
+0AE4B0 CGameUIFuncs_Key_BindingForKey p r ecx:p:self s:i:keynum
+0AE4D0 CGameUIFuncs_GetVideoModes v r ecx:p:self s:p:liststart s:p:count
+0AE500 CGameUIFuncs_GetCurrentVideoMode v r ecx:p:self s:p:wide s:p:tall s:p:bpp
+0AE540 CGameUIFuncs_GetCurrentRenderer v r ecx:p:self s:p:name s:i:namelen s:p:windowed
+0AE590 IGameUIFuncs_Construct p c eax:p:self
+0AE580 CGameUIFuncs_Construct p c esi:p:self
+0AE5D0 CreateCGameUIFuncs p c
+0AEC80 IEngine_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AECA0 CEngine_Construct p c eax:p:self
+0AED00 CEngine_Destruct v c ecx:p:self
+0AECD0 CEngine_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AED10 CEngine_Unload v r ecx:p:self
+0AEE80 CEngine_SetSubState v r ecx:p:self s:i:iSubState
+0AEEA0 CEngine_SetState v r ecx:p:self s:i:iState
+0AEEB0 CEngine_GetState i r ecx:p:self
+0AEEC0 CEngine_GetFrameTime f r ecx:p:self
+0AEED0 CEngine_GetCurTime f r ecx:p:self
+0AEEE0 CEngine_TrapKey_Event v r ecx:p:self s:i:key s:b:down
+0AEF20 CEngine_TrapMouse_Event v r ecx:p:self s:i:buttons s:b:down
+0AEF60 CEngine_StartTrapMode v r ecx:p:self
+0AEF70 CEngine_IsTrapping b r ecx:p:self
+0AEF80 CEngine_CheckDoneTrapping b r ecx:p:self s:p:buttons s:p:key
+0AEFB0 CEngine_SetQuitting v r ecx:p:self s:i:quittype
+0AEFC0 CEngine_GetQuitting i r ecx:p:self
+0AFB40 CEngine_GetSubState i r ecx:p:self
+0AF9D0 IGame_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AF9F0 CGame_CreateGameWindow b r ecx:p:self
+0AFA80 CGame_Construct p c eax:p:self
+0AFAE0 CGame_Destruct v c ecx:p:self
+0AFAB0 CGame_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AFB20 CGame_Shutdown b r ecx:p:self
+0AFB50 CGame_GetMainWindowAddress p r ecx:p:self
+0AFB60 CGame_SetWindowXY v r ecx:p:self s:i:x s:i:y
+0AFB80 CGame_SetWindowSize v r ecx:p:self s:i:w s:i:h
+0AFBA0 CGame_GetWindowRect v r ecx:p:self s:p:x s:p:y s:p:w s:p:h
+0AFBE0 CGame_IsActiveApp b r ecx:p:self
+0AFBF0 CGame_IsMultiplayer b r ecx:p:self
+201800 XGetVideoFlags i c
+0AEFD0 CVideoMode_Common_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AEFF0 CVideoMode_GetInitialized b r ecx:p:self
+0AF000 CVideoMode_SetInitialized v r ecx:p:self s:b:init
+0AF010 CVideoMode_IsWindowedMode b r ecx:p:self
+0AF020 CVideoMode_AddMode p r ecx:p:self
+0AF040 CVideoMode_GetMode p r ecx:p:self s:i:num
+0AF070 CVideoMode_GetModeCount i r ecx:p:self
+0AF080 CVideoMode_MaxModesAllowed i r ecx:p:self
+0AF090 CVideoMode_GetCurrentMode p r ecx:p:self
+0AF0A0 CVideoMode_Common_Init b r ecx:p:self s:p:instance
+0AF170 CVideoMode_UpdateWindowPosition v r ecx:p:self
+0AF7D0 CVideoMode_D3D_GetName s r ecx:p:self
+0AF810 CVideoMode_D3D_Destruct p c eax:p:self
+0AF7E0 CVideoMode_D3D_ScalarDeletingDestructor p r ecx:p:self s:i:flags
+0AF820 CVideoMode_D3D_Init b r ecx:p:self s:p:instance
+0AF860 CVideoMode_D3D_RestoreVideo b r ecx:p:self
+0AF870 CVideoMode_Common_Shutdown v r ecx:p:self
+0AF1F0 VID_InitD3D v c
+309C20 D3DDevice_CreateVertexBuffer2 p r s:i:length
+309D10 D3DDevice_InsertFence i r s:i:flags
+3083B0 D3DDevice_DrawVertices v r s:i:primitiveType ecx:i:startVertex eax:i:vertexCount
+0C4E80 ExportPrecacheList_Load p r s:p:self s:s:fileName s:p:buffer s:i:bufferSize
+0C4D30 ExportPrecacheList_Free v r s:p:self s:p:resource
+0C40B0 XPR_LoadByName v c s:s:name
+015290 XPR_GetTexture p c ecx:p:bundle eax:s:name
+073290 XGL_Init v c
+1045B0 SoundMgr_Frame v r s:p:self
+0AE5E0 LanguageMap_Get p c edx:p:self ecx:p:language
+0AE710 LanguageMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+0AE840 LanguageMap_Insert p r eax:p:self s:o:result ebx:p:value
+0AE900 LanguageMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0BBD50 MapIS_Lrotate v r ecx:p:where s:p:map
+094090 Log_Printf v c s:s:fmt ...
+03EF80 eng_COM_Parse p c eax:s:data
+# sv_pmove_c2.c, sv_user_c2.c
+0A6910 PM_SV_PlaybackEventFull v c s:i:flags s:i:clientindex s:i:eventindex s:f:delay s:p:origin s:p:angles s:f:fparam1 s:f:fparam2 s:i:iparam1 s:i:iparam2 s:i:bparam1 s:i:bparam2
+0A6960 PM_SV_PlaySound v c s:i:channel s:s:sample s:f:volume s:f:attenuation s:i:fFlags s:i:pitch
+0A69B0 PM_SV_TraceTexture p c s:i:ground s:p:vstart s:p:vend
+0A8650 SV_FileInConsistencyList i c eax:s:filename s:p:ppconsist
+0A8710 SV_TransferConsistencyInfo i c
+0A8900 SV_SendConsistencyList v c
+0A80E0 SV_ParseConsistencyResponse v c s:p:pSenderClient
+0A89F0 SV_CopyEdictToPhysent v c edi:p:pe eax:i:e s:p:check
+0A8D90 SV_AddLinksToPM_ v c s:p:node s:p:pmove_mins s:p:pmove_maxs
+0A90C0 SV_AddLinksToPM v c s:p:node edx:p:origin
+0A9210 SV_PlayerRunPreThink v c ecx:p:player s:f:time
+0A9230 SV_PlayerRunThink i c eax:p:ent s:f:frametime s:d:clienttimebase
+0A92C0 SV_CheckMovingGround v c eax:p:player s:f:frametime
+0A93E0 SV_ConvertPMTrace v c eax:p:dest ecx:p:src s:p:ent
+0A9440 SV_ForceFullClientsUpdate v c
+0A9550 SV_RunCmd v c s:p:ucmd s:i:random_seed
+0AA680 SV_ValidateClientCommand i c eax:s:pszCommand
+0AA700 SV_CalcLatency f c s:p:cl
+0AA960 SV_UnlagCheckTeleport i c ecx:p:v1 eax:p:v2
+0AA990 SV_GetTrueOrigin v c edx:i:player esi:p:origin
+0AAA10 SV_GetTrueMinMax v c edx:i:player s:p:fmin s:p:fmax
+0AAA90 SV_FindEntInPack p c edi:i:index esi:p:pack
+0AAAC0 SV_SetupMove v c s:p:cl
+0AB3A0 SV_RestoreMove v c s:p:cl
+0AB4E0 SV_ParseStringCommand v c s:p:pSenderClient
+0AB550 SV_ParseDelta v c s:p:pSenderClient
+0AB5A0 SV_EstablishTimeBase v c ebx:p:cl edi:p:cmds eax:i:dropped edx:i:numbackup s:i:numcmds
+0AB710 SV_ParseMove v c s:p:pSenderClient
+0ABCC0 SV_ParseVoiceData v c s:p:pClient
+0ABEC0 SV_ExecuteClientMessage v c esi:p:cl
+0AC000 SV_ShowServerinfo_f v c
+0AC020 SV_SendEnts_f v c
+0AC060 SV_FullUpdate_f v c
+0AC3B0 Voice_GetClientListening i c s:i:iReceiver s:i:iSender
+0AC410 Voice_SetClientListening i c s:i:iReceiver s:i:iSender s:i:bListen
+0A7DF0 SV_ParseResourceList v c s:p:pSenderClient
+0B79C0 SV_LinkEdict v c esi:p:ent s:i:touch_triggers
+0A3C40 SV_Impact v c edi:p:e1 esi:p:e2 ebx:p:ptrace
+07BA30 EDICT_NUM p c esi:i:n
+07BA60 NUM_FOR_EDICT i c ecx:p:e
+0766F0 SetMinMaxSize v c eax:p:e s:p:min edi:p:max
+0677D0 VectorCompare i c ecx:p:v1 eax:p:v2
+03DB40 eng_Q_strncpy v c edx:p:dest ecx:s:src eax:i:count
+040050 COM_Munge v c s:p:data eax:i:len s:i:seq
+040140 COM_UnMunge v c s:p:data eax:i:len s:i:seq
+041120 COM_BlockSequenceCRCByte b c s:p:base edx:i:length ecx:i:sequence
+041C70 MD5_Hash_File i c s:o:digest edx:s:pszFileName s:i:bUsefopen s:i:bSeed
+092880 R_GetStudioBounds i c ecx:s:filename s:o:mins s:o:maxs
+03EC30 MSG_ReadUsercmd v c edi:p:to s:p:from
+05C3E0 SV_ClientPrintf v c s:s:fmt ...
+05BD30 Host_Error v c s:s:error ...
+03E560 MSG_ReadBits i c eax:i:numbits
+078E00 EV_SV_Playback v c ecx:i:flags eax:i:clientindex s:h:eventindex s:f:delay s:p:origin s:p:angles s:f:fparam1 s:f:fparam2 s:i:iparam1 s:i:iparam2 s:i:bparam1 s:i:bparam2
+03B9D0 Cbuf_InsertText v c eax:s:text
+03CB30 Cmd_ForwardToServerInternal i c ebx:p:pBuf
+0772E0 PF_TraceTexture p c s:p:pTextureEntity s:v:v1 s:v:v2
+07B4D0 ED_Free v c esi:p:ed
