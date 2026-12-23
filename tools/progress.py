@@ -22,3 +22,24 @@ fr = [r for r in game if r['addr'] not in done and r['addr'] in frag]
 op = [r for r in game if r['addr'] not in done and r['addr'] not in frag]
 print('accounted for (decompiled or recorded as fragment/library): %d of %d functions, %.2f%% of bytes; still open: %d (%d bytes)' % (
     len(game) - len(op), len(game), 100.0 * (gb - sum(int(r['size']) for r in op)) / gb, len(op), sum(int(r['size']) for r in op)))
+# named stubs: functions the decompiled C calls by name that are in no header (not in Ghidra's list, so not counted
+# above); read from port/gen/stubs.c (tools/gen_skeleton.py), game range only
+if os.path.exists('port/gen/stubs.c'):
+    ns = re.findall(r'__attribute__\(\(weak\)\) void (\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]{6})\)', open('port/gen/stubs.c').read())
+    tn = re.compile(r'^[a-z]+\d*o_')   # test thunk names (w18o_X, c2o_X, p4o_X): the test image's originals, not called by the Vita build's C
+    byad = {}
+    for n, a in ns:
+        if is_game(int(a, 16)): byad.setdefault(a, []).append(n)
+    ng = sorted((a, ([n for n in v if not tn.match(n)] or v)[0]) for a, v in byad.items() if any(not tn.match(n) for n in v))
+    ghid = set(r['addr'] for r in game)
+    nfrag = [x for x in ng if x[0] in ghid]
+    ng = [x for x in ng if x[0] not in ghid]
+    print('named stubs left in Ghidra\'s list but recorded as fragment/library (still stubs on the Vita): %d' % len(nfrag))
+    print('named stubs left (game range, not in Ghidra\'s list, port/gen/stubs.c, distinct addresses): %d%s' % (len(ng), (': ' + ' '.join('%s %s' % x for x in ng[:12]) + (' ...' if len(ng) > 12 else '')) if ng else ''))
+    if os.path.exists('port/gen/relocs_stats.txt'):
+        m = re.search(r'static ctor missing \(not decompiled\)\s+(\d+)', open('port/gen/relocs_stats.txt').read())
+        print('static constructors not decompiled (port/gen/relocs_stats.txt): %s' % (m.group(1) if m else 0))
+    if os.path.exists('port/gen/relocs.c'):
+        gs = re.findall(r'__attribute__\(\(weak\)\) void (FUN_|RELOC_FN_)(\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]{6})\)', open('port/gen/relocs.c').read())
+        print('game functions only reached through data pointers, not decompiled (port/gen/relocs.c): %d' % len([1 for _, _, a in gs if is_game(int(a, 16))]))
+else: print('named stubs: run tools/gen_skeleton.py first')
