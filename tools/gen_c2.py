@@ -20,8 +20,12 @@ def lines(pat):
             l = l.split('#')[0].rstrip()
             if l.strip(): yield '%s:%d' % (os.path.basename(f), n), l
 def die(w, m): sys.exit('gen_c2: %s: %s' % (w, m))
+def small():
+    """functions of up to 16 bytes: the linker folded identical ones (empty methods, return 0 ...), so one address can be several functions"""
+    try: return {int(l.split('\t')[0], 16) for l in open(ROOT + '/ghidra/export/functions.tsv').read().split('\n')[1:] if l and int(l.split('\t')[1]) <= 16}
+    except OSError: return set()
 def load_sigs():
-    S = {}; A = {}
+    S = {}; A = {}; tiny = small()
     for w, l in lines('src/test/sigs_c2*.txt'):
         p = l.split()
         try:
@@ -33,7 +37,7 @@ def load_sigs():
         except (AssertionError, ValueError, IndexError): die(w, 'bad signature line: ' + l)
         new = (a, ret, conv, tuple((x[0], x[1]) for x in args))
         if name in S and S[name] != new: die(w, '%s: conflicting signature with an earlier line' % name)
-        if a in A and A[a] != name: die(w, '%06X already named %s (also %s)' % (a, A[a], name))
+        if a in A and A[a] != name and a not in tiny: die(w, '%06X already named %s (also %s)' % (a, A[a], name))
         S[name] = new; A[a] = name
     return S
 def load_classes():

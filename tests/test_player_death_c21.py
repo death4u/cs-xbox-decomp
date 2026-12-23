@@ -11,7 +11,7 @@ def _anim(e):
         m_flLastFired=t - e.r.choice([1.0, 4.0, 5.0, 6.0]), m_bShieldDrawn=B(e), m_LastHitGroup=e.r.choice([0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), m_bKilledByBomb=B(e, 0.2), m_bKilledByGrenade=B(e, 0.2), m_bHighDamage=B(e), m_vBlastVector=vec(e))
     e.stub('LookupActivity', lambda a: {7: 5, 8: 9}.get(a[1], a[1]) if a[1] != 5 else 3); r = e.r.choice([-1, 3, 7, None, None])
     e.stub('CBaseAnimating_LookupSequence', lambda a: r if r is not None else e.rs.choice([-1, 0, 3, 7, 11])); e.stub('CBaseAnimating_ResetSequenceInfo'); e.stub('EMIT_SOUND_DYN')
-    return [e.r.choice([0, 1, 2, 3, 4, 4, 4, 5, 6, 7, 8, 9, 10, 11]), p]
+    return [p, e.r.choice([0, 1, 2, 3, 4, 4, 4, 5, 6, 7, 8, 9, 10, 11])]
 def _killed(e):
     clientside(e, 0.02); w = world(e); bots(e); makevec(e); g = e.gamerules(); l = [e.player(origin=vec(e), view_ofs=vec(e, 50), angles=vec(e, 90), button=e.r.choice([0, 1, 1]), health=e.r.choice([-5.0, -9000.0, -9999.0]), flags=0x208, body=1) for _ in range(3)]
     k = e.r.randrange(3); p = l[k]; q = l[e.r.randrange(3)]; e.wu(0x552A78, e.r.choice([0, e.alloc(0x20)])); e.engine('PEntityOfEntIndex', ret=lambda a: e.edict(e.ents[a[0]]) if a[0] < len(e.ents) else 0)
