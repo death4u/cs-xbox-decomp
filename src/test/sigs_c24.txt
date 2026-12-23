@@ -360,3 +360,8 @@
 17E7C0 HidingSpot_ClassifySniperSpot v c s:p:spot
 17EDB0 CNavArea_ComputeSpotEncounters v r s:p:self
 17FE50 CNavArea_ComputeApproachAreas v r s:p:self
+1736C0 CCSBot_Update v r ecx:p:self
+163100 CCSBotManager_GetBombTimeLeft f c edx:p:self
+1617B0 CCSBotManager_IsOnOffense b c eax:p:self ecx:p:me
+17F5F0 CNavArea_DrawConnectedAreas v r s:p:self
+0AC090 SV_SysError v c s:s:message s:i:level

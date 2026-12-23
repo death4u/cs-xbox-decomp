@@ -81,6 +81,9 @@ CBaseEntity *CCSBotManager_GetLooseBomb(CCSBotManager *self);
 bool CCSBotManager_IsBombPlantTime(CCSBotManager *self);
 BotZone *CCSBotManager_GetClosestZone(CCSBotManager *self, const float *pos);
 BotZone *CCSBotManager_GetClosestZoneByTravel(CCSBotManager *self, CNavArea *startArea, CCSBot *me, int route);
+bool CCSBotManager_IsOnOffense(CCSBotManager *self, CCSBot *me);
+float CCSBotManager_GetBombTimeLeft(CCSBotManager *self);
+void SV_SysError(const char *message, int level);
 float *BotZone_GetRandomPosition(BotZone *self);
 CNavArea *BotZone_GetRandomArea(BotZone *self);
 
@@ -190,6 +193,8 @@ CHostage *GetRandomFreeHostage(void);
 bool CCSBot_IsHurrying(CCSBot *self);
 CBasePlayer *CCSBot_GetImportantEnemy(CCSBot *self, bool checkVisibility);
 /* --- cs_bot_nav.cpp, cs_bot_pathfind.cpp */
+void CNavArea_DrawConnectedAreas(CNavArea *self);
+int IsBombCarrier(CBasePlayer *player);
 bool CCSBot_StayOnNavMesh(CCSBot *self);
 bool CCSBot_DiscontinuityJump(CCSBot *self, float ground, bool onlyJumpDown, bool mustJump);
 bool CCSBot_GetSimpleGroundHeightWithFloor(CCSBot *self, const float *pos, float *height, float *normal);
