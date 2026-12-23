@@ -58,3 +58,25 @@ def _pts(r, u):
     wr(u, 0x6A81A8, 'I', prev); wr(u, 0x6A8198, 'I', 0x5555); u.mem_write(0x551DFC, struct.pack('<3f', 0, 0, 0))
     return []
 CASES.append(dict(orig=0x083220, new='R_ReadPointFile_f', args=_pts, out=[logout(0x20), PBUF_OUT, (0x6A81A8, 4, 'bytes'), (0x6A8198, 4, 'bytes'), (PART, 0x40 * 20, 'bytes')], n=60))
+FSV = SCRATCH + 0x48000
+def _cvl(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    words = ['?', 'log', 'LOG', '-a', '-s', 'sv_', 'mp_c', 'x', '']
+    argv = ['cvarlist'] + [r.choice(words) for _ in range(r.choice([0, 1, 1, 2, 3]))]
+    wr(u, 0x4253E8, 'I', len(argv))
+    for i, a in enumerate(argv): wr(u, 0x4251A8 + 4 * i, 'I', s.add(a))
+    prev = 0
+    for i in range(r.choice([0, 3, 8])):
+        v = FSV + 0x100 + 0x20 * i; wr(u, v, 'IIifI', s.add(r.choice(['sv_gravity', 'mp_c4timer', 'cl_x', 'SV_cheats'])), 0, r.choice([0, 1, 4, 5]), 1.0, prev); prev = v
+    wr(u, 0x551924, 'I', prev)
+    st.add(0x042700, ['esi', 'edi'])
+    busy = [r.choice([0, 2, 100])]; t = TRAMP + 0x20 * st.n
+    def opn(uc, rg, esp):
+        mode = struct.unpack('<I', uc.mem_read(esp + 8, 4))[0]
+        if uc.mem_read(mode, 2) == b'wt': h = r.choice([0, 0x6666])
+        else: h = 0x5555 if busy[0] > 0 else 0; busy[0] -= 1
+        uc.mem_write(t + 0x1C, struct.pack('<I', h))
+    st.add(fake(1), ['ecx', 's0$', 's1$', 's2'], retn=12, fn=opn); st.add(fake(2), ['ecx', 's0'], retn=4)
+    wr(u, FSV, 'I', FSV + 0x10); wr(u, FSV + 0x10 + 0x2C, 'II', fake(1), fake(2)); wr(u, 0x438C28, 'I', FSV)
+    return []
+CASES.append(dict(orig=0x042890, new='Cvar_CvarList_f', args=_cvl, out=[logout(0x40), PBUF_OUT], n=200))

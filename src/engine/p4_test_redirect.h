@@ -10,6 +10,8 @@
 #define Q_atoi p4o_Q_atoi
 #undef COM_StripExtension
 #define COM_StripExtension p4o_COM_StripExtension
+#undef Cvar_PrintCvar
+#define Cvar_PrintCvar p4o_Cvar_PrintCvar
 #undef Cbuf_Execute
 #define Cbuf_Execute p4o_Cbuf_Execute
 #undef Cmd_Argv

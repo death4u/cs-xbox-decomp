@@ -10,6 +10,7 @@ T = [
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),
+    ('Cvar_PrintCvar', 0x042700, ['esi', 'edi'], False),
 ]
 CDECL = {'Cbuf_Execute': 0x03BB50, 'Cmd_Argv': 0x03C5E0, 'Cvar_FindVar': 0x041F20, 'Cvar_DirectSet': 0x041F90,
          'CacheCopy_CheckDone': 0x0C5E70, 'DirtyDisc_ShowScreen': 0x108470, 'Con_Printf': 0x040790, 'fscanf': 0x22DB53, 'fopen': 0x22D56D, 'fclose': 0x22D75E}
