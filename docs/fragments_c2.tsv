@@ -29,3 +29,4 @@ address	function	name	reason	evidence
 0D9D4D	0D9D00	WStringVector_InsertN	part of the function	straight-line code from 0D9D00; run by test_xboxui_stl_c21.py
 0DD5C1	0DD570	VecStr_InsertN	part of the function	straight-line code from 0DD570 (mstring_w12.c)
 0DE680	0DE610	UIRowVector_UninitializedFillN	catch block	ends with CxxThrowException(0, 0)
+0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py

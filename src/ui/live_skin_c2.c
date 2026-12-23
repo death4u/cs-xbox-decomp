@@ -212,7 +212,8 @@ int LiveText_SetText(LiveText *self, unsigned item, const wchar16 *text, unsigne
     return 0;
 }
 
-/* 0DFBB0: LiveText_WrapLines (line feeds where a line gets wider than the box) */
+/* 0DFBB0: LiveText_WrapLines (line feeds where a line gets wider than the box; a single word that is wider than the box
+ * never ends in the original: a port should break such a word) */
 void LiveText_WrapLines(LiveText *self)
 {
     wchar16 *p = self->text, *line = p, *q, saved;
@@ -281,7 +282,7 @@ int LiveText_Render(LiveText *self, float x, float y, int selected)
     }
     wcscpy(spaced + length, self->text + done);
 
-    /* the pictures in the text; from the second one on the original adds the whole position to the place of the one before */
+    /* the pictures in the text (position -1, behind the text, does not work: the copy above needs a real position); from the second one on the original adds the whole position to the place of the one before */
     startX = penX = x + MARGIN;
     for (i = 0, text = self->text; i < self->iconCount; i++) {
         icon = &self->icons[i];

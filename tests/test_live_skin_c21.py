@@ -8,7 +8,7 @@ def d3(e):
     """the device: 1800h bytes of it are part of the data of the game image"""
     libc(e); put = e.alloc(0x200); room = e.r.random() < .8; e.wi(DEV, put, put + (0x180 if room else 0), 0); e.wi(PDEV, DEV); e.wi(SEG, 0x8000); e.stub('D3D_MakeRequestedSpace', e.alloc(0x200))
     for n in 'SetRenderState_ZBias SetPixelShader SetTexture SetShaderConstantMode SetVertexShader SetVertexDataColor End SetRenderTarget SetScreenSpaceOffset SetRenderState_TwoSidedLighting SetRenderState_VertexBlend SetRenderState_NormalizeNormals SetRenderState_MultiSampleMode SetRenderState_Simple SetRenderState_FillMode SetRenderState_CullMode SetRenderState_TextureFactor SetRenderState_LogicOp SetRenderState_EdgeAntiAlias SetRenderState_YuvEnable SetRenderState_Dxt1NoiseEnable SetRenderState_ZEnable SetRenderState_StencilEnable SetTextureState_TexCoordIndex'.split(): e.stub('D3DDevice_' + n)
-    e.stub('D3D_LazySetState'); e.stub('D3DResource_Release'); e.stub('D3DResource_AddRef'); e.stub('D3DDevice_SetViewport', fn=lambda e, a: e.log[-1][1].append(('s', e.rd(a[0], 24))))
+    e.stub('D3D_LazySetState'); e.stub('D3DResource_Release'); e.stub('D3DDevice_SetViewport', fn=lambda e, a: e.log[-1][1].append(('s', e.rd(a[0], 24))))
     e.wu(0x552050, 0x5550, 0x5554); e.b(0x552058, B(e)); e.b(0x5619C8, B(e, .3)); e.wi(0x316FF0, e.r.choice([0, 0x4000])); e.randomize(0x314930, 96)
 def tex(e): t = e.alloc(0x18); e.wu(t, 0x40001, 0x1000, 0, 0x1234, e.r.choice([0, 0x0F0F0F0F])); return t
 def style(e, **kw):
@@ -40,10 +40,12 @@ WORDS = ['Sign in', 'A longer text with several words', 'x', 'Player  is online 
 def text(e, icons=None):
     t = head(e, 0x30, TEXTVT, 1); s = e.r.choice(WORDS); n = e.r.choice([0, 1, 2, 2, 3]) if icons is None else icons; e.wu(t + 0x1C, B(e, .3), B(e)); p = e.alloc(4 * len(s) + 4, 4); e.h(p, *[ord(c) for c in s], 0); e.wu(t + 0x2C, p)
     if n:
-        ic = e.alloc(20 * n); pos = 0
+        ic = e.alloc(20 * n); pos = last = 0
         for i in range(n):
             pos = e.r.randint(pos, len(s)) if i else e.r.choice([0, 1, len(s)]); e.wu(ic + 20 * i, tex(e)); e.f(ic + 20 * i + 4, e.r.choice([16.0, 30.5, 500.0]), e.r.choice([16.0, 11.0])); e.wi(ic + 20 * i + 12, pos if n > 1 or B(e, .7) else -1, e.r.choice([1, 1, 2, 2, 3]))
-            if 1 < n and e.ri(ic + 20 * i + 16) == 1: pos = min(pos, len(s) // n); e.wi(ic + 20 * i + 12, pos)       # the original counts from the picture before
+            if n == 1 and e.ri(ic + 12) == -1: e.wi(ic + 16, 2)        # -1 (behind the text) inside a text: the original copies for ever
+            if 1 < n and e.ri(ic + 20 * i + 16) == 1: pos = max(min(pos, len(s) // n), last); e.wi(ic + 20 * i + 12, pos)       # the original counts from the picture before
+            if e.ri(ic + 20 * i + 16) != 2: last = max(last, pos)
         e.wu(t + 0x24, ic)
     e.wi(t + 0x28, n); return t
 def lst(e, n=None, fake=False):
@@ -65,8 +67,11 @@ def req(e):
     n = e.r.randrange(4); a = e.alloc(12 * n + 4)
     for i in range(n): e.wi(a + 12 * i, 30 + i, i, 1 + B(e))
     return [e.r.choice([0, wide(e, e.r.choice(WORDS))]), n, a]
-def _settext(e): t = text(e); e.wu(t + 0x24, B(e) * e.ru(t + 0x24)); return [t, 1] + req(e)
-def _wrap(e): return [text(e, 0)]
+def _settext(e): t = fits(e, text(e)); e.wu(t + 0x24, B(e) * e.ru(t + 0x24)); return [t, 1] + req(e)
+def fits(e, t):
+    """a word wider than the box hangs the original (it adds line feeds for ever)"""
+    s = e.ru(t + 0x10); e.h(s + 4, max(e.rh(s + 4) if hasattr(e, 'rh') else struct.unpack('<H', e.rd(s + 4, 2))[0], 60)); return t
+def _wrap(e): return [fits(e, text(e, 0))]
 def full(e, fake=True):
     s = skin(e)
     for i in range(100):
@@ -74,7 +79,7 @@ def full(e, fake=True):
     return s
 def P(name, *a, **kw): return D(name, lambda e: [full(e), e.r.randrange(5)] + [x(e) if callable(x) else x for x in a], **kw)
 def _begin(e):
-    z = tex(e); e.wu(z, e.r.choice([0x50000, 0x50001, 0x40000]), 0, 0, 0, 0, B(e) * 0x4444); e.wu(DEV + 0x1A08, B(e, .8) * z); e.wu(DEV + 0x1DDC, e.r.choice([0, 0x200000, 0x1000000])); e.wu(DEV + 0x1DF8, B(e, .3))
+    z = tex(e); e.wu(z, e.r.choice([0x50000, 0x50001, 0x40000]), 0, 0, 0, 0, B(e) * tex(e)); e.wu(DEV + 0x1A08, B(e, .8) * z); e.wu(DEV + 0x1DDC, e.r.choice([0, 0x200000, 0x1000000])); e.wu(DEV + 0x1DF8, B(e, .3))
     e.stub('D3DDevice_GetDisplayMode', fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<5I', 640, 480, 60, e._mode, 6))); e._mode = e.r.choice([0x80, 0x80, 0x40, 0]); return tex(e)
 _key = lambda e: [lst(e), e.r.choice([0x1005, 0x1006, 0x1009, 0x100A, 0x1007, 0x1004, 0x100B])]
 def _app(e):
