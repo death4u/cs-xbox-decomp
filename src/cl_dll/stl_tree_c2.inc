@@ -2,7 +2,7 @@
    Before including: #define NODE the node type (left, parent, right, the value, color, isnil), FN(name) the function name,
    DESTROY_VALUE(node) destroys the value of a node (the node itself is freed here).
    #define TREE_WITH_INSERT for the functions that also need VALUE, NODE_KEY(node), VALUE_KEY(value), COPY_VALUE(node, value), which
-   constructs the value of a new node, and INSERT_RESULT { node, inserted }.
+   constructs the value of a new node, and INSERT_RESULT { node, inserted }; optionally KEY_LESS(a, b), the order of the keys.
    The length_error / out_of_range exceptions are left out. */
 NODE *FN(Min)(NODE *node)
 {
@@ -204,6 +204,9 @@ void *FN(EraseRange)(StdTree *self, NODE **result, NODE *first, NODE *last)
 }
 
 #ifdef TREE_WITH_INSERT
+#ifndef KEY_LESS
+#define KEY_LESS(a, b) ((a) < (b))
+#endif
 NODE *FN(BuyNode)(NODE *left, NODE *parent, NODE *right, const VALUE *value, byte color)
 {
     NODE *node = malloc(sizeof(NODE));
@@ -273,12 +276,12 @@ INSERT_RESULT *FN(Insert)(StdTree *self, INSERT_RESULT *result, const VALUE *val
     byte addLeft = TRUE;
     while (!node->isnil) {
         where = node;
-        addLeft = VALUE_KEY(value) < NODE_KEY(node);
+        addLeft = KEY_LESS(VALUE_KEY(value), NODE_KEY(node));
         node = addLeft ? node->left : node->right;
     }
     before = where;
     if (addLeft && where != head->left) FN(Decrement)(&before);
-    if ((addLeft && where == head->left) || NODE_KEY(before) < VALUE_KEY(value)) {
+    if ((addLeft && where == head->left) || KEY_LESS(NODE_KEY(before), VALUE_KEY(value))) {
         FN(InsertAt)(self, &added, addLeft, where, value);
         result->node = added;
         result->inserted = TRUE;
@@ -294,6 +297,7 @@ INSERT_RESULT *FN(Insert)(StdTree *self, INSERT_RESULT *result, const VALUE *val
 #undef COPY_VALUE
 #undef INSERT_RESULT
 #undef VALUE
+#undef KEY_LESS
 #endif
 #undef NODE
 #undef FN
