@@ -16,7 +16,7 @@ void ED_LoadFromFile(char *data);
 void Q_strcpy(char *dest, const char *src);
 int DELTA_Load(const char *name, delta_t **ppdesc, const char *pszFile);
 void *DELTA_LookupEncoder(const char *name);
-char *UI_CopyString(const char *text);              /* 0C91D0 */
+char *X_StrDup(const char *text);              /* 0C91D0 */
 typedef struct CCareerTaskManager CCareerTaskManager;
 void CCareerTaskManager_dCCareerTaskManager(CCareerTaskManager *self);
 GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
@@ -179,8 +179,8 @@ void SV_RegisterDelta(const char *name, const char *loadfile)
         return;
     }
     p = malloc(sizeof(delta_info_t));
-    p->loadfile = UI_CopyString(loadfile);
-    p->name = UI_CopyString(name);
+    p->loadfile = X_StrDup(loadfile);
+    p->name = X_StrDup(name);
     p->delta = pdesc;
     p->next = g_sv_delta;
     g_sv_delta = p;

@@ -33,7 +33,7 @@
 #define Auth_Begin w15o_Auth_Begin
 #define S_PrecacheSound w15o_S_PrecacheSound
 #define Draw_DecalSetName w15o_Draw_DecalSetName
-#define CopyString w15o_CopyString
+#define X_StrDup w15o_X_StrDup
 #define CL_RemoveFromResourceList w15o_CL_RemoveFromResourceList
 #define CL_AddToResourceList w15o_CL_AddToResourceList
 #define S_StopAllSounds w15o_S_StopAllSounds

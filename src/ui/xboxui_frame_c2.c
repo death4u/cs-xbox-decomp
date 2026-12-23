@@ -89,7 +89,7 @@ int UI_LoadTexture(const char *name)
     if (numgltextures + 1 >= MAX_GLTEXTURES) return -1;
     numgltextures++;
     entry = malloc(sizeof *entry);
-    entry->name = UI_CopyString(name);
+    entry->name = X_StrDup(name);
     entry->texture = texture;
     entry->next = g_pUITextures;
     g_pUITextures = entry;
@@ -165,7 +165,7 @@ GLOBAL(UIDelayedCommand *, g_pUIDelayedCommands);       /* 5523E4 */
 /* 0C9E00: UIDelayedCommand_Construct */
 UIDelayedCommand *UIDelayedCommand_Construct(UIDelayedCommand *self, const char *command)
 {
-    self->command = UI_CopyString(command);
+    self->command = X_StrDup(command);
     self->next = NULL;
     return self;
 }

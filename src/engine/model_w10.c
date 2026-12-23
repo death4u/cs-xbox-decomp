@@ -179,7 +179,7 @@ void Mod_LoadEntities(lump_t *l)
         if (!strcmp(eng_com_token, "wad")) {
             COM_Parse(data);
             if (wadpath) free(wadpath);
-            wadpath = CopyString(eng_com_token);
+            wadpath = X_StrDup(eng_com_token);
             return;
         }
         data = COM_Parse(data);

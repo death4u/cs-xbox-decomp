@@ -22,9 +22,10 @@ T = [
     ('GL_UnloadTexture', 0x048740, ['eax'], False),
     ('GL_MipMap', 0x047E90, ['s', 'ecx', 'eax'], False),
     ('SV_HullForEntity', 0x0B74B0, ['ecx', 's', 'edi', 'eax'], False),
+    ('GL_FillTransparentTexel', 0x047FD0, ['s', 's', 's', 's', 'edx', 'edi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w16.ld as w16o_NAME)
-CDECL = ['Mod_Extradata', 'GL_LoadXboxTexture', 'GL_Upload32', 'LoadScreen_Progress', 'Sys_Error', 'Con_Printf', 'GL_FillTransparentTexel', 'GL_ResampleTexture', 'GL_ResampleTexture8', 'COM_LoadCacheFile', 'Cache_Check']
+CDECL = ['Mod_Extradata', 'GL_LoadXboxTexture', 'GL_Upload32', 'LoadScreen_Progress', 'Sys_Error', 'Con_Printf', 'GL_ResampleTexture', 'GL_ResampleTexture8', 'COM_LoadCacheFile', 'Cache_Check']
 FORCE = ['GL_LoadTexture', 'GL_Upload16', 'GL_Upload32']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

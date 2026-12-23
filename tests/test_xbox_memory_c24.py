@@ -56,4 +56,4 @@ def _cs(e):
 CASES = [case('X_GetListName', _name), case('X_RemoveBlockFromList', _rem, n=300), case('X_ValidateBlock', _val, n=300), case('X_GetListItemCount', _list), case('X_GetListByteSize', _list),
     case('X_PrintListStats', _list), case('Cache_MakeRoom', _room), case('Cache_Flush', _flush), case('X_FreeListToMark', _mark, n=400), case('X_MemPrintStats_f', _stats),
     case('X_CacheByteSize_f', _cmd), case('X_CacheItemCount_f', _cmd), case('X_ExpensiveChecks_f', _cmd), case('Z_Free', _zf), case('Hunk_HighAlloc', hunk), case('Hunk_TempAlloc', hunk),
-    case('Cache_Flush_f', _cff), case('Cache_Free', _cf), case('Cache_Check', _cc), case('Cache_Alloc', _ca), case('Mem_ZeroMalloc', _zm), case('Mem_Calloc', _cl), case('UI_CopyString', _cs)]
+    case('Cache_Flush_f', _cff), case('Cache_Free', _cf), case('Cache_Check', _cc), case('Cache_Alloc', _ca), case('Mem_ZeroMalloc', _zm), case('Mem_Calloc', _cl), case('X_StrDup', _cs)]

@@ -534,7 +534,7 @@ int CL_PrecacheResources(void)
                 Draw_DecalSetName(p->nIndex, p->szFileName);
             break;
         case 5:                           /* t_eventscript: the scripts are not loaded on the Xbox */
-            cl_event_precache[p->nIndex].filename = CopyString(p->szFileName);
+            cl_event_precache[p->nIndex].filename = X_StrDup(p->szFileName);
             cl_event_precache[p->nIndex].pszScript = 0;
             if (!cl_event_precache[p->nIndex].pszScript)
                 cl_event_precache[p->nIndex].pszScript = "// Hi :+)\n\r";

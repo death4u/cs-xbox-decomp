@@ -37,7 +37,7 @@ void *Hunk_TempAlloc(int size);
 void Z_Free(void *data);
 void *Mem_ZeroMalloc(int size);
 void *Mem_Calloc(int count, int size);
-char *UI_CopyString(const char *text);
+char *X_StrDup(const char *text);
 void Mem_DPrintf(int level, const char *format, ...);
 void Sys_Error(const char *format, ...);
 void Con_Printf(const char *format, ...);

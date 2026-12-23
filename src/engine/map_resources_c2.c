@@ -83,12 +83,12 @@ void PlayerModels_Load(void)
         data = PlayerModels_FindMap(text, g_pszLevelName);
         if (data) {
             data = COM_ParseFile(data, token);
-            g_pszPlayerModels[1] = UI_CopyString(token);
+            g_pszPlayerModels[1] = X_StrDup(token);
             data = COM_ParseFile(data, token);
-            g_pszPlayerModels[2] = UI_CopyString(token);
+            g_pszPlayerModels[2] = X_StrDup(token);
             if (g_pszLevelName[0] == 'c' && g_pszLevelName[1] == 's' && g_pszLevelName[2] == '_') {
                 COM_ParseFile(data, token);
-                g_pszHostageModel = UI_CopyString(token);
+                g_pszHostageModel = X_StrDup(token);
             }
         }
         ((void (*)(char **))g_pfnFreeFileHook)(&text);
@@ -96,9 +96,9 @@ void PlayerModels_Load(void)
         if (g_pszPlayerModels[1]) return;       /* sic: a freed pointer, if the map is not in the file and had models before */
     }
     sprintf(token, "models/player/default/arctic.mdl");
-    g_pszPlayerModels[1] = UI_CopyString(token);
+    g_pszPlayerModels[1] = X_StrDup(token);
     sprintf(token, "models/player/default/sas.mdl");
-    g_pszPlayerModels[2] = UI_CopyString(token);
+    g_pszPlayerModels[2] = X_StrDup(token);
 }
 
 /* 0C3B10: R_CacheDecals - loads the usual decals now if the map can be played */

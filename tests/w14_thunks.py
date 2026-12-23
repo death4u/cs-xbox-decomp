@@ -11,7 +11,7 @@ from w3_thunks import thunk
 T = [
     ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
     ('SZ_Print', 0x03ED90, ['ecx', 'edi'], False),
-    ('COM_Parse', 0x03EF80, ['eax'], False),
+    ('eng_COM_Parse', 0x03EF80, ['eax'], False),
     ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
     ('Q_atof', 0x03DD30, ['ecx'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),

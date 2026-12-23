@@ -72,51 +72,7 @@ GLOBAL(void, (VIEW_API *qglClear)(int mask));                                   
 #define GL_COLOR_BUFFER_BIT 0x4000
 #define V_CopyVector(from, to) ((to)[0] = (from)[0], (to)[1] = (from)[1], (to)[2] = (from)[2])
 
-/* 0B56A0: BuildGammaTable - g: the gamma of the screen */
-void BuildGammaTable(float g)
-{
-    int i, inf;
-    float g1, g3, level;
-    double ginv, f;
-    xreal value;
-    if ((sv_active ? svs_maxclients : cl_maxclients) != 1) {              /* no unfair settings against other players */
-        if (v_brightness.value > 2.0) v_brightness.value = 2;
-        if (v_lightgamma.value < 1.8) v_lightgamma.value = 1.8f;
-        if (g < 1.8) g = 1.8f;
-    }
-    if (g > 3.0) g = 3;
-    g = 1.0 / g;
-    value = v_texgamma.value > 1.8 ? (xreal)v_texgamma.value : 1.8;
-    v_texgamma.value = value;
-    g1 = value * g;
-    v_lightgamma.value = v_lightgamma.value > 1.8 ? (xreal)v_lightgamma.value : 1.8;
-    if (v_brightness.value <= 0.0) g3 = 0.125f;
-    else if (v_brightness.value > 1.0) g3 = 0.05f;
-    else g3 = 0.125 - (xreal)v_brightness.value * v_brightness.value * 0.075;
-    for (i = 0; i < 256; i++) {
-        inf = xpow(i * (double)(1 / 255.0), g1) * 255.0;
-        if (inf < 0) inf = 0;
-        else if (inf > 255) inf = 255;
-        texgammatable[i] = inf;
-    }
-    for (i = 0; i < 1024; i++) {
-        value = xpow(i * (double)(1 / 1023.0), v_lightgamma.value);
-        if (v_brightness.value > 1.0) value *= v_brightness.value;        /* dark places get brighter */
-        if (value <= g3) level = value / g3 * 0.125;
-        else level = (value - g3) / (1.0 - (xreal)g3) * 0.875 + 0.125;
-        inf = xpow(level, g) * 1023.0;
-        if (inf < 0) inf = 0;
-        else if (inf > 1023) inf = 1023;
-        lightgammatable[i] = inf;
-    }
-    ginv = 1.0 / v_gamma.value;
-    for (i = 0; i < 1024; i++) {
-        value = i * (double)(1 / 1023.0);
-        f = value;
-        lineargammatable[i] = xpow(value, v_gamma.value) * 1023.0;
-        screengammatable[i] = xpow(f, ginv) * 1023.0;
-    }
-}
+void BuildGammaTable(float g);                  /* 0B56A0, host_w20.c */
 
 /* 0B5960: V_CheckGamma - new tables if one of the cvars has changed */
 int V_CheckGamma(void)

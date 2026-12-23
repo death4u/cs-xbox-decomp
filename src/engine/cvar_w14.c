@@ -139,7 +139,7 @@ char *Cvar_IsMultipleTokens(const char *varname)
     cvar_multitoken[0] = 0;
     for (;;) {
         int l;
-        data = COM_Parse(data);
+        data = eng_COM_Parse(data);
         if (!com_token[0]) break;
         l = 0;
         while (com_token[l]) l++;

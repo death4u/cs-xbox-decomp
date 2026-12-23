@@ -379,6 +379,9 @@ def field_at(e, a):
     return '%08X' % a
 def run(c, n=None, verbose=0, maxshow=3):
     mc = machine(); u = mc.u; a = c['orig']; size = fsize(a) or 16; bad = inval = 0
+    s = mc.sym.get(c['new'])
+    if s is None or s == a or s == mc.sym.get('c2o_' + c['new']):      # the weak alias of the original: a merge has lost the C (or it was never written)
+        print('  no C definition of %s in the image: the test would compare the original with itself' % c['new']); c['cov'] = 0; return 1
     cov = set(); h = u.hook_add(UC_HOOK_BLOCK, lambda u, ad, sz, ud: cov.add((ad, sz)), begin=a, end=a + size - 1); u.ctl_flush_tb()
     n = n or c['n']; rng = random.Random(c['seed'])
     try:

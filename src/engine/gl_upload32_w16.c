@@ -28,7 +28,7 @@ GLOBAL(int, gl_texturememory);                  /* 741F3C */
 GLOBAL(int, gl_alphatexture_uploaded);          /* 452808 */
 GLOBAL(int, gl_texture_filter_min);             /* 3729B0: min filter of mipmapped textures (mag: gl_texture_filter) */
 void GL_ComputeScaledSize(int width, int height, int *scaled_width, int *scaled_height);   /* 047990 (eax, ebx; stack) */
-void GL_FillTransparentTexel(unsigned *texel, unsigned *data, int height, int row);       /* 047FD0 */
+void GL_FillTransparentTexel(unsigned *texel, unsigned *data, int height, int row, int col, int width); /* 047FD0 (edx = col, edi = width) */
 void GL_ResampleTexture(unsigned *in, int inwidth, int inheight, unsigned *out, int outwidth, int outheight);   /* 047AE0 */
 void GL_ResampleTexture8(unsigned *in, int inwidth, int inheight, unsigned *out, int outwidth, int outheight);  /* 047CB0 */
 void GL_MipMap(unsigned *in, int width, int height);       /* 047E90 (ecx = width, eax = height) */
@@ -49,7 +49,7 @@ void GL_Upload32(byte *data_, int width, int height, int mipmap, int iType, int 
     c_uploads++;
     if (gl_spriteblend_value != 0.0f && (iType == TEX_TYPE_ALPHA || iType == TEX_TYPE_LUM || iType == TEX_TYPE_RGBA))
         for (i = 0; i < s; i++)
-            if (data[i] == 0) GL_FillTransparentTexel(&data[i], data, height, i / width);
+            if (data[i] == 0) GL_FillTransparentTexel(&data[i], data, height, i / width, i % width, width);
     GL_ComputeScaledSize(width, height, &scaled_width, &scaled_height);
     switch (iType) {
     case TEX_TYPE_NONE: samples = 3; format = 0x1908 /* GL_RGBA */; break;

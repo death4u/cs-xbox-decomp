@@ -10,7 +10,7 @@ T = [
     ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('COM_Parse', 0x03EF80, ['eax'], False),
-    ('CopyString', 0x0C91D0, ['eax'], False),
+    ('X_StrDup', 0x0C91D0, ['eax'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('GL_UnloadTexture', 0x048740, ['eax'], False),
     ('COM_CheckParm', 0x03F160, ['edi'], False),

@@ -75,16 +75,6 @@ void SV_ReallocateDynamicData(void)
     memset(g_moved_from, 0, nSize * sizeof(vec3_t));
 }
 
-/* 0951E0: SV_AllocClientFrames */
-void SV_AllocClientFrames(void)
-{
-    int i;
-    for (i = 0; i < svs.maxclientslimit; i++) {
-        svs.clients[i].frames = malloc(SV_UPDATE_BACKUP * sizeof(client_frame_t));
-        memset(svs.clients[i].frames, 0, SV_UPDATE_BACKUP * sizeof(client_frame_t));
-    }
-}
-
 /* The entity states that the frames of all clients refer to.  Clients that see the same entity in the same server frame share one
  * state; a state is free when its refcount is 0. */
 #define MAX_ENTITY_STATES 0x10000

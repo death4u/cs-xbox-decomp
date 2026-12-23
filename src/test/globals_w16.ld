@@ -65,6 +65,5 @@ c_uploads = 0x551978;
 gl_texturememory = 0x741F3C;
 gl_alphatexture_uploaded = 0x452808;
 gl_texture_filter_min = 0x3729B0;
-w16o_GL_FillTransparentTexel = 0x047FD0;
 w16o_GL_ResampleTexture = 0x047AE0;
 w16o_GL_ResampleTexture8 = 0x047CB0;

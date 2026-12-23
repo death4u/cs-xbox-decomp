@@ -55,7 +55,7 @@ def _msg(e):
     e.wu(0x551F2C, p); e.wu(0x551F28, 0x99 * B(e)); e.wu(0x3791F4, e.r.choice([70, 255, 256])); return [e.r.choice([0] + [e.cstr(x) for x in names * 2 + ['ScreenFade12', 'Deat']]), e.r.choice([-1, 0, 192, 193, 5])]
 def _inact(e): clients(e); prints(e); [e.wu(c + a, e.r.choice([1, 2, 3])) for c in e.cl for a in (0x80, 0x25C4)]; e.stub('COM_ClearCustomizationList'); [e.w(c + C['physinfo'], b'\7' * 256) for c in e.cl]; return []
 def _drop(e): clients(e); prints(e); e.wu(SRC, B(e)); e.stub('Cmd_ForwardToServerInternal', 1); e.stub('SV_FlushRedirect'); e.wu(0x6391A4, 2); return []
-def _rdelta(e): heap(e); prints(e); variadic(e, 'Sys_Error'); e.stub('UI_CopyString', lambda a: a[0]); e.wu(0x551F04, 0x55); e.stub('DELTA_Load', B(e, .8), lambda e, a: e.u.mem_write(a[1], struct.pack('<I', 0x777))); return [e.cstr('event_t'), e.cstr('delta.lst')]
+def _rdelta(e): heap(e); prints(e); variadic(e, 'Sys_Error'); e.stub('X_StrDup', lambda a: a[0]); e.wu(0x551F04, 0x55); e.stub('DELTA_Load', B(e, .8), lambda e, a: e.u.mem_write(a[1], struct.pack('<I', 0x777))); return [e.cstr('event_t'), e.cstr('delta.lst')]
 def _deltas(e): e.stub('SV_RegisterDelta'); variadic(e, 'Sys_Error'); e.stub('SV_LookupDelta', lambda a: 0x40 * (e.rs.random() < .8)); return []
 def dl(e):
     p = 0

@@ -282,11 +282,3 @@ void *Mem_Calloc(int count, int size)
     return memset(malloc(count * size), 0, count * size);
 }
 
-/* 0C91D0: UI_CopyString - Mem_Strdup; NULL for an empty text */
-char *UI_CopyString(const char *text)
-{
-    char *copy;
-    if (!text || !*text) return NULL;
-    copy = malloc(strlen_(text) + 1);
-    return copy ? strcpy_(copy, text) : NULL;
-}

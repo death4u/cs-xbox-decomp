@@ -45,7 +45,7 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 
 | addr | function | status |
 |---|---|---|
-| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv not yet |
+| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv done (w20) |
 | 0C2960, 0AF8B0 | Launcher_C2960 (empty) / VideoMode_Create | done (w13) |
 | 0AF820 | videomode->Init (vtable 339E68 +04) | not yet: **first stop on the Vita now** (called through the original vtable in xdata) |
 | 0AFAF0 | game->Init (CGame_Init) | done (w13) |
@@ -68,20 +68,20 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 101DE0 | Host_Init_101DE0 | other |
 | 0422A0 | Cvar_RegisterVariable (-> 042BA0 Cvar_LowerBound, 03DC30 Q_strncasecmp, 03C9D0 Cmd_Exists, 03DD30 Q_atof) | done (Q_strncasecmp, Q_atof: w14, common_w14.c) |
 | 041F90 | Cvar_DirectSet | done (w14, cvar_w14.c) |
-| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: not yet) | done (w14, init_w14.c) |
+| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: done w20, -> 0951E0 SV_AllocClientFrames done w20, 0956E0 SV_ClearFrames not yet) | done (w14, init_w14.c) |
 | 0421F0 | Cvar_SetValue (-> 041F20 Cvar_FindVar) | done |
 | 03B900 | Cbuf_Init (-> 0C86F0 X_AddBlockToListTail) | done |
 | 03C560 | Cmd_Init (-> 03C760 Cmd_AddCommand) | done |
-| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: not yet, renderer) | done (w14) |
+| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: done w20; V_CheckGamma 0B5960 already rebuilds it only when v_gamma/v_texgamma/v_lightgamma/v_brightness change) | done (w14) |
 | 03E0D0 | COM_Init | done (w14) |
 | 05BA60 | HPAK_Init | done (w14) |
 | 0662B0 | Key_Init | done (w14) |
 | 040650 | Con_Init | done (w14) |
-| 0433B0 | Decal_Init (WAD loading, 418 bytes) | not yet |
+| 0433B0 | Decal_Init (-> 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile: not yet) | done (w20, host_w20.c) |
 | 06D530 | NET_Init (+ 06D900 NetGraph_InitColors, 06C950 NET_AllocateQueues) | done (w14, net_w14.c; no network calls here: the WinSock/XNet sockets open later in NET_Config, e.g. 06CDE0) |
-| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: not yet) | done (w14) |
+| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: done w20, -> 0C91D0 X_StrDup: done w20) | done (w14) |
 | 0A2090 | SV_Init (2049 bytes) | not yet |
-| 05D7B0 | Host_Version | not yet |
+| 05D7B0 | Host_Version (-> 01BDE0 build_number: not yet) | done (w20) |
 | 04F0C0 | R_InitTextures | done (w14) |
 | client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc (done), 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
 | 03B9D0 | Cbuf_InsertText | done (w14, cmd_w14.c) |
@@ -107,12 +107,12 @@ RunEngine's remaining callees, in call order (all **not yet** unless marked):
 
 Host_Frame (05D5D0, done) -> 0E9C00 GameSession_Frame (thiscall), Host_RunFrame (05D2E0, done; GoldSrc _Host_Frame), Cbuf_Execute.
 Host_RunFrame's callees (GoldSrc names where the order of _Host_Frame makes them clear; all not yet unless marked):
-0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), **05CD00 Host_FilterTime** (520 bytes, x87),
+0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), 05CD00 Host_FilterTime (done w18),
 the Xbox file cache vtable +1C (fs_preload), 0269A0 CL_SignonComplete (done, w11), 01CC10 ClientDLL_UpdateClientData, 02AC80 CL_Move,
-0A1D20 SV_Frame, 0A1CC0, 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
+0A1D20 SV_Frame (done w18), 0A1CC0 SV_ReadPacketsIdle (done w18), 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets (done w18), 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
 101FD0 Voice_Idle (done, chat2), 0264E0, 0298F0 CL_CheckForResend, 0297D0, 02E230 (loop until 0), 0269E0 CL_UpdateFade (done, w11),
 0B70D0, 05D280, the client DLL frame pointer 7D6CE8, 033B10 (S_Update?), 055E10 SCR_UpdateScreen (renderer), 02A7F0, 05D1E0,
-05CFF0 Host_Speeds (esi), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
+05CFF0 Host_Speeds (esi; done w18), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
 host_abortserver (6CE060) / host_enddemo (6CE000): setjmp targets. In the test image the original jmp_bufs and _setjmp3; on the Vita
 native jmp_bufs host_abortserver_native / host_enddemo_native (startup_w13.h HOST_ABORTSERVER / HOST_ENDDEMO): Host_Error /
 Host_EndGame must longjmp to those when decompiled.
@@ -125,3 +125,55 @@ done: 041F90 Cvar_DirectSet, 0421D0 Cvar_Set (eax = name), 042400 Cvar_RemoveHud
 03DC30 Q_strncasecmp, 03DC80 Q_atoi, 03DD30 Q_atof.
 not yet: 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f, 03CCD0 Cmd_CmdList_f, 042700 Cvar_CvarList_f(?),
 042BF0, 05D7B0 Host_Version, 0A2090 SV_Init, 0433B0 Decal_Init, 064D80 Host_InitCommands.
+
+## w18: the host frame (src/engine/host_w18.c, sv_main_w18.c, cl_main_w18.c, net_chan_w18.c; tests/test_host_w18.py, test_sv_main_w18.py, test_cl_main_w18.py)
+done (all difftest-verified):
+- host: 05CD00 Host_FilterTime, 05CFF0 Host_Speeds
+- server frame: 0A1D20 SV_Frame, 0A1CC0 SV_ReadPacketsIdle (drains the server socket while nothing runs), 0A1B00 SV_ConnectionlessPacketIdle
+  (getchallenge / challenge / rcon only), 0A1BD0 SV_CheckCmdTimes, 09C680 SV_ReadPackets, 09C4D0 SV_FilterPacket, 09C590 SV_SendBan,
+  09C860 SV_CheckTimeouts
+- client frame: 028A40 CL_ReadPackets
+- net_api / net_chan / net_ws: 067DA0 NetAPI_TimeoutRequest, 067E60 NetAPI_CheckTimeouts, 069730 Netchan_CanPacket, 06A160 Netchan_FindBufferById,
+  06A1D0 Netchan_CheckForCompletion, 06A240 Netchan_Validate, 06A880 Netchan_FragSend, 06A8D0 Netchan_AddBufferToList,
+  06AD10 Netchan_FlushIncoming, 06AD60 Netchan_CopyNormalFragments, 06B190 Netchan_IncomingReady, 06B1B0 Netchan_UpdateProgress,
+  06B370 NetadrToSockadr, 06B3C0 NET_CompareAdr, 06B430 NET_CompareClassBAdr, 06B470 NET_IsReservedAdr, 06B4C0 NET_CompareBaseAdr
+SV_Frame's callees, in order (0x09xxxx-0x0Dxxxx now belongs to the second chat): 0A1BD0 SV_CheckCmdTimes (done), 09C680 SV_ReadPackets (done),
+0A6470 SV_Physics (w1), 096DA0 (SV_QueryMovevarsChanged?), 0A7C50 SV_RequestMissingResourcesFromClients(?), 0B6F20 (?), 09C860 SV_CheckTimeouts (done),
+0A6FF0 (?), 09E3F0 SV_SendClientMessages, then the 5-second stats stamp (551F70), 094F00 (?); a Sys_FloatTime between each (profiler remains).
+SV_ReadPackets: 0ABEC0 SV_ExecuteClientMessage (esi = cl), 09BE50 SV_ConnectionlessPacket, 09C280 SV_ProcessFile.
+CL_ReadPackets: 022940 CL_GetDemoMessage (w5), 027CE0 CL_ConnectionlessPacket (w15), 06A2C0 Netchan_Process, 030260 CL_ParseServerMessage,
+025BF0 (?), 06AE40 Netchan_CopyFileFragments, 0285F0 CL_ProcessFile, 028F20 CL_Disconnect (w15): not yet unless marked.
+not yet in w18's range: 02AC80 CL_Move (1578 bytes), 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError, 06A2C0 Netchan_Process (1459),
+0698D0 Netchan_TransmitBits (2181), 06AE40 Netchan_CopyFileFragments, 06A910/06AAC0 (fragment creation), 06C7C0 NET_GetPacket, 06CC70 NET_SendPacket,
+the delta code 0x044000-0x047000. Renderer (055E10 SCR_UpdateScreen) and sound (033B10) skipped.
+## w20: Host_Init callees, common.c (src/engine/host_w20.c, common_w20.c; tests/test_host_w20.py, test_common_w20.py)
+done: 0433B0 Decal_Init, 05D7B0 Host_Version, 0456A0 DELTA_AddDefinition, 0C91D0 X_StrDup, 0B56A0 BuildGammaTable,
+0951E0 SV_AllocClientFrames, 0A1960 SV_SetMaxclients, 03EF80 COM_Parse (named eng_COM_Parse: the game DLL has its own
+COM_Parse 149F10), 03F0A0 COM_ParseLine, 03F110 COM_TokenWaiting, 03F1B0 COM_InitArgv, Q_memset 03DA50, Q_memcpy 03DAA0,
+Q_memcmp 03DAF0, Q_strcpy 03DB20, Q_strncpy 03DB40, Q_strlen 03DB70, Q_strcat 03DB90, Q_strcmp 03DBD0, Q_strncmp 03DC00,
+SZ_GetSpace 03ECE0, SZ_Print 03ED90, MSG_WriteLong 03E000, MSG_WriteString 03E030, MSG_WriteOneBit 03E160,
+MSG_EndBitWriting 03E1D0, MSG_WriteBits 03E220, MSG_WriteSBits 03E350, MSG_WriteBitAngle 03E420, MSG_StartBitReading 03E480,
+MSG_ReadOneBit 03E4D0, MSG_ReadBits 03E560, MSG_PeekBits 03E670, MSG_ReadCoord 03E8C0, MSG_ReadByte 03E920,
+MSG_ReadShort 03E960, MSG_ReadWord 03E9B0, MSG_ReadLong 03E9F0, MSG_ReadBuf 03EA50, MSG_ReadString 03EA90,
+MSG_ReadStringLine 03EB10, MSG_ReadAngle 03EB80, MSG_ReadHiresAngle 03EBD0.
+not yet (engine range): 064D80 Host_InitCommands, 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f,
+03CCD0 Cmd_CmdList_f, 042700, 042BF0, 03E6E0 MSG_ReadBitCoord, 03E760/03E7F0 MSG_WriteBitCoord/Vec3Coord, 03E080
+MSG_WriteUsercmd, 03EC30 MSG_ReadUsercmd, 03DE60/03DEE0 hex helpers, 03DF70, 03EE10/03EE80/03EF20 COM_ path helpers,
+01BDE0 build_number, 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile.
+Note: plain `com_token` in the test .ld files is the game DLL's (537B40, chat2's PROVIDE); w14.h now maps com_token to
+eng_com_token (747DC0), which fixes test_cvar_w14.py (Cvar_IsMultipleTokens, Cvar_Command, Cmd_TokenizeString).
+## w23: net_chan / net_api / net_ws (src/engine/net_chan_w23.c, net_setup_w23.c, net_api_w23.c, net_ws_w23.c, net_w23.h; tests/test_net_w23.py)
+netchan_t is now a struct (w23_netchan_t, 0x2520 bytes, in net_w23.h) with the flow statistics.
+done (all difftest-verified): 069770 Netchan_UpdateFlow, 06A2C0 Netchan_Process, 0698D0 Netchan_Transmit, 069390 Netchan_UnlinkFragment,
+0693F0 Netchan_OutOfBand (ebx = sock, esi = length), 0694C0 Netchan_OutOfBandPrint, 069540 Netchan_ClearFragments (ecx), 069630 Netchan_Clear (esi),
+0696A0 Netchan_Setup (ebx = chan), 06A910 Netchan_CreateFragments_, 06AA90 Netchan_CreateFragments (esi = chan), 06AAC0 Netchan_CreateFileFragmentsFromBuffer
+(eax = size), 06AE40 Netchan_CopyFileFragments, 067C40 NetAPI_CancelAllRequests, 067C70 NetAPI_ClearResponses, 067E20 NetAPI_RemoveRequest (ebx),
+069150 NetAPI_AdrToString, 069180 NetAPI_StringToAdr, 0691A0 NetAPI_InitNetworking (NET_Config(true) inlined), 0691F0 NetAPI_CompareAdr,
+069250 NetAPI_Status, 069350 NetAPI_CancelRequest, 06BAF0 NET_GetLoopPacket (ecx, ebx, edi), 06BBA0 NET_SendLoopPacket (eax = sock, edi = length),
+06C7C0 NET_GetPacket, 06CC70 NET_SendPacket (ebx = sock, ecx = data).
+WinSock: the game's XNet copy (0x263000+) is called through ws_socket / ws_bind / ws_recvfrom / ws_sendto / ws_closesocket / ws_ioctlsocket /
+ws_setsockopt / ws_htons / WSAGetLastError (xapi.h); the Vita stand-in src/platform/vita/xapi_net.c reports WSAENETDOWN for every socket call.
+not yet (net_ws, in the order the offline loop needs them): 06C340 NET_QueuePacket (recvfrom; called every frame when not threaded),
+06BD50 NET_AdjustLag, 06BF20 NET_LagPacket (ecx = sock, eax = data), 06CAB0 NET_SendLong (ecx = sock, edx = buf), 06B8B0 NET_ErrorString (eax),
+06CDE0 NET_IPSocket, 06CFD0 NET_OpenIP, 06D150 NET_GetLocalAddress, 06D380 NET_Config(?), 06B520 NET_AdrToString, 06B610 NET_BaseAdrToString,
+06B6F0 NET_StringToSockaddr, 06B7F0 NET_StringToAdr (ecx = s), 06C530 / 06C5D0 the network thread (select 2630C8), 06C740, 06C950, 06CA20.

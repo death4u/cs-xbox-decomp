@@ -28,6 +28,8 @@
 #define GL_MipMap w16o_GL_MipMap
 #undef SV_HullForEntity
 #define SV_HullForEntity w16o_SV_HullForEntity
+#undef GL_FillTransparentTexel
+#define GL_FillTransparentTexel w16o_GL_FillTransparentTexel
 #undef Mod_Extradata
 #define Mod_Extradata w16o_Mod_Extradata
 #undef GL_LoadXboxTexture
@@ -38,8 +40,6 @@
 #define Sys_Error w16o_Sys_Error
 #undef Con_Printf
 #define Con_Printf w16o_Con_Printf
-#undef GL_FillTransparentTexel
-#define GL_FillTransparentTexel w16o_GL_FillTransparentTexel
 #undef GL_ResampleTexture
 #define GL_ResampleTexture w16o_GL_ResampleTexture
 #undef GL_ResampleTexture8

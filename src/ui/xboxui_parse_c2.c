@@ -90,8 +90,8 @@ void UIDialog_SetDoubleAttribute(UIDialog *self, const char *name, const char *l
 static inline void UIDialog_SetSharedCommand(char **command, char **other, const char *text)
 {
     if (*command) free(*command);
-    if (!*other) *other = UI_CopyString(text);
-    *command = UI_CopyString(text);
+    if (!*other) *other = X_StrDup(text);
+    *command = X_StrDup(text);
 }
 
 /* 0D4740: UIDialog_SetAttribute */
@@ -126,7 +126,7 @@ void UIDialog_SetAttribute(UIDialog *self, const char *name, const char *text)
     };
     unsigned i;
     if (!stricmp(name, "MenuType")) {
-        self->menuType = UI_CopyString(text);
+        self->menuType = X_StrDup(text);
         if (FStrEq(self->menuType, "buymenu")) {            /* the defaults; not on the heap */
             self->onButtonDown[UIBUTTON_LSTICK] = "!BuyButtonDown";
             self->onButtonUp[UIBUTTON_LSTICK] = "!BuyButtonUp";
@@ -135,7 +135,7 @@ void UIDialog_SetAttribute(UIDialog *self, const char *name, const char *text)
     }
     for (i = 0; i < sizeof(strings) / sizeof(strings[0]); i++)
         if (!stricmp(name, strings[i].name)) {
-            *(char **)((byte *)self + strings[i].offset) = UI_CopyString(text);
+            *(char **)((byte *)self + strings[i].offset) = X_StrDup(text);
             return;
         }
     for (i = 0; i < sizeof(shared) / sizeof(shared[0]); i++)
@@ -223,7 +223,7 @@ void UIRow_ParseElement(UIDialog *dialog, const char *word, UIRow *row)
         UICell_Destroy(&cell);
     } else if (!stricmp(word, "CommandSelect")) {
         UI_ParseQuotedString(text);
-        row->command = UI_CopyString(text);
+        row->command = X_StrDup(text);
     } else if (!stricmp(word, "Table")) {
         UIDialog_ParseRowTable(dialog, row);
     } else if (!stricmp(word, "highlightImage")) {
@@ -240,7 +240,7 @@ static inline void UIImageBox_Parse(UIImageBox *box, const char *text)
     char name[80];
     sscanf(text, "%s %f %f %f %f %f %f %f %f", name, &box->image->color[0], &box->image->color[1], &box->image->color[2], &box->image->color[3],
         &box->rect.left, &box->rect.top, &box->rect.right, &box->rect.bottom);
-    box->image->name = UI_CopyString(name);
+    box->image->name = X_StrDup(name);
     box->image->texture = UI_LoadTexture(name);
 }
 
@@ -511,11 +511,11 @@ void UIPiece_SetAttribute(UIPiece *self, UIDialog *dialog, const char *name, con
     float point[2];
     UIImage image;
     if (!stricmp(name, "CommandSelect")) {
-        self->commandSelect = UI_CopyString(text);
+        self->commandSelect = X_StrDup(text);
     } else if (!stricmp(name, "Disable")) {
         if (!stricmp(text, "true")) self->disabled = TRUE;
     } else if (!stricmp(name, "CommandHighlight")) {
-        self->commandHighlight = UI_CopyString(text);
+        self->commandHighlight = X_StrDup(text);
     } else if (!stricmp(name, "ImageLocation")) {
         UIPoint_Parse(point, text);
         self->image.left = point[0];
@@ -575,7 +575,7 @@ void UIPiece_ParseBlock(UIDialog *dialog, UIPiece *self)
 void UIDialog_ParsePiece(UIDialog *self, const char *name)
 {
     UIPiece *piece = UIPiece_Construct(malloc(sizeof(UIPiece)));
-    piece->name = UI_CopyString(name);
+    piece->name = X_StrDup(name);
     UIPiece_ParseBlock(self, piece);
     self->pieces[self->pieceCount] = piece;
     self->pieceCount++;
@@ -608,7 +608,7 @@ void UI_ParseScreen(void)
     char name[256];
     UIDialog *screen = UIDialog_Construct(malloc(sizeof(UIDialog)));
     UI_ParseName(name);
-    screen->name = UI_CopyString(name);
+    screen->name = X_StrDup(name);
     UIDialog_ParseBlock(screen);
     screen->next = g_pScreens;
     g_pScreens = screen;
