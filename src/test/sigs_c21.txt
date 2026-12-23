@@ -1726,3 +1726,111 @@
 0C4FD0 ExportPrecacheList_AddModel v r edx:p:self s:s:name
 0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
 0E9120 GameSession_WaitForAddress p c
+# ---- studio renderer, transparent entities, triangle API (0907C0-094020)
+02C200 CL_GetModelByIndex p c edi:i:index
+02A6B0 CL_AllocElight p c s:i:key
+03AF80 CL_FxBlend i c eax:p:ent
+03B6F0 R_GetAttachmentPoint p c eax:i:entity ecx:i:attachment
+048830 GL_SelectPalette v c eax:i:palette
+04BF10 R_LightPoint p c eax:v:p esi:p:out
+04C570 R_DrawSpriteModel v c s:p:ent
+04CBD0 R_DrawAliasModel v c s:p:ent
+051900 R_DrawBrushModel v c s:p:ent
+0756D0 PM_PlayerTraceExt p c s:o:result s:v:start s:v:end s:i:flags s:i:numents s:p:ents s:i:ignore_pe s:p:pmFilter
+0779E0 PVSNode i c s:p:node s:v:mins s:v:maxs
+087D20 ScreenTransform i c eax:v:point ecx:p:screen
+087DD0 WorldTransform v c eax:v:screen ecx:p:point
+03F6D0 COM_FreeFile v c s:p:buffer
+0C8E90 Z_Malloc p c eax:i:size
+310500 D3D_SetStateVB v r s:p:device s:i:vertexBase
+307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:p:handle s:i:usage
+240344 D3DXMatrixTranspose p r s:o:out s:p:m
+08C3A0 BuildNormalIndexTable v c
+08C440 BuildGlowShellVerts v c eax:p:pstudioverts s:p:paux
+08C9F0 R_StudioEstimateFrame f c ecx:p:pseqdesc
+08CAF0 CL_StudioEstimateFrame f c eax:p:ent
+08D600 R_StudioDrawHulls v c
+08E060 R_StudioDrawBones v c
+08E7A0 R_LightStrength v c edi:i:bone s:v:vert s:p:light
+08EAE0 R_StudioChrome v c s:p:pchrome eax:i:bone edi:v:normal
+08ED70 R_LoadTextures p c ecx:p:psubmodel
+08F050 R_StudioSetupModel v c eax:i:bodypart
+0907C0 R_StudioDynamicLight v c s:p:ent s:p:plight
+090A90 CL_LookupSound p c edi:s:name
+090B10 R_StudioCalcAttachments v c
+090BE0 R_StudioClientEvents v c
+090D50 R_StudioRenderModel v c
+090DD0 R_StudioRenderFinal v c
+0910D0 R_StudioTransformVerts v c
+091180 R_StudioLightStrengths v c
+0911E0 R_StudioChromeNormals v c s:p:lv s:i:flags s:i:count s:p:pchrome ecx:p:normals s:p:bones
+091250 R_StudioLightNormals v c eax:i:flags s:p:lv s:i:count s:p:pchrome s:p:normals s:p:bones
+091460 R_StudioLightMeshes v c eax:p:ptexturehdr ecx:p:lv s:p:pskinref s:p:normals s:p:bones
+091560 R_StudioDrawShell v c eax:p:cmd s:f:s s:f:t
+091610 R_StudioDrawChromeMesh v c s:p:cmd s:f:s s:f:t s:p:normals
+091990 R_StudioDrawMesh v c eax:p:cmd s:f:s s:f:t s:i:mirrored s:p:normals
+091FB0 R_StudioDrawMeshes v c s:p:ptexturehdr s:p:pskinref
+092240 R_StudioDrawPoints v c
+092310 studioapi_StudioDrawPoints v c
+092350 R_UpdateLatchedVars v c eax:p:ent
+092430 R_ResetLatched v c ebx:p:ent eax:i:full_reset
+092500 R_StudioBoundVertex v c edx:p:mins esi:p:maxs edi:p:numVerts ecx:p:vertex
+0925A0 R_StudioAccumulateBoundVerts v c s:p:mins s:p:maxs eax:p:numVerts s:p:boneMins ebx:p:boneMaxs s:p:numBoneVerts
+092670 R_StudioComputeBounds i c s:p:hdr s:p:mins s:p:maxs
+092880 R_GetStudioBounds i c ecx:s:filename s:o:mins s:o:maxs
+092B50 studioapi_GetModelByIndex p c s:i:index
+092B60 studioapi_GetCurrentEntity p c
+092B70 studioapi_PlayerInfo p c s:i:index
+092B90 studioapi_GetPlayerState p c s:i:index
+092BC0 studioapi_GetViewEntity p c
+092BD0 studioapi_GetTimes v c s:p:framecount s:p:current s:p:old
+092C00 studioapi_StudioSetupModel v c s:i:bodypart s:p:ppbodypart s:p:ppsubmodel
+092C20 studioapi_StudioSetCullState v c s:i:cull
+092C30 studioapi_SetupRenderer v c s:i:rendermode
+092D00 studioapi_RestoreRenderer v c
+092D60 studioapi_SetChromeOrigin v c
+092D90 R_SetupPlayerModel p c s:i:index
+092ED0 studioapi_StudioGetBoneTransform p c
+092EE0 studioapi_StudioGetLightTransform p c
+092EF0 studioapi_StudioGetRotationMatrix p c
+092F00 studioapi_GetViewInfo v c s:p:origin s:p:upv s:p:rightv s:p:vpnv
+092F80 studioapi_GetCvar p c s:s:name
+092F90 studioapi_GetChromeSprite p c
+092FA0 studioapi_GetModelCounters v c s:p:s s:p:a
+092FC0 studioapi_GetAliasScale v c s:p:x s:p:y
+092FE0 studioapi_SetRemapColors v c s:i:top s:i:bottom
+093000 studioapi_StudioSetRenderamt v c s:i:renderamt
+093030 studioapi_GetForceFaceFlags i c
+093040 studioapi_SetForceFaceFlags v c s:i:flags
+093050 studioapi_StudioSetHeader v c s:p:header
+093060 studioapi_SetRenderModel v c s:p:model
+093070 studioapi_IsHardware i c
+093080 GL_StudioSetRenderMode v c s:i:rendermode
+093160 Mod_ForName p c s:s:name s:i:crash
+093180 AllocateTransObjects v c ebx:i:count
+0931F0 GlowBlend f c ebx:p:ent
+093340 AddTEntity v c edi:p:ent
+093520 AppendTEntity v c esi:p:ent
+093600 R_DrawTEntitiesOnList v c s:i:clientOnly
+093980 R_RenderFog v c
+093A00 tri_GL_FogParams v c s:f:density s:i:fogSkybox
+093A20 tri_GL_Fog v c s:v:color s:f:start s:f:end s:i:on
+093A80 tri_GL_Begin v c s:i:primitive
+093AA0 tri_GL_End v c
+093AB0 tri_GL_TexCoord2f v c s:f:u s:f:v
+093AD0 tri_GL_Vertex3fv v c s:v:v
+093AE0 tri_GL_Vertex3f v c s:f:x s:f:y s:f:z
+093B00 tri_GL_Color4f v c s:f:r s:f:g s:f:b s:f:a
+093BB0 tri_GL_Color4fRendermode v c s:f:r s:f:g s:f:b s:f:a s:i:rendermode
+093C20 tri_GL_Color4ub v c s:b:r s:b:g s:b:b s:b:a
+093CB0 tri_GL_Brightness v c s:f:x
+093D00 tri_GL_RenderMode v c s:i:mode
+093E00 tri_GL_CullFace v c s:i:style
+093E30 tri_SpriteTexture i c s:p:model s:i:frame
+093E90 tri_GetMatrix v c s:i:pname s:p:matrix
+093EB0 tri_WorldToScreen i c s:v:world s:p:screen
+093EC0 tri_ScreenToWorld v c s:v:screen s:p:world
+093ED0 tri_BoxInPVS i c s:v:mins s:v:maxs
+093F00 tri_LightAtPoint v c s:v:pos s:p:value
+093F70 GL_CreateShaders v c
+094020 GL_SaveViewProjection v c

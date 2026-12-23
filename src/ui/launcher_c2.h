@@ -55,7 +55,7 @@ typedef struct { char m_x0[0x18]; byte player[0x28]; int enabled, paused; } Forc
 GLOBAL(ForceFeedback *, g_pForceFeedback);      /* 552C70 */
 GLOBAL(byte, s_bVibrationOn); GLOBAL(byte, s_bInGameVibrationOn);   /* 3A4024, 3A4025 */
 GLOBAL(cvar_t *, joypitchinvert);
-GLOBAL(cvar_t *, lookspring_);                  /* 551ED8 */
+GLOBAL(cvar_t *, r_righthand);                  /* 551ED8 */
 typedef struct SoundSystem_s SoundSystem;
 GLOBAL(byte, g_553ED8[]);
 #define g_SoundSystem ((SoundSystem *)g_553ED8)

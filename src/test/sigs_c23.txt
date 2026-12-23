@@ -1552,7 +1552,7 @@
 0B9650 CXBFont_Release i c edi:p:self
 0B9880 CXBFont_Begin i c edi:p:self
 0BA330 CXBFont_End i c eax:p:self
-307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:o:handle s:i:usage
+307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:p:handle s:i:usage
 0BA4D0 LangMap_Destruct v c eax:p:self
 0BA510 LanguageMap_Destruct v c eax:p:self
 0BAAA0 Lang_Clear v c
@@ -1578,3 +1578,45 @@
 0BC890 LanguageMap_DestroyValue v c esi:p:node
 0C9540 AllocPlaces_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 0C9760 AllocPlaces_Erase p r s:p:self s:o:result s:p:node
+0C9540 LangMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C9760 LangMap_Erase p r s:p:self s:o:result s:p:node
+0BC8C0 FontMap_Destruct v c eax:p:self
+0BCD00 XFont_SetScale v c eax:i:font s:f:scale
+0BCD30 FontMap_Construct p c esi:p:self
+0BCDD0 FontMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+0BCF00 FontMap_Insert p r eax:p:self s:o:result ebx:p:value
+0BCFC0 FontMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BD080 FontMap_EraseSubtree v r ecx:p:self s:p:node
+0AEBD0 MStr_ConcatCS p c esi:p:out ecx:s:a s:p:b
+0AF920 MStr_ConcatSC p c esi:p:out s:p:a edi:s:b
+0BD0C0 CopyFileOverlapped b c eax:s:from s:s:to
+0BD580 CopyDirectoryFiles b c s:s:from s:s:to s:b:subdirectories s:b:onlyChanged
+0BD930 XBInput_UpdateDevices v r s:p:self
+31948C XInputClose_xb v r s:p:device
+2002F6 DeleteFile_xb i r s:s:name
+1FF17A GetFileTime i r s:p:file s:o:created s:p:accessed s:p:written
+0BFA40 PostEffects_Init i r s:p:self
+0BDE40 DynamicGamma_Init v c ebx:p:self
+0BDFC0 DynamicGamma_Frame v r s:p:self
+0BE1D0 DynamicGamma_DrawSmall v r s:p:self s:o:source s:i:scaleX s:i:scaleY
+0BE760 DynamicGamma_Measure v r s:p:self
+0BE960 DynamicGamma_Adapt v r ecx:p:self s:f:frametime
+0BEB70 DynamicGamma_SetRamp v r s:p:self
+0BEE10 DynamicGamma_BindTable v c esi:p:self
+0BF030 D3D_ResetGammaRamp v c
+0BF7B0 FloatColor_ToDword i c esi:p:color
+0BF8F0 FloatColor_ToDwordRounded i c ecx:p:color
+0C2230 IntVector_PushBack v c esi:p:self edx:p:value
+3080B0 D3DResource_IsBusy i c ecx:p:resource
+2D22A2 XG_EncodeFormat i r eax:b:isCube ecx:i:height s:i:width s:i:depth s:i:levels s:i:format s:i:pitch s:i:isVolume s:o:formatWord s:o:sizeWord
+0BEF00 GetEntityDispatch p c eax:s:name
+0B34E0 GLPoly_Alloc p c s:i:numverts
+0B3510 SurfaceList_BuyHead p c
+0B3490 SurfaceList_Construct p c esi:p:self
+0B34B0 SurfaceList_Destruct v c eax:p:self
+0B3530 CreateEngineSurface p c
+105230 VoiceManager_Shutdown v c ecx:p:self
+0C3DF0 LoadScreen_FreeBundles v c
+0C3D00 LoadScreen_LoadBundle v c ebx:s:map edi:i:number
+0C2AC0 LoadScreen_Draw v c
+0C8EE0 Hunk_Alloc p c eax:i:size

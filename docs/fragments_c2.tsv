@@ -40,6 +40,10 @@ address	function	name	reason	evidence
 0F2AC0	0FCAB0	XLiveMatch_Destruct	thunk	jmp 0FCAB0: the destructor of the whole browser object, whose other members need none
 0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py
 1AF724	1AF710	MapButton_IsNotValid	tail	the same function, cut in two by Ghidra; written and tested as part of 1AF710 (test_viewport_c23.py)
+095A77	095A60	SV_Users_f	part of the function	straight-line code from 095A60 (sv_main_c2.c); Ghidra has only this part; tests test_sv_*_c21.py
+097388	097060	SV_SendServerinfo	part of the function	the end of 097060 (sv_send_c2.c); tests test_sv_*_c21.py
+09C2B0	09C280	SV_ProcessFile	part of the function	the end of 09C280; tests test_sv_*_c21.py
+09B6A6	09B570	SV_FlushRedirect	end of the function	one byte; tests test_sv_*_c21.py
 0A3B73	0A3B00	SV_CheckVelocity	second half of the loop	0A3B4A jp 0A3B73; the loop ends at 0A3BA7 jne 0A3B13 and the ret at 0A3BAF; in sv_phys_w1.c, test_sv_phys_w1.py
 0A4D6E	0A4A30	SV_PushRotate	second half of the function	straight-line code (0A4D68 fsub / 0A4D6E fld); no call or jump goes there; in sv_phys_w1.c, test_sv_phys_w1.py
 0AC222	0AC190	Con_SafePrintf	tail	0AC1CB je 0AC222: stack check, add esp, ret of 0AC190; all of it run by test_sys_dll_c22.py
