@@ -6,3 +6,4 @@ g_pfnCOM_LoadFileHook = 0x3785FC;
 loadcache = 0x747DA0;
 loadbuf = 0x748520;
 loadsize = 0x74852C;
+g_pfnCOM_FreeFileHook = 0x378604;

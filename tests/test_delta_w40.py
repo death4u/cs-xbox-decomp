@@ -142,3 +142,32 @@ CASES.append(dict(orig=0x0461B0, new='DELTA_DumpStats_f', args=_stats, out=[PBUF
 def _pstats(r, u):
     s = Strs(u); stubs(u); mkdelta(r, u); return [s.add('usercmd_t'), r.choice([0, D, D])]
 CASES.append(dict(orig=0x046150, new='DELTA_PrintStats', args=_pstats, orig_regs={'eax': 0, 'edi': 1}, out=[PBUF_OUT], n=60))
+from w34util import WBUF_OUT
+def _freefile(r, u):
+    st = W8Stubs(u); st.add(0x22C609, ['s0'])
+    def hk(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        if r2: uc.mem_write(p, b'\0\0\0\0')
+    r2 = r.random() < 0.3
+    wr(u, 0x378604, 'I', HOOK); st.add(HOOK, [], fn=hk)
+    return [r.choice([0, 0x1234])]
+CASES.append(dict(orig=0x03F6D0, new='COM_FreeFile', args=_freefile, out=[logout(4)], n=40))
+def _copy(r, u):
+    st = W8Stubs(u); fs = FakeFS(st, u, files={'src': rb(r, 5000), 'dst': b''})
+    fs.h[0x201] = ['src', r.randrange(100)]; fs.h[0x202] = ['dst', 0]
+    st.add(fake(40 + 0x4C // 4), ['ecx', 's0'], retn=4)
+    return [0x202, 0x201, r.choice([0, 1, 1023, 1024, 1025, 2048, 3000, 4100])]
+CASES.append(dict(orig=0x03F6F0, new='COM_CopyFileChunk', args=_copy, orig_regs={'ebx': 0, 'edi': 1}, out=[WBUF_OUT, logout(40)], n=60))
+def _lcache(r, u):
+    s = Strs(u); st = stubs(u); Heap38(st, u)
+    FakeFS(st, u, files={'a.mdl': rb(r, r.choice([0, 5, 100]))})
+    wr(u, 0x3785FC, 'I', HOOK); st.add(HOOK, [])
+    st.add(0x0C9130, ['eax', 'ebx'], eax=r.choice([0, D + 0x1400]))
+    return [s.add(r.choice(['a.mdl', 'c'])), r.choice([0x3333, 0x4444])]
+CASES.append(dict(orig=0x03F7B0, new='COM_LoadCacheFile', args=_lcache, out=[(0x747DA0, 4, 'bytes'), (D + 0x1400, 0x80, 'bytes'), PBUF_OUT, logout(30)], n=60))
+def _forme(r, u):
+    s = Strs(u); st = stubs(u); Heap38(st, u, fail=r.choice([0x100000, 0x100000, 4]))
+    FakeFS(st, u, files={'a.txt': rb(r, r.choice([0, 5, 100]))})
+    wr(u, 0x3785FC, 'I', HOOK); st.add(HOOK, []); wr(u, P, 'i', 0x77)
+    return [s.add(r.choice(['a.txt', 'c'])), r.choice([0, P])]
+CASES.append(dict(orig=0x03FD30, new='COM_LoadFileForMe', args=_forme, ret='eax', out=[(P, 4, 'bytes'), HEAP_OUT(0x100), PBUF_OUT, logout(30)], n=60))

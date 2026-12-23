@@ -118,4 +118,10 @@ static inline byte *COM_LoadFile_w40(const char *path, int usehunk, int *pLength
         *pLength = len;
     return buf;
 }
+typedef void (*w40_freefilehook_t)(void **buffer);
+GLOBAL(w40_freefilehook_t, g_pfnCOM_FreeFileHook);         /* 378604 */
+#define FS40_Flush(f) W34_FST(0x4C, void, w20_FileHandle_t)(g_pFileSystem, (f))
+void COM_FreeFile(void *buffer);                           /* 03F6D0 */
+void COM_LoadCacheFile(const char *path, void *cu);        /* 03F7B0 */
+byte *COM_LoadFileForMe(const char *filename, int *pLength);   /* 03FD30 */
 #endif
