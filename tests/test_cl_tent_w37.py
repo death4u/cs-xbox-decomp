@@ -40,3 +40,11 @@ CASES += [
     dict(orig=0x034B20, new='R_Bubbles', args=_fresh(bubbles), out=OUT, n=200),
     dict(orig=0x034D40, new='R_BubbleTrail', args=_fresh(bubbles), out=OUT, n=200),
 ]
+def proj(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u)
+    wr(u, 0x778A5C, 'i', r.choice([1, 16, 32]))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r))); u.mem_write(SCRATCH + 0x10C, F(*vec(r, 2000)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, r.choice([0, 1, 5]), r.choice([1, 2, 3, 7]), r.choice([-1, 0, 1, 16, 17, 31, 33]), r.randrange(1 << 31)]
+CASES += [
+    dict(orig=0x034F80, new='R_Projectile', args=_fresh(proj), out=OUT + PRINTOUT + [(SCRATCH + 0x100, 0x18, 'bytes')], n=300),
+]

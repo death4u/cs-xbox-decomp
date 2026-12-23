@@ -3,6 +3,7 @@
 #undef R_BubbleTrail
 #undef R_Bubbles
 #undef R_FizzEffect
+#undef R_Projectile
 #undef w37_bubble
 #undef w37_framecount
 #undef w37_randf
@@ -12,4 +13,6 @@
 #define RandomFloat w30o_RandomFloat
 #undef R_StudioBodyVariations
 #define R_StudioBodyVariations w6o_R_StudioBodyVariations
+#undef VectorAngles
+#define VectorAngles w6o_VectorAngles
 #endif

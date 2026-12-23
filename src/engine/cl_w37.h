@@ -39,4 +39,19 @@ int R_StudioBodyVariations(model_t *mod); /* 08B9E0 (eax = mod) */
 #define MOD_CACHE_W37 0x184               /* cache.data: the msprite_t (numframes at +0xC) */
 void R_Bubbles(const float *mins, const float *maxs, float height, int modelIndex, int count, float speed);
 void R_BubbleTrail(const float *start, const float *end, float height, int modelIndex, int count, float speed);
+/* R_Projectile */
+GLOBAL(w37_tentallocfn_t, efx_CL_TempEntAllocHigh); /* 371558: CL_TempEntAllocHigh (03AA30) */
+#define TE_ENTMODEL (TE_ENTITY + ENT_MODEL_W35)
+#define TE_BASERENDERAMT 0x53             /* byte: entity.baseline.renderamt */
+#define TE_RENDERFX 0x26E                 /* int: entity.curstate.renderfx */
+#define TE_FRAMERATE 0x276                /* float: entity.curstate.framerate */
+#define TE_CURSTATE_27A 0x27A             /* int: cleared by R_Projectile */
+#define TE_RENDERCOLOR 0x29E              /* byte[3]: entity.curstate.rendercolor */
+#define FTENT_SPRANIMATE 0x100
+#define FTENT_SPRANIMATELOOP 0x10000
+#define FTENT_COLLIDEALL 0x1000
+#define FTENT_PERSIST 0x2000
+#define FTENT_COLLIDEKILL 0x4000
+void VectorAngles(const float *forward, float *angles); /* 067910 (ecx, edx) */
+void R_Projectile(float *origin, float *velocity, int modelIndex, int life, int owner, void *hitcallback);
 #endif

@@ -155,3 +155,57 @@ void R_BubbleTrail(const float *start, const float *end, float height, int model
         w37_bubble(t, org, start[2], height, speed, frames);
     }
 }
+
+/* 034F80: R_Projectile - a high priority temp entity flying from origin with velocity until it hits something
+ * (a sprite animates, a model faces its flight; velocity is normalized on the way), owned by player owner */
+void R_Projectile(float *origin, float *velocity, int modelIndex, int life, int owner, void *hitcallback)
+{
+    model_t *mod;
+    byte *t;
+    int frames;
+    float angles[3];
+
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    t = efx_CL_TempEntAllocHigh(origin, mod);
+    if (!t) {
+        Con_Printf("Couldn't allocate temp ent in R_Projectile!\n");
+        return;
+    }
+    if (owner < 0 || owner > cl_maxclients) {
+        Con_Printf("Bad ent in R_Projectile!\n");
+        return;
+    }
+    I32(t, TE_FLAGS) |= FTENT_COLLIDEALL | FTENT_PERSIST | FTENT_COLLIDEKILL;
+    memcpy(t + TE_VEL, velocity, 12);
+    EF(t, TE_CLIENTINDEX, short) = (short)owner;
+    if (EF(EF(t, TE_ENTMODEL, byte *), MOD_TYPE_W37, int) == 1) {
+        frames = ModelFrameCount(mod);
+        I32(t, TE_FLAGS) |= FTENT_SPRANIMATE;
+        F32(t, TE_FRAMEMAX) = (float)frames;
+        if (frames < 10) {
+            I32(t, TE_FLAGS) |= FTENT_SPRANIMATELOOP;
+            F32(t, TE_FRAMERATE) = 10.0f;
+        } else {
+            F32(t, TE_FRAMERATE) = (float)(frames / life);
+        }
+    } else {
+        I32(t, TE_FRAMEMAX) = 0;
+        VectorNormalize(velocity);
+        VectorAngles(velocity, angles);
+        memcpy(t + TE_ANGLES, angles, 12);
+    }
+    I32(t, TE_RENDERMODE) = 0;
+    I32(t, TE_RENDERFX) = 0;
+    EF(t, TE_RENDERAMT, byte) = 255;
+    EF(t, TE_BASERENDERAMT, byte) = 255;
+    I32(t, TE_FRAME) = 0;
+    I32(t, TE_CURSTATE_27A) = 0;
+    F32(t, TE_DIE) = (float)(life + cl_time);
+    F32(t, TE_SCALE) = 1.0f;
+    EF(t, TE_RENDERCOLOR, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 1, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 2, byte) = 255;
+    EF(t, TE_HITCALLBACK, void *) = hitcallback;
+}

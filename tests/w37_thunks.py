@@ -11,7 +11,7 @@ T = [
 ]
 CDECL = []
 W27 = []
-OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_'}
+OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w37.c', 'w') as f:
