@@ -87,6 +87,14 @@ GLOBAL(texture_t *, gDecalTexture);         /* 43CD74 */
 GLOBAL(int, gDecalFlags);                   /* 43DF10 */
 GLOBAL(int, gDecalIndex);                   /* 43A908 */
 GLOBAL(int, gDecalEntity);                  /* 43DF14 */
+typedef struct {
+    const char *name;               /* 00: the decal texture (Draw_DecalTexture; its name comes first) */
+    short entityIndex;              /* 04 */
+    byte depth;                     /* 06: place in its surface's decal list */
+    byte flags;                     /* 07 */
+    vec3_t position;                /* 08 */
+} decallist_t;                      /* 0x14 (Xbox: a pointer in place of name[16]) */
+#define FDECAL_DONTSAVE 0x04        /* (FDECAL_CUSTOM's bit: such decals are not saved) */
 
 /* ---- original functions called ---- */
 void R_BuildLightMap(msurface_t *surf, byte *dest, int stride);   /* 04FD80 (eax = dest) */
@@ -103,6 +111,9 @@ void *memset(void *d, int c, unsigned n);
 int sprintf(char *s, const char *fmt, ...);
 char *strstr(const char *s, const char *find);
 void CrossProduct(const float *v1, const float *v2, float *cross);   /* 067830 (ecx = v1, eax = v2, edx = cross) */
+void *Draw_DecalTexture(int index);                   /* 0431C0 (ecx = index) */
+int R_DecalGetPosition(decal_t *pdecal, float *position);   /* 053770 (eax = pdecal, edi = position): world position, returns the entity */
+void qsort(void *base, unsigned n, unsigned size, int (*cmp)(const void *, const void *));
 void R_DecalCreate(msurface_t *psurface, int textureIndex, float scale, float x, float y);   /* 0541E0 (esi = psurface) */
 
 /* ---- this module ---- */
@@ -115,6 +126,9 @@ decal_t *R_DecalAlloc(decal_t *pdecal);
 void R_DecalRemoveAll(int textureIndex);
 void R_DecalRemoveNonPermanent(int textureIndex);
 void R_DecalNode(mnode_t *node, float flScale);
+int DecalListAdd(decallist_t *pList, int count);
+int DecalDepthCompare(const void *a, const void *b);
+int DecalListCreate(decallist_t *pList);
 void R_BlendLightmaps(void);
 void R_RenderBrushPolyTexSort(msurface_t *fa);
 void R_DrawWaterChain(msurface_t *s);

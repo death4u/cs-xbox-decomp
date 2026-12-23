@@ -68,3 +68,29 @@ def _node(r, u):
     wr(u, 0x43DF10, 'i', r.choice([0, 4, 0x1C, 0x14, 1])); wr(u, 0x43A908, 'i', r.randrange(100))
     return [NODES, f2i(r.choice([-1.0, -1.0, 1.0, 0.5, 0.0, 2.0]))]
 CASES += [dict(orig=0x053230, new='R_DecalNode', args=_node, out=[(0x43DF10, 4, 'bytes'), logout(0x60)], n=3000)]
+LIST = SCRATCH + 0x2000
+def posfn(r):
+    tab = [(r.choice([0.0, 1.0, 50.0]), r.choice([0.0, 0.5]), r.choice([0.0, 3.0]), r.choice([0, 0, 1, 2])) for _ in range(300)]
+    def f(uc, regs, esp):
+        i = (regs['eax'] - POOL) // 0x1C; x, y, z, e = tab[i]
+        uc.mem_write(regs['edi'], struct.pack('<3f', x, y, z)); return e
+    return f
+def texfn(uc, regs, esp): return 0x5000 + (regs['ecx'] & 0xFFFF) % 3
+def _listadd(r, u):
+    n = r.randrange(0, 12)
+    for i in range(n + 1):
+        wr(u, LIST + 0x14 * i, 'IhBB3f', r.choice([1, 2, 3]), r.choice([0, 1]), 0, 0, *[r.choice([0.0, 1.0, 1.5, 3.0]) for _ in range(3)])
+    return [LIST, n]
+def _create(r, u):
+    s = Stubs(u); pool(r, u); s.add(0x053770, ['eax', 'edi'], fn=posfn(r)); s.add(0x0431C0, ['ecx'], fn=texfn)
+    for i in range(300): wr(u, POOL + 0x1C * i + 0x16, 'h', r.choice([0, 0, 1, 4, 5, 2]))
+    wr(u, 0x778A68, 'I', r.choice([WORLD, WORLD, WORLD, 0]))
+    u.mem_write(LIST, b'\xCC' * 0x14 * 300)
+    return [LIST]
+CASES += [
+    dict(orig=0x053640, new='DecalListAdd', args=_listadd, orig_regs={'eax': 0, 'esi': 1}, ret='eax', n=2000),
+    dict(orig=0x0536D0, new='DecalListCreate', args=_create, ret='eax', out=[(LIST, 0x14 * 300, 'bytes'), logout(0x10)], n=300),
+]
+def _cmp(r, u):
+    wr(u, LIST + 6, 'B', r.randrange(4)); wr(u, LIST + 0x20, 'B', r.randrange(4)); return [LIST, LIST + 0x1A]
+CASES += [dict(orig=0x0536B0, new='DecalDepthCompare', args=_cmp, ret='eax', n=200)]

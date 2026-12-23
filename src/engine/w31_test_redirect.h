@@ -62,4 +62,12 @@
 #undef R_DecalAlloc
 #define R_DecalAlloc w31o_R_DecalAlloc
 #endif
+#ifndef W31_DEFINES_R_DecalGetPosition
+#undef R_DecalGetPosition
+#define R_DecalGetPosition w31o_R_DecalGetPosition
+#endif
+#ifndef W31_DEFINES_DecalListAdd
+#undef DecalListAdd
+#define DecalListAdd w31o_DecalListAdd
+#endif
 #endif
