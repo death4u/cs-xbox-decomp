@@ -27,6 +27,8 @@
 #define Length c2o_Length
 #define MultiByteToWideChar c2o_MultiByteToWideChar
 #define Q_atoi c2o_Q_atoi
+#define Q_memcpy c2o_Q_memcpy
+#define Q_memset c2o_Q_memset
 #define QuaternionMatrix c2o_QuaternionMatrix
 #define QueryPerformanceCounter c2o_QueryPerformanceCounter
 #define RTDynamicCast c2o_RTDynamicCast
