@@ -3,7 +3,8 @@
 /* gamepad_c2.h - the state of the four controllers: XBGAMEPAD of the XDK samples with additions of the game; only the fields used so far */
 typedef struct {
     unsigned short wButtons;
-    char m_x2[0x12];
+    unsigned char bAnalogButtons[8];   /* pressure; more than XINPUT_GAMEPAD_MAX_CROSSTALK (30): pressed */
+    char m_xA[0xA];
     float fX1, fY1, fX2, fY2;          /* the thumb sticks, -1..1 */
     unsigned short wLastButtons, wPressedButtons;      /* 24: digital buttons held; pressed in this frame */
     int bLastAnalogButtons[8];         /* 28: A B X Y black white, triggers: held */

@@ -1096,3 +1096,27 @@
 200BF2 ExitThread v r s:i:code
 2012E4 XQueryDriveD v c
 0BD770 CopyDirectory i c s:s:from s:s:to s:i:subdirectories s:i:overwrite
+# movie_c2.c
+0C6BC0 Movie_Cleanup i c
+0C6CB0 Movie_GetNextPacket i r s:p:self s:p:packet s:p:size
+0C6D20 Movie_ReleasePacket i r s:p:self s:i:unused1 s:i:unused2 s:i:nextSize
+0C6D40 Movie_GetFrame p c
+0C6E40 Movie_LoadFile i c eax:s:name s:p:data s:p:size
+0C6F70 Movie_PlayFromMemory v c eax:s:name s:b:skippable s:p:idle
+0C7310 Movie_Thread i r s:p:decoder
+0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
+28F86D XMVDecoder_CreateDecoderForFile i r s:i:flags s:s:name s:o:decoder
+28FA9A XMVDecoder_CreateDecoderForPackets i r s:i:flags s:p:header s:p:context s:p:getNext s:p:release s:o:decoder
+28FDB1 XMVDecoder_CloseDecoder v r s:p:self
+28FE95 XMVDecoder_GetVideoDescriptor v r s:p:self s:o:result
+28FEB1 XMVDecoder_GetAudioDescriptor v r s:p:self s:i:stream s:o:result
+28FF49 XMVDecoder_EnableAudioStream i r s:p:self s:i:stream s:i:flags s:p:mixBins s:p:directSoundStream
+29014E XMVDecoder_Play i r s:p:self s:i:flags s:p:rect
+290303 XMVDecoder_TerminatePlayback v r s:p:self
+29030E XMVDecoder_GetNextFrame i r s:p:self s:p:surface s:o:result s:p:time
+30A8D0 D3DDevice_EnableOverlay v r s:i:enable
+30A760 D3DDevice_UpdateOverlay v r s:p:surface s:o:source s:o:destination s:i:enableColorKey s:i:colorKey
+200AF2 WaitForSingleObject_xb i r s:p:handle s:i:milliseconds
+201EE0 XPhysicalAlloc p r s:i:size s:i:address s:i:alignment s:i:protect
+201F50 XPhysicalFree v r s:p:memory
+082E30 GLimp_LogNewFrame v c

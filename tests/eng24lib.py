@@ -23,8 +23,8 @@ def escape(e, addr, name, nargs=0, after=1, sym=None, pop=0):
     def cb(u):
         sp = u.reg_read(UC_X86_REG_ESP); st['n'] += 1; a = struct.unpack('<%dI' % (nargs + 1), u.mem_read(sp, 4 * nargs + 4)); e.log.append((name, [('i', x) for x in a[1:]]))
         if st['n'] < after: u.reg_write(UC_X86_REG_ESP, sp + 4 + 4 * nargs); u.reg_write(UC_X86_REG_EIP, a[0]); return
-        p = sp
-        while struct.unpack('<I', u.mem_read(p, 4))[0] != RET: p += 4
+        p = STK1 - 0x1000 - 4                    # the return address of the tested function is the topmost one
+        while struct.unpack('<I', u.mem_read(p, 4))[0] != RET: p -= 4
         u.reg_write(UC_X86_REG_ESP, p + 4 + (pop if e.side == 'orig' else 0)); u.reg_write(UC_X86_REG_EAX, 0); u.reg_write(UC_X86_REG_EIP, RET)
     e.mc.hook(addr, cb)
     if sym and sym in e.mc.sym: e.mc.hook(e.mc.sym[sym], cb)
