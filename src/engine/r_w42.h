@@ -1,0 +1,102 @@
+/* r_w42.h - the engine renderer, continued (agent w42): particles and beams (r_part.c / r_beam.c), client studio
+ * rendering, GL_Set2D / GL_Finish2D, gl_draw and gl_rmain leftovers.
+ * Builds on r_w22.h ... r_w39.h. */
+#ifndef R_W42_H
+#define R_W42_H
+#include "w42_test_redirect.h"
+#include "r_w39.h"
+
+/* ---- particles (hlsdk particle_t, 0x38) ---- */
+typedef enum { pt_static, pt_grav, pt_slowgrav, pt_fire, pt_explode, pt_explode2, pt_blob, pt_blob2, pt_vox_slowgrav,
+               pt_vox_grav, pt_clientcustom } ptype_t;
+typedef struct particle_s {
+    vec3_t org;                             /* 00 */
+    short color, packedColor;               /* 0C */
+    struct particle_s *next;                /* 10 */
+    vec3_t vel;                             /* 14 */
+    float ramp, die;                        /* 20 */
+    ptype_t type;                           /* 28 */
+    void (*deathfunc)(struct particle_s *p);                    /* 2C */
+    void (*callback)(struct particle_s *p, float frametime);    /* 30 */
+    byte context;                           /* 34 */
+} particle_t;
+_Static_assert(sizeof(particle_t) == 0x38, "particle_t");
+GLOBAL(particle_t *, free_particles);     /* 6A81A8 (also cl_w30.h) */
+GLOBAL(particle_t *, active_particles);   /* 6A8198 (also cl_w30.h) */
+GLOBAL(particle_t *, r_active_tracers);     /* 6A819C */
+GLOBAL(int, r_numparticles);                /* 6A81A0: -particles N (at least 512), else 2048 */
+GLOBAL(particle_t *, r_particles);          /* 6A81A4 */
+GLOBAL(float, r_avelocities[162][3]);       /* 6A7A00: R_EntityParticles' angular velocities */
+GLOBAL(float, r_avertexnormals[162][3]);    /* 372A30 */
+GLOBAL(float, r_beamlength);                /* 378A70: R_EntityParticles' radius (16) */
+GLOBAL(short, r_ramp1_0);                   /* 3789C8: ramp1[0] (111) */
+GLOBAL(cvar_t, tracerlength);               /* 372030 */
+
+/* ---- beams (hlsdk BEAM, 0x7C) ---- */
+typedef struct beam_s {
+    struct beam_s *next;                    /* 00 */
+    int type, flags;                        /* 04 */
+    vec3_t source, target, delta;           /* 0C */
+    float t, freq, die, width, amplitude;   /* 30 */
+    float r, g, b, brightness;              /* 44 */
+    float speed, frameRate, frame;          /* 54 */
+    int segments, startEntity, endEntity, modelIndex, frameCount;   /* 60 */
+    model_t *pFollowModel;                  /* 74 */
+    particle_t *particles;                  /* 78 */
+} BEAM;
+_Static_assert(sizeof(BEAM) == 0x7C, "BEAM");
+#define MAX_BEAMS 128
+GLOBAL(BEAM *, cl_beams);                   /* 49F680 */
+GLOBAL(BEAM *, cl_free_beams);              /* 49F688 */
+GLOBAL(BEAM *, cl_active_beams);            /* 49F67C */
+
+/* ---- the network message (R_ParseParticleEffect reads it with MSG_Read* inlined) ---- */
+GLOBAL(byte *, net_message_data);           /* 6BA588 */
+GLOBAL(int, net_message_cursize);           /* 6BA590 */
+GLOBAL(int, msg_readcount);                 /* 748404 */
+GLOBAL(int, msg_badread);                   /* 748524 */
+
+/* ---- callees ---- */
+int COM_CheckParm(const char *parm);        /* 03F160 (edi = parm) */
+int Q_atoi(const char *str);                /* 03DC80 (edx = str) */
+GLOBAL(char **, com_argv);                  /* 7482E4 */
+void X_AddBlockToListTail(memblock_t *block, memlist_t *list);   /* 0C86F0 (esi = block, edi = list) */
+int ran1(void);                             /* 07AA20 */
+int RandomLong(int lLow, int lHigh);        /* 07AB40 */
+typedef void (*w42_randhook_t)(float *lo, float *hi);
+GLOBAL(w42_randhook_t, g_pfnRandomFloatHook);   /* 3785CC (an empty function) */
+void Con_Printf(const char *fmt, ...);      /* 040790 */
+
+/* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
+ * on the x87 stack; callers form (hi - lo) * f (+ base) + lo themselves (the order of the additions matters) */
+static inline xreal w42_frac(float *lo, float *hi)
+{
+    xreal fl;
+    g_pfnRandomFloatHook(lo, hi);
+    fl = ran1() * (xreal)(double)(1.0 / 2147483647.0);
+    if (fl > (xreal)(double)0.99999988)
+        fl = (float)0.99999988;
+    return fl;
+}
+/* lo + (hi - lo) * f in the original's order: ((hi - lo) * f + lo) */
+#define W42_RAND(var, lo_, hi_) do { float _lo = (lo_), _hi = (hi_); xreal _f = w42_frac(&_lo, &_hi); \
+    (var) = ((xreal)_hi - _lo) * _f + _lo; } while (0)
+/* base + random in the original's order: ((hi - lo) * f + base + lo) */
+#define W42_RANDADD(var, base, lo_, hi_) do { float _lo = (lo_), _hi = (hi_); xreal _f = w42_frac(&_lo, &_hi); \
+    (var) = ((xreal)_hi - _lo) * _f + (base) + _lo; } while (0)
+
+/* ---- this module ---- */
+void R_InitBeams(void);
+void R_InitParticles(void);
+void R_EntityParticles(cl_entity_t *ent);
+void R_ClearParticles(void);
+void R_FreeDeadParticles(particle_t **ppparticles);
+void R_RunParticleEffect(const float *org, const float *dir, int color, int count);
+void R_ParseParticleEffect(void);
+void R_ParticleExplosion(const float *org);
+void R_ParticleExplosion2(const float *org, int colorStart, int colorLength);
+void R_BlobExplosion(const float *org);
+particle_t *R_TracerParticles(const float *org, const float *vel, float life);
+void R_UserTracerParticle(const float *org, const float *vel, float life, int colorIndex, float length, byte deathcontext,
+                          void (*deathfunc)(particle_t *p));
+#endif
