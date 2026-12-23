@@ -35,6 +35,13 @@ T = [
     ('Draw_CacheWadInitFromFile', 0x042C50, ['s', 'edx', 's', 'ecx', 's'], False),
     ('W_CleanupName', 0x0B6860, ['s', 'eax'], False),
     ('Cache_Free', 0x0C9020, ['eax'], False),
+    ('DELTA_LookupRegistration', 0x046070, ['ecx'], False),
+    ('DELTA_WriteDelta', 0x044840, ['s', 's', 's', 'esi', 'eax'], False),
+    ('NormalizeAngles', 0x067600, ['ecx'], False),
+    ('MSG_WriteUsercmd', 0x03E080, ['eax', 's', 's'], False),
+    ('MSG_ReadUsercmd', 0x03EC30, ['edi', 's'], False),
+    ('MSG_ReadBits', 0x03E560, ['eax'], False),
+    ('MSG_WriteBits', 0x03E220, ['eax', 'ecx'], False),
     ('COM_FileExtension', 0x03EE80, ['eax'], False),
     ('COM_SkipPath', 0x03EDF0, ['edx'], False),
     ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),
@@ -54,6 +61,8 @@ C = [
     ('Info_ValueForKey', 0x065290), ('Info_RemoveKey', 0x065390), ('Info_SetValueForStarKey', 0x065760),
     ('Cbuf_Execute', 0x03BB50), ('Cbuf_InsertTextLines', 0x03BA80), ('COM_LoadFileForMe', 0x03FD30),
     ('CopyString', 0x03C1E0), ('FS_FPrintf', 0x0468A0),
+    ('SV_LookupDelta', 0x094D50), ('DELTA_ParseDelta', 0x0448F0), ('MSG_ReadOneBit', 0x03E4D0), ('MSG_WriteOneBit', 0x03E160),
+    ('MSG_EndBitWriting', 0x03E1D0), ('MSG_WriteBitCoord', 0x03E760),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),

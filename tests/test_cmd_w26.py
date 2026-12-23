@@ -1,7 +1,7 @@
 """w26: cmd.c / common.c leftovers"""
 import struct
 from difftest import SCRATCH
-from w3lib import wr, logout, fake, sym, cstr
+from w3lib import wr, logout, fake, sym, cstr, ftramp, FT_O, OUTF
 from w8util import W8Stubs
 from w14util import Strs
 from w26util import printf_stub, PBUF_OUT, run_str, snprintf_stub
@@ -90,3 +90,33 @@ def _pcv(r, u):
     wr(u, CV, 'IIif', s.add(r.choice(['sv_gravity', 'x' * 30, ''])), s.add('str'), r.randrange(0, 16), v)
     return [CV, r.choice([0, 0x4444])]
 CASES.append(dict(orig=0x042700, new='Cvar_PrintCvar', args=_pcv, orig_regs={'esi': 0, 'edi': 1}, out=[PBUF_OUT, logout(4)], n=300))
+# ---- bit coords, usercmds
+def _rbc(r, u):
+    st = W8Stubs(u); bits = [r.random() < 0.5 for _ in range(40)]; pos = [0]
+    def one(uc, rg, esp): v = bits[pos[0] % 40]; pos[0] += 1; return int(v)
+    st.add(0x03E4D0, [], fn=one).add(0x03E560, ['eax'], fn=lambda uc, rg, esp: r.randrange(0, 1 << rg['eax']))
+    ftramp(u, 0x03E6E0, 'MSG_ReadBitCoord')
+    return []
+CASES.append(dict(orig=FT_O, new='w3_ftramp', args=_rbc, out=[(OUTF, 4, 'f32'), logout(8)], n=200))
+def coordv(r): return r.choice([0.0, 0.1, 0.125, -0.125, -0.1, 0.13, 1.0, -1.0, 4095.9, 5000.0, -4096.0, r.uniform(-5000, 5000), r.uniform(-1, 1)])
+def _wbc(r, u):
+    st = W8Stubs(u); st.add(0x03E160, ['s0']).add(0x03E220, ['eax', 'ecx'])
+    return [struct.unpack('<I', struct.pack('<f', coordv(r)))[0]]
+CASES.append(dict(orig=0x03E760, new='MSG_WriteBitCoord', args=_wbc, out=[logout(8)], n=300))
+def _wbv(r, u):
+    st = W8Stubs(u); st.add(0x03E160, ['s0']).add(0x03E220, ['eax', 'ecx'])
+    v = OUT + 0x40; wr(u, v, 'fff', coordv(r), coordv(r), coordv(r)); return [v]
+CASES.append(dict(orig=0x03E7F0, new='MSG_WriteBitVec3Coord', args=_wbv, out=[logout(24)], n=300))
+def _wuc(r, u):
+    st = W8Stubs(u); st.add(0x046070, ['ecx$'], eax=OUT + 0x80); wr(u, OUT + 0x80, 'I', 0x7777)
+    st.add(0x044840, ['s0', 's1', 's2', 'esi', 'eax']).add(0x03E1D0, [])   # (its argument is unused: the original passes `to`)
+    buf = OUT + 0x100; wr(u, buf, 'IHHIii', 0, 0, 0, 0x5000, 0x100, r.randrange(0, 50)); u.mem_write(0x4319C0, b'\x99' * 12)
+    return [buf, OUT + 0x200, OUT + 0x300]
+CASES.append(dict(orig=0x03E080, new='MSG_WriteUsercmd', args=_wuc, orig_regs={'eax': 0}, out=[(0x4319C0, 12, 'bytes'), logout(4)], n=20))
+def _ruc(r, u):
+    st = W8Stubs(u); st.add(0x094D50, ['s0$'], eax=0x7777); st.add(0x0448F0, ['s0', 's1', 's2'], fn=lambda uc, rg, esp: uc.mem_write(0x42FFF8, struct.pack('<i', r.randrange(0, 60))))
+    st.add(0x067600, ['ecx'])
+    wr(u, 0x6BA580, 'IHHIii', 0, 0, 0, 0x5000, 0x100, r.randrange(0, 50)); wr(u, 0x748404, 'i', r.randrange(0, 52)); wr(u, 0x748524, 'i', 0)
+    u.mem_write(0x42FFF8, b'\x99' * 0x18)
+    return [OUT + 0x200, OUT + 0x300]
+CASES.append(dict(orig=0x03EC30, new='MSG_ReadUsercmd', args=_ruc, orig_regs={'edi': 0}, out=[(0x42FFF8, 0x18, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes'), logout(4)], n=100))

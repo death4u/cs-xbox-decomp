@@ -10,6 +10,11 @@
 void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
 void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
 void Con_Printf(const char *fmt, ...);                     /* 040790 */
+int MSG_ReadOneBit(void);                                  /* 03E4D0 */
+unsigned int MSG_ReadBits(int numbits);                    /* 03E560 (eax = numbits) */
+void MSG_WriteOneBit(int nValue);                          /* 03E160 */
+void MSG_WriteBits(unsigned int data, int numbits);        /* 03E220 (eax = data, ecx = numbits) */
+void MSG_EndBitWriting(w8_sizebuf_t *msg);                 /* 03E1D0 */
 void Con_DPrintf(const char *fmt, ...);                    /* 1141E0 */
 void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
 
@@ -396,6 +401,18 @@ char *COM_SkipPath(char *pathname);                        /* 03EDF0 (edx = path
 void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
 const char *COM_FileExtension(const char *in);             /* 03EE80 (eax = in) */
 void COM_DefaultExtension(char *path, const char *extension);   /* 03EF20 (edx = path) */
+/* the bit coords and usercmds of common.c */
+typedef struct delta_s w26_delta_t;
+w26_delta_t **DELTA_LookupRegistration(const char *name);  /* 046070 (ecx = name) */
+w26_delta_t *SV_LookupDelta(const char *name);             /* 094D50 */
+int DELTA_WriteDelta(byte *from, byte *to, int force, w26_delta_t *pFields, void (*callback)(void));   /* 044840 (esi = pFields, eax = callback) */
+int DELTA_ParseDelta(byte *from, byte *to, w26_delta_t *pFields);   /* 0448F0 */
+void NormalizeAngles(float *angles);                       /* 067600 (ecx = angles) */
+float MSG_ReadBitCoord(void);                              /* 03E6E0 (st0) */
+void MSG_WriteBitCoord(float f);                           /* 03E760 */
+void MSG_WriteBitVec3Coord(const float *fa);               /* 03E7F0 */
+void MSG_WriteUsercmd(w8_sizebuf_t *buf, void *to, void *from);   /* 03E080 (eax = buf) */
+void MSG_ReadUsercmd(void *to, void *from);                /* 03EC30 (edi = to) */
 
 /* ---- draw.c: the wad caches (w20_cachewad_t: its numpaths (+20) is tempWad) */
 typedef struct { char name[64]; void *cache; } w26_cachepic_t;   /* 0x44 */

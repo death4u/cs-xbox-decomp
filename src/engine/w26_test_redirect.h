@@ -34,6 +34,16 @@
 #define W_CleanupName w26o_W_CleanupName
 #undef Cache_Free
 #define Cache_Free w26o_Cache_Free
+#undef DELTA_LookupRegistration
+#define DELTA_LookupRegistration w26o_DELTA_LookupRegistration
+#undef DELTA_WriteDelta
+#define DELTA_WriteDelta w26o_DELTA_WriteDelta
+#undef NormalizeAngles
+#define NormalizeAngles w26o_NormalizeAngles
+#undef MSG_ReadBits
+#define MSG_ReadBits w26o_MSG_ReadBits
+#undef MSG_WriteBits
+#define MSG_WriteBits w26o_MSG_WriteBits
 #undef Voice_RecordStart
 #define Voice_RecordStart w26o_Voice_RecordStart
 #undef Cmd_AddCommand
@@ -76,4 +86,14 @@
 #define CopyString w26o_CopyString
 #undef FS_FPrintf
 #define FS_FPrintf w26o_FS_FPrintf
+#undef SV_LookupDelta
+#define SV_LookupDelta w26o_SV_LookupDelta
+#undef DELTA_ParseDelta
+#define DELTA_ParseDelta w26o_DELTA_ParseDelta
+#undef MSG_ReadOneBit
+#define MSG_ReadOneBit w26o_MSG_ReadOneBit
+#undef MSG_WriteOneBit
+#define MSG_WriteOneBit w26o_MSG_WriteOneBit
+#undef MSG_EndBitWriting
+#define MSG_EndBitWriting w26o_MSG_EndBitWriting
 #endif
