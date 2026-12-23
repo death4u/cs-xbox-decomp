@@ -28,8 +28,13 @@ static inline int Q_stricmp_w38(const char *s1, const char *s2)
 }
 
 void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
+/* originals declared by earlier headers, again under w38's test redirect */
+void HPAK_FlushHostQueue(void);                            /* 0596E0 */
+char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
+int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry);   /* 059490 (eax = pDir, edx = hash) */
 
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
+void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
 #endif

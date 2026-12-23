@@ -110,3 +110,104 @@ int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **p
     FS34_Close(fp);
     return retval;
 }
+
+/* 059D80: HPAK_RemoveLump - copies <pak>.hpk to <pak>.hp2 without the lump with pResource's hash, which then
+ * replaces the pak.  The Xbox build takes the pak's name from Cmd_Argv(1), not from pakname (only checked) */
+void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource)
+{
+    char szTempName[256], szOriginalName[256], szFileName[256];
+    w20_FileHandle_t fp, tmp;
+    w34_hpakdir_t olddir, newdir;
+    int i, n;
+
+    if (!pakname || !*pakname || !pResource) {
+        Con_Printf("HPAK_RemoveLump:  Invalid arguments\n");
+        return;
+    }
+    HPAK_FlushHostQueue();
+    Q_snprintf(szFileName, sizeof szFileName, "%s", Cmd_Argv(1));
+    COM_DefaultExtension(szFileName, ".hpk");
+    Q_strncpy_w32(szOriginalName, szFileName, 255);
+    szOriginalName[255] = 0;
+    fp = FS34_Open(szOriginalName, "rb");
+    if (!fp) {
+        Con_Printf("Error:  couldn't open HPAK file %s for removal.\n", szFileName);
+        return;
+    }
+    COM_StripExtension(szFileName, szTempName);
+    COM_DefaultExtension(szTempName, ".hp2");
+    tmp = FS34_Open(szTempName, "w+b");
+    if (!tmp) {
+        FS34_Close(fp);
+        Con_Printf("ERROR: couldn't create %s.\n", szTempName);
+        return;
+    }
+    FS34_Seek(fp, 0, 0);
+    FS34_Seek(tmp, 0, 0);
+    FS34_Read(&hash_pack_header, sizeof hash_pack_header, fp);
+    FS34_Write(&hash_pack_header, sizeof hash_pack_header, tmp);
+    if (HPAK_BadStamp_w38(hash_pack_header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", szFileName);
+        FS34_Close(tmp);
+        FS34_Close(fp);
+        remove(szTempName);
+        return;
+    }
+    if (hash_pack_header.version != 1) {
+        Con_Printf("ERROR: HPAK version outdated\n");
+        FS34_Close(tmp);
+        FS34_Close(fp);
+        remove(szTempName);
+        return;
+    }
+    FS34_Seek(fp, hash_pack_header.nDirectoryOffset, 0);
+    FS34_Read(&olddir.nEntries, 4, fp);
+    if (olddir.nEntries < 1 || olddir.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", olddir.nEntries);
+        FS34_Close(tmp);
+        FS34_Close(fp);
+        remove(szTempName);
+        return;
+    }
+    if (olddir.nEntries == 1) {
+        Con_Printf("Removing final lump from HPAK, deleting HPAK:\n  %s\n", szOriginalName);
+        FS34_Close(tmp);
+        FS34_Close(fp);
+        remove(szTempName);
+        remove(szOriginalName);
+        return;
+    }
+    olddir.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * olddir.nEntries);
+    FS34_Read(olddir.p_rgEntries, sizeof(w34_hpakentry_t) * olddir.nEntries, fp);
+    newdir.nEntries = olddir.nEntries - 1;
+    newdir.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * newdir.nEntries);
+    if (!HPAK_FindResource(&olddir, pResource->rgucMD5_hash, NULL)) {
+        Con_Printf("ERROR: HPAK doesn't contain specified lump:  %s\n", pResource->szFileName);
+        FS34_Close(tmp);
+        FS34_Close(fp);
+        remove(szTempName);
+        return;                     /* (the directories leak) */
+    }
+    Con_Printf("Removing %s from HPAK %s.\n", pResource->szFileName, szFileName);
+    for (i = 0, n = 0; i < olddir.nEntries; i++) {
+        if (HPAK_SameHash_w38(olddir.p_rgEntries[i].resource.rgucMD5_hash, pResource->rgucMD5_hash))
+            continue;
+        newdir.p_rgEntries[n] = olddir.p_rgEntries[i];
+        newdir.p_rgEntries[n].nOffset = FS34_Tell(tmp);
+        FS34_Seek(fp, olddir.p_rgEntries[i].nOffset, 0);
+        COM_CopyFileChunk(tmp, fp, newdir.p_rgEntries[n].nFileLength);
+        n++;
+    }
+    hash_pack_header.nDirectoryOffset = FS34_Tell(tmp);
+    FS34_Write(&newdir.nEntries, 4, tmp);
+    for (i = 0; i < newdir.nEntries; i++)
+        FS34_Write(&newdir.p_rgEntries[i], sizeof(w34_hpakentry_t), tmp);
+    FS34_Seek(tmp, 0, 0);
+    FS34_Write(&hash_pack_header, sizeof hash_pack_header, tmp);
+    FS34_Close(tmp);
+    FS34_Close(fp);
+    remove(szOriginalName);
+    rename(szTempName, szOriginalName);
+    free(newdir.p_rgEntries);
+    free(olddir.p_rgEntries);
+}

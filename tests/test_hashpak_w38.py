@@ -47,3 +47,16 @@ def _getdata(r, u):
     zero(u, OUT, 8)
     return [s.add(r.choice(['custom', 'custom', 'Custom', 'other'])), res, r.choice([0, OUT]), r.choice([0, OUT + 4])]
 CASES.append(dict(orig=0x0590B0, new='HPAK_GetDataPointer', args=_getdata, ret='eax', out=[(OUT, 8, 'bytes'), HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _remove(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u)
+    st.add(0x0596E0); st.add(0x03F6F0, ['ebx', 'edi', 's0']); st.add(0x238F72, ['s0$']); st.add(0x22CBBB, ['s0$', 's1$'])
+    hashes = [rb(r, 16) for _ in range(r.choice([1, 1, 2, 4]))]
+    if len(hashes) > 2 and r.random() < 0.3: hashes[2] = hashes[0]
+    fs = hpk_setup(r, u, st, s, hashes)
+    if r.random() < 0.15: fs.nowrite = True
+    res = SCRATCH + 0x6000; u.mem_write(res, rb(r, 0x88)); u.mem_write(res, b'logo.bmp\0')
+    if r.random() < 0.8: u.mem_write(res + 0x4D, r.choice(hashes))
+    wr(u, 0x4253E8, 'i', 2); wr(u, 0x4251A8 + 4, 'I', s.add(r.choice(['custom', 'custom.hpk', 'other'])))
+    wr(u, 0x6CE0F0, 'III', 0x11, 0x22, 0x33)
+    return [r.choice([0, s.add(''), s.add('custom'), s.add('custom'), s.add('custom')]), r.choice([0, res, res, res, res])]
+CASES.append(dict(orig=0x059D80, new='HPAK_RemoveLump', args=_remove, out=[(0x6CE0F0, 12, 'bytes'), WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))

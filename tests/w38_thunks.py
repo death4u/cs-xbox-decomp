@@ -9,9 +9,11 @@ from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
     ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
+    ('HPAK_FindResource', 0x059490, ['eax', 'edx', 's'], False),
 ]
 # plain cdecl originals
 C = [
+    ('HPAK_FlushHostQueue', 0x0596E0), ('Cmd_Argv', 0x03C5E0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
