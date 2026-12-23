@@ -220,4 +220,52 @@ void SoundMgr_LoadBank(void *mgr, const char *name, int x);      /* 105CA0 (stdc
 void SoundMgr_LoadStreamBank(void *mgr, const char *name, int x);/* 1055D0 (stdcall; XACT range) */
 void MStr_Destroy(msvc_string *s);                    /* 012BC0 (ecx = s) */
 int _snprintf(char *b, w8_size_t n, const char *fmt, ...);
+
+/* ---- the frame: CEngine::Frame (sys_engine.cpp) and Host_Frame (host.c) */
+typedef struct w13_CEngine w13_CEngine;
+typedef struct {
+    void *slot0[3];
+    void (W8_THISCALL *SetState)(w13_CEngine *e, int state);         /* +0C */
+    void *slot4[12];
+    void (W8_THISCALL *SetQuitting)(w13_CEngine *e, int quit);       /* +40 */
+} w13_CEngineVtbl;
+struct w13_CEngine {
+    const w13_CEngineVtbl *vtbl;        /* 00 */
+    int m_nQuitting;                    /* 04 */
+    int m_nDLLState;                    /* 08: 0 inactive, 1 active, 2 paused, 3 restart, 5 quit */
+    int _pad;
+    double m_fCurTime, m_fFrameTime, m_fOldTime;   /* 10 18 20 */
+};
+typedef struct w13_IGameV w13_IGameV;
+typedef struct {
+    void *slot0[4];
+    void (W8_THISCALL *SleepUntilInput)(w13_IGameV *g, int time);    /* +10 */
+    void *slot5[5];
+    byte (W8_THISCALL *IsActiveApp)(w13_IGameV *g);                  /* +28 */
+} w13_IGameVVtbl;
+struct w13_IGameV { const w13_IGameVVtbl *vtbl; };
+GLOBAL(int, g_bEngineBusy);          /* 5EF7C4 (frame time forced to 0) */
+int CEngine_Frame(w13_CEngine *e);                    /* 0AEDA0 (thiscall) */
+int Host_Frame(float time, int iState, int *stateInfo);   /* 05D5D0 */
+void _Host_Frame(float time);                         /* 05D2E0 */
+void GameSession_Frame(void *session);                /* 0E9C00 (thiscall) */
+GLOBAL(w8_cvar_t, host_profile);            /* 377DAC */
+GLOBAL(int, giStateInfo);                   /* 551F98 */
+GLOBAL(double, host_profile_timetotal);     /* 43E0C8 */
+GLOBAL(int, host_profile_timecount);        /* 43E104 */
+GLOBAL(int, svs_maxclients);                /* 636CE8 */
+GLOBAL(byte *, svs_clients);                /* 636CE4 (client_t: 0x5010 bytes, active first) */
+/* host_abortserver: Host_Error / Host_EndGame longjmp here.  The test image uses the original's jmp_buf and
+ * _setjmp3; the Vita a native jmp_buf (whoever decompiles the longjmp side must use HOST_ABORTSERVER too) */
+#ifdef DECOMP_TEST
+int _setjmp3(void *buf, int n) __attribute__((returns_twice));   /* 22EC0C */
+GLOBAL(byte, host_abortserver[0x40]);       /* 6CE060 */
+#define HOST_ABORTSERVER host_abortserver
+#define HOST_SETJMP(b) _setjmp3((b), 0)
+#else
+#include <setjmp.h>
+extern jmp_buf host_abortserver_native;
+#define HOST_ABORTSERVER host_abortserver_native
+#define HOST_SETJMP(b) setjmp(b)
+#endif
 #endif

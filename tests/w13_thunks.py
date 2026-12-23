@@ -21,7 +21,7 @@ T = [
     ('Cache_StartCopy', 0x0C6490, ['esi'], False), ('Movie_Play', 0x0C6F70, ['eax', 's', 's'], False),
     ('MStr_ConcatCS', 0x0AEBD0, ['esi', 'ecx', 's'], False), ('MStr_Destroy', 0x012BC0, ['ecx'], False),
     ('SoundMgr_LoadBank', 0x105CA0, ['s', 's', 's'], True), ('SoundMgr_LoadStreamBank', 0x1055D0, ['s', 's', 's'], True),
-    ('CGame_Init', 0x0AFAF0, ['ecx', 's'], True),
+    ('CGame_Init', 0x0AFAF0, ['ecx', 's'], True), ('GameSession_Frame', 0x0E9C00, ['ecx'], False),
     # w8's C, called as the originals in the tests
     ('CInitTracker_Init', 0x0B10A0, ['s', 's', 's', 's'], True), ('CInitTracker_Shutdown', 0x0B1130, ['s', 's', 'ebx'], True),
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
@@ -33,7 +33,8 @@ C = [
     ('CreateFileA', 0x1FE8E5), ('ReadFile', 0x1FED71), ('CloseHandle', 0x1FF2F2), ('GetFileSize', 0x1FF2B7),
     ('SetFilePointer', 0x1FEFB8), ('lstrcpynW', 0x1FFCB5), ('XCreateSaveGame', 0x1FF75E),
     ('XCalculateSignatureBegin', 0x200046), ('XCalculateSignatureUpdate', 0x20005A), ('XCalculateSignatureEnd', 0x2000A8),
-    ('FileSystem_Init', 0x03FA00), ('GetLaunchData', 0x0BF010),
+    ('FileSystem_Init', 0x03FA00), ('_Host_Frame', 0x05D2E0),
+     ('GetLaunchData', 0x0BF010),
     ('GameSession_F2CF0', 0x0F2CF0), ('ClientUI_Init', 0x0CA0B0), ('Movie_Idle', 0x0C5E70), ('RunEngine_CacheIdle', 0x0AD870),
     ('Xbox_PlayMapAmbience', 0x0BEE90), ('Sound_LevelStart_2F420', 0x02F420), ('Xbox_Reboot', 0x108470),
     ('Launcher_C2960', 0x0C2960), ('VideoMode_Create', 0x0AF8B0),

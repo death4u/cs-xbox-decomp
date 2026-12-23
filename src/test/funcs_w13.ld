@@ -13,6 +13,7 @@ w13o_XCalculateSignatureBegin = 0x200046;
 w13o_XCalculateSignatureUpdate = 0x20005A;
 w13o_XCalculateSignatureEnd = 0x2000A8;
 w13o_FileSystem_Init = 0x03FA00;
+w13o__Host_Frame = 0x05D2E0;
 w13o_GetLaunchData = 0x0BF010;
 w13o_GameSession_F2CF0 = 0x0F2CF0;
 w13o_ClientUI_Init = 0x0CA0B0;

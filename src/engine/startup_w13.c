@@ -423,3 +423,66 @@ fs_shutdown:
     CInitTracker_Shutdown(&g_InitTracker, "Sys_ShutdownArgv()", 0);
     return ret;
 }
+
+/* 0AEDA0: CEngine_Frame (thiscall; CEngine::Frame of sys_engine.cpp): sleep while the app is inactive, measure the
+ * frame time (at most 0.25 s, 0.01 if the clock went back) and run a host frame */
+int CEngine_Frame(w13_CEngine *e)
+{
+    w13_IGameV *g = (w13_IGameV *)game;
+    xreal t;
+    int dummy, st;
+    if (!g->vtbl->IsActiveApp(g))
+        g->vtbl->SleepUntilInput(g, e->m_nDLLState != 2 ? 20 : 50);
+    t = Sys_FloatTime();
+    e->m_fCurTime = t;
+    e->m_fFrameTime = t - e->m_fOldTime;
+    if (e->m_fFrameTime > 0.25) e->m_fFrameTime = 0.25;
+    if (g_bEngineBusy) e->m_fFrameTime = 0.0;
+    e->m_fOldTime = t;
+    if (e->m_fFrameTime < 0.0) e->m_fFrameTime = (double)0.01f;
+    if (e->m_nDLLState) {
+        st = Host_Frame((float)e->m_fFrameTime, e->m_nDLLState, &dummy);
+        if (st != e->m_nDLLState) {
+            e->vtbl->SetState(e, st);
+            if (e->m_nDLLState == 3) e->vtbl->SetQuitting(e, 1);
+            else if (e->m_nDLLState == 5) e->vtbl->SetQuitting(e, 2);
+        }
+    }
+    return e->m_nDLLState;
+}
+
+#ifndef DECOMP_TEST
+jmp_buf host_abortserver_native;
+#endif
+
+/* 05D5D0: Host_Frame (host.c): the session's frame, then _Host_Frame under host_abortserver, with host_profile */
+int Host_Frame(float time, int iState, int *stateInfo)
+{
+    static double time1, time2;
+    int i, c, m;
+    GameSession_Frame(g_GameSession);
+    if (HOST_SETJMP(HOST_ABORTSERVER)) return giActive;
+    giActive = iState;
+    *stateInfo = 0;
+    if (host_profile.value != 0.0f) time1 = Sys_FloatTime();
+    _Host_Frame(time);
+    if (host_profile.value != 0.0f) time2 = Sys_FloatTime();
+    if (giStateInfo) {
+        *stateInfo = giStateInfo;
+        giStateInfo = 0;
+        Cbuf_Execute();
+    }
+    if (host_profile.value != 0.0f) {
+        host_profile_timetotal = (xreal)time2 - time1 + host_profile_timetotal;
+        if (++host_profile_timecount >= 1000) {
+            m = Q_ftol(host_profile_timetotal * (xreal)1000.0 / host_profile_timecount);
+            host_profile_timetotal = 0.0;
+            host_profile_timecount = 0;
+            c = 0;
+            for (i = 0; i < svs_maxclients; i++)
+                if (*(int *)(svs_clients + 0x5010 * i)) c++;
+            Con_Printf("host_profile: %2i clients %2i msec\n", c, m);
+        }
+    }
+    return giActive;
+}

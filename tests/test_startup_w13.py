@@ -228,3 +228,42 @@ RE_OUT = [(0x5D35C0, 0x40, 'bytes'), (0x438A28, 0x10, 'bytes'), (0x6CE0C0, 4, 'b
           (0x552488, 1, 'bytes'), (0x554214, 4, 'bytes'), (0x552D68, 1, 'bytes'), (0x552089, 1, 'bytes'), (0x5518A4, 4, 'bytes'),
           (0x55194C, 4, 'bytes'), (OUT + 0x2600 + 0x400, 0xA0, 'bytes'), (HEAP, 0x200, 'bytes'), logout(0x50)]
 CASES.append(dict(orig=0x0AD8A0, new='RunEngine', args=_runengine, orig_regs={'ecx': 0}, ret='eax', out=RE_OUT, n=500))
+# ---- the frame
+from w3lib import TRAMP
+def clock(st, u, r, vals):
+    """Sys_FloatTime stub returning vals in turn (st0)"""
+    k = [0]; slot = st.n
+    def f(uc, rg, esp):
+        v = vals[min(k[0], len(vals) - 1)]; k[0] += 1
+        uc.mem_write(TRAMP + 0x20 * slot + 0x18, struct.pack('<f', v))
+    st.add(0x0AC240, [], st0=vals[0], fn=f)
+CENG = OUT + 0x3000
+def _cframe(r, u):
+    st = W8Stubs(u)
+    wr(u, CENG, 'IiiI', CENG + 0x40, 0, r.choice([0, 1, 1, 2, 3, 5]), 0)
+    old = r.choice([0.0, 100.0, 99.9, 100.5, 101.0])
+    u.mem_write(CENG + 0x10, struct.pack('<ddd', r.random(), r.random(), old))
+    for i in range(20): wr(u, CENG + 0x40 + 4 * i, 'I', fake(60 + i))
+    st.add(fake(63), ['ecx', 's0'], retn=4).add(fake(76), ['ecx', 's0'], retn=4)
+    G = OUT + 0x3100; wr(u, 0x379FAC, 'I', G); wr(u, G, 'I', G + 0x10)
+    for i in range(20): wr(u, G + 0x10 + 4 * i, 'I', fake(80 + i))
+    st.add(fake(80 + 10), ['ecx'], eax=r.choice([0, 1])).add(fake(80 + 4), ['ecx', 's0'], retn=4)
+    wr(u, 0x5EF7C4, 'i', r.choice([0, 0, 0, 1]))
+    clock(st, u, r, [r.choice([100.0, 100.125, 99.0, 100.75, 103.5])])
+    ns = r.choice([0, 1, 2, 3, 5])
+    st.own(0x05D5D0, ['s0', 's1'], 'Host_Frame', eax=ns)
+    return [CENG]
+CASES.append(dict(orig=0x0AEDA0, new='CEngine_Frame', args=_cframe, orig_regs={'ecx': 0}, ret='eax', out=[(CENG, 0x28, 'bytes'), logout(8)], n=300))
+def _hframe(r, u):
+    st = W8Stubs(u)
+    st.add(0x0E9C00, ['ecx']).add(0x22EC0C, ['s0', 's1'], eax=0 if r.random() < 0.9 else 1)
+    u.mem_write(0x377DB8, struct.pack('<f', r.choice([0.0, 1.0])))
+    clock(st, u, r, [r.choice([10.0, 10.5]), r.choice([10.0, 10.25, 11.0])])
+    st.add(0x05D2E0, ['s0']).add(0x03BB50, []).add(0x040790, ['s0$', 's1', 's2'])
+    wr(u, 0x551F98, 'i', r.choice([0, 0, 4])); wr(u, 0x5EF7A0, 'i', r.randrange(5))
+    wr(u, 0x43E104, 'i', r.choice([0, 998, 999, 1000])); u.mem_write(0x43E0C8, struct.pack('<d', r.choice([0.0, 12.5, 1.0 / 3])))
+    n = r.randrange(0, 5); wr(u, 0x636CE8, 'i', n); wr(u, 0x636CE4, 'I', HEAP)
+    for i in range(n): wr(u, HEAP + 0x5010 * i, 'i', r.choice([0, 1]))
+    return [struct.unpack('<I', struct.pack('<f', r.choice([0.01, 0.1, 0.25])))[0], r.randrange(6), OUT]
+CASES.append(dict(orig=0x05D5D0, new='Host_Frame', args=_hframe, ret='eax', out=[(OUT, 4, 'bytes'), (0x5EF7A0, 4, 'bytes'), (0x551F98, 4, 'bytes'),
+              (0x43E0C8, 8, 'bytes'), (0x43E104, 4, 'bytes'), logout(8)], n=400))
