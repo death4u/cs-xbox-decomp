@@ -190,6 +190,9 @@ class Env:
     def stub_addr(self, addr, name, ret, conv, args, val=0, fn=None):
         """intercept an original-only address, e.g. a CRT function; args like [('s','s'),('ecx','p')]"""
         self.mc.hook(addr, self._mk(name, ret, args, conv, fn, val))
+        for n in [n for n, v in SIGS.items() if v[0] == addr]:              # decompiled since the test was written: the C one too
+            c = self.mc.sym.get(n)
+            if c is not None and c != addr: self.mc.hook(c, self._mk(name, ret, [('s', t) for l, t in args], 'c', fn, val))
     def engine(self, name, ret=None, fn=None):
         """override an engine function's result: value, list (consumed in order), or callable(args)"""
         i = [k for k, x in enumerate(ENGFUNCS) if x[0] == name][0]; n, rt, at = ENGFUNCS[i]
