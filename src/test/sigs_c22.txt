@@ -691,7 +691,6 @@
 168210 GetClassPtr_CEnvSpark p c eax:p:pev
 168260 GetClassPtr_CButtonTarget p c eax:p:pev
 # triggers.cpp
-14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
 14BCC0 UTIL_StripToken v c ecx:s:pKey edi:o:pDest
 16A460 func_friction v c s:p:pev
 16E340 GetClassPtr_CFrictionModifier p c eax:p:pev
@@ -1372,7 +1371,6 @@
 0FC870 Xbox_StartRoundEndFade v c ebx:i:iWinStatus s:f:flTime
 20995A XFriends_GetCount i r s:p:friends
 20997B XFriends_Get i r s:p:friends s:i:index s:o:result
-0BA690 UI_LocalizeText p c s:s:text
 20098D GetSystemTimeAsFileTime v r s:p:time
 0E6260 UI_BackIfNotPaused v c
 0E52F0 UI_SendPlayerName v c

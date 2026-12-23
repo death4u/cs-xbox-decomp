@@ -487,7 +487,6 @@
 # --- bot_manager.cpp
 158DD0 Vector_NormalizeInPlace f c ecx:p:self
 158E30 CBotManager_RestartRound v r ecx:p:self
-158E50 CBotManager_StartFrame v c ebx:p:self
 159240 CBotManager_GetNavMapFilename p c
 159270 CBotManager_OnEvent v r ecx:p:self s:i:event s:p:pEntity s:p:pOther
 159380 CCSBotManager_SetLooseBomb v c esi:p:self ecx:p:bomb
@@ -500,7 +499,6 @@
 1598F0 StdList_BuyNode p r s:p:next s:p:prev s:p:value
 159920 StdList_IncreaseSize v c edx:p:self ecx:i:count
 # --- animating.cpp
-1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
 159B30 CBaseAnimating_LookupActivity i r eax:p:self s:i:activity
 159B60 CBaseAnimating_LookupSequence i r eax:p:self s:s:label
@@ -520,7 +518,6 @@
 15A090 CDecal_KeyValue v r ecx:p:self s:p:pkvd
 15A100 bodyque v c s:p:pev
 15A110 InitBodyQue v c
-15A2C0 ClearBodyQue v c
 15A370 CGlobalState_DumpGlobals v r s:p:self
 15A3C0 CGlobalState_EntityAdd v r ebx:p:self s:i:globalname s:i:mapName s:i:state
 15A430 CGlobalState_Save i r edi:p:self s:p:save
@@ -537,7 +534,6 @@
 15AEB0 GetClassPtr_CCorpse p c eax:p:pev
 15AF00 GetClassPtr_CWorld p c eax:p:pev
 136B90 W_Precache v c
-140FB0 ClientPrecache v c
 # --- buying on the Xbox
 15AF50 BuyErrorMessage v c s:p:pPlayer s:s:fmt ...
 15AFE0 DropWeaponOfSlot v c ecx:p:pPlayer eax:i:slot
@@ -552,11 +548,9 @@
 15B510 CBaseMonster_IRelationship i r ecx:p:self s:p:pTarget
 15B540 CBaseMonster_Look v r ecx:p:self s:i:iDistance
 15B7F0 GetForceCamera i c
-15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
 15BAB0 CBasePlayer_Observer_HandleButtons v c eax:p:self
 15BB50 CBasePlayer_Observer_CheckTarget v c eax:p:self
 15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
-15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
 # --- ggrenade.cpp
 15C200 weapon_effectspoint v c s:p:pev
 15C240 grenade v c s:p:pev
@@ -703,7 +697,6 @@
 1A7550 stub_PrecacheModel i c s:s:s
 1A7560 stub_NameForFunction s c s:i:function
 1141E0 CBaseEntity_SUB_DoNothing v r ecx:p:self
-1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:h:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
 18F920 IN_BreakDown v c
 18F930 IN_BreakUp v c
 18F940 IN_KLookDown v c
@@ -1364,3 +1357,264 @@
 1DB0A0 CImageLabel_Construct p r edx:p:self s:s:pImageName ecx:i:x eax:i:y
 1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
 1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self
+# round 3: engine 0B0000-0BFFFF
+0AFCB0 CleanupName v c eax:s:in s:p:out
+0AFD10 lump_sorter i c s:p:lump1 s:p:lump2
+0408A0 eng_Con_SafePrintf v c s:s:format s:s:arg
+0B00C0 TEX_CleanupWadInfo v c
+0B0130 TEX_LoadLump i c ecx:s:name s:p:dest
+0B01F0 FindMiptex i c s:s:name
+0B02F0 TEX_AddAnimatingTextures v c
+0B0420 IThread_DeletingDestruct p r ecx:p:self s:i:flags
+0B0440 CThread_Construct p c eax:p:self
+0B0460 CThread_DeletingDestruct p r ecx:p:self s:i:flags
+0B0490 CThread_Destruct v c ecx:p:self
+0B04A0 CThread_ThreadProc i r s:p:self
+0B0520 CThread_Shutdown b r ecx:p:self
+0B0560 CThread_Init b r ecx:p:self
+0B05B0 CThread_AddThreadItem b r ecx:p:self s:p:function s:p:data s:p:context
+200A3E ResetEvent_xb i r s:p:event
+200AF2 WaitForSingleObject_xb i r s:p:handle s:i:milliseconds
+0B0630 memfgets p c s:p:pMemFile s:i:fileSize s:p:pFilePos s:p:pBuffer s:i:bufferSize
+0B06C0 ParseFloats i c ecx:p:pText edx:p:pFloat eax:i:count
+0B0740 TrimSpace v c edx:s:source ebx:p:dest
+0B07C0 IsToken i c edx:p:pText ecx:p:pTokenName
+0B07F0 ParseDirective i c esi:p:pText
+0B0A30 TextMessageParse v c s:p:pMemFile s:i:fileSize
+0B0E00 SetDemoMessage v c edx:p:pszText s:f:fFadeInTime s:f:fFadeOutTime s:f:fHoldTime
+0B0E40 TextMessageGet p c s:p:pName
+0B0F40 TextMessageDrawCharacter i c s:i:x s:i:y s:i:number s:i:r s:i:g s:i:b
+046A40 Draw_MessageCharacterAdd i c s:i:x s:i:y eax:i:num s:i:r s:i:g s:i:b
+0B0FA0 CInitTracker_Construct p c esi:p:self
+0B0FD0 InitVec_DefaultConstruct p r ecx:p:self
+0B0FE0 CInitTracker_Destruct v r s:p:self
+0B1200 InitVec_Construct p c esi:p:self eax:i:initSize ecx:i:growSize
+0B1230 InitVec_Destruct v r ecx:p:self
+0B1300 GpuMemSlot_Construct p r ecx:p:self
+0B1330 GpuMemSlot_Destruct v r ecx:p:self
+0B1370 GpuMemCategory_Destruct v r ecx:p:self
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
+0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
+0B1600 X_GpuMemSlotCompare i c s:p:a s:p:b
+0B1620 X_GpuMemReportCategory v c eax:i:category
+0B1710 X_GpuMemReport_f v c
+0B17C0 X_GpuMemTextureAlloc v c eax:p:texture s:p:file s:i:line
+0B1850 X_GpuMemTextureLevelAlloc v c eax:p:texture ecx:i:level s:p:file s:i:line
+0B18B0 X_GpuMemTextureFree v c eax:p:texture
+0B1930 GpuMemMap_At p c ecx:p:self eax:p:memory
+0B19A0 GpuMemMap_Find p c ecx:p:self eax:p:result ebx:p:memory
+0B1A00 GpuMemMap_InsertHint p r ecx:p:self esi:p:result s:p:hint eax:p:value
+0B1B30 GpuMemMap_EraseRange p r esi:p:self s:p:result s:p:first s:p:last
+0B1BB0 GpuMemMap_Insert p r eax:p:self s:p:result ebx:p:value
+0B1C70 GpuMemMap_EraseSubtree v r ecx:p:self s:p:node
+0B1CB0 GpuMemMap_RotateLeft v r s:p:self ecx:p:node
+0B1D10 GpuMemMap_BuyNode p r s:p:left s:p:parent s:p:right esi:p:value s:b:color
+0B1D50 GpuMemMap_Decrement v c edx:p:it
+0C55E0 NameMap_InsertAt p r edi:p:self s:p:result s:b:addLeft s:p:where s:p:value
+0C52E0 NameMap_Erase p r s:p:self s:p:result s:p:node
+0C5900 NameMap_Increment v c edx:p:it
+0BD040 GpuMemMap_BuyHead p c
+03DB40 eng_Q_strncpy v c edx:p:dest ecx:s:src eax:i:count
+03E000 MSG_WriteLong v c eax:p:sb ecx:i:c
+03E220 MSG_WriteBits v c eax:i:data ecx:i:numbits
+03E4D0 MSG_ReadOneBit i c
+03E960 MSG_ReadShort i c
+03EA50 MSG_ReadBuf i c edx:i:size s:p:buf
+03EDF0 COM_SkipPath s c edx:s:pathname
+03F340 COM_WriteFile v c s:s:filename s:p:data s:i:len
+040330 COM_UnMunge2 v c s:p:data eax:i:len s:i:seq
+06C7C0 NET_GetPacket i c s:i:sock
+0B1DB0 Secure_NextMaster v c
+0B1DF0 Secure_AddMaster v c s:p:adr
+0B1F30 Secure_LoadMasters v c
+0B2490 Secure_PickMaster v c
+0B24E0 Secure_VerifyModule v c ecx:p:md5
+0B2690 Secure_ReadUpdateAddress i c ecx:p:adr
+0B2890 CL_Packet_N v c
+0B2C80 Secure_IsDownloading i c
+0B2CA0 Secure_FinishDownload v c
+0B2E10 Secure_SendRequest v c
+0B3200 Secure_DownloadFile p c ecx:s:filename s:i:writeFile
+0B33A0 Secure_BeginDownload v c s:s:filename s:p:cached eax:p:result
+0B3440 Secure_DownloadModule i c ecx:s:filename ebx:p:result
+06B7F0 NET_StringToAdr i c ecx:s:s s:p:a
+06CC70 NET_SendPacket v c ebx:i:sock s:i:length ecx:p:data s:i:type s:i:ip s:i:ipx0 s:i:ipx1 s:i:port
+0AC240 Sys_FloatTime f c
+03E030 MSG_WriteString v c ecx:p:sb esi:s:s
+03EF80 eng_COM_Parse p c eax:s:data
+041220 MD5Update v c s:p:ctx eax:p:data s:i:len
+0B3540 EngineSurface_Destruct v c eax:p:self
+0B3560 EngineSurface_DeletingDestruct p r ecx:p:self s:i:flags
+0B4740 EngineSurface_Construct p c eax:p:self
+0B3590 EngineSurface_drawSetColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B35B0 EngineSurface_drawSetTextColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B35E0 EngineSurface_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+0B3600 EngineSurface_drawGetTextPos v r ecx:p:self s:o:x s:o:y
+0B3620 EngineSurface_createNewTextureID i r ecx:p:self
+0B3630 staticGetTextureById p c esi:i:id
+0B3660 ScissorRect_TexturedRect b c eax:i:x0 ecx:i:y0 s:i:x1 s:i:y1 s:f:s0 s:f:t0 s:f:s1 s:f:t1 esi:p:outRect edi:p:outTexCoords
+0B3780 ScissorRect b c ecx:i:x0 edx:i:y0 esi:i:x1 s:i:y1 eax:p:outRect
+0B37E0 EngineSurface_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B38C0 EngineSurface_drawPolyLine v r ecx:p:self s:p:points s:i:count
+0B39B0 EngineSurface_drawLine v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B3A80 EngineSurface_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B3B20 EngineSurface_drawPrintChar v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall s:f:s0 s:f:t0 s:f:s1 s:f:t1
+0B3C50 EngineSurface_drawSetTextureRGBA v r ecx:p:self s:i:id s:p:rgba s:i:wide s:i:tall s:i:hardwareFilter
+0B3EA0 EngineSurface_drawSetTexture v r ecx:p:self s:i:id
+0B3F00 EngineSurface_drawFlushText v r ecx:p:self
+0B3FA0 EngineSurface_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B40F0 EngineSurface_pushMakeCurrent v r ecx:p:self s:p:insets s:p:absExtents s:p:clipRect s:b:translateToScreenSpace
+0B4220 EngineSurface_popMakeCurrent v r ecx:p:self
+0B4260 EngineSurface_drawSetTextureFile v r ecx:p:self s:i:id s:s:filename s:i:hardwareFilter s:b:forceReload
+0B4470 EngineSurface_drawUpdateRegionTextureRGBA v r ecx:p:self s:i:id s:i:x s:i:y s:p:rgba s:i:wide s:i:tall
+0B44B0 EngineSurface_drawGetTextureSize v r ecx:p:self s:i:id s:o:wide s:o:tall
+0B4510 EngineSurface_isTextureIDValid i r ecx:p:self s:i:id
+201849 IntersectRect_xb i r s:p:dest s:p:a s:p:b
+20195F GlobalAlloc_xb p r s:i:flags s:i:size
+201952 GlobalLock_xb p r s:p:handle
+201959 GlobalUnlock_xb i r s:p:handle
+201934 GlobalFree_xb p r s:p:handle
+057810 LoadTGA i c ecx:s:filename s:p:buffer s:i:bufferSize s:p:width s:p:height
+0B4750 EngineSurfaceWrap_Construct p r s:p:self s:p:embeddedPanel s:p:engineSurface
+0B4A10 EngineSurfaceWrap_Destruct v c esi:p:self
+0B4A40 EngineSurfaceWrap_setCursor v r ecx:p:self s:p:cursor
+0B4AC0 EngineSurfaceWrap_drawSetTextFont v r ecx:p:self s:p:font
+0B4E20 EngineSurfaceWrap_drawPrintText v r ecx:p:self s:p:text s:i:textLen
+0B4F60 EngineSurfaceWrap_lockCursor v r ecx:p:self
+0B4F70 EngineSurfaceWrap_unlockCursor v r ecx:p:self
+0B4F80 EngineSurfaceWrap_isWithin b r ecx:p:self s:i:x s:i:y
+0B4F90 EngineSurfaceWrap_pushMakeCurrent v r ecx:p:self s:p:panel s:b:useInsets
+0B5030 EngineSurfaceWrap_popMakeCurrent v r ecx:p:self s:p:panel
+0B5040 EngineSurfaceWrap_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5050 EngineSurfaceWrap_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5060 EngineSurfaceWrap_drawPolyLine v r ecx:p:self s:p:points s:i:count
+0B5070 EngineSurfaceWrap_drawLine v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5080 EngineSurfaceWrap_drawSetTextureRGBA v r ecx:p:self s:i:id s:p:rgba s:i:wide s:i:tall
+0B50B0 EngineSurfaceWrap_drawSetTexture v r ecx:p:self s:i:id
+0B50C0 EngineSurfaceWrap_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B50D0 EngineSurfaceWrap_createNewTextureID i r ecx:p:self
+0B50E0 EngineSurfaceWrap_drawSetColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B50F0 EngineSurfaceWrap_drawSetTextColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B5100 EngineSurfaceWrap_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+0B5110 EngineSurfaceWrap_drawGetTextPos v r ecx:p:self s:o:x s:o:y
+0B5120 EngineSurfaceWrap_drawPrintChar v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall s:f:s0 s:f:t0 s:f:s1 s:f:t1
+0B5200 Dar_appendElement v r eax:p:self s:p:elem
+0B5340 VGui_Shutdown v c
+0B53A0 VGui_LoadBMP i c s:p:file s:p:rgba ebx:p:wide s:p:tall
+0B54B0 VGui_Startup v c
+0B55D0 VGui_GetPanel p c
+0B55E0 VGui_Paint v c s:i:paintAll
+065B10 Sys_CreateInterface p c s:s:name s:p:returnCode
+041F20 Cvar_FindVar p c s:s:name
+0422A0 Cvar_RegisterVariable v c s:p:var
+0B5E90 V_RenderView v c
+055850 SCR_CalcRefdef v c
+058F70 GL_Set2D v c
+040B20 Con_DrawConsole v c
+047940 SCR_DrawPause v c
+065130 SCR_DrawCrosshair v c
+0C2160 R_DrawPostEffects v c
+0B56A0 BuildGammaTable v c s:f:g
+0B5960 V_CheckGamma i c
+0B5A00 V_UpdatePalette v c
+0B5AB0 V_SetRefParams v c edx:p:pRefParams
+0B5D10 V_GetRefParams v c eax:p:pRefParams
+0B6200 V_CalcShake v c
+0B63F0 V_ApplyShake v c s:p:origin s:p:angles s:f:factor
+0B6460 V_ScreenShake i c s:p:pszName s:i:iSize s:p:pbuf
+0B6500 V_ScreenFade i c s:p:pszName s:i:iSize s:p:pbuf
+0B6630 V_FadeAlpha i c
+0B6770 V_InitLevel v c
+07AAF0 RandomFloat f c s:f:low s:f:high
+02C200 CL_GetModelByIndex p c edi:i:index
+01DE40 CL_SetDemoViewInfo v c edx:p:rp eax:p:view s:i:viewmodel
+01DEB0 CL_DemoInterpolateView v c s:p:rp s:p:view s:p:viewmodel
+01DC00 Chase_Update v c
+04BA10 R_PushDlights v c
+04EF00 R_RenderView v c
+0B6860 W_CleanupName v c s:p:in eax:p:out
+0B68C0 Auth_IsAuthPacket i c eax:b:c
+0B68E0 Auth_CheckTicket i c edx:p:ticket ecx:p:adr s:p:userid
+0B69F0 Auth_FindClient i c s:i:create s:p:adr
+0B6B90 Auth_HandleClientPacket v c s:b:c
+0B6D00 Auth_HandlePacket v c eax:b:c
+0B6ED0 Auth_ClearState v c ebx:p:auth
+0B6F20 Auth_ServerFrame v c
+0B70D0 Auth_ClientFrame v c
+0B7220 Auth_Begin v c esi:p:adr
+03DE60 COM_HexConvert v c ebx:s:input edi:i:length eax:p:output
+03DAF0 Q_memcmp i c edx:p:a s:p:b ecx:i:count
+029310 CL_SendConnectPacket v c
+028F20 CL_Disconnect v c
+05C9D0 Host_ShutdownServer v c s:i:crash
+0B9300 CXBFont_CreateFontShaders i c
+0B9490 CXBFont_CreateFromTexture i r esi:p:self eax:p:texture s:p:fontData
+0B9650 CXBFont_Release i c edi:p:self
+0B9880 CXBFont_Begin i c edi:p:self
+0BA330 CXBFont_End i c eax:p:self
+307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:p:handle s:i:usage
+0BA4D0 LangMap_Destruct v c eax:p:self
+0BA510 LanguageMap_Destruct v c eax:p:self
+0BAAA0 Lang_Clear v c
+0BAD30 Lang_LoadFile i c s:p:w0 s:p:w1 s:p:w2 s:p:w3 s:p:w4 s:p:w5 s:p:w6
+0BB470 Lang_ReadUnicodeFile i c s:p:text s:s:filename
+0BB570 Lang_ReadAsciiFile i c s:p:text edx:s:filename
+0BB7B0 UI_LocalizeSaveName p c ebx:s:text
+0BB7F0 LangMap_At p r s:p:self ecx:p:key
+0BB8B0 LangMap_Insert p r s:p:self ebx:o:result s:p:value
+0BB9B0 LangMap_Find p c esi:p:self ebx:o:result eax:p:key
+0BBAC0 MStr_Find i r s:p:self s:p:text eax:i:position s:i:count
+0BBB90 LangMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+0BBD10 LangMap_EraseSubtree v r ecx:p:self s:p:node
+0BBDB0 LanguageMap_Min p c eax:p:node
+0BBDD0 WStr_EraseRange p r eax:p:self s:o:result s:p:first s:p:last
+0BBE30 WStr_Find i r edx:p:self s:p:text eax:i:position ebx:i:count
+0BBF10 WString_Tidy v r s:p:self eax:b:built ebx:i:newSize
+0BBF70 LangMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BBFF0 LangMap_LowerBound p c eax:p:self edi:p:key
+0BC040 LanguageMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BC3F0 LanguageMap_Erase p r s:p:self s:o:result s:p:node
+0BC780 LanguageMap_EraseSubtree v r ecx:p:self s:p:node
+0BC890 LanguageMap_DestroyValue v c esi:p:node
+0C9540 LangMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C9760 LangMap_Erase p r s:p:self s:o:result s:p:node
+0BC8C0 FontMap_Destruct v c eax:p:self
+0BCD00 XFont_SetScale v c eax:i:font s:f:scale
+0BCD30 FontMap_Construct p c esi:p:self
+0BCDD0 FontMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+0BCF00 FontMap_Insert p r eax:p:self s:o:result ebx:p:value
+0BCFC0 FontMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BD080 FontMap_EraseSubtree v r ecx:p:self s:p:node
+0AEBD0 MStr_ConcatCS p c esi:p:out ecx:s:a s:p:b
+0AF920 MStr_ConcatSC p c esi:p:out s:p:a edi:s:b
+0BD0C0 CopyFileOverlapped b c eax:s:from s:s:to
+0BD580 CopyDirectoryFiles b c s:s:from s:s:to s:b:subdirectories s:b:onlyChanged
+0BD930 XBInput_UpdateDevices v r s:p:self
+31948C XInputClose_xb v r s:p:device
+2002F6 DeleteFile_xb i r s:s:name
+1FF17A GetFileTime i r s:p:file s:o:created s:p:accessed s:p:written
+0BFA40 PostEffects_Init i r s:p:self
+0BDE40 DynamicGamma_Init v c ebx:p:self
+0BDFC0 DynamicGamma_Frame v r s:p:self
+0BE1D0 DynamicGamma_DrawSmall v r s:p:self s:o:source s:i:scaleX s:i:scaleY
+0BE760 DynamicGamma_Measure v r s:p:self
+0BE960 DynamicGamma_Adapt v r ecx:p:self s:f:frametime
+0BEB70 DynamicGamma_SetRamp v r s:p:self
+0BEE10 DynamicGamma_BindTable v c esi:p:self
+0BF030 D3D_ResetGammaRamp v c
+0BF7B0 FloatColor_ToDword i c esi:p:color
+0BF8F0 FloatColor_ToDwordRounded i c ecx:p:color
+0C2230 IntVector_PushBack v c esi:p:self edx:p:value
+3080B0 D3DResource_IsBusy i c ecx:p:resource
+2D22A2 XG_EncodeFormat i r eax:b:isCube ecx:i:height s:i:width s:i:depth s:i:levels s:i:format s:i:pitch s:i:isVolume s:o:formatWord s:o:sizeWord
+0BEF00 GetEntityDispatch p c eax:s:name
+0B34E0 GLPoly_Alloc p c s:i:numverts
+0B3510 SurfaceList_BuyHead p c
+0B3490 SurfaceList_Construct p c esi:p:self
+0B34B0 SurfaceList_Destruct v c eax:p:self
+0B3530 CreateEngineSurface p c
+105230 VoiceManager_Shutdown v c ecx:p:self
+0C3DF0 LoadScreen_FreeBundles v c
+0C3D00 LoadScreen_LoadBundle v c ebx:s:map edi:i:number
+0C2AC0 LoadScreen_Draw v c
+0C8EE0 Hunk_Alloc p c eax:i:size
