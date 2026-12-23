@@ -8,12 +8,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
+    ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
     ('Cmd_TokenizeString', 0x03C620, ['eax'], False), ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
     ('SV_Rcon', 0x09BBC0, ['edi'], False),
     ('SV_ExecuteClientMessage', 0x0ABEC0, ['esi'], False),
 ]
 # plain cdecl originals
 C = [
+    ('Q_snprintf', 0x22CB64), ('SZ_GetSpace', 0x03ECE0),
     ('MSG_ReadLong', 0x03E9F0), ('MSG_ReadStringLine', 0x03EB10), ('SVC_GetChallenge', 0x099D90), ('SVC_Challenge_9A150', 0x09A150),
     ('Netchan_Process', 0x06A2C0), ('Netchan_CopyNormalFragments', 0x06AD60), ('Netchan_CopyFileFragments', 0x06AE40),
     ('SV_ProcessFile', 0x09C280),

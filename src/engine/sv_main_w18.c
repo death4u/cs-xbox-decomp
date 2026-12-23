@@ -36,7 +36,7 @@ void SV_ReadPackets(void)
             SV_SendBan();
             continue;
         }
-        if (*(int *)net_message_data == -1) {
+        if (*(int *)net_message.data == -1) {
             SV_ConnectionlessPacket();
             continue;
         }
@@ -70,4 +70,41 @@ void SV_ReadPackets(void)
             }
         }
     }
+}
+
+/* 09C4D0: SV_FilterPacket - is net_from banned?  Expired bans are removed on the way (the list is walked from
+ * the end); returns sv_filterban for a matching filter, else whether sv_filterban is 0 */
+int SV_FilterPacket(void)
+{
+    int i, n;
+    unsigned *d, *s;
+    for (i = numipfilters - 1; i >= 0; i--) {
+        ipfilter_t *f = &ipfilters[i];
+        if (f->compare != 0xFFFFFFFF && f->banEndTime != 0.0f && f->banEndTime <= realtime) {
+            if (i + 1 < numipfilters) {
+                d = (unsigned *)f;
+                s = (unsigned *)(f + 1);
+                for (n = ((numipfilters - (i + 1)) * 4) & 0x3FFFFFFC; n; n--)
+                    *d++ = *s++;
+            }
+            numipfilters--;
+            continue;
+        }
+        if ((f->mask & *(unsigned *)net_from.ip) == f->compare)
+            return Q_ftol(sv_filterban.value);
+    }
+    return sv_filterban.value == 0.0f;
+}
+
+/* 09C590: SV_SendBan - answers a banned address with an out-of-band print */
+void SV_SendBan(void)
+{
+    char szMessage[64];
+    Q_snprintf(szMessage, sizeof(szMessage), "You have been banned from this server.\n");
+    SZ_ClearInline(&net_message);
+    MSG_WriteLongInline(&net_message, -1);
+    MSG_WriteByteInline(&net_message, 'l');
+    MSG_WriteStringInline(&net_message, szMessage);
+    NET_SendPacket(NS_SERVER, net_message.cursize, net_message.data, net_from);
+    SZ_ClearInline(&net_message);
 }

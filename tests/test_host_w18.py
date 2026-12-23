@@ -1,10 +1,12 @@
 import struct
 from difftest import SCRATCH
+from w18util import stub, stubc, clear_trace, TRACEOUT, fld1
 I = lambda *v: struct.pack('<%di' % len(v), *v)
 F = lambda *v: struct.pack('<%df' % len(v), *v)
 D = lambda *v: struct.pack('<%dd' % len(v), *v)
 def cvar(u, addr, v): u.mem_write(addr + 12, F(v))
 def filtertime(r, u):
+    clear_trace(u)
     cvar(u, 0x377D84, r.choice([0.0, 0.0, -1.0, 0.01, r.uniform(0, 0.1)]))      # host_framerate
     cvar(u, 0x377CF4, r.choice([1.0, 1.0, 0.5, r.uniform(0, 3)]))              # sys_timescale
     cvar(u, 0x377CE0, r.choice([0.0, -1.0, 60.0, r.uniform(0, 200)]))          # sys_ticrate
@@ -30,6 +32,7 @@ from w5util import patch_printf, PRINTOUT, patch_reglog
 TIMES = SCRATCH + 0x100
 EDICTS = SCRATCH + 0x1000
 def speeds(r, u):
+    clear_trace(u)
     t = r.uniform(0, 1000); ts = []
     for i in range(6):
         ts.append(t); t += r.choice([0.0, 1e-5, r.uniform(0, 0.02), r.uniform(0, 0.2)])
@@ -49,8 +52,8 @@ def idle(r, u):
     u.mem_write(0x5EF7A0, I(r.choice([0, 1, 3]))); u.mem_write(0x551D7C, I(r.choice([0, 1, 1])))
     n = r.randrange(0, 6)
     u.mem_write(0x6BA588, I(SCRATCH + 0x200)); u.mem_write(SCRATCH + 0x200, I(r.choice([-1, 0])))
-    stub(u, 0x06C7C0, 1, ['s0'], [1] * n + [0]); stub(u, 0x09C4D0, 2, [], [r.randrange(2) for _ in range(n)] + [0])
-    stub(u, 0x09C590, 3); stubc(u, 0x0A1B00, 'SV_ConnectionlessPacketIdle', 4)
+    stub(u, 0x06C7C0, 1, ['s0'], [1] * n + [0]); stubc(u, 0x09C4D0, 'SV_FilterPacket', 2, [], [r.randrange(2) for _ in range(n)] + [0])
+    stubc(u, 0x09C590, 'SV_SendBan', 3); stubc(u, 0x0A1B00, 'SV_ConnectionlessPacketIdle', 4)
     return []
 SVF = [(0x0A1BD0, 'SV_CheckCmdTimes'), (0x09C680, 'SV_ReadPackets'), (0x0A6470, 'SV_Physics'), (0x096DA0, 'SV_096DA0'),
        (0x0A7C50, 'SV_RequestMissingResourcesFromClients'), (0x0B6F20, 'SV_0B6F20'), (0x09C860, 'SV_CheckTimeouts'),

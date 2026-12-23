@@ -7,3 +7,6 @@ key_dest_menu = 0x551DF0;
 sv_stats_time = 0x551F70;
 sv_lastcmdtimereset = 0x551F68;
 host_client_w18 = 0x6CDFEC;
+numipfilters = 0x6391A0;
+ipfilters = 0x6391C0;
+sv_filterban = 0x379664;

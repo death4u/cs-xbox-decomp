@@ -4,9 +4,15 @@
 #undef Host_Speeds
 #undef SV_CheckCmdTimes
 #undef SV_ConnectionlessPacketIdle
+#undef SV_FilterPacket
 #undef SV_Frame
 #undef SV_ReadPackets
 #undef SV_ReadPacketsIdle
+#undef SV_SendBan
+#undef Q_memcpy
+#define Q_memcpy w18o_Q_memcpy
+#undef NET_SendPacket
+#define NET_SendPacket w18o_NET_SendPacket
 #undef Cmd_TokenizeString
 #define Cmd_TokenizeString w18o_Cmd_TokenizeString
 #undef Q_strncasecmp
@@ -15,6 +21,10 @@
 #define SV_Rcon w18o_SV_Rcon
 #undef SV_ExecuteClientMessage
 #define SV_ExecuteClientMessage w18o_SV_ExecuteClientMessage
+#undef Q_snprintf
+#define Q_snprintf w18o_Q_snprintf
+#undef SZ_GetSpace
+#define SZ_GetSpace w18o_SZ_GetSpace
 #undef MSG_ReadLong
 #define MSG_ReadLong w18o_MSG_ReadLong
 #undef MSG_ReadStringLine
@@ -35,10 +45,6 @@
 #define Sys_FloatTime w18o_Sys_FloatTime
 #undef NET_GetPacket
 #define NET_GetPacket w18o_NET_GetPacket
-#undef SV_FilterPacket
-#define SV_FilterPacket w18o_SV_FilterPacket
-#undef SV_SendBan
-#define SV_SendBan w18o_SV_SendBan
 #undef SV_ConnectionlessPacket
 #define SV_ConnectionlessPacket w18o_SV_ConnectionlessPacket
 #undef SV_Physics

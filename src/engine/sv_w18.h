@@ -76,7 +76,7 @@ GLOBAL(double, sv_lastcmdtimereset);        /* 551F68 (SV_CheckCmdTimes' static 
 GLOBAL(double, realtime);                   /* 6CE040 */
 void SV_CheckCmdTimes(void);                /* 0A1BD0 */
 GLOBAL(w18_netadr_t, net_from);             /* 6BA5E0 */
-GLOBAL(byte *, net_message_data);           /* 6BA588 net_message.data */
+GLOBAL(sizebuf_t, net_message);             /* 6BA580 */
 GLOBAL(int, msg_readcount);                 /* 748404 */
 GLOBAL(int, msg_badread);                   /* 748524 */
 GLOBAL(float, gGlobalVariables_frametime);  /* 63B004 gGlobalVariables.frametime */
@@ -93,4 +93,27 @@ int Netchan_CopyFileFragments(void *chan);  /* 06AE40 */
 void SV_ExecuteClientMessage(w18_client_t *cl);   /* 0ABEC0 (esi = cl) */
 void SV_ProcessFile(w18_client_t *cl, char *filename);   /* 09C280 */
 void SV_ReadPackets(void);                  /* 09C680 */
+typedef struct { unsigned mask, compare; float banEndTime, banTime; } ipfilter_t;
+GLOBAL(int, numipfilters);                  /* 6391A0 */
+GLOBAL(ipfilter_t, ipfilters[]);            /* 6391C0 */
+GLOBAL(cvar_t, sv_filterban);               /* 379664 */
+int SV_FilterPacket(void);                  /* 09C4D0 */
+int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 */
+void *SZ_GetSpace(sizebuf_t *buf, int length);               /* 03ECE0 */
+void Q_memcpy(void *dest, const void *src, int count);       /* 03DAA0 (eax, ecx, edx) */
+void NET_SendPacket(int sock, int length, void *data, w18_netadr_t to);   /* 06CC70 (ebx = sock, ecx = data) */
+#define SZ_ClearInline(b) ((b)->flags &= ~FSB_OVERFLOWED, (b)->cursize = 0)
+static inline void MSG_WriteLongInline(sizebuf_t *sb, int c)
+{
+    byte *buf = SZ_GetSpace(sb, 4);
+    buf[0] = c; buf[1] = c >> 8; buf[2] = c >> 16; buf[3] = c >> 24;
+}
+static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
+static inline void MSG_WriteStringInline(sizebuf_t *sb, const char *s)
+{
+    int n = 0;
+    while (s[n]) n++;
+    Q_memcpy(SZ_GetSpace(sb, n + 1), s, n + 1);
+}
+void SV_SendBan(void);                      /* 09C590 */
 #endif
