@@ -16,6 +16,7 @@ typedef struct { int allocator; int *begin, *end, *capacity; } IntVector;
 
 typedef struct { int texture; float color[4]; char *name; } UIImage;                    /* texture: -1 until it is loaded */
 typedef struct { float left, top, right, bottom; } UIRect;
+typedef struct { float red, green, blue, alpha; } UIColor;                              /* a colour passed by value */
 typedef struct { UIImage *image; UIRect rect; } UIImageBox;
 typedef struct { UIRect rect; float color[4]; WString text; int align; float scale; } UIText;
 enum { UIALIGN_CENTER = 2, UIALIGN_LEFT = 8 };
@@ -72,7 +73,6 @@ typedef struct {
 enum { UISCREEN_TEXTS = 60, UISCREEN_IMAGES = 8, UISCREEN_SELECTBOXES = 5 };
 enum { UIBUTTON_A, UIBUTTON_B, UIBUTTON_X, UIBUTTON_Y, UIBUTTON_BLACK, UIBUTTON_WHITE, UIBUTTON_LT, UIBUTTON_RT, UIBUTTON_DPAD_N, UIBUTTON_DPAD_S,
     UIBUTTON_DPAD_W, UIBUTTON_DPAD_E, UIBUTTON_START, UIBUTTON_BACK, UIBUTTON_LSTICK, UIBUTTON_RSTICK, UIBUTTONS };
-typedef struct UISelectBox_s UISelectBox;
 typedef struct UIKeyboard_s UIKeyboard;
 typedef struct UIEditBox_s UIEditBox;
 typedef struct UIStatusBox_s UIStatusBox;
@@ -96,8 +96,8 @@ typedef struct UIDialog_s {
     UIText *highlightText[UISCREEN_TEXTS];
     int cachedImageCount;                       /* 2F0 */
     UIImage *cachedImages[UISCREEN_IMAGES];
-    UISelectBox *selectBoxes[UISCREEN_SELECTBOXES];
-    char m_x328[0x378 - 0x328];
+    UIImage *selectBoxes[UISCREEN_SELECTBOXES];
+    UIRect selectBoxRects[UISCREEN_SELECTBOXES];
     struct UIDialog_s *next;                    /* all screens (g_pScreens) */
     struct UIDialog_s *below;                   /* the open screens (g_pActiveScreen) */
     UITable *table, *passiveTable;
@@ -118,6 +118,7 @@ GLOBAL(UIDialog *, g_pPreviousScreen);          /* 5523D8 */
 
 static inline int UITable_RowCount(const UITable *table) { return table->rows.begin ? table->rows.end - table->rows.begin : 0; }
 static inline int UIRow_CellCount(const UIRow *row) { return row->cells.begin ? row->cells.end - row->cells.begin : 0; }
+static inline int UICell_ChoiceCount(const UICell *cell) { return cell->labels.begin ? cell->labels.end - cell->labels.begin : 0; }
 static inline const char *CString_Text(const CString *s) { return s->reserve < 16 ? s->buffer : s->pointer; }
 static inline const wchar16 *WString_Text(const WString *s) { return s->reserve < 8 ? s->buffer : s->pointer; }
 /* empty string objects; Free returns a long text to the heap and leaves an empty string */

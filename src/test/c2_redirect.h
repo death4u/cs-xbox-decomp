@@ -5,6 +5,7 @@
 #define CloseHandle_xb c2o_CloseHandle_xb
 #define Cmd_ExecuteString c2o_Cmd_ExecuteString
 #define CopyFile_xb c2o_CopyFile_xb
+#define CopyString c2o_CopyString
 #define CreateEvent_xb c2o_CreateEvent_xb
 #define CreateFileA c2o_CreateFileA
 #define CreateThread_xb c2o_CreateThread_xb
@@ -68,6 +69,11 @@
 #define GetOverlappedResult c2o_GetOverlappedResult
 #define GetTickCount c2o_GetTickCount
 #define Length c2o_Length
+#define MStr_AppendPtr c2o_MStr_AppendPtr
+#define MStr_AppendSub c2o_MStr_AppendSub
+#define MStr_AssignSub c2o_MStr_AssignSub
+#define MStr_CopyRange c2o_MStr_CopyRange
+#define MStr_DestroyRange c2o_MStr_DestroyRange
 #define MultiByteToWideChar c2o_MultiByteToWideChar
 #define Q_atoi c2o_Q_atoi
 #define QuaternionMatrix c2o_QuaternionMatrix
@@ -80,6 +86,12 @@
 #define SetThreadPriority_xb c2o_SetThreadPriority_xb
 #define Sleep_xb c2o_Sleep_xb
 #define V_Init c2o_V_Init
+#define VecStr_Buy c2o_VecStr_Buy
+#define VecStr_CopyConstruct c2o_VecStr_CopyConstruct
+#define VecStr_InsertN c2o_VecStr_InsertN
+#define VecStr_Size c2o_VecStr_Size
+#define VecStr_Ucopy c2o_VecStr_Ucopy
+#define VecStr_Ufill c2o_VecStr_Ufill
 #define VectorNormalize c2o_VectorNormalize
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin
