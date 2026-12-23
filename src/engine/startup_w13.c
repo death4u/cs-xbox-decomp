@@ -1,4 +1,5 @@
 /* startup_w13.c - the start-up path after w8: CS_main's remaining callees (agent w13) */
+#include "plat_stats.h"
 #include "startup_w13.h"
 
 /* 0BA550: Lang_Init (the language id -> name table; ids are XGetLanguage's) */
@@ -502,6 +503,7 @@ void Host_RunFrame(float time)
     Scr_F4CD0();
     Session_F79F0(g_XObj5590A8);
     if (!Host_FilterTime(time)) return;
+    PLAT_STAT_BEGIN();
     ((void (W8_THISCALL *)(w8_IFileCache *, byte))((void **)g_pFileSystemXbox->vtbl)[7])(g_pFileSystemXbox, fs_preload.value > 0.0f);
     if (g_pfn43EB50) g_pfn43EB50();
     rolling_fps = (xreal)host_frametime * 0.4 + (xreal)rolling_fps * 0.6;
@@ -510,9 +512,11 @@ void Host_RunFrame(float time)
     Cbuf_Execute();
     ClientDLL_UpdateClientData();
     if (sv_active) CL_Move();
+    PLAT_STAT(PSTAGE_SERVER);
     host_times[1] = Sys_FloatTime();
     SV_Frame();
     host_times[2] = Sys_FloatTime();
+    PLAT_STAT(PSTAGE_CLIENT);
     Sys_FloatTime();
     Host_A1CC0();
     Sys_FloatTime();
@@ -520,6 +524,7 @@ void Host_RunFrame(float time)
     Sys_FloatTime();
     ClientDLL_Frame(host_frametime);
     Sys_FloatTime();
+    PLAT_STAT(PSTAGE_NET);
     g_oldIncomingSequence371FF0 = cls_netchan_sequences;
     Sys_FloatTime();
     CL_ReadPackets();
@@ -529,6 +534,7 @@ void Host_RunFrame(float time)
         CL_CheckPredictionError();
     }
     Sys_FloatTime();
+    PLAT_STAT(PSTAGE_CLMISC);
     Voice_Idle((float)host_frametime);
     Sys_FloatTime();
     CL_264E0();
@@ -553,11 +559,14 @@ void Host_RunFrame(float time)
     Sys_FloatTime();
     S_Update_33B10();
     Sys_FloatTime();
+    PLAT_STAT(PSTAGE_RENDER);
     host_times[3] = Sys_FloatTime();
     if (g_379F90 && !g_551FC8) SCR_UpdateScreen(1);
     host_times[4] = Sys_FloatTime();
+    PLAT_STAT(PSTAGE_SOUND);
     CL_DecayLights_2A7F0();
     Host_5D1E0();
+    PLAT_STAT(PSTAGE_POST);
     host_times[0] = host_times[5];
     host_times[5] = Sys_FloatTime();
     Host_Speeds(host_times);
@@ -565,4 +574,5 @@ void Host_RunFrame(float time)
     CL_30700();
     if (sv_stats.value == 1.0f) Host_UpdateStats();
     if (host_killtime.value != 0.0f && host_killtime.value < sv_time) Host_Quit_f();
+    PLAT_STAT_END();
 }
