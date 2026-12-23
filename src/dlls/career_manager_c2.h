@@ -1,4 +1,4 @@
-/* career_tasks_c2.h - the career mode manager (tournament maps, hired bots, tasks) and its console commands */
+/* career_manager_c2.h - the career mode manager (tournament maps, hired bots, tasks) and its console commands */
 #ifndef CAREER_TASKS_C2_H
 #define CAREER_TASKS_C2_H
 #include "cbase_c2.h"
@@ -38,7 +38,7 @@ void Cvar_DirectSet(cvar_t *var, const char *value);
 const char *Engine_CmdArgv(int index);
 int Q_atoi(const char *str);
 void Sys_RelaunchGame(void *launchData);
-const unsigned short *Str_ToWide(const char *str);
+const unsigned short *UI_Localize(const char *str);
 int SaveGame_WriteFile(const unsigned short *name, const void *data, int size);
 char *SaveGame_ReadFile(const char *name);        /* the contents in a malloc block, or NULL */
 int remove(const char *path);
@@ -66,5 +66,5 @@ CCareerMap *CCareerTaskManager_FindMap(CCareerTaskManager *self, const char *nam
 unsigned char CCareerTaskManager_Save(CCareerTaskManager *self, const char *name);
 void CCareerTaskManager_PrintTasks(CCareerTaskManager *self);
 void CCareerTaskManager_PrintMapSets(CCareerTaskManager *self);
-unsigned char CCareerTask_IsForMap(const char *mapName, const CCareerTask *self);     /* 14EF90 */
+byte CCareerTask_IsForMap(const char *mapName, const CCareerTask *task);     /* 14EF90 */
 #endif

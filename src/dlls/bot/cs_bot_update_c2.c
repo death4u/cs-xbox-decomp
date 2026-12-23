@@ -122,7 +122,7 @@ static inline void ThrowGrenadeAhead(CCSBot *self)
     if (IsTraceView(self, 6.0f)) {
         vec3_t below = {pos[0], pos[1], pos[2] - 50.0f};
         DrawLine(pos, below, 1, 0, 255, 0);
-        DrawLine(self->pev->origin, pos, 1, 0, 255, 0);
+        DrawLine(pos, self->pev->origin, 1, 0, 255, 0);
     }
     if (CCSBot_IsNoiseHeard(self)) {
         float delta[2] = {self->m_noisePosition[0] - pos[0], self->m_noisePosition[1] - pos[1]};
@@ -172,7 +172,7 @@ void CCSBot_Update(CCSBot *self)
         CCSBot_StartAnalyzeAlphaProcess(self);
     }
     switch (self->m_processMode) {
-    case PROCESS_LEARN: Xbox_Error("PROCESS_LEARN called!\n", 1); return;      /* the PC version learns the map by walking */
+    case PROCESS_LEARN: Sys_Error("PROCESS_LEARN called!\n", 1); return;      /* the PC version learns the map by walking */
     case PROCESS_ANALYZE_ALPHA: CCSBot_UpdateAnalyzeAlphaProcess(self); return;
     case PROCESS_ANALYZE_BETA: CCSBot_UpdateAnalyzeBetaProcess(self); return;
     case PROCESS_SAVE: CCSBot_UpdateSaveProcess(self); return;

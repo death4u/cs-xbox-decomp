@@ -502,12 +502,11 @@
 3DC80 Q_atoi i c edx:s:str
 3B970 Cbuf_AddText v c edi:s:text
 41F90 Cvar_DirectSet v c s:p:var s:s:value
-BB6A0 Str_ToWide p c ebx:s:str
+0BB6A0 UI_Localize p c ebx:s:text
 160F80 SaveGame_WriteFile i c s:p:name s:p:data s:i:size
 161570 SaveGame_ReadFile p c s:s:name
 1814C0 CareerTaskVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
 14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
-1141E0 Career_ShowHonors_f v c
 14F1E0 AddTask_f v c
 14F540 SetTask_f v c
 126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
