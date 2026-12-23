@@ -84,7 +84,7 @@ def _browse(e):
         a = g + 0x7C * i; e.h(a + 0x44, *[ord(c) for c in e.r.choice(MAPS)], 0); e.b(a + 0x6C, 1, 2, 3, B(e), B(e), B(e), e.r.choice([255, 7, 30])); e.wi(a + 0x74, e.r.choice([-1, 0, 59, 60, 301])); e.b(a + 0x78, e.r.randrange(6), B(e))
     e.wu(0x554234, *((g, g + 0x7C * k) if B(e, .95) else (0, 0)))
 def _lbrowse(e):
-    n = e.r.randrange(5); t = table(e, n, cells=2, choices=1, text=lambda e: e.r.choice(['....', 'x', 'A long session name'])); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, LiveBrowseSessions=t); images(e, l[0], 5); e.stub('LiveBrowse_Update')
+    n = e.r.randrange(5); t = table(e, n, cells=2, choices=1, text=lambda e: e.r.choice(['....', 'x', 'A long session name'])); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, LiveBrowseSessions=t); images(e, l[0], 5); e.stub('LiveBrowse_ShowDetails')
 def _players(n):
     def f(e): t = table(e, e.r.randrange(5)); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, **{n: t}); images(e, l[0], 5)
     return f
@@ -93,7 +93,7 @@ def board(e): e.stub('Leaderboard_LoadOptions'); e.stub('Leaderboard_Request'); 
 def _bopt(e): board(e); menus(e, LiveLeaderboardOptions=settings(e, R(4), R(5), R(6)))
 def _bdisp(e): board(e); e.b(0x552FC4, e.r.randrange(3)); e.b(0x56168A, B(e)); e.wi(0x5270C0, 3); e.stub('UITable_MoveSelection'); menus(e, LiveLeaderboardDisplay=table(e, e.r.randrange(4)))
 def _vib(n):
-    def f(e): menus(e, **{n: settings(e, P, P, P, P, [0, 0, 1, 2])}); e.wu(0x552C70, e.alloc(0x80)); e.b(0x3A4024, B(e), B(e)); e.stub('ForceFeedback_Start')
+    def f(e): menus(e, **{n: settings(e, P, P, P, P, [0, 0, 1, 2])}); e.wu(0x552C70, e.alloc(0x80)); e.b(0x3A4024, B(e), B(e)); e.stub('ForceFeedbackSystem_StartEffect')
     return f
 def _online(e): e.b(0x552F9F, *[e.r.choice([0, 1, 2, 3, 255]) for _ in range(4)]); e.b(0x556E10, B(e)); [e.stub(n) for n in ('GameSession_SetVoiceMask', 'GameSession_SetVoiceOutput', 'Live_SetOnlineStatus')]
 def _ctrl(e): e.b(0x552FA3, *[e.r.choice([0, 1, 2, 200]) for _ in range(5)]); e.b(0x552FC7, 1, 2); a, b = e.alloc(32), e.alloc(32); e.wu(0x543A0C, a); e.wu(0x551ED8, b); e.wu(0x552C70, e.alloc(0x80)); e.stub('IN_SetSensitivityLevel'); e.stub('JoystickConfig_Load')

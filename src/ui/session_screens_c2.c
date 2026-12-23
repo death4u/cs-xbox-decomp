@@ -300,14 +300,14 @@ void CL_CheckLatencyTimeout(float latency)
 }
 
 
-WString *WString_Append(WString *self, const WString *from, unsigned position, unsigned count);
+WString *WString_AppendText(WString *self, const WString *from, unsigned position, unsigned count);
 void WString_Reallocate(WString *self, unsigned size, unsigned oldLength);
 /* 0E8790: WString_AppendText */
 WString *WString_AppendText(WString *self, const wchar16 *text, unsigned length)
 {
     unsigned size;
     wchar16 *own = (wchar16 *)WString_Text(self);
-    if (text >= own && text < own + self->size) return WString_Append(self, self, text - own, length);
+    if (text >= own && text < own + self->size) return WString_AppendText(self, self, text - own, length);
     if (length == 0) return self;
     size = self->size + length;
     if (self->reserve < size) WString_Reallocate(self, size, self->size);

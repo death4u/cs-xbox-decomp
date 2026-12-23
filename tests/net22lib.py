@@ -70,7 +70,7 @@ def clock(e, start=100000, step=0):
 def names(e, live=True, user=True):
     n = e.cstr('Gamertag'); k = e.r.random()
     if user: e.stub('Live_FindSignedInUser', n if k < 0.85 else 0)
-    e.stub('lstrcpyn_xb', fn=lambda e, a: put(e, a[0], (e.cs(a[1]) + b'\0'))); e.stub('WideCharToMultiByte_xb', 8, lambda e, a: put(e, a[4], b'Profile\0' + b'\0' * 8)); e.stub('lstrcpynW', fn=lambda e, a: put(e, a[0], (e.rd(a[1], 22) + b'\0\0')[:2 * a[2]]))
+    e.stub('lstrcpyn_xb', fn=lambda e, a: put(e, a[0], (e.cs(a[1]) + b'\0'))); e.stub('WideCharToMultiByte', 8, lambda e, a: put(e, a[4], b'Profile\0' + b'\0' * 8)); e.stub('lstrcpynW', fn=lambda e, a: put(e, a[0], (e.rd(a[1], 22) + b'\0\0')[:2 * a[2]]))
     e.w(0x56191C, b''.join(b'Gamertag%d' % i + bytes(7) + bytes(24) for i in range(4)))
     for i in range(4): e.wu(0x561938 + 40 * i, B(e, .8) if live else 0, 0, B(e, .3))
 def put(e, a, b): e.u.mem_write(a, bytes(b)) if a < 0x0C000000 or a >= 0x0CE00000 else e.w(a, b)

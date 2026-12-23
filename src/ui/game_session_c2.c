@@ -977,7 +977,7 @@ void GameSession_ReadCvars(GameSession *self)
             if (registerError) GameSession_LogError(self, "XNetRegisterKey", registerError);
             return;
         }
-        WideCharToMultiByte_xb(0, 0, (const wchar16 *)g_ProfileState, -1, self->m_hostName, sizeof self->m_hostName, NULL, NULL);
+        WideCharToMultiByte(0, 0, (const wchar16 *)g_ProfileState, -1, self->m_hostName, sizeof self->m_hostName, NULL, NULL);
     }
     lstrcpyW_xb(self->m_mapTitle, u"Random");
     self->m_keyRegistered = self->m_isHost = TRUE;

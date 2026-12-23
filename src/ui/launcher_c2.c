@@ -615,7 +615,7 @@ void XUI_LiveBrowseServersSimulate(void)
     if (!UITable_RowCount(table)) return;
     UIDialog_ShowImage(screen, 2, wcscmp(WString_Text(&UITable_Setting(table, table->selection)->labels.begin[0]), u"....") != 0);
     UIDialog_ShowArrows(screen, 3);
-    LiveBrowse_Update();
+    LiveBrowse_ShowDetails();
 }
 
 /* 0E41E0: XUI_LiveOptiMatchOptionsAccept */
@@ -759,7 +759,7 @@ static inline void UI_SimulateVibration(UITable *table, byte *wasOn, int sample)
         *wasOn = FALSE;
     } else if (!*wasOn) {
         g_pForceFeedback->enabled = TRUE;
-        ForceFeedback_Start(1, g_pForceFeedback, 1, sample);
+        ForceFeedbackSystem_StartEffect(g_pForceFeedback, 1, 1, sample);
         *wasOn = TRUE;
     }
 }

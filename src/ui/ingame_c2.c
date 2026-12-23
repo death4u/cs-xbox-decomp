@@ -96,7 +96,7 @@ void XUI_InGameStatsDisplayInit(void)
     WString value;
     char text[260];
     int row, column;
-    PlayerStats_Get(&stats);
+    UTIL_GetPlayerStats(&stats);
     table = UI_FindDialog("InGame_StatsDisplay")->passiveTable;
     WString_Init(&value);
     for (row = 0; row < 7; row++)
@@ -169,12 +169,12 @@ void XUI_ScoreboardSimulate(void)
     screen->backgroundText[4]->align = 1;
     if (g_bMapTitleChanged) {
         g_bMapTitleChanged = FALSE;
-        WString_Append(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
+        WString_AppendText(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
     }
     if (g_bIntermissionShown) {
         UI_PopScreen();
         g_bIntermissionShown = FALSE;
-        WString_Append(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
+        WString_AppendText(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
     }
     {
         int seconds = (int)GetRoundTimeLeft();
