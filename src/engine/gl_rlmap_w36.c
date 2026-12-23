@@ -128,15 +128,15 @@ void R_BuildLightMap(msurface_t *surf, byte *dest, int stride)
                 v = (unsigned)(bl[0] * lscale) >> 14;
                 if (v > 1023)
                     v = 1023;
-                dest[0] = lineargammatable[v] >> 2;
+                dest[0] = lightgammatable[v] >> 2;
                 v = (unsigned)(bl[1] * lscale) >> 14;
                 if (v > 1023)
                     v = 1023;
-                dest[1] = lineargammatable[v] >> 2;
+                dest[1] = lightgammatable[v] >> 2;
                 v = (unsigned)(bl[2] * lscale) >> 14;
                 if (v > 1023)
                     v = 1023;
-                dest[2] = lineargammatable[v] >> 2;
+                dest[2] = lightgammatable[v] >> 2;
                 bl += 4;
                 if (gl_monolights.value == 0) {
                     dest[3] = 255;

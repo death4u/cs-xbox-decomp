@@ -61,7 +61,7 @@ int R_StudioDrawModelEngine(int flags)
     }
     if (flags & STUDIO_RENDER) {
         lighting.plightvec = dir;
-        R_StudioDynamicLight(ent, &lighting);
+        R_StudioDynamicLightEngine(ent, &lighting);
         R_StudioEntityLight(&lighting);
         R_StudioSetupLighting(&lighting);
         r_topcolor = ent->curstate.colormap & 0xFF;

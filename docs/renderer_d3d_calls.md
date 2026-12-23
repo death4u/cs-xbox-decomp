@@ -388,3 +388,27 @@ Agent w50 (DetailTexture.cpp, NewWater.cpp: src/engine/detail_w50.c, src/engine/
 | D3DDevice_SetPixelShaderConstant(0 / 1, 1 vector) | 305180 (ecx reg, stack data, eax count) | R_DrawSurfaceVerticesUP: 3711E8, 3711F8 |
 | D3DDevice_DrawVerticesUP(TRIANGLEFAN 7, n, 3A98E8, 20) | 308200 | R_DrawSurfaceVerticesUP: each glpoly of the surface as x y z s t (reverse order with direction != 0); the R_DrawSurfaceVerticesUP signature is (eax = fa, edi = direction) |
 | state block: render / texture states listed at 3711C0 / 3711A0 (counts 3711CC / 3711C8), shaders, textures | inline SetRenderState / SetTextureStageState (border 0x41B24 + 0x40*stage, colour key 0x40AE0 + 4*stage straight to the push buffer), D3D_DestroyResource 307E80 | Water_SaveState 015400 / Water_RestoreState 015540 around the water draw; the GXM layer replaces R_DrawSurfaceVerticesUP as a whole |
+Agent w52 (engine player studio drawing src/engine/r_studio_w52.c, r_dplayer_w52.c, r_dlight_w52.c; R_StudioDrawBones in
+r_studio_w48.c; QGL_Init / GLimp_EnableLogging src/engine/qgl_w52.c; sprite frames src/engine/gl_sprite_w52.c):
+
+| entry point / member | qgl pointer / implementation | used by / for |
+|---|---|---|
+| SpriteTexture / Begin / Color4f / TexCoord2f / Brightness / Vertex3fv / End (triangle API) | 093E30 / 093A80 / 093B00 / 093AB0 / 093CB0 / 093AD0 / 093AA0 | R_StudioDrawBones (r_drawentities 2): sprites/white.spr, one TRI_QUADS box (6 lit faces) per bone with a parent, white |
+| glScissor / glEnable / glDisable (GL_SCISSOR_TEST 0xC11) | 6A8BB4 / 6A89E8 / 6A862C | Draw_SpriteFrame: the HUD scissor rectangle (scissor_x .. scissor_enabled, 551964..551974) while drawing; always disabled after |
+| glDepthMask | 6A8898 | Draw_SpriteFrame: off while drawing, on after |
+| glTexEnvf | 6A8608 | Draw_SpriteFrame: GL_MODULATE |
+| glBegin / glTexCoord2f / glVertex2f / glEnd | 6A8C6C / 6A8870 / 6A8B28 / 6A8990 | Draw_SpriteFrame: one GL_QUADS quad (sub-rectangle texture coordinates from AdjustSubRect, half-texel inset) |
+| glEnable / glDisable / glBlendFunc | 6A89E8 / 6A862C / 6A86D8 | Draw_SpriteFrameHoles: GL_ALPHA_TEST, with gl_spriteblend GL_BLEND SRC_ALPHA / ONE_MINUS_SRC_ALPHA; Draw_SpriteFrameGeneric: GL_BLEND with the caller's src / dst |
+| GL_Bind | 046900 (ecx) | Draw_SpriteFrame: the frame's gl_texturenum |
+
+QGL_Init (07ED30) fills dllX and qglX for all 336 entry points of docs/qgl_w22.tsv from the engine's export table
+(GetEntityDispatch 0BEF00; the table has no GL names, so on the Xbox they all stay NULL until XGL_InitQGL 073290 sets them),
+plus 21 qwgl* pointers (qwglSwapBuffers 4E50A4, the others 6A85xx..6A8Exx and 6CE208/230/23C), clears qglExt_6A8D5C / 6864 /
+6740 and the SGIS pair, and returns glw_hinstOpenGL (6A8E10, never set).  GL_SetMode never calls it on the Xbox.
+GLimp_EnableLogging (081140, no argument: it toggles) opens <root>\gl.log (FS_Open, time stamp through asctime) and points
+every qglX at its logger logX (07BEE0..07ED2F, not decompiled: each FS_FPrintf's the call and jumps to dllX), or closes the
+file and points them back at dllX.  For the GXM layer: nothing to do (the Vita build should set the qgl pointers like
+XGL_InitQGL; logging is a debugging aid).
+R_StudioDrawPlayerEngine, R_StudioProcessGait, R_StudioEstimateGait, R_StudioDynamicLightEngine: no qgl / D3D.
+R_StudioDynamicLightEngine samples the world light with R_LightVec 04BE50 (four extra samples 16 units around for the light
+direction) and SurfaceAtPoint 0770C0 (sky test along sv_skyvec); it writes the entity's cvFloorColor.
