@@ -507,7 +507,6 @@ BB6A0 Str_ToWide p c ebx:s:str
 161570 SaveGame_ReadFile p c s:s:name
 1814C0 CareerTaskVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
 14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
-1141E0 Career_ShowHonors_f v c
 14F1E0 AddTask_f v c
 14F540 SetTask_f v c
 126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest

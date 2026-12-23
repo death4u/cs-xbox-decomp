@@ -1,6 +1,6 @@
-/* career_tasks_c2.c - the career mode: the player builds up reputation points, hires bots for the team and wins maps by completing
+/* career_manager_c2.c - the career mode: the player builds up reputation points, hires bots for the team and wins maps by completing
    tasks (decompiled from default.xbe; ReGameDLL career_tasks.cpp has only the task part of it) */
-#include "career_tasks_c2.h"
+#include "career_manager_c2.h"
 
 enum { MAPS_PER_SET = 3, CAREER_SAVE_SIZE = 0x4000, LAUNCH_DATA_SIZE = 0xC00, LDT_FROM_DEBUGGER_CMDLINE = 3 };
 
@@ -76,7 +76,7 @@ void CCareerTaskManager_AddTask(CCareerTaskManager *self, CCareerTask *task)
 void CCareerTaskManager_SetTaskCompleteness(CCareerTaskManager *self, const char *mapName, const char *taskName, unsigned char isComplete)
 {
     for (CCareerTask **task = self->m_tasks.begin; task != self->m_tasks.end; task++)
-        if (CCareerTask_IsForMap(mapName, *task) && FStrEq(taskName, (*task)->m_name)) (*task)->m_isComplete = isComplete;
+        if (CCareerTask_IsForMap(mapName, *task) && FStrEq(taskName, (*task)->m_pszName)) (*task)->m_bComplete = isComplete;
 }
 
 /* 126790: CCareerTaskManager_HandleEvent */
@@ -90,7 +90,7 @@ void CCareerTaskManager_HandleEvent(CCareerTaskManager *self, int event)
 void CCareerTaskManager_PrintTasks(CCareerTaskManager *self)
 {
     for (CCareerTask **task = self->m_tasks.begin; task != self->m_tasks.end; task++)
-        Con_Printf("[%s] %s on %s\n", (*task)->m_isComplete ? "X" : " ", (*task)->m_name, (*task)->m_mapName);
+        Con_Printf("[%s] %s on %s\n", (*task)->m_bComplete ? "X" : " ", (*task)->m_pszName, (*task)->m_szMapName);
 }
 
 /* 126820: CCareerTaskManager_PrintMapSets (maps still to be beaten are shown in brackets) */
@@ -118,7 +118,7 @@ char *CCareerTaskManager_SaveMaps(CCareerTaskManager *self, char *buffer, int *r
 
 static int IsTaskOpenOn(const CCareerTask *task, const char *where)
 {
-    return FStrEq(where, task->m_mapName) && !task->m_isComplete;
+    return FStrEq(where, task->m_szMapName) && !task->m_bComplete;
 }
 
 /* 126950: CCareerTaskManager_FindMap (NULL when it does not exist or, with onlyUnlocked, cannot be played yet: every map and task of the
@@ -161,7 +161,7 @@ unsigned char CCareerTaskManager_Save(CCareerTaskManager *self, const char *name
     for (CCareerCharacter *character = self->m_team.begin; character != self->m_team.end; character++)
         end = BufPrintf(end, &remaining, "hire %s\n", character->m_name);
     for (CCareerTask **task = self->m_tasks.begin; task != self->m_tasks.end; task++)
-        end = BufPrintf(end, &remaining, "settask %s %s %d\r\n", (*task)->m_mapName, (*task)->m_name, (*task)->m_isComplete);
+        end = BufPrintf(end, &remaining, "settask %s %s %d\r\n", (*task)->m_szMapName, (*task)->m_pszName, (*task)->m_bComplete);
     CCareerTaskManager_SaveMaps(self, end, &remaining);
     return SaveGame_WriteFile(Str_ToWide(name), buffer, strlen_(buffer) + 1) != 0;
 }
@@ -429,7 +429,9 @@ void Career_LoadCareer_f(void)
     }
 }
 
-void Career_ShowHonors_f(void);     /* 1141E0: an empty function */
+/* an empty function in this version (its code is shared with every other empty function: 1141E0) */
+static void Career_ShowHonors_f(void) {}
+
 void AddTask_f(void);        /* 14F1E0 */
 void SetTask_f(void);        /* 14F540 */
 

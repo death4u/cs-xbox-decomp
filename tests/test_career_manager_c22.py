@@ -155,7 +155,8 @@ def _load(e):
 def _install(e):
     libc(e); e.wi(0x551854, chance(e, 0.8)); e.stub('Cbuf_AddText'); e.stub_addr(0x3BB50, 'Cbuf_Execute', 'v', 'c', [])
     def add(e, a):
-        s = e.mc.orig_of.get(a[1], a[1]); e.log.append(('command', [('s', e.cs(a[0])), ('i', s)]))
+        s = e.mc.orig_of.get(a[1], a[1] if a[1] < 0x240000 else 0x1141E0);      # showhonors is a static empty function in the C
+        e.log.append(('command', [('s', e.cs(a[0])), ('i', s)]))
     e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'o')], 0, add); return []
 # --- bots
 def _botdtor(e):
