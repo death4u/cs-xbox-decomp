@@ -218,3 +218,22 @@ NET_GetLocalAddress sets noip = 1; the loopback path stays the only one.
 not yet in delta.c: 044F60, 044FA0, 045020 (BuildFromLinks?), 045140 DELTA_FindOffset, 0451E0 DELTA_ParseType, 045440 DELTA_ParseField, 045670,
 045770, 0457B0, 045840 DELTA_SkipDescription, 0458D0 DELTA_ParseOneField, 0459F0 DELTA_ParseDescription, 045DA0 DELTA_Load, 045F70 DELTA_RegisterDescription,
 046000 DELTA_ClearRegistrations, 046150 DELTA_PrintStats. Prediction (02AC80 CL_Move, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError): not started.
+## w32: host.c / host_cmd.c continued (src/engine/host_w32.c, host_cmd_w32.c; header w32.h; tests/test_host_w32.py, test_host2_w32.py)
+done (all difftest-verified):
+- host.c: 05BC40 Host_EndGame, 05BD30 Host_Error (both longjmp through HOST_LONGJMP to HOST_ENDDEMO / HOST_ABORTSERVER: the test image calls the
+  CRT's longjmp 22D498, which the tests stub with emu_stop; the Vita uses longjmp on the native jmp_bufs), 05C600 SV_DropClient, 05C7C0 Host_ClearClients,
+  05CBB0 SV_ClearClientStates, 05C9D0 Host_ShutdownServer, 05CC10 Host_ClearClientFrames, 05CC60 Host_ClearMemory, 05CF10 Host_IsLanGame,
+  05CF50 Host_GetHostInfo (ecx/edi/ebx/esi), 05D120 CL_AddVoiceToDatagram, 05D1E0 Host_UpdateSounds, 05D280 Host_CheckConnectionFailure,
+  05D790 Host_IsSinglePlayerGame, 05E060 SV_InitPlayerHulls, 05E0A0 Host_InitializeGameDLL, 0650D0 SV_CheckBlendingInterface, 05E410 Host_UpdateStats,
+  05BF00 Info_WriteVars (edi), 05BFF0 Host_WriteConfiguration
+- host_cmd.c: 05E530 Host_Stats_f, 05E7C0 Host_Status_Printf, 05E880 Host_Status_f, 05ED30 Host_Status_Formatted_f, 05F520 Host_Map (eax = mapstring),
+  05F750 Host_WriteReleaseMap (ecx; "+map" in Z:\releasemap.txt + relaunch), 05F830 Map_IndexForName (esi), 05FA20 Map_NameForIndex (eax, ecx),
+  05FCE0 Map_PickRandom (eax), 05FD50 Host_Map_f, 060200 Host_Maps_f, 060270 Host_Changelevel_f, 0604E0 Host_Restart_f, 0605D0 Host_Reload_f,
+  060680 Host_Reconnect_f, 063290 Host_Changelevel2_f, 063530 Host_FullInfo_f, 063700 Host_SetInfo_f, 063800 Host_SayEngine (GoldSrc's Host_Say:
+  renamed, the game DLL has a Host_Say), 063990 Host_Say_f, 063D10 Host_Kick_f, 063F70 Host_BotKick_f, 064A50 Host_BGetMod_f, 05C1D0 Host_WriteCustomConfig
+Test isolation: globals_w5.ld bound Host_EndGame / Host_ShutdownServer and globals_w6.ld Host_Error to the originals by their plain names (a linker
+script assignment overrides the C definition silently): now w5o_ / w6o_ (cl_demo_w5.h uses W5O(), w6's redirect maps Host_Error).
+not yet (w32's range): the save game code 0x060290-0x063220 (060290 Host_FindRecentSave, 060CE0 SaveExit (esi), 061140 Host_Savegame_f, 0611E0
+Host_AutoSave_f, 0613E0 Host_Loadgame_f, 061450 Host_Load (ecx), 061680 SaveGamestate, 0625A0 LoadGamestate (ecx), 062C30 LoadAdjacentEntities ...),
+HPAK 0x0590B0-0x05BC40 (0596E0 HPAK_FlushHostQueue ...), 05BAB0, 05DDA0, 0645C6, 064720, 065130, 043970 Draw_CacheReload, 03D040 CM_CalcPAS,
+then 0x012000-0x024000 / 0x03B000-0x047000.
