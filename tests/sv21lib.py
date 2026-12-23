@@ -18,7 +18,7 @@ def S(e, a, s, n=None): s = s.encode('latin1') if isinstance(s, str) else s; e.w
 def cvarf(e, addr, v): e.f(addr + 12, v)
 def variadic(e, name, ret=0, fn=None):
     """a stub that also logs the arguments its format string asks for"""
-    a = SIGS[name][3]; fixed = sum(1 for l, t in a if l == 's')
+    a = SIGS[name][3]; fixed = sum(1 for l, t in a if l == 's') if e.side == 'orig' else len(a)
     def f(e, raw):
         sp = e.u.reg_read(UC_X86_REG_ESP); rec = e.log[-1][1]; j = 0
         for m in re.finditer(rb'%[-+0 #.]*(?:\d+|\*)?(?:\.(?:\d+|\*))?([a-zA-Z%])', e.cs(raw[-1])):

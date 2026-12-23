@@ -804,7 +804,7 @@ typedef struct master_s {
     int heartbeatwaiting;                   /* 00 */
     float heartbeatwaitingtime;
     int heartbeatchallenge;                 /* 08 */
-    double last_heartbeat;                  /* 10 */
+    double_a8 last_heartbeat;                 /* 10 */
     netadr_t adr;                           /* 18 */
     struct master_s *next;                  /* 2C */
 } master_t;
@@ -830,7 +830,7 @@ int SVC_GameDllQuery(const char *s)
     memset(&packet, 0, sizeof(packet));
     len = sizeof(packet.data);
     valid = gEntityInterface.pfnConnectionlessPacket(&net_from, s, (char *)packet.data, &len);
-    if (len && (unsigned int)len <= sizeof(packet.data)) {
+    if (len && len <= (int)sizeof(packet.data)) {
         packet.header = -1;
         NET_SendPacket(NS_SERVER, len + 4, &packet, net_from);
     }
