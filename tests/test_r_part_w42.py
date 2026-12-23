@@ -124,3 +124,15 @@ def _streak(r, u):
     vec(u, ORG, rv(r)); vec(u, DIR, [r.uniform(-1, 1) for _ in range(3)])
     return [ORG, DIR, r.randrange(256), r.choice([0, 1, 2, 7, 30]), f2i(r.uniform(-100, 500)), r.randrange(-300, 0), r.randrange(0, 300)]
 CASES += [dict(orig=0x084570, new='R_StreakSplash', args=_streak, out=OUT, n=100)]
+
+def _burst(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40, 1030]))
+    vec(u, ORG, rv(r))
+    return [ORG, r.choice([0, 1, 10, 200]), r.randrange(256), f2i(r.choice([0.5, 1.0, r.uniform(0.1, 5)]))]
+CASES += [dict(orig=0x084710, new='R_ParticleBurst', args=_burst, out=OUT, n=40)]
+CASES += [dict(orig=0x084A60, new='R_LavaSplash', args=_effect(1030), out=OUT, n=40)]
+def _funnel(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40, 300]))
+    vec(u, ORG, rv(r))
+    return [ORG, r.choice([0, 1])]
+CASES += [dict(orig=0x084DE0, new='R_LargeFunnel', args=_funnel, out=OUT, n=60)]

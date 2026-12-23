@@ -398,3 +398,149 @@ void R_StreakSplash(const float *pos, const float *dir, int color, int count, fl
         }
     }
 }
+
+/* 084710: R_ParticleBurst: a 32 x 32 shell of particles flying out to size units in life seconds */
+void R_ParticleBurst(const float *org, int size, int color, float life)
+{
+    int i, j, k;
+    particle_t *p;
+    float dest0, dest1, lo, hi, speed;
+    xreal dest2, dz, len, il;
+    vec3_t dir;
+
+    for (i = -16; i < 16; i++)
+        for (j = -16; j < 16; j++)
+            for (k = 0; k < 1; k++) {
+                p = free_particles;
+                if (!p)
+                    return;
+                free_particles = p->next;
+                p->next = active_particles;
+                active_particles = p;
+                p->color = color + RandomLong(0, 10);
+                p->packedColor = 0;
+                p->type = pt_static;
+                VectorCopy(org, p->org);
+                hi = size;
+                lo = -size;
+                W42_RANDADD(dest0, org[0], lo, hi);
+                W42_RANDADD(dest1, org[1], lo, hi);
+                W42_RANDPLUS(dest2, lo, hi, org[2]);
+                dir[0] = dest0 - p->org[0];
+                dir[1] = dest1 - p->org[1];
+                dz = dest2 - p->org[2];
+                dir[2] = dz;
+                len = R_sqrt(dz * dir[2] + (xreal)dir[1] * dir[1] + (xreal)dir[0] * dir[0]);
+                if (len != 0.0f) {
+                    il = 1.0f / len;
+                    dir[0] = dir[0] * il;
+                    dir[1] = dir[1] * il;
+                    dir[2] = dir[2] * il;
+                }
+                speed = len / life;
+                {
+                    float _lo = -0.5f, _hi = 0.5f;
+                    xreal _f = w42_frac(&_lo, &_hi);
+                    p->die = ((xreal)_hi - _lo) * _f + _lo + life + cl_time;
+                }
+                p->vel[0] = speed * dir[0];
+                p->vel[1] = speed * dir[1];
+                p->vel[2] = speed * dir[2];
+            }
+}
+
+/* 084A60: R_LavaSplash: a 32 x 32 grid of lava particles (colours 224..231) thrown up */
+void R_LavaSplash(const float *org)
+{
+    int i, j, k;
+    particle_t *p;
+    float dir0, dir1, dir2;
+    xreal len, il, vel;
+
+    for (j = -128; j < 128; j += 8)
+        for (i = -128; i < 128; i += 8)
+            for (k = 0; k < 1; k++) {
+                p = free_particles;
+                if (!p)
+                    return;
+                free_particles = p->next;
+                p->next = active_particles;
+                active_particles = p;
+                W42_RANDPLUS(p->die, 2.0f, 2.62f, cl_time);
+                p->color = RandomLong(224, 231);
+                p->packedColor = 0;
+                p->type = pt_slowgrav;
+                W42_RANDADD(dir0, i, 0.0f, 7.0f);
+                W42_RANDADD(dir1, j, 0.0f, 7.0f);
+                dir2 = 256.0f;
+                p->org[0] = dir0 + org[0];
+                p->org[1] = dir1 + org[1];
+                W42_RANDADD(p->org[2], org[2], 0.0f, 63.0f);
+                len = R_sqrt((xreal)dir1 * dir1 + (xreal)dir0 * dir0 + 65536.0f);
+                if (len != 0.0f) {
+                    il = 1.0f / len;
+                    dir0 = dir0 * il;
+                    dir1 = dir1 * il;
+                    dir2 = il * 256.0f;
+                }
+                W42_RAND(vel, 50.0f, 113.0f);
+                p->vel[0] = dir0 * vel;
+                p->vel[1] = dir1 * vel;
+                p->vel[2] = vel * dir2;
+            }
+}
+
+/* 084DE0: R_LargeFunnel: a 17 x 17 grid of particles flying into org (or out of it, reverse) */
+void R_LargeFunnel(const float *org, int reverse)
+{
+    int i, j;
+    particle_t *p;
+    vec3_t dir;
+    float dest0, dest1, vel, dist;
+    xreal z, total;
+
+    for (i = -256; i <= 256; i += 32)
+        for (j = -256; j <= 256; j += 32) {
+            p = free_particles;
+            if (!p)
+                return;
+            free_particles = p->next;
+            p->next = active_particles;
+            active_particles = p;
+            if (reverse) {
+                VectorCopy(org, p->org);
+                dest0 = i + org[0];
+                dest1 = j + org[1];
+                W42_RANDADD(z, org[2], 100.0f, 800.0f);
+                dir[0] = dest0 - p->org[0];
+                dir[1] = dest1 - p->org[1];
+                dir[2] = z - p->org[2];
+            } else {
+                p->org[0] = i + org[0];
+                p->org[1] = j + org[1];
+                W42_RANDADD(z, org[2], 100.0f, 800.0f);
+                p->org[2] = z;
+                dir[0] = org[0] - p->org[0];
+                dir[1] = org[1] - p->org[1];
+                dir[2] = org[2] - z;
+            }
+            p->color = 244;
+            p->packedColor = 0;
+            vel = z * 0.125f;
+            p->type = pt_static;
+            dist = R_sqrt((xreal)dir[2] * dir[2] + (xreal)dir[1] * dir[1] + (xreal)dir[0] * dir[0]);
+            if (dist != 0.0f) {
+                xreal il = 1.0f / (xreal)dist;
+                dir[0] = dir[0] * il;
+                dir[1] = dir[1] * il;
+                dir[2] = il * dir[2];
+            }
+            if (vel < 64.0f)
+                vel = 64.0f;
+            W42_RANDPLUS(total, 64.0f, 128.0f, vel);
+            p->vel[0] = dir[0] * total;
+            p->vel[1] = dir[1] * total;
+            p->vel[2] = dir[2] * total;
+            p->die = dist / total + cl_time;
+        }
+}

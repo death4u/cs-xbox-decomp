@@ -106,4 +106,7 @@ void R_SparkStreaks(const float *pos, int count, int velocityMin, int velocityMa
 void R_BulletImpactParticles(const float *pos);
 void R_FlickerParticles(const float *org);
 void R_StreakSplash(const float *pos, const float *dir, int color, int count, float speed, int velocityMin, int velocityMax);
+void R_ParticleBurst(const float *org, int size, int color, float life);
+void R_LavaSplash(const float *org);
+void R_LargeFunnel(const float *org, int reverse);
 #endif
