@@ -169,3 +169,17 @@ def _status(r, u):
     return []
 CASES.append(dict(orig=0x05E880, new='Host_Status_f', args=_status, out=[PBUF_OUT, logout(0x60)], n=150))
 CASES.append(dict(orig=0x05ED30, new='Host_Status_Formatted_f', args=_status, out=[PBUF_OUT, logout(0x60)], n=150))
+# ---- the map list
+MAPS = ['de_airstrip', 'DE_AZTEC', 'cs_office', 'de_vostok', 'de_inferno', 'de_dust', 'de_dust2', 'de_dust3', 'x', '']
+def _mapidx(r, u):
+    s = Strs(u); return [r.choice([0] + [s.add(m) for m in MAPS])]
+CASES.append(dict(orig=0x05F830, new='Map_IndexForName', args=_mapidx, orig_regs={'esi': 0}, ret='eax', n=60))
+def _mapname(r, u):
+    o = SCRATCH + 0x5000; u.mem_write(o, b'\x77' * 32); return [o, r.choice([-1, 0, 5, 13, 19, 20, 100]) & 0xFFFFFFFF if r.random() < 0.3 else r.randrange(20)]
+CASES.append(dict(orig=0x05FA20, new='Map_NameForIndex', args=_mapname, orig_regs={'eax': 0, 'ecx': 1}, out=[(SCRATCH + 0x5000, 32, 'bytes')], n=80))
+def _maprand(r, u):
+    s = Strs(u); st = W8Stubs(u); st.add(0x22D58D, [], fn=lambda uc, rg, esp: r.randrange(32768))
+    wr(u, 0x5523B8, 'ii', r.choice([0, 1]), r.choice([0, 1]))
+    o = SCRATCH + 0x5000; u.mem_write(o, b'\x77' * 32)
+    return [s.add(r.choice(MAPS)), o]
+CASES.append(dict(orig=0x05FCE0, new='Map_PickRandom', args=_maprand, orig_regs={'eax': 0}, out=[(SCRATCH + 0x5000, 32, 'bytes'), logout(4)], n=100))

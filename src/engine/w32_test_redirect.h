@@ -6,9 +6,13 @@
 #undef Host_Error
 #undef Host_ShutdownServer
 #undef Host_Stats_f
+#undef Host_Status_Formatted_f
 #undef Host_Status_Printf
 #undef Host_Status_f
 #undef Host_UpdateStats
+#undef Map_IndexForName
+#undef Map_NameForIndex
+#undef Map_PickRandom
 #undef SV_ClearClientStates
 #undef SV_DropClient
 #undef Netchan_Clear

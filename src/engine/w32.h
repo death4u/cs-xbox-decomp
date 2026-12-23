@@ -113,6 +113,14 @@ GLOBAL(vec3_t, r_origin);                                  /* 6E7FD0 */
 GLOBAL(w8_sizebuf_t, cls_netchan_message);                 /* 781344 */
 void Host_Status_Printf(qboolean conprint, qboolean log, const char *fmt, ...);   /* 05E7C0 */
 
+/* the Xbox map list (map cycle / random map) */
+#define W32_NUMMAPS 20
+int Map_IndexForName(const char *name);                    /* 05F830 (esi = name): -1 if not in the list */
+void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
+void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
+int rand(void);
+int stricmp(const char *a, const char *b);
+
 /* callees, declared again after the test redirect (which renames them) */
 #ifndef NULL
 #define NULL ((void *)0)
