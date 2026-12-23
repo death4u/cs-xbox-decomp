@@ -8,6 +8,10 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('SwizzleLevel', 0x107E30, ['ebx', 's'], False),
+    ('SXWad_OpenEntry', 0x1FC6B0, ['edi', 's'], True),
+    ('SXWad_Read', 0x1FC970, ['esi', 's', 's'], True),
+    ('LogCacheTree', 0x110030, ['ecx', 's'], False),
     ('XBUtil_CreateNormalizationCubeMap', 0x107EA0, ['s', 'ebx'], False),
     ('ExportPrecacheList_Load', 0x0C4E80, ['s', 's', 's', 's'], True),
     ('CXBPackedResource_GetData', 0x0C7510, ['esi', 's'], True),
@@ -24,8 +28,8 @@ T = [
     ('D3DDevice_GetPixelShaderConstant', 0x305450, ['s', 'eax', 'ecx'], True),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w50o_NAME = 0xADDR in src/test/funcs_w50.ld
-CDECL = {'Cvar_RegisterVariable': 0x0422A0, 'Sys_Error': 0x0AC090, 'Water_LoadBumpMap': 0x015EC0, 'Locinfo_Getctype': 0x22BD1E, 'CRT_Tolower': 0x22BCE2, 'CRT_Toupper': 0x22BD8F}
-FORCE = []
+CDECL = {'GL_LoadXboxTexture': 0x0725E0, 'Cvar_RegisterVariable': 0x0422A0, 'Sys_Error': 0x0AC090, 'Water_LoadBumpMap': 0x015EC0, 'Locinfo_Getctype': 0x22BD1E, 'CRT_Tolower': 0x22BCE2, 'CRT_Toupper': 0x22BD8F}
+FORCE = ['Water_LoadBumpMap']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w50.c', 'w') as f:
