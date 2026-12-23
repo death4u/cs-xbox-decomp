@@ -3,7 +3,6 @@
 class CBasePlayer
   0x1E0 int m_iTeam
   0x3D2 bool m_x3D2
-  0x1D0 bool m_bResumeZoom
   0x3D8 int m_signalFlags
   0x3DC int m_signalState             # which zones we are in (SIGNAL_xxx)
   0x5F0 int m_x5F0
@@ -193,7 +192,6 @@ class CCSBot : CBot
   0x27E4 CNavArea *m_analyzeIter
 
 class CBasePlayer
-  0x8B2 bool m_bShieldDrawn
 
 class CBasePlayerWeapon
   0xE4 int m_fInReload
