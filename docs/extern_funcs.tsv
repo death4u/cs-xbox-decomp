@@ -1,9 +1,9 @@
 # original functions called by name from decompiled code but not decompiled yet: name<TAB>address (gen_skeleton.py stubs them)
-Mod_HullForStudio	08B310
-SV_HullForStudioModel	08BAE0
 SV_SetGlobalTrace	077530
 ED_Free	07B4D0
 SV_StartSound	095CF0
 Q_strlen	03DB70
 Q_memcpy	03DAA0
 Q_memset	03DA50
+GL_Upload32	0480F0
+LoadScreen_Progress	0C2FE0
