@@ -190,3 +190,35 @@ CASES += [
     dict(orig=0x1B7140, new='StrPair_Construct', args=_spc, ret='eax', out=TOUT, n=100),
     dict(orig=0x1B7B20, new='StrPair_Copy', args=_spcopy, orig_regs={'ecx': 1}, ret='eax', out=TOUT, n=100),
 ]
+def wstr(c, a, k=None, long=None):
+    r = c.r; k = r.choice([0, 1, 3, 7, 8, 9, r.randrange(30)]) if k is None else k
+    w = [r.choice([0x61, 0x62, 0x4141, 0xFFFF, 0]) for _ in range(k)]
+    b = struct.pack('<%dH' % k, *w)
+    if long is None: long = k >= 8 or r.random() < 0.2
+    if not long: c.u.mem_write(a, rnd(r, 4) + b + b'\0\0' + rnd(r, 14 - 2 * k) + struct.pack('<II', k, 7))
+    else:
+        res = max(k | 7, 8) + r.randrange(5)
+        c.u.mem_write(c.lp, b + b'\0\0' + rnd(r, 2 * (res - k))); c.u.mem_write(a, rnd(r, 4) + struct.pack('<I', c.lp) + rnd(r, 12) + struct.pack('<II', k, res))
+        c.lp = (c.lp + 2 * res + 16) & ~3
+    return w
+def _werase(r, u):
+    c = setup(r, u); w = wstr(c, OBJ); return [OBJ, r.randrange(len(w) + 1), r.choice([0, 1, 0xFFFFFFFF, r.randrange(len(w) + 2)])]
+def _wcmp(r, u):
+    c = setup(r, u); w = wstr(c, OBJ); pos = r.randrange(len(w) + 1); n = r.choice([0, 1, 0xFFFFFFFF, r.randrange(len(w) + 2)])
+    q = w[pos:pos + r.randrange(len(w) + 2)] + [r.choice([0x61, 0x4141, 0xFFFF]) for _ in range(r.choice([0, 0, 1, 2]))]
+    if q and r.random() < 0.3: q[r.randrange(len(q))] = r.choice([0x60, 0x62, 0x4142])
+    u.mem_write(VAL, struct.pack('<%dH' % len(q), *q) + b'\0\0')
+    return [OBJ, pos, n, VAL, r.choice([len(q), len(q), r.randrange(len(q) + 1)])]
+def _vcc(r, u):
+    c = setup(r, u); k = r.choice([0, 1, 2, 5, r.randrange(12)])
+    for i in range(k): mstr(c, ARR2 + 0x1C * i)
+    f = ARR2 if k or r.random() < 0.5 else 0
+    wr(u, A, 'IIII', r.randrange(1 << 32), f, f + 0x1C * k if f else 0, f + 0x1C * (k + 2) if f else 0); return [OBJ, A]
+def _vbuy(r, u): setup(r, u); return [OBJ, r.choice([0, 1, 2, r.randrange(100)])]
+CASES += [
+    dict(orig=0x0BC370, new='WStr_Erase', args=_werase, orig_regs={'esi': 0, 'eax': 2}, ret='eax', out=TOUT, n=300),
+    dict(orig=0x0D9C10, new='WStr_Compare', args=_wcmp, orig_regs={'ecx': 0, 'edi': 1, 'eax': 2}, ret='eax', n=400),
+    dict(orig=0x0DCF70, new='VecStr_CopyConstruct', args=_vcc, orig_regs={'ecx': 1}, ret='eax', out=UOUT, n=200),
+    dict(orig=0x0DD3C0, new='VecStr_Buy', args=_vbuy, orig_regs={'esi': 0, 'eax': 1}, ret='eax_lo8', out=TOUT, n=50),
+    dict(orig=0x0DD470, new='Vec120_Buy', args=_vbuy, orig_regs={'esi': 0, 'eax': 1}, ret='eax_lo8', out=TOUT, n=50),
+]

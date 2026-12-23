@@ -544,3 +544,75 @@ msvc_string *StrPair_Copy(msvc_string pair[2], const msvc_string src[2])
     MStr_AssignSub(&pair[1], &src[1], 0, MSTR_NPOS);
     return pair;
 }
+
+/* 0BC370: WStr_Erase (esi = s, eax = n) - wstring::erase(pos, n) */
+msvc_wstring *WStr_Erase(msvc_wstring *s, unsigned pos, unsigned n)
+{
+    unsigned rest;
+    if (s->size < pos) Sys_Error("invalid string position");
+    rest = s->size - pos;
+    if (rest < n) n = rest;
+    if (n) {
+        unsigned short *p = WSTR(s);
+        memmove(p + pos, p + pos + n, (rest - n) * 2);
+        s->size -= n;
+        WSTR(s)[s->size] = 0;
+    }
+    return s;
+}
+
+/* 0D9C10: WStr_Compare (ecx = s, edi = pos, eax = n) - wstring::compare(pos, n, p, cnt) */
+int WStr_Compare(const msvc_wstring *s, unsigned pos, unsigned n, const unsigned short *p, unsigned cnt)
+{
+    if (s->size < pos) Sys_Error("invalid string position");
+    if (s->size - pos < n) n = s->size - pos;
+    if (n) {
+        const unsigned short *a = WSTR(s) + pos;
+        unsigned k = n < cnt ? n : cnt;
+        for (; k; k--, a++, p++)
+            if (*a != *p) return *a < *p ? -1 : 1;
+    }
+    if (n < cnt) return -1;
+    return n != cnt;
+}
+
+/* 0DCF70: VecStr_CopyConstruct (ecx = src) - vector<string>(const vector<string> &src) */
+msvc_strvec *VecStr_CopyConstruct(msvc_strvec *v, const msvc_strvec *src)
+{
+    unsigned n = src->first ? (unsigned)(src->last - src->first) : 0;
+    v->first = v->last = v->end = 0;
+    if (n) {
+        if (n > 0x9249249u) Sys_Error("vector<T> too long");
+        v->first = malloc(n * sizeof(msvc_string));
+        v->last = v->first;
+        v->end = v->first + n;
+        v->last = VecStr_Ucopy2(src->first, src->last, v->first);
+    }
+    return v;
+}
+
+/* 0DD3C0: VecStr_Buy (esi = v, eax = n) - vector<string>::_Buy(n): room for n, empty; false for n = 0 */
+int VecStr_Buy(msvc_strvec *v, unsigned n)
+{
+    v->first = v->last = v->end = 0;
+    if (!n) return 0;
+    if (n > 0x9249249u) Sys_Error("vector<T> too long");
+    v->first = malloc(n * sizeof(msvc_string));
+    v->last = v->first;
+    v->end = v->first + n;
+    return 1;
+}
+
+/* 0DD470: Vec120_Buy (esi = v, eax = n) - vector<T>::_Buy(n) of 0x78-byte elements */
+int Vec120_Buy(msvc_vec *v, unsigned n)
+{
+    char *p;
+    v->first = v->last = v->end = 0;
+    if (!n) return 0;
+    if (n > 0x2222222u) Sys_Error("vector<T> too long");
+    p = malloc(n * 0x78);
+    v->first = p;
+    v->last = p;
+    v->end = p + n * 0x78;
+    return 1;
+}

@@ -75,4 +75,17 @@ mapsi_pair *MapSI_PairConstructV(mapsi_pair *p, const msvc_string *key, int val)
 msvc_string *VecStr_Ucopy2(msvc_string *first, msvc_string *last, msvc_string *dest);           /* 0DE810 */
 msvc_string *StrPair_Construct(msvc_string pair[2], const msvc_string *a, const msvc_string *b); /* 1B7140 */
 msvc_string *StrPair_Copy(msvc_string pair[2], const msvc_string src[2]);                       /* 1B7B20 */
+/* basic_string<wchar_t> (2-byte characters): 0x1C bytes, shorter than 8 characters in the object */
+typedef struct {
+    void *alval;                                   /* 00 */
+    union { unsigned short buf[8]; unsigned short *ptr; } bx; /* 04 */
+    unsigned size;                                 /* 14 */
+    unsigned res;                                  /* 18: < 8 = in buf */
+} msvc_wstring;
+#define WSTR(s) ((s)->res < 8 ? (s)->bx.buf : (s)->bx.ptr)
+msvc_wstring *WStr_Erase(msvc_wstring *s, unsigned pos, unsigned n);                            /* 0BC370 */
+int WStr_Compare(const msvc_wstring *s, unsigned pos, unsigned n, const unsigned short *p, unsigned cnt); /* 0D9C10 */
+msvc_strvec *VecStr_CopyConstruct(msvc_strvec *v, const msvc_strvec *src);                      /* 0DCF70 */
+int VecStr_Buy(msvc_strvec *v, unsigned n);                                                     /* 0DD3C0 */
+int Vec120_Buy(msvc_vec *v, unsigned n);                                                        /* 0DD470 */
 #endif
