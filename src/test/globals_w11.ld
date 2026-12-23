@@ -60,3 +60,4 @@ cl_fade_start = 0x785638;
 cl_fade_in = 0x785640;
 cl_fade_hold = 0x785644;
 cl_fade_out = 0x785648;
+cl_dlmax = 0x371C6C;
