@@ -141,7 +141,7 @@ void R_StudioProcessGait(entity_state_t *pplayer)
         pi->gaitframe = (xreal)pseqdesc->numframes + f;
 }
 
-/* 08F800 (eax = pplayer): whether the player's weapon model (pplayer->weaponmodel) has attachments */
+/* 08F800: R_StudioWeaponHasAttachments (eax = pplayer): whether the player's weapon model (pplayer->weaponmodel) has attachments */
 int R_StudioWeaponHasAttachments(entity_state_t *pplayer)
 {
     if (!pplayer)
