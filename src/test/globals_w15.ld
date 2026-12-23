@@ -75,3 +75,4 @@ cl_551EF4 = 0x551EF4;
 cl_551EF0 = 0x551EF0;
 g_3776DC = 0x3776DC;
 g_377D00 = 0x377D00;
+cls_servername = 0x784804;

@@ -649,6 +649,39 @@ void CL_ClearState(void)
     cl_free_efrags[639].entnext = 0;
 }
 
+/* 0290F0: CL_ClearFrames - frees the frames' entity states and clears the frames */
+void CL_ClearFrames(void)
+{
+    packet_entities_t *pack;
+    int i;
+
+    for (i = 0; i < cl_update_backup; i++) {
+        pack = (packet_entities_t *)(FRAME(i) + FRAME_PACKET_ENTITIES);
+        if (pack->entities)
+            free(pack->entities);
+        pack->entities = 0;
+    }
+    if (cl_update_backup * FRAME_SIZE > 0)
+        memset(cl_frames, 0, cl_update_backup * FRAME_SIZE);
+}
+
+/* 029170: CL_Retry_f - "retry": connects (or listens, for a multicast) to the last server again */
+void CL_Retry_f(void)
+{
+    char buf[260];
+
+    if (!cls_servername[0]) {
+        Con_Printf("Can't retry, no previous connection\n");
+        return;
+    }
+    if (cls_td_unk[0])
+        Q_snprintf(buf, sizeof(buf), "listen %s\n", cls_servername);
+    else
+        Q_snprintf(buf, sizeof(buf), "connect %s\n", cls_servername);
+    Cbuf_AddText(buf);
+    Con_Printf("Commencing connection retry to %s\n", cls_servername);
+}
+
 #ifdef DECOMP_TEST
 /* tests of other modules map the name CL_Disconnect to the original (globals_w5.ld) */
 #undef CL_Disconnect

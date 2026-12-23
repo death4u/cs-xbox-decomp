@@ -201,6 +201,9 @@ void Netchan_Clear(void *chan);           /* 069630 (esi = chan) */
 void CL_OnDisconnect(void);               /* 0E9320 */
 typedef void (FS_THISCALL *fs_strfn_t)(IFileSystem *fs, const char *s);
 #define FS_ExitGame() ((fs_strfn_t)((void *const *)g_pFileSystem->vtbl)[0x98 / 4])(g_pFileSystem, "ExitGame")
+GLOBAL(char, cls_servername[260]);       /* 784804 */
+void CL_ClearFrames(void);
+void CL_Retry_f(void);
 GLOBAL(void *, cl_551EF4);                /* 551EF4: freed on disconnect */
 GLOBAL(int, cl_551EF0);                   /* 551EF0 */
 GLOBAL(float, g_3776DC);                  /* 3776DC: -1 after a disconnect */

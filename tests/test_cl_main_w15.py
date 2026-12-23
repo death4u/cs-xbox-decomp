@@ -263,6 +263,20 @@ def disconnect(r, u):
     return []
 CASES += [dict(orig=0x028F20, new='w15c_CL_Disconnect', args=disconnect, n=300,
     out=PRINTOUT + LOGOUT + [(0x7847C0, 16, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785454, 12, 'bytes'), (0x784800, 4, 'bytes'), (0x551890, 4, 'bytes'), (0x551EF0, 8, 'bytes'), (0x3776DC, 4, 'bytes'), (0x377D00, 4, 'bytes')])]
+def clearframes(r, u):
+    u.mem_write(0x371CF0, I(r.choice([0, 4, 16, 64])))
+    for i in range(64): u.mem_write(0x74A2A0 + 0x1B60 * i + 0x1B20, I(r.randrange(10)) + bytes(32) + I(r.choice([0, SCRATCH + 0x50 * i])) + b'\x77' * 16)
+    u.mem_write(0x74A2A0 + 0x1B60 * 3 + 0x100, b'\x55' * 64)
+    patch_printf(u); patch_reglog(u, 0x22C609, 1)
+    return []
+def retry(r, u):
+    u.mem_write(0x784804, r.choice([b'\0', b'10.0.0.1:27015\0', b'239.1.1.1\0']))
+    u.mem_write(0x785788, I(r.randrange(2)))
+    patch_printf(u); jmp(u, 0x03B970, sym('w5_cbuf_log'))
+    return []
+from w4util import jmp
+CASES += [dict(orig=0x0290F0, new='CL_ClearFrames', args=clearframes, out=PRINTOUT + [(0x74A2A0, 0x1B60 * 64, 'bytes')], n=50),
+          dict(orig=0x029170, new='CL_Retry_f', args=retry, out=PRINTOUT, n=30)]
 # Patches of code (jumps to stubs) outlive difftest's reset (it restores only 0x36C000.. and SCRATCH): restore the original
 # code and the test image's text before each case, number patch_reglog's trampolines per case (after 128 they would
 # run into the transcript at 0x0C010000) and flush unicorn's translated blocks (stale after code is rewritten).
