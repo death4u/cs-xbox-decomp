@@ -1,0 +1,111 @@
+"""w32: host.c (Host_EndGame, Host_Error, SV_DropClient, Host_ClearClients, Host_ShutdownServer, CL_AddVoiceToDatagram)"""
+import struct
+from difftest import SCRATCH
+from w3lib import wr, logout, fake, cstr, sym
+from w8util import W8Stubs
+from w14util import Strs
+from w26util import printf_stub, PBUF_OUT
+CASES = []
+def stop(uc, rg, esp): uc.emu_stop()
+def longjmp(st):
+    st.add(0x22D498, ['s0', 's1'], fn=stop)
+FMTS = ['bad %s', 'error %d: %s', 'plain', 'x' * 1100 + '%s']
+def fmt(r, s):
+    return [s.add(r.choice(FMTS)), r.choice([5, -1]), s.add(r.choice(['abc', 'y' * 50]))]
+def _fmtargs(r, s, f):
+    return [s.add(f), r.randrange(-99, 99), s.add(r.choice(['abc', 'y' * 50]))]
+def _endgame(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.own(0x05C9D0, ['s0'], 'Host_ShutdownServer', fn=lambda uc, rg, esp: uc.mem_write(0x5EF7C0, struct.pack('<i', r.choice([0, 1]))))
+    st.add(0x0AC090, ['s0$', 's1$']).add(0x028F20, []).add(0x0644E0, []).add(0x03B970, ['edi$']).add(0x03BB50, [])
+    longjmp(st)
+    wr(u, 0x5EF7C0, 'i', r.choice([0, 1])); wr(u, 0x7812E0, 'i', r.choice([0, 1, 5])); wr(u, 0x785250, 'i', r.choice([-1, -1, 0, 3]))
+    wr(u, 0x6CE278, 'i', 7)
+    f = r.choice(['Host_EndGame %s', 'end %d %s', 'x' * 1100])
+    return [s.add(f), s.add('arg') if '%s' in f[:20] and '%d' not in f else r.randrange(100), s.add('second')]
+G = [(0x785250, 4, 'bytes'), (0x6CE278, 4, 'bytes'), (0x5EF7C0, 4, 'bytes'), logout(12)]
+CASES.append(dict(orig=0x05BC40, new='Host_EndGame', args=_endgame, out=G, n=80))
+def _error(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.own(0x05C9D0, ['s0'], 'Host_ShutdownServer')
+    st.add(0x0AC090, ['s0$']).add(0x028F20, []).add(0x0301B0, ['s0', 's1']); printf_stub(st, u, 0x040790)
+    longjmp(st)
+    wr(u, 0x5EF7C0, 'i', r.choice([0, 1])); wr(u, 0x7812E0, 'i', r.choice([0, 1, 5])); wr(u, 0x785250, 'i', r.choice([-1, 0, 3]))
+    wr(u, 0x551D84, 'i', r.choice([0, 0, 0, 1])); wr(u, 0x377DCC, 'f', r.choice([0.0, 1.0, -0.0, 2.0]))
+    for a in (0x6CE278, 0x6CE240, 0x6CE288): wr(u, a, 'i', 7)
+    f = r.choice(['Host_Error %s', 'x' * 1100])
+    return [s.add(f), s.add('arg')]
+CASES.append(dict(orig=0x05BD30, new='Host_Error', args=_error, out=G + [(0x551D84, 4, 'bytes'), (0x6CE240, 4, 'bytes'), (0x6CE288, 4, 'bytes'), PBUF_OUT], n=80))
+# ---- clients
+CL = SCRATCH + 0x100000
+MSG = SCRATCH + 0x70000
+FR = SCRATCH + 0x80000
+def clients(r, u, n):
+    u.mem_write(CL, bytes(r.randrange(256) for _ in range(64)) * (0x5010 * n // 64 + 1))
+    for i in range(n):
+        c = CL + 0x5010 * i
+        wr(u, c, 'iiii', r.choice([0, 1, 1]), r.choice([0, 1]), r.choice([0, 1]), r.choice([0, 1]))
+        wr(u, c + 0x2548, 'i', r.choice([0, 0, 1]))
+        wr(u, c + 0x7C, 'IHHIii', 0, 0, 0, MSG + 0x400 * i, 0x400, r.choice([0, 9, 0x3FF])); u.mem_write(MSG + 0x400 * i, b'\0' * 0x400)
+        wr(u, c + 0x40, 'f', r.uniform(0, 200)); wr(u, c + 0x24, 'i', r.choice([0, 0, 1, 3]))
+        wr(u, c + 0x4B9C, 'I', r.choice([0, SCRATCH + 0x9000]))
+        u.mem_write(c + 0x4D10, b'Player%d\0' % i)
+        wr(u, c + 0x3598, 'I', r.choice([0, FR + 0x2000 * i]))
+        wr(u, c + 0x4BA4, 'i', r.randrange(1, 50))
+    u.mem_write(FR, b'\x55' * 0x8000)
+    wr(u, 0x636CE4, 'I', CL); wr(u, 0x636CE8, 'i', n); wr(u, 0x636CEC, 'i', n)
+    wr(u, 0x6CE040, 'd', r.uniform(0, 300)); wr(u, 0x636D4C, 'i', 3); wr(u, 0x636D50, 'f', 12.5)
+def CLOUT(n): return [(CL, 0x5010 * n, 'bytes'), (MSG, 0x400 * n, 'bytes'), (0x636D4C, 8, 'bytes'), (0x6CDFEC, 4, 'bytes'), logout(0x40)]
+def dropstubs(st, u):
+    st.add(fake(1), ['s0']); wr(u, 0x5EF1E0, 'I', fake(1))
+    printf_stub(st, u, 0x0AC190)
+    st.add(0x0698D0, ['s0', 's1', 's2*1']).add(0x069630, ['esi']).add(0x03D500, ['s0', 's1']).add(0x09CAC0, ['s0', 'edi'])
+    st.add(0x0EF930, ['edx', 's0']).add(0x0956E0, ['s0'])
+def _drop(r, u):
+    s = Strs(u); st = W8Stubs(u); dropstubs(st, u); clients(r, u, 1)
+    return [CL, r.choice([0, 0, 1]), s.add(r.choice(['Kicked', 'Kicked!', 'Timed out %s', 'Kick'])), s.add('arg')]
+CASES.append(dict(orig=0x05C600, new='SV_DropClient', args=_drop, out=CLOUT(1) + [PBUF_OUT], n=150))
+def _clear(r, u):
+    st = W8Stubs(u); n = r.choice([0, 1, 3]); clients(r, u, n)
+    wr(u, 0x379970, 'i', r.choice([1, 3]))
+    st.add(0x095250, ['ebx']).add(0x0696A0, ['ebx'] + ['s%d' % k for k in range(9)]).add(0x03D500, ['s0', 's1']).add(0x0956E0, ['s0']).add(0x0951E0, [])
+    return [r.choice([0, 1])]
+CASES.append(dict(orig=0x05C7C0, new='Host_ClearClients', args=_clear, out=CLOUT(3) + [(FR, 0x8000, 'bytes')], n=60))
+def _ccs(r, u):
+    st = W8Stubs(u); n = r.choice([0, 1, 3]); clients(r, u, n)
+    st.add(0x03D500, ['s0', 's1']).add(0x0A7B80, ['edi']).add(0x0AC090, ['s0$'])
+    return []
+CASES.append(dict(orig=0x05CBB0, new='SV_ClearClientStates', args=_ccs, out=[logout(0x20)], n=20))
+def _shut(r, u):
+    st = W8Stubs(u); n = r.choice([0, 1, 3]); clients(r, u, n)
+    wr(u, 0x5EF7C0, 'i', r.choice([0, 1, 1, 1])); wr(u, 0x5EF7D0, 'd', r.uniform(0, 1000))
+    u.mem_write(0x5EF7D8, bytes(r.randrange(256) for _ in range(0x100)))
+    wr(u, 0x636CE0, 'i', r.choice([0, 1])); st.add(fake(2), []); wr(u, 0x5EF1F8, 'I', fake(2))
+    wr(u, 0x551E14, 'ii', r.choice([0, 1]), r.choice([0, 1]))
+    st.add(fake(3), ['s0'], retn=4).add(fake(4), ['s0'], retn=4); wr(u, 0x3210C0, 'II', fake(3), fake(4))
+    st.add(0x06BC20, ['ebx'])
+    st.own(0x05C600, ['s0', 's1', 's2$'], 'SV_DropClient')
+    st.add(0x028F20, []).add(0x0A06A0, []).add(0x07BC60, []).add(0x028D50, [])
+    st.own(0x05CBB0, [], 'SV_ClearClientStates').own(0x05C7C0, ['s0'], 'Host_ClearClients')
+    st.add(0x0956E0, ['s0']).add(0x0596E0, [])
+    printf_stub(st, u, 0x094090)
+    for i in range(1, 256):
+        wr(u, 0x620B10 + 0x10 * i, 'IIII', 0x11111111, (0x2222 if i < 40 else 0) if r.random() < 0.8 else 0x3333, 0x4444, 0x5555)
+    fs = SCRATCH + 0x3000; wr(u, fs, 'I', fs + 0x10)
+    for k in range(0x20): wr(u, fs + 0x10 + 4 * k, 'I', fake(16 + k))
+    st.add(fake(16 + 0x30 // 4), ['ecx', 's0'], retn=4); wr(u, 0x438C28, 'I', fs)
+    wr(u, 0x636D14, 'i', r.choice([0, 0x777]))
+    return [r.choice([0, 1])]
+CASES.append(dict(orig=0x05C9D0, new='Host_ShutdownServer', args=_shut,
+                  out=CLOUT(3) + [(0x5EF7C0, 0x46418, 'bytes'), (0x63B000, 4, 'bytes'), (0x620B10, 0x1004, 'bytes'), (0x636D14, 4, 'bytes'), PBUF_OUT], n=60))
+DG = SCRATCH + 0x60000
+def _voice(r, u):
+    st = W8Stubs(u)
+    wr(u, 0x7812E0, 'i', r.choice([5, 5, 5, 4])); wr(u, 0x5526F0, 'i', r.choice([1, 1, 0])); u.mem_write(0x5526B8, bytes([r.choice([0, 0, 0, 1])]))
+    size = r.choice([0, 1, 100, 300, 2000])
+    def gc(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; uc.mem_write(p, bytes(r.randrange(256) for _ in range(size))); return size
+    st.add(0x102440, ['s1', 's2'], fn=gc)
+    wr(u, 0x783808, 'IHHIii', 0, 0, 0, DG, 0x800, r.choice([0, 10, 1700, 2000])); u.mem_write(DG, b'\0' * 0x1000)
+    return [r.choice([0, 1])]
+CASES.append(dict(orig=0x05D120, new='CL_AddVoiceToDatagram', args=_voice, out=[(0x783808, 0x14, 'bytes'), (DG, 0x1000, 'bytes'), logout(4)], n=80))

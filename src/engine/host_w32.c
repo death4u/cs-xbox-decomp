@@ -1,0 +1,223 @@
+/* host_w32.c - host.c (agent w32): Host_EndGame / Host_Error, dropping clients and shutting the server down */
+#include "w32.h"
+
+/* 05BC40: Host_EndGame - ends the running game: back to the demo loop (host_enddemo) or to the console (host_abortserver) */
+void Host_EndGame(const char *message, ...)
+{
+    char string[1024];
+    int oldn;
+    __builtin_va_list ap;
+    __builtin_va_start(ap, message);
+    vsnprintf(string, sizeof string, message, ap);
+    __builtin_va_end(ap);
+    oldn = cls_demonum;
+    host_6CE278 = 1;
+    if (sv_active)
+        Host_ShutdownServer(0);
+    cls_demonum = oldn;
+    if (!cls_state)
+        Sys_Error("Host_EndGame: %s\n", string);
+    oldn = cls_demonum;
+    if (oldn != -1) {
+        CL_Disconnect();
+        if (sv_active)
+            Host_ShutdownServer(0);
+        cls_demonum = oldn;
+        Host_NextDemo();
+        HOST_LONGJMP(HOST_ENDDEMO);
+    }
+    host_6CE278 = 0;
+    CL_Disconnect();
+    Cbuf_AddText("cd stop\n");
+    Cbuf_Execute();
+    HOST_LONGJMP(HOST_ABORTSERVER);
+}
+
+/* 05BD30: Host_Error - an error the engine survives: drops the server and the connection, back to the console */
+void Host_Error(const char *error, ...)
+{
+    char string[1024];
+    __builtin_va_list ap;
+    if (host_inerror)
+        Sys_Error("Host_Error: recursively entered");
+    host_inerror = 1;
+    host_6CE278 = 0;
+    host_6CE240 = 0;
+    host_6CE288 = 0;
+    __builtin_va_start(ap, error);
+    vsnprintf(string, sizeof string, error, ap);
+    __builtin_va_end(ap);
+    if (!sv_active && developer.value != 0.0f)
+        CL_WriteMessageHistory(0, 0);
+    Con_Printf("Host_Error: %s\n", string);
+    if (sv_active)
+        Host_ShutdownServer(0);
+    if (!cls_state)
+        Sys_Error("Host_Error: %s\n", string);
+    CL_Disconnect();
+    cls_demonum = -1;
+    host_inerror = 0;
+    HOST_LONGJMP(HOST_ABORTSERVER);
+}
+
+/* 05C600: SV_DropClient - tells the client why (svc_disconnect), lets the game DLL know, clears the slot */
+void SV_DropClient(w26_client_t *cl_, qboolean crash, const char *fmt, ...)
+{
+    w32_client_t *cl = (w32_client_t *)cl_;
+    char string[1024];
+    byte final[20];
+    int i = 0;
+    __builtin_va_list ap;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(string, sizeof string, fmt, ap);
+    __builtin_va_end(ap);
+    if (!crash) {
+        if (!cl->fakeclient) {
+            *(byte *)SZ_GetSpace(&cl->netchan.message, 1) = 2;   /* svc_disconnect */
+            final[0] = 2;
+            i = 1;
+        }
+        if (cl->edict && cl->spawned)
+            gEntityInterface_ClientDisconnect(cl->edict);
+        Con_SafePrintf("Dropped %s from server\nReason:  %s\n", cl->name, string);
+        if (!cl->fakeclient)
+            Netchan_Transmit(&cl->netchan, i, final);
+    }
+    {
+        xreal connected = realtime - (xreal)cl->netchan.connect_time;
+        if (connected > 60.0) {
+            svs_num_sessions++;
+            svs_cumulative_sessiontime = (float)(svs_cumulative_sessiontime + connected);
+        }
+    }
+    Netchan_Clear(&cl->netchan);
+    cl->connection_started = realtime;
+    cl->active = 0;
+    cl->connected = 0;
+    cl->hasusrmsgs = 0;
+    cl->fakeclient = 0;
+    cl->spawned = 0;
+    cl->fully_connected = 0;
+    cl->name[0] = 0;
+    cl->proxy = 0;
+    COM_ClearCustomizationList(cl->customdata, 0);
+    cl->edict = NULL;
+    memset(cl->userinfo, 0, sizeof cl->userinfo);
+    memset(cl->physinfo, 0, sizeof cl->physinfo);
+    SV_FullClientUpdate(cl, &sv_reliable_datagram);
+    GameSession_DropPlayer(cl->userid, Q_strcmp_w26(string, "Kicked") == 0);
+    SV_ClearFrames(&cl->frames);
+}
+
+/* 05C7C0: Host_ClearClients - resets the clients' frames and channels (keeping the address); unless bFramesOnly,
+ * frees the frames and clears every client slot */
+void Host_ClearClients(qboolean bFramesOnly)
+{
+    int i, j;
+    w32_client_t *cl;
+    w32_netadr_t save;
+    W32_HOST_CLIENT = W32_CL(0);
+    for (i = 0; i < svs_maxclients; i++, W32_HOST_CLIENT++) {
+        cl = W32_HOST_CLIENT;
+        if (cl->frames) {
+            for (j = 0; j < SV_UPDATE_BACKUP; j++) {
+                byte *frame = W32_HOST_CLIENT->frames + j * CLIENT_FRAME_SIZE;
+                SV_ClearPacketEntities(frame);
+                *(double *)frame = 0.0;            /* senttime */
+                *(float *)(frame + 8) = -1.0f;     /* ping_time */
+            }
+            cl = W32_HOST_CLIENT;
+        }
+        if (cl->netchan.remote_address.type) {
+            save = cl->netchan.remote_address;
+            memset(&cl->netchan, 0, sizeof cl->netchan);   /* netchan_t: 0x2520 bytes */
+            Netchan_Setup(&W32_HOST_CLIENT->netchan, 1, save, W32_HOST_CLIENT - W32_CL(0), &host_client, SV_GetFragmentSize);
+        }
+        COM_ClearCustomizationList(W32_HOST_CLIENT->customdata, 0);
+    }
+    if (!bFramesOnly) {
+        W32_HOST_CLIENT = W32_CL(0);
+        for (i = 0; i < svs_maxclientslimit; i++, W32_HOST_CLIENT++)
+            SV_ClearFrames(&W32_HOST_CLIENT->frames);
+        memset(svs_clients, 0, svs_maxclientslimit * sizeof(w32_client_t));
+        SV_AllocClientFrames();
+    }
+}
+
+/* 05C9D0: Host_ShutdownServer - drops every client and clears the server state */
+void Host_ShutdownServer(int crash)
+{
+    int i;
+    w32_event_t *ev;
+    if (!sv_active)
+        return;
+    gGlobalVariables.time = (float)sv_time;
+    if (svs_dll_initialized)
+        gEntityInterface_ServerDeactivate();
+    sv_active = 0;
+    if (g_netThreaded && net_thread_initialized)
+        W32_ENTER_CS(&g_netCritSec);
+    NET_ClearLagData(&g_netLagData[0]);
+    NET_ClearLagData(&g_netLagData[1]);
+    if (g_netThreaded && net_thread_initialized)
+        W32_LEAVE_CS(&g_netCritSec);
+    W32_HOST_CLIENT = W32_CL(0);
+    for (i = 0; i < svs_maxclients; i++, W32_HOST_CLIENT++) {
+        if (W32_HOST_CLIENT->active || W32_HOST_CLIENT->connected)
+            SV_DropClient((w26_client_t *)W32_HOST_CLIENT, crash, "Server shutting down");
+    }
+    CL_Disconnect();
+    SV_ClearEntities();
+    for (ev = &sv_event_precache[1]; ev < &sv_event_precache[256] && ev->filename; ev++) {   /* SV_ClearCaches */
+        ev->filename = NULL;
+        ev->pszScript = NULL;
+    }
+    FreeAllEntPrivateData();
+    memset(&sv_active, 0, SV_SIZEOF_SERVER);   /* sv */
+    CL_ClearClientState();
+    SV_ClearClientStates();
+    Host_ClearClients(0);
+    W32_HOST_CLIENT = W32_CL(0);
+    for (i = 0; i < svs_maxclientslimit; i++, W32_HOST_CLIENT++)
+        SV_ClearFrames(&W32_HOST_CLIENT->frames);
+    memset(svs_clients, 0, svs_maxclientslimit * sizeof(w32_client_t));
+    HPAK_FlushHostQueue();
+    Log_Printf("Server shutdown\n");
+    if (svs_log_file) {   /* Log_Close */
+        Log_Printf("Log file closed\n");
+        FS26(Close, svs_log_file);
+    }
+    svs_log_file = 0;
+}
+
+/* 05CBB0: SV_ClearClientStates - every client's customizations and resource lists */
+void SV_ClearClientStates(void)
+{
+    int i;
+    w32_client_t *cl = W32_CL(0);
+    for (i = 0; i < svs_maxclients; i++, cl++) {
+        COM_ClearCustomizationList(cl->customdata, 0);
+        if (!cl)   /* SV_ClearResourceLists, inlined */
+            Sys_Error("SV_ClearResourceLists with NULL client!");
+        SV_ClearResourceList(cl->resourcesneeded);
+        SV_ClearResourceList(cl->resourcesonhand);
+    }
+}
+
+/* 05D120: CL_AddVoiceToDatagram - the compressed microphone data as clc_voicedata in cls.datagram */
+void CL_AddVoiceToDatagram(int bFinal)
+{
+    char data[2048];
+    int size;
+    byte *p;
+    if (cls_state != 5 || !g_bVoiceRecording || g_bInTweakMode)
+        return;
+    size = Voice_GetCompressedData(data, sizeof data, bFinal);
+    if (size && cls_datagram.cursize + size + 3 < cls_datagram.maxsize) {
+        *(byte *)SZ_GetSpace(&cls_datagram, 1) = 8;   /* clc_voicedata */
+        p = SZ_GetSpace(&cls_datagram, 2);
+        p[0] = (byte)(short)size;
+        p[1] = (byte)((short)size >> 8);
+        Q_memcpy(SZ_GetSpace(&cls_datagram, size), data, size);
+    }
+}
