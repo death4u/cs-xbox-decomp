@@ -24,7 +24,43 @@ void Netchan_UpdateProgress(void *chan);    /* 06B1B0 (edi = chan) */
 void CL_ParseServerMessage(int normal_message);   /* 030260 */
 void CL_ProcessFile(int successful_download, const char *filename);   /* 0285F0 */
 void CL_25BF0(void);                        /* 025BF0 */
-void CL_67E60(void);                        /* 067E60 */
+
+/* net_chan.c: netchan_t by offset (cls.netchan 7812E8; a server client's at client_t +20) */
+typedef struct w18_fragbuf_s {
+    struct w18_fragbuf_s *next;             /* +00 */
+    int bufferid;                           /* +04 (low 16 bits: the count of the set) */
+    byte _x08[8];
+    byte *frag_message_data;                /* +10 frag_message.data */
+} w18_fragbuf_t;
+#define NETCHAN_FRAGBUFS(chan)      ((w18_fragbuf_t **)((byte *)(chan) + 0x1FBC))   /* [2] */
+#define NETCHAN_FRAGBUFCOUNT(chan)  ((int *)((byte *)(chan) + 0x1FC4))             /* [2] */
+#define NETCHAN_INCOMINGBUFS(chan)  ((w18_fragbuf_t **)((byte *)(chan) + 0x1FD4))   /* [2] */
+#define NETCHAN_INCOMINGREADY(chan) ((int *)((byte *)(chan) + 0x1FDC))             /* [2] */
+#define FRAG_FILE_STREAM 1
+GLOBAL(cvar_t, scr_downloading);            /* 3776D0 */
+GLOBAL(cvar_t, net_drawslider);             /* 3786C0 */
+GLOBAL(char, gDownloadFile[256]);           /* 6CA620 */
+
+/* net_api.c: the outstanding NetAPI requests */
+typedef struct w18_net_response_s {
+    int error, context, type;
+    netadr_t remote_address;                /* +0C */
+    double ping;                            /* +20 */
+    void *response;                         /* +28 */
+} w18_net_response_t;
+typedef struct w18_net_request_s {
+    struct w18_net_request_s *next;         /* +00 */
+    int context, request;                   /* +04, +08 */
+    int _x0C;
+    double timesent;                        /* +10 */
+    double timeout;                         /* +18 */
+    netadr_t remote_address;                /* +20 */
+    void (*response)(w18_net_response_t *r);  /* +34 */
+} w18_net_request_t;
+GLOBAL(w18_net_request_t *, g_netapi_requests);   /* 551E0C */
+void NetAPI_TimeoutRequest(w18_net_request_t *p);  /* 067DA0 */
+void NetAPI_CheckTimeouts(void);            /* 067E60 */
+void free(void *p);                         /* 22C609 */
 void CL_Disconnect(void);                   /* 028F20 */
 void CL_ReadPackets(void);                  /* 028A40 */
 #endif

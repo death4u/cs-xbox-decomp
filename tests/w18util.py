@@ -11,10 +11,14 @@ REGS = dict(eax=0, ecx=1, edx=2, ebx=3, esp=4, ebp=5, esi=6, edi=7)
 _slots = {}
 P = lambda v: struct.pack('<I', v & 0xFFFFFFFF)
 _saved = {}
+def _flush(u, a):
+    # Unicorn keeps translated blocks of patched code: drop them, or a restored function still runs as its stub
+    try: u.ctl_remove_cache(a & ~0xFFF, (a & ~0xFFF) + 0x2000)
+    except Exception: pass
 def clear_trace(u):
     """clears the transcript and undoes every stub (code patches outlive difftest's reset: a stubbed C function
     would stay a stub in later cases).  Call it first in every w18 test setup."""
-    for a, b in _saved.items(): u.mem_write(a, b)
+    for a, b in _saved.items(): u.mem_write(a, b); _flush(u, a)
     u.mem_write(TBASE, b'\0' * TSIZE); u.mem_write(TLEN, b'\0' * 4); u.mem_write(CNT, b'\0' * 0x1000)
 def _put():   # [TBASE + len] = eax; len += 4 (ecx preserved)
     return b'\x51\x8b\x0d' + P(TLEN) + b'\x89\x81' + P(TBASE) + b'\x83\x05' + P(TLEN) + b'\x04\x59'
@@ -45,13 +49,13 @@ def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
     rets = list(rets) + [rets[-1]] * (64 - len(rets))
     u.mem_write(TAB + 0x100 * k, b''.join(P(v) for v in rets[:64]))
     if addr not in _saved: _saved[addr] = bytes(u.mem_read(addr, 5))
-    u.mem_write(CODE + 0x400 * k, c); jmp(u, addr, CODE + 0x400 * k)
+    u.mem_write(CODE + 0x400 * k, c); jmp(u, addr, CODE + 0x400 * k); _flush(u, addr); _flush(u, CODE + 0x400 * k)
 def fld1(u, addr):
     """a st0-returning original -> fld1; ret (Sys_FloatTime)"""
     u.mem_write(addr, b'\xd9\xe8\xc3')
-def stubc(u, addr, name, id, logs=(), rets=(0,), pops=0, fpu=None):
+def stubc(u, addr, name, id, logs=(), rets=(0,), pops=0, fpu=None, clogs=None):
     """stub the original at addr and w18's C of it (symbol name), for callers whose C calls w18's own function"""
     stub(u, addr, id, logs, rets, pops, fpu)
     try: s = sym(name)
     except KeyError: return
-    stub(u, s, id, logs, rets, 0, fpu)
+    stub(u, s, id, logs if clogs is None else clogs, rets, 0, fpu)   # clogs: the C's (cdecl) view of register arguments

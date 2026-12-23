@@ -60,5 +60,5 @@ void CL_ReadPackets(void)
     if (cl_shownet.value != 0.0f)
         Con_Printf("\n");
     Netchan_UpdateProgress(cls_netchan);
-    CL_67E60();
+    NetAPI_CheckTimeouts();
 }

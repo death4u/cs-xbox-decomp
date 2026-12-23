@@ -25,11 +25,72 @@ def readpackets(r, u):
     stub(u, 0x06B520, 5, ['s0', 's1', 's4'], [SCRATCH + 0x300])
     stub(u, 0x06A2C0, 6, ['s0'], [r.randrange(2) for _ in range(30)])
     stub(u, 0x030260, 7, ['s0', 'm:0x748404', 'm:0x7812E0'])
-    stub(u, 0x025BF0, 8); stub(u, 0x06B190, 9, ['ecx'], [r.randrange(2)])
+    stub(u, 0x025BF0, 8); stubc(u, 0x06B190, 'Netchan_IncomingReady', 9, ['ecx'], [r.randrange(2)], clogs=['s0'])
     stub(u, 0x06AD60, 10, ['s0'], [r.randrange(2)]); stub(u, 0x06AE40, 11, ['s0'], [r.randrange(2)])
-    stub(u, 0x0285F0, 12, ['s0', 's1']); stub(u, 0x028F20, 13); stub(u, 0x06B1B0, 14, ['edi']); stub(u, 0x067E60, 15)
+    stub(u, 0x0285F0, 12, ['s0', 's1']); stub(u, 0x028F20, 13); stubc(u, 0x06B1B0, 'Netchan_UpdateProgress', 14, ['edi'], clogs=['s0']); stubc(u, 0x067E60, 'NetAPI_CheckTimeouts', 15)
     u.mem_write(0x748404, I(7)); u.mem_write(0x748524, I(1))
     return []
 CASES = [
     dict(orig=0x028A40, new='CL_ReadPackets', args=readpackets, out=TRACEOUT + PRINTOUT + [(0x7812E0, 4, 'bytes'), (0x74A290, 16, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes')], n=1000),
+]
+from w4util import patch_heap
+REQ = SCRATCH + 0x1000
+def checktimeouts(r, u):
+    clear_trace(u)
+    n = r.randrange(0, 6); rt = r.uniform(0, 1000); u.mem_write(0x6CE040, D(rt))
+    for i in range(n):
+        p = REQ + 0x40 * i
+        u.mem_write(p, I(REQ + 0x40 * (i + 1) if i + 1 < n else 0, r.randrange(100), r.randrange(5), 0)
+                    + D(rt - r.uniform(0, 10), r.choice([1.0, 5.0, 20.0])) + adr(r) + I(r.choice([0, 1])))   # callback: 0 or (set below) the logger
+    u.mem_write(0x551E0C, I(REQ if n else 0))
+    stub(u, 0x22C609, 2, ['s0'])
+    return []
+def timeoutreq(r, u):
+    clear_trace(u)
+    rt = r.uniform(0, 1000); u.mem_write(0x6CE040, D(rt))
+    u.mem_write(REQ, I(0, r.randrange(100), r.randrange(5), 0) + D(rt - r.uniform(0, 10), 1.0) + adr(r) + I(r.choice([0, 0x0C0BF000])))
+    return [REQ]
+def resp_log(u):
+    # callback: copies the 0x30-byte response to SCRATCH+0x2000
+    code = b'\x56\x57\x8b\x74\x24\x0c\xbf' + struct.pack('<I', SCRATCH + 0x2000) + b'\xb9\x0c\x00\x00\x00\xf3\xa5\x5f\x5e\xc3'
+    u.mem_write(0x0C0BF000, code)
+def timeoutreq2(r, u):
+    a = timeoutreq(r, u); resp_log(u); return a
+def checktimeouts2(r, u):
+    a = checktimeouts(r, u); resp_log(u)
+    for i in range(6):
+        p = REQ + 0x40 * i + 0x34
+        if struct.unpack('<I', bytes(u.mem_read(p, 4)))[0]: u.mem_write(p, I(0x0C0BF000))
+    stubc(u, 0x067DA0, 'NetAPI_TimeoutRequest', 3, ['s0'])
+    return a
+CASES += [
+    dict(orig=0x067DA0, new='NetAPI_TimeoutRequest', args=timeoutreq2, out=[(SCRATCH + 0x2000, 0x30, 'bytes')], n=200),
+    dict(orig=0x067E60, new='NetAPI_CheckTimeouts', args=checktimeouts2, out=TRACEOUT + [(0x551E0C, 4, 'bytes'), (REQ, 0x180, 'bytes')], n=500),
+]
+CHAN = SCRATCH + 0x4000
+FRAGS = SCRATCH + 0x8000
+def chan_frags(r, u):
+    u.mem_write(CHAN + 0x1FBC, b'\0' * 0x28); k = 0
+    for i in range(2):
+        if r.random() < 0.6:
+            n = r.randrange(1, 5); tot = r.choice([0, n, n + 3, 10])
+            for j in range(n):
+                p = FRAGS + 0x100 * k; k += 1
+                nxt = FRAGS + 0x100 * k if j + 1 < n else 0
+                name = r.choice([b'maps/de_dust.bsp', b'!ModuleC.dll', b'', b'x' * 200, b'sound/a.wav'])
+                u.mem_write(p, I(nxt, (r.randrange(1, 9) << 16) | tot, 0, 0, p + 0x20) + name + b'\0')
+            u.mem_write(CHAN + 0x1FD4 + 4 * i, I(FRAGS + 0x100 * (k - n)))
+        elif r.random() < 0.6:
+            p = FRAGS + 0x100 * k; k += 1
+            u.mem_write(p, I(0, r.randrange(0, 20)))
+            u.mem_write(CHAN + 0x1FBC + 4 * i, I(p)); u.mem_write(CHAN + 0x1FC4 + 4 * i, I(r.choice([0, 7, 20])))
+    u.mem_write(CHAN + 0x1FDC, I(r.choice([0, 0, 1]), r.choice([0, 0, 1])))
+def progress(r, u):
+    clear_trace(u); chan_frags(r, u)
+    cvar(u, 0x3786C0, r.choice([0.0, 1.0])); cvar(u, 0x3776D0, 5.0)
+    u.mem_write(0x6CA620, b'junk' * 64)
+    return [CHAN]
+CASES += [
+    dict(orig=0x06B190, new='Netchan_IncomingReady', args=lambda r, u: (clear_trace(u), chan_frags(r, u), [CHAN])[2], orig_regs={'ecx': 0}, ret='eax', n=100),
+    dict(orig=0x06B1B0, new='Netchan_UpdateProgress', args=progress, orig_regs={'edi': 0}, out=[(0x3776DC, 4, 'bytes'), (0x6CA620, 256, 'bytes')], n=1000),
 ]

@@ -72,10 +72,11 @@ CASES += [
     dict(orig=0x0A1D20, new='SV_Frame', args=svframe, out=TRACEOUT + [(0x5EF7D0, 16, 'bytes'), (0x551F70, 8, 'bytes'), (0x63B004, 4, 'bytes')], n=300),
 ]
 from w11util import set_msg
+from w4util import patch_heap
 def idlepkt(r, u):
-    clear_trace(u)
+    clear_trace(u); patch_heap(u)   # Cmd_TokenizeString allocates its argv copies
     s = r.choice([b'getchallenge', b'getchallenge x', b'getchallengex', b'challenge 1 2', b'CHALLENGEabc', b'challeng', b'rcon pw status', b'rcon', b'rconx', b'r', b'', b'info'])
     set_msg(u, b'\xff\xff\xff\xff' + s + r.choice([b'\n', b'\0']), bitreading=False)
-    stub(u, 0x099D90, 1); stub(u, 0x09A150, 2); stub(u, 0x09BBC0, 3, ['edi'])
+    stub(u, 0x099D90, 1); stub(u, 0x09A150, 2); stub(u, 0x09BBC0, 3, ['edi']); stub(u, 0x0AC240, 9, [], [0], fpu='fld1')
     return []
 CASES += [dict(orig=0x0A1B00, new='SV_ConnectionlessPacketIdle', args=idlepkt, out=TRACEOUT + [(0x748404, 4, 'bytes'), (0x4253E8, 4, 'bytes')], n=300)]

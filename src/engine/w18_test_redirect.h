@@ -3,6 +3,10 @@
 #undef CL_ReadPackets
 #undef Host_FilterTime
 #undef Host_Speeds
+#undef NetAPI_CheckTimeouts
+#undef NetAPI_TimeoutRequest
+#undef Netchan_IncomingReady
+#undef Netchan_UpdateProgress
 #undef SV_CheckCmdTimes
 #undef SV_CheckTimeouts
 #undef SV_ConnectionlessPacketIdle
@@ -11,10 +15,6 @@
 #undef SV_ReadPackets
 #undef SV_ReadPacketsIdle
 #undef SV_SendBan
-#undef Netchan_IncomingReady
-#define Netchan_IncomingReady w18o_Netchan_IncomingReady
-#undef Netchan_UpdateProgress
-#define Netchan_UpdateProgress w18o_Netchan_UpdateProgress
 #undef Q_memcpy
 #define Q_memcpy w18o_Q_memcpy
 #undef NET_SendPacket
@@ -41,8 +41,8 @@
 #define CL_ProcessFile w18o_CL_ProcessFile
 #undef CL_25BF0
 #define CL_25BF0 w18o_CL_25BF0
-#undef CL_67E60
-#define CL_67E60 w18o_CL_67E60
+#undef free
+#define free w18o_free
 #undef CL_Disconnect
 #define CL_Disconnect w18o_CL_Disconnect
 #undef GameSession_HasPlayerName

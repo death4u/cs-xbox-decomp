@@ -19,7 +19,7 @@ T = [
 C = [
     ('CL_GetDemoMessage', 0x022940), ('CL_ConnectionlessPacket', 0x027CE0), ('NET_CompareAdr', 0x06B3C0),
     ('NET_AdrToString', 0x06B520), ('CL_ParseServerMessage', 0x030260), ('CL_ProcessFile', 0x0285F0),
-    ('CL_25BF0', 0x025BF0), ('CL_67E60', 0x067E60), ('CL_Disconnect', 0x028F20),
+    ('CL_25BF0', 0x025BF0), ('NetAPI_CheckTimeouts', 0x067E60), ('NetAPI_TimeoutRequest', 0x067DA0), ('free', 0x22C609), ('CL_Disconnect', 0x028F20),
     ('GameSession_HasPlayerName', 0x0EFD80), ('SV_BroadcastPrintf', 0x05C460), ('SV_DropClient', 0x05C600),
     ('Q_snprintf', 0x22CB64), ('SZ_GetSpace', 0x03ECE0),
     ('MSG_ReadLong', 0x03E9F0), ('MSG_ReadStringLine', 0x03EB10), ('SVC_GetChallenge', 0x099D90), ('SVC_Challenge_9A150', 0x09A150),

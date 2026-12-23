@@ -16,3 +16,6 @@ cls_netchan_last_received = 0x781304;
 cls_netchan_incomingfilename = 0x7832CC;
 cl_timeout = 0x371A3C;
 cl_shownet = 0x371A50;
+scr_downloading = 0x3776D0;
+gDownloadFile = 0x6CA620;
+g_netapi_requests = 0x551E0C;
