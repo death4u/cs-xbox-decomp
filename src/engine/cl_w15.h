@@ -203,6 +203,32 @@ typedef void (FS_THISCALL *fs_strfn_t)(IFileSystem *fs, const char *s);
 #define FS_ExitGame() ((fs_strfn_t)((void *const *)g_pFileSystem->vtbl)[0x98 / 4])(g_pFileSystem, "ExitGame")
 GLOBAL(char, cls_servername[260]);       /* 784804 */
 void CL_ClearFrames(void);
+int sscanf(const char *s, const char *fmt, ...);
+/* memcmp as the compiler inlines it (repe cmpsb): equal or not */
+static inline int Q_memeqInline(const void *a, const void *b, int n)
+{
+    const byte *p = a, *q = b;
+    while (n--)
+        if (*p++ != *q++)
+            return 0;
+    return 1;
+}
+GLOBAL(char, cl_levelname[40]);           /* 778A34 */
+GLOBAL(int, host_6CE240);                 /* 6CE240: zeroed when the level starts */
+GLOBAL(int, host_6CE278);                 /* 6CE278 */
+GLOBAL(int, host_6CE288);                 /* 6CE288 */
+typedef struct { void **vtbl; } xobject_t;
+GLOBAL(xobject_t *, g_pFileSystemXboxObj);/* 438C2C (startup_w8.h: g_pFileSystemXbox) */
+typedef void (FS_THISCALL *fs_voidfn_t)(IFileSystem *fs);
+typedef void (FS_THISCALL *xobj_voidfn_t)(xobject_t *o);
+void S_LoadMapAmbience(const char *mapname); /* 0BEE90: the map's 4-channel ambience ("4ch_amb_%s.wav") */
+void CL_SignonReply(void);
+typedef struct { unsigned int buf[4]; unsigned int bits[2]; byte in[64]; } MD5Context_t;
+void MD5Update(MD5Context_t *ctx, const byte *data, unsigned int len); /* 041220 */
+void MD5Final(byte digest[16], MD5Context_t *ctx); /* 041320 (eax = digest, ebx = ctx) */
+char *MD5_Print(byte hash[16]);           /* 041E30 (ebx = hash) */
+GLOBAL(char, cl_hashedcdkey[256]);        /* 3AEA88 */
+char *CL_GetCDKeyHash(void);
 void CL_Retry_f(void);
 GLOBAL(void *, cl_551EF4);                /* 551EF4: freed on disconnect */
 GLOBAL(int, cl_551EF0);                   /* 551EF0 */

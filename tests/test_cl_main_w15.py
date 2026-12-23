@@ -277,6 +277,16 @@ def retry(r, u):
 from w4util import jmp
 CASES += [dict(orig=0x0290F0, new='CL_ClearFrames', args=clearframes, out=PRINTOUT + [(0x74A2A0, 0x1B60 * 64, 'bytes')], n=50),
           dict(orig=0x029170, new='CL_Retry_f', args=retry, out=PRINTOUT, n=30)]
+def signon(r, u):
+    u.mem_write(0x784800, I(r.choice([0, 1, 2, 2, 3])))
+    u.mem_write(0x778A34, r.choice([b'maps/de_dust.bsp\0', b'maps/x.bsp\0', b'maps/a.bs\0', b'maps/cs_italy.bspx\0']))   # (a name sscanf does not match leaves the buffer uninitialized)
+    u.mem_write(0x6CE240, I(1)); u.mem_write(0x6CE278, I(2)); u.mem_write(0x6CE288, I(3))
+    u.mem_write(0x781344, I(0, 0, SCRATCH + 0x6000, 64, r.randrange(50)))
+    u.mem_write(0x438C28, I(sym('w15_test_fs2'), sym('w15_test_fs2')))
+    ret_imm(u, 0x03F160, r.randrange(2))
+    clear_log(u); stub(u, 0x0BEE90, 'w15_strlog')
+    return []
+CASES += [dict(orig=0x029F20, new='CL_SignonReply', args=signon, out=LOGOUT + [(0x6CE240, 0x50, 'bytes'), (0x781344, 20, 'bytes'), (SCRATCH + 0x6000, 64, 'bytes')], n=100)]
 # Patches of code (jumps to stubs) outlive difftest's reset (it restores only 0x36C000.. and SCRATCH): restore the original
 # code and the test image's text before each case, number patch_reglog's trampolines per case (after 128 they would
 # run into the transcript at 0x0C010000) and flush unicorn's translated blocks (stale after code is rewritten).

@@ -3,6 +3,7 @@
 #undef CL_AddCustomization
 #undef CL_ClearClientState
 #undef CL_ClearEventPrecache
+#undef CL_ClearFrames
 #undef CL_ClearState
 #undef CL_ClientDllConnectionless
 #undef CL_Commentator_f
@@ -10,6 +11,7 @@
 #undef CL_ConnectionlessPacket
 #undef CL_Disconnect
 #undef CL_Disconnect_f
+#undef CL_GetCDKeyHash
 #undef CL_Listen_f
 #undef CL_MoveToOnHandList
 #undef CL_ParseConnectionAccepted
@@ -19,8 +21,10 @@
 #undef CL_ParseServerList
 #undef CL_ParseUserList
 #undef CL_PrecacheResources
+#undef CL_Retry_f
 #undef CL_SendCvarValue
 #undef CL_SendRcon
+#undef CL_SignonReply
 #define NET_SendPacket w15o_NET_SendPacket
 #define NET_StringToAdr w15o_NET_StringToAdr
 #define Cmd_TokenizeString w15o_Cmd_TokenizeString
@@ -34,7 +38,12 @@
 #define CL_AddToResourceList w15o_CL_AddToResourceList
 #define S_StopAllSounds w15o_S_StopAllSounds
 #define Netchan_Clear w15o_Netchan_Clear
+#define MD5Final w15o_MD5Final
+#define MD5_Print w15o_MD5_Print
 #define Auth_ClearState w15o_Auth_ClearState
+#define MD5Update w15o_MD5Update
+#define sscanf w15o_sscanf
+#define S_LoadMapAmbience w15o_S_LoadMapAmbience
 #define CL_Stop_f w15o_CL_Stop_f
 #define Netchan_Transmit w15o_Netchan_Transmit
 #define CL_OnDisconnect w15o_CL_OnDisconnect

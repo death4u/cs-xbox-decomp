@@ -40,3 +40,9 @@ static void fs_bad(void) { for (;;) __asm__ volatile("hlt"); }
 static void *fs_vtbl[64] = {
     [0 ... 63] = (void *)fs_bad, [0x98 / 4] = (void *)fs_strlog };
 void *w15_test_fs[1] = { fs_vtbl };
+static void __attribute__((thiscall)) fs_void_a0(void *self) { put32('a'); put32((unsigned)self); }
+static void __attribute__((thiscall)) fs_str_9c(void *self, const char *s) { put32('9'); while (*s) put(s++, 1); put32(0); }
+static void *fs2_vtbl[64] = { [0 ... 63] = (void *)fs_bad, [0xA0 / 4] = (void *)fs_void_a0, [0x9C / 4] = (void *)fs_str_9c, [3] = (void *)fs_void_a0 };
+void *w15_test_fs2[1] = { fs2_vtbl };
+/* cdecl one string argument: logged */
+void w15_strlog(const char *s) { put32('s'); while (*s) put(s++, 1); put32(0); }

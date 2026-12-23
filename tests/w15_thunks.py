@@ -20,9 +20,11 @@ T = [
     ('CL_AddToResourceList', 0x02D490, ['eax', 'ecx'], False),
     ('S_StopAllSounds', 0x106380, ['ebx'], False),
     ('Netchan_Clear', 0x069630, ['esi'], False),
+    ('MD5Final', 0x041320, ['eax', 'ebx'], False),
+    ('MD5_Print', 0x041E30, ['ebx'], False),
     ('Auth_ClearState', 0x0B6ED0, ['ebx'], False),
 ]
-CDECL = ['CL_Stop_f', 'Netchan_Transmit', 'CL_OnDisconnect', 'COM_ClearCustomizationList', 'Host_ClearMemory', 'CL_TempEntInit', 'free', 'COM_CreateCustomization', 'sprintf', 'Host_ShutdownServer', 'MSG_ReadStringLine', 'MSG_ReadByte', 'COM_ExplainDisconnection', 'Auth_Init', 'NET_ServerBrowserPacket', 'CL_Packet_N', 'CL_SendConnectPacket', 'CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
+CDECL = ['MD5Update', 'sscanf', 'S_LoadMapAmbience', 'CL_Stop_f', 'Netchan_Transmit', 'CL_OnDisconnect', 'COM_ClearCustomizationList', 'Host_ClearMemory', 'CL_TempEntInit', 'free', 'COM_CreateCustomization', 'sprintf', 'Host_ShutdownServer', 'MSG_ReadStringLine', 'MSG_ReadByte', 'COM_ExplainDisconnection', 'Auth_Init', 'NET_ServerBrowserPacket', 'CL_Packet_N', 'CL_SendConnectPacket', 'CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w15.c', 'w') as f:

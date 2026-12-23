@@ -682,6 +682,60 @@ void CL_Retry_f(void)
     Con_Printf("Commencing connection retry to %s\n", cls_servername);
 }
 
+/* 029220: CL_GetCDKeyHash (untested: it hashes 64 bytes of uninitialized stack, the Xbox has no CD key to put there) -
+ * the MD5 of the key buffer as hex */
+char *CL_GetCDKeyHash(void)
+{
+    MD5Context_t ctx;
+    byte digest[16];
+    char key[65];
+
+    key[64] = 0;
+    Q_memset(&ctx, 0, sizeof(ctx));
+    Q_memset(digest, 0, sizeof(digest));
+    ctx.buf[0] = 0x67452301;              /* MD5Init */
+    ctx.buf[1] = 0xEFCDAB89;
+    ctx.buf[2] = 0x98BADCFE;
+    ctx.buf[3] = 0x10325476;
+    ctx.bits[0] = 0;
+    ctx.bits[1] = 0;
+    MD5Update(&ctx, (byte *)key, 64);
+    MD5Final(digest, &ctx);
+    Q_memset(cl_hashedcdkey, 0, sizeof(cl_hashedcdkey));
+    Q_strncpyInline(cl_hashedcdkey, MD5_Print(digest), 255);
+    cl_hashedcdkey[255] = 0;
+    return cl_hashedcdkey;
+}
+
+/* 029F20: CL_SignonReply - the next signon step: 1 asks for the entities, 2 tells the file systems and the sound
+ * which map is up */
+void CL_SignonReply(void)
+{
+    char mapname[256];
+    int len;
+
+    switch (cls_signon) {
+    case 1:
+        MSG_WriteByteInline(&cls_netchan_message, clc_stringcmd);
+        MSG_WriteString(&cls_netchan_message, "sendents");
+        break;
+    case 2:
+        host_6CE278 = 0;
+        host_6CE240 = 0;
+        host_6CE288 = 0;
+        sscanf(cl_levelname, "maps/%s.bsp", mapname);
+        len = Q_strlenInline(mapname);
+        if (len > 4 && Q_memeqInline(mapname + len - 4, ".bsp", 5))
+            mapname[len - 4] = 0;
+        if (COM_CheckParm("-steam"))
+            ((fs_voidfn_t)((void *const *)g_pFileSystem->vtbl)[0xA0 / 4])(g_pFileSystem);
+        ((fs_strfn_t)((void *const *)g_pFileSystem->vtbl)[0x9C / 4])(g_pFileSystem, mapname);
+        ((xobj_voidfn_t)g_pFileSystemXboxObj->vtbl[3])(g_pFileSystemXboxObj);
+        S_LoadMapAmbience(mapname);
+        break;
+    }
+}
+
 #ifdef DECOMP_TEST
 /* tests of other modules map the name CL_Disconnect to the original (globals_w5.ld) */
 #undef CL_Disconnect
