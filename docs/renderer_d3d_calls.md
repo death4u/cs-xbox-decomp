@@ -338,3 +338,23 @@ R_StudioGlowShell moves the chrome origin (g_chromeorigin 4C7138) for the glow-s
 Not done yet in this range: glTexImage2D 0728A0 (creates a linear or swizzled D3D texture with XMemAlloc and the XGraphics
 swizzle / compress library, with per-name colour processing 0C3650 / 0C34F0 / 0C35A0 for .bmp / models / lightmaps), the
 context creation 0720E0 and the qgl setup 073290.
+
+Agent w48 (engine client studio renderer, src/engine/r_studio_w48.c / r_sdraw_w48.c: R_StudioSetUpTransform .. R_StudioDrawModelEngine):
+no qgl calls and no direct D3D in any of these. They go only through the triangle API and GL_Bind:
+
+| member / call | implementation | used by / for |
+|---|---|---|
+| SpriteTexture | 093E30 | R_StudioDrawHulls, R_StudioDrawAbsBBox: sprites/white.spr (cl_sprite_white 748728) frame 0 |
+| RenderMode | 093D00 | R_StudioDrawAbsBBox: kRenderTransAdd while drawing, kRenderNormal after |
+| Begin / End | 093A80 / 093AA0 | R_StudioDrawHulls (one TRI_QUADS block per hit box), R_StudioDrawAbsBBox (one block) |
+| Color4f | 093B00 | R_StudioDrawHulls: hullcolor[group % 8] (378B70), alpha 1; R_StudioDrawAbsBBox: 0.5 0.5 1 1 |
+| TexCoord2f | 093AB0 | R_StudioDrawHulls: 0 0 once per box |
+| Brightness | 093CB0 | per face: the inlined R_StudioLighting of the face normal (lineargammatable 5E4340 >> 2, / 255) |
+| Vertex3fv | 093AD0 | the 4 corners of each of the 6 faces (boxpnt 378B10) |
+| GL_Bind | 046900 (ecx) | R_StudioSetupSkin: the studio texture's GL name (unless g_ForcedFaceFlags & 2) |
+
+Not D3D: R_StudioCalcHitboxBounds (08D920, Xbox only) works out the world box of all hit boxes and stores it in the entity's
+bytes 0x730..0x74B (mins, maxs, valid flag). R_StudioSetupChrome gives fixed-point chrome coordinates ((n + 1) * 32768),
+and R_StudioSetupLighting also stores the light colour as colour * 49407 & 0xFF00 (69DFB0) and colour * 255 (6A3890).
+These look like the vertex-shader constants of the GPU skinning path (studio_mesh_c2). R_StudioDrawModelEngine draws through
+R_StudioRenderModel 090D50 (second chat's range), which is where the meshes are drawn.
