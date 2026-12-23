@@ -202,11 +202,11 @@ def sendpacket_copy(u):
     c += b'\xe9' + struct.pack('<i', (FSFN + 0x100) - (FSFN + 0x200 + len(c) + 5))
     u.mem_write(FSFN + 0x200, c); jmp(u, 0x06CC70, FSFN + 0x200)
     stub(u, FSFN + 0x100, 20, ['ebx', 's0', 's1', 's2', 's3', 's4', 's5'])
-def fake_fs(u):
+def fake_fs(u, openret=0x4444):
     u.mem_write(0x438C28, I(FSOBJ)); u.mem_write(FSOBJ, I(FSOBJ + 0x10))
     for k, (off, logs, pops) in enumerate([(0x2C, ['ecx', 'z0', 'z1', 's2'], 12), (0x30, ['ecx', 's0'], 4), (0x34, ['ecx', 's0', 's1', 's2'], 12), (0x54, ['ecx', 's1', 's2'], 12)]):
         u.mem_write(FSOBJ + 0x10 + off, I(FSFN + 0x20 * k))
-        stub(u, FSFN + 0x20 * k, 30 + k, logs, [0x4444], pops)
+        stub(u, FSFN + 0x20 * k, 30 + k, logs, [openret if k == 0 else 0x4444], pops)
 def fragbufs(r, u, chan):
     k = 0
     for i in range(2):
@@ -290,6 +290,32 @@ CASES += [
     dict(orig=0x06AA90, new='Netchan_CreateFragments', args=createfrags, orig_regs={'esi': 1}, out=FRAGOUT, n=500),
     dict(orig=0x06AAC0, new='Netchan_CreateFileFragmentsFromBuffer', args=filefrags, orig_regs={'eax': 3}, out=FRAGOUT, n=500),
 ]
+
+def copyfile(r, u):
+    clear_trace(u); patch_printf(u)
+    randchan(r, u, CHAN)
+    u.mem_write(CHAN + 0x1FDC, I(r.choice([0, 1]), r.choice([0, 1, 1, 1])))
+    u.mem_write(CHAN + 0x20E8, I(r.choice([0, SCRATCH + 0x7F000])))
+    n = r.choice([0, 1, 1, 2, 3])
+    name = r.choice([b'maps/x.bsp\0', b'!MD5custom\0', b'\0', b'../evil.cfg\0', b'a' * 300 + b'\0', b'sound/a..b.wav\0'])
+    for j in range(n):
+        p = FB + 0x648 * j
+        body = (name if j == 0 else b'') + bytes(r.randrange(256) for _ in range(r.randrange(1, 100)))
+        body = body[:0x518]
+        u.mem_write(p, I(p + 0x648 if j + 1 < n else 0, j + 1, 0, 0, p + 0x1C, 0x518, len(body)))
+        u.mem_write(p + 0x1C, body)
+    u.mem_write(CHAN + 0x1FD8, I(FB if n else 0))
+    u.mem_write(0x6BA580, I(0, r.choice([1, 3]), SCRATCH + 0x1000, 0x1000, r.randrange(50)))
+    u.mem_write(0x748404, I(r.randrange(10), 1))
+    stub(u, 0x06AD10, 1, ['ebx', 'edi'])
+    fake_fs(u, r.choice([0, 0, 0x5555]))
+    stub(u, 0x03F450, 2, ['r:edi'])
+    stub(u, 0x0C9170, 3, ['eax'], [r.choice([SCRATCH + 0xA000] * 5 + [0])]); u.mem_write(SCRATCH + 0xA000, bytes(0x1000))
+    stub(u, 0x22C609, 4, ['s0'])
+    stub(u, 0x03F340, 5, ['z0', 's1', 's2'])
+    return [CHAN]
+CASES += [dict(orig=0x06AE40, new='Netchan_CopyFileFragments', args=copyfile, ret='eax',
+               out=TRACEOUT + PRINTOUT + [(CHAN, CHANSZ, 'bytes'), (0x6BA580, 20, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes'), (SCRATCH + 0xA000, 0x1000, 'bytes'), (FB, 0x648 * 3, 'bytes')], n=1500)]
 # W23ONLY=name1,name2: run only these cases
 import os as _os
 if _os.environ.get('W23ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W23ONLY'].split(',')]

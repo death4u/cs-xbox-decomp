@@ -14,3 +14,6 @@ w23o_NET_OpenIP = 0x06CFD0;
 w23o_NET_GetLocalAddress = 0x06D150;
 w23o_vsnprintf = 0x22CDC6;
 w23o_Netchan_CreateFragments_ = 0x06A910;
+w23o_MSG_ReadString = 0x03EA90;
+w23o_strstr = 0x22BE70;
+w23o_COM_WriteFile = 0x03F340;

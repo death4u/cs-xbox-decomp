@@ -20,6 +20,8 @@ T = [
     ('Netchan_AddBufferToList', 0x06A8D0, ['ecx', 'edx'], False),
     ('Netchan_FlushIncoming', 0x06AD10, ['ebx', 'edi'], False),
     ('NET_StringToAdr', 0x06B7F0, ['ecx', 's'], False),
+    ('COM_CreatePath', 0x03F450, ['edi'], False),
+    ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
     ('NetAPI_RemoveRequest', 0x067E20, ['ebx'], False),
     ('Netchan_UnlinkFragment', 0x069390, ['edx', 'ecx'], False),
     ('Netchan_OutOfBand', 0x0693F0, ['ebx', 's', 's', 's', 's', 's', 'esi', 's'], False),
@@ -35,6 +37,7 @@ C = [
     ('Netchan_UpdateFlow', 0x069770), ('Netchan_CheckForCompletion', 0x06A1D0),
     ('NET_OpenIP', 0x06CFD0), ('NET_GetLocalAddress', 0x06D150), ('vsnprintf', 0x22CDC6),
     ('Netchan_CreateFragments_', 0x06A910),
+    ('MSG_ReadString', 0x03EA90), ('strstr', 0x22BE70), ('COM_WriteFile', 0x03F340),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

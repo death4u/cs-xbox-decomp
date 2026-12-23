@@ -153,4 +153,11 @@ void Netchan_Transmit(void *chan, int length, byte *data);   /* 0698D0 */
 GLOBAL(char, sz_frag_buffer_allocd[20]);   /* 332C10 "Frag Buffer Alloc'd" */
 void Netchan_CreateFragments(int server, void *chan, sizebuf_t *msg);   /* 06AA90 (esi = chan) */
 void Netchan_CreateFileFragmentsFromBuffer(void *chan, const char *filename, byte *pbuf, int size);   /* 06AAC0 (eax = size) */
+char *MSG_ReadString(void);                 /* 03EA90 */
+char *strstr(const char *s, const char *find);   /* 22BE70 */
+void COM_CreatePath(const char *path);      /* 03F450 (edi = path) */
+void COM_WriteFile(const char *filename, void *data, int len);   /* 03F340 */
+void *Mem_ZeroMalloc(int size);             /* 0C9170 (eax = size) */
+void Netchan_FlushIncoming(void *chan, int stream);   /* 06AD10 (ebx = chan, edi = stream) */
+int Netchan_CopyFileFragments(void *chan);  /* 06AE40 */
 #endif

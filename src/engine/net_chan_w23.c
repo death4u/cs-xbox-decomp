@@ -600,3 +600,98 @@ void Netchan_CreateFileFragmentsFromBuffer(void *vchan, const char *filename, by
     }
     Netchan_AddWaitToTailInline(&chan->waitlist[FRAG_FILE_STREAM], wait);
 }
+
+/* 06AE40: Netchan_CopyFileFragments - joins the completed file stream: a "!"-name stays in memory as
+ * chan->tempbuffer (custom data), any other file is written to disk unless it exists */
+int Netchan_CopyFileFragments(void *vchan)
+{
+    w23_netchan_t *chan = vchan;
+    w18_fragbuf_t *p, *n;
+    char filename[260];
+    int nsize, pos;
+    byte *buffer, *src;
+    FileHandle_t hfile;
+
+    if (!chan->incomingready[FRAG_FILE_STREAM])
+        return 0;
+    p = chan->incomingbufs[FRAG_FILE_STREAM];
+    if (!p) {
+        Con_Printf("Netchan_CopyFileFragments:  Called with no fragments readied\n");
+        chan->incomingready[FRAG_FILE_STREAM] = 0;
+        return 0;
+    }
+    net_message.flags &= ~FSB_OVERFLOWED;
+    net_message.cursize = 0;
+    msg_readcount = 0;
+    msg_badread = 0;
+    Q_memcpy(SZ_GetSpace(&net_message, p->frag_message_cursize), p->frag_message_data, p->frag_message_cursize);
+
+    Q_strncpyInline(filename, MSG_ReadString(), sizeof(filename) - 1);
+    filename[sizeof(filename) - 1] = 0;
+    if (Q_strlenInline(filename) <= 0) {
+        Con_Printf("File fragment received with no filename\nFlushing input queue\n");
+        Netchan_FlushIncoming(chan, FRAG_FILE_STREAM);
+        return 0;
+    }
+    if (strstr(filename, "..")) {
+        Con_Printf("File fragment received with relative path, ignoring\n");
+        Netchan_FlushIncoming(chan, FRAG_FILE_STREAM);
+        return 0;
+    }
+    Q_strncpyInline(chan->incomingfilename, filename, sizeof(chan->incomingfilename) - 1);
+    chan->incomingfilename[sizeof(chan->incomingfilename) - 1] = 0;
+
+    if (filename[0] != '!') {
+        hfile = FS_Open(filename, "rb");
+        if (hfile) {
+            Con_Printf("Can't download %s, already exists\n", filename);
+            Netchan_FlushIncoming(chan, FRAG_FILE_STREAM);
+            FS_Close(hfile);
+            return 1;
+        }
+        COM_CreatePath(filename);
+    }
+
+    /* the size of the file: all fragments, less the name in the first one */
+    nsize = 0;
+    for (p = chan->incomingbufs[FRAG_FILE_STREAM]; p; p = p->next) {
+        nsize += p->frag_message_cursize;
+        if (p == chan->incomingbufs[FRAG_FILE_STREAM])
+            nsize -= msg_readcount;
+    }
+    buffer = Mem_ZeroMalloc(nsize + 1);
+    if (!buffer) {
+        Con_Printf("Buffer allocation failed on %i bytes\n", nsize + 1);
+        Netchan_FlushIncoming(chan, FRAG_FILE_STREAM);
+        return 0;
+    }
+    pos = 0;
+    for (p = chan->incomingbufs[FRAG_FILE_STREAM]; p; p = n) {
+        n = p->next;
+        if (p == chan->incomingbufs[FRAG_FILE_STREAM]) {
+            p->frag_message_cursize -= msg_readcount;
+            src = p->frag_message_data + msg_readcount;
+        } else {
+            src = p->frag_message_data;
+        }
+        Q_memcpy(buffer + pos, src, p->frag_message_cursize);
+        pos += p->frag_message_cursize;
+        free(p);
+    }
+
+    if (filename[0] != '!') {
+        COM_WriteFile(filename, buffer, pos);
+        free(buffer);
+    } else {
+        if (chan->tempbuffer)
+            free(chan->tempbuffer);
+        chan->tempbuffer = buffer;
+        chan->tempbuffersize = pos;
+    }
+    net_message.flags &= ~FSB_OVERFLOWED;
+    net_message.cursize = 0;
+    msg_readcount = 0;
+    chan->incomingbufs[FRAG_FILE_STREAM] = 0;
+    chan->incomingready[FRAG_FILE_STREAM] = 0;
+    return 1;
+}

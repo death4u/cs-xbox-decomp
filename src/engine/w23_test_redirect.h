@@ -17,6 +17,7 @@
 #undef Netchan_Clear
 #undef Netchan_ClearFragbufsInline
 #undef Netchan_ClearFragments
+#undef Netchan_CopyFileFragments
 #undef Netchan_CreateFileFragmentsFromBuffer
 #undef Netchan_CreateFragments
 #undef Netchan_CreateFragments_
@@ -52,6 +53,10 @@
 #define Netchan_FlushIncoming w23o_Netchan_FlushIncoming
 #undef NET_StringToAdr
 #define NET_StringToAdr w23o_NET_StringToAdr
+#undef COM_CreatePath
+#define COM_CreatePath w23o_COM_CreatePath
+#undef Mem_ZeroMalloc
+#define Mem_ZeroMalloc w23o_Mem_ZeroMalloc
 #undef malloc
 #define malloc w23o_malloc
 #undef free
@@ -78,4 +83,10 @@
 #define NET_GetLocalAddress w23o_NET_GetLocalAddress
 #undef vsnprintf
 #define vsnprintf w23o_vsnprintf
+#undef MSG_ReadString
+#define MSG_ReadString w23o_MSG_ReadString
+#undef strstr
+#define strstr w23o_strstr
+#undef COM_WriteFile
+#define COM_WriteFile w23o_COM_WriteFile
 #endif
