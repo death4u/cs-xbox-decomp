@@ -101,3 +101,22 @@ def _wangle(r, u):
     bitw(r, u)
     return [f2i(r.choice([0.0, 90.0, 359.9, -45.5, 720.25, r.uniform(-400, 400)])), r.choice([4, 8, 12, 16, 20, 31, 32])]
 CASES.append(dict(orig=0x03E420, new='MSG_WriteBitAngle', args=_wangle, orig_regs={'edi': 1}, out=WSTATE + [logout(4)], n=500))
+# ---- tokenizers
+PTXT = ['', '   ', 'abc def', '  "quoted string" x', '// comment\nnext', '/notcomment', 'a:b', 'a,b', '{ "classname" "worldspawn" }',
+        "x'y", '(1 2 3)', '"unterminated', '\t\n\r word', 'w' * 1100, '"' + 'q' * 1100 + '"', 'a//b', '//only', 'line one\nline two',
+        '\x01\x02 z', '\x80\xff high', 'ab\x7f']
+def parse_args(r, u):
+    s = Strs(u); t = ''.join(r.choice(PTXT) for _ in range(r.randrange(1, 3)))
+    u.mem_write(0x747DC0, b'\x99' * 0x404)
+    wr(u, 0x5518F4, 'i', 1 if r.random() < 0.05 else 0); wr(u, 0x5518F0, 'i', r.choice([0, 1]))
+    return [r.choice([s.add(t)] * 19 + [0])]
+TOK = [(0x747DC0, 0x404, 'bytes'), (0x5518F4, 4, 'bytes')]
+from w3lib import post, sym
+def relret(args):
+    """eax as an offset into the input (both sides get the same string address anyway)"""
+    return args
+CASES.append(dict(orig=0x03EF80, new='eng_COM_Parse', args=parse_args, orig_regs={'eax': 0}, ret='eax', out=TOK, n=1500))
+CASES.append(dict(orig=0x03F0A0, new='COM_ParseLine', args=parse_args, orig_regs={'eax': 0}, ret='eax', out=TOK, n=800))
+def _waiting(r, u):
+    s = Strs(u); return [s.add(r.choice(['', '  \n x', ' \t y', 'a', '   ', '\x01\x02', ' \x7f ', '\n']))]
+CASES.append(dict(orig=0x03F110, new='COM_TokenWaiting', args=_waiting, orig_regs={'eax': 0}, ret='eax', n=200))

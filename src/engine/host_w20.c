@@ -170,7 +170,7 @@ void Host_Version(void)
         pbuf = buffer;
         for (;;) {
             int l;
-            pbuf = COM_Parse(pbuf);
+            pbuf = eng_COM_Parse(pbuf);
             if (!pbuf) break;
             for (l = 0; com_token[l]; l++) ;
             if (l <= 0) break;

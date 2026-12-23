@@ -8,7 +8,6 @@
 #include "w20_test_redirect.h"   /* after w8/w14: undoes their redirects of the functions w20 defines */
 
 /* callees, declared again after the test redirect (which may have renamed them) */
-char *COM_Parse(char *data);                               /* 03EF80 (eax = data) */
 int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
 int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
 int COM_CheckParm(const char *parm);                       /* 03F160 (edi = parm) */
@@ -141,4 +140,12 @@ void MSG_EndBitWriting(w8_sizebuf_t *msg);                 /* 03E1D0 (the argume
 void MSG_WriteBits(unsigned int data, int numbits);        /* 03E220 (eax = data, ecx = numbits) */
 void MSG_WriteSBits(int data, int numbits);                /* 03E350 (eax = data, edi = numbits) */
 void MSG_WriteBitAngle(float fAngle, int numbits);         /* 03E420 (edi = numbits) */
+/* the tokenizers of common.c (com_token is the engine's, 747DC0) */
+GLOBAL(int, s_com_token_unget);                            /* 5518F4: the next COM_Parse returns the last token again */
+GLOBAL(int, com_ignorecolons);                             /* 5518F0 */
+int isspace(int c);
+int isalnum(int c);
+char *eng_COM_Parse(char *data);                           /* 03EF80 (eax = data): COM_Parse (the game DLL has its own, 149F10) */
+char *COM_ParseLine(char *data);                           /* 03F0A0 (eax = data) */
+int COM_TokenWaiting(char *buffer);                        /* 03F110 (eax = buffer) */
 #endif

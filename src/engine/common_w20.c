@@ -376,3 +376,82 @@ void MSG_WriteBitAngle(float fAngle, int numbits)
     d = Q_ftol((xreal)shift * fAngle) / 360;
     MSG_WriteBits(d & (shift - 1), numbits);
 }
+
+/* 03EF80: eng_COM_Parse (COM_Parse of the engine; the game DLL has its own COM_Parse, 149F10) (eax = data: the next token into com_token; NULL at the end) */
+char *eng_COM_Parse(char *data)
+{
+    int c, len = 0;
+    if (s_com_token_unget) {
+        s_com_token_unget = 0;
+        return data;
+    }
+    com_token[0] = 0;
+    if (!data) return 0;
+skipwhite:
+    while ((c = *data) <= ' ') {
+        if (!c) return 0;
+        data++;
+    }
+    if (c == '/' && data[1] == '/') {   /* // comment: to the end of the line */
+        while (*data && *data != '\n') data++;
+        goto skipwhite;
+    }
+    if (c == '"') {   /* quoted string */
+        data++;
+        for (;;) {
+            c = *data++;
+            if (c == '"' || !c || len >= 0x3FF) {
+                com_token[len] = 0;
+                return data;
+            }
+            com_token[len++] = c;
+        }
+    }
+    if (c == '{' || c == '}' || c == ')' || c == '(' || c == '\'' || (!com_ignorecolons && c == ':') || c == ',') {
+        com_token[0] = c;
+        com_token[1] = 0;
+        return data + 1;
+    }
+    do {   /* a word */
+        data++;
+        com_token[len++] = c;
+        c = *data;
+        if (c == '{' || c == '}' || c == ')' || c == '(' || c == '\'' || (!com_ignorecolons && c == ':') || c == ',') break;
+    } while (len < 0x3FF && c > ' ');
+    com_token[len] = 0;
+    return data;
+}
+
+/* 03F0A0: COM_ParseLine (eax = data: the rest of the line into com_token) */
+char *COM_ParseLine(char *data)
+{
+    int c, len = 0;
+    if (s_com_token_unget) {
+        s_com_token_unget = 0;
+        return data;
+    }
+    com_token[0] = 0;
+    if (!data) return 0;
+    c = *data;
+    do {
+        com_token[len] = c;
+        c = *++data;
+        len++;
+    } while (c >= ' ' && len < 0x3FF);
+    com_token[len] = 0;
+    if (!c) return 0;
+    while ((c = *data) < ' ') {
+        if (!c) return 0;
+        data++;
+    }
+    return data;
+}
+
+/* 03F110: COM_TokenWaiting (eax = buffer: anything but blanks before the end of the line?) */
+int COM_TokenWaiting(char *buffer)
+{
+    char *p;
+    for (p = buffer; *p && *p != '\n'; p++)
+        if (!isspace(*p) || isalnum(*p)) return 1;
+    return 0;
+}

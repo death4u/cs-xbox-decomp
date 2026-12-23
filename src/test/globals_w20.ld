@@ -11,3 +11,5 @@ ROWBITTABLE = 0x328AC8;
 INVBITTABLE = 0x328B50;
 msg_string = 0x4319D0;
 msg_stringline = 0x430010;
+s_com_token_unget = 0x5518F4;
+com_ignorecolons = 0x5518F0;

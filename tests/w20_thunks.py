@@ -8,7 +8,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
-    ('COM_Parse', 0x03EF80, ['eax'], False),
     ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('COM_CheckParm', 0x03F160, ['edi'], False),

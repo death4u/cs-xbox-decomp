@@ -6,8 +6,6 @@
 #undef SV_SetMaxclients
 #undef SZ_GetSpace
 #undef SZ_Print
-#undef COM_Parse
-#define COM_Parse w20o_COM_Parse
 #undef Q_strncasecmp
 #define Q_strncasecmp w20o_Q_strncasecmp
 #undef Q_atoi
