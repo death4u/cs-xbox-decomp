@@ -10,3 +10,6 @@ w14o_Cmd_Argc = 0x03C5D0;
 w14o_Cmd_Args = 0x03C610;
 w14o_Cvar_Command = 0x042580;
 w14o_Cvar_RemoveHudCvars = 0x042400;
+w14o_CopyString = 0x03C1E0;
+w14o_Cmd_AddGameCommand = 0x03C970;
+w14o_Cbuf_InsertTextLines = 0x03BA80;

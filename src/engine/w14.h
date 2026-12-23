@@ -47,6 +47,43 @@ GLOBAL(unsigned int, cmd_argc);                            /* 4253E8 */
 GLOBAL(char *, cmd_argv[80]);                              /* 4251A8 */
 GLOBAL(char *, cmd_null_string);                           /* 3720A8 */
 GLOBAL(char *, cmd_args);                                  /* 5518E0 */
+typedef struct cmdalias_s { struct cmdalias_s *next; char name[32]; char *value; } cmdalias_t;
+#define cmd_source g_demoCommandsAllowed                   /* 748648 (named by w5) */
+GLOBAL(int, cmd_wait);                                     /* 748640 */
+GLOBAL(cmdalias_t *, cmd_alias);                           /* 748644 */
+GLOBAL(int, cmd_source);
+void Cmd_Wait_f(void);                                     /* 03B8F0 */
+void Cbuf_InsertText(const char *text);                    /* 03B9D0 (eax = text) */
+void Cbuf_InsertTextLines(const char *text);               /* 03BA80 */
+void Cbuf_Execute(void);                                   /* 03BB50 */
+char *CopyString(const char *in);                          /* 03C1E0 */
+void Cmd_TokenizeString(char *text);                       /* 03C620 (eax = text) */
+void Cmd_AddMallocCommand(const char *name, void (*fn)(void), int flags); /* 03C8C0 (edi = name) */
+void Cmd_AddGameCommand(const char *name, void (*fn)(void)); /* 03C970 */
+void Cmd_RemoveMallocedCommands(int flag);                 /* 03C990 (ebx = flag) */
+void Cmd_ExecuteString(int src, char *text);               /* 03CA10 (eax = src) */
+qboolean Cmd_ForwardToServerInternal(w8_sizebuf_t *pBuf);  /* 03CB30 (ebx = pBuf) */
+void Cmd_ForwardToServer(void);                            /* 03CCC0 */
+void Cmd_Echo_f(void);                                     /* 03C170 */
+void CL_RecordHUDCommand(const char *name);                /* 020370 (eax = name) */
+GLOBAL(int, cls_demorecording);                            /* 785454 */
+GLOBAL(int, cls_demoplayback);                             /* 785458 */
+GLOBAL(int, cls_spectator);                                /* 78578C */
+static inline void Z_Free_w14(void *p)   /* Z_Free, inlined everywhere */
+{
+    g_nZoneAllocs--;
+    Mem_DPrintf(2, "%s(%d): ZONE free (unknown block size) - now %d zone allocation(s) \n", g_nZoneAllocs);
+    free(p);
+}
+static inline void Q_memcpy_w14(void *dest, const void *src, int count)   /* Q_memcpy, inlined */
+{
+    int i;
+    if ((((int)dest | (int)src | count) & 3) == 0) {
+        count >>= 2;
+        for (i = 0; i < count; i++) ((int *)dest)[i] = ((const int *)src)[i];
+    } else
+        for (i = 0; i < count; i++) ((byte *)dest)[i] = ((const byte *)src)[i];
+}
 
 /* client / server state touched by the cvars */
 GLOBAL(char, serverinfo[0x200]);                           /* 748420 */

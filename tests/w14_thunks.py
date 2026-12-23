@@ -19,12 +19,19 @@ T = [
     ('MD5_Print', 0x041E30, ['ebx'], False),
     ('Cvar_WriteVariables', 0x0426C0, ['edi'], False),
     ('Cvar_Set', 0x0421D0, ['eax', 's'], False),
+    ('CL_RecordHUDCommand', 0x020370, ['eax'], False),
+    ('Cmd_TokenizeString', 0x03C620, ['eax'], False),
+    ('Cmd_ExecuteString', 0x03CA10, ['eax', 's'], False),
+    ('Cmd_ForwardToServerInternal', 0x03CB30, ['ebx'], False),
+    ('Cmd_AddMallocCommand', 0x03C8C0, ['edi', 's', 's'], False),
+    ('Cmd_RemoveMallocedCommands', 0x03C990, ['ebx'], False),
 ]
 # plain cdecl originals
 C = [
     ('SV_BroadcastCommand', 0x09F900), ('SV_BroadcastPrintf', 0x05C460), ('Log_Printf', 0x094090), ('va', 0x03F300),
     ('FS_FPrintf', 0x0468A0), ('Cvar_DirectSet', 0x041F90), ('Cmd_Argv', 0x03C5E0),
     ('Cmd_Argc', 0x03C5D0), ('Cmd_Args', 0x03C610), ('Cvar_Command', 0x042580), ('Cvar_RemoveHudCvars', 0x042400),
+    ('CopyString', 0x03C1E0), ('Cmd_AddGameCommand', 0x03C970), ('Cbuf_InsertTextLines', 0x03BA80),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -6,8 +6,8 @@ int Q_strncasecmp(const char *s1, const char *s2, int n)
 {
     int c1, c2;
     for (;;) {
-        c2 = *s2++;
-        c1 = *s1++;
+        c2 = *(const signed char *)s2++;
+        c1 = *(const signed char *)s1++;
         if (!n--) return 0;
         if (c2 != c1) {
             if (c2 >= 'a' && c2 <= 'z') c2 -= 'a' - 'A';
@@ -27,16 +27,16 @@ int Q_atoi(const char *str)
     if (str[0] == '0' && (str[1] == 'x' || str[1] == 'X')) {
         str += 2;
         for (;;) {
-            c = *str++;
+            c = *(const signed char *)str++;
             if (c >= '0' && c <= '9') val = (val << 4) + c - '0';
             else if (c >= 'a' && c <= 'f') val = (val << 4) + c - 'a' + 10;
             else if (c >= 'A' && c <= 'F') val = (val << 4) + c - 'A' + 10;
             else return val * sign;
         }
     }
-    if (str[0] == '\'') return sign * str[1];
+    if (str[0] == '\'') return sign * ((const signed char *)str)[1];
     for (;;) {
-        c = *str++;
+        c = *(const signed char *)str++;
         if (c < '0' || c > '9') return val * sign;
         val = val * 10 + c - '0';
     }
@@ -52,18 +52,18 @@ xreal Q_atof(const char *str)
     if (str[0] == '0' && (str[1] == 'x' || str[1] == 'X')) {
         str += 2;
         for (;;) {
-            c = *str++;
+            c = *(const signed char *)str++;
             if (c >= '0' && c <= '9') val = val * 16.0 + c - 48.0;
             else if (c >= 'a' && c <= 'f') val = val * 16.0 + c - 97.0 + 10.0;
             else if (c >= 'A' && c <= 'F') val = val * 16.0 + c - 65.0 + 10.0;
             else return val * sign;
         }
     }
-    if (str[0] == '\'') return (xreal)(str[1] * sign);
+    if (str[0] == '\'') return (xreal)(((const signed char *)str)[1] * sign);
     decimal = -1;
     total = 0;
     for (;;) {
-        c = *str++;
+        c = *(const signed char *)str++;
         if (c == '.') { decimal = total; continue; }
         if (c < '0' || c > '9') break;
         val = val * 10.0 + c - 48.0;

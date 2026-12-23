@@ -2,14 +2,6 @@
  * w8's, cvar_w8.c) */
 #include "w14.h"
 
-/* the zone free of the Xbox engine (Z_Free, inlined everywhere) */
-static void Z_Free_inl(void *p)
-{
-    g_nZoneAllocs--;
-    Mem_DPrintf(2, "%s(%d): ZONE free (unknown block size) - now %d zone allocation(s) \n", g_nZoneAllocs);
-    free(p);
-}
-
 /* 041E30: MD5_Print (ebx = hash; the 16 bytes as hex in a static buffer) */
 char *MD5_Print(const byte *hash)
 {
@@ -84,7 +76,7 @@ void Cvar_DirectSet(w8_cvar_t *var, const char *value)
     if (changed) {
         char *d;
         int l;
-        Z_Free_inl((void *)var->string);
+        Z_Free_w14((void *)var->string);
         l = 0;
         while (value[l]) l++;
         d = Z_Malloc(l + 1);
@@ -112,8 +104,8 @@ void Cvar_RemoveHudCvars(void)
     for (i = 0; i < n; i++) {
         w8_cvar_t *var = cvar_sorted[i];
         if (var->flags & FCVAR_CLIENTDLL) {
-            Z_Free_inl((void *)var->string);
-            Z_Free_inl(var);
+            Z_Free_w14((void *)var->string);
+            Z_Free_w14(var);
             n = cvar_count;
             cvar_sorted[i] = 0;
         } else {
