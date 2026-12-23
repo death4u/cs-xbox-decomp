@@ -3,6 +3,7 @@
 #undef CEngine_Frame
 #undef CGame_Init
 #undef Host_Frame
+#undef Host_RunFrame
 #undef Input_Init
 #undef Lang_Init
 #undef Lang_SetGame
@@ -53,6 +54,12 @@
 #define SoundMgr_LoadStreamBank w13o_SoundMgr_LoadStreamBank
 #undef GameSession_Frame
 #define GameSession_Frame w13o_GameSession_Frame
+#undef Live_Frame
+#define Live_Frame w13o_Live_Frame
+#undef Session_F79F0
+#define Session_F79F0 w13o_Session_F79F0
+#undef Host_Speeds
+#define Host_Speeds w13o_Host_Speeds
 #undef CInitTracker_Init
 #define CInitTracker_Init w13o_CInitTracker_Init
 #undef CInitTracker_Shutdown
@@ -87,8 +94,6 @@
 #define XCalculateSignatureEnd w13o_XCalculateSignatureEnd
 #undef FileSystem_Init
 #define FileSystem_Init w13o_FileSystem_Init
-#undef _Host_Frame
-#define _Host_Frame w13o__Host_Frame
 #undef GetLaunchData
 #define GetLaunchData w13o_GetLaunchData
 #undef GameSession_F2CF0
@@ -117,6 +122,60 @@
 #define WideCharToMultiByte w13o_WideCharToMultiByte
 #undef CreateEventA
 #define CreateEventA w13o_CreateEventA
+#undef X_C84D0
+#define X_C84D0 w13o_X_C84D0
+#undef Scr_F4CD0
+#define Scr_F4CD0 w13o_Scr_F4CD0
+#undef Host_FilterTime
+#define Host_FilterTime w13o_Host_FilterTime
+#undef CL_SignonComplete
+#define CL_SignonComplete w13o_CL_SignonComplete
+#undef ClientDLL_UpdateClientData
+#define ClientDLL_UpdateClientData w13o_ClientDLL_UpdateClientData
+#undef CL_Move
+#define CL_Move w13o_CL_Move
+#undef SV_Frame
+#define SV_Frame w13o_SV_Frame
+#undef Host_A1CC0
+#define Host_A1CC0 w13o_Host_A1CC0
+#undef ClientDLL_Frame
+#define ClientDLL_Frame w13o_ClientDLL_Frame
+#undef CL_ReadPackets
+#define CL_ReadPackets w13o_CL_ReadPackets
+#undef CL_PredictMove
+#define CL_PredictMove w13o_CL_PredictMove
+#undef CL_CheckPredictionError
+#define CL_CheckPredictionError w13o_CL_CheckPredictionError
+#undef Voice_Idle
+#define Voice_Idle w13o_Voice_Idle
+#undef CL_264E0
+#define CL_264E0 w13o_CL_264E0
+#undef CL_CheckForResend
+#define CL_CheckForResend w13o_CL_CheckForResend
+#undef CL_297D0
+#define CL_297D0 w13o_CL_297D0
+#undef CL_2E230
+#define CL_2E230 w13o_CL_2E230
+#undef CL_UpdateFade
+#define CL_UpdateFade w13o_CL_UpdateFade
+#undef CL_B70D0
+#define CL_B70D0 w13o_CL_B70D0
+#undef Host_5D280
+#define Host_5D280 w13o_Host_5D280
+#undef S_Update_33B10
+#define S_Update_33B10 w13o_S_Update_33B10
+#undef SCR_UpdateScreen
+#define SCR_UpdateScreen w13o_SCR_UpdateScreen
+#undef CL_DecayLights_2A7F0
+#define CL_DecayLights_2A7F0 w13o_CL_DecayLights_2A7F0
+#undef Host_5D1E0
+#define Host_5D1E0 w13o_Host_5D1E0
+#undef CL_30700
+#define CL_30700 w13o_CL_30700
+#undef Host_UpdateStats
+#define Host_UpdateStats w13o_Host_UpdateStats
+#undef Host_Quit_f
+#define Host_Quit_f w13o_Host_Quit_f
 #undef Cmd_AddCommand
 #define Cmd_AddCommand w13o_Cmd_AddCommand
 #undef XUI_StartScreenSimulate

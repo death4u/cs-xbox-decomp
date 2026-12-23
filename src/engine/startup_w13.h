@@ -247,7 +247,7 @@ struct w13_IGameV { const w13_IGameVVtbl *vtbl; };
 GLOBAL(int, g_bEngineBusy);          /* 5EF7C4 (frame time forced to 0) */
 int CEngine_Frame(w13_CEngine *e);                    /* 0AEDA0 (thiscall) */
 int Host_Frame(float time, int iState, int *stateInfo);   /* 05D5D0 */
-void _Host_Frame(float time);                         /* 05D2E0 */
+void Host_RunFrame(float time);                         /* 05D2E0 */
 void GameSession_Frame(void *session);                /* 0E9C00 (thiscall) */
 GLOBAL(w8_cvar_t, host_profile);            /* 377DAC */
 GLOBAL(int, giStateInfo);                   /* 551F98 */
@@ -267,5 +267,65 @@ GLOBAL(byte, host_abortserver[0x40]);       /* 6CE060 */
 extern jmp_buf host_abortserver_native;
 #define HOST_ABORTSERVER host_abortserver_native
 #define HOST_SETJMP(b) setjmp(b)
+#endif
+
+/* Host_RunFrame (host.c); names in the order of GoldSrc's Host_RunFrame, address names where the role is unclear */
+void Host_RunFrame(float time);                         /* 05D2E0 */
+void X_C84D0(void);                                    /* 0C84D0 */
+void Live_Frame(void *online);                         /* 0F3840 (ecx = online) */
+void Scr_F4CD0(void);                                  /* 0F4CD0 */
+void Session_F79F0(void *obj);                         /* 0F79F0 (ecx = obj) */
+int Host_FilterTime(float time);                       /* 05CD00 */
+void CL_SignonComplete(void);                          /* 0269A0 */
+void ClientDLL_UpdateClientData(void);                 /* 01CC10 */
+void CL_Move(void);                                    /* 02AC80 */
+void SV_Frame(void);                                   /* 0A1D20 */
+void Host_A1CC0(void);                                 /* 0A1CC0 */
+void ClientDLL_Frame(double time);                     /* 01CBD0 */
+void CL_ReadPackets(void);                             /* 028A40 */
+void CL_PredictMove(int repredicting);                 /* 032EB0 */
+void CL_CheckPredictionError(void);                    /* 0323B0 */
+void Voice_Idle(float frametime);                      /* 101FD0 */
+void CL_264E0(void);                                   /* 0264E0 */
+void CL_CheckForResend(void);                          /* 0298F0 */
+void CL_297D0(void);                                   /* 0297D0 */
+int CL_2E230(void);                                    /* 02E230 */
+void CL_UpdateFade(void);                              /* 0269E0 */
+void CL_B70D0(void);                                   /* 0B70D0 */
+void Host_5D280(void);                                 /* 05D280 */
+void S_Update_33B10(void);                             /* 033B10 */
+void SCR_UpdateScreen(int x);                          /* 055E10 */
+void CL_DecayLights_2A7F0(void);                       /* 02A7F0 */
+void Host_5D1E0(void);                                 /* 05D1E0 */
+void Host_Speeds(double *time);                        /* 05CFF0 (esi = time) */
+void CL_30700(void);                                   /* 030700 */
+void Host_UpdateStats(void);                           /* 05E410 */
+void Host_Quit_f(void);                                /* 05E740 */
+GLOBAL(byte, host_enddemo[0x40]);          /* 6CE000 (test image: the original's jmp_buf; see HOST_ABORTSERVER) */
+GLOBAL(int, g_551F94);
+GLOBAL(byte, g_XObj5590A8[]);               /* 5590A8 */
+typedef void (*w13_voidfn)(void);
+typedef void (*w13_dblfn)(double);
+GLOBAL(w13_voidfn, g_pfn43EB50);
+GLOBAL(w13_dblfn, g_pfn5EF130);
+GLOBAL(w13_voidfn, g_pfnClientFrame7D6CE8);   /* 7D6CE8 */
+GLOBAL(int, g_bClientDllCall);              /* 7D6D4C (named by chat2) */
+GLOBAL(double, host_frametime);             /* 6CE0E0 */
+GLOBAL(double, rolling_fps);                /* 551D88 */
+GLOBAL(int, sv_active);                     /* 5EF7C0 */
+GLOBAL(double, host_times[6]);              /* 43E0D0 */
+GLOBAL(int, cls_netchan_sequences);         /* 781320 */
+GLOBAL(int, g_oldIncomingSequence371FF0);   /* 371FF0 */
+GLOBAL(int, g_379F90);
+GLOBAL(int, g_551FC8);
+GLOBAL(int, host_framecount);               /* 6CE048 */
+GLOBAL(double, sv_time);                    /* 5EF7D0 */
+GLOBAL(w8_cvar_t, sv_stats);                /* 377D44 */
+GLOBAL(w8_cvar_t, host_killtime);           /* 377D30 */
+#ifdef DECOMP_TEST
+#define HOST_ENDDEMO host_enddemo
+#else
+extern jmp_buf host_enddemo_native;
+#define HOST_ENDDEMO host_enddemo_native
 #endif
 #endif

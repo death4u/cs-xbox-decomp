@@ -455,7 +455,7 @@ int CEngine_Frame(w13_CEngine *e)
 jmp_buf host_abortserver_native;
 #endif
 
-/* 05D5D0: Host_Frame (host.c): the session's frame, then _Host_Frame under host_abortserver, with host_profile */
+/* 05D5D0: Host_Frame (host.c): the session's frame, then Host_RunFrame under host_abortserver, with host_profile */
 int Host_Frame(float time, int iState, int *stateInfo)
 {
     static double time1, time2;
@@ -465,7 +465,7 @@ int Host_Frame(float time, int iState, int *stateInfo)
     giActive = iState;
     *stateInfo = 0;
     if (host_profile.value != 0.0f) time1 = Sys_FloatTime();
-    _Host_Frame(time);
+    Host_RunFrame(time);
     if (host_profile.value != 0.0f) time2 = Sys_FloatTime();
     if (giStateInfo) {
         *stateInfo = giStateInfo;
@@ -485,4 +485,84 @@ int Host_Frame(float time, int iState, int *stateInfo)
         }
     }
     return giActive;
+}
+
+#ifndef DECOMP_TEST
+jmp_buf host_enddemo_native;
+#endif
+
+/* 05D2E0: Host_RunFrame (_Host_Frame of host.c; difftest strips leading underscores from symbols): one frame of the client and the server; the Sys_FloatTime calls whose results are
+ * dropped are the release build's leftovers of the host_speeds timing */
+void Host_RunFrame(float time)
+{
+    if (HOST_SETJMP(HOST_ENDDEMO)) return;
+    g_551F94 = 0;
+    X_C84D0();
+    Live_Frame(g_XOnline5616D0);
+    Scr_F4CD0();
+    Session_F79F0(g_XObj5590A8);
+    if (!Host_FilterTime(time)) return;
+    ((void (W8_THISCALL *)(w8_IFileCache *, byte))((void **)g_pFileSystemXbox->vtbl)[7])(g_pFileSystemXbox, fs_preload.value > 0.0f);
+    if (g_pfn43EB50) g_pfn43EB50();
+    rolling_fps = (xreal)host_frametime * 0.4 + (xreal)rolling_fps * 0.6;
+    if (g_pfn5EF130) g_pfn5EF130(host_frametime);
+    CL_SignonComplete();
+    Cbuf_Execute();
+    ClientDLL_UpdateClientData();
+    if (sv_active) CL_Move();
+    host_times[1] = Sys_FloatTime();
+    SV_Frame();
+    host_times[2] = Sys_FloatTime();
+    Sys_FloatTime();
+    Host_A1CC0();
+    Sys_FloatTime();
+    if (!sv_active) CL_Move();
+    Sys_FloatTime();
+    ClientDLL_Frame(host_frametime);
+    Sys_FloatTime();
+    g_oldIncomingSequence371FF0 = cls_netchan_sequences;
+    Sys_FloatTime();
+    CL_ReadPackets();
+    Sys_FloatTime();
+    if (cls_netchan_sequences != g_oldIncomingSequence371FF0) {
+        CL_PredictMove(1);
+        CL_CheckPredictionError();
+    }
+    Sys_FloatTime();
+    Voice_Idle((float)host_frametime);
+    Sys_FloatTime();
+    CL_264E0();
+    Sys_FloatTime();
+    CL_CheckForResend();
+    Sys_FloatTime();
+    CL_297D0();
+    Sys_FloatTime();
+    while (CL_2E230()) ;
+    Sys_FloatTime();
+    CL_UpdateFade();
+    Sys_FloatTime();
+    CL_B70D0();
+    Sys_FloatTime();
+    Host_5D280();
+    Sys_FloatTime();
+    if (cls_state != 0 && cls_state != 1) {
+        g_bClientDllCall = 1;
+        if (g_pfnClientFrame7D6CE8) g_pfnClientFrame7D6CE8();
+        g_bClientDllCall = 0;
+    }
+    Sys_FloatTime();
+    S_Update_33B10();
+    Sys_FloatTime();
+    host_times[3] = Sys_FloatTime();
+    if (g_379F90 && !g_551FC8) SCR_UpdateScreen(1);
+    host_times[4] = Sys_FloatTime();
+    CL_DecayLights_2A7F0();
+    Host_5D1E0();
+    host_times[0] = host_times[5];
+    host_times[5] = Sys_FloatTime();
+    Host_Speeds(host_times);
+    host_framecount++;
+    CL_30700();
+    if (sv_stats.value == 1.0f) Host_UpdateStats();
+    if (host_killtime.value != 0.0f && host_killtime.value < sv_time) Host_Quit_f();
 }

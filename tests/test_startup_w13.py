@@ -259,7 +259,7 @@ def _hframe(r, u):
     st.add(0x0E9C00, ['ecx']).add(0x22EC0C, ['s0', 's1'], eax=0 if r.random() < 0.9 else 1)
     u.mem_write(0x377DB8, struct.pack('<f', r.choice([0.0, 1.0])))
     clock(st, u, r, [r.choice([10.0, 10.5]), r.choice([10.0, 10.25, 11.0])])
-    st.add(0x05D2E0, ['s0']).add(0x03BB50, []).add(0x040790, ['s0$', 's1', 's2'])
+    st.own(0x05D2E0, ['s0'], 'Host_RunFrame').add(0x03BB50, []).add(0x040790, ['s0$', 's1', 's2'])
     wr(u, 0x551F98, 'i', r.choice([0, 0, 4])); wr(u, 0x5EF7A0, 'i', r.randrange(5))
     wr(u, 0x43E104, 'i', r.choice([0, 998, 999, 1000])); u.mem_write(0x43E0C8, struct.pack('<d', r.choice([0.0, 12.5, 1.0 / 3])))
     n = r.randrange(0, 5); wr(u, 0x636CE8, 'i', n); wr(u, 0x636CE4, 'I', HEAP)
@@ -267,3 +267,36 @@ def _hframe(r, u):
     return [struct.unpack('<I', struct.pack('<f', r.choice([0.01, 0.1, 0.25])))[0], r.randrange(6), OUT]
 CASES.append(dict(orig=0x05D5D0, new='Host_Frame', args=_hframe, ret='eax', out=[(OUT, 4, 'bytes'), (0x5EF7A0, 4, 'bytes'), (0x551F98, 4, 'bytes'),
               (0x43E0C8, 8, 'bytes'), (0x43E104, 4, 'bytes'), logout(8)], n=400))
+HF_PLAIN = [0x0C84D0, 0x0F4CD0, 0x0269A0, 0x03BB50, 0x01CC10, 0x02AC80, 0x0A1D20, 0x0A1CC0, 0x028A40, 0x0323B0, 0x0264E0, 0x0298F0,
+            0x0297D0, 0x0269E0, 0x0B70D0, 0x05D280, 0x033B10, 0x02A7F0, 0x05D1E0, 0x030700, 0x05E410, 0x05E740]
+def _hostframe(r, u):
+    st = W8Stubs(u)
+    st.add(0x22EC0C, ['s0', 's1'], eax=0 if r.random() < 0.95 else 1)
+    for a in HF_PLAIN: st.add(a, [])
+    st.add(0x0F3840, ['ecx']).add(0x0F79F0, ['ecx']).add(0x05CD00, ['s0'], eax=0 if r.random() < 0.1 else 1)
+    st.add(0x01CBD0, ['s0', 's1']).add(0x032EB0, ['s0']).add(0x101FD0, ['s0']).add(0x055E10, ['s0'])
+    st.add(0x05CFF0, ['esi', 'esi*48'])
+    k = [r.randrange(0, 3)]
+    def more(uc, rg, esp):
+        k[0] -= 1; return 1 if k[0] >= 0 else 0
+    st.add(0x02E230, [], fn=more)
+    FX = OUT + 0x3200; wr(u, 0x438C2C, 'I', FX); wr(u, FX, 'I', FX + 0x10)
+    for i in range(12): wr(u, FX + 0x10 + 4 * i, 'I', fake(100 + i))
+    st.add(fake(107), ['ecx', 's0*1'], retn=4)
+    for a, f in ((0x43EB50, 110), (0x5EF130, 111), (0x7D6CE8, 112)): wr(u, a, 'I', r.choice([0, fake(f)]))
+    st.add(fake(110), []).add(fake(111), ['s0', 's1'])
+    st.add(fake(112), [], fn=lambda uc, rg, esp: uc.mem_write(OUT + 0x3300, bytes(uc.mem_read(0x7D6D4C, 4))))
+    clock(st, u, r, [float(i) + r.choice([0.0, 0.5]) for i in range(40)])
+    u.mem_write(0x377E44, struct.pack('<f', r.choice([0.0, 1.0, -1.0])))
+    u.mem_write(0x377D50, struct.pack('<f', r.choice([0.0, 1.0, 2.0])))
+    u.mem_write(0x377D3C, struct.pack('<f', r.choice([0.0, 0.0, 5.0, 50.0])))
+    u.mem_write(0x5EF7D0, struct.pack('<d', r.choice([0.0, 10.0])))
+    u.mem_write(0x6CE0E0, struct.pack('<d', r.choice([0.01, 0.1, 1.0 / 3])))
+    u.mem_write(0x551D88, struct.pack('<d', r.choice([0.0, 0.033, 0.7])))
+    u.mem_write(0x43E0D0, struct.pack('<6d', *[r.random() for _ in range(6)]))
+    for a, v in ((0x5EF7C0, [0, 1]), (0x781320, [5, 6]), (0x371FF0, [5]), (0x7812E0, [0, 1, 2, 3]), (0x379F90, [0, 1]),
+                 (0x551FC8, [0, 1]), (0x6CE048, [7]), (0x551F94, [9]), (0x7D6D4C, [3])):
+        wr(u, a, 'i', r.choice(v))
+    return [struct.unpack('<I', struct.pack('<f', r.choice([0.01, 0.05])))[0]]
+CASES.append(dict(orig=0x05D2E0, new='Host_RunFrame', args=_hostframe, out=[(0x551F94, 4, 'bytes'), (0x551D88, 8, 'bytes'), (0x43E0D0, 48, 'bytes'),
+              (0x371FF0, 4, 'bytes'), (0x6CE048, 4, 'bytes'), (0x7D6D4C, 4, 'bytes'), (OUT + 0x3300, 4, 'bytes'), logout(0x50)], n=500))
