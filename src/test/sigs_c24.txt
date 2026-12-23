@@ -663,7 +663,6 @@
 1DC0C0 Materials_LoadMap v c
 1DBDB0 Mat_Reload_f v c
 # --- environment.cpp (src/cl_dll/environment_c2.c)
-1BA790 VectorAngles v c ecx:v:forward edx:o:angles
 1CC8B0 CBaseParticle_Think v r ecx:p:self s:f:time
 1CC8D0 CBaseParticle_Draw v c ecx:p:self
 1CC8E0 CBaseParticle_Animate v r ecx:p:self s:f:time
@@ -1163,7 +1162,7 @@
 0C78A0 CXBPackedResource_Destroy v c esi:p:self
 072490 GL_AttachXboxTexture v c eax:p:resource s:p:tag
 072560 GL_DetachXboxTexture v c s:s:name
-0B1390 X_GpuMemAlloc v c s:p:memory s:s:file edx:i:line ecx:i:category ebx:i:size
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
 0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
 0C4AC0 ExportPrecacheList_Construct p r s:p:self
 0C51B0 ExportPrecacheList_Destruct v r s:p:self

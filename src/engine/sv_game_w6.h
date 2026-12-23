@@ -103,7 +103,8 @@ typedef struct model_s {
     struct mnode_s *nodes;          /* +A4 */
     PADTO(0xA8, 0xB4);
     struct msurface_s *surfaces;    /* +B4 */
-    PADTO(0xB8, 0x184);
+    PADTO(0xB8, 0x180);
+    char *entities;                 /* +180 */
     void *cache_data;               /* +184 cache.data (msprite_t for sprites) */
 } model_t;
 CHECKOFF(model_t, cache_data, 0x184);

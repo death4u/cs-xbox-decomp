@@ -246,8 +246,8 @@ void ReleaseEntityDlls(void)
     svs_dll_initialized = FALSE;
 }
 
-/* 0ACDD0: AlertMessage (engine function of the game DLL) */
-void AlertMessage(int atype, const char *szFmt, ...)
+/* 0ACDD0: eng_AlertMessage (engine function of the game DLL) */
+void eng_AlertMessage(int atype, const char *szFmt, ...)
 {
     enum { at_notice, at_console, at_aiconsole, at_warning, at_error, at_logged };
     __builtin_va_list args;
@@ -276,7 +276,7 @@ void AlertMessage(int atype, const char *szFmt, ...)
 /* 0ACDB0: EngineFprintf (engine function of the game DLL) */
 void EngineFprintf(void *pfile, const char *szFmt, ...)
 {
-    AlertMessage(1, "EngineFprintf:  Obsolete API\n");
+    eng_AlertMessage(1, "EngineFprintf:  Obsolete API\n");
 }
 
 /* 0AD0E0: Sys_GetSurfaceCacheSize (the launcher's D_SurfaceCacheForRes) */

@@ -153,6 +153,6 @@ void R_InitTextures(void)
 /* 0B6E40: Host_ClearState_B6E40 (clears two tables at start-up) */
 void Host_ClearState_B6E40(void)
 {
-    memset(g_5E13E0, 0, sizeof g_5E13E0);
-    memset(g_5E13A0, 0, sizeof g_5E13A0);
+    memset(auth_clients, 0, sizeof auth_clients);
+    memset(auth_client, 0, sizeof auth_client);
 }
