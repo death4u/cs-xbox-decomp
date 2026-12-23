@@ -7,7 +7,9 @@ typedef struct {
     float fX1, fY1, fX2, fY2;          /* the thumb sticks, -1..1 */
     unsigned short wLastButtons, wPressedButtons;      /* 24: digital buttons held; pressed in this frame */
     int bLastAnalogButtons[8];         /* 28: A B X Y black white, triggers: held */
-    char m_x48[0xE0 - 0x48];
+    char m_x48[0xD4 - 0x48];
+    void *hDevice;                     /* D4 */
+    char m_xD8[0xE0 - 0xD8];
 } gamepad_t;
 _Static_assert(sizeof(gamepad_t) == 0xE0, "gamepad_t");
 enum { XINPUT_GAMEPAD_LEFT_THUMB = 0x40 };

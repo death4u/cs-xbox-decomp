@@ -22,7 +22,7 @@ int CounterStrikeViewport_KeyInput(CounterStrikeViewport *self, int down, int ke
 void ScorePanel_Open(void *self); void BuyMenu_ButtonUp(void);
 void JoystickConfig_SetForwardAxis(void *self, const char *axis); void JoystickConfig_SetLookAxis(void *self, const char *axis); void JoystickConfig_SetSideAxis(void *self, const char *axis); void JoystickConfig_SetTurnAxis(void *self, const char *axis);
 void Cmd_ExecuteString(const char *text, int src);
-void CAM_Init(void); void V_Init(void); void IN_Init(void); void IN_Move(float frametime, usercmd_t *cmd);
+void CAM_Init(void); void V_InitView(void); void IN_Init(void); void IN_Move(float frametime, usercmd_t *cmd);
 void ForceFeedback_Init(void); void JoystickConfig_Init(void); void JoystickConfig_Load(int stickLayout, int buttonLayout); void IN_SetSensitivityLevel(int level);
 int QueryPerformanceCounter(void *count); int isalnum(int c); long atol(const char *s);
 #define FCVAR_ARCHIVE 1
@@ -595,7 +595,7 @@ void InitInput(void)
     KB_Add("in_graph", &in_graph);
     KB_Add("in_mlook", &in_mlook);
     KB_Add("in_jlook", &in_jlook);
-    V_Init();
+    V_InitView();
     ForceFeedback_Init();
     JoystickConfig_Init();
     JoystickConfig_Load(g_ProfileOptions.stickLayout, g_ProfileOptions.buttonLayout);

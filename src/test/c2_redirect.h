@@ -82,7 +82,6 @@
 #define SetEvent_xb c2o_SetEvent_xb
 #define SetThreadPriority_xb c2o_SetThreadPriority_xb
 #define Sleep_xb c2o_Sleep_xb
-#define V_Init c2o_V_Init
 #define VectorNormalize c2o_VectorNormalize
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin
@@ -99,6 +98,7 @@
 #define XGAssembler_Assemble c2o_XGAssembler_Assemble
 #define XGBytesPerPixelFromFormat c2o_XGBytesPerPixelFromFormat
 #define XGSwizzleRect c2o_XGSwizzleRect
+#define XInputSetState c2o_XInputSetState
 #define XMemAlloc c2o_XMemAlloc
 #define XMemFree c2o_XMemFree
 #define XOnlineFeedbackSend c2o_XOnlineFeedbackSend

@@ -668,7 +668,7 @@
 18CA50 HUD_TempEntUpdate v c s:d:frametime s:d:client_time s:d:cl_gravity s:p:ppTempEntFree s:p:ppTempEntActive s:p:Callback_AddVisibleEntity s:p:Callback_TempEntPlaySound
 18F820 KeyDown v c esi:p:b
 18F880 KeyUp v c esi:p:b
-1AA680 CHudSpectator_AddOverviewEntity i r ebx:p:self ecx:i:type s:p:ent s:s:modelname
+1AA680 CHudSpectator_AddOverviewEntity b r ebx:p:self ecx:i:type s:p:ent s:s:modelname
 1B83B0 CVoiceStatus_CreateEntities v r s:p:self
 1BA870 VectorNormalize f c ecx:p:v
 1BA770 Length f c eax:v:v
@@ -778,7 +778,7 @@
 19E160 IN_Move v c s:f:frametime edi:p:cmd
 19E660 IN_Init v c
 19DE80 IN_SetSensitivityLevel v c eax:b:level
-1A0F50 V_Init v c
+1A0F50 V_InitView v c
 1A7F70 ForceFeedback_Init v c
 1B6670 JoystickConfig_Init v c
 1B6850 JoystickConfig_Load v c s:i:stickLayout ebx:b:buttonLayout
@@ -935,3 +935,176 @@
 046970 GL_SelectTexture v c esi:i:target
 046900 GL_Bind v c ecx:i:texnum
 0146C0 DetailTexture_Find p c s:i:texture s:p:scaleS s:p:scaleT
+1A0000 MaxAngleBetweenAngles f c esi:p:a1 edx:p:a2
+1A0110 V_GetDoubleTargetsCam v c ecx:p:ent1 edx:p:ent2 edi:o:angle s:o:origin
+1A0320 V_GetDirectedChasePosition v c ecx:p:ent1 edx:p:ent2 s:o:angle ebx:o:origin
+1A0440 V_GetChasePos v c eax:i:target s:v:cl_angles ecx:o:origin esi:o:angles
+1A0600 V_GetInEyePos v c eax:i:target edi:o:origin esi:o:angles
+1A06D0 V_GetMapFreePosition v c ecx:v:cl_angles esi:o:origin eax:o:angles
+1A0780 V_GetMapChasePosition v c s:i:target s:v:cl_angles edi:o:origin eax:o:angles
+1A08B0 V_FindViewModelByWeaponModel i c eax:i:weaponindex
+1A0920 V_CalcSpectatorRefdef v c s:p:pparams
+1A0F10 V_CalcRefdef v c s:p:pparams
+1A5B80 CL_ExecLightConfig v c s:s:mapname
+1A5C00 TimedList_RemoveOld v r esi:p:self s:f:time
+1A5BE0 IVoiceStatusHelper_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A5C60 CHLVoiceStatusHelper_GetPlayerTextColor v r ecx:p:self s:i:entindex s:o:color
+1A5CC0 CHLVoiceStatusHelper_GetAckIconHeight i r ecx:p:self
+1A5CF0 CHLVoiceStatusHelper_CanShowSpeakerLabels b r ecx:p:self
+1A5D20 CHLVoiceStatusHelper_Construct v c eax:p:self
+1A5D30 IVoiceStatusHelper_Destruct v c eax:p:self
+1A5D40 CHLVoiceStatusHelper_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A5D70 GunSmoke_f v c
+1A62F0 OpenCommandMenu_f v c
+1A6310 CloseCommandMenu_f v c
+1A6350 ForceCloseCommandMenu_f v c
+1A65A0 CHud_Init v c eax:p:self
+1A6BB0 CHud_Construct v c eax:p:self
+1A6C80 CHud_Destruct v c eax:p:self
+1A6D20 CHud_GetSpriteIndex i r esi:p:self s:s:SpriteName
+1A6D70 CHud_VidInit v c ecx:p:self
+1A70E0 HUD_FileBase v c edi:s:in ebx:o:out
+1A7160 HUD_IsGame i c s:s:game
+1A71E0 HUD_GetFOV f c
+1A7250 CHud_MsgFunc_SetFOV i c edi:p:self eax:i:iSize ecx:p:pbuf
+1A7350 CHud_MsgFunc_HLTV i c s:p:self edx:i:iSize ecx:p:pbuf
+1A7480 HUD_IsDrawn i c
+1141E0 HUD_NullCommand v c
+0FC710 Xbox_StatsReport v c s:b:bFlush
+1B5B80 CreatePlayerStats p c
+1BAD90 CHudServers_Destruct v c edi:p:self
+1BAE40 ServersInit v c
+1CC390 CHud_MsgFunc_ResetHUD i c edi:p:self
+1CC5D0 CHud_MsgFunc_InitHUD i c s:p:self
+1CC410 MsgFunc_BombDrop_ i c eax:i:iSize ecx:p:pbuf
+1CC4A0 MsgFunc_HostagePos_ i c eax:i:iSize ecx:p:pbuf
+1CC570 MsgFunc_HostageK_ i c ecx:i:iSize eax:p:pbuf
+1CC730 CHud_MsgFunc_Concuss i c edx:p:self eax:i:iSize ecx:p:pbuf
+1CC7C0 MsgFunc_ReloadSound_ i c esi:i:iSize ecx:p:pbuf
+1D5E10 READ_STRING s c
+1B3930 CounterStrikeViewport_ShowCommandMenu v c ecx:p:self eax:i:menuIndex
+1B39F0 CounterStrikeViewport_HideCommandMenu v c esi:p:self
+1B5140 CounterStrikeViewport_MsgFunc_ValClass i c esi:p:self edx:i:iSize ecx:p:pbuf
+1B52C0 CounterStrikeViewport_MsgFunc_TeamNames i r s:p:self eax:i:iSize ecx:p:pbuf
+1B5380 CounterStrikeViewport_MsgFunc_Feign i c edx:p:self eax:i:iSize ecx:p:pbuf
+1B53E0 CounterStrikeViewport_MsgFunc_Detpack i c edx:p:self eax:i:iSize ecx:p:pbuf
+1B5440 CounterStrikeViewport_MsgFunc_VGUIMenu i c edx:p:self eax:i:iSize ecx:p:pbuf
+1B5680 CounterStrikeViewport_MsgFunc_MOTD i c esi:p:self ecx:i:iSize eax:p:pbuf
+1B5740 CounterStrikeViewport_MsgFunc_BuildSt i c edx:p:self eax:i:iSize ecx:p:pbuf
+1B57A0 CounterStrikeViewport_MsgFunc_ScoreInfo i r s:p:self edi:i:iSize ecx:p:pbuf
+1B58F0 CounterStrikeViewport_MsgFunc_TeamScore i r eax:p:self s:i:iSize ecx:p:pbuf
+1B59D0 CounterStrikeViewport_MsgFunc_TeamInfo i r s:p:self ecx:i:iSize eax:p:pbuf
+1B5A90 CounterStrikeViewport_MsgFunc_Spectator i c eax:p:self esi:i:iSize ecx:p:pbuf
+1B5B10 CounterStrikeViewport_MsgFunc_AllowSpec i c edx:p:self eax:i:iSize ecx:p:pbuf
+1A7570 ForceFeedbackEffect_Delete v c edi:p:effect
+1A75B0 UTIL_LoadFile p c edx:s:filename ebx:o:length
+1A7620 ForceFeedbackPlayback_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A7650 ForceFeedbackPlayback_GetLeftSpeed h c edx:p:self eax:i:dt
+1A76A0 ForceFeedbackPlayback_GetRightSpeed h c edx:p:self eax:i:dt
+1A76F0 ForceFeedbackPlayback_GetSpeed h r s:p:self ecx:p:step eax:p:next s:i:time
+1A77D0 ForceFeedbackLibrary_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A7800 ForceFeedbackLibrary_Destruct v c ecx:p:self
+1A7870 ForceFeedbackPlayer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A78B0 ForceFeedbackPlayer_StopAll v c eax:p:self
+1A78E0 ForceFeedbackPlayer_Add v c edi:p:self ebx:p:playback
+1A79E0 ForceFeedbackPlayer_GetLeftSpeed h c eax:p:self edi:i:dt
+1A7A30 ForceFeedbackPlayer_GetRightSpeed h c eax:p:self edi:i:dt
+1A7A80 ForceFeedbackPlayer_RemoveFinished v c eax:p:self
+1A7AE0 ForceFeedbackSystem_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1A7B10 ForceFeedbackSystem_Destruct v c ecx:p:self
+1A7B80 ForceFeedbackSystem_Think v c eax:p:self
+1A7BF0 ForceFeedbackSystem_SetMotors v c ebx:p:self eax:h:left ecx:h:right
+1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
+1A7D80 ForceFeedbackSystem_LoadEffects v r s:p:self edx:s:filename
+3196E3 XInputSetState i r s:p:hDevice s:p:pFeedback
+1B5BB0 CPlayerStats_ResetMatch v r ecx:p:self
+1B5C10 CPlayerStats_ResetRound v r ecx:p:self
+1B5C60 CPlayerStats_OnShot v r ecx:p:self s:i:iWeapon s:i:iHits s:i:iTeamHits s:i:iDamage s:i:iTeamDamage
+1B5D10 CPlayerStats_OnKill v r ecx:p:self s:i:iVictim s:b:bHeadshot
+1B5DA0 CPlayerStats_OnDeath v r ecx:p:self s:i:iKiller s:i:unused s:b:bSurvived
+1B5E10 CPlayerStats_GetShots i r ecx:p:self s:i:iWeapon s:b:bRound
+1B5EA0 CPlayerStats_GetHits i r ecx:p:self s:i:iWeapon s:b:bRound
+1B5F30 CPlayerStats_FindMostUsed v r ecx:p:self
+1B5F70 CPlayerStats_GetFavouriteWeapon i r ecx:p:self s:b:bRound
+1B6000 CPlayerStats_GetBestWeapon i r ecx:p:self s:b:bRound
+1B61C0 CPlayerStats_GetKills i r ecx:p:self s:b:bRound
+1B61E0 CPlayerStats_GetTeamKills i r ecx:p:self s:b:bRound
+1B6200 CPlayerStats_GetSuicides i r ecx:p:self s:b:bRound
+1B6220 CPlayerStats_GetDeaths i r ecx:p:self s:b:bRound
+1B6240 CPlayerStats_GetHeadshots i r ecx:p:self s:b:bRound
+1B6260 CPlayerStats_GetAccuracy f r ecx:p:self s:i:iWeapon s:b:bRound
+1B63F0 CPlayerStats_GetDamage i r ecx:p:self s:i:iWeapon s:b:bRound
+1B6480 CPlayerStats_HasSurvived b r ecx:p:self
+1B6490 UTIL_GetPlayerStats v c esi:p:s
+1A5D80 MsgFunc_Logo i c s:s:pszName s:i:iSize s:p:pbuf
+1A5DD0 MsgFunc_ResetHUD i c s:s:pszName s:i:iSize s:p:pbuf
+1A5DE0 MsgFunc_ViewMode i c s:s:pszName s:i:iSize s:p:pbuf
+1A5E00 MsgFunc_BombDrop i c s:s:pszName s:i:iSize s:p:pbuf
+1A5E20 MsgFunc_BombPickup i c s:s:pszName s:i:iSize s:p:pbuf
+1A5E40 MsgFunc_MapHasBomb i c s:s:pszName s:i:iSize s:p:pbuf
+1A5EA0 MsgFunc_HostagePos i c s:s:pszName s:i:iSize s:p:pbuf
+1A5EC0 MsgFunc_HostageK i c s:s:pszName s:i:iSize s:p:pbuf
+1A5EE0 MsgFunc_InitHUD i c s:s:pszName s:i:iSize s:p:pbuf
+1A5F00 MsgFunc_SetFOV i c s:s:pszName s:i:iSize s:p:pbuf
+1A5F20 MsgFunc_HLTV i c s:s:pszName s:i:iSize s:p:pbuf
+1A5F40 MsgFunc_Concuss i c s:s:pszName s:i:iSize s:p:pbuf
+1A5F60 MsgFunc_GameMode i c s:s:pszName s:i:iSize s:p:pbuf
+1A5FB0 MsgFunc_ReloadSound i c s:s:pszName s:i:iSize s:p:pbuf
+1A5FC0 MsgFunc_StatShot i c s:s:pszName s:i:iSize s:p:pbuf
+1A60D0 MsgFunc_StatDcon i c s:s:pszName s:i:iSize s:p:pbuf
+1A6130 MsgFunc_RoundEnd i c s:s:pszName s:i:iSize s:p:pbuf
+1A6180 MsgFunc_MatchReset i c s:s:pszName s:i:iSize s:p:pbuf
+1A61B0 MsgFunc_RoundWin i c s:s:pszName s:i:iSize s:p:pbuf
+1A6260 MsgFunc_ReportStats i c s:s:pszName s:i:iSize s:p:pbuf
+1A6370 MsgFunc_ValClass i c s:s:pszName s:i:iSize s:p:pbuf
+1A6390 MsgFunc_TeamNames i c s:s:pszName s:i:iSize s:p:pbuf
+1A63B0 MsgFunc_Feign i c s:s:pszName s:i:iSize s:p:pbuf
+1A63D0 MsgFunc_Detpack i c s:s:pszName s:i:iSize s:p:pbuf
+1A63F0 MsgFunc_VGUIMenu i c s:s:pszName s:i:iSize s:p:pbuf
+1A6410 MsgFunc_MOTD i c s:s:pszName s:i:iSize s:p:pbuf
+1A6430 MsgFunc_BuildSt i c s:s:pszName s:i:iSize s:p:pbuf
+1A6450 MsgFunc_RandomPC i c s:s:pszName s:i:iSize s:p:pbuf
+1A64B0 MsgFunc_ServerName i c s:s:pszName s:i:iSize s:p:pbuf
+1A6500 MsgFunc_ScoreInfo i c s:s:pszName s:i:iSize s:p:pbuf
+1A6520 MsgFunc_TeamScore i c s:s:pszName s:i:iSize s:p:pbuf
+1A6540 MsgFunc_TeamInfo i c s:s:pszName s:i:iSize s:p:pbuf
+1A6560 MsgFunc_Spectator i c s:s:pszName s:i:iSize s:p:pbuf
+1A6580 MsgFunc_AllowSpec i c s:s:pszName s:i:iSize s:p:pbuf
+1A8020 SpectatorMode_f v c
+1A8090 SpectatorSpray_f v c
+1A8190 SpectatorHelp_f v c
+1A81F0 SpectatorMenu_f v c
+1A8240 ToggleScores_f v c
+1A82C0 CHudSpectator_Init i r ecx:p:self
+1A8470 UTIL_FindEntityInMap i c s:s:name s:o:origin s:o:angle
+1A8740 CHudSpectator_SetSpectatorStartPosition v c esi:p:self
+1A8830 CHudSpectator_VidInit i r ecx:p:self
+1A8910 CHudSpectator_Draw i r ecx:p:self s:f:flTime
+1A8C70 CHudSpectator_DirectorMessage v c edx:p:self eax:i:iSize ecx:p:pbuf
+1A9000 CHudSpectator_FindNextPlayer v r s:p:self ecx:b:bReverse
+1A91B0 CHudSpectator_FindPlayer v r s:p:self s:s:name
+1A9480 CHudSpectator_SetModes v r edx:p:self ecx:i:iNewMainMode s:i:iNewInsetMode
+1A9740 CHudSpectator_IsActivePlayer i c eax:p:ent
+1A9780 CHudSpectator_DrawOverviewLayer v r s:p:self
+1A9BD0 CHudSpectator_DrawOverviewEntities v c ebx:p:self
+1AA640 CHudSpectator_CheckOverviewEntities v r s:p:self
+1AA790 CHudSpectator_DeathMessage v c edi:p:self eax:i:victim
+1AA7F0 CHudSpectator_AddOverviewEntityToList b r edx:p:self s:i:sprite s:p:ent s:d:killTime
+1AA850 CHudSpectator_CheckSettings v c edi:p:self
+1AA980 CHudSpectator_Reset v r ecx:p:self
+1AA9F0 CHudSpectator_InitHUDData v r ecx:p:self
+1D8E80 SetLocalisedText v c eax:s:msg s:o:dst_buffer s:i:buffer_size
+1D8F60 BufferedLocaliseText p c eax:s:msg
+1DA6F0 SpectatorPanel_ShowMenu v c edi:p:self ebx:b:isVisible
+1DA890 SpectatorPanel_EnableInsetView v c esi:p:self
+1D6720 GetClientColor p c eax:i:clientIndex
+1CF450 AngleMatrix_cl v c ecx:v:angles eax:o:matrix
+0C32E0 LoadScreen_WriteHighPoint v c
+1D35B0 CHudMessage_MessageAdd v r edx:p:self s:p:msg
+1D5DD0 READ_FLOAT f c
+1D5E70 READ_COORD f c
+1B4E30 CounterStrikeViewport_GetAllPlayersInfo v c ebx:p:self
+1B4000 CounterStrikeViewport_UpdateSpectatorPanel v r s:p:self
+1B4B40 CounterStrikeViewport_ShowVGUIMenu v r ecx:p:self s:i:iMenu
+1B3F50 CounterStrikeViewport_ShowDuckMessage v c eax:s:text
+1DB1F0 CImageLabel_LoadImage v c esi:p:self ecx:s:fileName
