@@ -63,7 +63,6 @@ Q_snprintf = 0x22CB64;
 rgpszrawsentence = 0x5DF780;
 cl_playernum = 0x771224;
 cl_simorg = 0x74A144;
-Q_atoi = 0x03DC80;
 S_PrecacheSound = 0x090A90;
 S_StartDynamicSound = 0x100F10;
 S_StartStaticSound = 0x1011C0;

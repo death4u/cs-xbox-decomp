@@ -54,3 +54,12 @@ few functions: keep going until your context is nearly used up. Then finish with
 - A call by name to an original function you have not decompiled must still link in the Vita build: declare it in a
   header with its address comment (`void Foo(int x);   /* 123456 */`), list it in a tests/*thunks*.py table, or add
   it to docs/extern_funcs.tsv. Check with `python3 tools/gen_skeleton.py && make -C port/vita`.
+
+## Test isolation when callees get decompiled (learned merging w1-w7 and chat2)
+- If your tests stub an ORIGINAL callee (w3lib Stubs, patched addresses), your C must call the original in the test
+  image even after another module decompiles that callee, or the merged test runs the other C on your fake data.
+  Do as w3/w6 do: thunks named `<tag>o_NAME` (globl) plus a weak plain `NAME` alias for others, and a generated
+  `<tag>_test_redirect.h` (`#ifdef DECOMP_TEST #define NAME <tag>o_NAME`) included first by your module header.
+  See tests/w6_thunks.py. A cdecl original needs only `<tag>o_NAME = 0xADDR;` in your globals .ld.
+- Never give one global two names/addresses across .ld files; grep src/test/*.ld before adding one.
+- Declaration comments must not look like definition headers: use `/* ADDR (note) */`, not `/* ADDR: Name */`.
