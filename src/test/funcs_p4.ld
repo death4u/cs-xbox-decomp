@@ -6,3 +6,6 @@ p4o_Cvar_DirectSet = 0x041F90;
 p4o_CacheCopy_CheckDone = 0x0C5E70;
 p4o_DirtyDisc_ShowScreen = 0x108470;
 p4o_Con_Printf = 0x040790;
+p4o_fscanf = 0x22DB53;
+p4o_fopen = 0x22D56D;
+p4o_fclose = 0x22D75E;

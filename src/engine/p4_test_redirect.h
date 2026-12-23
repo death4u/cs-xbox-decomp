@@ -8,6 +8,8 @@
 #define Cbuf_AddText p4o_Cbuf_AddText
 #undef Q_atoi
 #define Q_atoi p4o_Q_atoi
+#undef COM_StripExtension
+#define COM_StripExtension p4o_COM_StripExtension
 #undef Cbuf_Execute
 #define Cbuf_Execute p4o_Cbuf_Execute
 #undef Cmd_Argv
@@ -22,4 +24,10 @@
 #define DirtyDisc_ShowScreen p4o_DirtyDisc_ShowScreen
 #undef Con_Printf
 #define Con_Printf p4o_Con_Printf
+#undef fscanf
+#define fscanf p4o_fscanf
+#undef fopen
+#define fopen p4o_fopen
+#undef fclose
+#define fclose p4o_fclose
 #endif

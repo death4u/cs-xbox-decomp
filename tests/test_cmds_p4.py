@@ -2,7 +2,8 @@
 import struct
 from difftest import SCRATCH
 from w3lib import wr, logout, fake
-from w8util import W8Stubs
+from w8util import W8Stubs, TRAMP
+import struct
 from w14util import Strs
 from w26util import printf_stub, PBUF_OUT
 CASES = []
@@ -37,3 +38,23 @@ def _gld(r, u):
     for a in (0x6CE22C, 0x6CE224, 0x6CE238, 0x6CE228): wr(u, a, 'I', r.choice([0, s.add('NVIDIA'), s.add('GL_ARB_x GL_EXT_y')]))
     return []
 CASES.append(dict(orig=0x04F060, new='GL_Dump_f', args=_gld, out=[logout(0x10), PBUF_OUT], n=20))
+PART = SCRATCH + 0x40000
+def _pts(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    m = s.add(r.choice(['maps/de_aztec.bsp', 'maps/x', 'a.b/c'])); wr(u, 0x778A68, 'I', m)
+    st.add(0x03EE10, ['esi$'], fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], b'maps/de_aztec\0'))
+    st.add(0x22D56D, ['s0$', 's1$'], eax=r.choice([0, 0x7777, 0x7777]))
+    left = [r.choice([0, 1, 3, 9])]; t = TRAMP + 0x20 * st.n     # the stub's trampoline: its result word at t + 1C
+    def scan(uc, rg, esp):
+        ok = left[0] > 0; left[0] -= 1
+        if ok:
+            for k in range(3): uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 12 + 4 * k, 4))[0], struct.pack('<f', 1.5 * left[0] + k))
+        uc.mem_write(t + 0x1C, struct.pack('<i', 3 if ok else -1))
+    st.add(0x22DB53, ['s0', 's1$'], fn=scan)
+    st.add(0x22D75E, ['s0'])
+    n = r.choice([0, 2, 20]); prev = 0
+    for i in range(n):
+        a = PART + 0x40 * i; u.mem_write(a, bytes(0x2C)); wr(u, a + 0x10, 'I', prev); prev = a
+    wr(u, 0x6A81A8, 'I', prev); wr(u, 0x6A8198, 'I', 0x5555); u.mem_write(0x551DFC, struct.pack('<3f', 0, 0, 0))
+    return []
+CASES.append(dict(orig=0x083220, new='R_ReadPointFile_f', args=_pts, out=[logout(0x20), PBUF_OUT, (0x6A81A8, 4, 'bytes'), (0x6A8198, 4, 'bytes'), (PART, 0x40 * 20, 'bytes')], n=60))
