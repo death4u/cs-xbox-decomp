@@ -1,25 +1,25 @@
 /* xbox_save_c2.c - signed save games on the Xbox hard disk (decompiled from default.xbe; not in any public source).  U: is the title's
  * save area; every save game is a directory there with save.dat (the data and a signature of 20 bytes) and a picture. */
 #include "cbase_c2.h"
-#define XAPI __attribute__((stdcall))
+/* all of these are stdcall in the original; the calling convention is left out here */
 #define INVALID_HANDLE ((void *)-1)
 enum { GENERIC_READ_ = 0x80000000, GENERIC_WRITE_ = 0x40000000, CREATE_ALWAYS_ = 2, OPEN_EXISTING_ = 3, OPEN_ALWAYS_ = 4, FILE_ATTRIBUTE_NORMAL_ = 0x80, MAX_PATH_ = 260 };
 typedef struct { unsigned int digest[5]; } XCALCSIG_SIGNATURE;
 typedef struct { char wfd[0x140]; char szSaveGameDirectory[MAX_PATH_]; unsigned short szSaveGameName[128]; } XGAME_FIND_DATA;
-XAPI unsigned XCreateSaveGame(const char *root, const unsigned short *name, unsigned disposition, unsigned flags, char *path, unsigned pathSize);
-XAPI void *XFindFirstSaveGame(const char *root, XGAME_FIND_DATA *data);
-XAPI int XFindNextSaveGame(void *find, XGAME_FIND_DATA *data);
-XAPI int XFindClose(void *find);
-XAPI void *XCalculateSignatureBegin(unsigned flags);
-XAPI unsigned XCalculateSignatureUpdate(void *signature, const void *data, unsigned size);
-XAPI unsigned XCalculateSignatureEnd(void *signature, XCALCSIG_SIGNATURE *result);
-XAPI void *CreateFile_xb(const char *name, unsigned access, unsigned share, void *security, unsigned disposition, unsigned flags, void *templateFile);
-XAPI int WriteFile_xb(void *file, const void *data, unsigned size, unsigned *written, void *overlapped);
-XAPI int ReadFile_xb(void *file, void *data, unsigned size, unsigned *read, void *overlapped);
-XAPI unsigned GetFileSize_xb(void *file, unsigned *high);
-XAPI int SetEndOfFile_xb(void *file);
-XAPI int CopyFile_xb(const char *from, const char *to, int failIfExists);
-XAPI int CloseHandle_xb(void *handle);
+unsigned XCreateSaveGame(const char *root, const unsigned short *name, unsigned disposition, unsigned flags, char *path, unsigned pathSize);
+void *XFindFirstSaveGame(const char *root, XGAME_FIND_DATA *data);
+int XFindNextSaveGame(void *find, XGAME_FIND_DATA *data);
+int XFindClose(void *find);
+void *XCalculateSignatureBegin(unsigned flags);
+unsigned XCalculateSignatureUpdate(void *signature, const void *data, unsigned size);
+unsigned XCalculateSignatureEnd(void *signature, XCALCSIG_SIGNATURE *result);
+void *CreateFile_xb(const char *name, unsigned access, unsigned share, void *security, unsigned disposition, unsigned flags, void *templateFile);
+int WriteFile_xb(void *file, const void *data, unsigned size, unsigned *written, void *overlapped);
+int ReadFile_xb(void *file, void *data, unsigned size, unsigned *read, void *overlapped);
+unsigned GetFileSize_xb(void *file, unsigned *high);
+int SetEndOfFile_xb(void *file);
+int CopyFile_xb(const char *from, const char *to, int failIfExists);
+int CloseHandle_xb(void *handle);
 const unsigned short *UI_Localize(const char *name);                    /* text of the user's language; the name itself if there is none */
 int wcscmp_xb(const unsigned short *a, const unsigned short *b);
 void *malloc(unsigned); void free(void *);

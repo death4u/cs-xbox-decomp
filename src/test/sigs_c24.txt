@@ -448,19 +448,42 @@
 183010 CNavArea_UninitCopy p c ecx:p:first s:p:last s:p:dest s:i:unused
 1819F0 NavAreaVector_EraseRange p r s:p:self s:p:result s:p:first s:p:last
 181A80 NavAreaVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
-161200 SaveGame_FindDirectory b c s:s:name s:p:directory
+161200 SaveGame_FindDirectory b c s:s:name s:o:directory
 161300 SaveGame_LoadData p c s:s:directory
-1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:p:path s:i:pathSize
-1FFA91 XFindFirstSaveGame p r s:s:root s:p:data
-1FFB9B XFindNextSaveGame i r s:p:find s:p:data
+1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:o:path s:i:pathSize
+1FFA91 XFindFirstSaveGame p r s:s:root s:o:data
+1FFB9B XFindNextSaveGame i r s:p:find s:o:data
 1FFBE2 XFindClose i r s:p:find
 200046 XCalculateSignatureBegin p r s:i:flags
 20005A XCalculateSignatureUpdate i r s:p:signature s:p:data s:i:size
-2000A8 XCalculateSignatureEnd i r s:p:signature s:p:result
+2000A8 XCalculateSignatureEnd i r s:p:signature s:o:result
 1FE8E5 CreateFile_xb p r s:s:name s:i:access s:i:share s:p:security s:i:disposition s:i:flags s:p:templateFile
-1FEE5E WriteFile_xb i r s:p:file s:p:data s:i:size s:p:written s:p:overlapped
-1FED71 ReadFile_xb i r s:p:file s:p:data s:i:size s:p:read s:p:overlapped
+1FEE5E WriteFile_xb i r s:p:file s:o:data s:i:size s:o:written s:p:overlapped
+1FED71 ReadFile_xb i r s:p:file s:o:data s:i:size s:o:read s:p:overlapped
 1FF2B7 GetFileSize_xb i r s:p:file s:p:high
 1FEF34 SetEndOfFile_xb i r s:p:file
 1FED52 CopyFile_xb i r s:s:from s:s:to s:i:failIfExists
-22E4B4 wcscmp_xb i c s:p:a s:p:b
+22E4B4 wcscmp_xb i c s:p:a s:o:b
+160030 CPendulum_Blocked v r ecx:p:self s:p:pOther
+160220 CPendulum_Touch v r ecx:p:self s:p:pOther
+168080 GetClassPtr_CEnvGlobal p c eax:p:pev
+1680D0 GetClassPtr_CMultiSource p c eax:p:pev
+168120 GetClassPtr_CBaseButton p c eax:p:pev
+168170 GetClassPtr_CRotButton p c eax:p:pev
+1681C0 GetClassPtr_CMomentaryRotButton p c eax:p:pev
+168210 GetClassPtr_CEnvSpark p c eax:p:pev
+168260 GetClassPtr_CButtonTarget p c eax:p:pev
+168020 CButtonTarget_ObjectCaps i r ecx:p:self
+168040 CButtonTarget_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+168E50 CHostage_BloodColor i r ecx:p:self
+18B690 HUD_GetHullBounds i c s:i:hullnumber s:p:mins s:p:maxs
+18B6B0 HUD_ConnectionlessPacket i c s:p:net_from s:p:args s:p:response_buffer s:p:response_buffer_size
+18B710 CL_LoadParticleMan v c
+18B8A0 HUD_Frame v c s:d:time
+18B8F0 HUD_VoiceStatus v c s:i:entindex s:i:bTalking
+18B990 SmoothYaw f c s:f:from s:f:to
+1F9290 CParticleMan_CParticleMan p c esi:p:memory
+1BABA0 ServersThink_cl v r s:d:time
+1B8310 CVoiceStatus_Frame v r ebx:p:self s:d:time
+1A7B80 Viewport_Frame v c eax:p:self
+1B85F0 CVoiceStatus_UpdateSpeakerStatus v r ecx:p:self s:i:entindex s:i:bTalking
