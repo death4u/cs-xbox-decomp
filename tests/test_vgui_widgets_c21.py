@@ -66,8 +66,8 @@ def _long(e):
 T = 'TextEntry_'
 # surface
 def surf(e):
-    libc(e); world(e); s = new(e, 'SurfaceBase'); q = new(e, 'Panel'); e.on['ret:getPanel'] = lambda a: q; e.b(s + 4, 0); e.wu(s + 0xC, q); l = [e.cstr('640x480x32'), e.cstr('800x600x16')][:e.r.randrange(3)]; d = e.alloc(16); e.wu(d, *(l + [0])); e.wu(s + 0x10, len(l), e.r.choice([len(l) or 1, 4]), d); e.wu(s + 0x1C, new(e, 'ImagePanel'), B(e, .8) and new(e, 'Cursor')); return s
-def _scons(e): libc(e); world(e); return [e.alloc(0x24), new(e, 'Panel')]
+    libc(e); world(e); s = new(e, 'SurfaceBase'); q = panel(e); e.on['ret:getPanel'] = lambda a: q; e.b(s + 4, 0); e.wu(s + 0xC, q); l = [e.cstr('640x480x32'), e.cstr('800x600x16')][:e.r.randrange(3)]; d = e.alloc(16); e.wu(d, *(l + [0])); e.wu(s + 0x10, len(l), e.r.choice([len(l) or 1, 4]), d); e.wu(s + 0x1C, new(e, 'ImagePanel'), B(e, .8) and new(e, 'Cursor')); return s
+def _scons(e): libc(e); world(e); return [e.alloc(0x24), panel(e)]
 # app
 def app(e):
     libc(e); world(e); a = e.on['app']; pn = lambda: B(e, .7) and (lambda p: (e.wu(p + 0x3C, new(e, 'SurfaceBase')), p)[1])(new(e, 'Panel')); f = pn(); g = [new(e, 'Panel') for _ in range(3)]

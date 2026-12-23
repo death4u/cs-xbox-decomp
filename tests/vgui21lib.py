@@ -43,7 +43,7 @@ def many(e, cls, n=3): return [new(e, cls) for _ in range(e.r.randrange(0, n + 1
 def world(e):
     """app with a scheme, a surface"""
     if 'app' in e.on: return
-    e.on['app'] = a = new(e, 'App'); e.wu(0x552740, a); e.on['scheme'] = s = new(e, 'Scheme'); e.on['surface'] = sf = new(e, 'SurfaceBase'); e.b(sf + 4, B(e)); e.on['cursor'] = c = new(e, 'Cursor')
+    e.on['app'] = a = new(e, 'App', 0x240); e.wu(0x552740, a); e.on['scheme'] = s = new(e, 'Scheme'); e.on['surface'] = sf = new(e, 'SurfaceBase'); e.b(sf + 4, B(e)); e.on['cursor'] = c = new(e, 'Cursor')
     for i in range(5): e.wu(s + 0x94 + 4 * i, new(e, 'Font', 32))
     e.on['font'] = e.ru(s + 0x94); cu = [c if B(e, .7) else 0 for _ in range(4)]; e.on['ret:getApp'] = lambda x: a; e.on['ret:getScheme'] = lambda x: s
     e.on['ret:getCursor'] = lambda x: cu[0]; e.on['ret:getCursorOveride'] = lambda x: cu[1]; e.on['ret:getFont'] = lambda x: e.on['font']; e.on['ret:getSurfaceBase'] = lambda x: sf
