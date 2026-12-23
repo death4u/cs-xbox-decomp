@@ -30,6 +30,14 @@ GLOBAL(vec3_t, sb_pos4[MAXSTUDIOBONES]);    /* 4C0CD8 */
 GLOBAL(vec4_t, sb_q4[MAXSTUDIOBONES]);      /* 4C2528 */
 GLOBAL(vec3_t, sb_pos1b[MAXSTUDIOBONES]);   /* 49F698 */
 GLOBAL(vec4_t, sb_q1b[MAXSTUDIOBONES]);     /* 4BEAD8 */
+/* R_StudioSaveBones' cache of the last model's bones (for MOVETYPE_FOLLOW models: R_StudioMergeBones) */
+GLOBAL(int, nCachedBones);                  /* 6A61D0 */
+GLOBAL(char, nCachedBoneNames[MAXSTUDIOBONES][32]);   /* 69F800 */
+GLOBAL(matrix3x4_t, rgCachedBoneTransform[MAXSTUDIOBONES]);    /* 6A2040 */
+GLOBAL(matrix3x4_t, rgCachedLightTransform[MAXSTUDIOBONES]);   /* 69E000 */
+GLOBAL(vec3_t, mb_pos[MAXSTUDIOBONES]);     /* 4CA958: R_StudioMergeBones' statics */
+GLOBAL(vec4_t, mb_q[MAXSTUDIOBONES]);       /* 4D9F68 */
+void *memcpy(void *d, const void *s, unsigned int n);
 
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
@@ -39,4 +47,6 @@ void R_StudioCalcRotations(float (*pos)[3], float (*q)[4], mstudioseqdesc_t *pse
 xreal R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);     /* 08C9F0 (ecx = pseqdesc) */
 xreal CL_StudioEstimateFrame(cl_entity_t *ent);              /* 08CAF0 (eax = ent) */
 void R_StudioSetupBonesClient(void);                         /* 08CB50 */
+void R_StudioSaveBones(void);                                /* 08D1A0 */
+void R_StudioMergeBones(model_t *psubmodel);                 /* 08D310 */
 #endif

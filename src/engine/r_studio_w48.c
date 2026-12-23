@@ -259,3 +259,92 @@ void R_StudioSetupBonesClient(void)
         }
     }
 }
+
+/* 08D1A0: R_StudioSaveBones: the names and transforms of the current model's bones, for the models that follow it */
+void R_StudioSaveBones(void)
+{
+    mstudiobone_t *pbones = (mstudiobone_t *)((byte *)pstudiohdr + pstudiohdr->boneindex);
+    const char *src;
+    char *dst;
+    int i, count;
+
+    nCachedBones = pstudiohdr->numbones;
+    for (i = 0; i < pstudiohdr->numbones; i++) {
+        src = pbones[i].name;                            /* Q_strncpy(.., 31) inlined */
+        dst = nCachedBoneNames[i];
+        count = 31;
+        while (*src && count--)
+            *dst++ = *src++;
+        if (count > 0)
+            *dst = 0;
+        nCachedBoneNames[i][31] = 0;
+        memcpy(rgCachedBoneTransform[i], bonetransform[i], sizeof(matrix3x4_t));
+        memcpy(rgCachedLightTransform[i], lighttransform[i], sizeof(matrix3x4_t));
+    }
+}
+
+/* Q_strcasecmp (Q_strncasecmp with n 99999) inlined in R_StudioMergeBones: 0 when equal */
+static int w48_strcasecmp(const char *s1, const char *s2)
+{
+    int c1, c2, n = 99999;
+
+    do {
+        c1 = *s1++;
+        c2 = *s2++;
+        if (!n--)
+            return 0;
+        if (c1 != c2) {
+            if (c1 >= 'a' && c1 <= 'z')
+                c1 -= 'a' - 'A';
+            if (c2 >= 'a' && c2 <= 'z')
+                c2 -= 'a' - 'A';
+            if (c1 != c2)
+                return -1;
+        }
+    } while (c1);
+    return 0;
+}
+
+/* 08D310: R_StudioMergeBones: R_StudioSetupBones for a model that follows another (weapons on players): the bones
+ * named like one of the saved bones take the saved transforms, the others are computed */
+void R_StudioMergeBones(model_t *psubmodel)
+{
+    cl_entity_t *ent = r_currententity;
+    mstudioseqdesc_t *pseqdesc;
+    mstudioanim_t *panim;
+    mstudiobone_t *pbones;
+    matrix3x4_t bonematrix;
+    float f;
+    int i, j;
+
+    if (ent->curstate.sequence >= pstudiohdr->numseq)
+        ent->curstate.sequence = 0;
+    pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + ent->curstate.sequence;
+    f = R_StudioEstimateFrame(pseqdesc);
+    panim = R_GetAnim(psubmodel, pseqdesc);
+    R_StudioCalcRotations(mb_pos, mb_q, pseqdesc, panim, f);
+    pbones = (mstudiobone_t *)((byte *)pstudiohdr + pstudiohdr->boneindex);
+    for (i = 0; i < pstudiohdr->numbones; i++) {
+        for (j = 0; j < nCachedBones; j++) {
+            if (!w48_strcasecmp(pbones[i].name, nCachedBoneNames[j])) {
+                memcpy(bonetransform[i], rgCachedBoneTransform[j], sizeof(matrix3x4_t));
+                memcpy(lighttransform[i], rgCachedLightTransform[j], sizeof(matrix3x4_t));
+                break;
+            }
+        }
+        if (j < nCachedBones)
+            continue;
+        QuaternionMatrix(mb_q[i], bonematrix);
+        bonematrix[0][3] = mb_pos[i][0];
+        bonematrix[1][3] = mb_pos[i][1];
+        bonematrix[2][3] = mb_pos[i][2];
+        if (pbones[i].parent == -1) {
+            R_ConcatTransforms(rotationmatrix, bonematrix, bonetransform[i]);
+            R_ConcatTransforms(rotationmatrix, bonematrix, lighttransform[i]);
+            R_StudioFxTransform((byte *)r_currententity, bonetransform[i]);
+        } else {
+            R_ConcatTransforms(bonetransform[pbones[i].parent], bonematrix, bonetransform[i]);
+            R_ConcatTransforms(lighttransform[pbones[i].parent], bonematrix, lighttransform[i]);
+        }
+    }
+}

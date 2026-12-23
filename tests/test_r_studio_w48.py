@@ -115,3 +115,23 @@ def _bones(r, u):
     return []
 CASES += [dict(orig=0x08CB50, new='R_StudioSetupBonesClient', args=_bones,
                out=[(BONEXF, 48 * 6, 'bytes'), (0x6A0820, 48 * 6, 'bytes'), (ENT + 0x1FE, 0x74C - 0x1FE, 'bytes'), (PINFO, 0x200, 'bytes'), logout(8)], n=N)]
+NAMES = [b'Bip01', b'Bip01 Spine', b'bip01 spine', b'Bip01 R Hand', b'BIP01 R HAND', b'Gun', b'x' * 40, b'', b'Bip01 L Foot']
+def _save(r, u):
+    nb = r.randrange(0, 8); u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); wr(u, HDR + 0x8C, 'ii', nb, 0x1000)
+    for i in range(nb): u.mem_write(HDR + 0x1000 + 0x70 * i, rnd(r, 0x70)); u.mem_write(HDR + 0x1000 + 0x70 * i, r.choice(NAMES)[:31] + b'\0' if r.random() < 0.8 else rnd(r, 32))
+    u.mem_write(BONEXF, rnd(r, 48 * 8)); u.mem_write(0x6A0820, rnd(r, 48 * 8)); u.mem_write(0x69F800, rnd(r, 32 * 8))
+    return []
+CASES += [dict(orig=0x08D1A0, new='R_StudioSaveBones', args=_save,
+               out=[(0x6A61D0, 4, 'bytes'), (0x69F800, 32 * 8, 'bytes'), (0x6A2040, 48 * 8, 'bytes'), (0x69E000, 48 * 8, 'bytes')], n=N)]
+def _merge(r, u):
+    entity(r, u); nb = r.randrange(0, 6); studiohdr(r, u, nb); studioseqs(r, u, nb)
+    wr(u, ENT + 0x203, 'B', r.choice([0, 1, 5]))
+    for i in range(nb): u.mem_write(HDR + 0x1000 + 0x70 * i, r.choice(NAMES)[:31] + b'\0')
+    nc = r.randrange(0, 6); wr(u, 0x6A61D0, 'i', nc)
+    for j in range(nc): u.mem_write(0x69F800 + 32 * j, r.choice(NAMES)[:31].ljust(32, b'\0'))
+    u.mem_write(0x6A2040, rnd(r, 48 * 6)); u.mem_write(0x69E000, rnd(r, 48 * 6))
+    u.mem_write(ROTMAT, struct.pack('<12f', *[r.uniform(-1, 1) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12)]))
+    s = Stubs(u); s.add(0x03B2A0, ['ecx', 'eax'])
+    return [SCRATCH + 0x5F000]
+CASES += [dict(orig=0x08D310, new='R_StudioMergeBones', args=_merge,
+               out=[(BONEXF, 48 * 6, 'bytes'), (0x6A0820, 48 * 6, 'bytes'), (ENT + 0x203, 1, 'bytes'), logout(8)], n=N)]
