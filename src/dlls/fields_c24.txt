@@ -489,3 +489,6 @@ class CHudUseIcon : CHudBase                 # Xbox: what the use button would d
   0x30 wrect_t m_rc
   0x44 char m_szText[128]
   0xC4 int m_iAction
+class extra_player_info_t
+  0x2C char teamname[16]
+  0x3C unsigned char dead

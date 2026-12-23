@@ -19,7 +19,7 @@ GLOBAL(void *, CHudFlashlight_vtbl[]); GLOBAL(void *, CHudMessage_vtbl[]); GLOBA
 GLOBAL(void *, CHudAmmoSecondary_vtbl[]); GLOBAL(void *, CHudTextMessage_vtbl[]); GLOBAL(void *, CHudStatusIcons_vtbl[]); GLOBAL(void *, CHudAccountBalance_vtbl[]); GLOBAL(void *, CHudRoundTimer_vtbl[]); GLOBAL(void *, CHudProgressBar_vtbl[]); GLOBAL(void *, CHudUseIcon_vtbl[]);
 /* hud_msg.cpp */
 int CHud_MsgFunc_ResetHUD(CHud *self); int CHud_MsgFunc_InitHUD(CHud *self);
-int MsgFunc_BombDrop_(int iSize, void *pbuf); int MsgFunc_HostagePos_(int iSize, void *pbuf); int MsgFunc_HostageK_(int iSize, void *pbuf); int MsgFunc_ReloadSound_(int iSize, void *pbuf);
+void MsgFunc_BombDrop_(int iSize, void *pbuf); void MsgFunc_HostagePos_(int iSize, void *pbuf); void MsgFunc_HostageK_(int iSize, void *pbuf); int MsgFunc_ReloadSound_(int iSize, void *pbuf);
 int CHud_MsgFunc_Concuss(CHud *self, int iSize, void *pbuf);
 int CHud_MsgFunc_SetFOV(CHud *self, int iSize, void *pbuf);
 int CHud_MsgFunc_HLTV(CHud *self, int iSize, void *pbuf);

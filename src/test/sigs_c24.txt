@@ -737,3 +737,50 @@
 1D25D0 CStudioModelRenderer_StudioRenderFinal_Software v r ecx:p:self
 1D26A0 CStudioModelRenderer_StudioRenderFinal_Hardware v r ecx:p:self
 1D27F0 CStudioModelRenderer_StudioRenderFinal v r ecx:p:self
+# --- HUD: parsemsg.cpp, message.cpp, health.cpp
+1D5CE0 parsemsg_READ_BYTE i c
+1D5D20 parsemsg_READ_SHORT i c
+1D5D70 parsemsg_READ_LONG i c
+1D5DD0 READ_FLOAT f c
+1D5E10 READ_STRING s c
+1D5E70 READ_COORD f c
+1D2810 MsgFunc_HudText i c s:s:pszName s:i:iSize s:p:pbuf
+1D2830 MsgFunc_GameTitle i c s:s:pszName s:i:iSize s:p:pbuf
+1D2870 CHudMessage_Init i r ecx:p:self
+1D2900 CHudMessage_VidInit i r ecx:p:self
+1D2940 CHudMessage_Reset v r ecx:p:self
+1D2970 CHudMessage_FadeBlend f r s:f:fadein s:f:fadeout s:f:hold s:f:localTime
+1D2A10 CHudMessage_XPosition i r s:f:x esi:i:width s:i:totalWidth
+1D2A90 CHudMessage_YPosition i r s:f:y s:i:height
+1D2B20 CHudMessage_MessageScanNextChar i c esi:p:self
+1D2C00 CHudMessage_MessageScanStart v c esi:p:self
+1D2D60 CHudMessage_MessageDrawScan v r ecx:p:pMessage s:p:self s:f:time
+1D2F20 CHudMessage_Draw i r ecx:p:self s:f:fTime
+1D3420 CHudMessage_MessageAddText v r ecx:s:pName s:p:self s:f:time s:i:hintMessage
+1D3530 CHudMessage_MsgFunc_HudText i c edi:p:self eax:i:iSize ebx:p:pbuf
+1D3840 MsgFunc_Health i c s:s:pszName s:i:iSize s:p:pbuf
+1D38A0 MsgFunc_Damage i c s:s:pszName s:i:iSize s:p:pbuf
+1D38C0 MsgFunc_ScoreAttrib i c s:s:pszName s:i:iSize s:p:pbuf
+1D38D0 MsgFunc_Radar i c s:s:pszName s:i:iSize s:p:pbuf
+1D38E0 MsgFunc_ClCorpse i c s:s:pszName s:i:iSize s:p:pbuf
+1D38F0 MsgFunc_ReceiveW i c s:s:pszName s:i:iSize s:p:pbuf
+1D37D0 TrackPlayer_f v c
+1D37F0 ClearPlayers_f v c
+1D3820 DrawRadar_f v c
+1D3830 HideRadar_f v c
+1D3940 CHudHealth_Init i r ecx:p:self
+1D3AA0 CHudHealth_Reset v r ecx:p:self
+1D3AD0 CHudHealth_VidInit i r ecx:p:self
+1D3BC0 CHudHealth_MsgFunc_Damage i r s:p:self s:i:iSize edi:p:pbuf
+1D3E30 CHudHealth_Draw i r ecx:p:self s:f:flTime
+1D4060 CHudHealth_CalcDamageDirection v r esi:p:self s:f:x s:f:y s:f:z
+1D42C0 CHudHealth_DrawPain i c esi:p:self
+1D4760 CHudHealth_DrawDamage i r s:p:self s:f:flTime
+1D4940 CHudHealth_UpdateTiles v r s:p:self s:f:flTime s:i:bitsDamage
+1D5170 DrawRadarDot v r s:i:x s:i:y s:f:z_diff s:i:iBaseDotSize s:i:flags s:i:r ebx:i:g eax:i:b esi:i:a
+1D5310 CHudHealth_DrawRadar v r s:p:self s:f:flTime
+1D5980 CHudHealth_MsgFunc_Radar i c ecx:i:iSize eax:p:pbuf
+1D5A10 CHudHealth_GetLocalPlayer v c ebx:p:self
+1D5A50 CHudHealth_MsgFunc_ScoreAttrib i c edi:i:iSize edx:p:pbuf
+1D5AE0 CHudHealth_MsgFunc_ClCorpse i r s:i:iSize ecx:p:pbuf
+1F4560 CreateCorpse v c s:f:x s:f:y s:f:z s:f:pitch s:f:yaw s:f:roll eax:s:model s:f:animtime s:i:sequence s:i:body

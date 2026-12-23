@@ -15,8 +15,8 @@ typedef unsigned short wchar16;
 float HUD_GetFOV(void); void ScorePanel_Open(void *self); void DrawSniperScope(void);
 void CounterStrikeViewport_HideCommandMenu(CounterStrikeViewport *self); void CounterStrikeViewport_HideScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_ShowScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self);
 int LoadSprite(const char *pszName);
-void DetailTexture_LoadMap(void); void CEnvironment_Reset(void *self);
-const wchar16 *UI_Localize(const char *text); void LoadFonts(void); void **FontMap_Index(void *map, const int *key); void XFont_GetTextExtent(const wchar16 *text, void *font, float *w, float *h, int bNoWrap);
+void Materials_LoadMap(void); void CEnvironment_CheckGrass(void *self);
+const wchar16 *UI_Localize(const char *text); void LoadFonts(void); void **FontMap_Index(void *map, const int *key); int Font_GetTextExtent(void *font, const wchar16 *text, float *width, float *height, int firstLineOnly);
 float XFont_DrawText(const wchar16 *text, int flags, float x, float y, int r, int g, int b, int a, int width, int bShadow);
 int CHud_DrawHudStringReverse(const char *szIt, int xpos, int ypos, int iMinX, int r, int g, int b);
 
@@ -115,8 +115,8 @@ void CHud_Think(CHud *self)
     if (self->m_flNextLevelCheck != 0 && self->m_flNextLevelCheck <= self->m_flTime && strlen_(gEngfuncs.pfnGetLevelName())) {
         if (strcmp_(gEngfuncs.pfnGetLevelName(), self->m_szLevelName)) {
             strcpy_(self->m_szLevelName, gEngfuncs.pfnGetLevelName());
-            DetailTexture_LoadMap();
-            CEnvironment_Reset(g_Environment);
+            Materials_LoadMap();
+            CEnvironment_CheckGrass(g_Environment);
         } else
             self->m_flNextLevelCheck = (xreal)self->m_flTime + 0.1;
         if (!strcmp_(gEngfuncs.pfnGetLevelName(), self->m_szLevelName))
@@ -237,12 +237,12 @@ int CHud_DrawHudString(const char *szText, int xpos, int ypos, int r, int g, int
     int key = 1;
     float w, h, x;
     if (!g_bFontsLoaded) LoadFonts();
-    XFont_GetTextExtent(text, *FontMap_Index(g_FontMap, &key), &w, &h, TRUE);
+    Font_GetTextExtent(*FontMap_Index(g_FontMap, &key), text, &w, &h, TRUE);
     x = xpos;
     XFont_DrawText(text, 8, x, (xreal)ypos + h, r, g, b, 255, HUD_WIDTH, TRUE);
     key = 1;
     if (!g_bFontsLoaded) LoadFonts();
-    XFont_GetTextExtent(text, *FontMap_Index(g_FontMap, &key), &w, &h, TRUE);
+    Font_GetTextExtent(*FontMap_Index(g_FontMap, &key), text, &w, &h, TRUE);
     return (int)((xreal)x + w);
 }
 
