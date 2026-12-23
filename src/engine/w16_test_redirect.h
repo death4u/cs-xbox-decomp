@@ -4,6 +4,8 @@
 #define Q_memcpy w16o_Q_memcpy
 #undef VectorCompare
 #define VectorCompare w16o_VectorCompare
+#undef SV_HullForEntity
+#define SV_HullForEntity w16o_SV_HullForEntity
 #undef Mod_Extradata
 #define Mod_Extradata w16o_Mod_Extradata
 #endif

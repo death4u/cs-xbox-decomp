@@ -250,6 +250,9 @@ int SV_PointContents(const float *p)
 
 void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);   /* 067460, pm_math_w2.c */
 
+#ifdef DECOMP_TEST
+#define SV_HullForStudioModel w1o_SV_HullForStudioModel   /* w1's tests run the original (w16 decompiled it) */
+#endif
 hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls);
 GLOBAL(int, studio_hull_hitgroup[128]);         /* 4C7148: hitgroup of each hull SV_HullForStudioModel returned */
 

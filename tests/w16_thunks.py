@@ -9,6 +9,7 @@ from w3_thunks import thunk
 T = [
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('VectorCompare', 0x0677D0, ['eax', 'ecx'], False),
+    ('SV_HullForEntity', 0x0B74B0, ['ecx', 's', 'edi', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w16.ld as w16o_NAME)
 CDECL = ['Mod_Extradata']

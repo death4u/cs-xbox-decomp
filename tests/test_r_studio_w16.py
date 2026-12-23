@@ -70,3 +70,33 @@ CASES = [
     dict(orig=0x08A390, new='R_AddToStudioCache', args=_add, orig_regs={'eax': 3, 'edx': 4}, out=STATE, n=300, run=run),
     dict(orig=0x08B310, new='Mod_HullForStudio', args=_hull, orig_regs={'esi': 5}, ret='eax', out=STATE + HULLS + [(A + 0x40, 4, 'bytes'), (G_HDR, 4, 'bytes'), logout(4)], n=300, run=run),
 ]
+SEQ = SCRATCH + 0x28000
+def seqdescs(r, u, n=4):
+    wr(u, HDR + 0xA4, 'ii', n, SEQ - HDR)
+    for i in range(n):
+        s = r.choice([0.0, -45.0, r.uniform(-90, 0)]); e = r.choice([s + 90, s, s + 0.05, r.uniform(-90, 90)])
+        wr(u, SEQ + 0xB0 * i + 0x88, 'ffff', s, 0.0, e, 0.0)
+def _blend(r, u):
+    seqdescs(r, u, 1); p = A + 0x80; wr(u, p, 'f', r.choice([0.0, r.uniform(-90, 90), r.uniform(-30, 30), 29.9, 30.0]))
+    return [SEQ, A + 0x90, p]
+E = SCRATCH + 0x40000
+def _studiomodel(r, u):
+    s = Stubs(u); s.add(0x048D60, ['s0'], eax=HDR); s.add(0x0B74B0, ['ecx', 'edi', 'eax', 's0'], eax=0x1234)
+    fake = SCRATCH + 0xA0000; s.add(fake, ['s0', 's1', 's2', 's3*12', 's4*12', 's5*4', 's6*2', 's7', 's8'])
+    wr(u, API, 'iI', 1, fake); wr(u, G_API, 'I', API); wr(u, G_CACHEVAL, 'f', 0.0)
+    hdr(r, u, r.choice([1, 5, 22, 23])); seqdescs(r, u)
+    u.mem_write(E, b'\0' * 0x318); mi = r.randrange(1, 4); wr(u, 0x620110 + 4 * mi, 'I', MOD); wr(u, E + 0x134, 'i', mi)
+    wr(u, MOD + 0x50, 'i', r.choice([0, 0x200, 0x201]))
+    wr(u, E + 0x224, 'i', r.choice([0, 8, 0x208])); wr(u, E + 0x2B8, 'i', r.choice([0, 1])); wr(u, 0x551F64, 'i', r.choice([0, 1]))
+    wr(u, E + 0x1A8, 'i', r.randrange(4)); wr(u, E + 0x1B0, 'f', r.uniform(0, 255)); wr(u, E + 0xD0, '3f', *[r.uniform(-89, 89) for _ in range(3)])
+    wr(u, E + 0x88, '3f', *[r.uniform(-1000, 1000) for _ in range(3)]); u.mem_write(E + 0x1BC, bytes(r.randrange(256) for _ in range(6)))
+    wr(u, 0x63B084, 'i', r.choice([0, 0, 1])); wr(u, 0x379760, 'f', r.choice([0.0, 1.0, r.uniform(0, 3)]))
+    mn = [r.uniform(-32, 0) for _ in range(3)]; mx = list(mn) if r.random() < 0.6 else [x + r.uniform(0, 32) for x in mn]
+    if r.random() < 0.1: mx[r.randrange(3)] += 1
+    wr(u, A + 0x100, '6f', *mn, *mx)
+    return [E, A + 0x100, A + 0x10C, A + 0x120, A + 0x130]
+CASES += [
+    dict(orig=0x08BA20, new='R_StudioPlayerBlend', args=_blend, orig_regs={'esi': 0, 'ebx': 1, 'edi': 2}, out=[(A + 0x80, 4, 'bytes'), (A + 0x90, 4, 'bytes')], n=500, run=run),
+    dict(orig=0x08BAE0, new='SV_HullForStudioModel', args=_studiomodel, orig_regs={'edx': 1, 'ecx': 2, 'eax': 3}, ret='eax',
+         out=HULLS + [(A + 0x120, 20, 'bytes'), (G_HDR, 4, 'bytes'), logout(4)], n=400, run=run),
+]

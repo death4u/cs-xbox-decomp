@@ -16,3 +16,5 @@ rotationmatrix = 0x6A61A0;
 bonetransform = 0x6A61E0;
 /* original functions (cdecl) the w16 C calls in tests */
 w16o_Mod_Extradata = 0x048D60;
+sv_clienttrace_value = 0x379760;
+g_eGameType = 0x551F64;

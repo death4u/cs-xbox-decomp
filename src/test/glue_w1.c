@@ -5,7 +5,7 @@ __attribute__((weak)) void Q_memset(void *d, int c, int n) { for (int i = 0; i <
 /* thunks into original functions not decompiled yet (register calls), weak so a decompiled version replaces them */
 struct hull_s; struct edict_s; struct trace_s;
 /* 08BAE0: SV_HullForStudioModel (ecx = maxs, edx = mins, eax = offset; ent, &numhulls on the stack) */
-__attribute__((weak)) struct hull_s *SV_HullForStudioModel(struct edict_s *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls)
+struct hull_s *w1o_SV_HullForStudioModel(struct edict_s *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls)
 {
     struct hull_s *r; int d1, d2;
     __asm__ volatile("push %[n]\n\tpush %[e]\n\tcall *%[f]\n\tadd $8, %%esp"
