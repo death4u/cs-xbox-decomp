@@ -812,3 +812,86 @@ void ClientDLL_UpdateClientData(void)
     if (cls_demorecording) CL_WriteDemoClientData(&oldcdat);
     g_bClientDllCall = 0;
 }
+
+/* 01CE10: SPR_GetList (hud.txt-style lists: a count, then name, resolution, sprite, x, y, width, height per entry;
+ * COM_LoadFile with usehunk 2 is inlined, its hook included) */
+w51_client_sprite_t *SPR_GetList(char *psz, int *piCount)
+{
+    const char *path;
+    int usehunk, *pLength, len, count, i, n;
+    FileHandle_t f;
+    char base[0x20];
+    unsigned char *buf;
+    char *data, *d;
+    const char *s;
+    w51_client_sprite_t *list, *e;
+    engdst_pfnSPR_GetList(&psz, &piCount);
+    path = psz;
+    pLength = 0;
+    usehunk = 2;
+    g_pfnLoadFileHook(&path, &usehunk, &pLength);
+    if (pLength) *pLength = 0;
+    f = FS_Open(path, "rb");
+    if (!f) return 0;
+    len = ((int (FS_THISCALL *)(IFileSystem *, FileHandle_t))((void *const *)g_pFileSystem->vtbl)[0x3C / 4])(g_pFileSystem, f);
+    COM_FileBase(path, base);
+    switch (usehunk) {
+    case 1: buf = Hunk_Alloc(len + 1); break;
+    case 2: buf = Hunk_TempAlloc(len + 1); break;
+    case 0: buf = Z_Malloc(len + 1); break;
+    case 3: buf = Cache_Alloc(loadcache, len + 1); break;
+    case 4: buf = len + 1 > loadsize ? Hunk_TempAlloc(len + 1) : loadbuf; break;
+    case 5: buf = malloc(len + 1); break;
+    default: Sys_Error("COM_LoadFile: bad usehunk"); goto nospace;
+    }
+    if (!buf) {
+nospace:
+        Sys_Error("COM_LoadFile: not enough space for %s", path);
+        FS_Close(f);
+        return 0;
+    }
+    buf[len] = 0;
+    g_pFileSystem->vtbl->Read(g_pFileSystem, buf, len, f);
+    FS_Close(f);
+    if (pLength) *pLength = len;
+    data = eng_COM_Parse((char *)buf);
+    count = atol(eng_com_token);
+    if (!count) return 0;
+    list = malloc(count * sizeof *list);
+    memset(list, 0, count * sizeof *list);
+    if (!list) return 0;
+    for (i = 0, e = list; i < count; i++, e++) {
+        data = eng_COM_Parse(data);
+        d = e->szName; s = eng_com_token; n = 0x3F;
+        if (*s) {
+            do {
+                if (n-- == 0) break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0) *d = 0;
+        } else *d = 0;
+        e->szName[0x3F] = 0;
+        data = eng_COM_Parse(data);
+        e->iRes = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        d = e->szSprite; s = eng_com_token; n = 0x3F;
+        if (*s) {
+            do {
+                if (n-- == 0) break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0) *d = 0;
+        } else *d = 0;
+        e->szSprite[0x3F] = 0;
+        data = eng_COM_Parse(data);
+        e->left = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        e->top = atol(eng_com_token);
+        data = eng_COM_Parse(data);
+        e->right = atol(eng_com_token) + e->left;
+        data = eng_COM_Parse(data);
+        e->bottom = atol(eng_com_token) + e->top;
+    }
+    if (piCount) *piCount = count;
+    return list;
+}

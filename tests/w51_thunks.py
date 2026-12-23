@@ -13,6 +13,9 @@ T = [
     ('CL_QueueEvent', 0x031390, ['ebx', 's', 's', 's'], False),
     ('COM_ExpandFilename', 0x03F490, ['esi'], False),
     ('Cmd_RemoveMallocedCommands', 0x03C990, ['ebx'], False),
+    ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Z_Malloc', 0x0C8E90, ['eax'], False),
+    ('Cache_Alloc', 0x0C9130, ['ebx', 'eax'], False),
     ('Draw_GetCharWidths', 0x046A00, ['edx'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('SCR_CenterPrint', 0x055180, ['esi'], False),
@@ -46,7 +49,7 @@ CDECL = {'S_FindName': 0x100CF0, 'HookServerMsg': 0x02C690, 'Info_ValueForKey': 
          'HUD_ProcessPlayerState': 0x18C5E0, 'HUD_TxferPredictionData': 0x18C780, 'Demo_ReadBuffer': 0x19EB20,
          'HUD_ConnectionlessPacket': 0x18B6B0, 'HUD_GetHullBounds': 0x18B690, 'HUD_Frame': 0x18B8A0, 'HUD_Key_Event': 0x18F8F0,
          'HUD_PostRunCmd': 0x18F330, 'HUD_TempEntUpdate': 0x18CA50, 'stub_PrecacheModel': 0x1A7550, 'HUD_VoiceStatus': 0x18B8F0,
-         'HUD_DirectorMessage': 0x18B970, 'HUD_GetStudioModelInterface': 0x193BF0}
+         'HUD_DirectorMessage': 0x18B970, 'HUD_GetStudioModelInterface': 0x193BF0, 'Hunk_TempAlloc': 0x0C8FA0}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

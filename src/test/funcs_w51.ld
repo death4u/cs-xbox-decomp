@@ -68,3 +68,4 @@ w51o_stub_PrecacheModel = 0x1A7550;
 w51o_HUD_VoiceStatus = 0x18B8F0;
 w51o_HUD_DirectorMessage = 0x18B970;
 w51o_HUD_GetStudioModelInterface = 0x193BF0;
+w51o_Hunk_TempAlloc = 0x0C8FA0;

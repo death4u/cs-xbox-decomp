@@ -60,3 +60,4 @@ cl_enginefuncs = 0x371610;
 w51_cl_lw_value = 0x371C50;
 w51_studioapi_default = 0x378C84;
 w51_studio_engine_api = 0x378BD0;
+engdst_pfnSPR_GetList = 0x3784E8;

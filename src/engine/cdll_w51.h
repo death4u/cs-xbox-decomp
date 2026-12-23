@@ -341,4 +341,18 @@ void ClientDLL_HudVidInit(void);                                  /* 01CAC0 */
 void ClientDLL_HudInit(void);                                     /* 01CB40 */
 void ClientDLL_Frame(double time);                                /* 01CBD0 */
 void ClientDLL_UpdateClientData(void);                            /* 01CC10 */
+
+/* ---- SPR_GetList */
+GLOBAL(w51_hook2_t, engdst_pfnSPR_GetList);  /* 3784E8 */
+GLOBAL(w51_hook3_t, g_pfnLoadFileHook);      /* 3785FC (COM_LoadFile's hook) */
+GLOBAL(void *, loadcache);                   /* 747DA0 */
+GLOBAL(int, loadsize);                       /* 74852C */
+GLOBAL(void *, loadbuf);                     /* 748520 */
+typedef struct { char szName[64], szSprite[64]; int hspr, iRes; int left, right, top, bottom; } w51_client_sprite_t; /* 0x98 */
+long atol(const char *s);
+void *Hunk_Alloc(int size);                  /* 0C8EE0 (eax = size) */
+void *Hunk_TempAlloc(int size);              /* 0C8FA0 */
+void *Z_Malloc(int size);                    /* 0C8E90 (eax = size) */
+void *Cache_Alloc(void *c, int size);        /* 0C9130 (ebx = c, eax = size) */
+w51_client_sprite_t *SPR_GetList(char *psz, int *piCount);       /* 01CE10 */
 #endif

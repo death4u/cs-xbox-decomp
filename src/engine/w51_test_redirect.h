@@ -10,6 +10,12 @@
 #define COM_ExpandFilename w51o_COM_ExpandFilename
 #undef Cmd_RemoveMallocedCommands
 #define Cmd_RemoveMallocedCommands w51o_Cmd_RemoveMallocedCommands
+#undef Hunk_Alloc
+#define Hunk_Alloc w51o_Hunk_Alloc
+#undef Z_Malloc
+#define Z_Malloc w51o_Z_Malloc
+#undef Cache_Alloc
+#define Cache_Alloc w51o_Cache_Alloc
 #undef Draw_GetCharWidths
 #define Draw_GetCharWidths w51o_Draw_GetCharWidths
 #undef S_StartDynamicSound
@@ -168,4 +174,6 @@
 #define HUD_DirectorMessage w51o_HUD_DirectorMessage
 #undef HUD_GetStudioModelInterface
 #define HUD_GetStudioModelInterface w51o_HUD_GetStudioModelInterface
+#undef Hunk_TempAlloc
+#define Hunk_TempAlloc w51o_Hunk_TempAlloc
 #endif

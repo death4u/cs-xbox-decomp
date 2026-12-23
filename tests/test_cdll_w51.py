@@ -371,3 +371,25 @@ def _addapp(r, u):
     st.add(FN(9), ['ecx', 's0$', 's1$'], retn=8)
     return strs(u, 'cstrike', 'app')
 CASES.append(dict(orig=0x01D850, new='COM_AddAppDirectoryToSearchPath', args=_addapp, out=LOGO, n=5))
+def _sprlist(r, u):
+    hook(r, u, 0x3784E8); st = W8Stubs(u); heap(st, u)
+    wr(u, 0x3785FC, 'I', r.choice([0x1141E0, sym('w5_hook_log')]))
+    n = r.randrange(0, 5)
+    txt = '%d\n' % (n + r.choice([0, 0, 1])) + ''.join('%s %d %s %d %d %d %d\n' % (r.choice(['ammo', 'x' * 70, 'crosshair']), r.choice([320, 640]),
+          r.choice(['640hud1', 'y' * 80]), r.randrange(256), r.randrange(256), r.randrange(64), r.randrange(64)) for _ in range(n))
+    if r.random() < 0.1: txt = '0\n'
+    data = txt.encode()
+    FS, VT, BUF = OUT + 0x100, OUT + 0x200, HEAP + 0x8000
+    wr(u, 0x438C28, 'I', FS); wr(u, FS, 'I', VT)
+    for off, k in ((0x2C, 10), (0x3C, 11), (0x54, 12), (0x30, 13)): wr(u, VT + off, 'I', FN(k))
+    st.add(FN(10), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=0 if r.random() < 0.1 else fake(3))
+    st.add(FN(11), ['s0'], retn=4, eax=len(data))
+    def rd(uc, rg, esp):
+        p, nn = struct.unpack('<II', uc.mem_read(esp + 4, 8)); uc.mem_write(p, data[:nn]); return nn
+    st.add(FN(12), ['s1', 's2'], retn=12, fn=rd)
+    st.add(FN(13), ['s0'], retn=4)
+    st.add(0x0C8FA0, ['s0'], eax=0 if r.random() < 0.05 else BUF)
+    st.add(0x0AC090, ['s0$', 's1$'])
+    wr(u, OUT, 'i', -7)
+    return strs(u, 'sprites/hud.txt') + [r.choice([OUT, 0])]
+CASES.append(dict(orig=0x01CE10, new='SPR_GetList', args=_sprlist, ret='eax', out=[(OUT, 4, 'bytes'), (HEAP, 0x400, 'bytes')] + LOGO, n=100))
