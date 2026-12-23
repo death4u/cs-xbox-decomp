@@ -1215,7 +1215,7 @@
 019950 Profile_MakeCurrent v c
 019820 Profile_LoadCurrent i c
 0196D0 Profile_Delete i c s:p:profile
-03ED90 MSG_WriteString v c ecx:p:buffer edi:s:text
+03ED90 SZ_Print v c ecx:p:buffer edi:s:text
 2001DE GetFileAttributesExA i r s:s:name s:i:level s:o:data
 200EA0 GetDiskFreeSpaceExA i r s:s:root s:o:available s:i:total s:i:free
 2024B3 XFindFirstContent p r s:s:root s:i:type s:o:data
