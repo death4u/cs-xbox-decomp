@@ -32,6 +32,14 @@ C = [
     ('FS_FPrintf', 0x0468A0), ('Cvar_DirectSet', 0x041F90), ('Cmd_Argv', 0x03C5E0),
     ('Cmd_Argc', 0x03C5D0), ('Cmd_Args', 0x03C610), ('Cvar_Command', 0x042580), ('Cvar_RemoveHudCvars', 0x042400),
     ('CopyString', 0x03C1E0), ('Cmd_AddGameCommand', 0x03C970), ('Cbuf_InsertTextLines', 0x03BA80),
+    ('Host_InitCommands', 0x064D80), ('SV_SetMaxclients', 0x0A1960), ('BuildGammaTable', 0x0B56A0),
+    ('HPAK_List_f', 0x05A880), ('HPAK_Remove_f', 0x05AFB0), ('HPAK_Validate_f', 0x05B0F0), ('HPAK_Extract_f', 0x05B580),
+    ('Key_Bind_f', 0x065F40), ('Key_Unbind_f', 0x065DC0), ('Key_Unbindall_f', 0x065EA0), ('Key_Escape_f', 0x065ED0),
+    ('Con_ToggleConsole_f', 0x040630), ('Con_ConsoleUp_f', 0x040920), ('Con_ConsoleDown_f', 0x040970),
+    ('Con_ConsoleExecute_f', 0x040A40), ('Con_Dump_f', 0x040D80), ('DELTA_DumpStats_f', 0x0461B0), ('DELTA_ClearStats_f', 0x0460F0),
+    ('DELTA_AddDefinition', 0x0456A0),
+    ('Host_InitLocal', 0x05BE30), ('V_Init', 0x0B6710), ('COM_Init', 0x03E0D0), ('HPAK_Init', 0x05BA60), ('Key_Init', 0x0662B0),
+    ('Con_Init', 0x040650), ('DELTA_Init', 0x0461F0), ('R_InitTextures', 0x04F0C0), ('Host_ClearState_B6E40', 0x0B6E40),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

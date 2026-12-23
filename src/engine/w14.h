@@ -100,4 +100,65 @@ char *strncat(char *d, const char *s, w8_size_t n);
 
 /* w8's functions this module defines (w8's header declared them under its test names) */
 void Cvar_DirectSet(w8_cvar_t *var, const char *value);    /* 041F90 */
+/* the *_Init functions of Host_Init (init_w14.c) */
+void Host_InitLocal(void);                                 /* 05BE30 */
+void V_Init(void);                                         /* 0B6710 */
+void COM_Init(void);                                       /* 03E0D0 */
+void HPAK_Init(void);                                      /* 05BA60 */
+void Key_Init(void);                                       /* 0662B0 */
+void Con_Init(void);                                       /* 040650 */
+void DELTA_Init(void);                                     /* 0461F0 */
+void R_InitTextures(void);                                 /* 04F0C0 */
+void Host_ClearState_B6E40(void);                          /* 0B6E40 */
+void Host_InitCommands(void);                              /* 064D80 */
+void SV_SetMaxclients(void);                               /* 0A1960 */
+void BuildGammaTable(float g);                             /* 0B56A0 */
+void HPAK_List_f(void);                                    /* 05A880 */
+void HPAK_Remove_f(void);                                  /* 05AFB0 */
+void HPAK_Validate_f(void);                                /* 05B0F0 */
+void HPAK_Extract_f(void);                                 /* 05B580 */
+void Key_Bind_f(void);                                     /* 065F40 */
+void Key_Unbind_f(void);                                   /* 065DC0 */
+void Key_Unbindall_f(void);                                /* 065EA0 */
+void Key_Escape_f(void);                                   /* 065ED0 */
+void Con_ToggleConsole_f(void);                            /* 040630 */
+void Con_ConsoleUp_f(void);                                /* 040920 */
+void Con_ConsoleDown_f(void);                              /* 040970 */
+void Con_ConsoleExecute_f(void);                           /* 040A40 */
+void Con_Dump_f(void);                                     /* 040D80 */
+void DELTA_DumpStats_f(void);                              /* 0461B0 */
+void DELTA_ClearStats_f(void);                             /* 0460F0 */
+void DELTA_AddDefinition(const char *name, void *fields, int count); /* 0456A0 */
+GLOBAL(w8_cvar_t, host_killtime);    GLOBAL(w8_cvar_t, sys_ticrate);     GLOBAL(w8_cvar_t, fps_max);
+GLOBAL(w8_cvar_t, fps_modem);        GLOBAL(w8_cvar_t, hostname);        GLOBAL(w8_cvar_t, host_limitlocal);
+GLOBAL(w8_cvar_t, host_framerate);   GLOBAL(w8_cvar_t, host_speeds);     GLOBAL(w8_cvar_t, host_profile);
+GLOBAL(w8_cvar_t, mp_logfile);       GLOBAL(w8_cvar_t, mp_logecho);      GLOBAL(w8_cvar_t, sv_stats);
+GLOBAL(w8_cvar_t, developer);        GLOBAL(w8_cvar_t, deathmatch);      GLOBAL(w8_cvar_t, coop);
+GLOBAL(w8_cvar_t, pausable);         GLOBAL(w8_cvar_t, skill);           GLOBAL(w8_cvar_t, sys_timescale);
+GLOBAL(w8_cvar_t, v_dark);           GLOBAL(w8_cvar_t, crosshair);       GLOBAL(w8_cvar_t, v_gamma);
+GLOBAL(w8_cvar_t, v_lightgamma);     GLOBAL(w8_cvar_t, v_texgamma);      GLOBAL(w8_cvar_t, v_brightness);
+GLOBAL(w8_cvar_t, v_lambert);        GLOBAL(w8_cvar_t, v_direct);
+GLOBAL(w8_cvar_t, con_fastmode);     GLOBAL(w8_cvar_t, con_notifytime);  GLOBAL(w8_cvar_t, con_color);
+GLOBAL(byte, bfwrite[12]);           /* 4319C0 */
+typedef struct { byte b[24]; } w14_bfread_t;
+GLOBAL(w14_bfread_t, bfread);        /* 42FFF8 (w11's bf_read_t) */
+GLOBAL(void *, hash_pak_queue);      /* 551D70 */
+GLOBAL(char, con_lines[200][78]);    /* 744060 (the notify/console text lines: first byte cleared) */
+GLOBAL(int, con_x);                  /* 551918 */
+GLOBAL(int, con_current);            /* 55191C */
+GLOBAL(int, con_initialized);        /* 551904 */
+GLOBAL(int, keyshift[256]);          /* 6CA7C0 */
+GLOBAL(int, key_linepos);            /* 6CABC0 */
+GLOBAL(int, menubound[256]);         /* 6CB3E0 */
+GLOBAL(int, consolekeys[256]);       /* 6CB7E0 */
+GLOBAL(char, key_lines[32][256]);    /* 6CBBE0 */
+GLOBAL(byte, g_DeltaClientData[]);   /* 372540 (delta field tables) */
+GLOBAL(byte, g_DeltaWeaponData[]);   /* 372178 */
+GLOBAL(byte, g_DeltaUsercmd[]);      /* 3724C0 */
+GLOBAL(byte, g_DeltaEntityState[]);  /* 3726E8 */
+GLOBAL(byte, g_DeltaEvent[]);        /* 372200 */
+typedef struct { char name[16]; unsigned int width, height; int pad[7]; unsigned int offsets[4]; int pad2; } w14_texture_t;
+GLOBAL(w14_texture_t *, r_notexture_mip);  /* 6E7FC0 */
+GLOBAL(int, g_5E13A0[14]);
+GLOBAL(int, g_5E13E0[0x700]);
 #endif
