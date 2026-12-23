@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef CL_BatchUploadRequest
 #undef CL_ParseConsistencyInfo
+#undef CL_ParseCustomization
 #undef CL_ParseResourceList
 #undef CL_RegisterResources
 #undef CL_RemoveCustomization
@@ -67,4 +68,12 @@
 #define malloc w24o_malloc
 #undef Cache_Check
 #define Cache_Check w24o_Cache_Check
+#undef MSG_ReadShort
+#define MSG_ReadShort w24o_MSG_ReadShort
+#undef MSG_ReadString
+#define MSG_ReadString w24o_MSG_ReadString
+#undef MSG_ReadLong
+#define MSG_ReadLong w24o_MSG_ReadLong
+#undef COM_CreateCustomization
+#define COM_CreateCustomization w24o_COM_CreateCustomization
 #endif

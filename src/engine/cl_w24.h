@@ -119,4 +119,11 @@ void *Cache_Check(w24_cache_user_t *c);   /* 0C9080 */
 void Cache_Free(w24_cache_user_t *c);     /* 0C9020 (eax = c) */
 #define CL_PLAYERCUSTOM(n) ((customization_t *)(cl_players + PLAYERINFO_SIZE * (n)))
 void CL_RemoveCustomization(int nPlayerNum, customization_t *pRemove);
+int MSG_ReadShort(void);                  /* 03E960 */
+char *MSG_ReadString(void);               /* 03EA90 */
+int MSG_ReadLong(void);                   /* 03E9F0 */
+int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, int playernumber, int flags,
+    customization_t **pCustomization, int *nLumps); /* 03D620 */
+#define FCUST_FROMHPAK 1
+void CL_ParseCustomization(void);
 #endif

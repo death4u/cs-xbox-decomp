@@ -141,3 +141,24 @@ def remcust(r, u):
 CASES += [
     dict(orig=0x02DEA0, new='CL_RemoveCustomization', args=_fresh(remcust), out=TRACEOUT + [(RES, 0xB0 * 5, 'bytes'), (0x779384, 0x24C * 17, 'bytes')], n=300),
 ]
+def parsecust(r, u):
+    clear_trace(u); patch_printf(u, 0x040790, 0x05BD30); patch_heap(u)
+    w18util.stub(u, 0x22C609, 1, logs=('s0',)); w18util.stub(u, 0x0590B0, 2, logs=('z0',), rets=(r.choice([0, 1]),))
+    w18util.stub(u, 0x03D620, 3, logs=('s0', 's2', 's3', 's4', 's5'))
+    stubc(u, 0x02DEA0, 'CL_RemoveCustomization', 4, logs=('s0', 's1')); stubc(u, 0x02D800, 'CL_StartResourceDownloading', 5, logs=('s0',))
+    u.mem_write(0x7812E0, I(r.choice([5, 3]))); u.mem_write(0x371B10, F(r.choice([0.0, 1.0, 1.0]))); u.mem_write(0x371B4C, F(r.choice([0.0, 1.0])))
+    for i, a in enumerate([0x749DCC]): u.mem_write(a + 0x80, I(a, a))
+    md5 = bytes(r.randrange(256) for _ in range(16))
+    pl = r.choice([0, 3, 16, 17, 200])
+    for p in range(17):
+        n = r.randrange(0, 3); base = SCRATCH + 0x3000 + p * 0x200
+        u.mem_write(0x7791F0 + 0x24C * p + 0x234, I(base if n else 0))
+        for i in range(n):
+            u.mem_write(base + 0xA8 * i + 0x44, I(r.randrange(4))); u.mem_write(base + 0xA8 * i + 0x51, md5 if r.random() < 0.3 else bytes(16))
+            u.mem_write(base + 0xA8 * i + 0xA0, I(base + 0xA8 * (i + 1) if i + 1 < n else 0))
+    data = bytes([pl, r.randrange(4)]) + r.choice([b'logo', b'', b'z' * 80]) + b'\0' + I(r.randrange(-5, 5000), r.randrange(1 << 31)) + bytes([r.choice([4, 6, 0, 0xFF])]) + md5
+    set_msg(u, data[:r.choice([len(data)] * 5 + [r.randrange(len(data))])], bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x02DFE0, new='CL_ParseCustomization', args=_fresh(parsecust), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(0x749DCC, 0x88, 'bytes')], n=400),
+]

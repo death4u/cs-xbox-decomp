@@ -324,3 +324,56 @@ void CL_RemoveCustomization(int nPlayerNum, customization_t *pRemove)
         pList->pNext = pNext;
     }
 }
+
+/* 02DFE0: CL_ParseCustomization - svc_customization (to 02E22F; Ghidra splits it at 02E0D5): a player's logo; used from custom.hpk when
+ * it is there, otherwise requested from the server */
+void CL_ParseCustomization(void)
+{
+    int i, bFound = 0, k;
+    resource_t *pRes;
+    customization_t *pList;
+
+    i = MSG_ReadByteInline();
+    if (i < 0 || i >= CL_MAXPLAYERS) {
+        Host_Error("Bogus player index during customization parsing.\n");
+        return;
+    }
+    pRes = malloc(sizeof(resource_t));
+    memset(pRes, 0, sizeof(resource_t));
+    pRes->type = MSG_ReadByteInline();
+    Q_strncpyInline(pRes->szFileName, MSG_ReadString(), 63);
+    pRes->szFileName[63] = 0;
+    pRes->nIndex = MSG_ReadShort();
+    pRes->nDownloadSize = MSG_ReadLong();
+    pRes->ucFlags = MSG_ReadByteInline() & ~RES_WASMISSING;
+    pRes->pNext = pRes->pPrev = 0;
+    if (pRes->ucFlags & RES_CUSTOM)
+        MSG_ReadBuf(16, pRes->rgucMD5_hash);
+    pRes->playernum = i;
+    if (cl_allowdownload.value == 0.0f || (cls_state == ca_active && cl_download_ingame.value == 0.0f)) {
+        free(pRes);
+        return;
+    }
+    pList = CL_PlayerHasCustomization(i, pRes->type);
+    if (pList)
+        CL_RemoveCustomization(i, pList);
+    for (pList = CL_PLAYERCUSTOM(pRes->playernum)->pNext; pList; pList = pList->pNext) {
+        for (k = 15; k >= 0; k--)
+            if (pList->resource.rgucMD5_hash[k] != pRes->rgucMD5_hash[k])
+                break;
+        if (k < 0) {
+            bFound = 1;
+            break;
+        }
+    }
+    if (HPAK_GetDataPointer("custom.hpk", pRes, 0, 0)) {
+        if (!bFound)
+            COM_CreateCustomization(CL_PLAYERCUSTOM(pRes->playernum), pRes, pRes->playernum, FCUST_FROMHPAK, 0, 0);
+        free(pRes);
+        return;
+    }
+    pRes->ucFlags |= RES_WASMISSING;
+    CL_AddToResourceList(pRes, &cl_resourcesneeded);
+    Con_Printf("Requesting %s from server\n", pRes->szFileName);
+    CL_StartResourceDownloading(1);
+}
