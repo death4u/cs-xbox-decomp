@@ -11,11 +11,12 @@ GLOBAL(int, g_iBannedPlayerPrintCount);      /* 54874C */
 GLOBAL(void *, CVoiceStatus_vtbl[]);         /* 361E44 */
 GLOBAL(void *, CVoiceStatus_InputSignal_vtbl[]);     /* 361E18 */
 GLOBAL(int, cam_thirdperson);
-void CVoiceBanMgr_Construct(void *self); int CVoiceBanMgr_Init(void *self, const char *pGameDir); void CVoiceBanMgr_Term(void *self); void CVoiceBanMgr_SaveState(void *self, const char *pGameDir);
-int CVoiceBanMgr_GetPlayerBan(void *self, const char *playerID); void CVoiceBanMgr_ForEachBannedPlayer(void *self, void (*callback)(const char *id));
+void CVoiceBanMgr_Construct(void *self); byte CVoiceBanMgr_Init(void *self, const char *pGameDir); void CVoiceBanMgr_Term(void *self); void CVoiceBanMgr_SaveState(void *self, const char *pGameDir);
+void *CVoiceBanMgr_GetPlayerBan(void *self, const char *playerID); void CVoiceBanMgr_ForEachBannedPlayer(void *self, void (*callback)(const char *id));
 byte HACK_GetPlayerUniqueID(int iPlayer, char *playerID);
 char *strupr_(char *s);
 double fmod(double, double);
+static inline void strcat_(char *d, const char *s) { strcpy_(d + strlen_(d), s); }
 void CVoiceStatus_UpdateServerState(CVoiceStatus *self, byte bForce); void CVoiceStatus_HandleVoiceMaskMsg(CVoiceStatus *self, int iSize, void *pbuf);
 void CVoiceStatus_UpdateBanButton(CVoiceStatus *self, int iClient); void CVoiceStatus_RepositionLabels(CVoiceStatus *self); void CVoiceStatus_FreeBitmaps(CVoiceStatus *self); void CVoiceStatus_Destruct(CVoiceStatus *self);
 /* Label::setText(const char *format, ...) */
@@ -260,7 +261,7 @@ void CVoiceStatus_CreateEntities(CVoiceStatus *self)
         pEnt->curstate.rendermode = kRenderTransAdd;
         pEnt->curstate.renderamt = 255;
         pEnt->baseline.renderamt = 255;
-        pEnt->curstate.renderfx = kRenderFxNoDissipation;
+        pEnt->curstate.renderfx = 14 /* kRenderFxNoDissipation */;
         pEnt->curstate.framerate = 1;
         pEnt->curstate.frame = 0;
         pEnt->model = (model_t *)gEngfuncs.GetSpritePointer(self->m_VoiceHeadModel);

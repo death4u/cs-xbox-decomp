@@ -111,6 +111,7 @@
 #define XOnlineTaskClose c2o_XOnlineTaskClose
 #define XOnlineTaskContinue c2o_XOnlineTaskContinue
 #define lstrcpyn_xb c2o_lstrcpyn_xb
+#define strupr_ c2o_strupr_
 #define wcscmp_xb c2o_wcscmp_xb
 #define Cmd_AddCommand c2o_Cmd_AddCommand
 #endif

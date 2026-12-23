@@ -79,7 +79,7 @@ void CHLVoiceStatusHelper_GetPlayerTextColor(void *self, int entindex, int *colo
     if (entindex >= 0 && entindex <= MAX_PLAYERS + 1) {
         int iTeam = g_PlayerExtraInfo[entindex].teamnumber;
         if (iTeam >= 0 && iTeam < 5)
-            VectorCopy(g_TeamColors[iTeam], color);
+            color[0] = g_TeamColors[iTeam][0], color[1] = g_TeamColors[iTeam][1], color[2] = g_TeamColors[iTeam][2];
     }
 }
 

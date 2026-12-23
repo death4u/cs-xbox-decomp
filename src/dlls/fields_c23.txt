@@ -909,7 +909,7 @@ class JoystickConfig
   0xC JoystickConfigItem *m_pList
   0x10 int m_iAxis[4]
 virtual JoystickConfig 0 p ScalarDeletingDtor i
-typedef struct { Label *m_pLabel, *m_pBackground; ImagePanel *m_pIcon; int m_clientindex; } CVoiceLabel;
+typedef struct { union Label *m_pLabel, *m_pBackground; union ImagePanel *m_pIcon; int m_clientindex; } CVoiceLabel;
 class CVoiceStatus
   0x4 int m_pos[2]
   0xC int m_type
