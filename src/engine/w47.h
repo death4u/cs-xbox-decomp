@@ -118,4 +118,41 @@ void S_StartDynamicSound(int entnum, int entchannel, const char *name, const flo
 /* customizations and the server PVS */
 void R_DecalRemoveAll(int textureIndex);                   /* 053160 (esi) */
 void Cache_Free(void *c);                                  /* 0C9020 (eax) */
+
+/* gl_draw.c leftovers */
+typedef struct { short startoffset, charwidth; } w47_charinfo_t;
+typedef struct { int width, height, rowcount, rowheight; w47_charinfo_t fontinfo[256]; } w47_qfont_t;   /* qfont_t head */
+#ifdef DECOMP_TEST
+#define W47_QGLAPI __attribute__((stdcall))   /* the GL entry points pop their arguments (qgl_w22.h) */
+#else
+#define W47_QGLAPI
+#endif
+typedef void (W47_QGLAPI *w47_selecttexfn_t)(int target);
+GLOBAL(w47_qfont_t *, draw_fonts[4]);       /* 741EE0 */
+GLOBAL(float, draw_color[3]);               /* 372A08 */
+GLOBAL(int, gl_mtexable);                   /* 37778C */
+GLOBAL(int, gl_texture0);                   /* 377790: TEXTURE0_SGIS */
+GLOBAL(int, oldtarget);                     /* 3729B8 */
+GLOBAL(int, cnttextures[2]);                /* 372A28 */
+GLOBAL(int, currenttexture);                /* 372A24 */
+GLOBAL(w47_selecttexfn_t, qglSelectTextureSGIS);   /* 5519AC */
+GLOBAL(int, gl_texturememory);              /* 741F3C */
+GLOBAL(w8_cvar_t, gl_nobind);               /* 372948 */
+GLOBAL(w8_cvar_t, gl_max_size);             /* 37295C */
+GLOBAL(w8_cvar_t, gl_round_down);           /* 372970 */
+GLOBAL(w8_cvar_t, gl_picmip);               /* 372984 */
+GLOBAL(w8_cvar_t, gl_palette_tex);          /* 372998 */
+GLOBAL(int, xpr_numtextures);               /* 377788 (w10's name; Draw_Init uses it as the next texture number) */
+GLOBAL(int, r_filterTexture);               /* 741F24 */
+GLOBAL(int, draw_741F28);                   /* 741F28, 741F18, 741F1C: set by Draw_Init only */
+GLOBAL(int, draw_741F18);
+GLOBAL(void *, draw_741F1C);
+void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
+void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
+int FileSystem_SetGameDirectory(const char *basedir, const char *game);   /* 046770 (edi, esi) */
+void GL_ResetPaletteSlots(void);                           /* 0487B0 */
+void Draw_UpdateConColor(void);                            /* 046F40 */
+void Draw_TextureMode_f(void);                             /* 046C50 */
+void Draw_CacheWadInit(const char *name, int cacheMax, w20_cachewad_t *wad);
+void Draw_Texels_f(void);
 #endif

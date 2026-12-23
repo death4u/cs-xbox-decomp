@@ -18,3 +18,7 @@ efx_R_FlickerParticles = 0x37147C;
 cl_sfx_r_exp1 = 0x74868C;
 cl_sfx_r_exp2 = 0x748708;
 cl_sfx_r_exp3 = 0x7486AC;
+gl_palette_tex = 0x372998;
+draw_741F28 = 0x741F28;
+draw_741F18 = 0x741F18;
+draw_741F1C = 0x741F1C;
