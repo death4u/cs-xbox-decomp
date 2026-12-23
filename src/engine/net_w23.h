@@ -160,4 +160,38 @@ void COM_WriteFile(const char *filename, void *data, int len);   /* 03F340 */
 void *Mem_ZeroMalloc(int size);             /* 0C9170 (eax = size) */
 void Netchan_FlushIncoming(void *chan, int stream);   /* 06AD10 (ebx = chan, edi = stream) */
 int Netchan_CopyFileFragments(void *chan);  /* 06AE40 */
+
+/* net_ws.c */
+#define MAX_LOOPBACK 4
+typedef struct { byte data[0xFC8]; int datalen; } w23_loopmsg_t;          /* 0xFCC */
+typedef struct { w23_loopmsg_t msgs[MAX_LOOPBACK]; int get, send; } w23_loopback_t;   /* 0x3F38 */
+_Static_assert(sizeof(w23_loopback_t) == 0x3F38, "w23_loopback_t");
+typedef struct w23_net_messages_s {
+    struct w23_net_messages_s *next;        /* +00 */
+    int preallocated;                       /* +04 */
+    byte *buffer;                           /* +08 */
+    netadr_t from;                          /* +0C */
+    int buffersize;                         /* +20 */
+} w23_net_messages_t;
+GLOBAL(w23_loopback_t, loopbacks[2]);       /* 440C00 */
+GLOBAL(netadr_t, in_from);                  /* 6BA5A0 */
+GLOBAL(sizebuf_t, in_message);              /* 6A95A0 */
+GLOBAL(w23_net_messages_t *, net_messages[3]);   /* 551E58 */
+GLOBAL(w23_net_messages_t *, normalqueue);   /* 551E64 (w14: normalqueue) */
+GLOBAL(int, ip_sockets[3]);                 /* 551E20 */
+#define WSAEWOULDBLOCK 10035
+#define WSAEADDRNOTAVAIL 10049
+#define WSAENOBUFS 10055
+#define WSAECONNRESET 10054
+#define WSAECONNREFUSED 10061
+void NET_AdjustLag(void);                   /* 06BD50 */
+int NET_LagPacket(int newdata, int sock, netadr_t *from, sizebuf_t *data);   /* 06BF20 (ecx = sock, eax = data) */
+int NET_QueuePacket(int sock);              /* 06C340 */
+int NET_SendLong(int sock, int s, const void *buf, int len, int flags, const void *to, int tolen);   /* 06CAB0 (ecx = sock, edx = buf) */
+const char *NET_ErrorString(int code);      /* 06B8B0 (eax = code) */
+void Sys_Error(const char *fmt, ...);       /* 0AC090 */
+int NET_GetLoopPacket(int sock, netadr_t *from, sizebuf_t *msg);   /* 06BAF0 (ecx, ebx, edi) */
+void NET_SendLoopPacket(int sock, int length, void *data, netadr_t to);   /* 06BBA0 (eax = sock, edi = length) */
+#include "../platform/xapi/xapi.h"
+void NetadrToSockadr(const netadr_t *a, w18_sockaddr_in *s);   /* 06B370 (ecx = a, eax = s) */
 #endif

@@ -22,6 +22,12 @@ T = [
     ('NET_StringToAdr', 0x06B7F0, ['ecx', 's'], False),
     ('COM_CreatePath', 0x03F450, ['edi'], False),
     ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
+    ('NET_LagPacket', 0x06BF20, ['s', 'ecx', 's', 'eax'], False),
+    ('NET_SendLong', 0x06CAB0, ['ecx', 's', 'edx', 's', 's', 's', 's'], False),
+    ('NET_ErrorString', 0x06B8B0, ['eax'], False),
+    ('NET_GetLoopPacket', 0x06BAF0, ['ecx', 'ebx', 'edi'], False),
+    ('NET_SendLoopPacket', 0x06BBA0, ['eax', 'edi', 's', 's', 's', 's', 's', 's'], False),
+    ('NetadrToSockadr', 0x06B370, ['ecx', 'eax'], False),
     ('NetAPI_RemoveRequest', 0x067E20, ['ebx'], False),
     ('Netchan_UnlinkFragment', 0x069390, ['edx', 'ecx'], False),
     ('Netchan_OutOfBand', 0x0693F0, ['ebx', 's', 's', 's', 's', 's', 'esi', 's'], False),
@@ -37,7 +43,7 @@ C = [
     ('Netchan_UpdateFlow', 0x069770), ('Netchan_CheckForCompletion', 0x06A1D0),
     ('NET_OpenIP', 0x06CFD0), ('NET_GetLocalAddress', 0x06D150), ('vsnprintf', 0x22CDC6),
     ('Netchan_CreateFragments_', 0x06A910),
-    ('MSG_ReadString', 0x03EA90), ('strstr', 0x22BE70), ('COM_WriteFile', 0x03F340),
+    ('MSG_ReadString', 0x03EA90), ('NET_AdjustLag', 0x06BD50), ('NET_QueuePacket', 0x06C340), ('Sys_Error', 0x0AC090), ('strstr', 0x22BE70), ('COM_WriteFile', 0x03F340),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

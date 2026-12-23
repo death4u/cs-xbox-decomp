@@ -316,6 +316,67 @@ def copyfile(r, u):
     return [CHAN]
 CASES += [dict(orig=0x06AE40, new='Netchan_CopyFileFragments', args=copyfile, ret='eax',
                out=TRACEOUT + PRINTOUT + [(CHAN, CHANSZ, 'bytes'), (0x6BA580, 20, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes'), (SCRATCH + 0xA000, 0x1000, 'bytes'), (FB, 0x648 * 3, 'bytes')], n=1500)]
+
+LOOP = 0x440C00
+def critsec(r, u):
+    u.mem_write(0x551E14, I(r.choice([0, 0, 1]), r.choice([0, 1])))
+    stub(u, FSFN + 0x500, 40, ['s0'], [0], 4); stub(u, FSFN + 0x600, 41, ['s0'], [0], 4)
+    u.mem_write(0x3210C0, I(FSFN + 0x500, FSFN + 0x600))
+def loops(r, u):
+    for k in range(2):
+        b = LOOP + 0x3F38 * k
+        send = r.randrange(0, 20); get = send - r.choice([0, 1, 2, 4, 5, 9])
+        u.mem_write(b + 0x3F30, I(get, send))
+        for j in range(4):
+            u.mem_write(b + 0xFCC * j, bytes(r.randrange(256) for _ in range(48)))
+            u.mem_write(b + 0xFCC * j + 0xFC8, I(r.choice([0, 3, 16, 33, 48])))
+LOOPOUT = [(LOOP, 0x3F38 * 2, 'bytes')]
+def getloop(r, u):
+    clear_trace(u); loops(r, u)
+    u.mem_write(SCRATCH + 0x100, bytes(r.randrange(256) for _ in range(20)))
+    u.mem_write(SCRATCH + 0x200, I(0, 0, SCRATCH + 0x1000, 0x1000, 77)); u.mem_write(SCRATCH + 0x1000, bytes(64))
+    return [r.randrange(2), SCRATCH + 0x100, SCRATCH + 0x200]
+def sendloop(r, u):
+    clear_trace(u); loops(r, u); critsec(r, u)
+    u.mem_write(SCRATCH + 0x1000, bytes(r.randrange(256) for _ in range(64)))
+    return [r.randrange(2), r.choice([0, 5, 16, 64]), SCRATCH + 0x1000] + list(struct.unpack('<5I', adr(r)))
+def getpacket(r, u):
+    clear_trace(u); loops(r, u); critsec(r, u)
+    stub(u, 0x06BD50, 1); stub(u, 0x06BF20, 2, ['s0', 'ecx', 's1', 'eax'], [r.choice([0, 1])])
+    stub(u, 0x06C340, 3, ['s0'], [r.choice([0, 0, 1])]); stub(u, 0x22C609, 4, ['s0'])
+    u.mem_write(0x6BA580, I(0, 0, SCRATCH + 0x1000, 0x1000, 0)); u.mem_write(SCRATCH + 0x1000, bytes(0x100))
+    u.mem_write(0x6A95A0, I(0, 0, SCRATCH + 0x2000, 0x1000, r.choice([0, 20, 64]))); u.mem_write(SCRATCH + 0x2000, bytes(r.randrange(256) for _ in range(64)))
+    u.mem_write(0x6BA5A0, adr(r)); u.mem_write(0x748404, I(5))
+    u.mem_write(0x551E64, I(r.choice([0, 0x1234])))
+    for k in range(3):
+        n = r.choice([0, 0, 1, 2]); b = NODES + 0x200 * k
+        for j in range(n):
+            q = b + 0x40 * j
+            u.mem_write(q, I(q + 0x40 if j + 1 < n else 0, r.choice([0, 1]), SCRATCH + 0x3000 + 0x40 * j) + adr(r) + I(r.choice([4, 30])))
+        u.mem_write(0x551E58 + 4 * k, I(b if n else 0))
+    u.mem_write(SCRATCH + 0x3000, bytes(r.randrange(256) for _ in range(0x100)))
+    return [r.randrange(3)]
+def sendpacket(r, u):
+    clear_trace(u); loops(r, u); critsec(r, u)
+    u.mem_write(0x551E20, I(r.choice([0, 7]), r.choice([0, 8]), r.choice([0, 9])))
+    stub(u, 0x06CAB0, 1, ['ecx', 'edx', 's0', 's1', 's2', 's4'], [r.choice([0, 10, -1, -1])])
+    stub(u, 0x2635CF, 2, [], [r.choice([10035, 10049, 10054, 10061, 10055, 10050])])
+    stub(u, 0x06B8B0, 3, ['eax'], [SCRATCH + 0x80]); u.mem_write(SCRATCH + 0x80, b'WSAEWHATEVER\0')
+    stub(u, 0x06B520, 4, ['s0', 's1', 's4'], [SCRATCH + 0x80])
+    stubc(u, 0x06BBA0, 'NET_SendLoopPacket', 5, ['eax', 'edi', 's0', 's1', 's2'], clogs=['s0', 's1', 's2', 's3', 's4'])
+    stub(u, 0x0AC090, 6)
+    patch_printf(u)
+    u.mem_write(0x7812E0, I(r.choice([0, 1, 5])))
+    a = list(struct.unpack('<5I', adr(r))); a[0] = r.choice([1, 2, 3, 3])
+    return [r.randrange(3), r.choice([0, 5, 100]), SCRATCH + 0x1000] + a
+CASES += [
+    dict(orig=0x06BAF0, new='NET_GetLoopPacket', args=getloop, orig_regs={'ecx': 0, 'ebx': 1, 'edi': 2}, ret='eax',
+         out=LOOPOUT + [(SCRATCH + 0x100, 20, 'bytes'), (SCRATCH + 0x200, 20, 'bytes'), (SCRATCH + 0x1000, 64, 'bytes')], n=500),
+    dict(orig=0x06BBA0, new='NET_SendLoopPacket', args=sendloop, orig_regs={'eax': 0, 'edi': 1}, out=TRACEOUT + LOOPOUT, n=500),
+    dict(orig=0x06C7C0, new='NET_GetPacket', args=getpacket, ret='eax',
+         out=TRACEOUT + LOOPOUT + [(0x6BA580, 20, 'bytes'), (0x6BA5E0, 20, 'bytes'), (SCRATCH + 0x1000, 0x100, 'bytes'), (0x551E58, 16, 'bytes'), (NODES, 0x600, 'bytes'), (0x748404, 4, 'bytes')], n=1000),
+    dict(orig=0x06CC70, new='NET_SendPacket', args=sendpacket, orig_regs={'ebx': 0, 'ecx': 2}, out=TRACEOUT + PRINTOUT, n=1000),
+]
 # W23ONLY=name1,name2: run only these cases
 import os as _os
 if _os.environ.get('W23ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W23ONLY'].split(',')]

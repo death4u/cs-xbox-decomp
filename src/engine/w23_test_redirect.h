@@ -2,6 +2,10 @@
 #ifdef DECOMP_TEST
 #undef MSG_WriteLongInline
 #undef MSG_WriteShortInline
+#undef NET_GetLoopPacket
+#undef NET_GetPacket
+#undef NET_SendLoopPacket
+#undef NET_SendPacket
 #undef NetAPI_AdrToString
 #undef NetAPI_CancelAllRequests
 #undef NetAPI_CancelRequest
@@ -41,8 +45,6 @@
 #define Netchan_Validate w23o_Netchan_Validate
 #undef Cbuf_AddText
 #define Cbuf_AddText w23o_Cbuf_AddText
-#undef NET_SendPacket
-#define NET_SendPacket w23o_NET_SendPacket
 #undef Netchan_CanPacket
 #define Netchan_CanPacket w23o_Netchan_CanPacket
 #undef Netchan_FragSend
@@ -57,6 +59,14 @@
 #define COM_CreatePath w23o_COM_CreatePath
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w23o_Mem_ZeroMalloc
+#undef NET_LagPacket
+#define NET_LagPacket w23o_NET_LagPacket
+#undef NET_SendLong
+#define NET_SendLong w23o_NET_SendLong
+#undef NET_ErrorString
+#define NET_ErrorString w23o_NET_ErrorString
+#undef NetadrToSockadr
+#define NetadrToSockadr w23o_NetadrToSockadr
 #undef malloc
 #define malloc w23o_malloc
 #undef free
@@ -85,6 +95,12 @@
 #define vsnprintf w23o_vsnprintf
 #undef MSG_ReadString
 #define MSG_ReadString w23o_MSG_ReadString
+#undef NET_AdjustLag
+#define NET_AdjustLag w23o_NET_AdjustLag
+#undef NET_QueuePacket
+#define NET_QueuePacket w23o_NET_QueuePacket
+#undef Sys_Error
+#define Sys_Error w23o_Sys_Error
 #undef strstr
 #define strstr w23o_strstr
 #undef COM_WriteFile
