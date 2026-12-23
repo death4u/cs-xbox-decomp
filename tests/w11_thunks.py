@@ -10,6 +10,7 @@ T = [
     ('DELTA_LookupRegistration', 0x046070, ['ecx'], False),
     ('MSG_StartBitReading', 0x03E480, ['eax'], False),
     ('MSG_ReadBits', 0x03E560, ['eax'], False),
+    ('R_ResetLatchedFull', 0x092430, ['ebx', 'eax'], False),
 ]
 CDECL = ['Host_EndGame', 'DELTA_ParseDelta', 'MSG_PeekBits', 'Con_NXPrintf']
 if __name__ == '__main__':

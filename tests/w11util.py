@@ -19,3 +19,8 @@ LOG = 0x0C0A0000
 def clear_log(u): u.mem_write(LOG, b'\0' * 0x4000); u.mem_write(LOG + 0xFFFC, b'\0' * 4)
 LOGOUT = [(LOG, 0x4000, 'bytes'), (LOG + 0xFFFC, 4, 'bytes')]
 def stub(u, addr, name): jmp(u, addr, sym(name))
+def reglog(u, addr, nargs, regs='', ret=0):
+    """w5's patch_reglog with the transcript cleared first (it lies outside the area difftest resets)"""
+    from w5util import patch_reglog
+    u.mem_write(0x0C010000, b'\0' * 0x1000); u.mem_write(0x0C010FFC, b'\0' * 4)
+    patch_reglog(u, addr, nargs, regs, ret)

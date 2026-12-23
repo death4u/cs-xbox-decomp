@@ -3,6 +3,7 @@
 #define DELTA_LookupRegistration w11o_DELTA_LookupRegistration
 #define MSG_StartBitReading w11o_MSG_StartBitReading
 #define MSG_ReadBits w11o_MSG_ReadBits
+#define R_ResetLatchedFull w11o_R_ResetLatchedFull
 #define Host_EndGame w11o_Host_EndGame
 #define DELTA_ParseDelta w11o_DELTA_ParseDelta
 #define MSG_PeekBits w11o_MSG_PeekBits

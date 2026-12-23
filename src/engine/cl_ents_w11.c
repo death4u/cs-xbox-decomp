@@ -105,3 +105,129 @@ void CL_FlushEntityPacket(qboolean needbitreading)
         bfread.pbuf = 0;
     }
 }
+
+/* 023740: CL_ClearPacket (esi = pack) - frees a packet's entity states */
+void CL_ClearPacket(packet_entities_t *pack)
+{
+    if (pack->entities) {
+        cl_packetEntityStates -= pack->num_entities;
+        free(pack->entities);
+    }
+    pack->entities = 0;
+    pack->num_entities = 0;
+}
+
+/* 0265D0: CL_FindInterpolationUpdates (ebx = ent) - the two position history entries around targettime (ph0 the
+ * newer); returns 1 when targettime is past the newest one (extrapolation) */
+int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t **ph0, position_history_t **ph1, int *ph0index)
+{
+    position_history_t *ph = (position_history_t *)(ent + ENT_PH);
+    int cur = EF(ent, ENT_CURRENT_POSITION, int);
+    int i0 = cur & 31, i1 = (cur - 1) & 31, extrapolate = 1, i, k;
+    if (targettime <= ph[i0].animtime) {
+        cur = EF(ent, ENT_CURRENT_POSITION, int);
+        for (i = 1, k = cur - 1; i < 31; i++, k--) {
+            float t = ph[k & 31].animtime;
+            if (t == 0.0)
+                break;
+            if (!(targettime <= t)) {
+                i0 = (cur - i + 1) & 31;
+                i1 = k & 31;
+                extrapolate = 0;
+                break;
+            }
+        }
+    }
+    if (ph0)
+        *ph0 = &ph[i0];
+    if (ph1)
+        *ph1 = &ph[i1];
+    if (ph0index)
+        *ph0index = i0;
+    return extrapolate;
+}
+
+/* 023770: CL_InterpolateModel (eax = ent) - origin and angles of an entity between its last two updates at
+ * cl.time - ex_interp. 0 when there is nothing to interpolate between. */
+int CL_InterpolateModel(byte *ent)
+{
+    position_history_t *ph0, *ph1;
+    float targettime, t0, t1, dt, delta[3], origin[3], angles[3];
+    xreal frac, d;
+    int i;
+    VectorCopy(EV(ent, ENT_CURSTATE + ES_ORIGIN), EV(ent, ENT_ORIGIN));
+    VectorCopy(EV(ent, ENT_CURSTATE + ES_ANGLES), EV(ent, ENT_ANGLES));
+    if (cls_timedemo || !EF(ent, ENT_MODEL, char *))
+        return 1;
+    if (*EF(ent, ENT_MODEL, char *) == '*' && r_bmodelinterp.value == 0.0f)
+        return 1;
+    if (cl_maxclients == 1)
+        return 1;
+    if (g_interpSkipActive && g_interpSkipEntity == EF(ent, ENT_INDEX, int))
+        return 1;
+    targettime = F32(cl_time - ex_interp.value);
+    CL_FindInterpolationUpdates(ent, targettime, &ph0, &ph1, 0);
+    if (!ph0 || !ph1)
+        return 0;
+    t1 = ph1->animtime;
+    t0 = ph0->animtime;
+    dt = F32(targettime - t1);
+    if (dt < 0.0f)
+        return 0;
+    if (t1 == 0.0f || (VectorCompare(ph1->origin, vec3_origin) && !VectorCompare(ph0->origin, vec3_origin))) {
+        VectorCopy(ph0->origin, EV(ent, ENT_ORIGIN));
+        VectorCopy(ph0->angles, EV(ent, ENT_ANGLES));
+        return 0;
+    }
+    if (t0 == t1) {
+        VectorCopy(ph0->origin, EV(ent, ENT_ORIGIN));
+        VectorCopy(ph0->angles, EV(ent, ENT_ANGLES));
+        return 1;
+    }
+    for (i = 0; i < 3; i++)
+        delta[i] = ph0->origin[i] - ph1->origin[i];
+    frac = dt / ((xreal)t0 - t1);
+    if (frac < 0.0)
+        return 0;
+    if (frac > 1.0)
+        frac = 1.0f;
+    for (i = 0; i < 3; i++)
+        origin[i] = delta[i] * frac + ph1->origin[i];
+    for (i = 0; i < 3; i++) {
+        d = (xreal)ph0->angles[i] - ph1->angles[i];
+        if (d > 180.0f)
+            d -= 360.0f;
+        else if (d < -180.0f)
+            d += 360.0f;
+        angles[i] = d * frac + ph1->angles[i];
+    }
+    NormalizeAngles(angles);
+    VectorCopy(origin, EV(ent, ENT_ORIGIN));
+    VectorCopy(angles, EV(ent, ENT_ANGLES));
+    return 1;
+}
+
+/* 023AF0: CL_ResetLatchedState (ecx = pnum, eax = ent) - an entity flagged in the packet (teleported, new) starts
+ * its interpolation over */
+void CL_ResetLatchedState(int pnum, packet_entities_t *pack, byte *ent)
+{
+    if (pack->flags[pnum >> 3] & (1 << (pnum & 7))) {
+        VectorCopy(EV(ent, ENT_CURSTATE + ES_ORIGIN), EV(ent, ENT_LATCHED_PREVORIGIN));
+        VectorCopy(EV(ent, ENT_CURSTATE + ES_ANGLES), EV(ent, ENT_LATCHED_PREVANGLES));
+        R_ResetLatchedFull(ent, 1);
+        CL_ResetPositions(ent);
+    }
+}
+
+/* 026740: CL_ResetPositions - the position history holds only the current position (twice) */
+void CL_ResetPositions(byte *ent)
+{
+    position_history_t store;
+    if (!ent)
+        return;
+    store = ((position_history_t *)(ent + ENT_PH))[EF(ent, ENT_CURRENT_POSITION, int)];
+    EF(ent, ENT_CURRENT_POSITION, int) = 1;
+    Q_memset(ent + ENT_PH, 0, 32 * sizeof(position_history_t));
+    Q_memcpy(ent + ENT_PH + sizeof(position_history_t), &store, sizeof(position_history_t));
+    Q_memcpy(ent + ENT_PH, &store, sizeof(position_history_t));
+}

@@ -64,6 +64,26 @@ int MSG_ReadBits(int numbits);            /* 03E560 (eax = numbits) */
 int MSG_PeekBits(int numbits);            /* 03E670 */
 void Con_NXPrintf(con_nprint_t *info, const char *fmt, ...); /* 040CE0 */
 
+/* copies the bits (the original moves vectors with integer moves) */
+typedef struct { int v[3]; } vec3_bits_t;
+#define VectorCopy(a, b) (*(vec3_bits_t *)(b) = *(const vec3_bits_t *)(a))
+typedef struct { float animtime; vec3_t origin; vec3_t angles; } position_history_t;
+#define ENT_LATCHED_PREVORIGIN 0x694       /* cl_entity_t.latched.prevorigin */
+#define ENT_LATCHED_PREVANGLES 0x6A0
+GLOBAL(int, cl_packetEntityStates);       /* 551884: entity states allocated for packets */
+GLOBAL(cvar_t, ex_interp);                /* 371938 */
+GLOBAL(cvar_t, ex_extrapmax);             /* 37194C */
+GLOBAL(cvar_t, r_bmodelinterp);           /* 37726C */
+GLOBAL(double, cl_time);                  /* 74A290 */
+GLOBAL(int, g_interpSkipActive);          /* 74A264 */
+GLOBAL(int, g_interpSkipEntity);          /* 74A260: entity index not interpolated while g_interpSkipActive */
+GLOBAL(vec3_t, vec3_origin);              /* 551DFC */
+void R_ResetLatchedFull(byte *ent, int full); /* 092430 (ebx = ent, eax = full); w5's R_ResetLatched (092350) copies prevstate */
+void CL_ClearPacket(packet_entities_t *pack);
+int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t **ph0, position_history_t **ph1, int *ph0index);
+int CL_InterpolateModel(byte *ent);
+void CL_ResetLatchedState(int pnum, packet_entities_t *pack, byte *ent);
+void CL_ResetPositions(byte *ent);
 int CL_ParseDeltaHeader(int *numbase, qboolean *remove, qboolean *custom, qboolean *newbl, int *newblindex, qboolean full, int *offset);
 void CL_FlushEntityPacket(qboolean needbitreading);
 #endif
