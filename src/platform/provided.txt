@@ -69,3 +69,4 @@ ws_bind
 ws_recvfrom
 ws_sendto
 ws_htons
+XACTSoundBank_GetSoundCueIndexFromFriendlyName
