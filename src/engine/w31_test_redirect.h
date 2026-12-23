@@ -10,6 +10,10 @@
 #define DrawGLWaterPoly w31o_DrawGLWaterPoly
 #undef DrawGLPoly
 #define DrawGLPoly w31o_DrawGLPoly
+#undef R_RotateForEntity
+#define R_RotateForEntity w31o_R_RotateForEntity
+#undef BrushMesh_Draw
+#define BrushMesh_Draw w31o_BrushMesh_Draw
 #ifndef W31_DEFINES_R_RenderBrushPolyTexSort
 #undef R_RenderBrushPolyTexSort
 #define R_RenderBrushPolyTexSort w31o_R_RenderBrushPolyTexSort

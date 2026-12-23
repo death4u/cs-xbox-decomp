@@ -15,9 +15,10 @@ T = [
     ('DrawGLPoly', 0x050D90, ['ebx'], False),
     ('R_DrawWaterChain', 0x051550, ['eax'], False),
     ('R_SetRenderMode', 0x051780, ['eax'], False),
+    ('R_RotateForEntity', 0x04C350, ['eax', 'ecx'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
-CDECL = ['R_RenderBrushPolyTexSort']
+CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw']
 FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

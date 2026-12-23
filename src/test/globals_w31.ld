@@ -4,3 +4,7 @@ PROVIDE(gl_overbright = 0x377578);
 PROVIDE(r_wateralpha = 0x377348);
 PROVIDE(r_skytexturenum = 0x6E77E4);
 w31o_R_RenderBrushPolyTexSort = 0x0513C0;
+w31o_BrushMesh_Draw = 0x196240;
+PROVIDE(jcab_render_brush = 0x3771F4);
+PROVIDE(gl_lightholes = 0x377514);
+PROVIDE(gl_watersides = 0x377564);

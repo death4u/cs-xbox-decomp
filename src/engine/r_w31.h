@@ -27,6 +27,9 @@ GLOBAL(float, turbsin[256]);                /* 3777C0: gl_warp.c's sine table (s
 GLOBAL(cvar_t, gl_overbright);              /* 377578 */
 GLOBAL(cvar_t, gl_wateramp);                /* 3774C4 */
 GLOBAL(cvar_t, r_wateralpha);               /* 377348 */
+GLOBAL(cvar_t, jcab_render_brush);          /* 3771F4: brush models as prebuilt meshes (BrushMesh_Draw) */
+GLOBAL(cvar_t, gl_lightholes);              /* 377514 */
+GLOBAL(cvar_t, gl_watersides);              /* 377564 */
 GLOBAL(int, r_skytexturenum);               /* 6E77E4: skytexturenum */
 GLOBAL(float, gl_nobind_value);             /* 372954: gl_nobind.value */
 GLOBAL(int, gl_defaulttexnum);              /* 741F30 */
@@ -39,6 +42,7 @@ GLOBAL(qglColorTableEXT_t, qglColorTableEXT);   /* 6A88D8 (extension) */
 /* ---- original functions called ---- */
 void R_BuildLightMap(msurface_t *surf, byte *dest, int stride);   /* 04FD80 (eax = dest) */
 void R_DrawSkyChain(msurface_t *s);                   /* 058970 (ecx = s) */
+int BrushMesh_Draw(cl_entity_t *ent);                 /* 196240 (second chat: brush_mesh_c2.c): 0 not drawn, 1 drawn, 2 drawn except water/sky */
 
 /* ---- this module ---- */
 void R_BlendLightmaps(void);
