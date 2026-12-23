@@ -99,6 +99,7 @@
 #define VectorNormalize c2o_VectorNormalize
 #define WStr_Compare c2o_WStr_Compare
 #define WStr_Erase c2o_WStr_Erase
+#define WideCharToMultiByte c2o_WideCharToMultiByte
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin
 #define XCalculateSignatureEnd c2o_XCalculateSignatureEnd
@@ -122,6 +123,7 @@
 #define XNetGetEthernetLinkStatus c2o_XNetGetEthernetLinkStatus
 #define XOnlineFeedbackSend c2o_XOnlineFeedbackSend
 #define XOnlineTaskClose c2o_XOnlineTaskClose
+#define XOnlineTaskClose_2 c2o_XOnlineTaskClose_2
 #define XOnlineTaskContinue c2o_XOnlineTaskContinue
 #define lstrcmpW c2o_lstrcmpW
 #define lstrcmpiA c2o_lstrcmpiA

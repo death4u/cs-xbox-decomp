@@ -1294,3 +1294,79 @@
 0DBE70 UI_SendShowHints v c
 0DEB20 UIFont_ConstructNamed p r s:p:self s:s:name s:s:size
 0DEC60 UI_FindBuyItem p c ebx:s:name
+# --- the menus in front of the game
+0C9B30 UI_ResetClock v c
+0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
+05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
+1A7C80 ForceFeedback_Start v r eax:i:effect s:p:self s:f:strength s:b:sample
+0F5EC0 LiveBrowse_Update v c
+0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
+0F74B0 LiveOptiMatch_LoadOptions v c
+0FBB30 Leaderboard_LoadOptions v c
+0FBBC0 Leaderboard_Request v c ecx:i:pageUp edx:i:pageDown s:i:first s:i:findMe
+0FBF40 Leaderboard_ShowDetails v c eax:p:screen
+0FB000 Leaderboard_Think v c
+0EFA90 GameSession_SetVoiceMask v c esi:p:self ecx:i:mask
+0EFA50 GameSession_SetVoiceOutput v r eax:p:self s:i:speakers
+0ED020 Live_SetOnlineStatus v r s:b:online
+0ECD40 GameSession_SendPlayerName v c edi:p:self eax:s:name
+0E18B0 XUI_LaunchTrainingMap v c
+0E19C0 AttractMovie_Simulate v c
+0E1A70 XUI_StartScreenSimulate v c
+0E1AC0 XUI_PrintProfileName v c
+0E1BC0 XUI_MainMenuSimulate v c
+0E1BF0 XUI_PlayCredits v c
+0E1C70 XUI_SinglePlayerMatchOptionsAccept v c
+0E1CC0 XUI_SinglePlayerMatchOptionsReset v c
+0E1D10 XUI_SinglePlayerMatchOptionsSimulate v c
+0E1D90 XUI_SinglePlayerMatchCustomOptionsReset v c
+0E1DE0 XUI_SinglePlayerMatchCustomOptionsSimulate v c
+0E1FB0 XUI_SinglePlayerMatchBotOptionsRecord v c
+0E2000 XUI_SinglePlayerMatchBotOptionsRestore v c
+0E2050 XUI_SinglePlayerMatchBotOptionsReset v c
+0E20A0 XUI_ControllerSetupSimulate v c
+0E2270 XUI_SinglePlayerStartSession v c
+0E2620 XUI_LocalServerOptionsAccept v c
+0E2670 XUI_LocalServerOptionsReset v c
+0E26C0 XUI_LocalServerOptionsSimulate v c
+0E2900 XUI_LocalServerCustomOptionsReset v c
+0E2950 XUI_LocalServerCustomOptionsSimulate v c
+0E2B20 UI_AddMaxPlayers v c s:p:command
+0E2D20 XUI_SystemLinkStartSession v c
+0E3040 XUI_LocalServerBrowseServersSimulate v c
+0E3930 XUI_LiveMainScreenSimulate v c
+0E3960 XUI_LiveServerOptionsInit v c
+0E3A50 XUI_LiveServerOptionsAccept v c
+0E3AA0 XUI_LiveServerOptionsReset v c
+0E3B00 XUI_LiveServerOptionsSimulate v c
+0E3EA0 XUI_LiveServerQOSSimulate v c
+0E3EC0 XUI_LiveServerCustomOptionsReset v c
+0E3F10 XUI_LiveServerCustomOptionsSimulate v c
+0E40E0 XUI_LiveBrowseServersSimulate v c
+0E41E0 XUI_LiveOptiMatchOptionsAccept v c
+0E4340 XUI_LiveOptiMatchOptionsInit v c
+0E4350 XUI_LiveOptiMatchOptionsReset v c
+0E43F0 XUI_LiveOptiMatchOptionsSimulate v c
+0E44D0 XUI_LivePlayersListSimulate v c
+0E4570 XUI_LiveLeaderboardOptionsInit v c
+0E4580 XUI_LiveLeaderboardOptionsAccept v c
+0E45E0 XUI_ControllerOptionsSimulate v c
+0E4650 XUI_LiveLeaderboardDisplayInit v c
+0E48B0 XUI_LiveLeaderboardDisplayTop v c
+0E48D0 XUI_LiveLeaderboardDisplayFindMe v c
+0E48F0 XUI_LiveLeaderboardDisplayDetails v c
+0E4910 XUI_LiveLeaderboardDisplayStop v c
+0E4930 XUI_LiveLeaderboardDisplayPageUp v c
+0E4950 XUI_LiveLeaderboardDisplayPageDown v c
+0E4970 XUI_LiveLeaderboardDisplaySimulate v c
+0E4CD0 LanGameVector_Size i c ecx:p:self
+0E4D30 Training_BombPlanted v c
+0E52F0 UI_SendPlayerName v c
+0E6050 XUI_InGameLivePlayersListSimulate v c
+0E60F0 XUI_InGameControllerOptionsSimulate v c
+0E6170 XUI_SetCurrentOnlineOptions v c
+0E61F0 XUI_SetCurrentControllerOptions v c
+0E6260 UI_BackIfNotPaused v c
+0E6370 XUI_SystemLinkEndSession v c
+2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
+20A4A6 XOnlineTaskClose_2 i r s:p:task
