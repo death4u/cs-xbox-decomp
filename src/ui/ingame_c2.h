@@ -22,7 +22,7 @@ GLOBAL(byte, g_bIntermissionSecond);            /* 5BD9B8 */
 GLOBAL(UIStopwatch, g_BuyMenuButtonTime);       /* 552E68 */
 GLOBAL(UIDialog *, g_pClosedBuyMenu);           /* 552348 */
 GLOBAL(void *, gViewPort);                      /* 552B7C */
-GLOBAL(char, g_szNextMap[]); GLOBAL(char, g_szNextTeam[]);          /* 526EC0, 526DC0 */
+GLOBAL(char, g_szChosenNextMap[]); GLOBAL(char, g_szNextTeam[]);          /* 526EC0, 526DC0 */
 GLOBAL(int, g_LaunchSetting0); GLOBAL(int, g_LaunchSetting1);
 void CStopwatch_Construct(UIStopwatch *self);
 void CStopwatch_Start(UIStopwatch *self);
