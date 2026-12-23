@@ -12,6 +12,8 @@
 #define SV_ExtractFromUserinfo SV_ExtractFromUserinfo_w6
 #define SV_GetClientIDString SV_GetClientIDString_w6
 #define Info_ValueForKey Info_ValueForKey_w6
+#define SV_BuildSoundMsg SV_BuildSoundMsg_w6
+#define SV_ClearFrames SV_ClearFrames_w6
 /* its test redirections (w6_test_redirect.h) are not wanted: c2_redirect.h does that here */
 #pragma push_macro("DECOMP_TEST")
 #undef DECOMP_TEST
@@ -24,10 +26,13 @@
 #undef SV_ExtractFromUserinfo
 #undef SV_GetClientIDString
 #undef Info_ValueForKey
+#undef SV_BuildSoundMsg
+#undef SV_ClearFrames
 void *memset(void *dest, int c, size_t n);
 void *memcpy(void *dest, const void *src, size_t n);
 #include "netchan_c2.h"
 #include "delta_c2.h"
+#include "engine_c2.h"
 
 /* USERID_t */
 typedef struct { int idtype; int _pad; unsigned int m_SteamID; int clientip; int m_reserved[2]; } USERID_t;
@@ -203,6 +208,8 @@ CHECKOFF(client_t, customdata, 0x4E54); CHECKOFF(client_t, lw, 0x4EFC);
 _Static_assert(sizeof(client_t) == 0x5010, "client_t");
 #define CLIENT_IN_USE(cl) ((cl)->active || (cl)->spawned || (cl)->connected)
 
+#define SV_IS_SINGLE_PLAYER() ((sv.active ? svs.maxclients : cl_maxclients) == 1)
+
 /* server_t */
 #define MAX_RESOURCES 1280
 #define MAX_PRECACHE 512
@@ -343,6 +350,56 @@ typedef struct {
 } DLL_FUNCTIONS;
 CHECKOFF(DLL_FUNCTIONS, pfnGetWeaponData, 0xA8); CHECKOFF(DLL_FUNCTIONS, pfnCreateInstancedBaselines, 0xBC);
 GLOBAL(DLL_FUNCTIONS, gEntityInterface);    /* 5EF1A0 */
+
+/* the messages to the client (names: the PC game's); sv_game_w6.h has some of them as macros */
+enum {
+    svc_disconnect = 2, svc_event = 3, svc_sound = 6, svc_time = 7, svc_stufftext = 9, svc_setangle = 10, svc_serverinfo = 11,
+    svc_updateuserinfo = 13, svc_deltadescription = 14, svc_clientdata = 15, svc_pings = 17, svc_particle = 18, svc_event_reliable = 21,
+    svc_spawnbaseline = 22, svc_setpause = 24, svc_signonnum = 25, svc_cdtrack = 32, svc_restore = 33, svc_addangle = 38, svc_newusermsg = 39,
+    svc_packetentities = 40, svc_deltapacketentities = 41, svc_choke = 42, svc_resourcelist = 43, svc_newmovevars = 44, svc_resourcerequest = 45,
+    svc_customization = 46, svc_voiceinit = 52, svc_sendextrainfo = 54
+};
+/* "to" of SV_Multicast; MSG_FL_ONE: not to the client that caused it */
+#define MSG_FL_BROADCAST 1
+#define MSG_FL_ONE 0x80
+/* svc_sound's bits; SND_STOP comes from the game */
+#define SND_VOLUME 1
+#define SND_ATTENUATION 2
+#define SND_LARGE_INDEX 4
+#define SND_PITCH 8
+#define SND_STOP 32
+#define CHAN_STATIC 6
+
+/* sv_log_c2.c */
+void Log_Printf(const char *fmt, ...);
+void Log_PrintServerVars(void);
+void Log_Close(void);
+void Log_Open(void);
+/* sv_main_c2.c */
+delta_t *SV_LookupDelta(const char *name);
+void SV_GatherStatistics(void);
+void SV_ReallocateDynamicData(void);
+void SV_AllocClientFrames(void);
+void SV_ClearFrames(client_frame_t **frames);
+void SV_ClearPacketEntities(client_frame_t *frame);
+void SV_AllocPacketEntities(client_frame_t *frame, int numents, const entity_state_t *states);
+void SV_CountPlayers(int *clients);
+void SV_CountProxies(int *proxies);
+void SV_FindModelNumbers(void);
+int SV_HashString(const char *string, int iBounds);
+int SV_LookupSoundIndex(const char *sample);
+void SV_AddSampleToHashedLookupTable(const char *pszSample, int iSampleIndex);
+int SV_BuildSoundMsg(edict_t *entity, int channel, const char *sample, int volume, float attenuation, int fFlags, int pitch, const float *origin, sizebuf_t *buffer);
+void SV_BuildHashedSoundLookupTable(void);
+int SV_PointLeafnum(const float *p);
+void SV_DropClient(client_t *cl, qboolean crash, const char *fmt, ...);     /* 05C600 */
+void SV_BroadcastPrintf(const char *fmt, ...);                              /* 05C460 */
+char *SV_GetClientIDString(client_t *cl);                                   /* 0A2B90 (ebx = cl) */
+void SV_BroadcastCommand(const char *fmt, ...);
+byte *CM_LeafPVS(int leafnum);                                              /* 03D000 */
+byte *CM_LeafPAS(int leafnum);                                              /* 03D020 */
+GLOBAL(double, realtime);           /* 6CE040 */
+GLOBAL(int, cl_maxclients);         /* 778A5C */
 
 /* NUM_FOR_EDICT / EDICT_NUM as the compiler inlines them */
 static inline int NUM_FOR_EDICT_inl(const edict_t *e)
