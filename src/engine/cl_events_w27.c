@@ -115,3 +115,41 @@ void CL_PlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex
     args.bparam2 = bparam2;
     CL_QueueEvent(flags, eventindex, delay, &args);
 }
+
+/* 0319A0: CL_ParsePings - svc_pings: (slot, ping, loss) while a 1 bit leads */
+void CL_ParsePings(void)
+{
+    int slot, ping, loss;
+
+    MSG_StartBitReadingInline(&net_message);
+    while (MSG_ReadBits(1)) {
+        slot = MSG_ReadBits(5);
+        ping = MSG_ReadBits(12);
+        loss = MSG_ReadBits(7);
+        cl_playerinfo[slot].packet_loss = loss;
+        cl_playerinfo[slot].ping = ping;
+    }
+    MSG_EndBitReadingInline(&net_message);
+}
+
+/* 031AA0: CL_ParseDirector - svc_director: passed to the client dll */
+void CL_ParseDirector(void)
+{
+    int len = MSG_ReadByteInline();
+
+    if (g_pfnDirectorMessage)
+        g_pfnDirectorMessage(len, net_message.data + msg_readcount);
+    msg_readcount += len;
+}
+
+/* 031B00: CL_ParseTimeScale - svc_timescale: only for spectators and demos (and not below 0.1) */
+void CL_ParseTimeScale(void)
+{
+    float f;
+
+    MSG_GetFloatInline(&f, net_message.data + msg_readcount);
+    msg_readcount += 4;
+    g_377D00 = f;
+    if ((!cls_spectator && !cls_demoplayback) || f <= 0.1)
+        g_377D00 = 1.0f;
+}

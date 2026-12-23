@@ -86,3 +86,23 @@ CASES += [
     dict(orig=0x031E10, new='CL_ParseFileTxferFailed', args=_fresh(txfer), out=PRINTOUT + TRACEOUT + MSGOUT, n=30),
     dict(orig=0x031E40, new='CL_PlaybackEvent', args=_fresh(playback), out=EVOUT, n=300),
 ]
+def pings(r, u):
+    u.mem_write(0x7791F0, rnd(r, 0x24C * 32))
+    b = Bits()
+    for j in range(r.randrange(0, 6)): b.put(1, 1).put(r.randrange(32), 5).put(r.randrange(4096), 12).put(r.randrange(128), 7)
+    b.put(0, 1)
+    data = b.bytes() + bytes(4)
+    set_msg(u, data[:r.choice([len(data)] * 5 + [r.randrange(len(data) + 1)])], bitreading=False); u.mem_write(0x748404, I(0))
+    return []
+def director(r, u):
+    clear_trace(u); st(u, SCRATCH + 0x7000, 1, logs=('s0', 'z1')); u.mem_write(0x7D6D38, I(r.choice([0, SCRATCH + 0x7000])))
+    data = bytes([r.randrange(20)]) + rnd(r, 20)
+    set_msg(u, data[:r.choice([len(data)] * 5 + [0])], bitreading=False); return []
+def timescale(r, u):
+    u.mem_write(0x78578C, I(r.choice([0, 1]))); u.mem_write(0x785458, I(r.choice([0, 1])))
+    set_msg(u, F(r.choice([0.1, 0.05, 1.0, 2.0, 0.5, float('nan'), -1.0])), bitreading=False); return []
+CASES += [
+    dict(orig=0x0319A0, new='CL_ParsePings', args=_fresh(pings), out=MSGOUT + [(0x7791F0, 0x24C * 32, 'bytes')], n=300),
+    dict(orig=0x031AA0, new='CL_ParseDirector', args=_fresh(director), out=MSGOUT + TRACEOUT, n=100),
+    dict(orig=0x031B00, new='CL_ParseTimeScale', args=_fresh(timescale), out=MSGOUT + [(0x377D00, 4, 'bytes')], n=100),
+]

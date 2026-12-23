@@ -243,6 +243,11 @@ void CL_QueueEvent(int flags, int index, float delay, event_args_t *pargs);
 event_hook_t *CL_FindEventHook(const char *name);
 void CL_HookEvent(const char *name, void (*pfnEvent)(event_args_t *args));
 void CL_FreeEventHooks(void);
+typedef void (*w27_directorfn_t)(int size, void *buf);
+GLOBAL(w27_directorfn_t, g_pfnDirectorMessage); /* 7D6D38: the client dll's HUD_DirectorMessage */
+void CL_ParsePings(void);
+void CL_ParseDirector(void);
+void CL_ParseTimeScale(void);
 void CL_ParseFileTxferFailed(void);
 void CL_PlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex, float delay, float *origin, float *angles,
     float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);

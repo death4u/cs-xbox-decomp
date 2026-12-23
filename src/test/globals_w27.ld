@@ -60,3 +60,4 @@ cl_events = 0x77F7C4;
 g_pEventHooks = 0x5518C0;
 g_pfnHookEventHook = 0x3785D4;
 w27o_CL_ProcessFile = 0x0285F0;
+g_pfnDirectorMessage = 0x7D6D38;
