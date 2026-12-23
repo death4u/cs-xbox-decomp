@@ -454,3 +454,48 @@ int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap)
     strcpy(*ppList + strlen(*ppList), szLine);
     return 1;
 }
+
+/* 02EF00: CL_ParseBaseline - svc_spawnbaseline: every entity's baseline (delta coded from a null state) and the
+ * instanced baselines.  As in the original, only the last entity parsed gets its baseline copied into prevstate and
+ * curstate (the original then uses an uninitialised pointer when the list is empty; here that copy is skipped). */
+void CL_ParseBaseline(void)
+{
+    delta_t **ppentity, **ppplayer, **ppcustom;
+    byte nullstate[ES_SIZE];
+    byte *ent = 0;
+    int newnum, entitytype, i;
+
+    ppentity = DELTA_LookupRegistration("entity_state_t");
+    ppplayer = DELTA_LookupRegistration("entity_state_player_t");
+    ppcustom = DELTA_LookupRegistration("custom_entity_state_t");
+    memset(nullstate, 0, sizeof(nullstate));
+    MSG_StartBitReadingInline(&net_message);
+    if (g_37A5B8 < 0)
+        g_37A5B8 = 0;
+    sprintf(g_progressText, "PROGRESS BAR: changed status text to %s\n", "#GameUI_ParseBaseline");
+    cl_highentity = 0;
+    while (MSG_PeekBits(16) != 0xFFFF) {
+        newnum = MSG_ReadBits(11);
+        if (newnum > cl_highentity)
+            cl_highentity = newnum;
+        ent = CL_EntityNum(newnum);
+        entitytype = MSG_ReadBits(2);
+        if (entitytype & ENTITY_BEAM)
+            DELTA_ParseDelta(nullstate, ent + ENT_BASELINE, *ppcustom);
+        else if (newnum >= 1 && newnum <= cl_maxclients)
+            DELTA_ParseDelta(nullstate, ent + ENT_BASELINE, *ppplayer);
+        else
+            DELTA_ParseDelta(nullstate, ent + ENT_BASELINE, *ppentity);
+        ent[ENT_BASELINE + ES_ENTITYTYPE] = (byte)entitytype;
+    }
+    MSG_ReadBits(16);
+    memset(cl_instanced_baseline, 0, 0xFB0 * 4);   /* 64 states */
+    cl_instanced_baseline_number = MSG_ReadBits(6);
+    for (i = 0; i < cl_instanced_baseline_number; i++)
+        DELTA_ParseDelta(nullstate, cl_instanced_baseline + ES_SIZE * i, *ppentity);
+    MSG_EndBitReadingInline(&net_message);
+    if (ent) {
+        memcpy(ent + ENT_CURSTATE, ent + ENT_BASELINE, ES_SIZE);
+        memcpy(ent + ENT_PREVSTATE, ent + ENT_BASELINE, ES_SIZE);
+    }
+}

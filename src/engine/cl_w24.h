@@ -150,4 +150,12 @@ char *strcpy(char *d, const char *s);
 int strcmp(const char *a, const char *b);
 char *strncpy(char *d, const char *s, size_t n);
 int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap);
+/* CL_ParseBaseline */
+delta_t **DELTA_LookupRegistration(const char *name);  /* 046070 (ecx = name) */
+int DELTA_ParseDelta(byte *from, byte *to, delta_t *pFields); /* 0448F0 */
+int MSG_PeekBits(int numbits);            /* 03E670 */
+GLOBAL(int, cl_highentity);               /* 778A30: the highest entity number of the baseline */
+#define ENTITY_BEAM 2
+#define ES_ENTITYTYPE 0x04                /* byte (Xbox) */
+void CL_ParseBaseline(void);
 #endif

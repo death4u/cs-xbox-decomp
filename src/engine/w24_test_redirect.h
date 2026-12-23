@@ -3,6 +3,7 @@
 #undef CL_BatchUploadRequest
 #undef CL_BuildMapPreloadList
 #undef CL_CheckGameDirectory
+#undef CL_ParseBaseline
 #undef CL_ParseConsistencyInfo
 #undef CL_ParseCustomization
 #undef CL_ParseResourceList
@@ -49,6 +50,8 @@
 #define COM_Parse w24o_COM_Parse
 #undef COM_TokenWaiting
 #define COM_TokenWaiting w24o_COM_TokenWaiting
+#undef DELTA_LookupRegistration
+#define DELTA_LookupRegistration w24o_DELTA_LookupRegistration
 #undef SZ_GetSpace
 #define SZ_GetSpace w24o_SZ_GetSpace
 #undef Host_Error
@@ -101,4 +104,8 @@
 #define realloc w24o_realloc
 #undef strncpy
 #define strncpy w24o_strncpy
+#undef DELTA_ParseDelta
+#define DELTA_ParseDelta w24o_DELTA_ParseDelta
+#undef MSG_PeekBits
+#define MSG_PeekBits w24o_MSG_PeekBits
 #endif

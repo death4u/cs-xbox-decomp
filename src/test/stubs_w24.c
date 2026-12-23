@@ -43,3 +43,14 @@ void *w24_realloc(void *p, unsigned n)
     return q;
 }
 #endif
+#ifdef DECOMP_TEST
+/* DELTA_ParseDelta (0448F0): reads 8 bits into to[0] and stores the field table's id in to[1] */
+int w24o_MSG_ReadBits(int numbits);
+int w24_parsedelta(unsigned char *from, unsigned char *to, unsigned fields)
+{
+    int v = w24o_MSG_ReadBits(8);
+    to[0] = (unsigned char)v; to[1] = (unsigned char)fields; to[2] = from[0];
+    w5_printf_log("P%x,%x,%x|", (unsigned)to & 0xFFFF, fields, v);
+    return 0;
+}
+#endif

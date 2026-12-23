@@ -195,3 +195,21 @@ def preload(r, u):
 CASES += [
     dict(orig=0x02E440, new='CL_BuildMapPreloadList', args=_fresh(preload), ret='eax', out=PRINTOUT + TRACEOUT + [(0x0C00C000, 0x2000, 'bytes'), (0x0C00FFFC, 4, 'bytes'), (SCRATCH + 0x80, 4, 'bytes'), (0x747DC0, 64, 'bytes')], n=300),
 ]
+def baseline(r, u):
+    clear_trace(u); patch_printf(u, 0x040790, 0x05BD30)
+    u.mem_write(SCRATCH + 0x40, I(0xE1, 0xE2, 0xE3))
+    w18util.stub(u, 0x046070, 1, logs=('r:ecx',), rets=(SCRATCH + 0x40, SCRATCH + 0x44, SCRATCH + 0x48))
+    stub(u, 0x0448F0, 'w24_parsedelta')
+    u.mem_write(0x551890, I(SCRATCH + 0x100000)); u.mem_write(0x778A70, I(r.randrange(0, 30))); u.mem_write(0x749D40, I(900))
+    u.mem_write(0x778A5C, I(r.choice([1, 16, 32]))); u.mem_write(0x37A5B8, I(r.randrange(-2, 2))); u.mem_write(0x778A30, I(77))
+    u.mem_write(0x77B8FC, b'\x77' * 0x3EC0)
+    b = Bits()
+    for j in range(r.randrange(1, 8)):
+        b.put(r.choice([0, 1, 5, 16, 17, 33, r.randrange(40)]), 11).put(r.randrange(4), 2).put(r.randrange(256), 8)
+    b.put(0xFFFF, 16).put(n := r.randrange(0, 64), 6)
+    for j in range(n): b.put(r.randrange(256), 8)
+    set_msg(u, b.bytes() + bytes(8), bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x02EF00, new='CL_ParseBaseline', args=_fresh(baseline), out=PRINTOUT + MSGOUT + TRACEOUT + [(SCRATCH + 0x100000, 0x74C * 40, 'bytes'), (0x77B8FC, 0x3EC0, 'bytes'), (0x77F7BC, 4, 'bytes'), (0x778A30, 4, 'bytes'), (0x37A5B8, 4, 'bytes'), (0x526AE8, 64, 'bytes'), (0x778A70, 4, 'bytes')], n=300),
+]

@@ -41,3 +41,6 @@ w24o_CL_MapFileExists = 0x0790D0;
 w24o_sprintf = 0x22C5B1;
 w24o_realloc = 0x22E1E7;
 w24o_strncpy = 0x22CA40;
+w24o_DELTA_ParseDelta = 0x0448F0;
+w24o_MSG_PeekBits = 0x03E670;
+cl_highentity = 0x778A30;
