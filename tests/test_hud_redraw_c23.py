@@ -12,7 +12,7 @@ def _think(e):
     for i in range(3): o = obj(e, 'CHudBase', 32, 6); e.wi(o + 16, e.r.randrange(4)); e.wu(l[i], o, l[i + 1])
     e.set(h, 'CHud', m_pCvarDefaultFOV=cvarp(e, c([90.0, 80.0, 105.0, 0.0])), m_flNextLevelCheck=c([0.0, 5.0, 6.0]), m_flTime=5.0, m_iObserverFOV=[40 + i for i in range(17)]); e.w(h + 0x24, c([b'maps/a.bsp', b'maps/b.bsp']))
     e.stub('HUD_GetFOV', c([0.0, 40.0, 90.0])); clset(e, 'GetCvarFloat', 1.2); setcvar(e, 'sensitivity', 3.0); clset(e, 'IsSpectateOnly', B(e)); e.wi(G['g_iUser1'], c([4, 4, 3])); e.wi(G['g_iUser2'], c([0, 1, 9])); clset(e, 'GetMaxClients', c([1, 8, 16]))
-    clset(e, 'GetLevelName', e.cstr(c(['', 'maps/a.bsp', 'maps/a.bsp']))); e.stub('DetailTexture_LoadMap'); e.stub('CEnvironment_Reset'); e.stub('TimedList_RemoveOld'); return [h]
+    clset(e, 'GetLevelName', e.cstr(c(['', 'maps/a.bsp', 'maps/a.bsp']))); e.stub('Materials_LoadMap'); e.stub('CEnvironment_CheckGrass'); e.stub('TimedList_RemoveOld'); return [h]
 def _redraw(e):
     cl(e); c = e.r.choice; h = e.alloc(0x1C00); l = [e.alloc(8) for _ in range(4)] + [0]; e.wu(h, l[0]); v = viewport(e, .9)
     for i in range(4): o = obj(e, 'CHudBase', 32, 6); e.wi(o + 16, e.r.randrange(4)); e.wu(l[i], o, l[i + 1])
