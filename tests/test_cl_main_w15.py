@@ -1,0 +1,30 @@
+import struct
+from difftest import SCRATCH
+from w11util import *
+from w5util import patch_printf, PRINTOUT
+I = lambda *v: struct.pack('<%di' % len(v), *v)
+NODES = SCRATCH + 0x1000
+def rbytes(r, n): return bytes(r.randrange(256) for _ in range(n))
+def adr(r):
+    t = r.choice([1, 3, 3, 3, 2, 0])
+    return I(t) + bytes(r.choice([10, 20, 30]) for _ in range(4)) + rbytes(r, 12)
+def masters(r, u, n=None):
+    """the master server list (551D80): n nodes; net_from equal to one of them or not"""
+    n = r.randrange(0, 5) if n is None else n
+    adrs = [adr(r) for _ in range(n)]
+    for i in range(n):
+        u.mem_write(NODES + 0x40 * i, rbytes(r, 0x18) + adrs[i] + I(NODES + 0x40 * (i + 1) if i + 1 < n else 0))
+    u.mem_write(0x551D80, I(NODES if n else 0))
+    u.mem_write(0x6BA5E0, r.choice(adrs) if adrs and r.random() < 0.7 else adr(r))
+def text(r):
+    return bytes(r.choice(b'ab\r\n\r\n x') for _ in range(r.randrange(0, 40)))
+def motd(r, u):
+    masters(r, u)
+    data = b''.join(text(r) + b'\0' for _ in range(r.randrange(0, 5)))
+    if r.random() < 0.7: data += b'\0'
+    set_msg(u, data, bitreading=False)
+    patch_printf(u)
+    return []
+CASES = [
+    dict(orig=0x026AB0, new='CL_ParseMOTD', args=motd, out=PRINTOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes')], n=300),
+]

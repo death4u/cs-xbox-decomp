@@ -1,0 +1,29 @@
+/* cl_w15.h - client engine continued (cl_main.c 0x026AB0-0x02BA10, cl_ents.c 0x024A90-0x0264E0), agent w15.
+ * Builds on w11's cl_w11.h (frame_t, cl/cls fields) and w5's layouts. */
+#ifndef CL_W15_H
+#define CL_W15_H
+#include "cl_w11.h"
+#include "w15_test_redirect.h"
+
+GLOBAL(netadr_t, net_from);               /* 6BA5E0 */
+/* the master server list (551D80): the address the MOTD / server lists must come from */
+typedef struct master_s {
+    byte pad[0x18];
+    netadr_t adr;                         /* +18 */
+    struct master_s *next;                /* +2C */
+} master_t;
+GLOBAL(master_t *, g_masterServers);      /* 551D80 */
+char *MSG_ReadString(void);               /* 03EA90 */
+/* NET_CompareBaseAdr as the compiler inlines it here (loopback, or IP by its 4 bytes) */
+static inline int NET_CompareBaseAdrInline(const netadr_t *a, const netadr_t *b)
+{
+    if (a->type != b->type)
+        return 0;
+    if (a->type == 1)
+        return 1;
+    if (a->type == 3 && a->ip[0] == b->ip[0] && a->ip[1] == b->ip[1] && a->ip[2] == b->ip[2] && a->ip[3] == b->ip[3])
+        return 1;
+    return 0;
+}
+void CL_ParseMOTD(void);
+#endif
