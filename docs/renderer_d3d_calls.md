@@ -220,3 +220,42 @@ gTriAPI 3713F8 RenderMode / CullFace / Begin(QUADS) / Color4ub / Brightness / Te
 and R_DrawBeams (089C60, triangle API) between glEnd and the final glDisables; both not decompiled yet.
 PORT (docs/CARRYOVER.md): pt_blob particles are never drawn; every other particle is one alpha-blended triangle with the same state,
 so the GXM layer can batch the whole glBegin / glEnd block into one draw.
+
+Agent w44: the Xbox GL layer itself (src/engine/xgl_w44.c, xgl_w44.h): what each implementation does on the Xbox, i.e. the
+exact behaviour the GXM layer has to reproduce.
+
+The layer writes most immediate-mode data straight into the NV2A push buffer (the XDK's inline reservation: `D3D__pDevice->m_pPut`,
+`D3D_MakeRequestedSpace` 30A170 when the threshold is reached) and caches D3D state in its own tables
+(xgl_renderStateCache 45286C + valid bits 551E78, xgl_textureStateCache 452C6C + 551E98, xgl_textureCache 452DEC + 551EA8).
+Modelview is kept in the device's D3DTS_WORLD transform (+DE0), projection in D3DTS_PROJECTION (+CA0); xgl_matrixMode (4527D4)
+holds the D3DTS_ value glMatrixMode chose.  The matrices are GL's transposed (row vectors), in GL's clip conventions (z -1..1).
+
+| GL entry point | Xbox implementation | D3D / NV2A it issues |
+|---|---|---|
+| glAreTexturesResident | 06EBC0 | none: returns GL_FALSE |
+| (shared no-ops) | 06EBE0 (4 args), 06EBF0 (8), 06EC00 (5), 06EC40 (1, returns 0) | none (see qgl_w22.tsv for the GL names sharing them) |
+| - | 06EC50 XGL_InvalidateState | none: clears the three valid-bit sets so the next set reaches D3D |
+| - | 06ECA0 XGL_SetRenderState (esi state, edi value) | cached D3DDevice_SetRenderState inline: states < 0x5C D3DDevice_SetRenderState_Simple 3042E0 (method from D3D__RenderStateEncodings 3283A8) + D3D__RenderState; 0x5C..0x87 D3D__DirtyFlags only; 0x88 PSTEXTUREMODES (device +790, dirty 0x4000); 0x89..0xA5 their own setters (VertexBlend 304260, FogColor 303980, FillMode 304190, BackFillMode 3041E0, TwoSidedLighting 304200, NormalizeNormals 303AB0, ZEnable 303B00, StencilEnable 303BA0, StencilFail 303C30, FrontFace 303A60, CullMode 3039E0, TextureFactor 303CB0, ZBias 303FA0, LogicOp 304130, EdgeAntiAlias 303900, MultiSampleAntiAlias 3040B0, MultiSampleMask 3040F0, MultiSampleType 304050, MultiSampleMode 304080, ShadowFunc 303940, LineWidth 303D20, SampleAlpha 304110, Dxt1NoiseEnable 303D90, YuvEnable 303E20, OcclusionCullEnable 303E60, StencilCullEnable 303ED0, RopZCmpAlwaysRead 303F40, RopZRead 303F60, DoNotCullUncompressed 303F80) |
+| - | 06EF60 XGL_SetTextureStageState (ecx stage, edi type, eax value) | cached SetTextureStageState inline: types < 0x0C mark the stage dirty, < 0x16 D3D__DirtyFlagsTextureState, 0x1C TexCoordIndex 304310, 0x1D BorderColor 304490, 0x1E ColorKeyColor 3044E0, 0x16..0x1B BumpEnv 304420 |
+| - | 06F040 XGL_SetTexture (esi stage, eax texture) | cached D3DDevice_SetTexture 306460 |
+| glClearColor | 0701D0 | none: stores the D3DCOLOR (rounded, clamped at 255) in xgl_clearColor 452840 for glClear |
+| glColor3f / glColor4f / glColor4fv | 070260 / 070550 / 0705C0 | push buffer: NV097 0x101A30 (SET_VERTEX_DATA4F diffuse) r g b a (a = 1 for Color3f) |
+| glColor3ub / glColor3ubv | 0702D0 / 070370 | push buffer: NV097 0x4194C (SET_VERTEX_DATA4UB diffuse) 0xFF bgr |
+| glColor4ub / glColor4ubv | 070430 / 0704C0 | D3DDevice_SetVertexData4ub 308760 (D3DVSDE_DIFFUSE, r, g, b, a) |
+| (all glColor*) | | also keep the colour as floats in xgl_color 452830 (bytes * 1/255) |
+| glDepthRange | 0707F0 | D3DDevice_SetViewport 306240 with the device's viewport, MinZ = -(n+f)/(f-n), MaxZ = -((n+f)-2)/(f-n) |
+| glFrustum | 0710D0 | D3DDevice_MultiplyTransform 3061F0 (ebx = xgl_matrixMode, eax = matrix): GL's perspective matrix; the six arguments kept in xgl_frustum* (49EE00..49EE14, 45278C) |
+| glGetFloatv | 0711E0 | none: copies the world (GL_MODELVIEW_MATRIX) or projection transform out of the device |
+| glOrtho | 0712D0 | D3DDevice_MultiplyTransform: GL's orthographic matrix |
+| glScalef / glTranslatef | 0717A0 / 071C30 | D3DDevice_MultiplyTransform: diag(x,y,z,1) / translation |
+| glViewport | 072070 | D3DDevice_SetViewport: x, y, width, height (not flipped), the device's MinZ/MaxZ kept |
+| glTexCoord2f | 071890 | push buffer: stage 0 NV097 0x818C8 (texcoord 0) s t; active stage k > 0: 0x81880 + 8 (k + 9), s and t times 128 (linear textures: texel coordinates) |
+| glNormal3fv | 071CD0 | push buffer: NV097 0x101A20 (SET_VERTEX_DATA4F normal) x y z 0 |
+| glVertex2f | 071D40 | xgl_vertexFVF (49EDFC) = 0x144; push buffer NV097 0x81880 (SET_VERTEX_DATA2F position) x y: emits a vertex |
+| glVertex3f / glVertex3fv | 071D90 / 071E00 | xgl_vertexFVF = 0x42, or 0x242 with GL_TEXTURE_2D on stage 0 (xgl_texture2DEnabled 4527E8; glVertex3fv always 0x242); push buffer NV097 0x101518 (SET_VERTEX4F) x y z 1: emits a vertex |
+
+Not done yet in 06D770-0739FF (w44 ran out of time): glBegin 06FF60 / glEnd 070ED0 and their helpers 06F080 / 06F550 (draw setup:
+pixel shader 304F70, vertex shader 307AD0, DrawVerticesUP 308200, the colour as a float4 constant), XGL_ApplyTextureStages 06F910
+(texture environment -> texture stage states), glDisable 070870 / glEnable 070C20, glPolygonMode 0713B0, glShadeModel 071840,
+glTexParameterf 071950, glTexImage2D 0728A0, glTexSubImage2D 072480, GL_LoadXboxTexture 0725E0, XGL_GetTexCoordScale 072F30,
+the context creation 0720E0 and the qgl setup 073290.
