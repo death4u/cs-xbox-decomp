@@ -1,6 +1,6 @@
 """w20: common.c bit reader (common_w20.c)"""
 from difftest import SCRATCH
-from w3lib import wr, logout
+from w3lib import wr, logout, f2i
 CASES = []
 BUF = SCRATCH + 0x20000
 SB = SCRATCH + 0x1F000
@@ -78,3 +78,26 @@ CASES.append(dict(orig=0x03E000, new='MSG_WriteLong', args=_wlong, orig_regs={'e
 def _wstr(r, u):
     s = sizebuf(r, u); return [SBW, r.choice([0, s.add(r.choice(TXT))])]
 CASES.append(dict(orig=0x03E030, new='MSG_WriteString', args=_wstr, orig_regs={'ecx': 0, 'esi': 1}, out=SBOUT, n=300))
+# ---- bit writer (bfwrite 4319C0 over the sizebuf SBW)
+WSTATE = [(0x4319C0, 12, 'bytes'), (SBW, 0x14, 'bytes'), (SBD, 0x80, 'bytes')]
+def bitw(r, u):
+    s = Strs(u)
+    u.mem_write(SBD, bytes(r.randrange(256) for _ in range(0x80)))
+    cur = r.randrange(0, 40)
+    wr(u, SBW, 'IHHIii', s.add('msg'), r.choice([0, 0, 1, 2]), 0, SBD, 0x60, cur + 1)
+    wr(u, 0x4319C0, 'iII', r.randrange(0, 9), SBD + cur, SBW)
+    st = W8Stubs(u); st.add(0x0AC090, ['s0$']).add(0x040790, ['s0$', 's1$'])
+CASES.append(dict(orig=0x03E160, new='MSG_WriteOneBit', args=lambda r, u: (bitw(r, u), [r.choice([0, 1, 5])])[1], out=WSTATE + [logout(4)], n=300))
+CASES.append(dict(orig=0x03E1D0, new='MSG_EndBitWriting', args=lambda r, u: (bitw(r, u), [SBW])[1], out=WSTATE + [logout(4)], n=300))
+def _wbits(r, u):
+    bitw(r, u); n = r.choice([1, 2, 3, 7, 8, 9, 15, 16, 17, 24, 25, 31, 32, r.randrange(1, 33)])
+    return [r.choice([r.randrange(1 << n), r.randrange(1 << 32), 0, (1 << n) - 1]), n]
+CASES.append(dict(orig=0x03E220, new='MSG_WriteBits', args=_wbits, orig_regs={'eax': 0, 'ecx': 1}, out=WSTATE + [logout(4)], n=1000))
+def _wsbits(r, u):
+    bitw(r, u); n = r.choice([2, 3, 8, 9, 16, 17, 31, 32, r.randrange(2, 33)])
+    return [r.choice([r.randrange(-(1 << (n - 1)), 1 << (n - 1)), r.randrange(-(1 << 31), 1 << 31), 0, -1]), n]
+CASES.append(dict(orig=0x03E350, new='MSG_WriteSBits', args=_wsbits, orig_regs={'eax': 0, 'edi': 1}, out=WSTATE + [logout(4)], n=1000))
+def _wangle(r, u):
+    bitw(r, u)
+    return [f2i(r.choice([0.0, 90.0, 359.9, -45.5, 720.25, r.uniform(-400, 400)])), r.choice([4, 8, 12, 16, 20, 31, 32])]
+CASES.append(dict(orig=0x03E420, new='MSG_WriteBitAngle', args=_wangle, orig_regs={'edi': 1}, out=WSTATE + [logout(4)], n=500))

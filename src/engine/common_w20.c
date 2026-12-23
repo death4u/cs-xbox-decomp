@@ -290,3 +290,89 @@ void MSG_WriteString(w8_sizebuf_t *sb, const char *s)
     while (s[l]) l++;
     Q_memcpy(SZ_GetSpace(sb, l + 1), s, l + 1);
 }
+
+static inline void wr32_w20(byte *p, unsigned int v)
+{
+    p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24;
+}
+
+/* 03E160: MSG_WriteOneBit */
+void MSG_WriteOneBit(int nValue)
+{
+    if (bfw.nCurOutputBit >= 8) {
+        SZ_GetSpace(bfw.pbuf, 1);
+        bfw.nCurOutputBit = 0;
+        bfw.pOutByte++;
+    }
+    if (bfw.pbuf->flags & FSB_OVERFLOWED) return;
+    if (nValue) *bfw.pOutByte |= (byte)BITTABLE[bfw.nCurOutputBit];
+    else *bfw.pOutByte &= (byte)INVBITTABLE[bfw.nCurOutputBit];
+    bfw.nCurOutputBit++;
+}
+
+/* 03E1D0: MSG_EndBitWriting (clears the unused bits of the last byte and takes it) */
+void MSG_EndBitWriting(w8_sizebuf_t *msg)
+{
+    if (bfw.pbuf->flags & FSB_OVERFLOWED) return;
+    *bfw.pOutByte &= 0xFF >> (8 - bfw.nCurOutputBit);
+    SZ_GetSpace(bfw.pbuf, 1);
+    bfw.nCurOutputBit = 0;
+    bfw.pOutByte = 0;
+    bfw.pbuf = 0;
+}
+
+/* 03E220: MSG_WriteBits (eax = data, ecx = numbits, up to 32; too large values are saturated) */
+void MSG_WriteBits(unsigned int data, int numbits)
+{
+    int nBytes = 0, nBitsLeft, cur;
+    if (numbits < 32 && data >= (1u << numbits)) data = ROWBITTABLE[numbits];
+    if (bfw.nCurOutputBit >= 8) {
+        nBytes = 1;
+        bfw.nCurOutputBit = 0;
+        bfw.pOutByte++;
+    }
+    nBitsLeft = bfw.nCurOutputBit + numbits;
+    if ((unsigned int)nBitsLeft > 32) {
+        SZ_GetSpace(bfw.pbuf, nBytes + 4);
+        cur = bfw.nCurOutputBit;
+        wr32_w20(bfw.pOutByte, (rd32_w20(bfw.pOutByte) & ROWBITTABLE[cur]) | (data << cur));
+        bfw.nCurOutputBit = nBitsLeft & 7;
+        bfw.pOutByte += 4;
+        wr32_w20(bfw.pOutByte, 0);
+        wr32_w20(bfw.pOutByte, rd32_w20(bfw.pOutByte) | (data >> (32 - cur)));
+    } else {
+        int n = (unsigned int)nBitsLeft >> 3, rem = nBitsLeft & 7;
+        if (!rem) n--;
+        SZ_GetSpace(bfw.pbuf, nBytes + n);
+        cur = bfw.nCurOutputBit;
+        wr32_w20(bfw.pOutByte, (rd32_w20(bfw.pOutByte) & ROWBITTABLE[cur]) | (data << cur));
+        bfw.nCurOutputBit = rem ? rem : 8;
+        bfw.pOutByte += n;
+    }
+}
+
+/* 03E350: MSG_WriteSBits (eax = data, edi = numbits: a sign bit and numbits - 1 bits of magnitude) */
+void MSG_WriteSBits(int data, int numbits)
+{
+    if (numbits < 32) {
+        int maxnum = (1 << (numbits - 1)) - 1;
+        if (data > maxnum) data = maxnum;
+        else if (data < -maxnum) data = -maxnum;
+    }
+    MSG_WriteOneBit(data < 0);
+    MSG_WriteBits(data < 0 ? -data : data, numbits - 1);
+}
+
+/* 03E420: MSG_WriteBitAngle (edi = numbits) */
+void MSG_WriteBitAngle(float fAngle, int numbits)
+{
+    unsigned int shift;
+    int d;
+    if (numbits >= 32) {
+        Sys_Error("Can't write bit angle with 32 bits precision\n");
+        return;
+    }
+    shift = 1u << numbits;
+    d = Q_ftol((xreal)shift * fAngle) / 360;
+    MSG_WriteBits(d & (shift - 1), numbits);
+}

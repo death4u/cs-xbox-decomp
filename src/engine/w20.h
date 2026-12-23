@@ -133,4 +133,12 @@ void *SZ_GetSpace(w8_sizebuf_t *buf, int length);          /* 03ECE0 */
 void SZ_Print(w8_sizebuf_t *buf, const char *data);        /* 03ED90 (ecx = buf, edi = data) */
 void MSG_WriteLong(w8_sizebuf_t *sb, int c);               /* 03E000 (eax = sb, ecx = c) */
 void MSG_WriteString(w8_sizebuf_t *sb, const char *s);     /* 03E030 (ecx = sb, esi = s) */
+/* the bit writer (bf_write at 4319C0, w14's opaque bfwrite) */
+typedef struct { int nCurOutputBit; byte *pOutByte; w8_sizebuf_t *pbuf; } w20_bfwrite_t;
+#define bfw (*(w20_bfwrite_t *)&bfwrite)
+void MSG_WriteOneBit(int nValue);                          /* 03E160 */
+void MSG_EndBitWriting(w8_sizebuf_t *msg);                 /* 03E1D0 (the argument is unused) */
+void MSG_WriteBits(unsigned int data, int numbits);        /* 03E220 (eax = data, ecx = numbits) */
+void MSG_WriteSBits(int data, int numbits);                /* 03E350 (eax = data, edi = numbits) */
+void MSG_WriteBitAngle(float fAngle, int numbits);         /* 03E420 (edi = numbits) */
 #endif
