@@ -46,4 +46,35 @@ void Con_AddLine(const char *text);
 void Con_ConsoleUp_f(void);
 void Con_ConsoleDown_f(void);
 void Con_ConsoleExecute_f(void);
+
+/* draw.c: wad caches and decals (w20 / w26 / w34 types) */
+typedef struct { char name[16]; } w47_decalname_t;
+GLOBAL(w47_decalname_t, decal_names[256]);  /* 742FC0 */
+GLOBAL(float, violence_hblood_value);       /* 3796D4: violence_hblood.value */
+#define W47_PLAYERINFO_SIZE 0x24C
+GLOBAL(byte, cl_playerinfo[]);              /* 7791F0: player_info_t (cl_w21.h): name +104, customdata +194 */
+typedef struct w47_customization_s {        /* customization_t (Xbox) */
+    int bInUse;                             /* +00 */
+    byte resource[0x88];                    /* +04: resource_t, nDownloadSize at +48 */
+    int bTranslated;                        /* +8C */
+    int nUserData1, nUserData2;             /* +90 */
+    void *pInfo;                            /* +98: the decal's cache wad */
+    void *pBuffer;                          /* +9C */
+    struct w47_customization_s *pNext;      /* +A0 */
+} w47_customization_t;
+void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
+void Draw_CacheWadInitFromFile(void *fp, int len, const char *name, int cacheMax, w20_cachewad_t *wad);
+                                                           /* 042C50 (edx = len, ecx = cacheMax) */
+void Draw_AllocateCacheSpace(w20_cachewad_t *wad, int cacheMax, int tempWad);   /* 042BF0 (ebx = wad, eax = cacheMax) */
+void W_CleanupName(const char *in, char *out);             /* 0B6860 (in on the stack, eax = out) */
+char *X_StrDup(const char *s);                             /* 0C91D0 (eax = s) */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax, ecx, edx) */
+int Draw_CacheIndex(w20_cachewad_t *wad, const char *name);   /* 043CF0 (eax = wad) */
+void *Draw_CacheGet(w20_cachewad_t *wad, int index);          /* 043790 (ecx = index) */
+void *Draw_CustomCacheGet(w20_cachewad_t *wad, void *raw, int rawsize, int index);   /* 0438C0 (ecx = index) */
+void Draw_FreeWad(w20_cachewad_t *wad);                       /* 043050 (esi = wad) */
+void Draw_MiptexTexture(w20_cachewad_t *wad, byte *data);     /* 048BD0 */
+int Draw_CustomCacheWadInit(int cacheMax, w20_cachewad_t *wad, void *raw, int nFileSize);
+int Draw_CacheByIndex(w20_cachewad_t *wad, int nIndex, int playernum);
+int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernum);
 #endif

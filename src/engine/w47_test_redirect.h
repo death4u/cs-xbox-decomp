@@ -15,16 +15,47 @@
 #undef Con_Printf
 #undef Con_SafePrintfEngine
 #undef Con_ToggleConsole_f
+#undef CustomDecal_Init
+#undef CustomDecal_Validate
+#undef Draw_CacheByIndex
+#undef Draw_CacheWadInit
+#undef Draw_CustomCacheWadInit
+#undef Draw_DecalIndex
+#undef Draw_DecalIndexFromName
+#undef Draw_DecalSetName
+#undef Draw_DecalTexture
 #undef Cbuf_AddText
 #define Cbuf_AddText w47o_Cbuf_AddText
 #undef UI_Localize
 #define UI_Localize w47o_UI_Localize
 #undef XFont_DrawText
 #define XFont_DrawText w47o_XFont_DrawText
+#undef Draw_CacheWadInitFromFile
+#define Draw_CacheWadInitFromFile w47o_Draw_CacheWadInitFromFile
+#undef Draw_AllocateCacheSpace
+#define Draw_AllocateCacheSpace w47o_Draw_AllocateCacheSpace
+#undef W_CleanupName
+#define W_CleanupName w47o_W_CleanupName
+#undef X_StrDup
+#define X_StrDup w47o_X_StrDup
+#undef Q_memcpy
+#define Q_memcpy w47o_Q_memcpy
+#undef Draw_CacheIndex
+#define Draw_CacheIndex w47o_Draw_CacheIndex
+#undef Draw_CacheGet
+#define Draw_CacheGet w47o_Draw_CacheGet
+#undef Draw_CustomCacheGet
+#define Draw_CustomCacheGet w47o_Draw_CustomCacheGet
+#undef Draw_FreeWad
+#define Draw_FreeWad w47o_Draw_FreeWad
 #undef Con_SafePrintf
 #define Con_SafePrintf w47o_Con_SafePrintf
 #undef SV_FlushRedirect
 #define SV_FlushRedirect w47o_SV_FlushRedirect
+#undef Sys_Error
+#define Sys_Error w47o_Sys_Error
+#undef Draw_MiptexTexture
+#define Draw_MiptexTexture w47o_Draw_MiptexTexture
 #undef _open
 #define _open w47o__open
 #undef _write

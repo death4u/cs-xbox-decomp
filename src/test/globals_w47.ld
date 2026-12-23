@@ -11,3 +11,5 @@ con_notify = 0x4339D8;
 con_nprint_color = 0x372168;
 g_pfnConNPrintfHook = 0x378568;
 g_pfnConNXPrintfHook = 0x37856C;
+decal_names = 0x742FC0;
+violence_hblood_value = 0x3796D4;

@@ -11,10 +11,19 @@ T = [
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
     ('UI_Localize', 0x0BB6A0, ['ebx'], False),
     ('XFont_DrawText', 0x0BCBC0, ['edi', 'ebx', 's', 's', 's', 's', 's', 's', 's', 's'], False),
+    ('Draw_CacheWadInitFromFile', 0x042C50, ['s', 'edx', 's', 'ecx', 's'], False),
+    ('Draw_AllocateCacheSpace', 0x042BF0, ['ebx', 'eax', 's'], False),
+    ('W_CleanupName', 0x0B6860, ['s', 'eax'], False),
+    ('X_StrDup', 0x0C91D0, ['eax'], False),
+    ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
+    ('Draw_CacheIndex', 0x043CF0, ['eax', 's'], False),
+    ('Draw_CacheGet', 0x043790, ['s', 'ecx'], False),
+    ('Draw_CustomCacheGet', 0x0438C0, ['s', 's', 's', 'ecx'], False),
+    ('Draw_FreeWad', 0x043050, ['esi'], False),
 ]
 # plain cdecl originals
 C = [
-    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570),
+    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0),
     ('_open', 0x23743F), ('_write', 0x233D08), ('_close', 0x233E34),
 ]
 if __name__ == '__main__':
