@@ -184,3 +184,92 @@ void R_SetFrustum(void)
         frustum[i].signbits = bits;
     }
 }
+
+#define GL_FOG_START 0x0B63
+#define GL_FOG_END 0x0B64
+#define GL_FOG_MODE 0x0B65
+#define GL_FOG_COLOR 0x0B66
+#define GL_LINEAR 0x2601
+/* 04DC00: R_SetupFrame: per-frame view state; no cheats in multiplayer; underwater fog */
+void R_SetupFrame(void)
+{
+    int i;
+    float colors[4];
+
+    for (i = 0; i < 13; i++)
+        r_speeds_counters[i] = 0;
+    /* don't allow cheats in multiplayer */
+    if (cl_maxclients > 1) {
+        if (r_lightmap.value != 0) Cvar_DirectSet(&r_lightmap, "0");
+        if (gl_clear.value != 0) Cvar_DirectSet(&gl_clear, "0");
+        if (r_novis.value != 0) Cvar_DirectSet(&r_novis, "0");
+        if (r_fullbright.value != 0) Cvar_DirectSet(&r_fullbright, "0");
+        if (chase_active.value != 0) Cvar_DirectSet(&chase_active, "0");
+        if (v_lambert.value != 1.5) Cvar_DirectSet(&v_lambert, "1.5");
+        if (gl_monolights.value != 0) Cvar_DirectSet(&gl_monolights, "0");
+        if (gl_wireframe.value != 0) Cvar_DirectSet(&gl_wireframe, "0");
+        if (r_dynamic.value != 1.0) Cvar_DirectSet(&r_dynamic, "1");
+        if (gl_alphamin.value != 0.25) Cvar_DirectSet(&gl_alphamin, "0.25");
+        if (!r_allow_drawentities_cheat && r_drawentities.value != 1.0) Cvar_DirectSet(&r_drawentities, "1.0");
+    }
+    R_AnimateLight();
+    r_framecount++;
+    /* build the transformation matrix for the given view angles */
+    VectorCopy(r_refdef_vieworg, r_origin);
+    AngleVectors(r_refdef_viewangles, vpn, vright, vup);
+    /* current viewleaf */
+    r_oldviewleaf = r_viewleaf;
+    r_viewleaf = Mod_PointInLeaf(r_origin, cl_worldmodel);
+    if (cl_waterlevel > 2 && !r_refdef_onlyClientDraws) {
+        colors[0] = cshift_water.destcolor[0] * (double)(1.0 / 255);
+        colors[1] = cshift_water.destcolor[1] * (double)(1.0 / 255);
+        colors[2] = cshift_water.destcolor[2] * (double)(1.0 / 255);
+        colors[3] = 1.0f;
+        qglFogi(GL_FOG_MODE, GL_LINEAR);
+        qglFogfv(GL_FOG_COLOR, colors);
+        qglFogf(GL_FOG_START, 0);
+        qglFogf(GL_FOG_END, 1536 - cshift_water.percent * 4);
+        qglEnable(GL_FOG);
+    }
+    r_mirror_count[0] = 0;
+    r_mirror_count[1] = 0;
+    c_polys = 0;
+    v_blend[0] = v_blend[1] = v_blend[2] = v_blend[3] = 0;
+}
+
+#define GL_DEPTH_BUFFER_BIT 0x100
+#define GL_STENCIL_BUFFER_BIT 0x400
+#define GL_COLOR_BUFFER_BIT 0x4000
+#define GL_LEQUAL 0x203
+#define GL_GEQUAL 0x206
+/* 04E4C0: R_Clear: clears the buffers and picks the depth range (gl_ztrick alternates two halves of it) */
+void R_Clear(void)
+{
+    if (r_mirroralpha.value != 1.0) {
+        qglClear(gl_clear.value != 0 ? GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT | GL_DEPTH_BUFFER_BIT
+                                     : GL_STENCIL_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        gldepthmin = 0;
+        gldepthmax = 0.5;
+        qglDepthFunc(GL_LEQUAL);
+    } else if (gl_ztrick.value != 0) {
+        if (gl_clear.value != 0)
+            qglClear(GL_COLOR_BUFFER_BIT);
+        r_trickframe++;
+        if (r_trickframe & 1) {
+            gldepthmin = 0;
+            gldepthmax = 0.49999f;
+            qglDepthFunc(GL_LEQUAL);
+        } else {
+            gldepthmin = 1;
+            gldepthmax = 0.5;
+            qglDepthFunc(GL_GEQUAL);
+        }
+    } else {
+        qglClear(gl_clear.value != 0 ? GL_COLOR_BUFFER_BIT | GL_STENCIL_BUFFER_BIT | GL_DEPTH_BUFFER_BIT
+                                     : GL_STENCIL_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        gldepthmin = 0;
+        gldepthmax = 1;
+        qglDepthFunc(GL_LEQUAL);
+    }
+    qglDepthRange(gldepthmin, gldepthmax);
+}

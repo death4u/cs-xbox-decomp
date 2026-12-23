@@ -2,8 +2,16 @@
 #ifdef DECOMP_TEST
 #undef R_ConcatRotations
 #define R_ConcatRotations w22o_R_ConcatRotations
+#undef Mod_PointInLeaf
+#define Mod_PointInLeaf w22o_Mod_PointInLeaf
 #undef AddLightBlend
 #define AddLightBlend w22o_AddLightBlend
 #undef R_MarkLights
 #define R_MarkLights w22o_R_MarkLights
+#undef R_AnimateLight
+#define R_AnimateLight w22o_R_AnimateLight
+#undef AngleVectors
+#define AngleVectors w22o_AngleVectors
+#undef Cvar_DirectSet
+#define Cvar_DirectSet w22o_Cvar_DirectSet
 #endif

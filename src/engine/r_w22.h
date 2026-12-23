@@ -129,6 +129,11 @@ CHECKOFF(cl_entity_t, curstate, 0x1FE); CHECKOFF(cl_entity_t, ph, 0x300); CHECKO
 CHECKOFF(cl_entity_t, origin, 0x6C0); CHECKOFF(cl_entity_t, model, 0x70C); CHECKOFF(cl_entity_t, cvFloorColor, 0x720);
 _Static_assert(sizeof(cl_entity_t) == 0x74C, "cl_entity_t");
 
+#ifndef CVAR_T_DEFINED_W22
+#define CVAR_T_DEFINED_W22
+typedef struct cvar_s { const char *name; char *string; int flags; float value; struct cvar_s *next; } cvar_t;
+#endif
+
 /* ---- globals of the original ---- */
 GLOBAL(vec3_t, r_origin);                   /* 6E7FD0 */
 GLOBAL(vec3_t, vpn);                        /* 6E8890 */
@@ -143,6 +148,38 @@ GLOBAL(mplane_t, frustum[4]);               /* 6E8840 */
 GLOBAL(float, scr_fov_value);               /* 377668: scr_fov.value */
 GLOBAL(int, glwidth);                       /* 6CE3C8 */
 GLOBAL(int, glheight);                      /* 6CE274 */
+/* cvars (cvar_t of the original) */
+GLOBAL(cvar_t, r_lightmap);                 /* 377320 */
+GLOBAL(cvar_t, gl_clear);                   /* 377424 */
+GLOBAL(cvar_t, r_novis);                    /* 377370 */
+GLOBAL(cvar_t, r_fullbright);               /* 3772E4 */
+GLOBAL(cvar_t, chase_active);               /* 3718D8 */
+GLOBAL(cvar_t, v_lambert);                  /* 37A15C */
+GLOBAL(cvar_t, gl_monolights);              /* 3775B4 */
+GLOBAL(cvar_t, gl_wireframe);               /* 3775C8 */
+GLOBAL(cvar_t, r_dynamic);                  /* 37735C */
+GLOBAL(cvar_t, gl_alphamin);                /* 37753C */
+GLOBAL(cvar_t, r_drawentities);             /* 3772A8 */
+GLOBAL(cvar_t, r_mirroralpha);              /* 377334 */
+GLOBAL(cvar_t, gl_ztrick);                  /* 377748 */
+/* frame state */
+GLOBAL(int, cl_maxclients);                 /* 778A5C: cl.maxclients */
+GLOBAL(int, cl_waterlevel);                 /* 74A268: cl.waterlevel of the local player */
+GLOBAL(int, r_allow_drawentities_cheat);    /* 638198: r_drawentities may be changed in multiplayer */
+GLOBAL(vec3_t, r_refdef_vieworg);           /* 6E7A90 */
+GLOBAL(vec3_t, r_refdef_viewangles);        /* 6E7A9C */
+GLOBAL(int, r_refdef_onlyClientDraws);      /* 6E7AAC */
+GLOBAL(mleaf_t *, r_viewleaf);              /* 6E7FEC */
+GLOBAL(mleaf_t *, r_oldviewleaf);           /* 6E7FF0 */
+typedef struct { int destcolor[3]; int percent; } cshift_t;
+GLOBAL(cshift_t, cshift_water);             /* 6CE170 */
+GLOBAL(int, r_speeds_counters[13]);         /* 551E78: brush/alias/studio polygon and texel counters cleared per frame */
+GLOBAL(int, c_polys);                       /* 6E7AD0 */
+GLOBAL(int, r_mirror_count[2]);             /* 6E8820 */
+GLOBAL(float, v_blend[4]);                  /* 5E4320 */
+GLOBAL(float, gldepthmin);                  /* 6CE1F8 */
+GLOBAL(float, gldepthmax);                  /* 6CE200 */
+GLOBAL(int, r_trickframe);                  /* 43A8EC: R_Clear's static trickframe */
 GLOBAL(model_t *, cl_worldmodel);           /* 778A68: cl.worldmodel */
 GLOBAL(vec3_t, lightspot);                  /* 6E88B0: where R_LightPoint's ray hit the world */
 GLOBAL(mplane_t *, lightplane);             /* 6E88A8: the plane it hit */
@@ -153,6 +190,10 @@ GLOBAL(color24, r_refdef_ambientlight);            /* 6E7AA8: added to every lig
 void AddLightBlend(float r, float g, float b, float a2);    /* 04B5B0 */
 void R_MarkLights(dlight_t *light, int bit, mnode_t *node); /* 04B870 */
 void R_ConcatRotations(float in1[3][3], float in2[3][3], float out[3][3]);   /* 0679E0 (ecx, eax, edx) */
+void R_AnimateLight(void);                                   /* 04B550 */
+void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
+mleaf_t *Mod_PointInLeaf(const float *p, model_t *model);    /* 048DB0 (esi = p, edi = model) */
+void Cvar_DirectSet(cvar_t *var, const char *value);         /* 041F90 */
 
 /* ---- this module ---- */
 void R_RenderDlight(dlight_t *light);
@@ -168,4 +209,6 @@ void R_RotateForEntity(const vec3_t origin, cl_entity_t *e);
 void MYgluPerspective(double fovy, double aspect, double zNear, double zFar);
 xreal CalcFov(float fov_x, float width, float height);
 void R_SetFrustum(void);
+void R_SetupFrame(void);
+void R_Clear(void);
 #endif

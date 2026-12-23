@@ -59,3 +59,24 @@ CASES += [
     dict(orig=FT_O, new='w3_ftramp', args=_fov, out=[(OUTF, 4, 'f32')], n=500),
     dict(orig=0x04DAB0, new='R_SetFrustum', args=_frus, out=[(G_FRUSTUM, 0x50, 'bytes')], n=800),
 ]
+CVARS = [0x377320, 0x377424, 0x377370, 0x3772E4, 0x3718D8, 0x37A15C, 0x3775B4, 0x3775C8, 0x37735C, 0x37753C, 0x3772A8, 0x377334, 0x377748]
+def cvars(r, u):
+    for c in CVARS: wr(u, c + 0xC, 'f', r.choice([0.0, 0.0, 1.0, 1.5, 0.25, 2.0]))
+FRAMEOUT = [(0x551E78, 13 * 4, 'bytes'), (0x6E7FA0, 4, 'bytes'), (G_ORIGIN, 12, 'bytes'), (0x6E7FEC, 8, 'bytes'), (0x6E8820, 8, 'bytes'),
+            (0x6E7AD0, 4, 'bytes'), (0x5E4320, 16, 'bytes'), logout(0x20)]
+def _setup(r, u):
+    s = Stubs(u); qgl(s, u, ['glFogi', 'glFogfv', 'glFogf', 'glEnable'])
+    s.add(0x041F90, ['s0', 's1$']); s.add(0x04B550); s.add(0x067330, ['s0', 's1', 's2', 's3']); s.add(0x048DB0, ['esi', 'edi'], eax=0x1234)
+    cvars(r, u); wr(u, 0x778A5C, 'i', r.choice([1, 2, 16])); wr(u, 0x638198, 'i', r.choice([0, 1]))
+    wr(u, 0x74A268, 'i', r.choice([0, 2, 3])); wr(u, 0x6E7AAC, 'i', r.choice([0, 0, 1])); wr(u, 0x6CE170, '4i', *[r.randrange(256) for _ in range(3)], r.randrange(100))
+    vec(u, 0x6E7A90, *[rf(r) for _ in range(3)]); wr(u, 0x6E7FEC, 'I', r.randrange(1 << 32)); wr(u, 0x6E7FA0, 'i', r.randrange(1000))
+    for a, n in ((0x551E78, 13), (0x6E8820, 2), (0x6E7AD0, 1), (0x5E4320, 4)): wr(u, a, '%dI' % n, *[r.randrange(1 << 32) for _ in range(n)])
+    return []
+def _clear(r, u):
+    s = Stubs(u); qgl(s, u, ['glClear', 'glDepthFunc', 'glDepthRange'])
+    cvars(r, u); wr(u, 0x377340, 'f', r.choice([1.0, 1.0, 0.5])); wr(u, 0x43A8EC, 'i', r.randrange(100))
+    return []
+CASES += [
+    dict(orig=0x04DC00, new='R_SetupFrame', args=_setup, out=FRAMEOUT, n=400),
+    dict(orig=0x04E4C0, new='R_Clear', args=_clear, out=[(0x6CE1F8, 4, 'bytes'), (0x6CE200, 4, 'bytes'), (0x43A8EC, 4, 'bytes'), logout(4)], n=200),
+]
