@@ -1,7 +1,7 @@
 /* glue_w2.c: calls from the decompiled C into original functions with register arguments (test image only) */
 /* Mod_HullForStudio 08B310: esi = size, stack = model, frame, sequence, angles, origin, controller, blending,
  * pNumHulls, pEdict, bSkipShield */
-__asm__(".globl Mod_HullForStudio\nMod_HullForStudio:\n"
+__asm__(".globl w2o_Mod_HullForStudio\nw2o_Mod_HullForStudio:\n"
         "push %esi\n mov 0x1c(%esp),%esi\n"
         "pushl 0x30(%esp)\n pushl 0x30(%esp)\n pushl 0x30(%esp)\n pushl 0x30(%esp)\n pushl 0x30(%esp)\n"
         "pushl 0x2c(%esp)\n pushl 0x2c(%esp)\n pushl 0x2c(%esp)\n pushl 0x2c(%esp)\n pushl 0x2c(%esp)\n"

@@ -21,6 +21,9 @@ int PM_HullPointContents(hull_t *hull, int num, const float *p);
 int PM_RecursiveHullCheck(hull_t *hull, int num, float p1f, float p2f, const float *p1, const float *p2, trace_t *trace);
 int SV_RecursiveHullCheck(hull_t *hull, int num, float p1f, float p2f, const float *p1, const float *p2, trace_t *trace);
 int PM_AddToTouched(pmtrace_t tr, float *impactvelocity);
+#ifdef DECOMP_TEST
+#define Mod_HullForStudio w2o_Mod_HullForStudio   /* w2's tests stub the original (w16 decompiled it) */
+#endif
 hull_t *Mod_HullForStudio(model_t *mod, float frame, int sequence, float *angles, float *origin, const float *size,
                           byte *pcontroller, byte *pblending, int *pNumHulls, void *pEdict, int bSkipShield);
 void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);
