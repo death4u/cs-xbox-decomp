@@ -1,0 +1,13 @@
+/* w41 */
+cl_efxapi = 0x371448;
+w41o_MSG_ReadCoord = 0x03E8C0;
+w41o_MSG_ReadAngle = 0x03EB80;
+w41o_MSG_ReadByte = 0x03E920;
+w41o_MSG_ReadShort = 0x03E960;
+w41o_Sys_Error = 0x0AC090;
+w41o_R_DefaultSprite = 0x037A50;
+w41o_R_ParticleLine = 0x038220;
+w41o_R_ParticleBox = 0x038260;
+w41o_CL_BloodEnabled = 0x033DA0;
+w41o_RandomLong = 0x07AB40;
+w41o_CL_ParseTextMessage = 0x038310;
