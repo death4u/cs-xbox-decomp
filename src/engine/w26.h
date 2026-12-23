@@ -283,6 +283,11 @@ int vsnprintf(char *buf, w8_size_t n, const char *fmt, __builtin_va_list ap);
 void Host_ShutdownServer(int crash);                       /* 05C9D0 */
 void CL_Disconnect(void);                                  /* 028F20 */
 void SV_ClientPrintf(const char *fmt, ...);                /* 05C3E0 */
+void SV_BroadcastPrintf(const char *fmt, ...);             /* 05C460 */
+void Host_ClientCommands(const char *fmt, ...);            /* 05C540 */
+void SV_KickUserID(int userId);                            /* 05C5C0 (ebx = userId) */
+void SV_DropClient(w26_client_t *cl, qboolean crash, const char *fmt, ...);   /* 05C600 */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax = dest, ecx = src, edx = count) */
 qboolean Cmd_ForwardToServerInternal(w8_sizebuf_t *pBuf);  /* 03CB30 (ebx = pBuf) */
 void MSG_WriteString(w8_sizebuf_t *sb, const char *s);     /* 03E030 (ecx = sb, esi = s) */
 void *SZ_GetSpace(w8_sizebuf_t *buf, int length);          /* 03ECE0 */

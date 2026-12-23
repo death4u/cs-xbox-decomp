@@ -8,6 +8,7 @@
 #undef Draw_FreeWad
 #undef Host_InitCommands
 #undef Info_SetValueForKey
+#undef SV_BroadcastPrintf
 #undef Cmd_ForwardToServerInternal
 #define Cmd_ForwardToServerInternal w26o_Cmd_ForwardToServerInternal
 #undef MSG_WriteString
@@ -42,6 +43,8 @@
 #define NormalizeAngles w26o_NormalizeAngles
 #undef Q_strncasecmp
 #define Q_strncasecmp w26o_Q_strncasecmp
+#undef Q_memcpy
+#define Q_memcpy w26o_Q_memcpy
 #undef MSG_ReadBits
 #define MSG_ReadBits w26o_MSG_ReadBits
 #undef MSG_WriteBits
@@ -90,6 +93,8 @@
 #define FS_FPrintf w26o_FS_FPrintf
 #undef SV_LookupDelta
 #define SV_LookupDelta w26o_SV_LookupDelta
+#undef SV_DropClient
+#define SV_DropClient w26o_SV_DropClient
 #undef DELTA_ParseDelta
 #define DELTA_ParseDelta w26o_DELTA_ParseDelta
 #undef MSG_ReadOneBit

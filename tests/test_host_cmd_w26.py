@@ -236,3 +236,25 @@ def _tell(r, u):
     a = OUT + 0x800; u.mem_write(a, args.encode() + b'\0'); wr(u, 0x5518E0, 'I', r.choice([a, a, 0]))
     return []
 CASES.append(dict(orig=0x0639A0, new='Host_Tell_f', args=_tell, out=[(OUT + 0x800, 0x80, 'bytes'), (0x6CDFEC, 4, 'bytes'), logout(4)], n=200))
+# ---- broadcast / stufftext / kick by userid
+CLB = SCRATCH + 0x100000
+def bclients(r, u, n):
+    u.mem_write(CLB, b'\0' * (0x5010 * n + 16))
+    for i in range(n):
+        c = CLB + 0x5010 * i; buf = SCRATCH + 0x70000 + 0x400 * i
+        wr(u, c, 'ii', r.choice([0, 1, 1]), r.choice([0, 1])); wr(u, c + 0x2548, 'i', r.choice([0, 0, 1])); wr(u, c + 0x4BA4, 'i', r.randrange(1, 4))
+        wr(u, c + 0x7C, 'IHHIii', 0, 0, 0, buf, 0x400, r.choice([0, 9])); u.mem_write(buf, b'\0' * 0x400)
+    wr(u, 0x636CE4, 'I', CLB); wr(u, 0x636CE8, 'i', n)
+BOUT = [(SCRATCH + 0x70000, 0x400 * 4, 'bytes'), (CLB, 0x5010 * 4, 'bytes')]
+def _bcast(r, u):
+    s = Strs(u); bclients(r, u, r.choice([0, 1, 4]))
+    return [s.add(r.choice(['%s paused the game\n', 'x' * 700 + '%s', ''])), s.add(r.choice(['Bob', 'y' * 200]))]
+CASES.append(dict(orig=0x05C460, new='SV_BroadcastPrintf', args=_bcast, out=BOUT, n=60))
+def _stuff(r, u):
+    s = Strs(u); client(r, u)
+    return [s.add(r.choice(['cmd %s\n', 'reconnect\n'])), s.add('abc')]
+CASES.append(dict(orig=0x05C540, new='Host_ClientCommands', args=_stuff, out=CLOUT, n=40))
+def _kick(r, u):
+    st = W8Stubs(u); st.add(0x05C600, ['s0', 's1', 's2$']); bclients(r, u, r.choice([0, 1, 4]))
+    return [r.randrange(0, 4)]
+CASES.append(dict(orig=0x05C5C0, new='SV_KickUserID', args=_kick, orig_regs={'ebx': 0}, out=[logout(8)], n=60))

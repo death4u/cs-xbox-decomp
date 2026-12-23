@@ -15,6 +15,51 @@ void SV_ClientPrintf(const char *fmt, ...)
     MSG_WriteString(&host_client->netchan_message, string);
 }
 
+/* 05C460: SV_BroadcastPrintf (to every connected client but the bots) */
+void SV_BroadcastPrintf(const char *fmt, ...)
+{
+    char string[1024];
+    __builtin_va_list ap;
+    w26_client_t *cl;
+    int i, len;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(string, sizeof string, fmt, ap);
+    __builtin_va_end(ap);
+    for (i = 0; i < svs_maxclients; i++) {
+        cl = SVS_CL(i);
+        if ((cl->active || cl->spawned) && !cl->fakeclient) {
+            *(byte *)SZ_GetSpace(&cl->netchan_message, 1) = 8;   /* svc_print */
+            len = strlen(string) + 1;                             /* MSG_WriteString, inlined */
+            Q_memcpy(SZ_GetSpace(&cl->netchan_message, len), string, len);
+        }
+    }
+}
+
+/* 05C540: Host_ClientCommands (stuffs a command into host_client, unless it is a bot) */
+void Host_ClientCommands(const char *fmt, ...)
+{
+    char string[1024];
+    __builtin_va_list ap;
+    if (host_client->fakeclient)
+        return;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(string, sizeof string, fmt, ap);
+    __builtin_va_end(ap);
+    *(byte *)SZ_GetSpace(&host_client->netchan_message, 1) = 9;   /* svc_stufftext */
+    MSG_WriteString(&host_client->netchan_message, string);
+}
+
+/* 05C5C0: SV_KickUserID (ebx = userId) */
+void SV_KickUserID(int userId)
+{
+    int i;
+    w26_client_t *cl;
+    for (i = 0, cl = SVS_CL(0); i < svs_maxclients; i++, cl++) {
+        if (cl->userid == userId)
+            SV_DropClient(cl, 0, "Quit");
+    }
+}
+
 /* 05E740: Host_Quit_f (quit / exit) */
 void Host_Quit_f(void)
 {

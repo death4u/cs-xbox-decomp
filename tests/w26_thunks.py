@@ -41,6 +41,8 @@ T = [
     ('COM_HexConvert', 0x03DE60, ['ebx', 'edi', 'eax'], False),
     ('COM_BinPrintf', 0x03DEE0, ['s', 'ebx'], False),
     ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
+    ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
+    ('SV_KickUserID', 0x05C5C0, ['ebx'], False),
     ('MSG_WriteUsercmd', 0x03E080, ['eax', 's', 's'], False),
     ('MSG_ReadUsercmd', 0x03EC30, ['edi', 's'], False),
     ('MSG_ReadBits', 0x03E560, ['eax'], False),
@@ -64,7 +66,7 @@ C = [
     ('Info_ValueForKey', 0x065290), ('Info_RemoveKey', 0x065390), ('Info_SetValueForStarKey', 0x065760),
     ('Cbuf_Execute', 0x03BB50), ('Cbuf_InsertTextLines', 0x03BA80), ('COM_LoadFileForMe', 0x03FD30),
     ('CopyString', 0x03C1E0), ('FS_FPrintf', 0x0468A0),
-    ('SV_LookupDelta', 0x094D50), ('DELTA_ParseDelta', 0x0448F0), ('MSG_ReadOneBit', 0x03E4D0), ('MSG_WriteOneBit', 0x03E160),
+    ('SV_LookupDelta', 0x094D50), ('SV_DropClient', 0x05C600), ('SV_BroadcastPrintf', 0x05C460), ('Host_ClientCommands', 0x05C540), ('DELTA_ParseDelta', 0x0448F0), ('MSG_ReadOneBit', 0x03E4D0), ('MSG_WriteOneBit', 0x03E160),
     ('MSG_EndBitWriting', 0x03E1D0), ('MSG_WriteBitCoord', 0x03E760),
 ]
 H = [
