@@ -128,3 +128,6 @@ float *FindNearbyRetreatSpot(CCSBot *me, float maxRange)
     if (!collector.count) return NULL;
     return collector.spot[g_engfuncs.pfnRandomLong(0, collector.count - 1)];
 }
+
+/* 16F0D0: CHostage_IsFollowingSomeone */
+bool CHostage_IsFollowingSomeone(CHostage *self) { return EHandle_IsValid(&self->m_hTargetEnt) && self->m_State == HOSTAGE_FOLLOW; }
