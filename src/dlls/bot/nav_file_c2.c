@@ -267,15 +267,22 @@ CNavArea *CNavArea_Assign(CNavArea *self, const CNavArea *from)
     return self;
 }
 
-/* 1810E0: NavAreaVector_Resize - new areas are copies of a default one */
-void NavAreaVector_Resize(NavAreaVector *self, unsigned count)
+/* 181360: NavAreaVector_ResizeWith - new areas are copies of the value, which is passed (and destroyed) by value */
+void NavAreaVector_ResizeWith(NavAreaVector *self, unsigned count, CNavArea value)
 {
-    CNavArea value, *result;                                /* what CNavArea_Construct leaves alone stays undefined, as in the original */
+    CNavArea *result;
     unsigned size = NavAreaVector_Size(self);
-    CNavArea_Construct(&value);
     if (count > size) NavAreaVector_InsertN(self, self->end, count - size, &value);
     else if (self->begin && count < size) NavAreaVector_EraseRange(self, &result, self->begin + count, self->end);
     CNavArea_Destruct(&value);
+}
+
+/* 1810E0: NavAreaVector_Resize - new areas are copies of a default one */
+void NavAreaVector_Resize(NavAreaVector *self, unsigned count)
+{
+    CNavArea value;                                         /* what CNavArea_Construct leaves alone stays undefined, as in the original */
+    CNavArea_Construct(&value);
+    NavAreaVector_ResizeWith(self, count, value);
 }
 
 /* 182C00: NavAreaVector_Erase */

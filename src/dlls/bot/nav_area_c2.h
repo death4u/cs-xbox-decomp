@@ -203,6 +203,7 @@ void SpotVector_Reserve(SpotVector *self, unsigned count);
 SpotEncounterVector *SpotEncounterVector_CopyConstruct(SpotEncounterVector *self, const SpotEncounterVector *from);
 SpotEncounterVector *SpotEncounterVector_Assign(SpotEncounterVector *self, const SpotEncounterVector *from);
 void NavAreaVector_Resize(NavAreaVector *self, unsigned count);
+void NavAreaVector_ResizeWith(NavAreaVector *self, unsigned count, CNavArea value);
 void NavAreaVector_Erase(NavAreaVector *self, CNavArea **result, CNavArea *pos);
 
 /* --- building blocks of the vectors (nav_containers_c2.c) */
