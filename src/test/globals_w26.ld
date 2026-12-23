@@ -7,3 +7,6 @@ r_dointerp = 0x378AC4;
 g_pfn5EF15C = 0x5EF15C;
 cls_demos = 0x785254;
 motdfile = 0x379808;
+info_value = 0x43E218;
+info_valueindex = 0x43EA18;
+info_largest_key = 0x43EA20;

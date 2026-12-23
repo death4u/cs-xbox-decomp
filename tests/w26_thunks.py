@@ -22,6 +22,11 @@ T = [
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
     ('NET_Config', 0x06D380, ['edi'], False),
+    ('Info_RemovePrefixedKeys', 0x0654B0, ['esi', 'ebx'], False),
+    ('Info_IsKeyImportant', 0x065540, ['edi'], False),
+    ('Info_FindLargestKey', 0x065630, ['ecx'], False),
+    ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
+    ('Info_Print', 0x0659E0, ['ecx'], False),
     ('Voice_RecordStart', 0x102250, ['s', 's', 'eax'], False),
 ]
 # plain cdecl originals
@@ -31,6 +36,7 @@ C = [
     ('Cache_Check', 0x0C9080), ('Sys_Error', 0x0AC090), ('Con_Printf', 0x040790), ('FindViewthing', 0x0641C0),
     ('SCR_BeginLoadingPlaque', 0x055CB0), ('CL_StopPlayback', 0x020C70), ('CL_AddVoiceToDatagram', 0x05D120), ('Voice_RecordStop', 0x102350),
     ('Host_NextDemo', 0x0644E0), ('build_number', 0x01BDE0), ('SV_CalcPing', 0x09C900),
+    ('Info_ValueForKey', 0x065290), ('Info_RemoveKey', 0x065390), ('Info_SetValueForStarKey', 0x065760),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),

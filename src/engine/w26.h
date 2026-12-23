@@ -309,5 +309,25 @@ int SV_CalcPing(w26_client_t *cl);                         /* 09C900 */
 char *strstr(const char *s, const char *sub);
 w8_size_t strlen(const char *s);
 char *strcpy(char *dst, const char *src);
+int tolower(int c);
+void *memset(void *d, int c, w8_size_t n);
+int Q_strlen(const char *str);                             /* 03DB70 (ecx = str) */
+void Q_strcat(char *dest, const char *src);                /* 03DB90 (ecx = dest, edx = src) */
+int Q_strcmp(const char *s1, const char *s2);              /* 03DBD0 (ecx, edx) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax = n) */
 int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
+
+/* ---- info.c: the \\key\\value info strings (0x065290-0x065B10) */
+#define MAX_KV_LEN 512
+GLOBAL(char, info_value[4][MAX_KV_LEN]);                   /* 43E218 (Info_ValueForKey's rotating buffers) */
+GLOBAL(int, info_valueindex);                              /* 43EA18 */
+GLOBAL(char, info_largest_key[256]);                       /* 43EA20 */
+const char *Info_ValueForKey(const char *s, const char *key);   /* 065290 */
+void Info_RemoveKey(char *s, const char *key);             /* 065390 */
+void Info_RemovePrefixedKeys(char *start, char prefix);    /* 0654B0 (esi = start, bl = prefix) */
+qboolean Info_IsKeyImportant(const char *key);             /* 065540 (edi = key) */
+char *Info_FindLargestKey(char *s);                        /* 065630 (ecx = s) */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);   /* 065760 */
+void Info_SetValueForKey(char *s, const char *key, const char *value, int maxsize);       /* 0659B0 (eax = key) */
+void Info_Print(const char *s);                            /* 0659E0 (ecx = s) */
 #endif
