@@ -2,7 +2,7 @@
 from net22lib import *
 sizes({0x0E9120: 0x47, 0x0E8B60: 0x147, 0x0E9110: 5, 0x0E90F0: 0x10, 0x0E8DF0: 0xB, 0x0E9090: 0xB})
 def frame(e, open_, last='IN_Commands', k=2, nstk=0):
-    for n in ('Live_Frame', 'Scr_F4CD0', 'Session_F79F0', 'SCR_UpdateScreen', 'X_C84D0', 'NetCable_Check', 'GameSession_ReceiveStreams', 'Cbuf_AddText', 'Cbuf_Execute'): e.stub(n)
+    for n in ('Live_Frame', 'Scr_F4CD0', 'Session_F79F0', 'SCR_UpdateScreen', 'Controller_Update', 'NetCable_Check', 'GameSession_ReceiveStreams', 'Cbuf_AddText', 'Cbuf_Execute'): e.stub(n)
     e.stub('UI_IsDialogOpen', open_); e.wu(0x551854, B(e)); clock(e); e.b(0x5619E4, 1); escape(e, last, k, nstk=nstk)
 def _screen(e): frame(e, B(e, .3)); return []
 def _change(e): frame(e, B(e, .3), nstk=0); return [B(e)]

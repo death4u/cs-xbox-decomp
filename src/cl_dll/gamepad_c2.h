@@ -9,7 +9,7 @@ typedef struct {
     int bLastAnalogButtons[8];         /* 28: A B X Y black white, triggers: held */
     char m_x48[0xD4 - 0x48];
     void *hDevice;                     /* D4 */
-    char m_xD8[0xE0 - 0xD8];
+    int bInserted, bRemoved;           /* in this frame */
 } gamepad_t;
 _Static_assert(sizeof(gamepad_t) == 0xE0, "gamepad_t");
 enum { XINPUT_GAMEPAD_START = 0x10, XINPUT_GAMEPAD_LEFT_THUMB = 0x40 };

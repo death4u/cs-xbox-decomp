@@ -1058,3 +1058,22 @@
 0C9130 Cache_Alloc v c ebx:p:user eax:i:size
 0C9170 Mem_ZeroMalloc p c eax:i:size
 0C91A0 Mem_Calloc p c s:i:count s:i:size
+# xbox_util_c2.c
+2630C8 select_xb i r s:i:unused s:p:readable s:p:writable s:p:failed s:p:timeout
+200E3D QueryPerformanceFrequency i r s:o:frequency
+200E2C QueryPerformanceCounter i r s:o:count
+0C80C0 Socket_Select i r eax:p:readable s:p:s s:p:writable s:p:failed
+0C8230 CStopwatch_Construct v c esi:p:self
+0C8260 CStopwatch_Start v c esi:p:self
+0C8290 CStopwatch_Stop v c esi:p:self
+0C82E0 CStopwatch_GetSeconds f c esi:p:self
+0C8330 Controller_ShowUnplugged v c eax:b:anyController s:b:unplugged
+0C84D0 Controller_Update v c
+0C5E70 CacheCopy_CheckDone v c
+200C04 GetExitCodeThread i r s:p:thread s:o:code
+0BDA30 XBInput_GetInput v r s:p:input
+03B970 Cbuf_AddText v c edi:s:text
+0BF010 GetLaunchData p c
+0E6260 UI_BackIfNotPaused v c
+0D7220 UI_FindOpenDialog p c edi:s:name
+014ED0 Xbox_IsTraining i c
