@@ -1,0 +1,138 @@
+/* w32.h - host.c / host_cmd.c continued (agent w32): Host_Error / Host_EndGame, the server shutdown, the remaining
+ * console commands, the save game code and the hash paks.  Builds on w26's header (w8 / w14 / w20 / w26 types) and
+ * w13's (the host_abortserver / host_enddemo jump buffers). */
+#ifndef W32_H
+#define W32_H
+#include "w26.h"
+#include "startup_w13.h"
+#include "w32_test_redirect.h"   /* last: undoes earlier redirects of the functions w32 defines */
+
+/* longjmp to the setjmp targets of Host_Frame (host_abortserver) and _Host_RunFrame's demo loop (host_enddemo) */
+#ifdef DECOMP_TEST
+void w32o_longjmp(void *buf, int v) __attribute__((noreturn));   /* 22D498 (the CRT's longjmp) */
+#define HOST_LONGJMP(b) w32o_longjmp((b), 1)
+#else
+#define HOST_LONGJMP(b) longjmp((b), 1)
+#endif
+
+/* the network thread's lock (test image: through the import slots, which the tests stub) */
+#ifdef DECOMP_TEST
+typedef void (__attribute__((stdcall)) *w32_critsecfn_t)(void *cs);
+GLOBAL(w32_critsecfn_t, pRtlEnterCriticalSection);         /* 3210C0 (import) */
+GLOBAL(w32_critsecfn_t, pRtlLeaveCriticalSection);         /* 3210C4 (import) */
+#define W32_ENTER_CS(cs) pRtlEnterCriticalSection(cs)
+#define W32_LEAVE_CS(cs) pRtlLeaveCriticalSection(cs)
+#else
+#define W32_ENTER_CS(cs) EnterCriticalSection(cs)
+#define W32_LEAVE_CS(cs) LeaveCriticalSection(cs)
+#endif
+
+/* client_t (0x5010 bytes): w26_client_t with the fields w32's code uses */
+typedef struct { int type; unsigned char ip[4]; unsigned char ipx[10]; unsigned short port; } w32_netadr_t;   /* 0x14 */
+typedef struct w32_client_s {
+    qboolean active;                /* +000 */
+    qboolean spawned;               /* +004 */
+    qboolean fully_connected;       /* +008 */
+    qboolean connected;             /* +00C */
+    qboolean uploading;             /* +010 */
+    qboolean hasusrmsgs;            /* +014 */
+    W26_PADTO(0x018, 0x020);
+    struct {                        /* +020 netchan (w23_netchan_t, 0x2520 bytes; offsets in it relative) */
+        int sock;                   /* +00 */
+        w32_netadr_t remote_address;/* +04 */
+        int player_slot;            /* +18 */
+        float last_received;        /* +1C */
+        float connect_time;         /* +20 */
+        W26_PADTO(0x24, 0x5C);
+        w8_sizebuf_t message;       /* +5C (client +7C) */
+        W26_PADTO(0x70, 0x2520);
+    } netchan;
+    W26_PADTO(0x2540, 0x2548);
+    qboolean fakeclient;            /* +2548 */
+    qboolean proxy;                 /* +254C */
+    W26_PADTO(0x2550, 0x3578);
+    double connection_started;      /* +3578 */
+    W26_PADTO(0x3580, 0x3598);
+    byte *frames;                   /* +3598 client_frame_t[SV_UPDATE_BACKUP] (0x828 each) */
+    W26_PADTO(0x359C, 0x4B9C);
+    w26_edict_t *edict;             /* +4B9C */
+    w26_edict_t *pViewEntity;       /* +4BA0 */
+    int userid;                     /* +4BA4 */
+    W26_PADTO(0x4BA8, 0x4BC8);
+    char userinfo[256];             /* +4BC8 */
+    W26_PADTO(0x4CC8, 0x4D10);
+    char name[32];                  /* +4D10 */
+    W26_PADTO(0x4D30, 0x4D3C);
+    byte resourcesonhand[0x88];     /* +4D3C resource_t list head */
+    byte resourcesneeded[0x90];     /* +4DC4 resource_t list head */
+    byte customdata[0x5C];          /* +4E54 customization_t list head */
+    W26_PADTO(0x4EB0, 0x4F04);
+    char physinfo[256];             /* +4F04 */
+    W26_PADTO(0x5004, 0x5010);
+} w32_client_t;
+_Static_assert(sizeof(w32_client_t) == 0x5010 && __builtin_offsetof(w32_client_t, customdata) == 0x4E54
+               && __builtin_offsetof(w32_client_t, frames) == 0x3598 && __builtin_offsetof(w32_client_t, physinfo) == 0x4F04, "w32 client");
+#define W32_CL(i) ((w32_client_t *)svs_clients + (i))
+#define W32_HOST_CLIENT (*(w32_client_t **)&host_client)
+#define CLIENT_FRAME_SIZE 0x828
+
+/* host.c state */
+GLOBAL(int, host_inerror);                                 /* 551D84 */
+GLOBAL(int, host_6CE240);                                  /* 6CE240 */
+GLOBAL(int, host_6CE288);                                  /* 6CE288 */
+GLOBAL(w8_sizebuf_t, cls_datagram);                        /* 783808 */
+GLOBAL(int, svs_maxclientslimit);                          /* 636CEC */
+GLOBAL(int, svs_dll_initialized);                          /* 636CE0 */
+GLOBAL(int, svs_num_sessions);                             /* 636D4C svs.stats.num_sessions */
+GLOBAL(float, svs_cumulative_sessiontime);                 /* 636D50 svs.stats.cumulative_sessiontime */
+GLOBAL(w20_FileHandle_t, svs_log_file);                    /* 636D14 svs.log.file */
+GLOBAL(int, SV_UPDATE_BACKUP);                             /* 379970 */
+typedef struct { unsigned short index; const char *filename; int filesize; const char *pszScript; } w32_event_t;
+GLOBAL(w32_event_t, sv_event_precache[256]);               /* 620B10 */
+#define SV_SIZEOF_SERVER 0x46418                           /* server_t sv (5EF7C0) */
+#define gEntityInterface_ClientDisconnect ((void (*)(w26_edict_t *))gEntityInterface.pfnClientDisconnect)
+#define gEntityInterface_ServerDeactivate (*(void (**)(void))((byte *)&gEntityInterface + 0x58))
+
+/* callees, declared again after the test redirect (which renames them) */
+#ifndef NULL
+#define NULL ((void *)0)
+#endif
+void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
+void Con_Printf(const char *fmt, ...);                     /* 040790 */
+void CL_Disconnect(void);                                  /* 028F20 */
+void Host_NextDemo(void);                                  /* 0644E0 */
+void Cbuf_AddText(const char *text);                       /* 03B970 (edi = text) */
+void Cbuf_Execute(void);                                   /* 03BB50 */
+void *SZ_GetSpace(w8_sizebuf_t *buf, int length);          /* 03ECE0 */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax = dest, ecx = src, edx = count) */
+void Host_ShutdownServer(int crash);                       /* 05C9D0 */
+void SV_DropClient(w26_client_t *cl, qboolean crash, const char *fmt, ...);   /* 05C600 */
+void CL_AddVoiceToDatagram(int bFinal);                    /* 05D120 */
+void Con_SafePrintf(const char *fmt, ...);                 /* 0AC190 (Log_Printf of GoldSrc: the debug log) */
+void Log_Printf(const char *fmt, ...);                     /* 094090 */
+void CL_WriteMessageHistory(int starting_count, int cmd);  /* 0301B0 */
+void Netchan_Clear(void *chan);                            /* 069630 (esi = chan) */
+void Netchan_Transmit(void *chan, int length, byte *data); /* 0698D0 */
+void Netchan_Setup(void *chan, int socketnumber, w32_netadr_t adr, int player_slot, void *connection_status,
+                   int (*pfnNetchan_Blocksize)(void *));   /* 0696A0 (ebx = chan) */
+int SV_GetFragmentSize(void *state);                       /* 098B20 */
+void COM_ClearCustomizationList(void *pHead, int bCleanDecals);   /* 03D500 */
+void SV_FullClientUpdate(w32_client_t *cl, w8_sizebuf_t *sb);     /* 09CAC0 (edi = sb) */
+void GameSession_DropPlayer(int userId, int kicked);       /* 0EF930 (edx = userId) */
+void SV_ClearFrames(void *frames);                         /* 0956E0 (&cl->frames) */
+void SV_ClearPacketEntities(void *frame);                  /* 095250 (ebx = frame) */
+void SV_AllocClientFrames(void);                           /* 0951E0 */
+void SV_ClearResourceList(void *pList);                    /* 0A7B80 (edi = pList) */
+void NET_ClearLagData(void *list);                         /* 06BC20 (ebx = list) */
+void SV_ClearEntities(void);                               /* 0A06A0 */
+void FreeAllEntPrivateData(void);                          /* 07BC60 */
+void CL_ClearClientState(void);                            /* 028D50 */
+void HPAK_FlushHostQueue(void);                            /* 0596E0 */
+int Voice_GetCompressedData(char *pchDest, int nCount, int bFinal);   /* 102440 */
+
+/* host.c */
+void Host_EndGame(const char *message, ...);               /* 05BC40 */
+void Host_Error(const char *error, ...);                   /* 05BD30 */
+void SV_ClearClientStates(void);                           /* 05CBB0 */
+void Host_ClearClients(qboolean bFramesOnly);              /* 05C7C0 */
+#endif

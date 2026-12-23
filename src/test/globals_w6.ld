@@ -15,7 +15,7 @@ gHullMins = 0x378950;
 gHullMaxs = 0x378980;
 /* w6: original functions (cdecl) */
 PROVIDE(Con_Printf = 0x40790);
-PROVIDE(Host_Error = 0x5BD30);
+w6o_Host_Error = 0x5BD30;
 PROVIDE(SZ_GetSpace = 0x3ECE0);
 sv_worldmodel = 0x5EF8F0;
 sv_time = 0x5EF7D0;

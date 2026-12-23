@@ -40,4 +40,5 @@
 #define Info_ValueForKey w6o_Info_ValueForKey
 #define Info_RemoveKey w6o_Info_RemoveKey
 #define Info_SetValueForStarKey w6o_Info_SetValueForStarKey
+#define Host_Error w6o_Host_Error
 #endif
