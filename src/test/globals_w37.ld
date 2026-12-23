@@ -1,0 +1,17 @@
+/* w37 */
+efx_CL_TempEntAlloc = 0x371550;
+efx_CL_TempEntAllocHigh = 0x371558;
+efx_CL_TempEntAllocNoModel = 0x371554;
+efx_R_SparkStreaks = 0x3714D4;
+efx_R_RicochetSprite = 0x3714B8;
+efx_R_RicochetSound = 0x3714B4;
+efx_R_BulletImpactParticles = 0x371468;
+efx_Draw_DecalIndex = 0x371514;
+efx_R_DecalShoot = 0x37151C;
+w37o_R_LookupColor = 0x089E20;
+w37o_MSG_ReadWord = 0x03E9B0;
+w37o_MSG_ReadString = 0x03EA90;
+w37o_DispatchDirectUserMsg = 0x02C5E0;
+cl_connect_address = 0x554334;
+cl_movie_active = 0x7863C0;
+cl_movie_frametime = 0x377D90;
