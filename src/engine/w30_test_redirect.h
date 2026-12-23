@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef CL_CheckForResend
 #undef CL_DecreaseSensitivity_f
+#undef CL_EntityTrails
 #undef CL_FireEvents
 #undef CL_FullServerinfo_f
 #undef CL_GameDir_f

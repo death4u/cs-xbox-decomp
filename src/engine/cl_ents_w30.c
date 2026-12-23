@@ -23,3 +23,42 @@ void R_ParticlePoint(const float *org, short color, float life, int zoffset, int
     p->org[1] = org[1];
     p->org[2] = (float)((xreal)zoffset + org[2]);
 }
+
+/* 024DA0: CL_EntityTrails (eax = doTrail, ecx = ent) - the particle trail of the entity's model flags (a rocket
+ * also lights a short dynamic light keyed `key`) */
+void CL_EntityTrails(int doTrail, byte *ent, int key)
+{
+    float oldorigin[3];
+    int flags;
+    byte *dl;
+
+    if (!doTrail)
+        return;
+    oldorigin[0] = EV(ent, ENT_PREVORIGIN)[0];
+    oldorigin[1] = EV(ent, ENT_PREVORIGIN)[1];
+    oldorigin[2] = EV(ent, ENT_PREVORIGIN)[2];
+    flags = EF(EF(ent, ENT_MODEL, byte *), MOD_FLAGS, int);
+    if (flags & EF_GIB)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 2);
+    else if (flags & EF_ZOMGIB)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 4);
+    else if (flags & EF_TRACER)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 3);
+    else if (flags & EF_TRACER2)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 5);
+    else if (flags & EF_ROCKET) {
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 0);
+        dl = efx_CL_AllocDlight(key);
+        EV(dl, 0)[0] = EV(ent, ENT_ORIGIN)[0];
+        EV(dl, 0)[1] = EV(ent, ENT_ORIGIN)[1];
+        EV(dl, 0)[2] = EV(ent, ENT_ORIGIN)[2];
+        EF(dl, 0xC, float) = 200.0f;
+        dl[0x12] = 200;
+        dl[0x11] = 200;
+        dl[0x10] = 200;
+        EF(dl, 0x14, float) = (float)(cl_time + 0.01);
+    } else if (flags & EF_GRENADE)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 1);
+    else if (flags & EF_TRACER3)
+        efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 6);
+}

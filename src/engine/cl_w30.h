@@ -218,4 +218,20 @@ typedef struct w30_particle_s {
 GLOBAL(w30_particle_t *, free_particles);   /* 6A81A8 */
 GLOBAL(w30_particle_t *, active_particles); /* 6A8198 */
 void R_ParticlePoint(const float *org, short color, float life, int zoffset, int zvel);
+/* the engine's efx_api_t (371448): the entries called through it */
+typedef void (*w30_rockettrailfn_t)(float *start, float *end, int type);
+typedef byte *(*w30_allocdlightfn_t)(int key);   /* dlight_t: origin, radius (+C), color r,g,b (+10), die (+14) */
+GLOBAL(w30_rockettrailfn_t, efx_R_RocketTrail);   /* 3714C0: R_RocketTrail (085FA0) */
+GLOBAL(w30_allocdlightfn_t, efx_CL_AllocDlight);  /* 371548: CL_AllocDlight (02A510) */
+/* model_t flags */
+#define EF_ROCKET 1
+#define EF_GRENADE 2
+#define EF_GIB 4
+#define EF_TRACER 0x10
+#define EF_ZOMGIB 0x20
+#define EF_TRACER2 0x40
+#define EF_TRACER3 0x80
+#define MOD_FLAGS 0x50
+#define ENT_PREVORIGIN 0x694                /* latched.prevorigin */
+void CL_EntityTrails(int doTrail, byte *ent, int key);
 #endif

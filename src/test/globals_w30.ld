@@ -97,3 +97,5 @@ cls_netchan_rate = 0x781310;
 cl_serverinfo = 0x749E58;
 free_particles = 0x6A81A8;
 active_particles = 0x6A8198;
+efx_R_RocketTrail = 0x3714C0;
+efx_CL_AllocDlight = 0x371548;
