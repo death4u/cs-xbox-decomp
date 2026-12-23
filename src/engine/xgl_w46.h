@@ -126,7 +126,7 @@ typedef struct {
     int addressV;            /* +24 */
     void *d3dTexture;        /* +28: IDirect3DTexture8 */
 } xgl_texture_t;
-GLOBAL(xgl_texture_t, xgl_textures[1]);          /* 452DFC (stride 0x2C; the D3D textures at 452E24) */
+GLOBAL(xgl_texture_t, xgl_textures[]);           /* 452DFC (stride 0x2C; the D3D textures at 452E24) */
 GLOBAL(int, xgl_boundTexture[2]);                /* 45280C: glBindTexture name per stage */
 GLOBAL(int, xgl_texEnvMode[4]);                  /* 452820: glTexEnvf GL_TEXTURE_ENV_MODE per stage */
 GLOBAL(int, xgl_textureStagesValid);             /* 4527E4: XGL_ApplyTextureStages has nothing to do */

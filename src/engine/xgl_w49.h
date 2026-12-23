@@ -48,6 +48,30 @@ void XGLAPI ExportPrecache_WriteModel(const void *pixels, int width, int height)
 char *strstr(const char *s, const char *f);
 int strncmp(const char *a, const char *b, unsigned n);
 
+/* ---- the context (XGL_CreateContext) */
+GLOBAL(int, xgl_dc);                           /* 4527AC: the device context the engine passed */
+GLOBAL(int, xgl_context3A[2]);                 /* 4527B0, 4527B4: 0x3A (never read) */
+GLOBAL(int, xgl_context32);                    /* 4527B8: 0x32 (never read) */
+GLOBAL(int, xgl_context3A_2);                  /* 4527BC: 0x3A (never read) */
+GLOBAL(void *, xgl_device);                    /* 4527C0: g_pd3dDevice when the context was made (never read) */
+GLOBAL(void *, xgl_savedViewport);             /* 4527C4: malloc'd copy of the device's viewport at context creation */
+GLOBAL(int, xgl_width);                        /* 4527A0: 640 */
+GLOBAL(int, xgl_height);                       /* 4527A4: 480 */
+GLOBAL(int, xgl_context1);                     /* 452804: 1 (never read) */
+GLOBAL(int, xgl_multitexture);                 /* 4527F4: two texture stages (1) */
+GLOBAL(int, xgl_flag4527FC);                   /* 4527FC: 0 (read by 0C2AC0 / 0C2BC0) */
+GLOBAL(int, xgl_context0[3]);                  /* 452790..452798: 0 (never read) */
+GLOBAL(int, gl_alphatexture_uploaded);         /* 452808 */
+GLOBAL(void *, g_pd3dDevice);                  /* 553618 */
+#define XGL_MAX_TEXTURES 4096                  /* xgl_textures 452DFC .. 47EDFC */
+#define D3DRS_DITHERENABLE 0x41
+#define D3DRS_0x66 0x66                        /* deferred render states (dirty 0x1200 / 0x3000) */
+#define D3DRS_0x67 0x67
+#define XGL_DEVICE_VIEW(dev) ((float *)((char *)(dev) + 0xC60))
+#define XGL_DEVICE_WORLD(dev) ((float *)((char *)(dev) + 0xDE0))
+#define XGL_DEVICE_VIEWPORT(dev) ((char *)(dev) + 0xEE0)
+int XGL_CreateContext(int dc);
+
 void XGLAPI glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type,
                          const void *pixels);
 

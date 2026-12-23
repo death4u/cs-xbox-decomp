@@ -44,3 +44,16 @@ def _tex(r, u):
     lv = r.choice([0, 0, 1, 1, 2, 3])
     return [0xDE1, lv, r.choice([3, 4, 9, 0x80E5, 1]), r.choice([8, 16, 64, 300, 512, 256, 257]), r.choice([4, 8, 16, 256, 300, 1024]), 0, 0x1908, 0x1401, PIX]
 CASES.append(dict(orig=0x0728A0, new='glTexImage2D', args=_tex, out=[(TEX, 0x2C * 8, 'bytes'), (HDR, 0x14, 'bytes'), (DATA, 0x400, 'bytes'), (0x4527E4, 4, 'bytes'), logout(0x10)], n=1500))
+from test_xgl_w44 import d3d_stubs, rnd_cache, STATE, DEV
+def _ctx(r, u):
+    s = d3d_stubs(u); rnd_cache(r, u); wr(u, 0x316FF0, 'I', r.getrandbits(32))
+    for i in range(0x100): wr(u, 0x316FF8 + 4 * i, 'I', r.choice([0, 1, r.getrandbits(32)]))
+    for i in range(0x40): wr(u, 0x314930 + 4 * i, 'I', r.choice([0, 1, r.getrandbits(32)]))
+    for i in range(4096): wr(u, TEX + 0x2C * i + 0x14, 'iiiiiI', *[r.randrange(4) for _ in range(5)], r.getrandbits(32))
+    u.mem_write(DEV + 0xC60, bytes(r.getrandbits(8) for _ in range(0x2A0)))
+    wr(u, 0x553618, 'I', r.getrandbits(32))
+    s.add(0x3060E0, ['eax', 'edx*64']); s.add(0x22D86A, ['s0'], eax=SCRATCH + 0x7800)
+    return [r.getrandbits(32)]
+CASES.append(dict(orig=0x0720E0, new='XGL_CreateContext', args=_ctx, orig_regs={'eax': 0}, ret='eax',
+                  out=STATE + [(0x452790, 0x90, 'bytes'), (TEX, 0x2C000, 'bytes'), (DEV + 0xC60, 0x2A0, 'bytes'), (SCRATCH + 0x7800, 0x18, 'bytes'),
+                               (0x49EDFC, 4, 'bytes'), (0x452DEC, 0x10, 'bytes'), logout(0x10)], n=40))

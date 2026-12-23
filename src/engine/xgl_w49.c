@@ -161,3 +161,73 @@ void XGLAPI glTexImage2D(int target, int level, int internalformat, int width, i
 done:
     xgl_textureStagesValid = 0;
 }
+
+/* 0720E0: XGL_CreateContext (eax = dc) - the layer's state to its defaults: 640 x 480, GL_MODULATE on both stages,
+ * culling and GL_TEXTURE_2D (stage 0) off but stage 1's flag on, glCullFace(GL_BACK), two texture stages, mipmaps on;
+ * every texture object empty (filters min POINT / mag LINEAR / mip LINEAR, WRAP).  D3D: dirty flags 0xFF0200, the
+ * device's view and world transforms reset to identity in place and SetTransform(PROJECTION, identity); the render
+ * state and texture stage state caches loaded from D3D's current state (render states 1..255, stage 0 (and 1) states
+ * 1..23), the texture cache cleared; then render states 0x67 = 0, DITHERENABLE = 1, stage 0 (1) TEXCOORDINDEX = 0 (1)
+ * and render state 0x66 = 0 through the cache.  The device's viewport is saved into a malloc'd copy.  Returns 1. */
+int XGL_CreateContext(int dc)
+{
+    int i;
+    char *dev;
+
+    xgl_dc = dc;
+    xgl_context3A[0] = 0x3A;
+    xgl_context3A[1] = 0x3A;
+    xgl_context3A_2 = 0x3A;
+    xgl_texEnvMode[0] = GL_MODULATE;
+    xgl_texEnvMode[1] = GL_MODULATE;
+    xgl_width = 640;
+    xgl_height = 480;
+    xgl_vertexFVF = 0;
+    xgl_context1 = 1;
+    xgl_device = g_pd3dDevice;
+    xgl_context32 = 0x32;
+    xgl_limitTextureSize = 0;
+    xgl_squareTextures = 0;
+    xgl_multitexture = 1;
+    xgl_flag4527FC = 0;
+    xgl_mipmapsEnabled = 1;
+    xgl_cullFace = GL_BACK;
+    xgl_cullEnabled = 0;
+    xgl_textureStagesValid = 0;
+    xgl_texture2DEnabled = 0;
+    xgl_texture2DEnabled1 = 1;
+    gl_alphatexture_uploaded = 0;
+    xgl_context0[0] = 0;
+    xgl_context0[1] = 0;
+    xgl_context0[2] = 0;
+    xgl_activeTexture = 0;
+    for (i = 0; i < XGL_MAX_TEXTURES; i++) {
+        xgl_texture_t *t = &xgl_textures[i];
+        t->d3dTexture = NULL;
+        t->minFilter = D3DTEXF_POINT;
+        t->magFilter = D3DTEXF_LINEAR;
+        t->mipFilter = D3DTEXF_LINEAR;
+        t->addressU = D3DTADDRESS_WRAP;
+        t->addressV = D3DTADDRESS_WRAP;
+    }
+    dev = D3D__pDevice;
+    D3D__DirtyFlags |= 0xFF0200;
+    memcpy(XGL_DEVICE_VIEW(dev), xgl_identityMatrix, 64);
+    memcpy(XGL_DEVICE_WORLD(dev), xgl_identityMatrix, 64);
+    D3DDevice_SetTransform(D3DTS_PROJECTION, xgl_identityMatrix);
+    memcpy(&xgl_renderStateCache[1], &D3D__RenderState[1], 0xFF * 4);
+    memcpy(&xgl_textureStateCache[0][1], &D3D__TextureState[0][1], 0x17 * 4);
+    if (xgl_multitexture)
+        memcpy(&xgl_textureStateCache[1][1], &D3D__TextureState[1][1], 0x17 * 4);
+    xgl_textureCache[0] = NULL;
+    xgl_textureCache[1] = NULL;
+    XGL_SetRenderState(D3DRS_0x67, 0);
+    XGL_SetRenderState(D3DRS_DITHERENABLE, 1);
+    XGL_SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+    if (xgl_multitexture == 1)
+        XGL_SetTextureStageState(1, D3DTSS_TEXCOORDINDEX, 1);
+    XGL_SetRenderState(D3DRS_0x66, 0);
+    xgl_savedViewport = malloc(0x18);
+    memcpy(xgl_savedViewport, XGL_DEVICE_VIEWPORT(D3D__pDevice), 0x18);
+    return 1;
+}
