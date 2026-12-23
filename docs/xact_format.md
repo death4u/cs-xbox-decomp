@@ -71,7 +71,7 @@ compares decoded waves with ffmpeg's IMA decoder (tools/snd_adpcm_crosscheck.py:
 | 0x08 | 4 | offset of the wave bank names (16 bytes each) |
 | 0x0C | 4 | offset of the table after the 3D parameter sets (end of that table) |
 | 0x10 | 4 | offset of the 3D parameter sets (0x28 bytes each) |
-| 0x14 | 4 | offset of a variable table (names like "TinnitusVolume") |
+| 0x14 | 4 | offset of the variable (RPC) table |
 | 0x18 | 2 | 0 |
 | 0x1A | 2 | name hash table size |
 | 0x1C | 2 | sound count |
@@ -83,7 +83,8 @@ compares decoded waves with ffmpeg's IMA decoder (tools/snd_adpcm_crosscheck.py:
 | 0x38 | 0x14 * cues | cues |
 | ... | 0x14 * sounds | sounds |
 
-Cue (0x14 bytes): u16 flags, s16 sound index (-1: a cue without sound, silent), u32 offset of the name (friendly name,
+Cue (0x14 bytes): u16 flags (2FAFD5: bit 3 = the cue picks its sound from a table at +8 with the variable
+"SoundVariation"; bits 0/1, set on some cues of HDCounterStrike/HDWeapons, are not read when a cue starts), s16 sound index (-1: a cue without sound, silent), u32 offset of the name (friendly name,
 e.g. `weapons\ak47-1`; names are not unique: the first one wins), s32 -1, u16, u16 next cue in the name's hash chain,
 u32 0x07FFFFFF.
 
@@ -103,18 +104,27 @@ Sound (0x14 bytes):
 | 0x0F | 1 | attenuation of a second mix bin (-256 mB steps) |
 | 0x10 | 4 | filter parameters (flags & 4): u16 frequency, u16 (>> 3 frequency, & 7 Q) |
 
-Event list (sound offset): u8 count, u24 offset of the events. Each event: u8 type, u8[3] (time?), u8 size of the data
-after the 8-byte head, u8 sub-flags, s16 loop count (0 once, -1 for ever), then `size` bytes:
+Event list (sound offset): u8 count, u24 offset of the events. Each event (XACT 2FFB00..): u32 type (low byte) and
+start time (upper 24 bits), u8 size of the data after the 8-byte head, u8 sub-flags, s16 loop count (0 once, -1 for
+ever), then `size` bytes.  Types 0-3 play a wave (the first event of type 0/1 starts the sound, 2FEF8F -> 3000E8),
+4/5/7 are volume/pitch ramps (u16 steps at +6, s16 from/to at +8/+10, u24 duration at +12), 0x0E a marker, 6 / 0x0C /
+0x0D stop and loop controls (2FFF7A).  The game's banks use:
 
 - type 0, play wave: s16 wave, s16 bank (sub-flags & 4: u32 offset of a variation table instead).
-- type 1, play wave with variation: as type 0, then s16 low, s16 high: a random pitch offset in [low, high]
-  (1/4096 octave), then 8 more bytes.
-- type 0x10: mix bin routing of the 4-channel ambience (8 × {u8 bin, u8, s16 level}); not needed for stereo.
+- type 1, play wave with variation: as type 0, then s16 low, s16 high: taken as a random pitch offset in [low, high]
+  (1/4096 octave; values like -341..170 = -1..+0.5 semitone), then 8 more bytes (bytes 0x14-0x17: 0 / 0x3D00 / 0xE700).
+  Not confirmed in the code: the play-wave path (3000E8) reads only +5, +6, +8 and +10 of the event; where XACT applies
+  +0xC..+0x17 was not found.
+- type 0x10: mix bin routing (size/4 × {u8 bin, u8 0, s16 level mB}; bins 0 front left, 1 front right, 2 centre,
+  3 LFE, 4/5 back, 10 the I3DL2 reverb send).  The 4-channel ambience routes its stereo wave to bins 0/1, debris to
+  3 and 10.  snd_bank.c folds it to stereo for 2D sounds (centre and back at -3 dB, LFE at -6 dB, reverb send dropped).
 - type 5 (once, in HDWeapons): not played.
 
-Variation table: u8 count, u8 mode (0x20/0xA0: random), u16 count * 2, then 8-byte entries s16 wave, s16 bank,
-u16 from, u16 to: a random number in 0..9999 picks the entry whose [from, to] holds it (radio messages of the bots use it
-for their voices).
+Variation table (2FAB2D): u32 header: bits 0-12 count, 13-16 mode, 17-29 the entry played last (XACT keeps it in the
+bank image), bit 30 keep the last; then 8-byte entries s16 wave, s16 bank, u16 from, u16 to.  Modes: 0 weighted random
+(a number in 0..9999 within [from, to]) avoiding the last entry, 2 weighted random without repeats until all played
+(a bitmap after the entries), 4 weighted random, 1 in order, 5 uniform random, 3 chosen by a variable's value in
+[from, to].  The game's tables use modes 1 (doors) and 5 (the bots' radio voices).
 
 3D parameter set (0x28 bytes): u16 cone inside angle, u16 cone outside angle, s16 cone outside volume, u16 0,
 f32 min distance, f32 max distance, f32 distance factor, f32 rolloff factor, f32 doppler factor, u8 0,
@@ -138,3 +148,24 @@ clamped to -0x7FFF..0x1FFF.
   these points; it does not parse variable tables).
 - 3D cues are played on DirectSound 3D buffers placed at the sound's origin (positions in game units); the listener is
   set from the view (forward at 0x304, up with z negated at 0x310 of the sound manager).
+
+## Variable (RPC) table (header offset 0x14)
+
+Records of 0x18 bytes: s16 sound index, u8 0, u8 1, u32 offset of the curve, char name[16] (the curve follows the
+record).  Curve: u32 0 (volume), then points u16 x (0..0xFFFF = variable value 0..1), s16 volume mB, the last at
+x = 0xFFFF.  The game's banks have one: TinnitusVolume on the tinnitus_ring sound (HDTinnitus.xsb: 0 -> -2099,
+0.184 -> -2361, 0.41 -> -4145, 1 -> -6400 mB).  snd_bank.c: xsb_variable_curve / xsb_curve_gain.
+
+## Reverb (I3DL2)
+
+The xbe holds the 24 I3DL2 environment presets with names at 0x37B288 (Default, Generic, Padded Cell ... Underwater;
+13 dwords each: name, lRoom, lRoomHF, flRoomRolloffFactor, flDecayTime, flDecayHFRatio, lReflections, flReflectionsDelay,
+lReverb, flReverbDelay, flDiffusion, flDensity, flHFReference), but no code refers to the table, and the engine only
+stores the map's room type in the room_type cvar (CL_ParseRoomType 030FB0) without passing it to XACT.  Sounds carry a
+reverb send (byte 0x0F, bin 10), but nothing in the game sets a room: the port mixes no reverb.
+
+## Soundtrack
+
+d:\media\sound\soundtrack\ holds downed_intro.wma (83.5 s) and launcherloop.wma (45.5 s): ASF, WMAv2 (0x0161),
+44.1 kHz stereo, 128 kbit/s.  The xbe lists one built-in soundtrack, "CSX launcher track" with that directory
+(0x37B278); XACT streams it behind the soundtrack.xsb cue "Cue1" (music category 3, wave bank "sample").

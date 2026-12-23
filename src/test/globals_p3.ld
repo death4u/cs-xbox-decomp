@@ -7,3 +7,4 @@ sound_VoiceVolume = 0x37B7B8;
 sound_MusicVolume = 0x37B7CC;
 sound_repeatmode = 0x37B7E0;
 SoundSystem_vtbl = 0x3433B4;
+g_bSoundPendingPlayerName = 0x3A4030;   /* byte: PlayCurrentSoundtrack sends the player name first */
