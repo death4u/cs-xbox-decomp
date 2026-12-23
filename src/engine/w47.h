@@ -152,11 +152,26 @@ void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
 int FileSystem_SetGameDirectory(const char *basedir, const char *game);   /* 046770 (edi, esi) */
 void GL_ResetPaletteSlots(void);                           /* 0487B0 */
 void Draw_UpdateConColor(void);                            /* 046F40 */
-void Draw_TextureMode_f(void);                             /* 046C50 */
+void Draw_TextureMode_f(void);
 void Draw_CacheWadInit(const char *name, int cacheMax, w20_cachewad_t *wad);
 void Draw_Texels_f(void);
 
 void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
 int HPAK_GetDataPointer(const char *pakname, void *pResource, byte **pbuffer, int *bufsize);   /* 0590B0 */
 int CustomDecal_Validate(void *raw, int nFileSize);
+
+int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax) */
+typedef void (W47_QGLAPI *w47_colortablefn_t)(int target, int internalformat, int width, int format, int type, const void *data);
+GLOBAL(w47_colortablefn_t, qglColorTableEXT);   /* 6A88D8 (extension) */
+typedef struct { const char *name; int minimize, maximize; } w47_glmode_t;
+GLOBAL(w47_glmode_t, gl_texturemodes[6]);   /* 3729C0: GL_NEAREST ... GL_LINEAR_MIPMAP_LINEAR */
+GLOBAL(int, gl_texture_filter_min);         /* 3729B0 */
+GLOBAL(int, gl_texture_filter);             /* 3729B4: the mag filter */
+GLOBAL(int, numgltextures);                 /* 723268 */
+GLOBAL(byte, gltextures[]);                 /* 723280: gltexture_t, 0x54 each (texnum +0, mipmap +10) */
+GLOBAL(int, gl_defaulttexnum);              /* 741F30 */
+GLOBAL(int, gl_currentpalette);             /* 372A20 */
+GLOBAL(byte, gl_paletteslots[]);            /* 741F40: 12 bytes each, the palette at +8 */
+GLOBAL(float, gl_nobind_value);             /* 372954 */
+GLOBAL(char *, g_pszEmptyString);           /* 3720A8 */
 #endif

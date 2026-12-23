@@ -39,3 +39,18 @@ CASES.append(dict(orig=0x046E30, new='Draw_Init', args=_init,
 def _color(r, u):
     return [f2i(r.uniform(0, 1)) for _ in range(3)]
 CASES.append(dict(orig=0x046F20, new='Draw_SetTextColor', args=_color, out=[(0x372A08, 12, 'bytes')], n=10))
+MODES = ['GL_NEAREST', 'GL_LINEAR', 'GL_NEAREST_MIPMAP_NEAREST', 'GL_LINEAR_MIPMAP_NEAREST', 'GL_NEAREST_MIPMAP_LINEAR', 'GL_LINEAR_MIPMAP_LINEAR']
+def _texmode(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    words = ['gl_texturemode'] + ([r.choice(MODES + ['gl_linear', 'bogus', ''])] if r.random() < 0.7 else [])
+    a = [s.add(w) for w in words]; u.mem_write(0x4251A8, struct.pack('<%dI' % len(a), *a)); wr(u, 0x4253E8, 'i', len(a))
+    wr(u, 0x3729B0, 'i', r.choice([0x2600, 0x2701, 0x1234]))
+    n = r.choice([0, 1, 4]); wr(u, 0x723268, 'i', n)
+    for i in range(n): wr(u, 0x723280 + 0x54 * i, 'ii', r.choice([5, 0x20007, 0x10003]), 0); wr(u, 0x723280 + 0x54 * i + 0x10, 'i', r.choice([0, 1, 1]))
+    wr(u, 0x372954, 'f', r.choice([0.0, 0.0, 1.0])); wr(u, 0x741F30, 'i', 99); wr(u, 0x372A20, 'i', r.choice([-1, 0, 1]))
+    st.add(fake(1), ['s0', 's1'], retn=8); wr(u, 0x6A8AA0, 'I', fake(1))
+    st.add(fake(2), ['s0', 's1', 's2'], retn=12); wr(u, 0x6A8F30, 'I', fake(2))
+    st.add(fake(3), ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24); wr(u, 0x6A88D8, 'I', r.choice([0, fake(3)]))
+    return []
+CASES.append(dict(orig=0x046C50, new='Draw_TextureMode_f', args=_texmode,
+                  out=[(0x3729B0, 8, 'bytes'), (0x372A20, 8, 'bytes'), PBUF_OUT, logout(0x20)], n=150))

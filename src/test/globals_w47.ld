@@ -22,3 +22,4 @@ gl_palette_tex = 0x372998;
 draw_741F28 = 0x741F28;
 draw_741F18 = 0x741F18;
 draw_741F1C = 0x741F1C;
+gl_texturemodes = 0x3729C0;

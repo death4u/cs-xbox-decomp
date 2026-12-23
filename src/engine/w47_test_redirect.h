@@ -35,6 +35,7 @@
 #undef Draw_MessageFontInfo
 #undef Draw_SetTextColor
 #undef Draw_Texels_f
+#undef Draw_TextureMode_f
 #undef Draw_ValidateCustomLogo
 #undef GL_SelectTexture
 #undef R_Explosion
@@ -81,6 +82,8 @@
 #define FileSystem_SetGameDirectory w47o_FileSystem_SetGameDirectory
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w47o_Mem_ZeroMalloc
+#undef Q_strncasecmp
+#define Q_strncasecmp w47o_Q_strncasecmp
 #undef S_StartDynamicSound
 #define S_StartDynamicSound w47o_S_StartDynamicSound
 #undef Con_SafePrintf
@@ -107,8 +110,6 @@
 #define GL_ResetPaletteSlots w47o_GL_ResetPaletteSlots
 #undef Draw_UpdateConColor
 #define Draw_UpdateConColor w47o_Draw_UpdateConColor
-#undef Draw_TextureMode_f
-#define Draw_TextureMode_f w47o_Draw_TextureMode_f
 #undef HPAK_GetDataPointer
 #define HPAK_GetDataPointer w47o_HPAK_GetDataPointer
 #undef _open

@@ -1,5 +1,6 @@
 /* gldraw_w47.c - agent w47: gl_draw.c leftovers (046950-046F3D) and common.c's COM_AddDefaultDir */
 #include "w47.h"
+#include "qgl_w22.h"
 
 /* 03F940: COM_AddDefaultDir (eax = dir): the file system's search paths for a game directory (no callers) */
 void COM_AddDefaultDir(const char *dir)
@@ -71,4 +72,52 @@ void Draw_SetTextColor(float r, float g, float b)
     draw_color[0] = r;
     draw_color[1] = g;
     draw_color[2] = b;
+}
+
+/* 046C50: Draw_TextureMode_f ("gl_texturemode [name]"): shows or sets the min / mag filter of the mipmapped textures
+ * (GL_Bind and GL_SelectPalette inlined) */
+void Draw_TextureMode_f(void)
+{
+    unsigned int arg;
+    int i, texnum, pal;
+    byte *glt;
+    g_pfnCmdArgcHook();
+    if (cmd_argc == 1) {
+        for (i = 0; i < 6; i++)
+            if (gl_texture_filter_min == gl_texturemodes[i].minimize) {
+                Con_Printf("%s\n", gl_texturemodes[i].name);
+                return;
+            }
+        Con_Printf("current filter is unknown???\n");
+        return;
+    }
+    for (i = 0; i < 6; i++) {
+        arg = 1;
+        g_pfnCmdArgvHook(&arg);
+        if (!Q_strncasecmp(arg < cmd_argc ? cmd_argv[arg] : g_pszEmptyString, gl_texturemodes[i].name, 99999))
+            break;
+    }
+    if (i == 6) {
+        Con_Printf("bad filter name\n");
+        return;
+    }
+    gl_texture_filter_min = gl_texturemodes[i].minimize;
+    gl_texture_filter = gl_texturemodes[i].maximize;
+    for (i = 0, glt = gltextures; i < numgltextures; i++, glt += 0x54) {
+        if (!*(int *)(glt + 0x10))
+            continue;
+        texnum = *(int *)glt;
+        pal = (texnum >> 16) - 1;
+        texnum &= 0xFFFF;
+        if (gl_nobind_value != 0.0f)
+            texnum = gl_defaulttexnum;
+        currenttexture = texnum;
+        qglBindTexture(0x0DE1, texnum);   /* GL_TEXTURE_2D */
+        if (pal >= 0 && gl_currentpalette != pal && qglColorTableEXT) {
+            gl_currentpalette = pal;
+            qglColorTableEXT(0x81FB, 0x1907, 256, 0x1907, 0x1401, *(void **)(gl_paletteslots + 12 * pal + 8));
+        }
+        qglTexParameterf(0x0DE1, 0x2801, (float)gl_texture_filter_min);   /* GL_TEXTURE_MIN_FILTER */
+        qglTexParameterf(0x0DE1, 0x2800, (float)gl_texture_filter);       /* GL_TEXTURE_MAG_FILTER */
+    }
 }
