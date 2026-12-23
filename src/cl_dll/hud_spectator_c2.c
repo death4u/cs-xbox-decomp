@@ -614,14 +614,14 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
                 else tri->SpriteTexture(dummySprite, 0);
                 tri->Begin(TRI_QUADS);
                 tri->TexCoord2f(0, 0); tri->Vertex3f(x, y, z);
-                tri->TexCoord2f(0, 1); tri->Vertex3f(x + yStep, y, z);
-                tri->TexCoord2f(1, 1); tri->Vertex3f(x + yStep, y + xStep, z);
-                tri->TexCoord2f(1, 0); tri->Vertex3f(x, y + xStep, z);
+                tri->TexCoord2f(0, 1); tri->Vertex3f(x + xStep, y, z);
+                tri->TexCoord2f(1, 1); tri->Vertex3f(x + xStep, y + yStep, z);
+                tri->TexCoord2f(1, 0); tri->Vertex3f(x, y + yStep, z);
                 tri->End();
                 frame++;
-                y += xStep;
+                y += yStep;
             }
-            x += yStep;
+            x += xStep;
         }
     }
 }

@@ -322,7 +322,7 @@ void NetGame_ChangeMap(GameSession *self, int isNewMap, const char *map)
     memset(&launch, 0, sizeof launch);
     if (Launch_HasData()) launch = g_LaunchInfo;
     launch.oldSessionId = self->m_sessionId;
-    strcpy_(g_szNextMap, map);
+    strcpy_(g_szLaunchMap, map);
     Sys_RelaunchGame(&launch);
 }
 

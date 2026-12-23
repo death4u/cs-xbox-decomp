@@ -381,12 +381,12 @@ void LiveHost_Start(void)
     table = UI_FindDialog("SuperLauncher_LiveServerMapList")->table;
     UICell_CopyConstruct(&name, table->rows.begin[table->selection].cells.begin);
     strcpy_(map, CString_Text(name.values.begin));
-    strcpy_(g_szNextMap, map);
+    strcpy_(g_szLaunchMap, map);
     if (strstr(map, "random")) {
         MapCycle_PickRandom("", random);
         strcpy_(map, "random_");
         strcpy_(map + strlen_(map), random);
-        strcpy_(g_szNextMap, random);
+        strcpy_(g_szLaunchMap, random);
     }
     sprintf(command, "+map %s %s", map, all);
     UI_AddMaxPlayers(command);

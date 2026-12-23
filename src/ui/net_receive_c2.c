@@ -561,7 +561,7 @@ void GameSession_OnChangeMap(const MsgChangeMap *change, GameSession *self)
     }
     memset(&launch, 0, sizeof launch);
     if (Launch_HasData()) launch = g_LaunchInfo;
-    Map_NameFromIndex(g_szNextMap, change->map);
+    Map_NameFromIndex(g_szLaunchMap, change->map);
     Sys_RelaunchGame(&launch);
 }
 
