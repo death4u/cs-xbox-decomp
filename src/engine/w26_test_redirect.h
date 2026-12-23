@@ -20,6 +20,8 @@
 #define Cbuf_InsertText w26o_Cbuf_InsertText
 #undef NET_Config
 #define NET_Config w26o_NET_Config
+#undef Cbuf_AddText
+#define Cbuf_AddText w26o_Cbuf_AddText
 #undef Voice_RecordStart
 #define Voice_RecordStart w26o_Voice_RecordStart
 #undef Cmd_AddCommand

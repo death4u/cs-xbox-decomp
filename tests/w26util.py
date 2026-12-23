@@ -35,3 +35,24 @@ def printf_stub(st, u, addr, fmtarg=0, also=()):
     k = st.n
     for a in (addr,) + tuple(also): st.add(a, ['s%d$' % fmtarg], fn=fn, rid=k)
     return st
+def run_str(m, c, rng):
+    """like difftest.run_case, but compares the C string eax points to (functions returning string literals)"""
+    import random
+    from difftest import REG
+    bad = 0
+    for i in range(c.get('n', 200)):
+        seed = rng.random(); res = []
+        for which in ('orig', 'new'):
+            m.reset(); r = random.Random(seed)
+            args = c['args'](r, m.u)
+            addr = c['orig'] if which == 'orig' else m.sym[c['new']]
+            regs = None
+            if which == 'orig' and 'orig_regs' in c:
+                regs = {REG[k]: args[j] for k, j in c['orig_regs'].items()}
+                args = [a for j, a in enumerate(args) if j not in c['orig_regs'].values()]
+            eax = m.call(addr, args, regs)
+            res.append((cstr(m.u, eax) if eax else None, [bytes(m.u.mem_read(a, n)) for a, n, k in c.get('out', [])]))
+        if res[0] != res[1]:
+            bad += 1
+            if bad <= 3: print('  mismatch case %d: %r / %r' % (i, res[0][0], res[1][0]))
+    return bad

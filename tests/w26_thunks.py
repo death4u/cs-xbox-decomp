@@ -27,6 +27,10 @@ T = [
     ('Info_FindLargestKey', 0x065630, ['ecx'], False),
     ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
     ('Info_Print', 0x0659E0, ['ecx'], False),
+    ('Cbuf_AddText', 0x03B970, ['edi'], False),
+    ('Key_Message', 0x065B90, ['eax'], False),
+    ('Key_StringToKeynum', 0x065C70, ['edi'], False),
+    ('Key_KeynumToString', 0x065CD0, ['ecx'], False),
     ('Voice_RecordStart', 0x102250, ['s', 's', 'eax'], False),
 ]
 # plain cdecl originals

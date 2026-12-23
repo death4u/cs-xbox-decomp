@@ -307,6 +307,7 @@ char *strchr(const char *s, int c);
 int build_number(void);                                    /* 01BDE0 */
 int SV_CalcPing(w26_client_t *cl);                         /* 09C900 */
 char *strstr(const char *s, const char *sub);
+int strcmp(const char *a, const char *b);
 w8_size_t strlen(const char *s);
 char *strcpy(char *dst, const char *src);
 int tolower(int c);
@@ -330,4 +331,26 @@ char *Info_FindLargestKey(char *s);                        /* 065630 (ecx = s) *
 void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);   /* 065760 */
 void Info_SetValueForKey(char *s, const char *key, const char *value, int maxsize);       /* 0659B0 (eax = key) */
 void Info_Print(const char *s);                            /* 0659E0 (ecx = s) */
+
+/* ---- keys.c (0x065B90-0x065D20) and the interface registry */
+GLOBAL(int, key_dest_menu);                                /* 551DF0 key_dest (w18's name) */
+#define key_dest key_dest_menu
+GLOBAL(int, chat_bufferlen);                               /* 551DF4 */
+GLOBAL(char, chat_buffer[128]);                            /* 6CA740 */
+GLOBAL(char, message_type[32]);                            /* 378498 ("say" / "say_team") */
+typedef struct { const char *name; int keynum; } w26_keyname_t;
+GLOBAL(w26_keyname_t, keynames[]);                         /* 378138 */
+GLOBAL(char, key_tinystr[2]);                              /* 43EB20 */
+void Cbuf_AddText(const char *text);                       /* 03B970 (edi = text) */
+void Key_Message(int key);                                 /* 065B90 (eax = key) */
+int Key_StringToKeynum(const char *str);                   /* 065C70 (edi = str) */
+const char *Key_KeynumToString(int keynum);                /* 065CD0 (ecx = keynum) */
+typedef void *(*w26_InstantiateInterfaceFn)(void);
+typedef struct w26_InterfaceReg_s {
+    w26_InstantiateInterfaceFn m_CreateFn;
+    const char *m_pName;
+    struct w26_InterfaceReg_s *m_pNext;
+} w26_InterfaceReg;
+GLOBAL(w26_InterfaceReg *, s_pInterfaceRegs);              /* 551DE0 */
+void *CreateInterface(const char *pName, int *pReturnCode);   /* 065B10 */
 #endif
