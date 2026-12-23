@@ -49,7 +49,7 @@ void SND_InitMouth(int entnum, int entchannel);
 void *Cache_Check(cache_user_t *c);
 void Cache_Free(cache_user_t *c);
 void S_Play3D(const char *name, const float *origin, float volume);
-void S_Play2D(const char *name, int unused);
+void S_Play2D(const char *name, int isMusic);
 void S_StopByName(const char *name);
 sfxcache_t *S_StartChannel(const channel_t *channel, const char *name);
 void Q_memset(void *dest, int value, int count);
