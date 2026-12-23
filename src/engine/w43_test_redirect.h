@@ -2,6 +2,12 @@
 #ifdef DECOMP_TEST
 #undef CL_FxBlend
 #define CL_FxBlend w43o_CL_FxBlend
+#undef R_BeamGetEntity
+#define R_BeamGetEntity w43o_R_BeamGetEntity
+#undef R_BeamEntityPosition
+#define R_BeamEntityPosition w43o_R_BeamEntityPosition
+#undef FracNoise
+#define FracNoise w43o_FracNoise
 #undef PVSNode
 #define PVSNode w43o_PVSNode
 #ifndef W43_DEFINES_ScreenTransform
@@ -19,5 +25,29 @@
 #ifndef W43_DEFINES_R_DrawCustomBeams
 #undef R_DrawCustomBeams
 #define R_DrawCustomBeams w43o_R_DrawCustomBeams
+#endif
+#ifndef W43_DEFINES_R_DrawSegs
+#undef R_DrawSegs
+#define R_DrawSegs w43o_R_DrawSegs
+#endif
+#ifndef W43_DEFINES_R_DrawTorus
+#undef R_DrawTorus
+#define R_DrawTorus w43o_R_DrawTorus
+#endif
+#ifndef W43_DEFINES_R_DrawDisk
+#undef R_DrawDisk
+#define R_DrawDisk w43o_R_DrawDisk
+#endif
+#ifndef W43_DEFINES_R_DrawCylinder
+#undef R_DrawCylinder
+#define R_DrawCylinder w43o_R_DrawCylinder
+#endif
+#ifndef W43_DEFINES_R_DrawBeamFollow
+#undef R_DrawBeamFollow
+#define R_DrawBeamFollow w43o_R_DrawBeamFollow
+#endif
+#ifndef W43_DEFINES_R_DrawRing
+#undef R_DrawRing
+#define R_DrawRing w43o_R_DrawRing
 #endif
 #endif

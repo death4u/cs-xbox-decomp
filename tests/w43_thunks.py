@@ -11,10 +11,18 @@ T = [
     ('ScreenTransform', 0x087D20, ['eax', 'ecx'], False),
     ('ScreenToWorld', 0x087DD0, ['eax', 'ecx'], False),
     ('CL_FxBlend', 0x03AF80, ['eax'], False),
+    ('R_BeamGetEntity', 0x087390, ['eax'], False),
+    ('R_BeamEntityPosition', 0x0873D0, ['eax', 'ecx'], False),
+    ('R_DrawSegs', 0x087EA0, ['edi', 's', 's', 's', 's', 's', 's', 's'], False),
+    ('R_DrawTorus', 0x0884B0, ['ebx', 's', 's', 's', 's', 's', 's'], False),
+    ('R_DrawDisk', 0x0887D0, ['esi', 'ecx', 's', 's', 'eax'], False),
+    ('R_DrawCylinder', 0x088950, ['esi', 's', 's', 's', 's', 's'], False),
+    ('R_DrawBeamFollow', 0x088B00, ['edi'], False),
+    ('R_DrawRing', 0x088F70, ['ecx', 'eax', 's', 's', 's', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w43.ld as w43o_NAME)
-CDECL = {'PVSNode': 0x0779E0, 'R_DrawBeam': 0x0896E0, 'R_DrawCustomBeams': 0x0871D0}
-FORCE = ['ScreenTransform', 'ScreenToWorld', 'R_DrawBeam', 'R_DrawCustomBeams']
+CDECL = {'FracNoise': 0x087CB0, 'PVSNode': 0x0779E0, 'R_DrawBeam': 0x0896E0, 'R_DrawCustomBeams': 0x0871D0}
+FORCE = ['ScreenTransform', 'ScreenToWorld', 'R_DrawBeam', 'R_DrawCustomBeams', 'R_DrawSegs', 'R_DrawTorus', 'R_DrawDisk', 'R_DrawCylinder', 'R_DrawBeamFollow', 'R_DrawRing']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w43.c', 'w') as f:

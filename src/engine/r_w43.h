@@ -2,8 +2,8 @@
  * gl_draw and gl_rmain leftovers.  Builds on r_w42.h. */
 #ifndef R_W43_H
 #define R_W43_H
-#include "r_w42.h"
 #include "w43_test_redirect.h"
+#include "r_w42.h"
 
 /* the engine's triangle API (gTriAPI 3713F8, declared by r_w25.h with only its first members) */
 typedef struct {
@@ -65,7 +65,29 @@ GLOBAL(int, r_shadowSpriteFrame);         /* 551ED4: never written (0) */
 GLOBAL(int, r_shadowRenderMode);          /* 378AB0: kRenderTransAlpha */
 GLOBAL(float, r_shadowColor[4]);          /* 378AB4: 0, 0, 0, 1 */
 
+GLOBAL(float, rgNoise[129]);              /* 6A82C0: the beam noise (NOISE_DIVISIONS + 1) */
+#define NOISE_DIVISIONS 128
+GLOBAL(cvar_t, egon_amplitude);           /* 372094: sparks along sine-noise beams (0.5) */
+xreal Length(const float *v);             /* 1BA770 (eax = v; pm_math_w2.c) */
+#define TE_BEAMPOINTS 0
+#define TE_BEAMTORUS 19
+#define TE_BEAMDISK 20
+#define TE_BEAMCYLINDER 21
+#define TE_BEAMFOLLOW 22
+#define TE_BEAMRING 24
+
 /* ---- this module ---- */
+void R_DrawSegs(const float *source, const float *delta, float width, float scale, float freq, float speed, int segments,
+                int flags);                                  /* 087EA0 (edi = source) */
+void R_DrawTorus(const float *source, const float *delta, float width, float scale, float freq, float speed,
+                 int segments);                              /* 0884B0 (ebx = source) */
+void R_DrawDisk(const float *source, const float *delta, float freq, float speed, int segments);
+                                                             /* 0887D0 (esi = source, ecx = delta, eax = segments) */
+void R_DrawCylinder(const float *source, const float *delta, float width, float freq, float speed, int segments);
+                                                             /* 088950 (esi = source) */
+void R_DrawBeamFollow(BEAM *pbeam);                          /* 088B00 (edi = pbeam) */
+void R_DrawRing(const float *source, const float *delta, float width, float scale, float freq, float speed,
+                int segments);                               /* 088F70 (ecx = source, eax = delta) */
 void R_DrawShadowQuad(const float *p1, const float *p2, const float *p3, const float *p4, int modelindex);   /* 089600 (eax = modelindex) */
 void R_DrawBeam(BEAM *pbeam, float frametime);   /* 0896E0 */
 void R_DrawCustomBeams(float frametime);         /* 0871D0 */
