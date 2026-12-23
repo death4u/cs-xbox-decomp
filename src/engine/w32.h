@@ -119,6 +119,18 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+GLOBAL(int, info_writevars_index);                         /* 43E100 (Info_WriteVars' value buffer index) */
+typedef struct { int down[2]; int state; } w32_kbutton_t;
+typedef w32_kbutton_t *(*w32_findkey_t)(const char *name);
+GLOBAL(w32_findkey_t, g_pfnClientFindKey);                 /* 7D6CE4 (the client DLL's KB_Find) */
+void Info_WriteVars(w20_FileHandle_t fp);                  /* 05BF00 (edi = fp) */
+void Host_WriteConfiguration(void);                        /* 05BFF0 */
+void Host_WriteCustomConfig(void);                         /* 05C1D0 */
+int Key_CountBindings(void);                               /* 0661A0 */
+void Key_WriteBindings(w20_FileHandle_t f);                /* 0661F0 (edi = f) */
+void Cvar_WriteVariables(void *f);                         /* 0426C0 (edi = f) */
+void FS_FPrintf(void *f, const char *fmt, ...);            /* 0468A0 */
+int _chmod(const char *path, int mode);                    /* 22D3F3 */
 void Host_BGetMod_f(void);                                 /* 064A50 */
 GLOBAL(int, net_old_config);                               /* 448ABC */
 GLOBAL(int, net_first_config);                             /* 378854 */

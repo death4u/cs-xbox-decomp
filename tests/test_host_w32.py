@@ -323,3 +323,34 @@ def _bgetmod(r, u):
     wr(u, 0x551D80, 'I', m if k else 0)
     return []
 CASES.append(dict(orig=0x064A50, new='Host_BGetMod_f', args=_bgetmod, out=[PBUF_OUT, (0x448ABC, 4, 'bytes'), (0x378854, 4, 'bytes'), (0x551E6C, 4, 'bytes'), logout(0x10)], n=60))
+# ---- config files
+def _infowv(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x0468A0, fmtarg=1)
+    st.add(0x041F20, ['s0$'], fn=lambda uc, rg, esp: 0x1234 if cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]) == b'name' else 0)
+    u.mem_write(0x785148, r.choice([b'\\name\\bob\\rate\\2500\\*sid\\5\0', b'name\\x\\k\\\0', b'\\a\0', b'\0', b'\\a\\b\\c\0', b'\\\\\\x\0']))
+    wr(u, 0x43E100, 'i', r.randrange(-3, 5))
+    return [0x777]
+CASES.append(dict(orig=0x05BF00, new='Info_WriteVars', args=_infowv, orig_regs={'edi': 0}, out=[PBUF_OUT, (0x43E100, 4, 'bytes'), logout(8)], n=60))
+def cfgstubs(r, u, st, s):
+    printf_stub(st, u, 0x040790)
+    fs = SCRATCH + 0x3000; wr(u, fs, 'I', fs + 0x10)
+    for k in range(0x30): wr(u, fs + 0x10 + 4 * k, 'I', fake(16 + k))
+    opens = [r.choice([0, 0x55, 0x55]), r.choice([0, 0x66])]
+    st.add(fake(16 + 0x2C // 4), ['ecx', 's0$', 's1$', 's2'], retn=12, fn=lambda uc, rg, esp: opens.pop(0) if opens else 0)
+    st.add(fake(16 + 0x30 // 4), ['ecx', 's0'], retn=4)
+    st.add(fake(16 + 0x7C // 4), ['ecx', 's0$', 's2'], retn=12, fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 8, 4))[0], b'Z:\\config.cfg\0'))
+    wr(u, 0x438C28, 'I', fs)
+    st.add(0x22D3F3, ['s0$', 's1']).add(0x0661A0, [], eax=r.choice([0, 1, 5, 5])).add(0x0661F0, ['edi']).add(0x0426C0, ['edi'])
+    k = st.n; st.add(0x05BF00, ['edi'], rid=k).add(sym('Info_WriteVars'), ['s0'], rid=k)
+    printf_stub(st, u, 0x0468A0, fmtarg=1)
+    kb = SCRATCH + 0x6000; wr(u, kb, 'iii', 0, 0, r.choice([0, 1, 3])); wr(u, kb + 0x10, 'iii', 0, 0, r.choice([0, 1]))
+    names = {b'in_mlook': r.choice([0, kb]), b'in_jlook': r.choice([0, kb + 0x10])}
+    st.add(fake(8), ['s0$'], fn=lambda uc, rg, esp: names.get(cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]), 0))
+    wr(u, 0x7D6CE4, 'I', r.choice([0, fake(8), fake(8)]))
+    wr(u, 0x551D7C, 'i', r.choice([0, 1, 1, 1])); wr(u, 0x7812E0, 'i', r.choice([0, 1, 1])); wr(u, 0x377DCC, 'f', r.choice([0.0, 1.0]))
+def _wcfg(r, u):
+    s = Strs(u); st = W8Stubs(u); cfgstubs(r, u, st, s)
+    wr(u, 0x5518E0, 'I', s.add(r.choice(['mycfg', 'config', 'Server', '../x', 'autoexec2', 'listenserver', 'a' * 250])))
+    return []
+CASES.append(dict(orig=0x05BFF0, new='Host_WriteConfiguration', args=_wcfg, out=[PBUF_OUT, logout(0x20)], n=150))
+CASES.append(dict(orig=0x05C1D0, new='Host_WriteCustomConfig', args=_wcfg, out=[PBUF_OUT, logout(0x20)], n=150))

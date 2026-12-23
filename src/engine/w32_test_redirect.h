@@ -27,7 +27,11 @@
 #undef Host_Status_Printf
 #undef Host_Status_f
 #undef Host_UpdateStats
+#undef Host_WriteConfigBody_w32
+#undef Host_WriteConfiguration
+#undef Host_WriteCustomConfig
 #undef Host_WriteReleaseMap
+#undef Info_WriteVars
 #undef Map_IndexForName
 #undef Map_NameForIndex
 #undef Map_PickRandom
@@ -83,6 +87,10 @@
 #define eng_COM_Parse w32o_eng_COM_Parse
 #undef NET_SendPacket
 #define NET_SendPacket w32o_NET_SendPacket
+#undef Key_WriteBindings
+#define Key_WriteBindings w32o_Key_WriteBindings
+#undef Cvar_WriteVariables
+#define Cvar_WriteVariables w32o_Cvar_WriteVariables
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString
@@ -135,6 +143,10 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef Key_CountBindings
+#define Key_CountBindings w32o_Key_CountBindings
+#undef _chmod
+#define _chmod w32o__chmod
 #undef NET_OpenIP
 #define NET_OpenIP w32o_NET_OpenIP
 #undef NET_GetLocalAddress

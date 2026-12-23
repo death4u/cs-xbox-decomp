@@ -426,3 +426,117 @@ timed:
     }
     Host_Status_Printf(conprint, log, "%i users\n", nClients);
 }
+
+/* 05BF00: Info_WriteVars - "setinfo" lines for the userinfo keys that are no cvars */
+void Info_WriteVars(w20_FileHandle_t fp)
+{
+    char pkey[512];
+    char value[4][512];
+    const char *s;
+    char *o;
+    info_writevars_index = (info_writevars_index + 1) % 4;
+    s = cls_userinfo;
+    if (*s == '\\')
+        s++;
+    for (;;) {
+        o = pkey;
+        while (*s != '\\') {
+            if (!*s)
+                return;
+            *o++ = *s++;
+        }
+        *o = 0;
+        s++;
+        o = value[info_writevars_index];
+        while (*s != '\\' && *s)
+            *o++ = *s++;
+        *o = 0;
+        if (!Cvar_FindVar(pkey) && pkey[0] != '*')
+            FS_FPrintf((void *)fp, "setinfo \"%s\" \"%s\"\n", pkey, value[info_writevars_index]);
+        if (!*s)
+            return;
+        s++;
+    }
+}
+
+#define FS_GetLocalPath_w32(name, buf, size) \
+    ((void (W8_THISCALL *)(w26_IFileSystem *, const char *, char *, int))((void **)W26_FS->vtbl)[0x7C / 4])(W26_FS, name, buf, size)
+
+/* the end of Host_WriteConfiguration / Host_WriteCustomConfig: bindings, cvars, userinfo, mouse look state */
+static void Host_WriteConfigBody_w32(w20_FileHandle_t f)
+{
+    w32_kbutton_t *ml, *jl;
+    FS_FPrintf((void *)f, "unbindall\n");
+    Key_WriteBindings(f);
+    Cvar_WriteVariables((void *)f);
+    Info_WriteVars(f);
+    if (g_pfnClientFindKey) {
+        ml = g_pfnClientFindKey("in_mlook");
+        jl = g_pfnClientFindKey ? g_pfnClientFindKey("in_jlook") : NULL;
+    } else
+        ml = jl = NULL;
+    if (ml && (ml->state & 1))
+        FS_FPrintf((void *)f, "+mlook\n");
+    if (jl && (jl->state & 1))
+        FS_FPrintf((void *)f, "+jlook\n");
+    FS26(Close, f);
+}
+
+/* 05BFF0: Host_WriteConfiguration - config.cfg (made writable first in developer mode) */
+void Host_WriteConfiguration(void)
+{
+    char szFileName[260];
+    w20_FileHandle_t f;
+    qboolean bSetFileToReadOnly = 0;
+    if (!host_initialized || !cls_state)
+        return;
+    if (Key_CountBindings() <= 1) {
+        Con_Printf("skipping config.cfg output, no keys bound\n");
+        return;
+    }
+    f = FS26(Open, "config.cfg", "w", NULL);
+    if (!f) {
+        if (developer.value != 0.0f) {
+            FS_GetLocalPath_w32("config.cfg", szFileName, sizeof szFileName);
+            _chmod(szFileName, 0x180);   /* S_IREAD | S_IWRITE */
+            f = FS26(Open, "config.cfg", "w", NULL);
+            bSetFileToReadOnly = 1;
+        }
+        if (!f) {
+            Con_Printf("Couldn't write config.cfg.\n");
+            return;
+        }
+    }
+    Host_WriteConfigBody_w32(f);
+    if (bSetFileToReadOnly) {
+        FS_GetLocalPath_w32("config.cfg", szFileName, sizeof szFileName);
+        _chmod(szFileName, 0x100);   /* S_IREAD */
+    }
+}
+
+/* 05C1D0: Host_WriteCustomConfig - "writecfg <name>": <name>.cfg (not over config / autoexec / listenserver / server) */
+void Host_WriteCustomConfig(void)
+{
+    char configname[261];
+    w20_FileHandle_t f;
+    Q_snprintf(configname, 257, "%s", cmd_args);
+    if (strstr(configname, "..") || !Q_strncasecmp("config", configname, 99999) || !Q_strncasecmp("autoexec", configname, 99999)
+        || !Q_strncasecmp("listenserver", configname, 99999) || !Q_strncasecmp("server", configname, 99999)) {
+        Con_Printf("skipping writecfg output, invalid filename given\n");
+        return;
+    }
+    if (!host_initialized || !cls_state)
+        return;
+    if (Key_CountBindings() <= 1) {
+        Con_Printf("skipping config.cfg output, no keys bound\n");
+        return;
+    }
+    Q_strcat(configname, ".cfg");
+    f = FS26(Open, configname, "w", NULL);
+    if (!f) {
+        Con_Printf("Couldn't write %s.\n", configname);
+        return;
+    }
+    Host_WriteConfigBody_w32(f);
+    Con_Printf("%s successfully created!\n", configname);
+}
