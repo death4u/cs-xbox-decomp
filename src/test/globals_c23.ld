@@ -459,3 +459,5 @@ PROVIDE(CGrenade_m_SaveData = 0x37FBF8);
 PROVIDE(g_sModelIndexC4Glow = 0x5283C0);
 PROVIDE(m_usC4Explosion = 0x5425F4);
 PROVIDE(m_usExplosion = 0x5425F8);
+PROVIDE(CFuncRotating_m_SaveData = 0x37FCE8);
+PROVIDE(CPendulum_m_SaveData = 0x37FD38);

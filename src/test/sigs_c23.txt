@@ -539,7 +539,7 @@
 136B90 W_Precache v c
 140FB0 ClientPrecache v c
 # --- buying on the Xbox
-15AF50 BuyErrorMessage v c s:p:pPlayer s:s:fmt
+15AF50 BuyErrorMessage v c s:p:pPlayer s:s:fmt ...
 15AFE0 DropWeaponOfSlot v c ecx:p:pPlayer eax:i:slot
 15B030 BuyArmor v c eax:p:pPlayer s:p:item
 15B240 BuyListItem v c eax:p:pPlayer s:p:item
@@ -586,3 +586,51 @@
 15E900 CGrenade_Save i r ecx:p:self s:p:save
 15E930 CGrenade_Restore i r ecx:p:self s:p:restore
 15E980 GetClassPtr_CWeaponEffectsPoint p c eax:p:pev
+# --- bmodels.cpp
+15E9D0 VecBModelOrigin p c ecx:p:pev eax:o:result
+15EA30 func_wall v c s:p:pev
+15EA40 CFuncWall_Spawn v r ecx:p:self
+15EAC0 CFuncWall_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15EB10 func_wall_toggle v c s:p:pev
+15EB20 CFuncWallToggle_Spawn v r ecx:p:self
+15EB70 CFuncWallToggle_TurnOff v c ecx:p:self
+15EBB0 CFuncWallToggle_TurnOn v c eax:p:self
+15EBF0 CFuncWallToggle_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15EC40 func_conveyor v c s:p:pev
+15EC50 CFuncConveyor_Spawn v r ecx:p:self
+15ECD0 CFuncConveyor_UpdateSpeed v r esi:p:self s:f:speed
+15ED40 CFuncConveyor_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15ED70 func_illusionary v c s:p:pev
+15ED80 CFuncIllusionary_KeyValue v r ecx:p:self s:p:pkvd
+15EDE0 CFuncIllusionary_Spawn v r ecx:p:self
+15EE40 func_monsterclip v c s:p:pev
+15EE50 CFuncMonsterClip_Spawn v r ecx:p:self
+15EEA0 CFuncRotating_Save i r ecx:p:self s:p:save
+15EF00 CFuncRotating_Restore i r ecx:p:self s:p:restore
+15EF30 func_rotating v c s:p:pev
+15EF40 CFuncRotating_KeyValue v r ecx:p:self s:p:pkvd
+15F0A0 CFuncRotating_Spawn v r ecx:p:self
+15F2F0 CFuncRotating_Precache v r ecx:p:self
+15F4F0 CFuncRotating_HurtTouch v r ecx:p:self s:p:pOther
+15F5F0 CFuncRotating_RampPitchVol v c eax:p:self
+15F6E0 CFuncRotating_SpinUp v r ecx:p:self
+15F880 CFuncRotating_SpinDown v r ecx:p:self
+15FA50 CFuncRotating_Rotate v r ecx:p:self
+15FA70 CFuncRotating_RotatingUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15FBC0 CFuncRotating_Blocked v r ecx:p:self s:p:pOther
+15FBE0 func_pendulum v c s:p:pev
+15FBF0 CPendulum_Save i r ecx:p:self s:p:save
+15FC50 CPendulum_Restore i r ecx:p:self s:p:restore
+15FC80 CPendulum_KeyValue v r ecx:p:self s:p:pkvd
+15FD10 CPendulum_Spawn v r ecx:p:self
+15FED0 CPendulum_PendulumUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15FFE0 CPendulum_Stop v r ecx:p:self
+160040 CPendulum_Swing v r ecx:p:self
+160320 CPendulum_RopeTouch v r ecx:p:self s:p:pOther
+1603A0 GetClassPtr_CFuncWall p c eax:p:pev
+1603F0 GetClassPtr_CFuncWallToggle p c eax:p:pev
+160440 GetClassPtr_CFuncConveyor p c eax:p:pev
+160490 GetClassPtr_CFuncIllusionary p c eax:p:pev
+1604E0 GetClassPtr_CFuncMonsterClip p c eax:p:pev
+160530 GetClassPtr_CFuncRotating p c eax:p:pev
+160580 GetClassPtr_CPendulum p c eax:p:pev
