@@ -63,3 +63,9 @@ few functions: keep going until your context is nearly used up. Then finish with
   See tests/w6_thunks.py. A cdecl original needs only `<tag>o_NAME = 0xADDR;` in your globals .ld.
 - Never give one global two names/addresses across .ld files; grep src/test/*.ld before adding one.
 - Declaration comments must not look like definition headers: use `/* ADDR (note) */`, not `/* ADDR: Name */`.
+- Float constants under -fexcess-precision=standard: `(1.0f/360)`, `(M_PI/360.0)`, `(1/M_PI)` fold at long-double
+  precision and no longer equal the original's float/double constant. Cast the folded value: `(float)(1.0f/360)`.
+- Before adding any name to a .ld file, grep every src/test/*.ld for it (tools/ld_clash.py): a second definition of a
+  name is silently ignored, and your test then reads someone else's address.
+- Register arguments: when you call an original that takes arguments in registers, declare ALL of them (disassemble the
+  call sites: `tools/disasm.py`); a C prototype with fewer arguments links fine and reads garbage on the Vita.

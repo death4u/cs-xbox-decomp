@@ -83,7 +83,7 @@ def _up32(r, u):
     w, h = r.choice([(8, 8), (4, 2), (16, 4), (1, 1)]); sw, sh = r.choice([(0, 0), (w, h), (w, h), (w * 2, h), (w // 2 or 1, h), (w, 0)])
     def scaled(uc, regs, esp):
         a, b = _st.unpack('<II', uc.mem_read(esp + 4, 8)); uc.mem_write(a, _st.pack('<i', sw)); uc.mem_write(b, _st.pack('<i', sh))
-    s.add(0x047990, ['eax', 'ebx'], fn=scaled); s.add(0x047FD0, ['s0', 's1', 's2', 's3'])
+    s.add(0x047990, ['eax', 'ebx'], fn=scaled); s.add(0x047FD0, ['s0', 's1', 's2', 's3', 'edx', 'edi'])
     s.add(0x047AE0, ['s0', 's1', 's2', 's3', 's4', 's5']); s.add(0x047CB0, ['s0', 's1', 's2', 's3', 's4', 's5']); s.add(0x047E90, ['s0', 'ecx', 'eax'])
     f = SCRATCH + 0xA0200; s.add(f, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's8*16'], retn=36); s.add(f + 0x10, ['s0', 's1', 's2'], retn=12)
     wr(u, 0x6A882C, 'II', f, 0); wr(u, 0x6A8F30, 'I', f + 0x10)
