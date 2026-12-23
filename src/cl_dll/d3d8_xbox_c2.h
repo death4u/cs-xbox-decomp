@@ -52,6 +52,8 @@ void *XMemAlloc(unsigned size, int attributes); void XMemFree(void *memory, int 
 /* memory shared with the GPU: the resource holds the physical address, the CPU uses the mapping at 80000000 */
 #define PHYSICAL_ADDRESS(p) ((DWORD)(p) & 0x0FFFFFFF)
 #define CPU_ADDRESS(a) ((void *)((a) | 0x80000000))
+#include "inline_d3d.h"
+#define DEVICE_TRANSFORM(ts) ((float (*)[4])D3DDevice_TransformPtr_X(ts))   /* the device's transform, in place */
 enum { XALLOC_D3D = 0x24800000, XALLOC_D3D_ZEROED = 0x64800000, XALLOC_D3D_CONTIGUOUS = (int)0xB2800000 };
 
 /* the emulated OpenGL and the multitexture helpers of the engine (glquake's gl_draw.c, gl_rsurf.c) */
@@ -83,7 +85,7 @@ void XGL_GetTexCoordScale(int *width, int *height);  /* of the bound texture: 1,
 /* constant registers as D3D numbers them: -96 .. 95 */
 static inline void SetVertexShaderConstant(int reg, const void *data, int vectors)
 {
-    if (!(D3D__Device.m_Flags & D3DFLAG_PUREDEVICE))
+    if (!(D3D_GetDeviceFlags_X() & D3DFLAG_PUREDEVICE))
         memcpy(D3D__VertexShaderConstants[reg + 96], data, vectors * sizeof(vec4_t));
     D3DDevice_SetVertexShaderConstantNotInline(reg + 96, data, vectors * 4);
 }
@@ -116,31 +118,15 @@ static inline D3DIndexBuffer *CreateIndexBuffer(unsigned size)
 }
 
 /* IDirect3DVertexBuffer8::Lock: drop the GPU's vertex cache, wait until the GPU is done with the buffer */
-static inline void *VertexBuffer_Lock(D3DVertexBuffer *vb)
-{
-    D3DDevice *device = D3D__pDevice;
-    DWORD *put = device->m_pPut;
-    if (put >= device->m_pThreshold)
-        put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-    put[0] = 0x41710;                        /* NV097_BREAK_VERTEX_BUFFER_CACHE, one argument */
-    put[1] = 0;
-    device->m_pPut = put + 2;
-    if (D3D__pDevice) {
-        if (vb->Common & D3DCOMMON_INTREFCOUNT_MASK)
-            D3D_BlockOnTime(D3D__pDevice->m_CpuTime, 2);
-        else if (vb->Lock)
-            D3D_BlockOnTime(vb->Lock, 0x10);
-    }
-    return CPU_ADDRESS(vb->Data);
-}
+static inline void *VertexBuffer_Lock(D3DVertexBuffer *vb) { return D3DVertexBuffer_Lock_X(&vb->Common); }
 
 /* modelview-projection matrix of the emulated OpenGL, transposed: one constant register per output coordinate */
 static inline void TransposedWorldViewProjection(D3DMATRIX out)
 {
     D3DMATRIX viewProjection, transform;
     int i, j;
-    D3DXMatrixMultiply(viewProjection, D3D__pDevice->m_Transform[D3DTS_VIEW], D3D__pDevice->m_Transform[D3DTS_PROJECTION]);
-    D3DXMatrixMultiply(transform, D3D__pDevice->m_Transform[D3DTS_WORLD], viewProjection);
+    D3DXMatrixMultiply(viewProjection, DEVICE_TRANSFORM(D3DTS_VIEW), DEVICE_TRANSFORM(D3DTS_PROJECTION));
+    D3DXMatrixMultiply(transform, DEVICE_TRANSFORM(D3DTS_WORLD), viewProjection);
     for (i = 0; i < 4; i++)
         for (j = 0; j < 4; j++)
             out[i][j] = transform[j][i];

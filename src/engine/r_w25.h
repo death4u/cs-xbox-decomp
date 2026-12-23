@@ -57,7 +57,8 @@ GLOBAL(int, cnttextures[2]);                /* 372A28 */
 typedef void (QGLAPI *qglSelectTextureSGIS_t)(int target);
 GLOBAL(qglSelectTextureSGIS_t, qglSelectTextureSGIS);   /* 5519AC */
 GLOBAL(byte, g_553ED8[1]);                 /* 553ED8: the sound manager (S_ExtraUpdate) */
-GLOBAL(int, D3D__RenderState_ZWRITEENABLE); /* 3170F8: the D3D library's shadow of D3DRS_ZWRITEENABLE */
+extern unsigned int D3D__RenderState[];      /* 316FF8: the D3D library's render states (inline_d3d.h) */
+#define D3D__RenderState_ZWRITEENABLE D3D__RenderState[64]   /* 3170F8: D3DRS_ZWRITEENABLE */
 GLOBAL(int, c_brush_polys);                 /* 6E8824 */
 GLOBAL(double, cl_oldtime);                 /* 74A298 */
 GLOBAL(model_t *, r_worldentity_model);     /* 6E872C: r_worldentity.model */

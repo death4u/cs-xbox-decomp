@@ -5,6 +5,7 @@
 #define W28_DEFINES_DrawGLPolyScroll
 #define W28_DEFINES_DrawGLSolidPoly
 #include "r_w28.h"
+#include "inline_d3d.h"
 
 double fmod(double x, double y);
 
@@ -67,11 +68,7 @@ void GL_EnableMultitexture(void)
  * xgl_useTextureStages */
 void R_SetBrushPixelShader(int detail)
 {
-    byte *device = D3D__pDevice;
-    *(int *)(device + 0x928) = 0;
-    *(int *)(device + 0x924) = 1;
-    *(void **)(device + 0x92C) = detail ? g_psBrushDetail : g_psBrush;
-    D3DDevice_SetPixelShader(device + 0x924);
+    D3DDevice_SetPixelShaderProgram_X(detail ? g_psBrushDetail : g_psBrush);
     xgl_useTextureStages = 0;
 }
 

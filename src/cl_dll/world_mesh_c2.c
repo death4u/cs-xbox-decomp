@@ -206,11 +206,7 @@ static void *GetDetailTexture(int texture, float *scaleS, float *scaleT)
 
 static void SetPixelShaderProgram(const D3DPIXELSHADERDEF *def)
 {
-    D3DPixelShader *shader = DEVICE_PIXELSHADER(D3D__pDevice);
-    shader->def = def;
-    shader->_x4 = 0;
-    shader->refCount = 1;
-    D3DDevice_SetPixelShader(shader);
+    D3DDevice_SetPixelShaderProgram_X(def);
 }
 
 /* the constants that turn the packed components back: centre + component * scale */
@@ -356,9 +352,9 @@ void WorldMesh_Draw(void)
     D3DMATRIX world, view, projection, viewProjection, transform, transposed;
     int i, j;
     SetDefaultRenderStates();
-    memcpy(world, D3D__pDevice->m_Transform[D3DTS_WORLD], sizeof(D3DMATRIX));
-    memcpy(view, D3D__pDevice->m_Transform[D3DTS_VIEW], sizeof(D3DMATRIX));
-    memcpy(projection, D3D__pDevice->m_Transform[D3DTS_PROJECTION], sizeof(D3DMATRIX));
+    memcpy(world, DEVICE_TRANSFORM(D3DTS_WORLD), sizeof(D3DMATRIX));
+    memcpy(view, DEVICE_TRANSFORM(D3DTS_VIEW), sizeof(D3DMATRIX));
+    memcpy(projection, DEVICE_TRANSFORM(D3DTS_PROJECTION), sizeof(D3DMATRIX));
     D3DXMatrixMultiply(viewProjection, view, projection);
     D3DXMatrixMultiply(transform, world, viewProjection);
     D3DDevice_SetShaderConstantMode(D3DSCM_192CONSTANTS);

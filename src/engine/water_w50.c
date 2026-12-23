@@ -1,5 +1,6 @@
 /* water_w50.c - NewWater.cpp (agent w50): the shaded water surfaces and the XDK state-block code around them */
 #include "water_w50.h"
+#include "inline_d3d.h"
 
 /* the XDK's inline D3DDevice_SetRenderState */
 void D3D_ApplyRenderState(int state, DWORD value)
@@ -11,9 +12,7 @@ void D3D_ApplyRenderState(int state, DWORD value)
         D3D__DirtyFlags |= D3D__DirtyFlagsRenderState[state - D3DRS_SIMPLE_MAX];
         D3D__RenderState[state] = value;
     } else if (state == D3DRS_PSTEXTUREMODES) {
-        D3D__DirtyFlags |= D3DDIRTYFLAG_COMBINERS;
-        D3DDEVICE_PSTEXTUREMODES(D3D__pDevice) = value;
-        D3D__RenderState[state] = value;
+        D3DDevice_SetRenderState_PSTextureModes_X(value);
     } else {
         switch (state) {
         case 0x89: D3DDevice_SetRenderState_VertexBlend(value); break;
@@ -49,15 +48,6 @@ void D3D_ApplyRenderState(int state, DWORD value)
     }
 }
 
-/* one NV2A method with one argument into the push buffer */
-static void D3D_PushMethod1(DWORD method, DWORD value)
-{
-    DWORD *put = XGL_PushReserve();
-    put[0] = method;
-    put[1] = value;
-    XGL_PushDone(put + 2);
-}
-
 /* the XDK's inline D3DDevice_SetTextureStageState (border and colour-key colours written straight to the GPU) */
 void D3D_ApplyTextureState(int stage, int type, DWORD value)
 {
@@ -70,11 +60,9 @@ void D3D_ApplyTextureState(int stage, int type, DWORD value)
     } else if (type == D3DTSS_TEXCOORDINDEX) {
         D3DDevice_SetTextureState_TexCoordIndex(stage, value);
     } else if (type == D3DTSS_BORDERCOLOR) {
-        D3D_PushMethod1(NV097_SET_TEXTURE_BORDER_COLOR(stage), value);
-        D3D__TextureState[stage][D3DTSS_BORDERCOLOR] = value;
+        D3DDevice_SetTextureState_BorderColor_X(stage, value);   /* NV097_SET_TEXTURE_BORDER_COLOR */
     } else if (type == D3DTSS_COLORKEYCOLOR) {
-        D3D_PushMethod1(NV097_SET_COLOR_KEY_COLOR(stage), value);
-        D3D__TextureState[stage][D3DTSS_COLORKEYCOLOR] = value;
+        D3DDevice_SetTextureState_ColorKeyColor_X(stage, value);   /* NV097_SET_COLOR_KEY_COLOR */
     } else if (type <= 0x1B)
         D3DDevice_SetTextureState_BumpEnv(stage, type, value);
 }
@@ -82,12 +70,12 @@ void D3D_ApplyTextureState(int stage, int type, DWORD value)
 /* the XDK's inline D3DDevice_GetTexture followed by Release: the texture of a stage without keeping a reference */
 void *D3D_GetTextureNoRef(int stage)
 {
-    DWORD *t = D3DDEVICE_TEXTURE(D3D__pDevice, stage), c;
+    DWORD *t = (DWORD *)D3DDevice_PeekTexture_X(stage), c;
     if (t) {
         if (!(*t & 0xFFFF) && (*t & 0x70000) == 0x50000 && t[5]) D3DResource_AddRef((void *)t[5]);
         (*t)++;
     }
-    t = D3DDEVICE_TEXTURE(D3D__pDevice, stage);
+    t = (DWORD *)D3DDevice_PeekTexture_X(stage);
     if (t) {
         c = *t;
         if ((c & 0xFFFF) == 1) {
@@ -106,11 +94,10 @@ void *D3D_GetTextureNoRef(int stage)
 /* 015400: Water_SaveState - the shaders, the listed render / texture states and the four textures */
 void Water_SaveState(void)
 {
-    void *dev = D3D__pDevice;
     unsigned i, s;
-    water_savedVertexShader = D3DDEVICE_VERTEXSHADER(dev);
+    water_savedVertexShader = D3DDevice_GetVertexShader_X();
     water_vertexShaderSet = 3;
-    water_savedPixelShader = D3DDEVICE_PIXELSHADER(dev);
+    water_savedPixelShader = D3DDevice_GetPixelShader_X();
     water_pixelShaderSet = 4;
     for (i = 0; i < water_numRenderStates; i++)
         water_savedRenderStates[i] = D3D__RenderState[water_renderStates[i]];

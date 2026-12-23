@@ -37,7 +37,7 @@ T = [
     ('Cvar_WriteVariables', 0x0426C0, ['edi'], False),
     ('Hunk_FreeToLowMark', 0x0C8B10, ['eax', 'ecx'], False),
     ('VectorNormalize', 0x1BA870, ['ecx'], False),
-    ('S_SetListener', 0x0C59A0, ['edx', 'ecx', 'eax'], False),
+    ('S_SetListener', 0x0C59A0, ['ecx', 'edx', 'eax'], False),
     ('S_ExtraUpdate', 0x1045B0, ['s'], True),
     ('COM_Log', 0x03FCA0, ['ecx', 's', 's', 's'], False),
     ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),

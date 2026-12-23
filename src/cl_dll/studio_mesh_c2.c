@@ -297,7 +297,7 @@ bool_t StudioMesh_Draw(int bodypart, int model, const studiohdr_t *header)
     if (entry == end || StudioMeshKeyLess(&key, &entry->key))
         return FALSE;
     const studiomesh_t *mesh = &entry->mesh;
-    D3DXMatrixInverse(inverse, NULL, D3D__pDevice->m_Transform[D3DTS_WORLD]);   /* the model view matrix: bones are in world space */
+    D3DXMatrixInverse(inverse, NULL, DEVICE_TRANSFORM(D3DTS_WORLD));   /* the model view matrix: bones are in world space */
     TransposedWorldViewProjection(c.worldViewProjection);
 
     D3DDevice_SetShaderConstantMode(D3DSCM_192CONSTANTS);

@@ -1,5 +1,6 @@
 /* xbfont_c2.c - CXBFont of the Xbox SDK samples (xbfont.cpp), with the changes of the game: see xbfont_c2.h */
 #include "xbfont_c2.h"
+#include "inline_d3d.h"
 #define CONTROL_CHAR '/'
 #define MAX_CODED_TEXT 256
 #define FONT_E_FAIL ((int)0x80004005)
@@ -216,7 +217,7 @@ int CXBFont_CreateFromTexture(CXBFont *self, D3DResource *texture, const void *f
     } else
         return FONT_E_FAIL;
     if (CXBFont_CreateFontShaders() < 0) return FONT_E_FAIL;
-    flags = D3D__pDevice->m_Flags & D3DFLAG_PUREDEVICE;                 /* D3DDevice_GetCreationParameters */
+    flags = D3DDevice_GetFlags_X() & D3DFLAG_PUREDEVICE;                 /* D3DDevice_GetCreationParameters */
     self->m_bSaveState = !flags;                                        /* a pure device cannot tell its states */
     return 0;
 }
