@@ -468,3 +468,135 @@ void Netchan_Transmit(void *vchan, int length, byte *data)
                    chan->incoming_sequence, send_reliable ? 1 : 0, (byte *)chan == cls_netchan ? cl_time : sv_time);
     }
 }
+
+/* a new, empty fragment buffer (inlined Netchan_AllocFragbuf) */
+static inline w18_fragbuf_t *Netchan_AllocFragbufInline(void)
+{
+    w18_fragbuf_t *buf = malloc(sizeof(w18_fragbuf_t));
+    int i;
+    for (i = 0; i < (int)(sizeof(w18_fragbuf_t) / 4); i++)
+        ((int *)buf)[i] = 0;
+    return buf;
+}
+/* appends buf to the waiting set (inlined Netchan_AddFragbufToTail) */
+static inline void Netchan_AddFragbufToTailInline(w18_fragbufwaiting_t *wait, w18_fragbuf_t *buf)
+{
+    w18_fragbuf_t *p;
+    buf->next = 0;
+    wait->fragbufcount++;
+    p = wait->fragbufs;
+    if (!p) {
+        wait->fragbufs = buf;
+        return;
+    }
+    while (p->next)
+        p = p->next;
+    p->next = buf;
+}
+static inline void Netchan_AddWaitToTailInline(w18_fragbufwaiting_t **list, w18_fragbufwaiting_t *wait)
+{
+    w18_fragbufwaiting_t *p = *list;
+    if (!p) {
+        *list = wait;
+        return;
+    }
+    while (p->next)
+        p = p->next;
+    p->next = wait;
+}
+static inline void Netchan_InitFragbufInline(w18_fragbuf_t *buf, int bufferid)
+{
+    buf->frag_message_data = buf->frag_message_buf;
+    buf->frag_message_cursize = 0;
+    buf->next = 0;
+    buf->bufferid = bufferid;
+    buf->frag_message_maxsize = sizeof(buf->frag_message_buf);
+    buf->frag_message_buffername = sz_frag_buffer_allocd;   /* "Frag Buffer Alloc'd" */
+    buf->frag_message_flags &= ~FSB_OVERFLOWED;
+}
+
+/* 06A910: Netchan_CreateFragments_ - cuts msg into fragment buffers of the channel's block size and queues them
+ * as one waiting set on the normal stream */
+void Netchan_CreateFragments_(void *vchan, sizebuf_t *msg)
+{
+    w23_netchan_t *chan = vchan;
+    w18_fragbufwaiting_t *wait;
+    w18_fragbuf_t *buf;
+    int chunksize, remaining, bytes, pos = 0, bufferid = 1;
+    if (!msg->cursize)
+        return;
+    chunksize = chan->pfnNetchan_Blocksize(chan->connection_status);
+    wait = malloc(sizeof(w18_fragbufwaiting_t));
+    wait->next = 0;
+    wait->fragbufcount = 0;
+    wait->fragbufs = 0;
+    remaining = msg->cursize;
+    while (remaining > 0) {
+        bytes = remaining < chunksize ? remaining : chunksize;
+        remaining -= bytes;
+        buf = Netchan_AllocFragbufInline();
+        Netchan_InitFragbufInline(buf, bufferid++);
+        Q_memcpyInline(SZ_GetSpace((sizebuf_t *)&buf->frag_message_buffername, bytes), msg->data + pos, bytes);
+        pos += bytes;
+        Netchan_AddFragbufToTailInline(wait, buf);
+    }
+    Netchan_AddWaitToTailInline(&chan->waitlist[0], wait);
+}
+
+/* 06AA90: Netchan_CreateFragments (esi = chan) - the pending reliable data first, then msg */
+void Netchan_CreateFragments(int server, void *vchan, sizebuf_t *msg)
+{
+    w23_netchan_t *chan = vchan;
+    (void)server;
+    if (chan->message.cursize > 0) {
+        Netchan_CreateFragments_(chan, &chan->message);
+        chan->message.cursize = 0;
+    }
+    Netchan_CreateFragments_(chan, msg);
+}
+
+/* 06AAC0: Netchan_CreateFileFragmentsFromBuffer (eax = size) - queues a file held in memory on the file stream;
+ * the first fragment starts with the file name */
+void Netchan_CreateFileFragmentsFromBuffer(void *vchan, const char *filename, byte *pbuf, int size)
+{
+    w23_netchan_t *chan = vchan;
+    w18_fragbufwaiting_t *wait;
+    w18_fragbuf_t *buf;
+    int chunksize, remaining, send, pos = 0, bufferid = 1, firstfragment = 1, len;
+    byte *src;
+    if (!size)
+        return;
+    chunksize = chan->pfnNetchan_Blocksize(chan->connection_status);
+    wait = malloc(sizeof(w18_fragbufwaiting_t));
+    wait->next = 0;
+    wait->fragbufcount = 0;
+    wait->fragbufs = 0;
+    remaining = size;
+    while (remaining > 0) {
+        send = remaining < chunksize ? remaining : chunksize;
+        buf = Netchan_AllocFragbufInline();
+        Netchan_InitFragbufInline(buf, bufferid++);
+        if (firstfragment) {
+            firstfragment = 0;
+            /* MSG_WriteString */
+            if (!filename) {
+                *(byte *)SZ_GetSpace((sizebuf_t *)&buf->frag_message_buffername, 1) = 0;
+            } else {
+                len = Q_strlenInline(filename) + 1;
+                Q_memcpyInline(SZ_GetSpace((sizebuf_t *)&buf->frag_message_buffername, len), filename, len);
+            }
+            send -= buf->frag_message_cursize;
+        }
+        FRAGBUF_ISBUFFER(buf) = 1;
+        FRAGBUF_ISFILE(buf) = 1;
+        FRAGBUF_FOFFSET(buf) = pos;
+        FRAGBUF_SIZE(buf) = send;
+        src = pbuf + pos;
+        if (src)
+            Q_memcpyInline(SZ_GetSpace((sizebuf_t *)&buf->frag_message_buffername, send), src, send);
+        pos += send;
+        remaining -= send;
+        Netchan_AddFragbufToTailInline(wait, buf);
+    }
+    Netchan_AddWaitToTailInline(&chan->waitlist[FRAG_FILE_STREAM], wait);
+}

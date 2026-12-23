@@ -1,6 +1,6 @@
 import struct
 from difftest import SCRATCH
-from w18util import stub, stubc, clear_trace, TRACEOUT
+from w18util import stub, stubc, clear_trace, TRACEOUT, _flush
 from w5util import patch_printf, PRINTOUT
 I = lambda *v: struct.pack('<%di' % len(v), *v)
 U = lambda *v: struct.pack('<%dI' % len(v), *v)
@@ -240,7 +240,7 @@ def transmit(r, u):
     u.mem_write(0x5EF7C0, I(r.choice([0, 1]))); cvar(u, 0x3797B8, r.choice([0.0, 1.0])); cvar(u, 0x3797CC, r.choice([500.0, 1000.0, 20000.0]))
     cvar(u, 0x378698, r.choice([0.0, 0.0, 1.0, 2.0, 3.0]))
     u.mem_write(PKT, bytes(0x1000))
-    stub(u, 0x06A880, 1, ['eax']); stub(u, 0x06A910, 2, ['s0', 's1'])
+    stub(u, 0x06A880, 1, ['eax']); stubc(u, 0x06A910, 'Netchan_CreateFragments_', 2, ['s0', 's1'])
     stubc(u, 0x069390, 'Netchan_UnlinkFragment', 3, ['edx', 'ecx'], clogs=['s0', 's1'])
     stubc(u, 0x069770, 'Netchan_UpdateFlow', 4, ['s0'])
     stub(u, 0x040240, 5, ['eax', 's1'])
@@ -254,6 +254,42 @@ def transmit(r, u):
     n = r.choice([0, 0, 5, 100, 1500, 4000]); u.mem_write(SCRATCH + 0x8000, bytes(r.randrange(256) for _ in range(min(n, 0x1000))))
     return [chan, n, SCRATCH + 0x8000]
 CASES += [dict(orig=0x0698D0, new='Netchan_Transmit', args=transmit, out=TRACEOUT + PRINTOUT + [(PKT, 0x1000, 'bytes'), (0x7812E8, CHANSZ, 'bytes'), (CLIENTS, 0x5010 * 4, 'bytes'), (CHAN, CHANSZ, 'bytes'), (FB, 0x648 * 4, 'bytes')], n=1500)]
+
+HEAPP = SCRATCH + 0x8FFFC; HEAP = SCRATCH + 0x90000; HEAPSZ = 0x2C000
+def bump_heap(u):
+    # malloc (22D86A) -> a bump allocator at HEAP; free (22C609) -> traced
+    u.mem_write(HEAPP, I(HEAP)); u.mem_write(HEAP, bytes(HEAPSZ))
+    c = b'\xa1' + struct.pack('<I', HEAPP) + b'\x8b\x4c\x24\x04\x01\xc1\x83\xc1\x0f\x83\xe1\xf0\x89\x0d' + struct.pack('<I', HEAPP) + b'\xc3'
+    u.mem_write(FSFN + 0x300, c); jmp(u, 0x22D86A, FSFN + 0x300); _flush(u, 0x22D86A)
+HEAPOUT = [(HEAPP, 4, 'bytes'), (HEAP, HEAPSZ, 'bytes')]
+BLK = FSFN + 0x400
+def frag_chan(r, u):
+    clear_trace(u); bump_heap(u)
+    randchan(r, u, CHAN)
+    stub(u, BLK, 1, ['s0'], [r.choice([128, 512, 1024, 1200, 1300])])
+    u.mem_write(CHAN + 0x54, I(r.randrange(1 << 30), BLK))
+    u.mem_write(CHAN + 0x5C, I(0, 0, CHAN + 0x70, 3990, r.choice([0, 0, 50, 2000])))
+    for i in range(2):
+        n = r.randrange(0, 3); w = NODES + 0x100 * i
+        for j in range(n): u.mem_write(w + 0x20 * j, I(w + 0x20 * (j + 1) if j + 1 < n else 0, 3, 0))
+        u.mem_write(CHAN + 0x1FA4 + 4 * i, I(w if n else 0))
+    u.mem_write(SCRATCH + 0x100, I(0, r.choice([0, 1]), SCRATCH + 0x1000, 4000, r.choice([0, 1, 100, 1200, 3000, 4000])))
+    u.mem_write(SCRATCH + 0x1000, bytes(r.randrange(256) for _ in range(4000)))
+    u.mem_write(CHAN + 0x70, bytes(r.randrange(256) for _ in range(2000)))
+def createfrags_(r, u):
+    frag_chan(r, u); return [CHAN, SCRATCH + 0x100]
+def createfrags(r, u):
+    frag_chan(r, u); return [r.randrange(2), CHAN, SCRATCH + 0x100]
+def filefrags(r, u):
+    frag_chan(r, u)
+    u.mem_write(SCRATCH + 0x200, r.choice([b'maps/de_dust.bsp\0', b'\0', b'x' * 90 + b'\0']))
+    return [CHAN, r.choice([SCRATCH + 0x200] * 5 + [0]), SCRATCH + 0x1000, r.choice([0, 1, 100, 1200, 3000, 4000])]
+FRAGOUT = TRACEOUT + HEAPOUT + [(CHAN + 0x1FA4, 8, 'bytes'), (CHAN + 0x6C, 4, 'bytes'), (NODES, 0x200, 'bytes')]
+CASES += [
+    dict(orig=0x06A910, new='Netchan_CreateFragments_', args=createfrags_, out=FRAGOUT, n=500),
+    dict(orig=0x06AA90, new='Netchan_CreateFragments', args=createfrags, orig_regs={'esi': 1}, out=FRAGOUT, n=500),
+    dict(orig=0x06AAC0, new='Netchan_CreateFileFragmentsFromBuffer', args=filefrags, orig_regs={'eax': 3}, out=FRAGOUT, n=500),
+]
 # W23ONLY=name1,name2: run only these cases
 import os as _os
 if _os.environ.get('W23ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W23ONLY'].split(',')]

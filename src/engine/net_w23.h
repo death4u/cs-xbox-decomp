@@ -150,4 +150,7 @@ void COM_Munge2(byte *data, int len, int seq);   /* 040240 (eax = len) */
 void Netchan_FragSend(void *chan);          /* 06A880 (eax = chan) */
 void Netchan_CreateFragments_(void *chan, sizebuf_t *msg);   /* 06A910 */
 void Netchan_Transmit(void *chan, int length, byte *data);   /* 0698D0 */
+GLOBAL(char, sz_frag_buffer_allocd[20]);   /* 332C10 "Frag Buffer Alloc'd" */
+void Netchan_CreateFragments(int server, void *chan, sizebuf_t *msg);   /* 06AA90 (esi = chan) */
+void Netchan_CreateFileFragmentsFromBuffer(void *chan, const char *filename, byte *pbuf, int size);   /* 06AAC0 (eax = size) */
 #endif

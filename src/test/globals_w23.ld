@@ -13,3 +13,4 @@ g_modfuncs_m_pfnProcessOutgoingNet = 0x43EB40;
 netchan_forcesend = 0x3799CC;
 sv_lan = 0x3797B8;
 sv_lan_rate = 0x3797CC;
+sz_frag_buffer_allocd = 0x332C10;

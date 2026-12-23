@@ -11,9 +11,16 @@
 #undef NetAPI_RemoveRequest
 #undef NetAPI_Status
 #undef NetAPI_StringToAdr
+#undef Netchan_AddFragbufToTailInline
+#undef Netchan_AddWaitToTailInline
+#undef Netchan_AllocFragbufInline
 #undef Netchan_Clear
 #undef Netchan_ClearFragbufsInline
 #undef Netchan_ClearFragments
+#undef Netchan_CreateFileFragmentsFromBuffer
+#undef Netchan_CreateFragments
+#undef Netchan_CreateFragments_
+#undef Netchan_InitFragbufInline
 #undef Netchan_OutOfBand
 #undef Netchan_OutOfBandPrint
 #undef Netchan_Process
@@ -71,6 +78,4 @@
 #define NET_GetLocalAddress w23o_NET_GetLocalAddress
 #undef vsnprintf
 #define vsnprintf w23o_vsnprintf
-#undef Netchan_CreateFragments_
-#define Netchan_CreateFragments_ w23o_Netchan_CreateFragments_
 #endif
