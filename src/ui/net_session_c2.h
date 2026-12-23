@@ -272,7 +272,7 @@ GLOBAL(cvar_t, cv_mp_match_option_preset);       /* 37D768 */
 GLOBAL(cvar_t, cv_mp_friendlyfire);              /* 37D498 */
 
 /* the game that this console has registered with Live (XLiveMatch, liveproc_c2.c); each attribute is 64 bits wide */
-typedef struct { int m_x0, set; long long value; } MatchAttribute;
+typedef struct { int m_x0, set; int64_a4 value; } MatchAttribute;
 enum {
     MATCH_FRIENDLY_FIRE, MATCH_DEDICATED, MATCH_TRACK_STATS, MATCH_MAX_PLAYERS, MATCH_PLAYERS, MATCH_GAME_TYPE, MATCH_TIME_LIMIT, MATCH_MAX_ROUNDS, MATCH_WIN_LIMIT,
     MATCH_ROUND_TIME, MATCH_FREEZE_TIME, MATCH_START_MONEY, MATCH_TIME_LEFT, MATCH_ROUNDS_LEFT, MATCH_SECONDS_LEFT, MATCH_BUY_TIME, MATCH_PLAYER_VOTING, MATCH_HOST_NAME

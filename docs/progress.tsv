@@ -2837,7 +2837,7 @@ addr	name	file
 152960	EMIT_SOUND_DYN	src/dlls/sound_sentence_c2.c
 152A00	EMIT_SOUND_SUIT	src/dlls/sound_sentence_c2.c
 152A70	EMIT_GROUPID_SUIT	src/dlls/sound_sentence_c2.c
-152AE0	memfgets	src/dlls/sound_sentence_c2.c
+152AE0	memfgets_dll	src/dlls/sound_sentence_c2.c
 152B80	TEXTURETYPE_Init	src/dlls/sound_sentence_c2.c
 152D90	TEXTURETYPE_Find	src/dlls/sound_sentence_c2.c
 152DD0	TEXTURETYPE_PlaySound	src/dlls/sound_sentence_c2.c
