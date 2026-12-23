@@ -2,6 +2,7 @@
  * sound and muzzle flash events of its sequence, the attachments and the meshes.  Models with a vertex buffer
  * (cl_dll/studio_mesh_c2.c) do not come here. */
 #include "r_studio_c2.h"
+#include "inline_d3d.h"
 
 /* 0907C0: R_StudioDynamicLight: picks the three entity lights that are strongest at the entity */
 void R_StudioDynamicLight(cl_entity_t *entArgument, alight_t *plight)
@@ -292,47 +293,8 @@ static inline int LightLambert(vec4_t *light, const float *normal, unsigned src)
     return (GammaChannel(src >> 16 & 0xFF, color[0]) << 16) + (GammaChannel(src >> 8 & 0xFF, color[1]) << 8) + GammaChannel(src & 0xFF, color[2]);
 }
 
-/* ---- direct writes to the GPU's push buffer, as D3DDevice_SetVertexData* and D3DDevice_DrawVerticesUP inlined */
-static inline DWORD *PushSpace(D3DDevice *device)
-{
-    if (device->m_pPut < device->m_pThreshold) return device->m_pPut;
-    return D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-}
+/* ---- direct writes to the GPU's push buffer (D3DDevice_SetVertexData* and D3DDevice_DrawVerticesUP inlined): inline_d3d.h */
 static inline DWORD FloatBits(float f) { union { float f; DWORD d; } u; u.f = f; return u.d; }
-#define NV097(method, count) ((count) << 18 | (method))
-enum { NV097_SET_TEXCOORD0_2F = 0x18C8, NV097_SET_DIFFUSE_4UB = 0x194C, NV097_SET_VERTEX4F = 0x1518, NV097_SET_BEGIN_END = 0x17FC, NV097_INLINE_ARRAY = 0x40001818 };
-
-static inline void SetTexCoord(float s, float t)
-{
-    D3DDevice *device = D3D__pDevice;
-    DWORD *put = PushSpace(device);
-    put[2] = FloatBits(t);
-    put[1] = FloatBits(s);
-    put[0] = NV097(NV097_SET_TEXCOORD0_2F, 2);
-    device->m_pPut = put + 3;
-}
-
-static inline void SetDiffuse(DWORD color)
-{
-    D3DDevice *device = D3D__pDevice;
-    DWORD *put = PushSpace(device);
-    put[0] = NV097(NV097_SET_DIFFUSE_4UB, 1);
-    put[1] = (color >> 16 & 0xFF) | (color & 0xFF) << 16 | (color & 0xFF00FF00);     /* ARGB -> ABGR */
-    device->m_pPut = put + 2;
-}
-
-static inline void SetVertex(const float *v)
-{
-    const float x = v[0], y = v[1], z = v[2];
-    D3DDevice *device = D3D__pDevice;
-    DWORD *put = PushSpace(device);
-    put[0] = NV097(NV097_SET_VERTEX4F, 4);
-    put[1] = FloatBits(x);
-    put[2] = FloatBits(y);
-    put[3] = FloatBits(z);
-    put[4] = FloatBits(1.0f);
-    device->m_pPut = put + 5;
-}
 
 /* 091610: R_StudioDrawChromeMesh: vertices already transformed, texture coordinates from the chrome table */
 void R_StudioDrawChromeMesh(const short *cmd, float s, float t, const vec3_t *normals)
@@ -346,9 +308,9 @@ void R_StudioDrawChromeMesh(const short *cmd, float s, float t, const vec3_t *no
             qglBegin(GL_TRIANGLE_STRIP);
         for (; count > 0; count--, cmd += 4) {
             const float ts = (xreal)chrome[cmd[1]][0] * s, tt = (xreal)chrome[cmd[1]][1] * t;
-            SetTexCoord(ts, tt);
-            SetDiffuse((r_blendalpha << 24) + LightLambert(lightpos[cmd[0]], normals[cmd[1]], pvlightvalues[cmd[1]]));
-            SetVertex(pauxverts[cmd[0]]);
+            D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD0, ts, tt);
+            D3DDevice_SetVertexDataColor_X(D3DVSDE_DIFFUSE_X, (r_blendalpha << 24) + LightLambert(lightpos[cmd[0]], normals[cmd[1]], pvlightvalues[cmd[1]]));
+            D3DDevice_SetVertexData4f_X(D3DVSDE_VERTEX, pauxverts[cmd[0]][0], pauxverts[cmd[0]][1], pauxverts[cmd[0]][2], 1.0f);
         }
         qglEnd();
     }
@@ -366,21 +328,10 @@ void R_StudioDrawMesh(const short *cmd, float s, float t, int mirrored, const ve
     qglEnd();
     D3DDevice_SetVertexShader(FVF_MESH);
     while ((strip = *cmd++) != 0) {
-        DWORD *put, size;
-        D3DDevice *device;
+        DWORD *put;
         count = strip < 0 ? -strip : strip;
         D3D_SetStateVB(D3D__pDevice, 0);
-        device = D3D__pDevice;
-        put = device->m_pPut;
-        size = (count * 3 + 3) * 2;          /* words */
-        if (put + size >= device->m_pThreshold + 0x80) {
-            DWORD bytes = size * 4 + 0x204, segment = D3D__PushBufferSegmentSize;
-            put = D3D_MakeRequestedSpace(bytes > segment ? bytes : segment, bytes > segment >> 1 ? bytes : segment >> 1);
-        }
-        put[0] = NV097(NV097_SET_BEGIN_END, 1);
-        put[1] = strip < 0 ? 7 : 6;          /* fan, strip */
-        put[2] = NV097_INLINE_ARRAY + (count * 6 << 18);
-        put += 3;
+        put = D3DDevice_BeginInlineArray_X(strip < 0 ? 7 : 6, count, 6);   /* fan, strip; x y z, colour, s t */
         for (; count > 0; count--, cmd += 4, put += 6) {
             const float (*m)[4] = (const float (*)[4])bonetransform[bone[cmd[0]]];
             if (mirrored) {
@@ -395,9 +346,7 @@ void R_StudioDrawMesh(const short *cmd, float s, float t, int mirrored, const ve
             put[4] = FloatBits((xreal)cmd[2] * s);
             put[5] = FloatBits((xreal)cmd[3] * t);
         }
-        put[0] = NV097(NV097_SET_BEGIN_END, 1);
-        put[1] = 0;
-        D3D__pDevice->m_pPut = put + 2;
+        D3DDevice_EndInlineArray_X(put);
     }
 }
 

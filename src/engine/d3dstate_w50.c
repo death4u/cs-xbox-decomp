@@ -3,6 +3,7 @@
  * the four textures, the vertex shader with its 96 constants and the pixel shader with its 8 constants. */
 #include "water_w50.h"
 #include "stl_w12.h"
+#include "inline_d3d.h"
 void *malloc(unsigned n);
 void free(void *p);
 
@@ -54,7 +55,6 @@ void D3DStateBlock_Capture(d3dstateblock_t *b)
 {
     DWORD *rs = b->renderStates.first;
     unsigned i, s;
-    void *dev;
     for (i = 0; i < d3dsb_numRenderStates; i++)
         rs[i] = D3D__RenderState[d3dsb_renderStates[i]];
     for (i = 0; i < d3dsb_numTextureStates; i++)
@@ -62,14 +62,13 @@ void D3DStateBlock_Capture(d3dstateblock_t *b)
             ((DWORD (*)[4])b->textureStates.first)[i][s] = D3D__TextureState[s][d3dsb_textureStates[i]];
     for (s = 0; s < 4; s++)
         b->textures[s] = D3D_GetTextureNoRef(s);
-    dev = D3D__pDevice;
-    b->vertexShader = D3DDEVICE_VERTEXSHADER(dev);
+    b->vertexShader = D3DDevice_GetVertexShader_X();
     if (b->vertexShader) {
         for (i = 0; i < 96 * 4; i++) ((DWORD *)b->vsConstants)[i] = ((DWORD *)D3D__VertexShaderConstants[96])[i];
         b->hasVSConstants = 1;
     } else
         b->hasVSConstants = 0;
-    b->pixelShader = D3DDEVICE_PIXELSHADER(dev);
+    b->pixelShader = D3DDevice_GetPixelShader_X();
     if (b->pixelShader) {
         D3DDevice_GetPixelShaderConstant(0, b->psConstants, 8);
         b->hasPSConstants = 1;
@@ -97,7 +96,7 @@ void D3DStateBlock_Apply(d3dstateblock_t *b)
     if (b->vertexShader != (DWORD)-1) {
         D3DDevice_SetVertexShader(b->vertexShader);
         if (b->hasVSConstants) {
-            if (!(D3D__DeviceFlags & D3DFLAG_PUREDEVICE))
+            if (!(D3D_GetDeviceFlags_X() & D3DFLAG_PUREDEVICE))
                 for (i = 0; i < 96 * 4; i++) ((DWORD *)D3D__VertexShaderConstants[96])[i] = ((DWORD *)b->vsConstants)[i];
             D3DDevice_SetVertexShaderConstantNotInline(0x60, b->vsConstants, 0x180);
         }

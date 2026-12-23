@@ -59,9 +59,7 @@ void XGL_SetRenderState(int state, DWORD value)
         D3D__DirtyFlags |= D3D__DirtyFlagsRenderState[state - D3DRS_SIMPLE_MAX];
         D3D__RenderState[state] = value;
     } else if (state == D3DRS_PSTEXTUREMODES) {
-        D3DDEVICE_PSTEXTUREMODES(D3D__pDevice) = value;
-        D3D__DirtyFlags |= D3DDIRTYFLAG_COMBINERS;
-        D3D__RenderState[state] = value;
+        D3DDevice_SetRenderState_PSTextureModes_X(value);
     } else {
         switch (state) {
         case 0x89: D3DDevice_SetRenderState_VertexBlend(value); break;
@@ -148,13 +146,7 @@ void XGLAPI glClearColor(float red, float green, float blue, float alpha)
  * alpha 1); remembered in xgl_color */
 void XGLAPI glColor3f(float red, float green, float blue)
 {
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_DIFFUSE_COLOR4F;
-    ((float *)put)[1] = red;
-    ((float *)put)[2] = green;
-    ((float *)put)[3] = blue;
-    ((float *)put)[4] = 1.0f;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_DIFFUSE_X, red, green, blue, 1.0f);
     xgl_color[0] = red;
     xgl_color[1] = green;
     xgl_color[2] = blue;
@@ -164,10 +156,7 @@ void XGLAPI glColor3f(float red, float green, float blue)
 /* 0702D0: glColor3ub - D3D: NV097 SET_VERTEX_DATA4UB diffuse (alpha 255) in the push buffer */
 void XGLAPI glColor3ub(unsigned char red, unsigned char green, unsigned char blue)
 {
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_DIFFUSE_COLOR4UB;
-    put[1] = 0xFF000000u | ((DWORD)blue << 16) | ((DWORD)green << 8) | red;
-    XGL_PushDone(put + 2);
+    D3DDevice_SetVertexData4ub_X(D3DVSDE_DIFFUSE_X, 0xFF000000u | ((DWORD)blue << 16) | ((DWORD)green << 8) | red);
     xgl_color[3] = 1.0f;
     xgl_color[0] = red * XGL_INV255;
     xgl_color[1] = green * XGL_INV255;
@@ -178,10 +167,7 @@ void XGLAPI glColor3ub(unsigned char red, unsigned char green, unsigned char blu
 void XGLAPI glColor3ubv(const unsigned char *v)
 {
     unsigned char r = v[0], g = v[1], b = v[2];
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_DIFFUSE_COLOR4UB;
-    put[1] = 0xFF000000u | ((DWORD)b << 16) | ((DWORD)g << 8) | r;
-    XGL_PushDone(put + 2);
+    D3DDevice_SetVertexData4ub_X(D3DVSDE_DIFFUSE_X, 0xFF000000u | ((DWORD)b << 16) | ((DWORD)g << 8) | r);
     xgl_color[0] = v[0] * XGL_INV255;
     xgl_color[1] = v[1] * XGL_INV255;
     xgl_color[3] = 1.0f;
@@ -211,13 +197,7 @@ void XGLAPI glColor4ubv(const unsigned char *v)
 /* 070550: glColor4f - D3D: NV097 SET_VERTEX_DATA4F diffuse in the push buffer */
 void XGLAPI glColor4f(float red, float green, float blue, float alpha)
 {
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_DIFFUSE_COLOR4F;
-    ((float *)put)[1] = red;
-    ((float *)put)[2] = green;
-    ((float *)put)[3] = blue;
-    ((float *)put)[4] = alpha;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_DIFFUSE_X, red, green, blue, alpha);
     xgl_color[0] = red;
     xgl_color[1] = green;
     xgl_color[2] = blue;
@@ -228,13 +208,7 @@ void XGLAPI glColor4f(float red, float green, float blue, float alpha)
 void XGLAPI glColor4fv(const float *v)
 {
     float r = v[0], g = v[1], b = v[2], a = v[3];
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_DIFFUSE_COLOR4F;
-    ((float *)put)[1] = r;
-    ((float *)put)[2] = g;
-    ((float *)put)[3] = b;
-    ((float *)put)[4] = a;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_DIFFUSE_X, r, g, b, a);
     xgl_color[0] = v[0];
     xgl_color[1] = v[1];
     xgl_color[2] = v[2];
@@ -245,7 +219,7 @@ void XGLAPI glColor4fv(const float *v)
  * MaxZ = ((n + f) - 2) * -1 / (f - n) (as the Xbox layer computes them) */
 void XGLAPI glDepthRange(double zNear, double zFar)
 {
-    w44_D3DVIEWPORT8 vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+    w44_D3DVIEWPORT8 vp = *(w44_D3DVIEWPORT8 *)D3DDevice_ViewportPtr_X();
     xreal sum = zNear + (xreal)zFar, d = zFar - (xreal)zNear;
     vp.MinZ = (float)(sum * -1.0 / d);
     vp.MaxZ = (float)((sum - 2.0) * -1.0 / d);
@@ -287,9 +261,9 @@ void XGLAPI glGetFloatv(int pname, float *params)
     int i;
     const float *src;
     if (pname == GL_MODELVIEW_MATRIX)
-        src = D3DDEVICE_TRANSFORM(D3D__pDevice, D3DTS_WORLD);   /* +DE0 */
+        src = D3DDevice_TransformPtr_X(D3DTS_WORLD);   /* +DE0 */
     else if (pname == GL_PROJECTION_MATRIX)
-        src = D3DDEVICE_TRANSFORM(D3D__pDevice, D3DTS_PROJECTION);   /* +CA0 */
+        src = D3DDevice_TransformPtr_X(D3DTS_PROJECTION);   /* +CA0 */
     else
         return;
     for (i = 0; i < 16; i++)
@@ -343,7 +317,7 @@ void XGLAPI glTranslatef(float x, float y, float z)
  * flipped: the callers pass top-down coordinates) */
 void XGLAPI glViewport(int x, int y, int width, int height)
 {
-    w44_D3DVIEWPORT8 vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+    w44_D3DVIEWPORT8 vp = *(w44_D3DVIEWPORT8 *)D3DDevice_ViewportPtr_X();
     vp.X = x;
     vp.Y = y;
     vp.Width = width;
@@ -355,78 +329,44 @@ void XGLAPI glViewport(int x, int y, int width, int height)
  * SET_VERTEX_DATA2F slot 9 + stage); stages above 0 take it times 128 (their textures are linear: texel coordinates) */
 void XGLAPI glTexCoord2f(float s, float t)
 {
-    DWORD *put;
     int stage = xgl_activeTexture;
     if (stage) {
-        put = XGL_PushReserve();
-        put[0] = NV097_SET_VERTEX_DATA2F_M(stage + 9);
-        ((float *)put)[1] = s * 128.0f;
-        ((float *)put)[2] = t * 128.0f;
-        XGL_PushDone(put + 3);
+        D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD0 + stage, s * 128.0f, t * 128.0f);
         return;
     }
-    put = XGL_PushReserve();
-    put[0] = NV097_SET_TEXCOORD0_2F;
-    ((float *)put)[1] = s;
-    ((float *)put)[2] = t;
-    XGL_PushDone(put + 3);
+    D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD0, s, t);
 }
 
 /* 071CD0: glNormal3fv - D3D: NV097 SET_VERTEX_DATA4F normal (x y z 0) */
 void XGLAPI glNormal3fv(const float *v)
 {
     float x = v[0], y = v[1], z = v[2];
-    DWORD *put = XGL_PushReserve();
-    put[0] = NV097_SET_NORMAL4F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    ((float *)put)[3] = z;
-    ((float *)put)[4] = 0;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_NORMAL_X, x, y, z, 0);
 }
 
 /* 071D40: glVertex2f - D3D: a 2D vertex (NV097 SET_VERTEX_DATA2F position); the FVF becomes XYZRHW | DIFFUSE | TEX1 */
 void XGLAPI glVertex2f(float x, float y)
 {
-    DWORD *put;
     if (xgl_vertexFVF != XGL_FVF_2D)
         xgl_vertexFVF = XGL_FVF_2D;
-    put = XGL_PushReserve();
-    put[0] = NV097_SET_VERTEX_POS2F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    XGL_PushDone(put + 3);
+    D3DDevice_SetVertexData2f_X(D3DVSDE_POSITION, x, y);
 }
 
 /* 071D90: glVertex3f - D3D: NV097 SET_VERTEX4F (x y z 1); the FVF becomes XYZ | DIFFUSE (| TEX2 with GL_TEXTURE_2D) */
 void XGLAPI glVertex3f(float x, float y, float z)
 {
-    DWORD *put;
     int fvf = xgl_texture2DEnabled ? XGL_FVF_3D_TEX : XGL_FVF_3D;
     if (xgl_vertexFVF != fvf)
         xgl_vertexFVF = fvf;
-    put = XGL_PushReserve();
-    put[0] = NV097_SET_VERTEX4F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    ((float *)put)[3] = z;
-    ((float *)put)[4] = 1.0f;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_VERTEX, x, y, z, 1.0f);
 }
 
 /* 071E00: glVertex3fv - as glVertex3f, always with the textured FVF */
 void XGLAPI glVertex3fv(const float *v)
 {
     float x, y, z;
-    DWORD *put;
     if (xgl_vertexFVF != XGL_FVF_3D_TEX)
         xgl_vertexFVF = XGL_FVF_3D_TEX;
     x = v[0]; y = v[1]; z = v[2];
-    put = XGL_PushReserve();
-    put[0] = NV097_SET_VERTEX4F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    ((float *)put)[3] = z;
-    ((float *)put)[4] = 1.0f;
-    XGL_PushDone(put + 5);
+    D3DDevice_SetVertexData4f_X(D3DVSDE_VERTEX, x, y, z, 1.0f);
 }

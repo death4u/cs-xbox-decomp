@@ -178,7 +178,6 @@ void XGL_ApplyTextureStages(void)
  * push-buffer writes (glColor*, glTexCoord2f, glVertex*) */
 void XGLAPI glBegin(int mode)
 {
-    DWORD *put;
     int prim;
 
     xgl_beginMode = mode;
@@ -187,12 +186,7 @@ void XGLAPI glBegin(int mode)
         D3DDevice_SetVertexShader(XGL_FVF_3D_TEX);
     XGL_ApplyTextureStages();
     prim = (unsigned)mode <= 9 ? mode + 1 : mode;
-    D3D_LazySetState();
-    put = XGL_PushReserve();
-    put[0] = NV097_SET_BEGIN_END;
-    put[1] = prim;
-    XGL_PushDone(put + 2);
-    D3DDEVICE_STATEFLAGS(D3D__pDevice) |= D3DSTATE_BEGIN;
+    D3DDevice_Begin_X(prim);
 }
 
 /* 070ED0: glEnd - D3DDevice_End (NV097 SET_BEGIN_END 0) */
@@ -245,7 +239,7 @@ void XGLAPI glDisable(int cap)
         xgl_textureStagesValid = 0;
         break;
     case GL_POLYGON_OFFSET_FILL:
-        vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+        vp = *(w44_D3DVIEWPORT8 *)D3DDevice_ViewportPtr_X();
         vp.MaxZ = xgl_savedMaxZ;
         D3DDevice_SetViewport(&vp);
         break;
@@ -292,7 +286,7 @@ void XGLAPI glEnable(int cap)
         xgl_textureStagesValid = 0;
         break;
     case GL_POLYGON_OFFSET_FILL:
-        xgl_savedMaxZ = D3DDEVICE_VIEWPORT(D3D__pDevice)->MaxZ;
+        xgl_savedMaxZ = ((w44_D3DVIEWPORT8 *)D3DDevice_ViewportPtr_X())->MaxZ;
         break;
     }
 }
@@ -517,7 +511,7 @@ void XGLAPI glMatrixMode(int mode)
  * factor ignored */
 void XGLAPI glPolygonOffset(float factor, float units)
 {
-    w44_D3DVIEWPORT8 vp = *D3DDEVICE_VIEWPORT(D3D__pDevice);
+    w44_D3DVIEWPORT8 vp = *(w44_D3DVIEWPORT8 *)D3DDevice_ViewportPtr_X();
     vp.MaxZ = (float)((units + (xreal)1.0f) * xgl_savedMaxZ);
     D3DDevice_SetViewport(&vp);
 }
@@ -561,7 +555,7 @@ void XGLAPI glPushMatrix(void)
 {
     float m[16];
     xgl_matrixStack_t *stack = xgl_matrixMode == D3DTS_WORLD ? &xgl_modelviewStack : &xgl_projectionStack;
-    const float *src = D3DDEVICE_TRANSFORM(D3D__pDevice, xgl_matrixMode);
+    const float *src = D3DDevice_TransformPtr_X(xgl_matrixMode);
     int i;
     for (i = 0; i < 16; i++)
         m[i] = src[i];
@@ -635,7 +629,6 @@ void XGLAPI glDrawArrays(int mode, int first, int count)
     int tstride = xgl_texCoordStride / 4, vstride = xgl_vertexStride / 4, quads = count / 4, i;
     const float *tc = (const float *)xgl_texCoordPointer + first * tstride * 4;
     const float *v = (const float *)xgl_vertexPointer + first * tstride * 4;
-    DWORD *put;
 
     if (first >= quads)
         return;
@@ -645,12 +638,7 @@ void XGLAPI glDrawArrays(int mode, int first, int count)
         if (xgl_setFVFOnBegin)
             D3DDevice_SetVertexShader(XGL_FVF_3D_TEX);
         XGL_ApplyTextureStages();
-        D3D_LazySetState();
-        put = XGL_PushReserve();
-        put[0] = NV097_SET_BEGIN_END;
-        put[1] = D3DPT_QUADLIST;
-        XGL_PushDone(put + 2);
-        D3DDEVICE_STATEFLAGS(D3D__pDevice) |= D3DSTATE_BEGIN;
+        D3DDevice_Begin_X(D3DPT_QUADLIST);
         for (i = 0; i < 4; i++) {
             glTexCoord2f(tc[0], tc[1]);
             glVertex2f(v[0], v[1]);
@@ -701,25 +689,16 @@ void XGL_GetTexCoordScale(int *width, int *height)
  * target) = s, t times the size of the ACTIVE stage's bound texture (linear textures on stage 1) */
 void XGLAPI glMTexCoord2fSGIS(int target, float s, float t)
 {
-    DWORD *put;
     float ss, tt;
     xgl_texture_t *tex;
     if (target == TEXTURE0_SGIS) {
-        put = XGL_PushReserve();
-        put[0] = NV097_SET_TEXCOORD0_2F;
-        ((float *)put)[1] = s;
-        ((float *)put)[2] = t;
-        XGL_PushDone(put + 3);
+        D3DDevice_SetVertexData2f_X(D3DVSDE_TEXCOORD0, s, t);
         return;
     }
     tex = &xgl_textures[xgl_boundTexture[xgl_activeTexture]];
     tt = tex->height * t;
     ss = tex->width * s;
-    put = XGL_PushReserve();
-    put[0] = target * 8 + 0x3FDD8;     /* TEXTURE1_SGIS: SET_VERTEX_DATA2F_M(10) */
-    ((float *)put)[1] = ss;
-    ((float *)put)[2] = tt;
-    XGL_PushDone(put + 3);
+    D3DDevice_SetVertexData2f_X(target - TEXTURE0_SGIS + D3DVSDE_TEXCOORD0, ss, tt);   /* method target * 8 + 0x3FDD8 */
 }
 
 /* 073030: glSelectTextureSGIS - the active stage: 0 for TEXTURE0_SGIS, 1 for anything else */

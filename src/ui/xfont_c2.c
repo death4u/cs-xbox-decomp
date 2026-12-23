@@ -1,6 +1,7 @@
 /* xfont_c2.c - the fonts of the console, by number: loading, drawing with the state of Direct3D kept */
 #include "font_map_c2.h"
 #include "mstring_w12.h"
+#include "inline_d3d.h"
 GLOBAL(byte, g_bFontsLoaded);
 GLOBAL(CXBFont *, g_pUIFont);
 GLOBAL(CXBFont, g_HudFont);                          /* 553868 */
@@ -10,7 +11,6 @@ msvc_string *MStr_ConcatCS(msvc_string *out, const char *a, const msvc_string *b
 msvc_string *MStr_ConcatSC(msvc_string *out, const msvc_string *a, const char *b);
 void D3DResource_AddRef(void *resource);
 void LoadFonts(void);
-#define DEVICE_FIELD(offset) (*(DWORD *)((byte *)D3D__pDevice + (offset)))
 #define DEVICE_VERTEXSHADER 0x798
 #define DEVICE_PIXELSHADER_HANDLE 0x784
 #define DEVICE_TEXTURE0 0xF88
@@ -80,7 +80,7 @@ float XFont_TextHeight(int font, const wchar16 *text)
 /* 0BCBC0: XFont_DrawText - returns where the text ends; width: what it may use */
 float XFont_DrawText(const wchar16 *text, int flags, float x, float y, int r, int g, int b, int a, int width, int fontNumber)
 {
-    D3DResource *texture = (D3DResource *)DEVICE_FIELD(DEVICE_TEXTURE0);
+    D3DResource *texture = (D3DResource *)D3DDevice_PeekTexture_X(0);
     int vertexShader, pixelShader;
     float textWidth, textHeight, end;
     unsigned color;
@@ -89,10 +89,10 @@ float XFont_DrawText(const wchar16 *text, int flags, float x, float y, int r, in
         if (!(texture->Common & 0xFFFF) && (texture->Common & 0x70000) == 0x50000 && ((void **)texture)[5]) D3DResource_AddRef(((void **)texture)[5]);
         texture->Common++;
     }
-    texture = (D3DResource *)DEVICE_FIELD(DEVICE_TEXTURE0);
+    texture = (D3DResource *)D3DDevice_PeekTexture_X(0);
     if (texture) D3DResource_Release(texture);
-    vertexShader = DEVICE_FIELD(DEVICE_VERTEXSHADER);
-    pixelShader = DEVICE_FIELD(DEVICE_PIXELSHADER_HANDLE);
+    vertexShader = D3DDevice_GetVertexShader_X();
+    pixelShader = D3DDevice_GetPixelShader_X();
     font = fontByNumber(fontNumber);
     Font_GetTextExtent(font, text, &textWidth, &textHeight, TRUE);
     end = (xreal)textWidth + x;

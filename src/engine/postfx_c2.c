@@ -1,6 +1,7 @@
 /* postfx_c2.c - "bloom": the finished picture is made smaller, blurred in both directions and added to itself (decompiled from default.xbe).
  * External on the Vita: needs the graphics chip of the Xbox. */
 #include "postfx_c2.h"
+#include "inline_d3d.h"
 enum { GL_FOG = 0xB60, GL_DEPTH_TEST = 0xB71, GL_STENCIL_TEST = 0xB90 };
 enum { D3DPT_TRIANGLESTRIP = 6, D3DPT_QUADSTRIP = 9, D3DFVF_XYZRHW = 4, D3DFVF_TEX1 = 0x100, D3DFVF_TEX4 = 0x400, D3DBLENDOP_ADD = 0x8006 };
 enum { D3DTOP_SELECTARG1 = 2, D3DTOP_MODULATE2X = 5, D3DTEXF_GAUSSIANCUBIC = 5, D3DTA_TFACTOR = 3 };
@@ -19,10 +20,6 @@ GLOBAL(const DWORD, D3D__StateDirtyFlags[]);    /* 328188 + 4 * state, for the s
 GLOBAL(const DWORD, D3D__StageDirtyFlags[]);    /* 3282A0 + 4 * state, for the stage states from 12 */
 GLOBAL(int, xgl_stateFlags[13]);                /* 551E78 */
 GLOBAL(int, xgl_fillMode);                      /* 452A98 */
-#define DEVICE_WORD(offset) (*(DWORD *)((byte *)D3D__pDevice + (offset)))
-#define DEVICE_TEXTURE(stage) DEVICE_WORD(0xF88 + 4 * (stage))
-#define DEVICE_RENDERTARGET DEVICE_WORD(0x1A04)
-#define DEVICE_DEPTHSTENCIL DEVICE_WORD(0x1A08)
 void D3DDevice_SetRenderState_VertexBlend(int value); void D3DDevice_SetRenderState_FogColor(int value); void D3DDevice_SetRenderState_BackFillMode(int value);
 void D3DDevice_SetRenderState_TwoSidedLighting(int value); void D3DDevice_SetRenderState_NormalizeNormals(int value);
 void D3DDevice_SetRenderState_StencilFail(int value); void D3DDevice_SetRenderState_FrontFace(int value); void D3DDevice_SetRenderState_EdgeAntiAlias(int value);
@@ -51,41 +48,15 @@ void DynamicGamma_BindTable(void *gamma);            /* 0BEE10 */
 /* the library, inlined */
 static void *D3DDevice_GetRenderTarget(void)
 {
-    void *surface = (void *)DEVICE_RENDERTARGET;
+    void *surface = D3DDevice_PeekRenderTarget_X();
     if (surface) D3DResource_AddRef(surface);
     return surface;
 }
 static void *D3DDevice_GetDepthStencil(void)
 {
-    void *surface = (void *)DEVICE_DEPTHSTENCIL;
+    void *surface = D3DDevice_PeekDepthStencil_X();
     if (surface) D3DResource_AddRef(surface);
     return surface;
-}
-static DWORD *PushBuffer_Reserve(void)
-{
-    DWORD *put = D3D__pDevice->m_pPut;
-    if (put >= D3D__pDevice->m_pThreshold) put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-    return put;
-}
-static void PushCommand(DWORD method, DWORD value)
-{
-    DWORD *put = PushBuffer_Reserve();
-    put[0] = method;
-    put[1] = value;
-    D3D__pDevice->m_pPut = put + 2;
-}
-static void D3DDevice_ClearTexture(int stage)   /* SetTexture(stage, NULL) */
-{
-    D3DTexture *old = (D3DTexture *)DEVICE_TEXTURE(stage);
-    if (old) {
-        old->Lock = D3D__pDevice->m_CpuTime;    /* the chip may still use it: until this fence */
-        old->Common -= 0x80000;
-        if (!(old->Common & 0x78FFFF)) D3D_DestroyResource(old);
-    }
-    DEVICE_TEXTURE(stage) = 0;
-    PushCommand(0x41B0C + 0x40 * stage, 0);
-    DEVICE_WORD(0xC + 4 * stage) = 0x80000000;
-    D3D__DirtyFlags |= 0x4800;
 }
 static void SetSimpleState(int state, DWORD method, DWORD value)
 {
@@ -114,7 +85,7 @@ int PostEffect_SaveStates(PostEffect *self)
     for (i = 0; i < count; i++)
         for (stage = 0; stage < 4; stage++) g_SavedStageValues.begin[i].value[stage] = D3D__TextureState[stage][all->stageStates.begin[i]];
     for (i = 0; i < 4; i++) {
-        void *texture = (void *)DEVICE_TEXTURE(i);
+        void *texture = D3DDevice_PeekTexture_X(i);
         if (texture) D3DResource_AddRef(texture);
         g_SavedTextures[i] = texture;
         if (texture) D3DResource_Release(texture);      /* sic: the reference is not kept */
@@ -137,9 +108,7 @@ static void D3DDevice_SetRenderState(int state, DWORD value)
     }
     switch (state) {
     case D3DRS_PSTEXTUREMODES:
-        D3D__DirtyFlags |= 0x4000;
-        DEVICE_WORD(0x790) = value;
-        D3D__RenderState[state] = value;
+        D3DDevice_SetRenderState_PSTextureModes_X(value);
         break;
     case D3DRS_VERTEXBLEND: D3DDevice_SetRenderState_VertexBlend(value); break;
     case D3DRS_FOGCOLOR: D3DDevice_SetRenderState_FogColor(value); break;
@@ -184,11 +153,9 @@ static void D3DDevice_SetTextureStageState(int stage, int state, DWORD value)
     } else if (state == D3DTSS_TEXCOORDINDEX) {
         D3DDevice_SetTextureState_TexCoordIndex(stage, value);
     } else if (state == D3DTSS_BORDERCOLOR) {
-        PushCommand(0x41B24 + 0x40 * stage, value);
-        D3D__TextureState[stage][state] = value;
+        D3DDevice_SetTextureState_BorderColor_X(stage, value);
     } else if (state == D3DTSS_COLORKEYCOLOR) {
-        PushCommand(0x40AE0 + 4 * stage, value);
-        D3D__TextureState[stage][state] = value;
+        D3DDevice_SetTextureState_ColorKeyColor_X(stage, value);
     } else if (state <= D3DTSS_LASTBUMP) {
         D3DDevice_SetTextureState_BumpEnv(stage, state, value);
     }
@@ -363,7 +330,7 @@ int PostEffect_Blur(PostEffect *self, D3DTexture *target, D3DTexture *source, un
         if (n < 4 && i != count - 1) continue;
         for (k = n; k < 4; k++) {
             mapping[k] = weights[k] = 0;
-            D3DDevice_ClearTexture(k);
+            D3DDevice_SetTextureNull_X(k);
         }
         SetSimpleState(D3DRS_PSCONSTANT0_0, 0x40A60, weights[0]);
         SetSimpleState(D3DRS_PSCONSTANT1_0, 0x40A80, weights[1]);

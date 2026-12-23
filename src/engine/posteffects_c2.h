@@ -105,8 +105,8 @@ static inline void D3D_CreatePixelShader(const D3DPIXELSHADERDEF *def, D3DPixelS
         *slot = object;
     }
 }
-#define DEVICE_AT(offset, type) (*(type *)((byte *)D3D__pDevice + (offset)))
-#define DEVICE_RENDERTARGET DEVICE_AT(0x1A04, D3DSurface *)
-#define DEVICE_DEPTHSTENCIL DEVICE_AT(0x1A08, D3DSurface *)
-#define DEVICE_FRONTBUFFER DEVICE_AT(0x1A14, D3DTexture *)
+#include "inline_d3d.h"
+#define DEVICE_RENDERTARGET ((D3DSurface *)D3DDevice_PeekRenderTarget_X())
+#define DEVICE_DEPTHSTENCIL ((D3DSurface *)D3DDevice_PeekDepthStencil_X())
+#define DEVICE_FRONTBUFFER ((D3DTexture *)D3DDevice_PeekFrameBuffer_X())
 #endif
