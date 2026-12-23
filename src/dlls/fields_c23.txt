@@ -548,3 +548,18 @@ class CPendulum : CBaseEntity
   0xA8 float m_dampSpeed
   0xAC vec3_t m_center
   0xB8 vec3_t m_start
+# client DLL (src/cl_dll).  CHud: gHUD at 5623D0
+class IParticleMan
+virtual IParticleMan 3 v SetVariables f f f f
+class CHudSpectator
+  0xF10 struct cvar_s *m_pip
+class CHud
+  0x18 float m_flMouseSensitivity
+  0x84 vec3_t m_vecAngles
+  0x2A0 CHudSpectator m_Spectator
+class extra_player_info_t
+  0x0 short frags
+  0x2 short deaths
+  0x28 short playerclass
+  0x2A short teamnumber
+  0x48 int _size

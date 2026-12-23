@@ -16,16 +16,20 @@ typedef struct {
     int body;                        /* 38 */
     float friction, gravity;         /* 3C */
     float origin[3], angles[3];      /* 44 */
-    byte rendercolor[3], controller[4], blending[2];   /* 5C */
-    byte pad65[14];
+    byte rendercolor[3], controller[4], blending[4];   /* 5C */
+    float velocity[3];               /* 67 */
     float mins[3], maxs[3];          /* 73 */
     int spectator, usehull;          /* 8B */
-    byte pad93[5];
+    int iStepLeft;                   /* 93 */
+    byte team;                       /* 97 */
     byte playerclass, gaitsequence, pad9A;   /* 98 */
     short health, weaponmodel;       /* 9B */
-    byte pad9F[12];
+    short oldbuttons, onground;      /* 9F */
+    float flFallVelocity;            /* A3 */
+    float fov;                       /* A7 */
     float basevelocity[3];           /* AB */
-    byte padB7[20];
+    int iuser1, iuser2, iuser3, iuser4;   /* B7 */
+    float fuser1;                    /* C7 */
     float vuser1[3];                 /* CB */
     byte padD7[36];
 } entity_state_t;

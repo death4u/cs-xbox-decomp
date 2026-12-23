@@ -636,3 +636,40 @@
 160580 GetClassPtr_CPendulum p c eax:p:pev
 143830 info_map_parameters v c s:p:pev
 1436F0 CHalfLifeMultiplay_GetGameDescription s r ecx:p:self
+# client DLL
+18BFE0 CAM_PitchUpDown v c
+18BFF0 CAM_PitchUpUp v c
+18C000 CAM_PitchDownDown v c
+18C010 CAM_PitchDownUp v c
+18C020 CAM_YawLeftDown v c
+18C030 CAM_YawLeftUp v c
+18C040 CAM_YawRightDown v c
+18C050 CAM_YawRightUp v c
+18C060 CAM_InDown v c
+18C070 CAM_InUp v c
+18C080 CAM_OutDown v c
+18C090 CAM_OutUp v c
+18C0A0 CAM_ToThirdPerson v c
+18C100 CAM_ToFirstPerson v c
+18C120 CAM_ToggleSnapto v c
+18C150 CAM_Init v c
+18C3B0 CAM_StartMouseMove v c
+18C440 CAM_EndMouseMove v c
+18C450 CAM_StartDistance v c
+18C4D0 CAM_EndDistance v c
+18C4F0 CL_IsThirdPerson i c
+18C520 CL_CameraOffset v c s:o:ofs
+18C540 HUD_AddEntity i c s:i:type s:p:ent s:s:modelname
+18C5A0 HUD_TxferLocalOverrides v c s:p:state s:p:client
+18C5E0 HUD_ProcessPlayerState v c s:p:dst s:p:src
+18C780 HUD_TxferPredictionData v c s:p:ps s:p:pps s:p:pcd s:p:ppcd s:p:wd s:p:pwd
+18C8F0 HUD_CreateEntities v c
+18C900 HUD_StudioEvent v c s:p:event s:p:entity
+18CA50 HUD_TempEntUpdate v c s:d:frametime s:d:client_time s:d:cl_gravity s:p:ppTempEntFree s:p:ppTempEntActive s:p:Callback_AddVisibleEntity s:p:Callback_TempEntPlaySound
+18F820 KeyDown v c esi:p:b
+18F880 KeyUp v c esi:p:b
+1AA680 CHudSpectator_AddOverviewEntity i r ebx:p:self ecx:i:type s:p:ent s:s:modelname
+1B83B0 CVoiceStatus_CreateEntities v r s:p:self
+1BA870 VectorNormalize f c ecx:p:v
+1BA770 Length f c eax:v:v
+067800 VectorMA v c edx:v:veca s:f:scale ecx:v:vecb eax:p:vecc
