@@ -3,7 +3,7 @@
  * The numbers of the bullets: 1 9mm, 4 buckshot, 9 .45, 10 .338, 11 7.62mm, 12 5.56mm, 13 .50 AE, 14 5.7mm, 15 .357 SIG */
 #include "ev_hldm_c2.h"
 enum { BULLET_9MM_ = 1, BULLET_BUCKSHOT_ = 4, BULLET_45ACP_ = 9, BULLET_338MAG_, BULLET_762MM_, BULLET_556MM_, BULLET_50AE_, BULLET_57MM_, BULLET_357SIG_ };
-enum { TE_BOUNCE_SHELL_ = 1 };
+enum { TE_BOUNCE_SHELL_ = 1, TE_BOUNCE_SHOTSHELL_ };
 GLOBAL(cvar_t *, cl_righthand);
 #define PSHELL "models/pshell.mdl"
 #define RSHELL "models/rshell.mdl"
@@ -11,7 +11,7 @@ GLOBAL(cvar_t *, cl_righthand);
 /* what all the events begin with */
 typedef struct {
     event_args_t *args;
-    int idx, shell, bLeftHand;
+    int idx, shell, bLeftHand, bShotgun;
     cl_entity_t *viewmodel;
     vec3_t origin, angles, velocity, forward, right, up;
 } gun_t;
@@ -20,6 +20,7 @@ static void ReadGunArgs(gun_t *gun, event_args_t *args)
 {
     gun->viewmodel = gEngfuncs.GetViewModel();
     gun->bLeftHand = cl_righthand->value == 0;   /* the models are made for the left hand */
+    gun->bShotgun = FALSE;
     gun->args = args;
     gun->idx = args->entindex;
     VectorCopy(args->origin, gun->origin);
@@ -118,7 +119,7 @@ static void EjectShell(gun_t *gun, float forwardScale, float upScale, float righ
         VectorCopy(gun->viewmodel->attachment[attachment], ShellOrigin);
     } else
         EV_GetDefaultShellInfo(gun->args, gun->origin, gun->velocity, ShellVelocity, ShellOrigin, gun->forward, gun->right, gun->up, 20, -12, 4, FALSE);
-    EV_EjectBrass(gun->idx, ShellOrigin, ShellVelocity, gun->angles[1], turn, gun->shell, TE_BOUNCE_SHELL_);
+    EV_EjectBrass(gun->idx, ShellOrigin, ShellVelocity, gun->angles[1], turn, gun->shell, gun->bShotgun ? TE_BOUNCE_SHOTSHELL_ : TE_BOUNCE_SHELL_);
 }
 #define SHELL(forwardScale, upScale, rightScale, scale, addZ, bReverse, turn) EjectShell(gun, forwardScale, upScale, gun->bLeftHand ? -(rightScale) : rightScale, scale, addZ, bReverse, 1, turn)
 
@@ -133,12 +134,12 @@ static void FireOneBullet(gun_t *gun, float *vecSrc, float spreadX, float spread
     EV_HLDM_FireBullets(gun->idx, gun->forward, gun->right, gun->up, 1, vecSrc, vecAiming, vecSpread, distance, iBulletType, 0, NULL, iPenetration);
 }
 
-static void FireGun(gun_t *gun, int iBulletType, int iPenetration)
+static void FireGun(gun_t *gun, float distance, int iBulletType, int iPenetration)
 {
     vec3_t vecSrc;
 
     EV_GetGunPosition(gun->args, vecSrc, gun->origin);
-    FireOneBullet(gun, vecSrc, gun->args->fparam1, gun->args->fparam2, 8192, iBulletType, iPenetration);
+    FireOneBullet(gun, vecSrc, gun->args->fparam1, gun->args->fparam2, distance, iBulletType, iPenetration);
 }
 
 static void FireShotgun(gun_t *gun, int cShots, float spread)
@@ -166,7 +167,7 @@ void EV_FireMP5N(event_args_t *args)
     }
     SHELL(34, -10, 11, 1, -50, FALSE, 13);
     PlayGunSound(gun, "weapons/mp5-1.wav", 0.64f);
-    FireGun(gun, BULLET_9MM_, 2);
+    FireGun(gun, 8192, BULLET_9MM_, 2);
 }
 
 /* 1E4E00: EV_FireAK47 */
@@ -185,7 +186,7 @@ void EV_FireAK47(event_args_t *args)
     }
     SHELL(20, -8, 10, 1, -75, FALSE, 9);
     PlayGunSound(gun, "weapons/ak47-1.wav", 0.4f);
-    FireGun(gun, BULLET_762MM_, 2);
+    FireGun(gun, 8192, BULLET_762MM_, 2);
 }
 
 /* 1E5700: EV_FireAUG */
@@ -204,7 +205,7 @@ void EV_FireAUG(event_args_t *args)
     }
     SHELL(17, -8, 14, 1.25f, -122, TRUE, 8);
     PlayGunSound(gun, "weapons/aug-1.wav", 0.48f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1E6050: EV_FireDEAGLE */
@@ -225,7 +226,7 @@ void EV_FireDEAGLE(event_args_t *args)
     }
     SHELL(35, -11, 16, 0.75f, 25, FALSE, 5);
     PlayGunSound(gun, "weapons/deagle-1.wav", 0.6f);
-    FireGun(gun, BULLET_50AE_, 2);
+    FireGun(gun, 8192, BULLET_50AE_, 2);
 }
 
 /* 1E6DA0: EV_FireG3SG1 */
@@ -246,7 +247,7 @@ void EV_FireG3SG1(event_args_t *args)
     }
     EjectShell(gun, gun->bLeftHand ? 20 : 17, -8, gun->bLeftHand ? -10 : 10, 1.5f, -50, FALSE, 1, 17);
     PlayGunSound(gun, "weapons/g3sg1-1.wav", 0.4f);
-    FireGun(gun, BULLET_762MM_, 2);
+    FireGun(gun, 8192, BULLET_762MM_, 2);
 }
 
 /* 1E7B10: EV_FireGlock18 */
@@ -266,7 +267,7 @@ void EV_FireGlock18(event_args_t *args)
     }
     SHELL(36, -14, 14, 0.65f, 25, FALSE, 4);
     PlayGunSound(gun, "weapons/glock18-2.wav", 0.8f);
-    FireGun(gun, BULLET_9MM_, 2);
+    FireGun(gun, 4096, BULLET_9MM_, 2);
 }
 
 /* 1E8640: EV_FireM249 */
@@ -285,7 +286,7 @@ void EV_FireM249(event_args_t *args)
     }
     SHELL(20, -10, 13, 1.2f, -75, TRUE, 10);
     PlayGunSound(gun, "weapons/m249-1.wav", 0.52f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1E8F90: EV_FireM3 */
@@ -322,7 +323,7 @@ void EV_FireM4A1(event_args_t *args)
             if (args->bparam1)                   /* with the silencer */
                 SMOKE(PistolSmoke, 16, 0.15f, 0.3f, 3);
             else
-                SMOKE(RifleSmoke, 16, 0.1f, 0.2f, 3);
+                AddGunSmoke(gun, gun->viewmodel->attachment[2], RifleSmoke, 16, 0.1f, 0.2f, 3);
         }
     }
     SHELL(20, -8, 10, 1, -45, FALSE, 10);
@@ -330,7 +331,7 @@ void EV_FireM4A1(event_args_t *args)
         PlayGunSound(gun, "weapons/m4a1-1.wav", 1.4f);
     else
         PlayGunSound(gun, gEngfuncs.pfnRandomLong(0, 1) ? "weapons/m4a1_unsil-1.wav" : "weapons/m4a1_unsil-2.wav", 0.52f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1EA500: EV_FireMAC10 */
@@ -349,7 +350,7 @@ void EV_FireMAC10(event_args_t *args)
     }
     SHELL(32, -9, 11, 0.75f, -65, FALSE, 7);
     PlayGunSound(gun, "weapons/mac10-1.wav", 0.72f);
-    FireGun(gun, BULLET_9MM_, 2);
+    FireGun(gun, 8192, BULLET_9MM_, 2);
 }
 
 /* 1EAE30: EV_FireP228 */
@@ -370,7 +371,7 @@ void EV_FireP228(event_args_t *args)
     }
     SHELL(36, -14, 14, 0.75f, 35, FALSE, 4);
     PlayGunSound(gun, "weapons/p228-1.wav", 0.8f);
-    FireGun(gun, BULLET_357SIG_, 2);
+    FireGun(gun, 8192, BULLET_357SIG_, 2);
 }
 
 /* 1EBB80: EV_FireP90 */
@@ -389,7 +390,7 @@ void EV_FireP90(event_args_t *args)
     }
     SHELL(35, -16, 22, 1.25f, -50, TRUE, 10);
     PlayGunSound(gun, "weapons/p90-1.wav", 0.64f);
-    FireGun(gun, BULLET_57MM_, 2);
+    FireGun(gun, 8192, BULLET_57MM_, 2);
 }
 
 /* 1EC4E0: EV_FireXM1014 */
@@ -400,6 +401,7 @@ void EV_FireXM1014(event_args_t *args)
     ReadGunArgs(gun, args);
     AddPunchAngle(gun);
     AimGun(gun, "models/shotgunshell.mdl");
+    gun->bShotgun = TRUE;
     if (EV_IsLocal_(gun->idx)) {
         g_iShotsFired++;
         if (PlayGunAnimation(gun, TRUE, 1, 2)) {
@@ -416,6 +418,7 @@ void EV_FireXM1014(event_args_t *args)
 void EV_FireScout(event_args_t *args)
 {
     gun_t data, *gun = &data;
+    vec3_t vecSrc;
 
     ReadGunArgs(gun, args);
     AddPunchAngle(gun);
@@ -429,7 +432,8 @@ void EV_FireScout(event_args_t *args)
         }
     }
     PlayGunSound(gun, "weapons/scout_fire-1.wav", 1.6f);
-    FireGun(gun, BULLET_762MM_, 2);
+    EV_GetGunPosition(args, vecSrc, gun->origin);
+    FireOneBullet(gun, vecSrc, args->fparam1 * 0.001, args->fparam2 * 0.001, 8192, BULLET_762MM_, 2);
 }
 
 /* 1ED870: EV_FireAWP */
@@ -449,7 +453,7 @@ void EV_FireAWP(event_args_t *args)
         }
     }
     PlayGunSound(gun, "weapons/awp1.wav", 0.28f);
-    FireGun(gun, BULLET_338MAG_, 3);
+    FireGun(gun, 8192, BULLET_338MAG_, 3);
 }
 
 /* 1EE3D0: EV_FireSG552 */
@@ -468,7 +472,7 @@ void EV_FireSG552(event_args_t *args)
     }
     SHELL(20, -8, 10, 1.65f, -120, FALSE, 15);
     PlayGunSound(gun, "weapons/sg552-1.wav", 0.4f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1EED20: EV_FireTMP */
@@ -487,7 +491,7 @@ void EV_FireTMP(event_args_t *args)
     }
     SHELL(32, -6, 11, 1.2f, -50, FALSE, 8);
     PlayGunSound(gun, "weapons/tmp-1.wav", 1.6f);
-    FireGun(gun, BULLET_9MM_, 2);
+    FireGun(gun, 8192, BULLET_9MM_, 2);
 }
 
 /* 1F1240: EV_FireFiveSeven */
@@ -508,7 +512,7 @@ void EV_FireFiveSeven(event_args_t *args)
     }
     SHELL(36, -14, 14, 0.75f, 35, FALSE, 4);
     PlayGunSound(gun, "weapons/fiveseven-1.wav", 0.8f);
-    FireGun(gun, BULLET_57MM_, 2);
+    FireGun(gun, 8192, BULLET_57MM_, 2);
 }
 
 /* 1F1F90: EV_FireUMP45 */
@@ -527,7 +531,7 @@ void EV_FireUMP45(event_args_t *args)
     }
     SHELL(34, -10, 11, 1, -50, FALSE, 13);
     PlayGunSound(gun, "weapons/ump45-1.wav", 0.64f);
-    FireGun(gun, BULLET_45ACP_, 2);
+    FireGun(gun, 8192, BULLET_45ACP_, 2);
 }
 
 /* 1F2880: EV_FireSG550 */
@@ -548,7 +552,7 @@ void EV_FireSG550(event_args_t *args)
     }
     EjectShell(gun, gun->bLeftHand ? 20 : 17, -8, gun->bLeftHand ? -10 : 10, 1.5f, -50, FALSE, 1, 17);
     PlayGunSound(gun, "weapons/sg550-1.wav", 0.4f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1F46A0: EV_FireGalil */
@@ -564,7 +568,7 @@ void EV_FireGalil(event_args_t *args)
     }
     SHELL(20, -8, 10, 1, -75, FALSE, 9);
     PlayGunSound(gun, gEngfuncs.pfnRandomLong(0, 1) ? "weapons/galil-1.wav" : "weapons/galil-2.wav", 0.4f);
-    FireGun(gun, BULLET_762MM_, 2);
+    FireGun(gun, 8192, BULLET_762MM_, 2);
 }
 
 /* 1F4DD0: EV_FireFamas */
@@ -580,7 +584,7 @@ void EV_FireFamas(event_args_t *args)
     }
     SHELL(17, -8, 14, 1.25f, -122, TRUE, 8);
     PlayGunSound(gun, gEngfuncs.pfnRandomLong(0, 1) ? "weapons/famas-1.wav" : "weapons/famas-2.wav", 0.48f);
-    FireGun(gun, BULLET_556MM_, 2);
+    FireGun(gun, 8192, BULLET_556MM_, 2);
 }
 
 /* 1F5550: EV_FireShieldGun */
@@ -596,7 +600,7 @@ void EV_FireShieldGun(event_args_t *args)
     }
     SHELL(36, -14, 14, 0.75f, 35, FALSE, 4);
     PlayGunSound(gun, "weapons/fiveseven-1.wav", 0.8f);
-    FireGun(gun, BULLET_57MM_, 2);
+    FireGun(gun, 8192, BULLET_57MM_, 2);
 }
 
 /* 1E36B0: EV_FireUSP - bparam1: the last shot, bparam2: with the silencer */
@@ -643,7 +647,7 @@ static void FireElite(event_args_t *args, int side, int firstSequence)
 {
     gun_t data, *gun = &data;
     vec3_t vecSrc;
-    int k;
+    float z;
 
     ReadGunArgs(gun, args);
     AimGun(gun, PSHELL);
@@ -675,8 +679,10 @@ static void FireElite(event_args_t *args, int side, int firstSequence)
     EjectShell(gun, 35, -11, side * 16, 0.75f, 25, FALSE, side < 0 ? 2 : 3, 5);
     PlayGunSound(gun, "weapons/elite_fire.wav", 0.8f);
     EV_GetGunPosition(args, vecSrc, gun->origin);
-    for (k = 0; k < 3; k++)
-        vecSrc[k] = (xreal)vecSrc[k] + (xreal)gun->right[k] * 5 * side;
+    z = (xreal)gun->right[2] * 5;
+    vecSrc[0] = (xreal)vecSrc[0] + (xreal)gun->right[0] * 5 * side;
+    vecSrc[1] = (xreal)vecSrc[1] + (xreal)gun->right[1] * 5 * side;
+    vecSrc[2] = (xreal)vecSrc[2] + (xreal)z * side;
     FireOneBullet(gun, vecSrc, args->fparam2, args->iparam1 * 0.01, 8192, BULLET_50AE_, 2);
 }
 
