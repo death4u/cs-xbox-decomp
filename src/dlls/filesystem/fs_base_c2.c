@@ -195,7 +195,7 @@ void CBaseFileSystem_Warning(CFileSystem *self, int level, const char *fmt, ...)
     char warningtext[4096];
     __builtin_va_list argptr;
     __builtin_va_start(argptr, fmt);
-    vsnprintf_xb(warningtext, sizeof(warningtext), fmt, (void *)argptr);
+    vsnprintf_xb(warningtext, sizeof(warningtext), fmt, VA_AS_PTR(argptr));
     __builtin_va_end(argptr);
     printf(warningtext);
     if (self->m_pfnWarning) self->m_pfnWarning(warningtext);
@@ -851,7 +851,7 @@ int CBaseFileSystem_FPrintf(CFileSystem *self, CFileHandle *file, const char *pF
     }
     __builtin_va_list args;
     __builtin_va_start(args, pFormat);
-    int len = V_IFileSystem_FS_vfprintf(self, file->m_pFile, pFormat, (void *)args);
+    int len = V_IFileSystem_FS_vfprintf(self, file->m_pFile, pFormat, VA_AS_PTR(args));
     __builtin_va_end(args);
     return len;
 }
