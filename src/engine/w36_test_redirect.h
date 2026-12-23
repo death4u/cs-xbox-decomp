@@ -2,6 +2,8 @@
 #ifdef DECOMP_TEST
 #undef GetTickCount
 #define GetTickCount w36o_GetTickCount
+#undef AllocGLPoly
+#define AllocGLPoly w36o_AllocGLPoly
 #ifndef W36_DEFINES_R_DecalClipInside
 #undef R_DecalClipInside
 #define R_DecalClipInside w36o_R_DecalClipInside
@@ -33,5 +35,13 @@
 #ifndef W36_DEFINES_R_DecalMPoly
 #undef R_DecalMPoly
 #define R_DecalMPoly w36o_R_DecalMPoly
+#endif
+#ifndef W36_DEFINES_BoundPoly
+#undef BoundPoly
+#define BoundPoly w36o_BoundPoly
+#endif
+#ifndef W36_DEFINES_SubdividePolygon
+#undef SubdividePolygon
+#define SubdividePolygon w36o_SubdividePolygon
 #endif
 #endif

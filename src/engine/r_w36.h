@@ -37,11 +37,20 @@ static __attribute__((noinline, unused)) xreal pow_x87_w36(xreal x, xreal y)
 #define pow_x87_w36(x, y) pow((x), (y))
 #endif
 
+/* ---- gl_warp.c ---- */
+#define SUBDIVIDE_SIZE 64.0f
+GLOBAL(msurface_t *, warpface);             /* 6CE180 */
+glpoly_t *AllocGLPoly(int numverts);                /* 0B34E0: a glpoly_t (0x14) and its vertices on the hunk */
+double floor(double x);
+
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
 void *memcpy(void *d, const void *s, unsigned n);
 
 /* ---- this module ---- */
 void R_AddDynamicLights(msurface_t *surf);
+void BoundPoly(int numverts, float *verts, vec3_t mins, vec3_t maxs);
+void SubdividePolygon(int numverts, float *verts);
+void GL_SubdivideSurface(msurface_t *fa);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);

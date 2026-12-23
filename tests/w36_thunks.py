@@ -17,11 +17,12 @@ T = [
     ('R_DecalVertsNoclip', 0x054BA0, ['ecx', 'ebx', 's', 's'], False),
     ('R_DecalPoly', 0x054C20, ['edx', 's', 'ecx'], False),
     ('R_DecalMPoly', 0x054C80, ['ecx', 's', 's', 's'], False),
+    ('BoundPoly', 0x056CD0, ['eax', 's', 'edx', 'esi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w36.ld as w36o_NAME)
-CDECL = ['GetTickCount']
+CDECL = ['GetTickCount', 'AllocGLPoly']
 FORCE = ['R_DecalClipInside', 'R_DecalClipIntersect', 'R_DecalClipEdge', 'R_DecalVertsLight', 'R_DecalVertsClip', 'R_DecalVertsNoclip',
-         'R_DecalPoly', 'R_DecalMPoly']
+         'R_DecalPoly', 'R_DecalMPoly', 'BoundPoly', 'SubdividePolygon']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w36.c', 'w') as f:
