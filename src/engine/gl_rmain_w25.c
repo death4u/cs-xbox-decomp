@@ -229,3 +229,31 @@ void R_DrawViewModel(void)
     qglDepthRange(gldepthmin, gldepthmax);
     qglTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE_F);
 }
+
+/* 04D650: R_PreDrawViewModel: runs the studio view model's events (muzzle flashes, sounds) before the scene is drawn;
+ * its attachments start at the view entity's origin */
+void R_PreDrawViewModel(void)
+{
+    cl_entity_t *e;
+    int i;
+
+    r_currententity = &cl_viewent;
+    if (r_drawviewmodel.value == 0 || (cl_funcs_CL_IsThirdPerson && cl_funcs_CL_IsThirdPerson()))
+        return;
+    e = r_currententity;
+    if (chase_active.value != 0 || envmap || r_drawentities.value == 0 || cl_stats_health <= 0 || !e->model
+        || cl_viewentity > cl_maxclients || e->model->type != mod_studio)
+        return;
+    if (cl_weaponstarttime == 0)
+        cl_weaponstarttime = cl_time;
+    e->curstate.sequence = cl_weaponsequence;
+    e->curstate.frame = 0;
+    e->curstate.framerate = 1;
+    e->curstate.animtime = cl_weaponstarttime;
+    for (i = 0; i < 4; i++) {
+        e->attachment[i][0] = cl_entities[e->index].origin[0];
+        e->attachment[i][1] = cl_entities[e->index].origin[1];
+        e->attachment[i][2] = cl_entities[e->index].origin[2];
+    }
+    pStudioAPI->StudioDrawModel(STUDIO_EVENTS);
+}

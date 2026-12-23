@@ -139,3 +139,8 @@ def _viewmodel(r, u):
 VMOUT = [(HIST, 0x100, 'bytes'), (0x6E7FA4, 4, 'bytes'), (0x74A278, 4, 'bytes'), (0x6E7B00, 8, 'bytes'), (0x7791E0, 4, 'bytes'),
          (VIEWENT + 0x1FE, 0x40, 'bytes'), logout(0x20)]
 CASES += [dict(orig=0x04D300, new='R_DrawViewModel', args=_viewmodel, out=VMOUT, n=2000)]
+def _predvm(r, u):
+    _viewmodel(r, u)
+    wr(u, VIEWENT, 'i', r.randrange(8))
+    return []
+CASES += [dict(orig=0x04D650, new='R_PreDrawViewModel', args=_predvm, out=VMOUT + [(VIEWENT + 0x6D8, 0x30, 'bytes')], n=1000)]
