@@ -372,3 +372,28 @@
 1812A0 SpotEncounterVector_Clear v c ebx:p:self
 180F20 SpotEncounterVector_Reserve v r ecx:p:self s:i:count
 181060 SpotEncounterVector_PushBack v r eax:p:self ecx:p:value
+17AEC0 SteamFile_Close v c esi:p:self
+17AEE0 GetBspFilename s c
+17B1B0 CNavArea_Construct p r s:p:self
+17B270 CNavArea_Destruct v r s:p:self
+17B420 CNavArea_Load v r ecx:p:self edi:p:file s:i:version
+17BBC0 CNavArea_PostLoad i r s:p:self
+17BF50 DestroyLadders v c
+17BFB0 DestroyNavigationMap v c
+17C060 LoadNavigationMap i c ecx:s:filename
+17C420 FindFirstAreaInDirection p c eax:v:start s:i:dir s:f:range s:f:beneathLimit s:p:traceIgnore s:o:closePos
+17C5B0 BuildLadders v c
+180E10 LadderList_Destroy v c ecx:p:self
+180E40 SpotVector_Reserve v c ecx:p:self edx:i:count
+1810E0 NavAreaVector_Resize v r edi:p:self s:i:count
+1812F0 PtrVector_Resize v r ecx:p:self eax:i:count s:p:value
+181E00 CNavArea_CopyConstruct p r s:p:self s:p:from
+182000 LadderList_CopyConstruct p r ecx:p:self s:p:from
+1820C0 PtrVector_CopyConstruct p r s:p:self ecx:p:from
+182170 SpotVector_CopyConstruct p r s:p:self ecx:p:from
+182220 SpotEncounterVector_CopyConstruct p r s:p:self ecx:p:from
+1825A0 CNavArea_Assign p c esi:p:self edi:p:from
+1827D0 PtrVector_Assign p c ecx:p:self eax:p:from
+182910 SpotVector_Assign p c ecx:p:self eax:p:from
+182A60 SpotEncounterVector_Assign p r s:p:self s:p:from
+182C00 NavAreaVector_Erase v r s:p:self s:p:result s:p:pos

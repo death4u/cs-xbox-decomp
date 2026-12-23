@@ -172,6 +172,39 @@ GLOBAL(int, BlockedIDCount);                      /* 552B6C */
 GLOBAL(PtrVector, TheHidingSpotList);             /* 5623A8 */
 GLOBAL(PtrVector, goodSizedAreaList);             /* 56235C */
 
+/* --- nav_file.cpp */
+typedef struct { void *file; } SteamFile;
+typedef enum { NAV_OK, NAV_CANT_ACCESS_FILE, NAV_INVALID_FILE, NAV_BAD_FILE_VERSION, NAV_CORRUPT_DATA } NavErrorType;
+GLOBAL(PtrVector, TheNavConnectionVector);        /* 562388: std::vector<CNavArea *> behind TheNavConnections */
+GLOBAL(PtrVector, TheNavLadderList);              /* 562398 */
+typedef struct { int m_alloc; CNavArea *begin, *end, *cap; } NavAreaVector;
+GLOBAL(NavAreaVector, TheNavAreaList);            /* 562378 */
+void SteamFile_Close(SteamFile *self);
+char *GetBspFilename(void);
+CNavArea *CNavArea_Construct(CNavArea *self);
+void CNavArea_Destruct(CNavArea *self);
+CNavArea *CNavArea_CopyConstruct(CNavArea *self, const CNavArea *from);
+CNavArea *CNavArea_Assign(CNavArea *self, const CNavArea *from);
+void CNavArea_Load(CNavArea *self, SteamFile *file, unsigned version);
+int CNavArea_PostLoad(CNavArea *self);
+void DestroyLadders(void);
+void DestroyNavigationMap(void);
+int LoadNavigationMap(const char *filename);
+CNavArea *FindFirstAreaInDirection(const float *start, int dir, float range, float beneathLimit, CBaseEntity *traceIgnore, float *closePos);
+void BuildLadders(void);
+PtrVector *PtrVector_CopyConstruct(PtrVector *self, const PtrVector *from);
+PtrVector *PtrVector_Assign(PtrVector *self, const PtrVector *from);
+void PtrVector_Resize(PtrVector *self, unsigned count, void *value);
+PtrVector *LadderList_CopyConstruct(PtrVector *self, const PtrVector *from);
+void LadderList_Destroy(PtrVector *self);
+SpotVector *SpotVector_CopyConstruct(SpotVector *self, const SpotVector *from);
+SpotVector *SpotVector_Assign(SpotVector *self, const SpotVector *from);
+void SpotVector_Reserve(SpotVector *self, unsigned count);
+SpotEncounterVector *SpotEncounterVector_CopyConstruct(SpotEncounterVector *self, const SpotEncounterVector *from);
+SpotEncounterVector *SpotEncounterVector_Assign(SpotEncounterVector *self, const SpotEncounterVector *from);
+void NavAreaVector_Resize(NavAreaVector *self, unsigned count);
+void NavAreaVector_Erase(NavAreaVector *self, CNavArea **result, CNavArea *pos);
+
 /* --- analysis of the map (nav_area.cpp) */
 HidingSpot *HidingSpot_Construct(HidingSpot *self);
 HidingSpot *HidingSpot_ConstructAt(HidingSpot *self, const float *pos, byte flags);

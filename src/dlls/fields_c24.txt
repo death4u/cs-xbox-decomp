@@ -288,9 +288,11 @@ class CNavArea
   0x4C int m_hidingSpotAlloc
   0x50 HidingSpot **m_hidingSpotBegin
   0x54 HidingSpot **m_hidingSpotEnd
+  0x58 HidingSpot **m_hidingSpotCap
   0x5C int m_spotEncounterAlloc
   0x60 SpotEncounter *m_spotEncounterBegin
   0x64 SpotEncounter *m_spotEncounterEnd
+  0x68 SpotEncounter *m_spotEncounterCap
   0x6C ApproachInfo m_approach[16]
   0x1AC unsigned char m_approachCount
   0x1B0 int m_marker
@@ -306,7 +308,9 @@ class CNavArea
   0x1F0 LadderList m_ladder[2]          # ladders up, down
   0x220 int m_overlapAlloc
   0x224 CNavArea **m_overlapBegin
+  0x210 int m_x210[4]
   0x228 CNavArea **m_overlapEnd
+  0x22C CNavArea **m_overlapCap
   0x230 CNavArea *m_prevHash
   0x234 CNavArea *m_nextHash
 
@@ -333,3 +337,6 @@ virtual BotState 0 v OnEnter p
 virtual BotState 1 v OnUpdate p
 virtual BotState 2 v OnExit p
 virtual BotState 3 s GetName
+
+class IFileSystem
+virtual IFileSystem 11 p Open s s s
