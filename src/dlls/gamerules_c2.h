@@ -198,6 +198,13 @@ void ExplosionCreate(const float *center, const float *angles, edict_t *pOwner, 
 /* training_gamerules.cpp */
 CBaseGrenCatch *GetClassPtr_CBaseGrenCatch(entvars_t *pev);
 CFuncWeaponCheck *GetClassPtr_CFuncWeaponCheck(entvars_t *pev);
+/* world.cpp */
+CBaseEntity *GetClassPtr_CDecal(entvars_t *pev);
+CBaseEntity *GetClassPtr_CCorpse(entvars_t *pev);
+CBaseEntity *GetClassPtr_CWorld(entvars_t *pev);
+void CDecal_StaticDecal(CBaseEntity *self);
+void CDecal_TriggerDecal(CBaseEntity *self, CBaseEntity *pActivator, CBaseEntity *pCaller, int useType, float value);
+int GetForceCamera(void);
 /* career_tasks.cpp */
 void CCareerTaskManager_HandleEvent(void *self, int event);
 void GameEvents_OnCTsWin(void);
