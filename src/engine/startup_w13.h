@@ -17,6 +17,17 @@ HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
 DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
 DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
 void Cmd_AddCommand(const char *name, void (*fn)(void));
+DWORD WINAPI GetFileAttributesA(const char *name);
+void CInitTracker_Init(CInitTracker *t, const char *init, const char *shutdown, int listnum);
+void CInitTracker_Shutdown(CInitTracker *t, const char *shutdown, int listnum);
+void Cbuf_AddText(const char *text);
+void FileSystem_Init(void);
+void *GetLaunchData(void);
+HANDLE WINAPI CreateEventA(void *sec, BOOL manual, BOOL initial, const char *name);
+DWORD WINAPI XGetLanguage(void);
+DWORD WINAPI XGetGameRegion(void);
+DWORD WINAPI XQueryDriveD(void);
+int WINAPI WideCharToMultiByte(unsigned cp, DWORD flags, const WCHAR *w, int nw, char *m, int nm, const char *def, BOOL *useddef);
 #endif
 void *memcpy(void *d, const void *s, w8_size_t n);
 
@@ -140,4 +151,73 @@ void XUI_LiveLeaderboardDisplayPageUp(void);            /* 0E4930 */
 void XUI_LiveLeaderboardDisplayPageDown(void);          /* 0E4950 */
 void XUI_LiveLeaderboardDisplaySimulate(void);          /* 0E4970 */
 void XUI_LiveBrowseServersSimulate(void);               /* 0E40E0 */
+
+/* ---- the launcher's engine loop (sys_dll / the launcher's main): RunEngine and the objects it drives */
+typedef struct w13_IEngine w13_IEngine;
+typedef struct {
+    void *slot0;
+    byte (W8_THISCALL *Load)(w13_IEngine *e, int dedicated, const char *basedir, const char *cmdline);  /* +04 */
+    void (W8_THISCALL *Unload)(w13_IEngine *e);                       /* +08 */
+    void *slot3[4];
+    void (W8_THISCALL *Frame)(w13_IEngine *e);                        /* +1C */
+    void *slot8[7];
+    int (W8_THISCALL *GetQuitting)(w13_IEngine *e);                   /* +3C */
+    void (W8_THISCALL *SetQuitting)(w13_IEngine *e, int quit);        /* +40 */
+} w13_IEngineVtbl;
+struct w13_IEngine { const w13_IEngineVtbl *vtbl; };
+typedef struct w13_IObj w13_IObj;   /* the game object and the video mode: Init(instance) / Shutdown() */
+typedef struct {
+    void *slot0;
+    byte (W8_THISCALL *Init)(w13_IObj *o, void *instance);            /* +04 */
+    void (W8_THISCALL *Shutdown)(w13_IObj *o);                        /* +08 */
+} w13_IObjVtbl;
+struct w13_IObj { const w13_IObjVtbl *vtbl; };
+GLOBAL(w13_IEngine *, eng);                 /* 379FA4 (-> the CEngine at 5535B0) */
+GLOBAL(w13_IObj *, videomode);              /* 551FE8 */
+#define w13_game ((w13_IObj *)game)         /* 379FAC (-> the CGame at 5535E8) */
+GLOBAL(int, g_FrameRate379FA8);             /* 379FA8: 30, 60 for a dedicated server */
+GLOBAL(char, g_szOrigCmdLine[]);            /* 5D35C0 */
+GLOBAL(const void, g_CFileSystemXbox_vtbl); /* 345A58: the vtable the launcher's file system object gets */
+GLOBAL(byte, g_554E78);
+GLOBAL(byte, g_bEngineLoaded552488);        /* 552488 */
+GLOBAL(byte, g_552495);
+GLOBAL(int, g_554214);                      /* in g_GameSession (554208 + 0C) */
+GLOBAL(byte, g_GameSession[]);              /* 554208 (named by chat2) */
+GLOBAL(byte, g_XOnline5616D0[]);            /* 5616D0: the online state (signed-in users at +244) */
+GLOBAL(w8_cvar_t, cl_name);                 /* 371B90: "name" */
+GLOBAL(byte, g_bCacheReady552D68);          /* 552D68 */
+GLOBAL(int, g_bRebootToDash5522E8);         /* 5522E8 */
+GLOBAL(const char *, g_pszLevelName);       /* 55209C (named by chat2) */
+GLOBAL(int, g_bLevelSoundsLoaded5518A4);    /* 5518A4 */
+GLOBAL(int, g_55194C);
+GLOBAL(const char *, g_pszProgName);        /* 379F94 */
+GLOBAL(char *, g_largv[100]);               /* 5EF4E0 */
+GLOBAL(const void, g_CVideoMode_vtbl);      /* 339E68 */
+int RunEngine(const char *basedir, const char *instance, const char *cmdline, const char *launchcmd); /* 0AD8A0 (ecx = basedir) */
+void Sys_InitArgv(char *cmdline);                     /* 0AD250 (eax = cmdline) */
+void COM_InitArgv(char **argv, int argc);             /* 03F1B0 (eax = argv) */
+void Launcher_C2960(const char *name);                /* 0C2960 (empty) */
+void VideoMode_Create(void);                          /* 0AF8B0 */
+byte CGame_Init(void *self, void *instance);          /* 0AFAF0 (thiscall) */
+char *Live_FindSignedInUser(byte *online);            /* 0ACFA0 (edx = online state): the first signed-in user's gamertag */
+byte GameSession_F2CF0(void);                         /* 0F2CF0 */
+void GameSession_F1770(int flag, void *session, int x);  /* 0F1770 (al = flag, esi = session, s0; callee pops) */
+void GameSession_ReadCvars(void *session);            /* 0F07D0 (callee pops) */
+void GameSession_F0640(void *session);                /* 0F0640 (callee pops) */
+void GameSession_F04C0(void *session);                /* 0F04C0 (callee pops) */
+void ClientUI_Init(void);                             /* 0CA0B0 */
+void ClientUI_Command(const char *cmd);               /* 0CA6F0 (edx = cmd) */
+byte *UI_FindDialog(const char *name);                /* 0D71E0 (edi = name) */
+byte Cache_NeedsCopy(byte *ready);                    /* 0C6670 (callee pops) */
+void Cache_StartCopy(byte *ready);                    /* 0C6490 (esi = ready) */
+void Movie_Play(const char *file, int skippable, void (*idle)(void)); /* 0C6F70 (eax = file) */
+void Movie_Idle(void);                                /* 0C5E70 */
+void RunEngine_CacheIdle(void);                       /* 0AD870 (the idle callback while the cache copies) */
+void Xbox_PlayMapAmbience(const char *map);           /* 0BEE90 */
+void Sound_LevelStart_2F420(void);                    /* 02F420 */
+void Xbox_Reboot(void);                               /* 108470 (does not return) */
+void SoundMgr_LoadBank(void *mgr, const char *name, int x);      /* 105CA0 (stdcall; XACT range) */
+void SoundMgr_LoadStreamBank(void *mgr, const char *name, int x);/* 1055D0 (stdcall; XACT range) */
+void MStr_Destroy(msvc_string *s);                    /* 012BC0 (ecx = s) */
+int _snprintf(char *b, w8_size_t n, const char *fmt, ...);
 #endif

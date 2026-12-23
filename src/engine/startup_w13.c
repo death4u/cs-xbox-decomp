@@ -204,3 +204,222 @@ void XboxUI_InitLauncher(void)
     Cmd_AddCommand("LiveBrowseServersSimulate", XUI_LiveBrowseServersSimulate);
     Cmd_AddCommand("DoNothing", XUI_Nop);
 }
+
+/* 0AD250: Sys_InitArgv (eax = cmdline): split the command line in place into host_parms.argv (argv[0] is the program
+ * name), then COM_InitArgv takes them over */
+void Sys_InitArgv(char *cmdline)
+{
+    signed char *s = (signed char *)cmdline;
+    int argc = 1;
+    host_parms.argc = 1;
+    g_largv[0] = (char *)g_pszProgName;
+    if (*s) {
+        for (;;) {
+            if (argc >= 100 || !*s) break;
+            while (*s && (*s <= ' ' || *s > '~')) s++;
+            if (!*s) break;
+            g_largv[argc++] = (char *)s;
+            host_parms.argc = argc;
+            while (*s > ' ' && *s <= '~') s++;
+            if (!*s) break;
+            *s++ = 0;
+            argc = host_parms.argc;
+            if (!*s) break;
+        }
+    }
+    host_parms.argv = g_largv;
+    COM_InitArgv(g_largv, argc);
+    host_parms.argc = com_argc;
+    host_parms.argv = com_argv;
+}
+
+/* 0C2960: Launcher_C2960 (empty in the release build; RunEngine passes "xbox_cs_game") */
+void Launcher_C2960(const char *name)
+{
+}
+
+/* 0AF8B0: VideoMode_Create (the launcher's video mode object: 640x480x16) */
+void VideoMode_Create(void)
+{
+    byte *v;
+    g_bVideoMode = 1;
+    v = malloc(0x23C);
+    if (!v) { videomode = 0; return; }
+    *(int *)(v + 0x190) = 0;
+    *(int *)(v + 0x194) = 0;
+    v[0x198] = 0;
+    *(int *)(v + 0x184) = 640;
+    *(int *)(v + 0x188) = 480;
+    *(int *)(v + 0x18C) = 16;
+    *(const void **)v = &g_CVideoMode_vtbl;
+    v[0x22C] = 0;
+    videomode = (w13_IObj *)v;
+}
+
+/* 0AFAF0: CGame_Init (thiscall): keep the instance, create the game's event */
+byte CGame_Init(void *self, void *instance)
+{
+    byte *g = self;
+    *(void **)(g + 0x10) = instance;
+    *(HANDLE *)(g + 8) = CreateEventA(0, 0, 0, 0);
+    return *(HANDLE *)(g + 8) != 0;
+}
+
+/* 0ACFA0: Live_FindSignedInUser (edx = the online state): the gamertag of the first of the four users who is signed
+ * in (and not a guest) */
+char *Live_FindSignedInUser(byte *online)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (*(int *)(online + 0x268 + 0x28 * i) && !*(int *)(online + 0x270 + 0x28 * i))
+            return (char *)online + 0x24C + 0x28 * i;
+    return 0;
+}
+
+/* 0AD8A0: RunEngine (ecx = basedir; the launcher's main): command line, file system, video mode, game and engine,
+ * then the start-up movies and menus and the frame loop until the engine quits (1 = restart, 2 = failed) */
+int RunEngine(const char *basedir, const char *instance, const char *cmdline, const char *launchcmd)
+{
+    msvc_string cachetree;
+    char hd[16], dvd[16], name[16];
+    int ret = 0, id;
+    byte live, fromLive;
+    void (*idle)(void);
+    int *ld;
+    w8_IFileSystem *fs;
+    char *p;
+    { const char *s = cmdline; char *d = g_szOrigCmdLine; while ((*d++ = *s++)) ; }
+    CInitTracker_Init(&g_InitTracker, "Sys_InitArgv(orig_command)", "Sys_ShutdownArgv()", 0);
+    Sys_InitArgv(g_szOrigCmdLine);
+    eng->vtbl->SetQuitting(eng, 0);
+    CInitTracker_Init(&g_InitTracker, "FileSystem_Init(basedir)", "FileSystem_Shutdown()", 0);
+    { const char *s = basedir; char *d = g_szBaseDir; while ((*d++ = *s++)) ; }
+    host_parms.basedir = g_szBaseDir;
+    fs = malloc(0x60);
+    if (fs) {
+        fs = CFileSystem_Construct(fs);
+        *(const void **)fs = &g_CFileSystemXbox_vtbl;
+    }
+    g_pFileSystem = fs;
+    g_pFileSystemXbox = (w8_IFileCache *)&g_FileSystemXbox;
+    if (fs) FileSystem_Init();
+    Launcher_C2960("xbox_cs_game");
+    VideoMode_Create();
+    g_FrameRate379FA8 = 30;
+    if (strstr(cmdline, "+mp_dedicated_server 1")) g_FrameRate379FA8 = 60;
+    if (!videomode->vtbl->Init(videomode, (void *)instance)) goto fs_shutdown;
+    live = GameSession_F2CF0();
+    fromLive = live != 0;
+    {
+        byte flag = 0;
+        if (!g_bLauncherUI) {
+            if (live && !g_dwLaunchDataType) flag = 1;
+            GameSession_F1770(flag, g_GameSession, 1);
+            if ((!launchcmd || !strstr(launchcmd, "+map")) && g_554E78) GameSession_F0640(g_GameSession);
+            else GameSession_ReadCvars(g_GameSession);
+            fromLive = 0;
+        }
+        live = flag;
+    }
+    if (!w13_game->vtbl->Init(w13_game, (void *)instance)) goto vm_shutdown;
+    if (!eng->vtbl->Load(eng, 0, basedir, cmdline)) { ret = 2; goto game_shutdown; }
+    g_bEngineLoaded552488 = 1;
+    if (g_552495) g_554214 = 11;
+    GameSession_F04C0(g_GameSession);
+    if (fromLive) {
+        ClientUI_Init();
+        ClientUI_Command("open SuperLauncher_Live");
+        goto loop;
+    }
+    if (g_bLauncherUI) {
+        ld = GetLaunchData();
+        if (!ld) {
+            idle = 0;
+            id = XGetLanguage();
+            MStr_ConcatCS(&cachetree, "D:\\CacheTree-", MapIS_Index(&id, &g_LangNames));
+            if (!g_bRunningFromDVD && GetFileAttributesA(MSTR(&cachetree)) != INVALID_FILE_ATTRIBUTES) XQueryDriveD();
+            else if (Cache_NeedsCopy(&g_bCacheReady552D68)) {
+                idle = RunEngine_CacheIdle;
+                g_bCacheReady552D68 = 0;
+                Cache_StartCopy(&g_bCacheReady552D68);
+            }
+            Movie_Play("d:\\Media\\Videos\\MGS_Logo.xmv", 1, idle);
+            Movie_Play("d:\\Media\\Videos\\Valve_Logo.xmv", 1, idle);
+            if (idle && !g_bCacheReady552D68) {
+                do {
+                    Movie_Idle();
+                    if (g_bRebootToDash5522E8) { Xbox_Reboot(); return ret; }
+                } while (!g_bCacheReady552D68);
+            } else if (g_bRebootToDash5522E8) { Xbox_Reboot(); return ret; }
+            if (XGetGameRegion() == 1) Movie_Play("d:\\Media\\Videos\\ESRB.xmv", 1, 0);
+            SoundMgr_LoadBank(g_SoundManager, "HDWeapons", 0);
+            SoundMgr_LoadBank(g_SoundManager, "HDCounterStrike", 0);
+            SoundMgr_LoadStreamBank(g_SoundManager, "HDStreaming", 0);
+            ClientUI_Init();
+            ClientUI_Command("open SuperLauncher_Root");
+            MStr_Destroy(&cachetree);
+            goto loop;
+        }
+        ClientUI_Init();
+        ClientUI_Command("open SuperLauncher_MainScreen");
+        switch (ld[1]) {
+        case 2: ClientUI_Command("open SuperLauncher_Training"); break;
+        case 3: ClientUI_Command("open SuperLauncher_SinglePlayerMatch"); break;
+        case 4:
+            ClientUI_Command("open SuperLauncher_SinglePlayerMatch");
+            ClientUI_Command("open SuperLauncher_SinglePlayerMatchOptions");
+            *(int *)(*(byte **)(UI_FindDialog("SuperLauncher_SinglePlayerMatch") + 0x380) + 0x9C) = 4;
+            break;
+        case 5: ClientUI_Command("!enterLive"); break;
+        case 6: ClientUI_Command("!SystemLinkSetup;xbui open SuperLauncher_SystemLink"); break;
+        }
+    } else {
+        if (live) {
+            p = Live_FindSignedInUser(g_XOnline5616D0);
+            if (p) Cvar_DirectSet(&cl_name, p);
+        } else {
+            WideCharToMultiByte(0, 0, (const WCHAR *)g_ProfileState, -1, name, 16, 0, 0);
+            Cvar_DirectSet(&cl_name, name);
+        }
+        SoundMgr_LoadStreamBank(g_SoundManager, "HDTinnitus", 0);
+    }
+    SoundMgr_LoadBank(g_SoundManager, "HDWeapons", 0);
+    SoundMgr_LoadBank(g_SoundManager, "HDCounterStrike", 0);
+    SoundMgr_LoadStreamBank(g_SoundManager, "HDStreaming", 0);
+loop:
+    while (!g_bRebootToDash5522E8) {
+        if (g_bXboxUILauncher && !g_bLevelSoundsLoaded5518A4 && !g_bLauncherUI && g_pszLevelName) {
+            _snprintf(hd, 15, "HD%s", g_pszLevelName);
+            hd[15] = 0;
+            SoundMgr_LoadStreamBank(g_SoundManager, hd, 0);
+            _snprintf(dvd, 15, "DVD%s", g_pszLevelName);
+            dvd[15] = 0;
+            SoundMgr_LoadStreamBank(g_SoundManager, dvd, 1);
+            g_bLevelSoundsLoaded5518A4 = 1;
+            Xbox_PlayMapAmbience(g_pszLevelName);
+            Sound_LevelStart_2F420();
+        }
+        if (g_bAutoExportResources && g_bXboxUILauncher) {
+            g_bAutoExportResources = 0;
+            Cbuf_AddText("exportresources\n");
+        }
+        if (eng->vtbl->GetQuitting(eng)) {
+            if (eng->vtbl->GetQuitting(eng) != 1) ret = 1;
+            eng->vtbl->Unload(eng);
+            goto game_shutdown;
+        }
+        eng->vtbl->Frame(eng);
+    }
+    Xbox_Reboot();
+    return ret;
+game_shutdown:
+    w13_game->vtbl->Shutdown(w13_game);
+vm_shutdown:
+    videomode->vtbl->Shutdown(videomode);
+fs_shutdown:
+    CInitTracker_Shutdown(&g_InitTracker, "FileSystem_Shutdown()", 0);
+    g_pFileSystem->vtbl->RemoveAllSearchPaths(g_pFileSystem);   /* +0C */
+    if (g_55194C) g_55194C = 0;
+    CInitTracker_Shutdown(&g_InitTracker, "Sys_ShutdownArgv()", 0);
+    return ret;
+}

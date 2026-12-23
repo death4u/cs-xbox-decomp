@@ -13,6 +13,18 @@ T = [
     ('MStr_AssignPtr', 0x012FB0, ['ecx', 's', 's'], True),
     ('MStr_Concat', 0x014CF0, ['esi', 's', 's'], False),
     ('ExportTable_Insert', 0x0C2980, ['eax', 'ebx', 's'], True),
+    ('Sys_InitArgv', 0x0AD250, ['eax'], False), ('COM_InitArgv', 0x03F1B0, ['eax', 's'], False),
+    ('Live_FindSignedInUser', 0x0ACFA0, ['edx'], False), ('GameSession_F1770', 0x0F1770, ['eax', 'esi', 's'], True),
+    ('GameSession_ReadCvars', 0x0F07D0, ['s'], True), ('GameSession_F0640', 0x0F0640, ['s'], True),
+    ('GameSession_F04C0', 0x0F04C0, ['s'], True), ('ClientUI_Command', 0x0CA6F0, ['edx'], False),
+    ('UI_FindDialog', 0x0D71E0, ['edi'], False), ('Cache_NeedsCopy', 0x0C6670, ['s'], True),
+    ('Cache_StartCopy', 0x0C6490, ['esi'], False), ('Movie_Play', 0x0C6F70, ['eax', 's', 's'], False),
+    ('MStr_ConcatCS', 0x0AEBD0, ['esi', 'ecx', 's'], False), ('MStr_Destroy', 0x012BC0, ['ecx'], False),
+    ('SoundMgr_LoadBank', 0x105CA0, ['s', 's', 's'], True), ('SoundMgr_LoadStreamBank', 0x1055D0, ['s', 's', 's'], True),
+    ('CGame_Init', 0x0AFAF0, ['ecx', 's'], True),
+    # w8's C, called as the originals in the tests
+    ('CInitTracker_Init', 0x0B10A0, ['s', 's', 's', 's'], True), ('CInitTracker_Shutdown', 0x0B1130, ['s', 's', 'ebx'], True),
+    ('Cbuf_AddText', 0x03B970, ['edi'], False),
 ]
 # plain cdecl originals
 C = [
@@ -21,6 +33,12 @@ C = [
     ('CreateFileA', 0x1FE8E5), ('ReadFile', 0x1FED71), ('CloseHandle', 0x1FF2F2), ('GetFileSize', 0x1FF2B7),
     ('SetFilePointer', 0x1FEFB8), ('lstrcpynW', 0x1FFCB5), ('XCreateSaveGame', 0x1FF75E),
     ('XCalculateSignatureBegin', 0x200046), ('XCalculateSignatureUpdate', 0x20005A), ('XCalculateSignatureEnd', 0x2000A8),
+    ('FileSystem_Init', 0x03FA00), ('GetLaunchData', 0x0BF010),
+    ('GameSession_F2CF0', 0x0F2CF0), ('ClientUI_Init', 0x0CA0B0), ('Movie_Idle', 0x0C5E70), ('RunEngine_CacheIdle', 0x0AD870),
+    ('Xbox_PlayMapAmbience', 0x0BEE90), ('Sound_LevelStart_2F420', 0x02F420), ('Xbox_Reboot', 0x108470),
+    ('Launcher_C2960', 0x0C2960), ('VideoMode_Create', 0x0AF8B0),
+    ('XGetLanguage', 0x20179E), ('XGetGameRegion', 0x2017D8), ('XQueryDriveD', 0x2012E4), ('GetFileAttributesA', 0x200193),
+    ('WideCharToMultiByte', 0x2016D6), ('CreateEventA', 0x2009BD),
     # the launcher UI's commands, and Cmd_AddCommand (w8's C, stubbed in the tests)
     ('Cmd_AddCommand', 0x03C760),
     ('XUI_StartScreenSimulate', 0x0E1A70), ('XUI_MainMenuSimulate', 0x0E1BC0),

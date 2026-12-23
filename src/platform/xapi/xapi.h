@@ -119,4 +119,9 @@ typedef struct { uint8_t Signature[20]; } XCALCSIG_SIGNATURE;
 /* 20005A */ DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
 /* 2000A8 */ DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
 /* 1FEFB8 */ DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
+/* (agent w13) */
+/* 20179E */ DWORD WINAPI XGetLanguage(void);
+/* 2017D8 */ DWORD WINAPI XGetGameRegion(void);
+/* 2012E4 */ DWORD WINAPI XQueryDriveD(void);      /* queries the D: symbolic link (NtOpen/QuerySymbolicLinkObject); result unused */
+/* 2016D6 */ int WINAPI WideCharToMultiByte(unsigned cp, DWORD flags, const WCHAR *w, int nw, char *m, int nm, const char *def, BOOL *useddef);
 #endif

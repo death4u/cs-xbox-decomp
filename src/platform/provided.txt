@@ -50,3 +50,7 @@ XCreateSaveGame
 XCalculateSignatureBegin
 XCalculateSignatureUpdate
 XCalculateSignatureEnd
+XGetLanguage
+XGetGameRegion
+XQueryDriveD
+WideCharToMultiByte

@@ -142,3 +142,89 @@ def _uilaunch(r, u):
     st.add(0x03C760, ['s0$', 's1'])
     return []
 CASES.append(dict(orig=0x0E4980, new='XboxUI_InitLauncher', args=_uilaunch, out=[(0x55230D, 1, 'bytes'), logout(0x58)], n=3))
+# ---- RunEngine and its small callees
+def _initargv(r, u):
+    s = Strs(u); wr(u, 0x379F94, 'I', s.add('cs.xbe'))
+    W8Stubs(u).add(0x03F1B0, ['eax', 's0'])
+    words = ['-dev', '+map', 'de_dust', '\x7fx', '\x01', ' ', '  ', '\xe9t', '+set developer 1']
+    c = ''.join(r.choice(words) + r.choice(['', ' ', '\t', '  ']) for _ in range(r.randrange(0, 120 if r.random() < 0.1 else 12)))
+    a = OUT + 0x1000; u.mem_write(a, c.encode('latin-1') + b'\0')
+    wr(u, 0x748528, 'i', r.randrange(5)); wr(u, 0x7482E4, 'I', r.randrange(1 << 32))
+    return [a]
+CASES.append(dict(orig=0x0AD250, new='Sys_InitArgv', args=_initargv, orig_regs={'eax': 0},
+                  out=[(OUT + 0x1000, 0x400, 'bytes'), (0x5EF4E0, 400, 'bytes'), (0x6CE0C0, 0x18, 'bytes'), logout(2)], n=300))
+CASES.append(dict(orig=0x0C2960, new='Launcher_C2960', args=lambda r, u: [0], n=2))
+def _vmcreate(r, u):
+    st = W8Stubs(u); wr(u, HEAP + 0x10, 'I', 0)
+    st.add(0x22D86A, ['s0'], eax=0 if r.random() < 0.2 else HEAP + 0x100)
+    u.mem_write(HEAP + 0x100, bytes(r.randrange(256) for _ in range(0x240)))
+    return []
+CASES.append(dict(orig=0x0AF8B0, new='VideoMode_Create', args=_vmcreate, out=[(HEAP + 0x100, 0x240, 'bytes'), (0x551FE8, 4, 'bytes'), (0x551D60, 4, 'bytes'), logout(2)], n=20))
+def _gameinit(r, u):
+    W8Stubs(u).add(0x2009BD, ['s0', 's1', 's2', 's3'], retn=0x10, eax=r.choice([0, 0x1234]))
+    u.mem_write(OUT, bytes(r.randrange(256) for _ in range(0x20)))
+    return [OUT, r.randrange(1 << 32)]
+CASES.append(dict(orig=0x0AFAF0, new='CGame_Init', args=_gameinit, orig_regs={'ecx': 0}, ret='eax_lo8', out=[(OUT, 0x20, 'bytes'), logout(2)], n=20))
+def _finduser(r, u):
+    for i in range(4):
+        wr(u, OUT + 0x268 + 0x28 * i, 'I', r.choice([0, 0, 1, 0x55])); wr(u, OUT + 0x270 + 0x28 * i, 'I', r.choice([0, 0, 1]))
+    return [OUT]
+CASES.append(dict(orig=0x0ACFA0, new='Live_FindSignedInUser', args=_finduser, orig_regs={'edx': 0}, ret='eax', n=200))
+ENG, GAME, VM = OUT + 0x2000, OUT + 0x2100, OUT + 0x2200
+def _runengine(r, u):
+    s = Strs(u); st = heap(W8Stubs(u), u)
+    for o, base in ((ENG, 20), (GAME, 40), (VM, 50)):
+        wr(u, o, 'I', o + 0x10)
+        for i in range(20): wr(u, o + 0x10 + 4 * i, 'I', fake(base + i))
+    wr(u, 0x379FA4, 'I', ENG); wr(u, 0x379FAC, 'I', GAME); wr(u, 0x551FE8, 'I', 0)
+    for a, v in ((0x551854, r.choice([0, 1])), (0x552080, r.choice([0, 1])), (0x552060, r.choice([0, 1])), (0x5522E8, 0),
+                 (0x5518A4, r.choice([0, 0, 1])), (0x55194C, r.choice([0, 3]))):
+        wr(u, a, 'i', v)
+    for a in (0x554E78, 0x552495, 0x552D68, 0x552089, 0x55230D): u.mem_write(a, bytes([r.choice([0, 1])]))
+    wr(u, 0x55209C, 'I', r.choice([0, s.add('de_dust')]))
+    # the engine: quits after a few frames (or the frame asks for the dashboard)
+    nq = r.randrange(0, 4); cnt = [0]; quit = r.choice([1, 2])
+    def getq(uc, rg, esp):
+        cnt[0] += 1; return 0 if cnt[0] <= nq else quit
+    def frame(uc, rg, esp):
+        pass   # (the reboot to the dashboard, 108470, is jumped to and never returns: not exercised)
+    st.add(fake(36), ['ecx', 's0'], retn=4)                                   # SetQuitting
+    st.add(fake(21), ['ecx', 's0', 's1$', 's2$'], retn=0xC, eax=0 if r.random() < 0.1 else 1)   # Load
+    st.add(fake(22), ['ecx']).add(fake(27), ['ecx'], fn=frame).add(fake(35), ['ecx'], fn=getq)
+    st.add(fake(41), ['ecx', 's0'], retn=4, eax=0 if r.random() < 0.1 else 1).add(fake(42), ['ecx'])
+    st.add(fake(51), ['ecx', 's0'], retn=4, eax=0 if r.random() < 0.1 else 1).add(fake(52), ['ecx'])
+    st.own(0x0AF8B0, [], 'VideoMode_Create', fn=lambda uc, rg, esp: uc.mem_write(0x551FE8, struct.pack('<I', VM)))
+    st.own(0x0AD250, ['eax'], 'Sys_InitArgv', ['s0']).own(0x0C2960, ['s0$'], 'Launcher_C2960')
+    st.add(0x0B10A0, ['s0', 's1$', 's2$', 's3'], retn=0x10).add(0x0B1130, ['s0', 's1$', 'ebx'], retn=8)
+    st.add(0x110420, ['eax'], fn=lambda uc, rg, esp: rg['eax'])
+    fsv = struct.unpack('<I', u.mem_read(0x345A58 + 0xC, 4))[0]
+    st.add(fsv, ['ecx']).add(0x03FA00, [])
+    st.add(0x0F2CF0, [], eax=r.choice([0, 1])).add(0x0F1770, ['eax', 'esi', 's0'], retn=4)
+    for a in (0x0F07D0, 0x0F0640, 0x0F04C0): st.add(a, ['s0'], retn=4)
+    st.add(0x0CA0B0, []).add(0x0CA6F0, ['edx$'])
+    ld = OUT + 0x2400; wr(u, ld, 'ii', 0, r.randrange(1, 8))
+    st.add(0x0BF010, [], eax=r.choice([0, 0, ld]))
+    st.add(0x20179E, [], eax=r.randrange(1, 4))
+    mstr(u, OUT + 0x2500, r.choice(['English', 'French']))
+    st.add(0x0AE5E0, ['ecx*4', 'edx'], eax=OUT + 0x2500)
+    st.add(0x200193, ['s0$'], retn=4, eax=r.choice([0xFFFFFFFF, 0x10])).add(0x2012E4, [])
+    st.add(0x0C6670, ['s0'], retn=4, eax=r.choice([0, 1])).add(0x0C6490, ['esi'])
+    st.add(0x0C6F70, ['eax$', 's0', 's1'])
+    def midle(uc, rg, esp):
+        k = r.random()
+        if k < 0.3: uc.mem_write(0x552D68, b'\1')
+    st.add(0x0C5E70, [], fn=midle).add(0x2017D8, [], eax=r.choice([1, 2]))
+    st.add(0x105CA0, ['s0', 's1$', 's2'], retn=0xC).add(0x1055D0, ['s0', 's1$', 's2'], retn=0xC)
+    dlg = OUT + 0x2600; wr(u, dlg + 0x380, 'I', dlg + 0x400)
+    st.add(0x0D71E0, ['edi$'], eax=dlg)
+    def w2m(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 20, 4))[0]; uc.mem_write(p, b'player\0'); return 7
+    st.add(0x2016D6, ['s0', 's1', 's2', 's3', 's5'], retn=0x20, fn=w2m).add(0x041F90, ['s0', 's1$'])
+    st.own(0x0ACFA0, ['edx'], 'Live_FindSignedInUser', ['s0'], eax=r.choice([0, s.add('gamer')]))
+    st.add(0x0BEE90, ['s0$']).add(0x02F420, []).add(0x03B970, ['edi$']).add(0x108470, [])
+    cmd = r.choice(['-dev +map de_dust', '-game cstrike +mp_dedicated_server 1', ''])
+    return [s.add('d:'), r.randrange(1 << 32), s.add(cmd), r.choice([0, s.add('+map x'), s.add('+connect')])]
+RE_OUT = [(0x5D35C0, 0x40, 'bytes'), (0x438A28, 0x10, 'bytes'), (0x6CE0C0, 4, 'bytes'), (0x438C28, 8, 'bytes'), (0x379FA8, 4, 'bytes'),
+          (0x552488, 1, 'bytes'), (0x554214, 4, 'bytes'), (0x552D68, 1, 'bytes'), (0x552089, 1, 'bytes'), (0x5518A4, 4, 'bytes'),
+          (0x55194C, 4, 'bytes'), (OUT + 0x2600 + 0x400, 0xA0, 'bytes'), (HEAP, 0x200, 'bytes'), logout(0x50)]
+CASES.append(dict(orig=0x0AD8A0, new='RunEngine', args=_runengine, orig_regs={'ecx': 0}, ret='eax', out=RE_OUT, n=500))
