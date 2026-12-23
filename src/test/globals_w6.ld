@@ -108,3 +108,4 @@ w6o_Mod_Extradata = 0x48D60;   /* w6 tests call the original (w10 decompiled it)
 w6o_Cvar_FindVar = 0x041F20;
 w6o_Cvar_SetValue = 0x0421F0;
 w6o_Cvar_RegisterVariable = 0x0422A0;
+w6o_R_MarkLeaves = 0x052380;   /* (w47: decompiled since; PF_EntitiesInPVS's test stubs the original) */

@@ -41,4 +41,5 @@
 #define Info_RemoveKey w6o_Info_RemoveKey
 #define Info_SetValueForStarKey w6o_Info_SetValueForStarKey
 #define Host_Error w6o_Host_Error
+#define R_MarkLeaves w6o_R_MarkLeaves
 #endif
