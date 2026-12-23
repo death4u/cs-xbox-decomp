@@ -387,3 +387,4 @@ XFindFirstContent
 XFindNextContent
 WriteFile_xb
 _purecall
+XGIsSwizzledFormat
