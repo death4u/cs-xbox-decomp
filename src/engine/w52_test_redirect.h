@@ -24,8 +24,34 @@
 #define SurfaceAtPoint w52o_SurfaceAtPoint
 #undef R_RenderView
 #define R_RenderView w52o_R_RenderView
+#undef R_Envmap_f
+#define R_Envmap_f w52o_R_Envmap_f
+#undef R_ReadPointFile_f
+#define R_ReadPointFile_f w52o_R_ReadPointFile_f
+#undef GL_Dump_f
+#define GL_Dump_f w52o_GL_Dump_f
+#undef R_InitParticles
+#define R_InitParticles w52o_R_InitParticles
+#undef Cmd_AddCommand
+#define Cmd_AddCommand w52o_Cmd_AddCommand
+#undef Cvar_RegisterVariable
+#define Cvar_RegisterVariable w52o_Cvar_RegisterVariable
+#undef Cvar_SetValue
+#define Cvar_SetValue w52o_Cvar_SetValue
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait
+#endif
+#ifndef W52_DEFINES_R_TimeRefresh_f
+#undef R_TimeRefresh_f
+#define R_TimeRefresh_f w52o_R_TimeRefresh_f
+#endif
+#ifndef W52_DEFINES_R_InitParticleTexture
+#undef R_InitParticleTexture
+#define R_InitParticleTexture w52o_R_InitParticleTexture
+#endif
+#ifndef W52_DEFINES_R_InitEmptyTexture
+#undef R_InitEmptyTexture
+#define R_InitEmptyTexture w52o_R_InitEmptyTexture
 #endif
 #endif

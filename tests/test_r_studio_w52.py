@@ -265,3 +265,9 @@ def _dsc(r, u):
             vp += 0x1C * n
     return [SURFS if ns else 0]
 CASES += [dict(orig=0x058970, new='R_DrawSkyChain', args=_dsc, orig_regs={'ecx': 0}, out=SKYOUT + [logout(0x60)], n=N)]
+def _rinit(r, u):
+    s = Stubs(u); s.add(0x03C760, ['s0$', 's1']); s.add(0x0422A0, ['s0']); s.add(0x0421F0, ['s0$', 's1'])
+    s.add(0x082EB0, []); s.add(0x04F250, []); s.add(0x04F1C0, [])
+    wr(u, 0x37778C, 'i', r.choice([0, 1])); wr(u, 0x3775DC, 'i', 7); wr(u, 0x377788, 'i', r.randrange(1000))
+    return []
+CASES += [dict(orig=0x04F640, new='R_Init', args=_rinit, out=[logout(0x60), (0x3775DC, 4, 'bytes'), (0x377788, 4, 'bytes'), (0x6E8780, 4, 'bytes')], n=10)]
