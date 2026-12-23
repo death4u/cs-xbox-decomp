@@ -20,9 +20,13 @@ T = [
     ("CL_WriteDemoStartup", 0x020B80, ["s", "ebx"], False),
     ("CL_WriteDemoMessage", 0x020D20, ["s", "ebx"], False),
     ("DispatchUserMsg", 0x02C510, ["eax"], False),
+    ("COM_AddDefaultDir", 0x046770, ["esi"], False),
+    ("Draw_DecalSetName", 0x0430C0, ["eax", "ecx"], False),
+    ("NET_StringToAdr", 0x06B7F0, ["ecx", "s"], False),
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
-         'COM_ClearCustomizationList']
+         'COM_ClearCustomizationList', 'CL_SignonReply', 'MSG_ReadWord', 'CL_ParseClientdata', 'R_ParseParticleEffect', 'CL_ParseTEnt',
+         'CL_ParseNewUserMsg', 'CL_UpdateUserinfo', 'CL_ParseResourceList', 'CL_SendResourceListBlock', 'CL_ParseCustomization', 'CL_ParseBaseline']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w27.c', 'w') as f:

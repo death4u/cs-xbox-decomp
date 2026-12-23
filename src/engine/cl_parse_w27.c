@@ -482,3 +482,219 @@ void CL_ParseServerMessage(int normal_message)
             CL_WriteDemoMessage(starting_count, &net_message);
     }
 }
+
+/* 030650: CL_ParseHLTV - svc_hltv: a proxy's commands */
+void CL_ParseHLTV(void)
+{
+    switch (MSG_ReadByteInline()) {
+    case 0:   /* HLTV_ACTIVE */
+        cls_spectator = 1;
+        break;
+    case 1:   /* HLTV_STATUS: skipped */
+        MSG_ReadLong();
+        MSG_ReadShort();
+        MSG_ReadWord();
+        MSG_ReadLong();
+        MSG_ReadLong();
+        MSG_ReadWord();
+        break;
+    case 2:   /* HLTV_LISTEN */
+        cls_signon = 2;
+        NET_StringToAdr(MSG_ReadString(), &cls_hltvAddr);
+        host_6CE278 = 0;
+        host_6CE240 = 0;
+        host_6CE288 = 0;
+        break;
+    default:
+        Con_Printf(" CL_Parse_HLTV: unknown HLTV command.\n");
+        break;
+    }
+}
+
+/* 030700: CL_AdjustClock - moves cl.time toward the server clock by at most cl_fixtimerate ms a frame */
+void CL_AdjustClock(void)
+{
+    double ad;
+    xreal m, sign, adjust;
+    int msec;
+
+    if (cl_tdelta == 0.0 || cl_fixtimerate.value == 0.0f)
+        return;
+    ad = cl_tdelta < 0 ? -cl_tdelta : cl_tdelta;
+    if (ad < 0.001)
+        return;
+    if (cl_fixtimerate.value < 0.0)
+        cl_fixtimerate.value = 7.5f;
+    msec = Q_ftol((xreal)cl_tdelta * 1000.0);
+    sign = (xreal)msec < 0.0 ? 1.0 : -1.0;
+    m = msec < 0 ? -(xreal)msec : (xreal)msec;
+    if (!(m < cl_fixtimerate.value))
+        m = cl_fixtimerate.value;
+    adjust = m * 0.001 * sign;
+    if ((adjust < 0 ? -adjust : adjust) < ad) {
+        cl_tdelta = cl_tdelta + adjust;
+        cl_time = cl_time + adjust;
+    }
+    if (cl_time < cl_oldtime)
+        cl_oldtime = cl_time;
+}
+
+/* 030820: CL_ParseTime - svc_time (the float is read without a bounds check) */
+void CL_ParseTime(void)
+{
+    float t;
+    xreal d;
+
+    cl_mtime1 = cl_mtime0;
+    MSG_GetFloatInline(&t, net_message.data + msg_readcount);
+    msg_readcount += 4;
+    cl_mtime0 = t;
+    if (cl_maxclients == 1)
+        cl_time = cl_mtime0;
+    d = (xreal)cl_time - cl_mtime0;
+    if (cl_clockreset.value < (d < 0 ? -d : d)) {
+        cl_time = cl_mtime0;
+        cl_tdelta = 0.0;
+    } else if (d != 0.0)
+        cl_tdelta = d;
+    if (cl_time < cl_oldtime)
+        cl_oldtime = cl_time;
+}
+
+/* 030960: CL_ParseSendExtraInfo - svc_sendextrainfo: the fallback directory (only tested; the Xbox sets up its own
+ * game directory) and the cheats flag (skipped: sv_cheats is set to 0) */
+void CL_ParseSendExtraInfo(void)
+{
+    char *fallback = MSG_ReadString();
+    char buf[32];
+
+    if (msg_readcount + 1 > net_message.cursize)
+        msg_badread = 1;
+    else
+        msg_readcount++;
+    g_638198 = 0;
+    Q_snprintf(buf, sizeof(buf), "%d", 0);
+    Cvar_DirectSet(&sv_cheats, buf);
+    if (fallback && *fallback)
+        COM_AddDefaultDir(com_gamedir[0] ? com_gamedir : 0);
+}
+
+/* 030AB0: CL_ParseSetAngle - svc_setangle */
+void CL_ParseSetAngle(void)
+{
+    int aim[2];
+
+    cl_viewangles[0] = (float)((xreal)MSG_ReadShortInline() * (360.0 / 65536));
+    cl_viewangles[1] = (float)((xreal)MSG_ReadShortInline() * (360.0 / 65536));
+    cl_viewangles[2] = (float)((xreal)MSG_ReadShortInline() * (360.0 / 65536));
+    g_pfnClient543170(aim);
+    g_flAimYaw = aim[1];
+    g_flAimPitch = aim[0];
+}
+
+/* 030BF0: CL_ParseCrosshairAngle - svc_crosshairangle (signed bytes, 1/5 degree) */
+void CL_ParseCrosshairAngle(void)
+{
+    int c;
+
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        c = -1;
+    } else
+        c = (signed char)net_message.data[msg_readcount++];
+    cl_crosshairangle[0] = (float)((xreal)c * 0.2);
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        c = -1;
+    } else
+        c = (signed char)net_message.data[msg_readcount++];
+    cl_crosshairangle[1] = (float)((xreal)c * 0.2);
+}
+
+/* 030C90: CL_ParseLightStyle - svc_lightstyle */
+void CL_ParseLightStyle(void)
+{
+    int i = MSG_ReadByteInline();
+
+    if (i >= MAX_LIGHTSTYLES)
+        Sys_Error("svc_lightstyle > MAX_LIGHTSTYLES");
+    Q_strncpyInline(cl_lightstyle[i].map, MSG_ReadString(), 63);
+    cl_lightstyle[i].map[63] = 0;
+    cl_lightstyle[i].length = Q_strlenInline(cl_lightstyle[i].map);
+}
+
+/* 030DE0: CL_ParseSignonNum - svc_signonnum */
+void CL_ParseSignonNum(void)
+{
+    int i = MSG_ReadByteInline();
+
+    if (i <= cls_signon) {
+        Con_Printf("Received signon %i when at %i\n", i, cls_signon);
+        CL_Disconnect();
+        if (sv_active)
+            Host_ShutdownServer(0);
+        return;
+    }
+    cls_signon = i;
+    CL_SignonReply();
+}
+
+/* 030E60: CL_ParseCDTrack - svc_cdtrack */
+void CL_ParseCDTrack(void)
+{
+    cl_cdtrack = MSG_ReadByteInline();
+    cl_looptrack = MSG_ReadByteInline();
+}
+
+/* 030EE0: CL_ParseWeaponAnim - svc_weaponanim */
+void CL_ParseWeaponAnim(void)
+{
+    int body;
+
+    cl_weaponstarttime = 0;
+    cl_weaponsequence = MSG_ReadByteInline();
+    body = MSG_ReadByteInline();
+    memcpy(cl_viewent_body, &body, 4);
+}
+
+/* 030F60: CL_ParseDecalName - svc_decalname */
+void CL_ParseDecalName(void)
+{
+    int i = MSG_ReadByteInline();
+    Draw_DecalSetName(i, MSG_ReadString());
+}
+
+/* 030FB0: CL_ParseRoomType - svc_roomtype */
+void CL_ParseRoomType(void)
+{
+    Cvar_SetValue("room_type", (float)MSG_ReadShortInline());
+}
+
+/* 030900: CL_Parse_ClientData - svc_clientdata */
+void CL_Parse_ClientData(void) { CL_ParseClientdata(); }
+/* 030D70: CL_Parse_Particle - svc_particle */
+void CL_Parse_Particle(void) { R_ParseParticleEffect(); }
+/* 030D80: CL_Parse_SpawnBaseline - svc_spawnbaseline */
+void CL_Parse_SpawnBaseline(void) { CL_ParseBaseline(); }
+/* 030D90: CL_Parse_TempEntity - svc_temp_entity */
+void CL_Parse_TempEntity(void) { CL_ParseTEnt(); }
+/* 030E50: CL_Parse_SpawnStaticSound - svc_spawnstaticsound */
+void CL_Parse_SpawnStaticSound(void) { CL_ParseStaticSound(); }
+/* 031010: CL_Parse_NewUserMsg - svc_newusermsg */
+void CL_Parse_NewUserMsg(void) { CL_ParseNewUserMsg(); }
+/* 031020: CL_Parse_UpdateUserinfo - svc_updateuserinfo */
+void CL_Parse_UpdateUserinfo(void) { CL_UpdateUserinfo(); }
+/* 031120: CL_Parse_ResourceList - svc_resourcelist */
+void CL_Parse_ResourceList(void) { CL_ParseResourceList(); }
+/* 031130: CL_Parse_NewMovevars - svc_newmovevars */
+void CL_Parse_NewMovevars(void) { CL_ParseMovevars(); }
+/* 031140: CL_Parse_ResourceRequest - svc_resourcerequest */
+void CL_Parse_ResourceRequest(void) { CL_SendResourceListBlock(); }
+/* 031150: CL_Parse_Customization - svc_customization */
+void CL_Parse_Customization(void) { CL_ParseCustomization(); }
+/* 031160: CL_Parse_SoundFade - svc_soundfade */
+void CL_Parse_SoundFade(void) { CL_ParseSoundFade(); }
+/* 031A90: CL_Parse_HLTV - svc_hltv */
+void CL_Parse_HLTV(void) { CL_ParseHLTV(); }
+/* 031B70: CL_Parse_VoiceInit - svc_voiceinit: the codec name is skipped */
+void CL_Parse_VoiceInit(void) { MSG_ReadString(); }

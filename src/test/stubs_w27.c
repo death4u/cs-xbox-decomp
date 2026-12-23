@@ -41,3 +41,7 @@ int __attribute__((thiscall)) w27_fsopen(void *fs, const char *name, const char 
     return name[0] == 'n' ? 0 : 0x777;
 }
 #endif
+#ifdef DECOMP_TEST
+/* *(543170): the client's aim angles */
+void w27_aim(int *out) { w5_printf_log("A|"); out[0] = 0x11223344; out[1] = 0x55667788; }
+#endif

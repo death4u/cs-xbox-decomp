@@ -173,3 +173,53 @@ def servermsg(r, u):
 CASES += [
     dict(orig=0x030260, new='CL_ParseServerMessage', args=_fresh(servermsg), out=PRINTOUT + MSGOUT + TRACEOUT + [(0x74A2A0, 0x1B60 * 4, 'bytes'), (0x7492E0, 0x540, 'bytes'), (0x3AEBA0, 0x180, 'bytes'), (0x5518B4, 4, 'bytes')], n=400),
 ]
+def rnd(r, k): return bytes(r.randrange(256) for _ in range(k))
+def svc(r, u):
+    """common state for the svc_ handlers of batch 2"""
+    clear_trace(u); patch_printf(u, 0x040790, 0x05BD30, 0x0AC090)
+    for a in (0x78578C, 0x784800, 0x6CE240, 0x6CE278, 0x6CE288, 0x638198, 0x7791C4, 0x7791C8, 0x7791E0, 0x7791E4): u.mem_write(a, I(0x55))
+    u.mem_write(0x784800, I(r.randrange(0, 4))); u.mem_write(0x5EF7C0, I(r.choice([0, 1])))
+    st(u, 0x06B7F0, 1, logs=('r:ecx', 's0')); st(u, 0x041F90, 2, logs=('s0', 'z1')); st(u, 0x046770, 3, logs=('esi',))
+    st(u, 0x028F20, 4); st(u, 0x05C9D0, 5, logs=('s0',)); st(u, 0x029F20, 6); st(u, 0x0430C0, 7, logs=('eax', 'r:ecx')); st(u, 0x0421F0, 8, logs=('z0', 's1'))
+    u.mem_write(0x543170, I(sym('w27_aim'))); u.mem_write(0x7481E0, r.choice([b'\0', b'cstrike\0']))
+    u.mem_write(0x7863E0, rnd(r, 0x44 * 70))
+SVCOUT = PRINTOUT + MSGOUT + TRACEOUT + [(0x78578C, 4, 'bytes'), (0x784800, 4, 'bytes'), (0x6CE240, 4, 'bytes'), (0x6CE278, 4, 'bytes'), (0x6CE288, 4, 'bytes'),
+    (0x785760, 20, 'bytes'), (0x638198, 4, 'bytes'), (0x74A120, 12, 'bytes'), (0x552C10, 8, 'bytes'), (0x74A138, 8, 'bytes'), (0x7863E0, 0x44 * 70, 'bytes'),
+    (0x7791C4, 8, 'bytes'), (0x7791E0, 8, 'bytes'), (0x778CAE, 4, 'bytes')]
+def svcmsg(r, u):
+    svc(r, u)
+    data = r.choice([bytes([r.choice([0, 1, 2, 3, 255])]) + rnd(r, 20), bytes([2]) + b'127.0.0.1:27015\0', bytes([r.choice([0, 1, 5, 63, 64, 66, 200])]) + b'abcdefgh\0',
+                     b'cstrike\0' + rnd(r, 1), rnd(r, 6), b'\0', bytes([r.randrange(256), r.randrange(256)]) + b'x' * 70 + b'\0'])
+    set_msg(u, data[:r.choice([len(data)] * 4 + [r.randrange(len(data) + 1)])], bitreading=False)
+    return []
+for a, n in [(0x030650, 'CL_ParseHLTV'), (0x030960, 'CL_ParseSendExtraInfo'), (0x030AB0, 'CL_ParseSetAngle'), (0x030BF0, 'CL_ParseCrosshairAngle'),
+             (0x030C90, 'CL_ParseLightStyle'), (0x030DE0, 'CL_ParseSignonNum'), (0x030E60, 'CL_ParseCDTrack'), (0x030EE0, 'CL_ParseWeaponAnim'),
+             (0x030F60, 'CL_ParseDecalName'), (0x030FB0, 'CL_ParseRoomType'), (0x031B70, 'CL_Parse_VoiceInit')]:
+    CASES.append(dict(orig=a, new=n, args=_fresh(svcmsg), out=SVCOUT, n=150))
+CLOCKOUT = [(0x5518B8, 8, 'bytes'), (0x371960, 0x14, 'bytes'), (0x74A280, 0x20, 'bytes'), (0x748404, 4, 'bytes')]
+def clock(r, u):
+    D = lambda v: struct.pack('<d', v)
+    u.mem_write(0x5518B8, D(r.choice([0.0, 0.0005, -0.0005, r.uniform(-0.1, 0.1), r.uniform(-2, 2), 1e-3, -0.0123])))
+    u.mem_write(0x371960 + 0xC, F(r.choice([0.0, -1.0, 7.5, 1.0, 100.0, 0.3])))
+    u.mem_write(0x371A00 + 0xC, F(r.choice([0.1, 1.0, 0.0])))
+    t = r.uniform(0, 100); u.mem_write(0x74A280, D(r.uniform(0, 100)) + D(0) + D(t) + D(t + r.uniform(-0.1, 0.1)))
+    u.mem_write(0x778A5C, I(r.choice([1, 16])))
+    set_msg(u, F(r.choice([t, t + r.uniform(-0.05, 0.05), t + r.uniform(-3, 3)])), bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x030700, new='CL_AdjustClock', args=_fresh(clock), out=CLOCKOUT, n=500),
+    dict(orig=0x030820, new='CL_ParseTime', args=_fresh(clock), out=CLOCKOUT, n=500),
+]
+def wrap(r, u):
+    clear_trace(u)
+    for k, (a, n) in enumerate([(0x023D10, 'CL_ParseClientdata'), (0x083750, 'R_ParseParticleEffect'), (0x02EF00, 'CL_ParseBaseline'), (0x0386A0, 'CL_ParseTEnt'),
+            (0x02F160, 'CL_ParseStaticSound'), (0x02C2D0, 'CL_ParseNewUserMsg'), (0x02CA00, 'CL_UpdateUserinfo'), (0x02DC00, 'CL_ParseResourceList'),
+            (0x02F500, 'CL_ParseMovevars'), (0x02B5E0, 'CL_SendResourceListBlock'), (0x02DFE0, 'CL_ParseCustomization'), (0x02FA10, 'CL_ParseSoundFade'),
+            (0x030650, 'CL_ParseHLTV')]):
+        stubc(u, a, n, 10 + k)
+    return []
+for a, n in [(0x030900, 'CL_Parse_ClientData'), (0x030D70, 'CL_Parse_Particle'), (0x030D80, 'CL_Parse_SpawnBaseline'), (0x030D90, 'CL_Parse_TempEntity'),
+             (0x030E50, 'CL_Parse_SpawnStaticSound'), (0x031010, 'CL_Parse_NewUserMsg'), (0x031020, 'CL_Parse_UpdateUserinfo'), (0x031120, 'CL_Parse_ResourceList'),
+             (0x031130, 'CL_Parse_NewMovevars'), (0x031140, 'CL_Parse_ResourceRequest'), (0x031150, 'CL_Parse_Customization'), (0x031160, 'CL_Parse_SoundFade'),
+             (0x031A90, 'CL_Parse_HLTV')]:
+    CASES.append(dict(orig=a, new=n, args=_fresh(wrap), out=TRACEOUT, n=3))

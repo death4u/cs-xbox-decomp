@@ -13,6 +13,15 @@ void COM_ClearCustomizationList(customization_t *pHead, int bCleanDecals); /* 03
 void CL_CheckGameDirectory(const char *gamedir); /* 02E3A0 (esi) */
 int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap); /* 02E440 */
 int CL_CheckCRCs(void);                   /* 02CE20 */
+void NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
+void CL_SignonReply(void);                /* 029F20 */
+void Draw_DecalSetName(int decal, const char *name); /* 0430C0 (eax = decal, ecx = name) */
+void CL_ParseBaseline(void);              /* 02EF00 */
+void CL_ParseNewUserMsg(void);            /* 02C2D0 */
+void CL_UpdateUserinfo(void);             /* 02CA00 */
+void CL_ParseResourceList(void);          /* 02DC00 */
+void CL_SendResourceListBlock(void);      /* 02B5E0 */
+void CL_ParseCustomization(void);         /* 02DFE0 */
 /* CL_ParseServerInfo */
 void HPAK_CheckSize(const char *pakname);  /* 05BAB0 (ecx = pakname) */
 void ClientDLL_HudVidInit(void);          /* 01CAC0: calls the client dll's HUD_VidInit (cdll_int.c) */
@@ -119,4 +128,57 @@ extern int cls_demorecording;             /* 785454 */
 #define FRAME_MSGBYTES(f, k) (*(short *)((f) + (k)))
 GLOBAL(cvar_t, cl_shownet);               /* 371A50 */
 void CL_ParseServerMessage(int normal_message);
+/* the small svc_ handlers (continued) */
+GLOBAL(double, cl_tdelta);                /* 5518B8: the server clock's drift from cl.time */
+GLOBAL(cvar_t, cl_fixtimerate);           /* 371960 */
+GLOBAL(cvar_t, cl_clockreset);            /* 371A00 */
+GLOBAL(double, cl_mtime1);                /* 74A288 */
+GLOBAL(int, g_638198);                    /* 638198: zeroed by svc_sendextrainfo */
+GLOBAL(cvar_t, sv_cheats);                /* 379790 */
+void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
+void COM_AddDefaultDir(const char *dir);  /* 046770 (esi = dir): sets up the file system's search paths */
+typedef void (*w27_getanglesfn_t)(int *out);
+GLOBAL(w27_getanglesfn_t, g_pfnClient543170); /* 543170: fills two values (the view's aim) */
+GLOBAL(int, g_flAimYaw);                  /* 552C10 (c21's name; written as raw dwords) */
+GLOBAL(int, g_flAimPitch);                /* 552C14 */
+GLOBAL(float, cl_crosshairangle[2]);      /* 74A138 */
+typedef struct { int length; char map[64]; } w27_lightstyle_t;
+#define MAX_LIGHTSTYLES 64
+GLOBAL(w27_lightstyle_t, cl_lightstyle[MAX_LIGHTSTYLES]); /* 7863E0 */
+GLOBAL(int, cl_cdtrack);                  /* 7791C4 */
+GLOBAL(int, cl_looptrack);                /* 7791C8 */
+GLOBAL(int, cl_weaponstarttime);          /* 7791E0 */
+GLOBAL(int, cl_weaponsequence);           /* 7791E4 */
+GLOBAL(byte, cl_viewent_body[4]);         /* 778CAE: cl.viewent.curstate.body (unaligned) */
+GLOBAL(netadr_t, cls_hltvAddr);           /* 785760 */
+int MSG_ReadWord(void);                   /* 03E9B0 */
+void CL_AdjustClock(void);
+void CL_ParseTime(void);
+void CL_ParseSendExtraInfo(void);
+void CL_ParseSetAngle(void);
+void CL_ParseCrosshairAngle(void);
+void CL_ParseLightStyle(void);
+void CL_ParseSignonNum(void);
+void CL_ParseCDTrack(void);
+void CL_ParseWeaponAnim(void);
+void CL_ParseDecalName(void);
+void CL_ParseRoomType(void);
+void CL_ParseHLTV(void);
+void CL_Parse_ClientData(void);
+void CL_Parse_Particle(void);
+void CL_Parse_SpawnBaseline(void);
+void CL_Parse_TempEntity(void);
+void CL_Parse_SpawnStaticSound(void);
+void CL_Parse_NewUserMsg(void);
+void CL_Parse_UpdateUserinfo(void);
+void CL_Parse_ResourceList(void);
+void CL_Parse_NewMovevars(void);
+void CL_Parse_ResourceRequest(void);
+void CL_Parse_Customization(void);
+void CL_Parse_SoundFade(void);
+void CL_Parse_HLTV(void);
+void CL_Parse_VoiceInit(void);
+void CL_ParseClientdata(void);            /* 023D10 */
+void R_ParseParticleEffect(void);         /* 083750 */
+void CL_ParseTEnt(void);                  /* 0386A0 */
 #endif
