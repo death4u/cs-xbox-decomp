@@ -6,8 +6,22 @@
 #define VectorCompare w16o_VectorCompare
 #undef VectorTransform
 #define VectorTransform w16o_VectorTransform
+#undef GL_SelectPalette
+#define GL_SelectPalette w16o_GL_SelectPalette
+#undef GL_ComputeScaledSize
+#define GL_ComputeScaledSize w16o_GL_ComputeScaledSize
+#undef GL_Upload16
+#define GL_Upload16 w16o_GL_Upload16
 #undef SV_HullForEntity
 #define SV_HullForEntity w16o_SV_HullForEntity
 #undef Mod_Extradata
 #define Mod_Extradata w16o_Mod_Extradata
+#undef GL_LoadXboxTexture
+#define GL_LoadXboxTexture w16o_GL_LoadXboxTexture
+#undef GL_Upload32
+#define GL_Upload32 w16o_GL_Upload32
+#undef LoadScreen_Progress
+#define LoadScreen_Progress w16o_LoadScreen_Progress
+#undef Sys_Error
+#define Sys_Error w16o_Sys_Error
 #endif

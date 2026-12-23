@@ -10,10 +10,13 @@ T = [
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('VectorCompare', 0x0677D0, ['eax', 'ecx'], False),
     ('VectorTransform', 0x067780, ['ecx', 'eax', 'edx'], False),
+    ('GL_SelectPalette', 0x048830, ['eax'], False),
+    ('GL_ComputeScaledSize', 0x047990, ['eax', 'ebx', 's', 's'], False),
+    ('GL_Upload16', 0x048420, ['s', 's', 's', 's', 's', 's', 'esi'], False),
     ('SV_HullForEntity', 0x0B74B0, ['ecx', 's', 'edi', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w16.ld as w16o_NAME)
-CDECL = ['Mod_Extradata']
+CDECL = ['Mod_Extradata', 'GL_LoadXboxTexture', 'GL_Upload32', 'LoadScreen_Progress', 'Sys_Error']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w16.c', 'w') as f:

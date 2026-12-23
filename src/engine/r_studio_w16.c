@@ -5,7 +5,7 @@
 #ifdef XREAL_X87
 #define XFABS(x) __builtin_fabsl(x)
 #else
-#define XFABS(x) fabs(x)
+#define XFABS(x) __builtin_fabs(x)
 #endif
 
 /* 08A210: SV_InitStudioHull: the clip nodes of a box (six planes), shared by all studio hulls */
