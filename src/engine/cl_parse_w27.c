@@ -293,3 +293,104 @@ void CL_ParseDeltaDescription(void)
     ((w27_delta_t *)*ppdesc)->pdd = pFields;
     MSG_EndBitReadingInline(&net_message);
 }
+
+/* 02FEA0: CL_DumpMessageLoad_f - the messages received of each type and their size */
+void CL_DumpMessageLoad_f(void)
+{
+    int i, total = 0;
+
+    Con_Printf("-------- Message Load ---------\n");
+    for (i = 0; i < 63; i++) {
+        if (!msg_buckets[i])
+            continue;
+        Con_Printf("%i:%s: %i msgs:%.2fK\n", i, i <= SVC_LASTMSG ? cl_parsefuncs[i].pszname : "bogus #", msg_buckets[i],
+            (double)((xreal)total_data[i] * (float)(1.0f / 1024)));
+        total += msg_buckets[i];
+    }
+    Con_Printf("User messages:  %i:%.2fK\n", msg_buckets[63], (double)((xreal)total_data[63] * (float)(1.0f / 1024)));
+    Con_Printf("------ End:  %i Total----\n", msg_buckets[63] + total);
+}
+
+/* 02FF50: CL_AddFrameMessageData - adds this frame's message bytes to the totals */
+void CL_AddFrameMessageData(void)
+{
+    int i;
+    for (i = 0; i < 64; i++)
+        total_data[i] += frame_data[i];
+}
+
+/* 02FFB0: CL_ResetFrame (eax = frame) - a frame_t (0x1B60) for a newly received packet */
+void CL_ResetFrame(byte *frame)
+{
+    *(double *)(frame + 8) = 0.0;          /* latency */
+    *(int *)(frame + 0x10) = 0;
+    *(double *)frame = realtime;           /* receivedtime */
+    *(int *)(frame + 0x14) = 0;            /* choked */
+    *(short *)(frame + 0x1B48) = 0;
+    *(short *)(frame + 0x1B4C) = 0;
+    *(short *)(frame + 0x1B4E) = 0;
+    *(short *)(frame + 0x1B4A) = 0;
+    *(short *)(frame + 0x1B50) = 0;
+    *(short *)(frame + 0x1B54) = 0;
+    *(short *)(frame + 0x1B52) = 0;
+    *(short *)(frame + 0x1B58) = 0;
+    *(double *)(frame + 0x10C8) = cl_mtime0;   /* time */
+}
+
+/* 030010: CL_MsgName (eax = cmd) - an svc_ or user message's name ("???" when unknown) */
+char *CL_MsgName(int cmd)
+{
+    clUserMsg_t *p;
+
+    Q_strcpyInline(cl_msgname, "???");
+    if (cmd <= SVC_LASTMSG)
+        Q_strncpyInline(cl_msgname, cl_parsefuncs[cmd].pszname, 255);
+    else {
+        for (p = gClientUserMsgs; p; p = p->next)
+            if (p->iMsg == cmd)
+                break;
+        if (!p)
+            return cl_msgname;
+        Q_strncpyInline(cl_msgname, p->szName, 255);
+    }
+    cl_msgname[255] = 0;
+    return cl_msgname;
+}
+
+/* 0300C0: CL_WriteErrorMessage (ebx = msg) - writes the message that failed to buffer.dat */
+void CL_WriteErrorMessage(sizebuf_t *msg, int starting_count, int current_count)
+{
+    char name[260];
+    char *p;
+    FileHandle_t f;
+
+    Q_snprintf(name, sizeof(name), "%s", "buffer.dat");
+    for (p = name; *p; p++)
+        if (*p == '/')
+            *p = '\\';
+    COM_CreatePath(name);
+    f = FS_OpenW27(name, "wb");
+    if (!f)
+        return;
+    FS_WriteW27(&starting_count, 4, f);
+    FS_WriteW27(&current_count, 4, f);
+    FS_WriteW27(msg->data, msg->cursize, f);
+    FS_CloseW27(f);
+    Con_Printf("Wrote erroneous message to %s\n", "buffer.dat");
+}
+
+/* 0301B0: CL_WriteMessageHistory - the last messages parsed, after a bad one (cmd) */
+void CL_WriteMessageHistory(int starting_count, int cmd)
+{
+    int i;
+    oldcmd_t *old;
+
+    Con_Printf("Last %i messages parsed.\n", MSG_COUNT);
+    for (i = MSG_COUNT - 1; i >= 1; i--) {
+        old = &oldcmd[(currentcmd - i - 1) & (MSG_COUNT - 1)];
+        Con_Printf("%i %04i %s\n", old->frame_number, old->starting_offset, CL_MsgName(old->command));
+    }
+    Con_Printf("BAD:  %3i:%s\n", msg_readcount - 1, CL_MsgName(cmd));
+    if (developer.value != 0.0f)
+        CL_WriteErrorMessage(&net_message, starting_count, msg_readcount - 1);
+}

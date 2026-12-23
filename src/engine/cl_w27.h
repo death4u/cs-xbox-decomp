@@ -74,4 +74,31 @@ typedef struct { int dynamic, fieldCount; byte _pad[0x24]; void *pdd; } w27_delt
 void DELTA_FreeDescription(delta_t **ppdesc); /* 045670 (esi = ppdesc) */
 GLOBAL(byte, g_MetaDelta[]);              /* 37244C: the delta description of delta_description_t */
 void CL_ParseDeltaDescription(void);
+/* message statistics and history (cl_parse.c) */
+typedef struct { int opcode; char *pszname; void (*pfnParse)(void); } svc_func_t;
+GLOBAL(svc_func_t, cl_parsefuncs[]);      /* 371CF8: svc_bad .. svc_timescale (55), then "End of List" */
+#define SVC_LASTMSG 55
+GLOBAL(int, msg_buckets[64]);             /* 7492E0 (cl_w15.h's cl_7492E0): messages of each type ([63]: user messages) */
+GLOBAL(int, total_data[64]);              /* 749B20 (cl_w15.h's cl_749B20): their bytes */
+GLOBAL(int, frame_data[64]);              /* 749C20: this frame's bytes */
+typedef struct { int command, starting_offset, frame_number; } oldcmd_t;
+#define MSG_COUNT 32
+GLOBAL(oldcmd_t, oldcmd[MSG_COUNT]);      /* 3AEBA0 */
+GLOBAL(int, currentcmd);                  /* 5518B4 */
+GLOBAL(char, cl_msgname[256]);            /* 3AED20 */
+GLOBAL(cvar_t, developer);                /* 377DC0 */
+void COM_CreatePath(char *path);          /* 03F450 (edi = path) */
+typedef FileHandle_t (FS_THISCALL *w27_fs_openfn_t)(IFileSystem *fs, const char *name, const char *mode, const char *pathID);
+typedef int (FS_THISCALL *w27_fs_rwfn_t)(IFileSystem *fs, void *buf, int size, FileHandle_t f);
+typedef void (FS_THISCALL *w27_fs_closefn_t)(IFileSystem *fs, FileHandle_t f);
+#define FS_OpenW27(n, m) ((w27_fs_openfn_t)((void *const *)g_pFileSystem->vtbl)[0x2C / 4])(g_pFileSystem, n, m, 0)
+#define FS_ReadW27(b, n, f) ((w27_fs_rwfn_t)((void *const *)g_pFileSystem->vtbl)[0x54 / 4])(g_pFileSystem, b, n, f)
+#define FS_WriteW27(b, n, f) ((w27_fs_rwfn_t)((void *const *)g_pFileSystem->vtbl)[0x58 / 4])(g_pFileSystem, b, n, f)
+#define FS_CloseW27(f) ((w27_fs_closefn_t)((void *const *)g_pFileSystem->vtbl)[0x30 / 4])(g_pFileSystem, f)
+void CL_DumpMessageLoad_f(void);
+void CL_AddFrameMessageData(void);
+void CL_ResetFrame(byte *frame);
+char *CL_MsgName(int cmd);
+void CL_WriteErrorMessage(sizebuf_t *msg, int starting_count, int current_count);
+void CL_WriteMessageHistory(int starting_count, int cmd);
 #endif

@@ -105,3 +105,44 @@ def deltadesc(r, u):
 CASES += [
     dict(orig=0x02FAE0, new='CL_ParseDeltaDescription', args=_fresh(deltadesc), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(SCRATCH + 0x40, 4, 'bytes')], n=300),
 ]
+def dumpload(r, u):
+    patch_printf(u)
+    for i in range(64): u.mem_write(0x7492E0 + 4 * i, I(r.choice([0, 0, r.randrange(1000)]))); u.mem_write(0x749B20 + 4 * i, I(r.randrange(1 << 24)))
+    u.mem_write(0x749C20, bytes(r.randrange(256) for _ in range(256)))
+    return []
+def resetframe(r, u):
+    u.mem_write(SCRATCH + 0x1000, bytes(r.randrange(256) for _ in range(0x1B60)))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 1e5))); u.mem_write(0x74A280, struct.pack('<d', r.uniform(0, 1e5)))
+    return [SCRATCH + 0x1000]
+def usermsgs(r, u):
+    n = r.randrange(0, 5); base = SCRATCH + 0x3000
+    u.mem_write(0x5518AC, I(base if n else 0))
+    for i in range(n):
+        a = base + 0x20 * i
+        u.mem_write(a, I(r.choice([56, 64, 70, 100 + i]), -1) + (r.choice([b'Health', b'', b'abcdefghijklmno']) + bytes(16))[:16] + I(a + 0x20 if i + 1 < n else 0, 0))
+def msgname(r, u):
+    usermsgs(r, u); u.mem_write(0x3AED20, bytes(r.randrange(256) for _ in range(256)))
+    return [r.choice([0, 1, 7, 55, 56, 57, 64, 70, 100, 101, 102, r.randrange(-3, 300)])]
+def fakefs(u):
+    clear_trace(u); patch_printf(u)
+    fakeobj(u, SCRATCH + 0x7800, {0x30 // 4: (16, ('s0',), 4)}); u.mem_write(0x438C28, I(SCRATCH + 0x7800))
+    u.mem_write(SCRATCH + 0x7810 + 0x2C, I(sym('w27_fsopen'))); u.mem_write(SCRATCH + 0x7810 + 0x58, I(sym('w27_fswrite')))
+    st(u, 0x03F450, 1, logs=('r:edi',))
+def errmsg(r, u):
+    fakefs(u); n = r.randrange(0, 40)
+    u.mem_write(SCRATCH + 0x100, I(0, 0, SCRATCH + 0x200, 0x100, n)); u.mem_write(SCRATCH + 0x200, bytes(r.randrange(256) for _ in range(n)))
+    return [SCRATCH + 0x100, r.randrange(1000), r.randrange(1000)]
+def history(r, u):
+    fakefs(u); usermsgs(r, u)
+    u.mem_write(0x3AEBA0, b''.join(I(r.choice([0, 3, 55, 56, 64, 70, 100, r.randrange(256)]), r.randrange(4000), r.randrange(10000)) for _ in range(32)))
+    u.mem_write(0x5518B4, I(r.randrange(1000))); u.mem_write(0x377DC0 + 0xC, F(r.choice([0.0, 1.0])))
+    set_msg(u, bytes(r.randrange(256) for _ in range(r.randrange(1, 30))), bitreading=False); u.mem_write(0x748404, I(r.randrange(0, 30)))
+    return [r.randrange(100), r.choice([0, 3, 55, 56, 64, 70, 100, r.randrange(256)])]
+CASES += [
+    dict(orig=0x02FEA0, new='CL_DumpMessageLoad_f', args=_fresh(dumpload), out=PRINTOUT, n=50),
+    dict(orig=0x02FF50, new='CL_AddFrameMessageData', args=_fresh(dumpload), out=[(0x749B20, 256, 'bytes')], n=20),
+    dict(orig=0x02FFB0, new='CL_ResetFrame', args=_fresh(resetframe), orig_regs={'eax': 0}, out=[(SCRATCH + 0x1000, 0x1B60, 'bytes')], n=20),
+    dict(orig=0x030010, new='CL_MsgName', args=_fresh(msgname), orig_regs={'eax': 0}, ret='eax', out=[(0x3AED20, 256, 'bytes')], n=300),
+    dict(orig=0x0300C0, new='CL_WriteErrorMessage', args=_fresh(errmsg), orig_regs={'ebx': 0}, out=PRINTOUT + TRACEOUT, n=50),
+    dict(orig=0x0301B0, new='CL_WriteMessageHistory', args=_fresh(history), out=PRINTOUT + TRACEOUT + [(0x3AED20, 256, 'bytes')], n=200),
+]

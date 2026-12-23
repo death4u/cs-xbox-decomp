@@ -14,6 +14,9 @@ T = [
     ("CL_ReallocateDynamicData", 0x02E2E0, ["eax"], False),
     ("CL_CheckGameDirectory", 0x02E3A0, ["esi"], False),
     ("DELTA_FreeDescription", 0x045670, ["esi"], False),
+    ("COM_CreatePath", 0x03F450, ["edi"], False),
+    ("CL_MsgName", 0x030010, ["eax"], False),
+    ("CL_WriteErrorMessage", 0x0300C0, ["ebx", "s", "s"], False),
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
          'COM_ClearCustomizationList']

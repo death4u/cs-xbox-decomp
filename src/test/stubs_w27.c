@@ -25,3 +25,19 @@ int w27_preload(char **ppList, const char *cycle, const char *curmap)
     return cycle[0] != 'n';
 }
 #endif
+#ifdef DECOMP_TEST
+/* IFileSystem::Write (vtable +58, thiscall): logs the bytes */
+int __attribute__((thiscall)) w27_fswrite(void *fs, const unsigned char *buf, int n, int f)
+{
+    w5_printf_log("W%x,%d,%x:", (unsigned)fs, n, f);
+    for (int i = 0; i < n && i < 64; i++) w5_printf_log("%x.", buf[i]);
+    w5_printf_log("|");
+    return n;
+}
+/* IFileSystem::Open (vtable +2C, thiscall): logs the name and mode, returns 0x777 unless the name starts with 'n' */
+int __attribute__((thiscall)) w27_fsopen(void *fs, const char *name, const char *mode, const char *path)
+{
+    w5_printf_log("O%s,%s,%x|", name, mode, (unsigned)path);
+    return name[0] == 'n' ? 0 : 0x777;
+}
+#endif
