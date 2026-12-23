@@ -277,3 +277,53 @@ void R_DrawSurfaceVerticesUP(w50_msurface_t *fa, int direction)
     }
     Water_RestoreState();
 }
+
+/* 015290: XPR_GetTexture (ecx = bundle, eax = name) - a texture of a packed resource, registered on first use (its
+ * data offset made a GPU address) */
+DWORD *XPR_GetTexture(w50_xprbundle *bundle, const char *name)
+{
+    DWORD *r = CXBPackedResource_GetData(bundle, name), common, data;
+    if (r && ((common = r[0]) & 0xFFFF) == 1) {
+        data = bundle->baseAddress + r[1];
+        if ((common & 0x70000) != 0x20000) data &= 0x0FFFFFFF;
+        r[1] = data;
+        r[0] = common + 1;
+    }
+    return r;
+}
+
+/* 0152D0: Water_Init - once: the water clock and cvars, the normalization cube map, waterplain.xpr's two textures
+ * and the bump map */
+void Water_Init(void)
+{
+    long long now;
+    w50_xprbundle *bundle;
+    if (water_initialized) return;
+    water_time[0] = 0;
+    water_time[1] = 0;
+    water_initialized = 1;
+    QueryPerformanceCounter(&now);
+    water_startTime = now;
+    water_timeValid = 1;
+    Cvar_RegisterVariable(&r_watertime);
+    Cvar_RegisterVariable(&r_waterscale);
+    XBUtil_CreateNormalizationCubeMap(&water_baseTexture, 32);
+    bundle = ExportPrecacheList_Load(g_ExportPrecacheList, "d:\\media\\textures\\waterplain.xpr", 0, 0);
+    if (!bundle) {
+        Sys_Error("Water XPR load failed");
+        return;
+    }
+    water_envTexture = XPR_GetTexture(bundle, water_envTextureName);
+    if (!water_envTexture) {
+        Sys_Error("Water diffuse texture load failed");
+        return;
+    }
+    D3DTexture_GetLevelDesc(water_envTexture, 0, (void *)&water_envDesc);
+    water_bumpTexture = XPR_GetTexture(bundle, water_bumpTextureName);
+    if (!water_bumpTexture) {
+        Sys_Error("Water environment texture load failed");
+        return;
+    }
+    D3DTexture_GetLevelDesc(water_bumpTexture, 0, (void *)&water_bumpDesc);
+    if (Water_LoadBumpMap() < 0) Sys_Error("Bump map texture load failed");
+}
