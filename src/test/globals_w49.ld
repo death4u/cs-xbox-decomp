@@ -362,3 +362,5 @@ qglExt_6A8D5C = 0x6A8D5C;
 qglExt_6A8864 = 0x6A8864;
 qglExt_6A8740 = 0x6A8740;
 /* qgl end */
+netgraph_colors = 0x378858;
+netgraph_textbuf = 0x452340;

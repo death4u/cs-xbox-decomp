@@ -7,3 +7,5 @@ w49o_ExportPrecache_WriteLightmap = 0x0C3650;
 w49o_ExportPrecache_WriteSprite = 0x0C34F0;
 w49o_ExportPrecache_WriteModel = 0x0C35A0;
 w49o_DynamicGamma_Init = 0x0BFA40;
+w49o_Draw_String = 0x047060;
+w49o_NetGraph_DrawString = 0x06D7E0;

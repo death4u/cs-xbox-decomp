@@ -13,11 +13,13 @@ T = [
     ('D3DResource_BlockUntilNotBusy', 0x30A3E0, ['eax'], False),
     ('TexMem_Track', 0x0B1850, ['eax', 'ecx', 's', 's'], False),
     ('TexMem_TrackAll', 0x0B17C0, ['eax', 's', 's'], False),
+    ('Draw_FilledQuad', 0x06F550, ['edx', 's', 's', 's', 's'], False),
+    ('NetGraph_DrawRect', 0x06D770, ['eax', 'ecx', 's'], False),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w49o_NAME = 0xADDR in src/test/funcs_w49.ld
 CDECL = {'XMemAlloc': 0x202E9A, 'XMemFree': 0x202F3A, 'XGSwizzleRect': 0x2D0D01, 'D3DTexture_GetLevelData': 0x30D040,
          'ExportPrecache_WriteLightmap': 0x0C3650, 'ExportPrecache_WriteSprite': 0x0C34F0, 'ExportPrecache_WriteModel': 0x0C35A0,
-         'DynamicGamma_Init': 0x0BFA40}
+         'DynamicGamma_Init': 0x0BFA40, 'Draw_String': 0x047060, 'NetGraph_DrawString': 0x06D7E0}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

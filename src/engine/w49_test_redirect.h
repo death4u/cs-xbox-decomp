@@ -10,6 +10,8 @@
 #define TexMem_Track w49o_TexMem_Track
 #undef TexMem_TrackAll
 #define TexMem_TrackAll w49o_TexMem_TrackAll
+#undef Draw_FilledQuad
+#define Draw_FilledQuad w49o_Draw_FilledQuad
 #undef XMemAlloc
 #define XMemAlloc w49o_XMemAlloc
 #undef XMemFree
@@ -26,4 +28,6 @@
 #define ExportPrecache_WriteModel w49o_ExportPrecache_WriteModel
 #undef DynamicGamma_Init
 #define DynamicGamma_Init w49o_DynamicGamma_Init
+#undef Draw_String
+#define Draw_String w49o_Draw_String
 #endif
