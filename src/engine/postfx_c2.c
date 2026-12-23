@@ -41,12 +41,12 @@ void *D3D_CreateLevelSurface(void *bits, D3DTexture *parent, int formatWord, int
 void D3DTexture_GetLevelDesc(void *texture, int level, D3DLevelDesc *desc);
 int D3DResource_AddRef(void *resource);
 void D3D_DestroyResource(void *resource);
-void XG_EncodeFormat(byte cubemap, int width, int height, int depth, int levels, int format, int pitch, int usage, DWORD *formatWord, DWORD *sizeWord);
+int XG_EncodeFormat(byte isCube, int height, int width, int depth, int levels, int format, int pitch, int isVolume, DWORD *formatWord, DWORD *sizeWord);
 int XGIsSwizzledFormat(int format);             /* 2D0C41: texture coordinates from 0 to 1, not in texels */
-int Color_ToARGB(const float *rgba);            /* 0BF7B0 */
-int Color_ToARGB_SSE(const float *rgba);        /* 0BF8F0 */
-void GammaEffect_Draw(void *gamma);             /* 0BDFC0: automatic brightness */
-void GammaEffect_Begin(void *gamma);            /* 0BEE10 */
+int FloatColor_ToDword(const float *rgba);            /* 0BF7B0 */
+int FloatColor_ToDwordRounded(const float *rgba);        /* 0BF8F0 */
+void DynamicGamma_Frame(void *gamma);             /* 0BDFC0: automatic brightness */
+void DynamicGamma_BindTable(void *gamma);            /* 0BEE10 */
 
 /* the library, inlined */
 static void *D3DDevice_GetRenderTarget(void)
@@ -253,7 +253,7 @@ int PostEffect_AddToPicture(PostEffect *self, int blend)
     D3DDevice_SetRenderState_ZEnable(FALSE);
     SetAlphaTestEnable(FALSE);
     color[0] = color[1] = color[2] = color[3] = cl_hdrbloom.value;
-    D3DDevice_SetRenderState_TextureFactor(Color_ToARGB_SSE(color));
+    D3DDevice_SetRenderState_TextureFactor(FloatColor_ToDwordRounded(color));
     SetBlendEnable(blend);
     SetBlendAdd();
     D3DDevice_SetVertexShader(D3DFVF_XYZRHW | D3DFVF_TEX1);
@@ -353,7 +353,7 @@ int PostEffect_Blur(PostEffect *self, D3DTexture *target, D3DTexture *source, un
     for (i = n = 0; i < count; i++) {
         float weight = samples[i][0], u = samples[i][1], v = samples[i][2], color[4];
         color[0] = color[1] = color[2] = color[3] = weight < 0 ? -weight : weight;
-        weights[n] = Color_ToARGB(color);
+        weights[n] = FloatColor_ToDword(color);
         mapping[n] = (weight < 0 ? 0xE0 : 0xC0) | ((n & 1) + 1);       /* the combiner input: the constant, or its negative */
         vertices[0].uv[n][0] = vertices[2].uv[n][0] = u + u0;
         vertices[0].uv[n][1] = vertices[1].uv[n][1] = v + v0;
@@ -477,7 +477,7 @@ int PostEffect_MakeBloom(PostEffect *self)
     int shift;
     D3DTexture_GetLevelDesc(screen, 0, &desc);
     picture.Lock = picture.Format = picture.Size = 0;
-    XG_EncodeFormat(FALSE, desc.Width, desc.Height, 1, 1, desc.Format, desc.Width * 4, 0, &picture.Format, &picture.Size);
+    XG_EncodeFormat(FALSE, desc.Height, desc.Width, 1, 1, desc.Format, desc.Width * 4, FALSE, &picture.Format, &picture.Size);
     picture.Common = 0x40001;
     picture.Data = screen->Data;
     D3DResource_Release(screen);
@@ -499,7 +499,7 @@ void PostEffect_Draw(void)
         PostEffect_RestoreStates(&g_PostEffect);
     }
     if (cl_dynamicgamma.value != 0) {
-        GammaEffect_Draw(g_PostEffect.gamma);
+        DynamicGamma_Frame(g_PostEffect.gamma);
         PostEffect_RestoreStates(&g_PostEffect);
     }
 }
@@ -510,7 +510,7 @@ void PostEffect_Begin(void)
     g_PostEffect.rendering = TRUE;
     if (g_PostEffect.saved && cl_dynamicgamma.value != 0) {
         PostEffect_SaveStates(&g_PostEffect);
-        GammaEffect_Begin(g_PostEffect.gamma);
+        DynamicGamma_BindTable(g_PostEffect.gamma);
     }
 }
 

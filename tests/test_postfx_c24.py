@@ -37,7 +37,7 @@ def desc(e):
     sf = resource(e, refs=1); e.stub('D3DTexture_GetLevelDesc', fn=d); e.stub('D3D_GetLevelInfo', fn=lvl); e.stub('D3D_CreateLevelSurface', sf)
 def up(e): e.stub('D3DDevice_DrawVerticesUP', fn=lambda e, a: e.log.append(('vertices', [('f', x) for x in e.rv(a[2], a[1] * a[3] // 4)])))
 def effect(e): s = e.alloc(0x480); e.wu(s + 4, *[resource(e, 0x40000, 1, False) for _ in range(3)]); e.wu(s + 0x448, 0x77, 0x88); return s
-def _add(e): dev(e); desc(e); up(e); s = effect(e); e.wu(s + 0x10, resource(e, 0x40000, 1, False) if B(e, .95) else 0); e.stub('Color_ToARGB_SSE', fn=d3dc22.data('color', 0, 4)); return [s, B(e)]
+def _add(e): dev(e); desc(e); up(e); s = effect(e); e.wu(s + 0x10, resource(e, 0x40000, 1, False) if B(e, .95) else 0); e.stub('FloatColor_ToDwordRounded', fn=d3dc22.data('color', 0, 4)); return [s, B(e)]
 def rect(e): a = e.alloc(16); e.wi(a, x := e.r.randrange(50), y := e.r.randrange(50), x + e.r.randrange(1, 500), y + e.r.randrange(1, 400)); return a
 def sci(e): e.stub('D3DDevice_SetScissors', fn=lambda e, a: e.log.append(('rect', [('i', x) for x in struct.unpack('<4i', e.rd(a[2], 16))])))
 def _blur(e):
@@ -53,7 +53,7 @@ def _bloom(e):
 def calls(e):
     vals(e); e.b(E0, B(e), B(e))
     for n in 'SaveStates MakeBloom AddToPicture RestoreStates'.split(): e.stub('PostEffect_' + n)
-    e.stub('GammaEffect_Draw'); e.stub('GammaEffect_Begin'); return []
+    e.stub('DynamicGamma_Frame'); e.stub('DynamicGamma_BindTable'); return []
 # --- vectors
 def ivec(e, sz=4, spare=None):
     libc(e); n = e.r.choice([0, 1, 3, 6, 9]); c = n + (e.r.choice([0, 0, 1, 3, 8]) if spare is None else spare); v = e.alloc(16); p = e.alloc(sz * c) if c else 0; e.wu(v + 4, p, p + sz * n, p + sz * c)
