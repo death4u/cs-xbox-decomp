@@ -846,3 +846,103 @@ void R_RicochetSprite(float *pos, model_t *model, float duration, float scale)
     I32(t, TE_FRAME) = 0;
     F32(t, TE_ANGLES + 8) = (float)(45 * RandomLong(0, 7));
 }
+
+/* 036F00: R_FunnelSprite - 9 x 9 glowing sprites on a grid 64 apart, 100..800 above org, flying down into org (or
+ * out of it when reverse) */
+void R_FunnelSprite(float *org, int modelIndex, int reverse)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i, j;
+    float lo, hi, dir[3], dest[2], vel, dist;
+    xreal fl, dz, v, inv;
+
+    if (!modelIndex) {
+        Con_Printf("No modelindex for funnel!!\n");
+        return;
+    }
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    frames = w37_framecount(mod);
+    for (i = -256; i <= 256; i += 64) {
+        for (j = -256; j <= 256; j += 64) {
+            t = efx_CL_TempEntAlloc(org, mod);
+            if (!t)
+                return;
+            if (reverse) {
+                memcpy(t + TE_ORIGIN, org, 12);
+                dest[0] = (float)(i + org[0]);
+                dest[1] = (float)(j + org[1]);
+                lo = 100.0f; hi = 800.0f;
+                fl = w37_ranf(&lo, &hi);
+                dz = ((xreal)hi - lo) * fl + org[2] + lo;
+                dir[0] = dest[0] - F32(t, TE_ORIGIN);
+                dir[1] = dest[1] - F32(t, TE_ORIGIN + 4);
+                dir[2] = (float)(dz - F32(t, TE_ORIGIN + 8));
+            } else {
+                F32(t, TE_ORIGIN) = (float)(i + org[0]);
+                F32(t, TE_ORIGIN + 4) = (float)(j + org[1]);
+                lo = 100.0f; hi = 800.0f;
+                fl = w37_ranf(&lo, &hi);
+                dz = ((xreal)hi - lo) * fl + org[2] + lo;
+                F32(t, TE_ORIGIN + 8) = (float)dz;
+                dir[0] = org[0] - F32(t, TE_ORIGIN);
+                dir[1] = org[1] - F32(t, TE_ORIGIN + 4);
+                dir[2] = (float)(org[2] - dz);
+            }
+            vel = (float)(dz * 0.125f);
+            F32(t, TE_FRAMERATE) = 10.0f;
+            I32(t, TE_RENDERMODE) = kRenderGlow_W37;
+            I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+            EF(t, TE_RENDERAMT, byte) = 200;
+            EF(t, TE_BASERENDERAMT, byte) = 200;
+            F32(t, TE_FRAMEMAX) = (float)frames;
+            F32(t, TE_FRAMERATE) = (float)w37_randf(0.1f, 0.4f);
+            I32(t, TE_FLAGS) = FTENT_ROTATE | FTENT_FADEOUT;
+            dist = (float)w33_sqrt((xreal)dir[2] * dir[2] + (xreal)dir[1] * dir[1] + (xreal)dir[0] * dir[0]);
+            if (dist != 0.0f) {
+                inv = 1.0f / (xreal)dist;
+                dir[0] = (float)(dir[0] * inv);
+                dir[1] = (float)(dir[1] * inv);
+                dir[2] = (float)(inv * dir[2]);
+            }
+            if (vel < 64.0f)
+                vel = 64.0f;
+            lo = 64.0f; hi = 128.0f;
+            fl = w37_ranf(&lo, &hi);
+            v = ((xreal)hi - lo) * fl + lo + vel;
+            F32(t, TE_VEL) = (float)(dir[0] * v);
+            F32(t, TE_VEL + 4) = (float)(dir[1] * v);
+            F32(t, TE_VEL + 8) = (float)(dir[2] * v);
+            F32(t, TE_FADESPEED) = 2.0f;
+            F32(t, TE_DIE) = (float)(dist / v - 0.5 + cl_time);
+        }
+    }
+}
+
+/* 0373B0: R_RocketFlare - a glow sprite at pos for this frame (not while paused) */
+void R_RocketFlare(float *pos)
+{
+    model_t *mod;
+    byte *t;
+    int frames;
+
+    if (cl_time == cl_oldtime)
+        return;
+    mod = (model_t *)TRES(0x7486C8);   /* sprites/animglow01.spr */
+    frames = mod ? w37_framecount(mod) : 1;
+    t = efx_CL_TempEntAlloc(pos, mod);
+    if (!t)
+        return;
+    I32(t, TE_RENDERMODE) = kRenderGlow_W37;
+    EF(t, TE_RENDERAMT, byte) = 255;
+    I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+    F32(t, TE_FRAMEMAX) = (float)frames;
+    F32(t, TE_FRAMERATE) = 1.0f;
+    memcpy(t + TE_ORIGIN, pos, 12);
+    F32(t, TE_DIE) = (float)(cl_time + 0.01);
+    F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+}

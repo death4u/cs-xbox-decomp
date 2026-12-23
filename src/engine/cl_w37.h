@@ -117,4 +117,7 @@ void R_AttachTentToPlayer(int client, int modelIndex, float zoffset, float life)
 void R_KillAttachedTents(int client);
 void R_SparkEffect(float *pos, int count, int velocityMin, int velocityMax);
 void R_RicochetSprite(float *pos, model_t *model, float duration, float scale);
+/* R_FunnelSprite, R_RocketFlare */
+void R_FunnelSprite(float *org, int modelIndex, int reverse);
+void R_RocketFlare(float *pos);
 #endif

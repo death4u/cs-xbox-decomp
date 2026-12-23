@@ -139,6 +139,19 @@ CASES += [
     dict(orig=0x036E60, new='R_SparkEffect', args=_fresh(sparkfx), out=TOUT, n=100),
     dict(orig=0x0372F0, new='R_RicochetSprite', args=_fresh(ricspr), out=TOUT, n=100),
 ]
+def funnel(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12, 100])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.choice([0, 1, 5, 5]), r.choice([0, 1, 1])]
+def rflare(r, u):
+    s = base(r, u, r.choice([0, 2])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    t = struct.unpack('<d', u.mem_read(0x74A290, 8))[0]; u.mem_write(0x74A298, D(r.choice([t, t - 0.01])))
+    wr(u, 0x7486C8, 'I', r.choice([0, TMOD, TMOD])); u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100]
+CASES += [
+    dict(orig=0x036F00, new='R_FunnelSprite', args=_fresh(funnel), out=TOUT, n=150),
+    dict(orig=0x0373B0, new='R_RocketFlare', args=_fresh(rflare), out=TOUT, n=100),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]
