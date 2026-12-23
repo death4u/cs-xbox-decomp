@@ -73,6 +73,7 @@ static inline unsigned int *ID3D_Reserve(void)
 }
 static inline unsigned int ID3D_Bits(float f) { union { float f; unsigned int d; } u; u.f = f; return u.d; }
 
+#ifndef INLINE_D3D_FAST_IMM   /* the Vita build's inline_d3d.c has a direct path for these (no NV097 encoding) */
 /* D3DDevice_SetVertexData2f inline: NV097 SET_VERTEX_DATA2F_M(reg) */
 ID3D_FN void D3DDevice_SetVertexData2f_X(int reg, float a, float b)
 {
@@ -141,6 +142,7 @@ ID3D_FN void D3DDevice_EndInlineArray_X(unsigned int *put)
     put[1] = 0;
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 2;
 }
+#endif
 /* D3DDevice_SetTextureStageState(stage, D3DTSS_BORDERCOLOR / D3DTSS_COLORKEYCOLOR) inline */
 ID3D_FN void D3DDevice_SetTextureState_BorderColor_X(int stage, unsigned int value)
 {
