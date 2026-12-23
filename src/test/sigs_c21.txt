@@ -986,7 +986,7 @@
 # --- the Xbox menus
 0C9EE0 UI_ParseError v c s:s:format ...
 0C9E60 UI_FatalError v c s:s:format ...
-0C91D0 CopyString p c eax:s:text
+0C91D0 UI_CopyString p c eax:s:text
 0CDBC0 UI_SkipSpace v c
 0CDC00 UI_ParseName v c s:o:name
 0CDC70 UI_ParseQuotedString v c ebx:o:text

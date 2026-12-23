@@ -12,7 +12,7 @@ GLOBAL(float, g_UITransparent[4]);              /* 552DC0 */
 GLOBAL(char *, g_pszUIValues);                  /* 5523FC: the last result of UITable_CollectValues */
 int isspace(int c);
 int sscanf(const char *, const char *, ...);
-char *CopyString(const char *text);             /* on the heap; NULL for an empty text */
+char *UI_CopyString(const char *text);             /* on the heap; NULL for an empty text */
 void UI_ParseError(const char *format, ...);    /* 0C9EE0 (does not return) */
 void UI_SkipSpace(void);
 void UI_ParseName(char *name);
