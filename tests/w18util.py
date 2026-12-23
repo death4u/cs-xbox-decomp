@@ -20,6 +20,7 @@ def clear_trace(u):
     would stay a stub in later cases).  Call it first in every w18 test setup."""
     for a, b in _saved.items(): u.mem_write(a, b); _flush(u, a)
     u.mem_write(TBASE, b'\0' * TSIZE); u.mem_write(TLEN, b'\0' * 4); u.mem_write(CNT, b'\0' * 0x1000)
+    _slots.clear()   # every stub is undone: its slot can be reused (several test files in one process exceed 64)
 def _put():   # [TBASE + len] = eax; len += 4 (ecx preserved)
     return b'\x51\x8b\x0d' + P(TLEN) + b'\x89\x81' + P(TBASE) + b'\x83\x05' + P(TLEN) + b'\x04\x59'
 def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):

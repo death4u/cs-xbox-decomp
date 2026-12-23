@@ -124,4 +124,21 @@ typedef struct { uint8_t Signature[20]; } XCALCSIG_SIGNATURE;
 /* 2017D8 */ DWORD WINAPI XGetGameRegion(void);
 /* 2012E4 */ DWORD WINAPI XQueryDriveD(void);      /* queries the D: symbolic link (NtOpen/QuerySymbolicLinkObject); result unused */
 /* 2016D6 */ int WINAPI WideCharToMultiByte(unsigned cp, DWORD flags, const WCHAR *w, int nw, char *m, int nm, const char *def, BOOL *useddef);
+
+/* Xbox WinSock / XNet (the game's copy at 0x263000-0x264000; agent w23).  Prefixed ws_ so the Vita's own BSD
+ * socket names stay free.  The Vita stand-in (xapi_net.c) has no network: sockets fail with WSAENETDOWN, so only the
+ * engine's loopback path (offline play with bots) carries packets. */
+typedef struct { short sin_family; unsigned short sin_port; uint32_t sin_addr; char sin_zero[8]; } WS_SOCKADDR_IN;
+#define WS_INVALID_SOCKET (-1)
+#define WS_SOCKET_ERROR (-1)
+#define WSAENETDOWN 10050
+/* 2635CF */ int WINAPI WSAGetLastError(void);
+/* 263056 */ int WINAPI ws_socket(int af, int type, int protocol);
+/* 263061 */ int WINAPI ws_closesocket(int s);
+/* 263077 */ int WINAPI ws_ioctlsocket(int s, long cmd, DWORD *argp);
+/* 263082 */ int WINAPI ws_setsockopt(int s, int level, int optname, const char *optval, int optlen);
+/* 26309C */ int WINAPI ws_bind(int s, const void *addr, int namelen);
+/* 26310B */ int WINAPI ws_recvfrom(int s, char *buf, int len, int flags, void *from, int *fromlen);
+/* 263134 */ int WINAPI ws_sendto(int s, const char *buf, int len, int flags, const void *to, int tolen);
+/* 263F75 */ unsigned short WINAPI ws_htons(unsigned short v);   /* also the game's ntohs */
 #endif

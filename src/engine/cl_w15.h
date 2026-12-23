@@ -86,7 +86,7 @@ char *va(const char *fmt, ...);           /* 03F300 */
 GLOBAL(netadr_t, cls_netchan_remote_address); /* 7812EC */
 void CL_SendCvarValue(netadr_t *to, const char *name, const char *value);
 void CL_ParseCvarQuery(void);
-void NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
+int NET_StringToAdr(const char *s, netadr_t *a);  /* 06B7F0 (ecx = s; returns qboolean) */
 void CL_StopPlayback(void);               /* 020C70 */
 void CL_Disconnect(void);                 /* 028F20 */
 void Q_memset(void *dest, int fill, int count);

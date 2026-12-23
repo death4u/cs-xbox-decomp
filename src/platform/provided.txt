@@ -56,3 +56,12 @@ XQueryDriveD
 WideCharToMultiByte
 plat_apply_relocs
 plat_run_static_ctors
+WSAGetLastError
+ws_socket
+ws_closesocket
+ws_ioctlsocket
+ws_setsockopt
+ws_bind
+ws_recvfrom
+ws_sendto
+ws_htons

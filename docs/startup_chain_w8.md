@@ -162,3 +162,18 @@ MSG_WriteUsercmd, 03EC30 MSG_ReadUsercmd, 03DE60/03DEE0 hex helpers, 03DF70, 03E
 01BDE0 build_number, 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile.
 Note: plain `com_token` in the test .ld files is the game DLL's (537B40, chat2's PROVIDE); w14.h now maps com_token to
 eng_com_token (747DC0), which fixes test_cvar_w14.py (Cvar_IsMultipleTokens, Cvar_Command, Cmd_TokenizeString).
+## w23: net_chan / net_api / net_ws (src/engine/net_chan_w23.c, net_setup_w23.c, net_api_w23.c, net_ws_w23.c, net_w23.h; tests/test_net_w23.py)
+netchan_t is now a struct (w23_netchan_t, 0x2520 bytes, in net_w23.h) with the flow statistics.
+done (all difftest-verified): 069770 Netchan_UpdateFlow, 06A2C0 Netchan_Process, 0698D0 Netchan_Transmit, 069390 Netchan_UnlinkFragment,
+0693F0 Netchan_OutOfBand (ebx = sock, esi = length), 0694C0 Netchan_OutOfBandPrint, 069540 Netchan_ClearFragments (ecx), 069630 Netchan_Clear (esi),
+0696A0 Netchan_Setup (ebx = chan), 06A910 Netchan_CreateFragments_, 06AA90 Netchan_CreateFragments (esi = chan), 06AAC0 Netchan_CreateFileFragmentsFromBuffer
+(eax = size), 06AE40 Netchan_CopyFileFragments, 067C40 NetAPI_CancelAllRequests, 067C70 NetAPI_ClearResponses, 067E20 NetAPI_RemoveRequest (ebx),
+069150 NetAPI_AdrToString, 069180 NetAPI_StringToAdr, 0691A0 NetAPI_InitNetworking (NET_Config(true) inlined), 0691F0 NetAPI_CompareAdr,
+069250 NetAPI_Status, 069350 NetAPI_CancelRequest, 06BAF0 NET_GetLoopPacket (ecx, ebx, edi), 06BBA0 NET_SendLoopPacket (eax = sock, edi = length),
+06C7C0 NET_GetPacket, 06CC70 NET_SendPacket (ebx = sock, ecx = data).
+WinSock: the game's XNet copy (0x263000+) is called through ws_socket / ws_bind / ws_recvfrom / ws_sendto / ws_closesocket / ws_ioctlsocket /
+ws_setsockopt / ws_htons / WSAGetLastError (xapi.h); the Vita stand-in src/platform/vita/xapi_net.c reports WSAENETDOWN for every socket call.
+not yet (net_ws, in the order the offline loop needs them): 06C340 NET_QueuePacket (recvfrom; called every frame when not threaded),
+06BD50 NET_AdjustLag, 06BF20 NET_LagPacket (ecx = sock, eax = data), 06CAB0 NET_SendLong (ecx = sock, edx = buf), 06B8B0 NET_ErrorString (eax),
+06CDE0 NET_IPSocket, 06CFD0 NET_OpenIP, 06D150 NET_GetLocalAddress, 06D380 NET_Config(?), 06B520 NET_AdrToString, 06B610 NET_BaseAdrToString,
+06B6F0 NET_StringToSockaddr, 06B7F0 NET_StringToAdr (ecx = s), 06C530 / 06C5D0 the network thread (select 2630C8), 06C740, 06C950, 06CA20.
