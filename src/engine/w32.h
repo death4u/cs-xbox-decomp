@@ -119,6 +119,16 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_BGetMod_f(void);                                 /* 064A50 */
+GLOBAL(int, net_old_config);                               /* 448ABC */
+GLOBAL(int, net_first_config);                             /* 378854 */
+GLOBAL(int, net_configured);                               /* 551E6C */
+GLOBAL(int, gfNoMasterServer);                             /* 377D6C */
+typedef struct w32_master_s { byte pad[0x18]; w32_netadr_t adr; struct w32_master_s *next; } w32_master_t;   /* +18 adr, +2C next */
+GLOBAL(w32_master_t *, g_masterServers);                   /* 551D80 */
+void NET_OpenIP(void);                                     /* 06CFD0 */
+void NET_GetLocalAddress(void);                            /* 06D150 */
+void NET_SendPacket(int sock, int length, void *data, w32_netadr_t to);   /* 06CC70 (ebx = sock, ecx = data) */
 void Host_Kick_f(void);                                    /* 063D10 */
 void Host_BotKick_f(void);                                 /* 063F70 */
 void PrintHostKicked(const char *playerName);              /* 11D8E0 (esi = playerName; game DLL) */

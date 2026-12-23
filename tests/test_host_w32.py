@@ -312,3 +312,14 @@ def _kick(r, u):
 KICK = [PBUF_OUT, (0x6CDFEC, 4, 'bytes'), logout(0x20)]
 CASES.append(dict(orig=0x063D10, new='Host_Kick_f', args=_kick, out=KICK, n=200))
 CASES.append(dict(orig=0x063F70, new='Host_BotKick_f', args=_kick, out=KICK, n=200))
+def _bgetmod(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    st.add(0x06CFD0, []).add(0x06D150, []).add(0x06B520, ['s0', 's1'], eax=s.add('5.6.7.8')).add(0x06CC70, ['ebx', 's0', 'ecx$', 's1', 's2'])
+    wr(u, 0x448ABC, 'i', r.choice([0, 1])); wr(u, 0x551E1C, 'i', r.choice([0, 1])); wr(u, 0x378854, 'i', r.choice([0, 1])); wr(u, 0x551E6C, 'i', 7)
+    wr(u, 0x377D6C, 'i', r.choice([0, 0, 1]))
+    m = SCRATCH + 0x6000; u.mem_write(m, bytes(r.randrange(256) for _ in range(0x100)))
+    k = r.choice([0, 1, 3])
+    for i in range(3): wr(u, m + 0x40 * i + 0x2C, 'I', m + 0x40 * (i + 1) if i + 1 < k else 0)
+    wr(u, 0x551D80, 'I', m if k else 0)
+    return []
+CASES.append(dict(orig=0x064A50, new='Host_BGetMod_f', args=_bgetmod, out=[PBUF_OUT, (0x448ABC, 4, 'bytes'), (0x378854, 4, 'bytes'), (0x551E6C, 4, 'bytes'), logout(0x10)], n=60))

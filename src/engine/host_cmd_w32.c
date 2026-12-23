@@ -560,3 +560,27 @@ void Host_BotKick_f(void)
 {
     Host_KickCommon_w32(0);
 }
+
+/* 064A50: Host_BGetMod_f - "bgetmod": asks the master servers for the mod list */
+void Host_BGetMod_f(void)
+{
+    char szCommand[128];
+    w32_master_t *p;
+    if (net_old_config != 1) {   /* NET_Config(true), inlined */
+        net_old_config = 1;
+        if (!noip)
+            NET_OpenIP();
+        if (net_first_config) {
+            net_first_config = 0;
+            NET_GetLocalAddress();
+        }
+        net_configured = 1;
+    }
+    if (gfNoMasterServer || !g_masterServers)
+        return;
+    Q_snprintf(szCommand, sizeof szCommand, "%c\r\nstart-of-list\r\n", 'x');
+    for (p = g_masterServers; p; p = p->next) {
+        Con_Printf("Requesting batch mod status from %s\n", NET_AdrToString(p->adr));
+        NET_SendPacket(0, strlen(szCommand) + 1, szCommand, p->adr);
+    }
+}

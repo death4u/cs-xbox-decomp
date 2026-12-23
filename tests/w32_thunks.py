@@ -32,6 +32,7 @@ T = [
     ('Q_strcat', 0x03DB90, ['ecx', 'edx'], False),
     ('PrintHostKicked', 0x11D8E0, ['esi'], False),
     ('eng_COM_Parse', 0x03EF80, ['eax'], False),
+    ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
     ('COM_Log', 0x03FCA0, ['ecx', 's', 's', 's'], False),
     ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),
     ('SV_CountPlayers', 0x095B10, ['edx'], False),
@@ -47,7 +48,7 @@ C = [
     ('COM_ClearCustomizationList', 0x03D500), ('SV_ClearFrames', 0x0956E0), ('SV_AllocClientFrames', 0x0951E0),
     ('SV_ClearEntities', 0x0A06A0), ('FreeAllEntPrivateData', 0x07BC60), ('CL_ClearClientState', 0x028D50),
     ('HPAK_FlushHostQueue', 0x0596E0), ('Voice_GetCompressedData', 0x102440), ('SZ_GetSpace', 0x03ECE0),
-    ('SV_GetFragmentSize', 0x098B20), ('Sys_FloatTime', 0x0AC240), ('Info_SetValueForStarKey', 0x065760), ('SaveGamestate', 0x061680), ('SV_LoadEntities', 0x0A0690), ('LoadAdjacentEntities', 0x062C30), ('COM_ListMaps', 0x03FA70), ('SV_ServerShutdown', 0x09FEC0), ('Host_FindRecentSave', 0x060290), ('Auth_Init', 0x03FF60), ('Host_InitializeGameDLL', 0x05E0A0), ('SCR_UpdateScreen', 0x055E10), ('Cvar_DirectSet', 0x041F90), ('LoadScreen_Init', 0x0C2AC0), ('SV_SpawnServer', 0x09FEF0), ('SV_ActivateServer', 0x09FC00), ('SV_InactivateClients', 0x0A18A0), ('PF_IsMapValid_I', 0x0790D0), ('Sys_RelaunchGame', 0x0BF0E0),
+    ('SV_GetFragmentSize', 0x098B20), ('Sys_FloatTime', 0x0AC240), ('NET_OpenIP', 0x06CFD0), ('NET_GetLocalAddress', 0x06D150), ('Info_SetValueForStarKey', 0x065760), ('SaveGamestate', 0x061680), ('SV_LoadEntities', 0x0A0690), ('LoadAdjacentEntities', 0x062C30), ('COM_ListMaps', 0x03FA70), ('SV_ServerShutdown', 0x09FEC0), ('Host_FindRecentSave', 0x060290), ('Auth_Init', 0x03FF60), ('Host_InitializeGameDLL', 0x05E0A0), ('SCR_UpdateScreen', 0x055E10), ('Cvar_DirectSet', 0x041F90), ('LoadScreen_Init', 0x0C2AC0), ('SV_SpawnServer', 0x09FEF0), ('SV_ActivateServer', 0x09FC00), ('SV_InactivateClients', 0x0A18A0), ('PF_IsMapValid_I', 0x0790D0), ('Sys_RelaunchGame', 0x0BF0E0),
     ('Cvar_FindVar', 0x041F20), ('va', 0x03F300), ('NET_AdrToString', 0x06B520), ('SV_CalcPing', 0x09C900),
     ('Info_ValueForKey', 0x065290), ('SV_ClientPrintf', 0x05C3E0),
 ]
