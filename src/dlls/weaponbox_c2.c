@@ -455,3 +455,18 @@ void CArmoury_ArmouryTouch(CArmoury *self, CBaseEntity *other)
 
 /* 1392A0: weaponbox */
 void weaponbox(entvars_t *pev) { GetClassPtr_CWeaponBox(pev); }
+
+int strcmp(const char *a, const char *b);
+
+/* 13A850: CArmoury_KeyValue (agent p4) */
+void CArmoury_KeyValue(CArmoury *self, KeyValueData *pkvd)
+{
+    if (!strcmp(pkvd->szKeyName, "item")) {
+        self->m_iItem = atoi(pkvd->szValue);
+        pkvd->fHandled = TRUE;
+    } else if (!strcmp(pkvd->szKeyName, "count")) {
+        self->m_iCount = atoi(pkvd->szValue);
+        pkvd->fHandled = TRUE;
+    } else
+        pkvd->fHandled = FALSE;
+}

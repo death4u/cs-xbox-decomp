@@ -47,3 +47,6 @@
 23D170 CacheSymbols_StaticInit v c
 23D1A0 FileCache_StaticInit v c
 23F270 GlassPanes_StaticInit v c
+140C50 ClientUserInfoChanged v c s:p:pEntity s:s:infobuffer
+1651D0 CBreakable_DamageDecal i r ecx:p:self s:i:bitsDamageType
+13A850 CArmoury_KeyValue v r ecx:p:self s:p:pkvd
