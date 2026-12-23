@@ -87,3 +87,150 @@ unsigned int MSG_PeekBits(int numbits)
     bfr = save;
     return r;
 }
+
+/* 03E8C0: MSG_ReadCoord (st0: a short in 1/8 units) */
+xreal MSG_ReadCoord(void)
+{
+    int i;
+    if (msg_readcount + 2 > net_message.cursize) {
+        i = -1;
+        msg_badread = 1;
+        return i * (xreal)0.125;
+    }
+    i = (short)(net_message.data[msg_readcount] + net_message.data[msg_readcount + 1] * 256);
+    msg_readcount += 2;
+    return i * (xreal)0.125;
+}
+
+/* 03E920: MSG_ReadByte */
+int MSG_ReadByte(void)
+{
+    int c;
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount];
+    msg_readcount++;
+    return c;
+}
+
+/* 03E960: MSG_ReadShort */
+int MSG_ReadShort(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = (short)(net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8));
+    msg_readcount += 2;
+    return c;
+}
+
+/* 03E9B0: MSG_ReadWord */
+int MSG_ReadWord(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = (unsigned short)(net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8));
+    msg_readcount += 2;
+    return c;
+}
+
+/* 03E9F0: MSG_ReadLong */
+int MSG_ReadLong(void)
+{
+    int c;
+    if (msg_readcount + 4 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8)
+        + (net_message.data[msg_readcount + 2] << 16) + (net_message.data[msg_readcount + 3] << 24);
+    msg_readcount += 4;
+    return c;
+}
+
+/* 03EA50: MSG_ReadBuf (edx = iSize) */
+int MSG_ReadBuf(int iSize, void *pbuf)
+{
+    if (msg_readcount + iSize > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    Q_memcpy(pbuf, net_message.data + msg_readcount, iSize);
+    msg_readcount += iSize;
+    return 1;
+}
+
+/* 03EA90: MSG_ReadString (up to 8191 characters, into a static buffer) */
+char *MSG_ReadString(void)
+{
+    unsigned int l = 0;
+    int c;
+    for (;;) {
+        if (msg_readcount + 1 > net_message.cursize) {
+            msg_badread = 1;
+            break;
+        }
+        c = (signed char)net_message.data[msg_readcount];
+        msg_readcount++;
+        if (c == -1 || c == 0) break;
+        msg_string[l++] = c;
+        if (l >= 0x1FFF) break;
+    }
+    msg_string[l] = 0;
+    return msg_string;
+}
+
+/* 03EB10: MSG_ReadStringLine (up to a newline; 2047 characters) */
+char *MSG_ReadStringLine(void)
+{
+    unsigned int l = 0;
+    int c;
+    for (;;) {
+        if (msg_readcount + 1 > net_message.cursize) {
+            msg_badread = 1;
+            break;
+        }
+        c = (signed char)net_message.data[msg_readcount];
+        msg_readcount++;
+        if (c == -1 || c == 0 || c == '\n') break;
+        msg_stringline[l++] = c;
+        if (l >= 0x7FF) break;
+    }
+    msg_stringline[l] = 0;
+    return msg_stringline;
+}
+
+/* 03EB80: MSG_ReadAngle (st0: a signed byte, 360/256 degrees) */
+xreal MSG_ReadAngle(void)
+{
+    int c;
+    if (msg_readcount + 1 > net_message.cursize) {
+        c = -1;
+        msg_badread = 1;
+        return c * (xreal)1.40625;
+    }
+    c = (signed char)net_message.data[msg_readcount];
+    msg_readcount++;
+    return c * (xreal)1.40625;
+}
+
+/* 03EBD0: MSG_ReadHiresAngle (st0: a short, 360/65536 degrees) */
+xreal MSG_ReadHiresAngle(void)
+{
+    int i;
+    if (msg_readcount + 2 > net_message.cursize) {
+        i = -1;
+        msg_badread = 1;
+        return i * (xreal)0.0054931640625;
+    }
+    i = (short)(net_message.data[msg_readcount] + net_message.data[msg_readcount + 1] * 256);
+    msg_readcount += 2;
+    return i * (xreal)0.0054931640625;
+}

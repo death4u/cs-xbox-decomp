@@ -14,6 +14,8 @@
 #define COM_CheckParm w20o_COM_CheckParm
 #undef X_AddBlockToListTail
 #define X_AddBlockToListTail w20o_X_AddBlockToListTail
+#undef Q_memcpy
+#define Q_memcpy w20o_Q_memcpy
 #undef SV_ClearFrames
 #define SV_ClearFrames w20o_SV_ClearFrames
 #undef Cvar_SetValue

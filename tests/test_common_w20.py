@@ -27,3 +27,30 @@ CASES.append(dict(orig=0x03E560, new='MSG_ReadBits', args=_bits, orig_regs={'eax
 def _peek(r, u):
     return _bits(r, u)
 CASES.append(dict(orig=0x03E670, new='MSG_PeekBits', args=_peek, ret='eax', out=STATE, n=500))
+# ---- byte readers (net_message)
+from w14util import dtramp, DT_O, DT_OUT, Strs
+NB = SCRATCH + 0x21000
+RSTATE = [(0x748404, 4, 'bytes'), (0x748524, 4, 'bytes')]
+def netmsg(r, u, txt=False):
+    if txt: data = b''.join(r.choice([b'abc', b'\0', b'\n', b'\xff', b'x' * 9, b' q', b'\x80']) for _ in range(r.randrange(0, 8)))
+    else: data = bytes(r.randrange(256) for _ in range(r.randrange(0, 12)))
+    u.mem_write(NB, data + bytes(r.randrange(256) for _ in range(16)))
+    wr(u, 0x6BA580, 'IHHIii', 0, 0, 0, NB, 0x100, len(data))
+    wr(u, 0x748404, 'i', r.randrange(0, len(data) + 2)); wr(u, 0x748524, 'i', r.choice([0, 0, 1]))
+for a, n in [(0x03E920, 'MSG_ReadByte'), (0x03E960, 'MSG_ReadShort'), (0x03E9B0, 'MSG_ReadWord'), (0x03E9F0, 'MSG_ReadLong')]:
+    CASES.append(dict(orig=a, new=n, args=lambda r, u: (netmsg(r, u), [])[1], ret='eax', out=RSTATE, n=300))
+def _ft(a, n):
+    def f(r, u):
+        dtramp(u, a, n); netmsg(r, u); return []
+    return f
+for a, n in [(0x03E8C0, 'MSG_ReadCoord'), (0x03EB80, 'MSG_ReadAngle'), (0x03EBD0, 'MSG_ReadHiresAngle')]:
+    CASES.append(dict(orig=DT_O, new='w14_dtramp', args=_ft(a, n), out=[DT_OUT] + RSTATE, n=300))
+def _rbuf(r, u):
+    netmsg(r, u); u.mem_write(SCRATCH + 0x22000, b'\x55' * 32); return [r.randrange(0, 10), SCRATCH + 0x22000]
+CASES.append(dict(orig=0x03EA50, new='MSG_ReadBuf', args=_rbuf, orig_regs={'edx': 0}, ret='eax', out=RSTATE + [(SCRATCH + 0x22000, 32, 'bytes')], n=300))
+def _rstr(buf):
+    def f(r, u):
+        netmsg(r, u, True); u.mem_write(buf, b'\x66' * 0x40); return []
+    return f
+CASES.append(dict(orig=0x03EA90, new='MSG_ReadString', args=_rstr(0x4319D0), ret='eax', out=RSTATE + [(0x4319D0, 0x40, 'bytes')], n=300))
+CASES.append(dict(orig=0x03EB10, new='MSG_ReadStringLine', args=_rstr(0x430010), ret='eax', out=RSTATE + [(0x430010, 0x40, 'bytes')], n=300))

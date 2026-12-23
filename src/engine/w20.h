@@ -111,4 +111,18 @@ void MSG_StartBitReading(w8_sizebuf_t *msg);               /* 03E480 (eax = msg)
 int MSG_ReadOneBit(void);                                  /* 03E4D0 */
 unsigned int MSG_ReadBits(int numbits);                    /* 03E560 (eax = numbits) */
 unsigned int MSG_PeekBits(int numbits);                    /* 03E670 */
+/* the byte readers (net_message, msg_readcount) */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax = dest, ecx = src, edx = count) */
+GLOBAL(char, msg_string[0x2000]);                          /* 4319D0 (MSG_ReadString) */
+GLOBAL(char, msg_stringline[0x800]);                       /* 430010 (MSG_ReadStringLine) */
+xreal MSG_ReadCoord(void);                                 /* 03E8C0 (st0) */
+int MSG_ReadByte(void);                                    /* 03E920 */
+int MSG_ReadShort(void);                                   /* 03E960 */
+int MSG_ReadWord(void);                                    /* 03E9B0 */
+int MSG_ReadLong(void);                                    /* 03E9F0 */
+int MSG_ReadBuf(int iSize, void *pbuf);                    /* 03EA50 (edx = iSize) */
+char *MSG_ReadString(void);                                /* 03EA90 */
+char *MSG_ReadStringLine(void);                            /* 03EB10 */
+xreal MSG_ReadAngle(void);                                 /* 03EB80 (st0) */
+xreal MSG_ReadHiresAngle(void);                            /* 03EBD0 (st0) */
 #endif

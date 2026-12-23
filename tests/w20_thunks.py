@@ -14,6 +14,7 @@ T = [
     ('COM_CheckParm', 0x03F160, ['edi'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
     ('X_StrDup', 0x0C91D0, ['eax'], False),
+    ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
 ]
 # plain cdecl originals
 C = [
