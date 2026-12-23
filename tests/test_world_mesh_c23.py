@@ -29,7 +29,7 @@ def _draw(e): d3d(e); e.wu(0x552C04, 0x1234560); e.wu(0x552C0C, e.r.choice([0x35
 
 def _build(e):
     d3d(e); libc(e); r = e.r; mc = e.mc
-    if not hasattr(mc, 'wc'): e.u.mem_map(WC | SCR, 0x01000000); mc.wc = []
+    if not hasattr(mc, 'wc'): map_once(e.u, WC | SCR, 0x01000000); mc.wc = []
     for a, n in mc.wc: e.u.mem_write(a, b'\0' * n)
     mc.wc = []; e.gpu = []
     def xalloc(a):

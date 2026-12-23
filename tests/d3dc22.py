@@ -14,7 +14,7 @@ def data(name, i, n):
 def d3d(e):
     """device with a push buffer, random matrices, all D3D functions stubbed"""
     mc = c2lib.machine()
-    if not _gpu: mc.u.mem_map(GPU, GPUN); _gpu.append(1)
+    if not _gpu: c2lib.map_once(mc.u, GPU, GPUN); _gpu.append(1)
     mc.u.mem_write(GPU, b'\0' * GPUN); e.gpu = GPU; put = e.alloc(0x100); room = e.r.random() < .8
     e.wi(DEV, put, put + (0x80 if room else 0), e.r.choice([0, 0, 0x10])); e.wi(DEV + 0x2C, e.r.randrange(1, 999)); e.wi(PDEV, DEV); e.wi(SEG, 0x8000)
     e.randomize(DEV + 0xC60, 160, -3, 3)

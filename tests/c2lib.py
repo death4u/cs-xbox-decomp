@@ -446,3 +446,11 @@ def insns(a, size):
 def _show(x):
     if x is None: return 'nothing'
     return '%s(%s)' % (x[0], ', '.join(hex(v) if t in 'ip' and isinstance(v, int) else str(v) for t, v in x[1]))
+def map_once(u, base, size):
+    """map emulator memory outside the usual areas; what another test file already mapped stays"""
+    have = sorted((a, b) for a, b, _ in u.mem_regions()); p = base; end = base + size
+    for a, b in have:
+        if b < p or a >= end: continue
+        if a > p: u.mem_map(p, a - p)
+        p = max(p, b + 1)
+    if p < end: u.mem_map(p, end - p)
