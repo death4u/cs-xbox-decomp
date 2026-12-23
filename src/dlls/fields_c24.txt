@@ -450,3 +450,42 @@ virtual CStudioModelRenderer 17 v StudioCalcBonePosition i f p p p p
 virtual CStudioModelRenderer 20 v StudioRenderFinal
 virtual CStudioModelRenderer 21 v StudioRenderFinal_Software
 virtual CStudioModelRenderer 22 v StudioRenderFinal_Hardware
+# elements of the HUD (src/cl_dll/hud_elements_c2.h).  In CHud they are still CHudBase members (fields_c23.txt)
+typedef struct { float fExpire, fBaseline; int x, y; } DAMAGE_IMAGE;
+typedef struct { client_textmessage_t *pMessage; float time; int x, y, totalWidth, totalHeight, width, lines, lineLength, length, r, g, b, text, fadeBlend; float charTime, fadeTime; } message_parms_t;
+class CHudMessage : CHudBase
+  0x14 client_textmessage_t *m_pMessages[16]
+  0x54 float m_startTime[16]
+  0x94 message_parms_t m_parms
+  0xD8 float m_gameTitleTime
+  0xDC client_textmessage_t *m_pGameTitle
+  0xE0 int m_HUD_title_life
+  0xE4 int m_HUD_title_half
+class CHudTrain : CHudBase
+  0x14 int m_hSprite
+  0x18 int m_iPos
+class CHudHealth : CHudBase
+  0x14 int m_iHealth
+  0x18 int m_HUD_dmg_bio
+  0x1C int m_HUD_cross
+  0x20 float m_fFade
+  0x24 float m_fAttackFront
+  0x28 float m_fAttackRear
+  0x2C float m_fAttackLeft
+  0x30 float m_fAttackRight
+  0x34 unsigned char m_bTrackArray[32]     # by client number - 1
+  0x54 int m_iPlayerLastPointedAt
+  0x58 int m_iLocalPlayer                  # client number of the local player
+  0x5C unsigned char m_bDrawRadar
+  0x60 int m_hSprite                       # the damage indicators
+  0x68 wrect_t *m_hrad
+  0x6C int m_hRadar
+  0x70 wrect_t *m_hradopaque
+  0x74 int m_hRadaropaque
+  0x78 DAMAGE_IMAGE m_dmg[12]
+  0x138 int m_bitsDamage
+class CHudUseIcon : CHudBase                 # Xbox: what the use button would do
+  0x2C int m_hSprite
+  0x30 wrect_t m_rc
+  0x44 char m_szText[128]
+  0xC4 int m_iAction

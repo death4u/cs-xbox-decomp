@@ -642,7 +642,7 @@
 1F9260 CParticleMan_CoreCheckCollision v r ecx:p:self s:p:particle s:f:time
 1F9280 CParticleMan_CoreCheckVisibility b r ecx:p:self s:p:particle
 # --- materials (src/cl_dll/materials_c2.c)
-1A70E0 COM_FileBase_cl v c edi:s:in ebx:o:out
+1A70E0 HUD_FileBase v c edi:s:in ebx:o:out
 1A1380 PM_FindTextureType b c s:s:name
 1DB8B0 Material_GuessType s c esi:s:texture
 1DB9F0 MaterialList_Add b r s:p:self ebx:s:name

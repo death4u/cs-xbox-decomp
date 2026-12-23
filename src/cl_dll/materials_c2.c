@@ -10,7 +10,7 @@ GLOBAL(cvar_t *, mat_autocreate);                /* 552C54 */
 GLOBAL(cvar_t *, mat_writeerrorfile);                    /* 552C58 */
 GLOBAL(char, g_szMaterialError[]);               /* 5BEAB8 */
 char PM_FindTextureType(char *name);
-void COM_FileBase_cl(const char *in, char *out);
+void HUD_FileBase(const char *in, char *out);
 int fprintf(void *fp, const char *fmt, ...); void *fopen(const char *name, const char *mode); int fclose(void *fp);
 int isdigit(int c); int vsprintf(char *, const char *, __builtin_va_list);
 enum { MAT_CONCRETE = 1, MAT_METAL, MAT_DIRT, MAT_TILE, MAT_SLOSH, MAT_GLASS, MAT_SNOW, MAT_PAPER, MAT_GRASS, MAT_CUSTOM, MAT_GENERIC, MAT_WOOD, MAT_TYPES };
@@ -201,7 +201,7 @@ void Material_Error(const char *material, const char *format, ...)
 
     if (mat_writeerrorfile->value == 0)
         return;
-    COM_FileBase_cl(gEngfuncs.pfnGetLevelName(), map);
+    HUD_FileBase(gEngfuncs.pfnGetLevelName(), map);
     sprintf(path, "%s/materials/%s.error", gEngfuncs.pfnGetGameDirectory(), map);
     __builtin_va_start(argptr, format);
     vsprintf(g_szMaterialError, format, argptr);
@@ -299,7 +299,7 @@ static int Material_ParseSection(char **data, char *token, const mat_key_t *keys
             break;
         case KEY_SPRITE:                         /* without the extension and the number of the variant */
             memset(sprite, 0, sizeof(sprite));
-            COM_FileBase_cl(token, sprite);
+            HUD_FileBase(token, sprite);
             i = strlen_(sprite) - 1;
             if (isdigit(sprite[i]))
                 sprite[i] = '\0';
@@ -481,7 +481,7 @@ void Materials_LoadMap(void)
     Materials_ParseScript();
     gEngfuncs.COM_FreeFile(g_pMaterialFile);
     g_pMaterialFile = NULL;
-    COM_FileBase_cl(level, map);
+    HUD_FileBase(level, map);
     sprintf(path, "materials/%s.mat", map);
     g_pMaterialFile = (char *)gEngfuncs.COM_LoadFile(path, 5, NULL);
     if (!g_pMaterialFile && mat_autocreate->value == 1)

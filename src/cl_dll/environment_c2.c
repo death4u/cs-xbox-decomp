@@ -6,7 +6,6 @@ extern void *CPartWindPuff_vtbl[], *CPartGrass_vtbl[], *CPartRainDrop_vtbl[], *C
 GLOBAL(vec3_t, g_vPlayerVelocity);           /* 56938C */
 GLOBAL(vec3_t, v_angles);                    /* 56D690 */
 GLOBAL(vec3_t, pm_localorigin);              /* 56D69C */
-GLOBAL(vec3_t, gHUD_m_vecOrigin);            /* 562448 */
 float *Vector_Normalize(const float *v, float *result);
 void VectorAngles(const float *forward, float *angles);
 #define CHAR_TEX_GRASS 'A'
@@ -573,7 +572,7 @@ void CEnvironment_UpdateRain(CClientEnvironment *self)
             continue;
         CEnvironment_CreateRainDrop(start, self);
         if (count == 15) {
-            vec3_t point = { start[0], start[1], gHUD_m_vecOrigin[2] };
+            vec3_t point = { start[0], start[1], gHUD.m_vecOrigin[2] };
 
             if (gEngfuncs.pTriAPI->BoxInPVS(point, point)) {
                 end[2] = 8000;
@@ -705,7 +704,7 @@ void CEnvironment_Update(CClientEnvironment *self)
 {
     vec3_t dir;
 
-    VectorCopy(gHUD_m_vecOrigin, self->m_vecWeatherOrigin);
+    VectorCopy(gHUD.m_vecOrigin, self->m_vecWeatherOrigin);
     gEngfuncs.pfnAngleVectors(v_angles, self->m_vecForward, NULL, NULL);
     Vector_Normalize(self->m_vecForward, dir);
     VectorCopy(dir, self->m_vecForward);

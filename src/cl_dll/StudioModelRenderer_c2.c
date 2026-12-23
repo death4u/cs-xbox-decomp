@@ -21,7 +21,6 @@ GLOBAL(int, r_onlyClientDraws);              /* 551998 */
 GLOBAL(cvar_t *, cl_righthand);              /* 552CB0 */
 GLOBAL(int, g_iRightHandValue);              /* 552CB4: cl_righthand while the shield overrides it */
 GLOBAL(bool_t, g_bHoldingShield);            /* 552BA9 */
-GLOBAL(int, gHUD_m_iFOV);                    /* 562468 */
 GLOBAL(float, g_flPlayerShadows);
 GLOBAL(float, r_studiomesh);                 /* 3771D8: draw the models from vertex buffers; the name is a guess */
 GLOBAL(cl_entity_t *, r_currententity);      /* 6E7FA4: the engine's */
@@ -861,7 +860,7 @@ int CStudioModelRenderer_StudioDrawModel(CGameStudioModelRenderer *self, int fla
     }
     if (isViewModel == TRUE && (flags & STUDIO_RENDER) && cl_righthand->value > 0)
         gEngfuncs.pTriAPI->CullFace(TRI_NONE);           /* mirrored */
-    if (gHUD_m_iFOV < 90) {                              /* no weapon while looking through a scope */
+    if (gHUD.m_iFOV < 90) {                              /* no weapon while looking through a scope */
         const char *name = (const char *)self->m_pCurrentEntity->model;
 
         if (strstr(name, "v_awp") || strstr(name, "v_scout") || strstr(name, "v_g3sg1") || strstr(name, "v_sg550"))
