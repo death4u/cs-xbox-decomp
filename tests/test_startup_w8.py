@@ -95,7 +95,7 @@ CASES.append(dict(orig=0x03F970, new='COM_ParmValueByName', args=_parmval, orig_
 FS = OUT + 0x200
 def fs(u, st):
     wr(u, 0x438C28, 'I', FS); wr(u, FS, 'I', FS + 0x10)
-    for i in range(16): wr(u, FS + 0x10 + 4 * i, 'I', fake(i))
+    for i in range(64): wr(u, FS + 0x10 + 4 * i, "I", fake(i))
     st.add(fake(3), ['ecx']).add(fake(4), ['ecx', 's0$', 's1$'], retn=8)
 def _setgamedir(r, u):
     s = Strs(u); fs(u, W8Stubs(u)); u.mem_write(0x438A28, b'd:\0')
@@ -160,3 +160,71 @@ MAIN_OUT = [logout(0x20), (0x5259E0, 0xC00, 'bytes'), (0x552060, 4, 'bytes'), (0
             (0x552748, 1, 'bytes'), (0x551854, 4, 'bytes'), (0x3852F8, 4, 'bytes'), (0x552CEC, 8, 'bytes'), (0x552CFC, 8, 'bytes'),
             (0x438A28, 8, 'bytes'), (0x6CE0C0, 4, 'bytes')]
 CASES.append(dict(orig=0x0BF470, new='CS_main', args=_main, ret='eax', out=MAIN_OUT, n=300))
+# ---- sys_init_w8.c
+def _memdp(r, u):
+    s = Strs(u); wr(u, 0x552314, 'i', r.randrange(0, 4)); W8Stubs(u).add(0x040790, ['s0$', 's1$'])
+    return [r.randrange(0, 4), s.add('zone %d: %s(%d)\n'), r.randrange(100), s.add('x')]
+CASES.append(dict(orig=0x0C8690, new='Mem_DPrintf', args=_memdp, orig_regs={'ecx': 0}, out=[logout(2)], n=50))
+MDP = (0x0C8690, ['ecx', 's0$', 's1', 's2'], 'Mem_DPrintf', ['s0', 's1$', 's2', 's3'])
+def _zmalloc(r, u):
+    st = heap(W8Stubs(u), u); u.mem_write(HEAP + 0x10, bytes(r.randrange(1, 256) for _ in range(0x80)))
+    st.own(*MDP); wr(u, 0x552318, 'i', r.randrange(50))
+    return [r.randrange(0, 0x40)]
+CASES.append(dict(orig=0x0C8E90, new='Z_Malloc', args=_zmalloc, orig_regs={'eax': 0}, ret='eax', out=[(HEAP, 0x90, 'bytes'), (0x552318, 4, 'bytes'), logout(4)], n=100))
+def _setbind(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    for k in (27, 13, 200): wr(u, 0x6CABE0 + 4 * k, 'I', r.choice([0, s.add('cancelselect'), s.add('+attack'), s.add('cancel')]))
+    HB = HEAP + 0x100; u.mem_write(HB, b'\xAA' * 0x40)
+    st.own(0x0C8690, ['ecx', 's0$', 's1'], 'Mem_DPrintf', ['s0', 's1$', 's2']).own(0x0C8E90, ['eax'], 'Z_Malloc', ['s0'], eax=HB).add(0x22C609, ['s0'])
+    wr(u, 0x552318, 'i', r.randrange(50))
+    return [r.choice([27, 13, 200, -1]), s.add(r.choice(['cancelselect', '+attack', '', 'toggleconsole']))]
+CASES.append(dict(orig=0x065D20, new='Key_SetBinding', args=_setbind, orig_regs={'ebx': 0, 'eax': 1}, out=[(0x6CABE0, 0x400, 'bytes'), (HEAP + 0x100, 0x40, 'bytes'), (0x552318, 4, 'bytes'), logout(6)], n=200))
+def _floattime(r, u):
+    s = Strs(u); argv(r, u, s, ['-starttime', '12.5', '-game', 'x'])
+    W8Stubs(u).add(0x0AC240, [], st0=1.0).add(0x03DD30, ['ecx$'], st0=r.uniform(0, 1000))
+    return []
+CASES.append(dict(orig=0x0AC360, new='Sys_InitFloatTime', args=_floattime, out=[(0x551FA0, 16, 'bytes'), logout(3)], n=100))
+def _sysinit(r, u):
+    st = W8Stubs(u); wr(u, 0x3210C8, 'I', fake(50)); wr(u, 0x551FC0, 'i', r.choice([0, 1]))
+    f = r.choice([3579545, 733333333, 1 << 33, (5 << 32) + 12345, 1000000, 2000000, 2000001, 0])
+    def qpf(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; uc.mem_write(p, struct.pack('<Q', f)); return 1 if f else 0
+    st.add(fake(50), ['s0'], retn=4).add(0x200E3D, [], retn=4, fn=qpf).add(0x0AC090, ['s0$']).own(0x0AC360, [], 'Sys_InitFloatTime')
+    return []
+CASES.append(dict(orig=0x0AD190, new='Sys_Init', args=_sysinit, out=[(0x5EF100, 0x10, 'bytes'), (0x5EF268, 4, 'bytes'), (0x551FC0, 4, 'bytes'), logout(4)], n=100))
+def _sysmem(r, u):
+    s = Strs(u); argv(r, u, s, ['-heapsize', '32000', 'x']); W8Stubs(u).add(0x200E51, ['s0*4'], retn=4)
+    return []
+CASES.append(dict(orig=0x0AD310, new='Sys_InitMemory', args=_sysmem, out=[(0x6CE0C0, 0x18, 'bytes'), logout(2)], n=50))
+def _sysauth(r, u):
+    s = Strs(u); argv(r, u, s, ['-comm', 'my.lst', 'x']); W8Stubs(u).add(0x0AC190, ['s0$']); wr(u, 0x5EF670, 'i', r.choice([0, 1]))
+    return []
+CASES.append(dict(orig=0x0AD380, new='Sys_InitAuthentication', args=_sysauth, out=[logout(2)], n=50))
+def fs2(u, st):
+    fs(u, st)
+    st.add(fake(38), ['ecx', 's0$'], retn=4).add(fake(47), ['s0'], retn=4).add(fake(45), ['s0'], retn=4).add(fake(41), ['s0$', 's1'], retn=8)
+    C2 = FS + 0x200; wr(u, 0x438C2C, 'I', C2); wr(u, C2, 'I', C2 + 0x10); wr(u, C2 + 0x18, 'I', fake(60)); st.add(fake(60), ['ecx', 's0$'], retn=4)
+def _initgame(r, u):
+    s = Strs(u); st = W8Stubs(u); fs2(u, st)
+    argv(r, u, s, ['-steam', '+fs_preload', '1', '0', '-game'])
+    u.mem_write(0x7481E0, r.choice([b'cstrike\0', b'd:/x/valve.dir\0']))
+    wr(u, 0x377E38 + 12, 'f', r.choice([0.0, 0.0, 1.0]))
+    hi = r.random() < 0.8
+    st.own(0x0B10A0, ['s0', 's1$', 's2$', 's3'], 'CInitTracker_Init', retn=0x10).own(0x0AD190, [], 'Sys_Init')
+    st.add(0x22D890, ['s0'], eax=r.choice([1072000000, 500, -500, 1000, -1000, 0, 999, -2000]))
+    st.own(0x0AD310, [], 'Sys_InitMemory').own(0x0AFC00, [], 'Sys_CheckMMX', eax=1)
+    st.add(0x056A70, ['eax', 'ebx', 'edi', 'esi$', 's0$'], eax=r.choice([0, 1, 1, 1]))
+    st.add(0x05D9E0, ['eax'], fn=lambda uc, rg, esp: uc.mem_write(0x551D7C, struct.pack('<i', 1 if hi else 0)))
+    st.own(0x0AD380, [], 'Sys_InitAuthentication').add(0x041F90, ['s0', 's1$'])
+    return [r.choice([0, 1]), s.add('-dev +map de_dust'), 0x1234]
+SIG_OUT = [(0x5255C8, 4, 'bytes'), (0x5EF670, 4, 'bytes'), (0x551D7C, 4, 'bytes'), (0x5EF280, 0x238, 'bytes'), (0x551EC0, 4, 'bytes'),
+           (0x5EF0F8, 4, 'bytes'), (0x5EF674, 4, 'bytes'), (0x4E50AC, 4, 'bytes'), (0x551FB8, 4, 'bytes'), logout(0x14)]
+CASES.append(dict(orig=0x0AD540, new='Sys_InitGame', args=_initgame, orig_regs={'ecx': 0}, ret='eax', out=SIG_OUT, n=200))
+def _engload(r, u):
+    s = Strs(u); st = W8Stubs(u); E = OUT + 0x300; G = OUT + 0x380
+    wr(u, E, 'I', E + 0x10); wr(u, E + 0x10 + 0xC, 'I', fake(70)); st.add(fake(70), ['ecx', 's0'], retn=4)
+    wr(u, 0x379FAC, 'I', G); wr(u, G, 'I', G + 0x10); wr(u, G + 0x10 + 0x18, 'I', fake(71)); st.add(fake(71), ['ecx'], eax=0x4321)
+    st.own(0x0AD540, ['ecx', 's0$', 's1'], 'Sys_InitGame', ['s0', 's1$', 's2'], eax=r.choice([0, 1]))
+    st.add(0x03B970, ['edi$']).add(0x03BB50, []).own(0x065D20, ['ebx', 'eax$'], 'Key_SetBinding', ['s0', 's1$'])
+    return [E, r.choice([0, 1, 0x101]), s.add('d:'), s.add('-dev')]
+CASES.append(dict(orig=0x0AED30, new='CEngine_Load', args=_engload, orig_regs={'ecx': 0}, ret='eax_lo8', out=[logout(6)], n=50))

@@ -10,6 +10,7 @@
 #define W8_THISCALL __attribute__((thiscall))
 #else
 #define W8_THISCALL
+
 #endif
 typedef __SIZE_TYPE__ w8_size_t;
 typedef int qboolean;
@@ -58,10 +59,22 @@ typedef struct {
     void *slot0[3];
     void (W8_THISCALL *RemoveAllSearchPaths)(w8_IFileSystem *fs);                       /* +0C */
     void (W8_THISCALL *AddSearchPath)(w8_IFileSystem *fs, const char *path, const char *id); /* +10 */
+    void *slot5[33];
+    void (W8_THISCALL *LogLevelLoadStarted)(w8_IFileSystem *fs, const char *name);     /* +98 */
+    void *slot39[2];
+    void (W8_THISCALL *PreloadList)(w8_IFileSystem *fs, const char *list, int x);      /* +A4 (reslists) */
+    void *slot42[3];
+    void (W8_THISCALL *SetPreloading)(w8_IFileSystem *fs, int on);                    /* +B4 */
+    void *slot46[1];
+    void (W8_THISCALL *SetWarningFunc)(w8_IFileSystem *fs, void (*fn)(const char *, ...)); /* +BC */
 } w8_IFileSystemVtbl;
+/* the second file system interface (memory cache) at 562148 */
+typedef struct w8_IFileCache w8_IFileCache;
+typedef struct { void *slot0[2]; void (W8_THISCALL *LoadList)(w8_IFileCache *c, const char *list); /* +08 */ } w8_IFileCacheVtbl;
+struct w8_IFileCache { const w8_IFileCacheVtbl *vtbl; };
 struct w8_IFileSystem { const w8_IFileSystemVtbl *vtbl; };
 GLOBAL(w8_IFileSystem *, g_pFileSystem);
-GLOBAL(void *, g_pFileSystemXbox);
+GLOBAL(w8_IFileCache *, g_pFileSystemXbox);
 GLOBAL(byte, g_FileSystemXbox);
 GLOBAL(const w8_IFileSystemVtbl, g_CFileSystem_vtbl);
 void *CFileSystem_Construct(void *self);   /* 110420 (CFileSystem constructor, eax = this) */
@@ -150,4 +163,62 @@ void XboxUI_InitGame(void);                                           /* 0E8610 
 int RunEngine(const char *basedir, const char *mapcmd, const char *cmdline, const char *launchcmd); /* 0AD8A0 (ecx = basedir) */
 void Con_SafePrintf(const char *fmt, ...);                            /* 0AC190 */
 void Sys_Error(const char *fmt, ...);                                 /* 0AC090 */
+
+/* engine start-up: sys_dll.c / sys_engine.cpp / keys.c / zone.c */
+typedef struct w8_IGame w8_IGame;
+typedef struct { void *slot0[6]; void *(W8_THISCALL *GetMainWindowAddress)(w8_IGame *g); /* +18 */ } w8_IGameVtbl;
+struct w8_IGame { const w8_IGameVtbl *vtbl; };
+GLOBAL(w8_IGame *, game);                 /* 379FAC */
+typedef struct w8_CEngine w8_CEngine;
+typedef struct { void *slot0[3]; void (W8_THISCALL *SetState)(w8_CEngine *e, int state); /* +0C */ } w8_CEngineVtbl;
+struct w8_CEngine { const w8_CEngineVtbl *vtbl; };
+qboolean CEngine_Load(w8_CEngine *eng, qboolean dedicated, char *basedir, char *cmdline);   /* 0AED30 (thiscall) */
+int Sys_InitGame(int bIsDedicated, char *lpOrgCmdLine, void *pwnd);  /* 0AD540 (ecx = bIsDedicated) */
+void Sys_Init(void);                                                 /* 0AD190 */
+void Sys_InitFloatTime(void);                                        /* 0AC360 */
+void Sys_InitMemory(void);                                           /* 0AD310 */
+void Sys_InitAuthentication(void);                                   /* 0AD380 */
+int Sys_CheckMMX(void);                                              /* 0AFC00 */
+void Key_SetBinding(int keynum, const char *binding);                /* 065D20 (ebx = keynum, eax = binding) */
+void *Z_Malloc(int size);                                            /* 0C8E90 (eax = size) */
+void Mem_DPrintf(int level, const char *fmt, ...);                   /* 0C8690 (ecx = level) */
+int vsnprintf(char *b, w8_size_t n, const char *fmt, __builtin_va_list ap);
+long time(long *t);
+GLOBAL(void *, pmainwindow);              /* 5255C8 */
+#define g_bIsDedicatedServer isDedicated   /* 5EF670 (named by w5) */
+#define host_initialized cl_inited         /* 551D7C: host_initialized (Host_Init sets it last); named cl_inited by another agent */
+GLOBAL(int, g_bIsDedicatedServer);
+GLOBAL(qboolean, host_initialized);
+GLOBAL(byte, gmodinfo[0x238]);            /* 5EF280 */
+GLOBAL(int, idum);                        /* 551EC0 */
+GLOBAL(int, g_bMMX);                      /* 5EF0F8 */
+GLOBAL(void *, g_pfnLauncher5EF674);
+GLOBAL(void *, g_pfnLauncher4E50AC);
+GLOBAL(void *, g_pfnLauncher551FB8);
+GLOBAL(int, maindc);                      /* 4E50A0 */
+GLOBAL(int, baseRC);                      /* 4E50A8 */
+GLOBAL(int, g_bVideoMode);                /* 551D60 (set by the video mode object) */
+GLOBAL(w8_cvar_t, fs_preload);            /* 377E38 */
+GLOBAL(char *, keybindings[256]);         /* 6CABE0 */
+GLOBAL(int, g_nZoneAllocs);               /* 552318 */
+GLOBAL(int, mem_dbglevel);                /* 552314 */
+GLOBAL(int, g_bCSInitialized);            /* 551FC0 */
+GLOBAL(CRITICAL_SECTION, g_CS);           /* 5EF680 */
+GLOBAL(int, lowshift);                    /* 5EF108 */
+GLOBAL(double, pfreq);                    /* 5EF100 */
+GLOBAL(int, g_5EF268);
+GLOBAL(double, curtime);                  /* 551FA0 */
+GLOBAL(double, startimeoffset);           /* 551FA8 */
+void Sys_ConsolePrintf_ACFE0(void);                                   /* 0ACFE0 */
+void Launcher_AD0E0(void);                                            /* 0AD0E0 */
+void Launcher_AD130(void);                                            /* 0AD130 */
+void Sys_FSWarning_AD420(const char *fmt, ...);                       /* 0AD420 */
+int GL_SetMode(int vid, int *pmaindc, int *pbaseRC, const char *driver, const char *cmdline); /* 056A70 (eax, ebx, edi, esi, s0) */
+int Host_Init(quakeparms_t *parms);                                   /* 05D9E0 (eax = parms) */
+void Cvar_DirectSet(w8_cvar_t *var, const char *value);              /* 041F90 */
+void Cbuf_AddText(const char *text);                                  /* 03B970 (edi = text) */
+void Cbuf_Execute(void);                                              /* 03BB50 */
+double Sys_FloatTime(void);                                           /* 0AC240 */
+float Q_atof(const char *s);                                          /* 03DD30 (ecx = s) */
+void Con_Printf(const char *fmt, ...);                                /* 040790 */
 #endif

@@ -18,6 +18,14 @@ T = [
     ('CInitTracker_Init', 0x0B10A0, ['s', 's', 's', 's'], True),
     ('CInitTracker_Shutdown', 0x0B1130, ['s', 's', 'ebx'], True),
     ('COM_CheckParm', 0x03F160, ['edi'], False),
+    ('GL_SetMode', 0x056A70, ['eax', 'ebx', 'edi', 'esi', 's'], False),
+    ('Host_Init', 0x05D9E0, ['eax'], False),
+    ('Cbuf_AddText', 0x03B970, ['edi'], False),
+    ('Q_atof', 0x03DD30, ['ecx'], False),
+    ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
+    ('Key_SetBinding', 0x065D20, ['ebx', 'eax'], False),
+    ('Z_Malloc', 0x0C8E90, ['eax'], False),
+    ('Sys_InitGame', 0x0AD540, ['ecx', 's', 's'], False),
 ]
 # plain cdecl originals
 C = [
@@ -25,6 +33,10 @@ C = [
     ('Xbox_Startup108340', 0x108340), ('Xbox_Startup110280', 0x110280), ('FUN_000bf330', 0x0BF330), ('Lang_Init', 0x0BA550),
     ('LinkEntityTable_Init', 0x0C2710), ('Profile_LoadCurrent', 0x019820), ('XboxUI_InitLauncher', 0x0E4980),
     ('XboxUI_InitGame', 0x0E8610),
+    ('Cvar_DirectSet', 0x041F90), ('Cbuf_Execute', 0x03BB50), ('Sys_FloatTime', 0x0AC240), ('Con_Printf', 0x040790),
+    ('Sys_ConsolePrintf_ACFE0', 0x0ACFE0), ('Launcher_AD0E0', 0x0AD0E0), ('Launcher_AD130', 0x0AD130), ('Sys_FSWarning_AD420', 0x0AD420),
+    ('Sys_Init', 0x0AD190), ('Sys_InitMemory', 0x0AD310), ('Sys_InitAuthentication', 0x0AD380), ('Sys_CheckMMX', 0x0AFC00),
+    ('Sys_InitFloatTime', 0x0AC360), ('Mem_DPrintf', 0x0C8690),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

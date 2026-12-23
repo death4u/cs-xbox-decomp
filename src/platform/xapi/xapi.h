@@ -45,7 +45,7 @@ BOOL WINAPI DeleteFileA(const char *name);
 /* 200AA0 */ DWORD WINAPI SleepEx(DWORD ms, BOOL alertable);
 void WINAPI Sleep(DWORD ms);
 BOOL WINAPI QueryPerformanceCounter(int64_t *c);
-BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
+/* 200E3D */ BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
 
 typedef struct { int32_t lock[8]; } CRITICAL_SECTION;   /* SceKernelLwMutexWork (32 bytes) */
 void WINAPI InitializeCriticalSection(CRITICAL_SECTION *cs);
@@ -70,4 +70,6 @@ void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
 /* 1FF17A */ BOOL WINAPI GetFileTime(HANDLE h, void *create, void *access, void *write);
 /* 1FE8E5 */ HANDLE WINAPI CreateFile(const char *name, DWORD access, DWORD share, void *sec, DWORD disp, DWORD flags, HANDLE t);
 /* 247A2D */ int WINAPI DirectSoundCreate(void *guid, void **ds, void *unk);
+typedef struct { DWORD dwLength, dwMemoryLoad, dwTotalPhys, dwAvailPhys, dwTotalPageFile, dwAvailPageFile, dwTotalVirtual, dwAvailVirtual; } MEMORYSTATUS;
+/* 200E51 */ void WINAPI GlobalMemoryStatus(MEMORYSTATUS *ms);
 #endif

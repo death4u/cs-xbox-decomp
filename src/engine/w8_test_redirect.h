@@ -7,6 +7,10 @@
 #define CFileSystem_Construct w8o_CFileSystem_Construct
 #define Input_Init w8o_Input_Init
 #define SoundMgr_Init w8o_SoundMgr_Init
+#define GL_SetMode w8o_GL_SetMode
+#define Host_Init w8o_Host_Init
+#define Cbuf_AddText w8o_Cbuf_AddText
+#define Q_atof w8o_Q_atof
 #define Cvar_RegisterVariable w8o_Cvar_RegisterVariable
 #define Con_SafePrintf w8o_Con_SafePrintf
 #define Sys_Error w8o_Sys_Error
@@ -19,4 +23,12 @@
 #define Profile_LoadCurrent w8o_Profile_LoadCurrent
 #define XboxUI_InitLauncher w8o_XboxUI_InitLauncher
 #define XboxUI_InitGame w8o_XboxUI_InitGame
+#define Cvar_DirectSet w8o_Cvar_DirectSet
+#define Cbuf_Execute w8o_Cbuf_Execute
+#define Sys_FloatTime w8o_Sys_FloatTime
+#define Con_Printf w8o_Con_Printf
+#define Sys_ConsolePrintf_ACFE0 w8o_Sys_ConsolePrintf_ACFE0
+#define Launcher_AD0E0 w8o_Launcher_AD0E0
+#define Launcher_AD130 w8o_Launcher_AD130
+#define Sys_FSWarning_AD420 w8o_Sys_FSWarning_AD420
 #endif
