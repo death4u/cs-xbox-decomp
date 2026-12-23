@@ -262,3 +262,4 @@ PROVIDE(g_szDecalName = 0x5BDAB0);
 PROVIDE(g_Corpses = 0x549670);
 PROVIDE(g_rgTracerCount = 0x549624);
 PROVIDE(g_szSmokeSprite = 0x549770);
+PROVIDE(ev_punchangle = 0x56D6C0);

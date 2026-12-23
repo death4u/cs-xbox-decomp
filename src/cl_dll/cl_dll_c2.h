@@ -91,7 +91,9 @@ typedef struct efx_api_s {
     void (*R_RocketTrail)(float *start, float *end, int type);                  /* 78 */
     void *R_RunParticleEffect, *R_ShowLine;
     void (*R_SparkEffect)(float *pos, int count, int velocityMin, int velocityMax);   /* 84 */
-    void *R_SparkShower, *R_SparkStreaks, *R_Spray, *R_Sprite_Explode, *R_Sprite_Smoke, *R_Sprite_Spray, *R_Sprite_Trail, *R_Sprite_WallPuff, *R_StreakSplash;
+    void *R_SparkShower, *R_SparkStreaks, *R_Spray, *R_Sprite_Explode, *R_Sprite_Smoke, *R_Sprite_Spray;
+    void (*R_Sprite_Trail)(int type, float *start, float *end, int modelIndex, int count, float life, float size, float amplitude, int renderamt, float speed);     /* A0 */
+    void *R_Sprite_WallPuff, *R_StreakSplash;
     void (*R_TracerEffect)(float *start, float *end);                           /* AC */
     void *R_UserTracerParticle, *R_TracerParticles, *R_TeleportSplash, *R_TempSphereModel;
     TEMPENTITY *(*R_TempModel)(float *pos, float *dir, float *angles, float life, int modelIndex, int soundtype);
@@ -100,7 +102,9 @@ typedef struct efx_api_s {
     int (*Draw_DecalIndex)(int id);
     int (*Draw_DecalIndexFromName)(char *name);
     void (*R_DecalShoot)(int textureIndex, int entity, int modelIndex, float *position, int flags);
-    void *R_AttachTentToPlayer, *R_KillAttachedTents, *R_BeamCirclePoints, *R_BeamEntPoint, *R_BeamEnts, *R_BeamFollow;
+    void *R_AttachTentToPlayer, *R_KillAttachedTents, *R_BeamCirclePoints;
+    void *(*R_BeamEntPoint)(int startEnt, float *end, int modelIndex, float life, float width, float amplitude, float brightness, float speed, int startFrame, float framerate, float r, float g, float b);    /* E4 */
+    void *R_BeamEnts, *R_BeamFollow;
     void (*R_BeamKill)(int deadEntity);
     void *R_BeamLightning;
     void *(*R_BeamPoints)(float *start, float *end, int modelIndex, float life, float width, float amplitude, float brightness, float speed, int startFrame, float framerate, float r, float g, float b);   /* F8 */

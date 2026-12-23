@@ -22,4 +22,12 @@ def gun(e):
     def pts(a): j[0] += 1; return ty[j[0] % 30]
     e.stub('EV_HLDM_PlayTextureSound', pts); e.wi(0x549624, 0, 1, 2, 3, 4, 5, 6); return [a]
 RIGHT = 0x552CB0
-CASES = [case('EV_ExplodeSmokeGrenade', _sgren, n=100), case('EV_CreateSmoke', _smoke, n=300), case('EV_DecalReset', _dreset, n=20), case('EV_CreateGlass', _glass, n=10), case('EV_Explosion', _expl, n=100), case('EV_C4Explosion', _c4, n=20), *[case('EV_Fire' + n, gun, n=200) for n in 'M3 MP5N AK47 AUG DEAGLE G3SG1 Glock18 M249 M4A1 MAC10 P228 P90 XM1014 Scout AWP SG552 TMP FiveSeven UMP45 SG550 Galil Famas ShieldGun USP EliteLeft EliteRight'.split()], case('EV_Knife', gun, n=20)]
+def hl(e):
+    a = gun(e); clset(e, 'GetMaxClients', c_(e, 1, 32)); return a
+def _gauss(e):
+    a = gun(e); x = a[0]; e.f(x + 0x30, c_(e, 5.0, 40.0, 200.0, 90.0)); n = [pent(e) for _ in range(4)]; k = [0]; clset(e, 'EV_GetPhysent', lambda a: (k.__setitem__(0, k[0] + 1), n[k[0] % 4] if e.rs.random() < .95 else 0)[1])
+    q = [nrm(e) for _ in range(9)]; o = v3(e); ps = [[y + e.r.uniform(-60, 60) for y in o] for _ in range(9)]; so = [B(e, .07) for _ in range(9)]; j = [0]
+    def tr_(e, a): j[0] = (j[0] + 1) % 9; e.wi(a[4], so[j[0]], 0, 1, 0); e.f(a[4] + 0x10, .5, *ps[j[0]], *q[j[0]], 1.0); e.wi(a[4] + 0x30, 0)
+    clset(e, 'EV_PlayerTrace', fn=tr_); return a
+def _train(e): basic(e); a = evargs(e); e.wi(a + 0x38, e.r.getrandbits(16)); return [a]
+CASES = [*[case('EV_Fire' + n, hl, n=200) for n in 'Glock1 Glock2 ShotGunDouble ShotGunSingle MP5 Python'.split()], case('EV_FireGauss', _gauss, n=400), case('EV_VehiclePitchAdjust', _train, n=60), case('EV_TrainPitchAdjust', _train, n=60), case('EV_ExplodeSmokeGrenade', _sgren, n=100), case('EV_CreateSmoke', _smoke, n=300), case('EV_DecalReset', _dreset, n=20), case('EV_CreateGlass', _glass, n=10), case('EV_Explosion', _expl, n=100), case('EV_C4Explosion', _c4, n=20), *[case('EV_Fire' + n, gun, n=200) for n in 'M3 MP5N AK47 AUG DEAGLE G3SG1 Glock18 M249 M4A1 MAC10 P228 P90 XM1014 Scout AWP SG552 TMP FiveSeven UMP45 SG550 Galil Famas ShieldGun USP EliteLeft EliteRight'.split()], case('EV_Knife', gun, n=20)]

@@ -1,7 +1,7 @@
 """voice ban list, glass, smoke, debris, the helpers of the weapon events (voice_banmgr_c2.c, glass_c2.c, effects_c2.c, ev_hldm_c2.c)"""
 from hud24lib import *
 gaps(a1DF1D0=0x57, a1DF230=0x6C, a1F4500=0x40, a1F4540=0x1F, a1F6320=0x14A, a1DE3E0=0x2C3)
-clc23.EFX.update({72: 'R_DecalRemoveAll v i', 43: 'R_TracerEffect v vv', 62: 'R_BeamPoints p vvifffffiffff', 57: 'R_BeamEntPoint p ivifffffifff', 40: 'R_Sprite_Trail v ivviifff'})
+clc23.EFX.update({72: 'R_DecalRemoveAll v i', 43: 'R_TracerEffect v vv', 62: 'R_BeamPoints p vvifffffiffff', 57: 'R_BeamEntPoint p ivifffffifff', 40: 'R_Sprite_Trail v ivviifffif'})
 SPR = 0x7700
 def ev(e, t=None):
     """client engine, particle manager, sprites"""
