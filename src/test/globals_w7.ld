@@ -37,3 +37,6 @@ g_weaponselect = 0x552C78;
 g_flWeaponSelectTime = 0x552C7C;
 g_flLastCycleTime = 0x5BDAA8;
 gViewPort = 0x552B7C;
+w3o_TEXTURETYPE_PlaySound = 0x152DD0;
+w3o_Broadcast = 0x143920;
+w3o_UTIL_LogPrintf = 0x14BC80;

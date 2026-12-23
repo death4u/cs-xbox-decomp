@@ -32,4 +32,7 @@
 #define WeaponsResource_HasAmmo w3o_WeaponsResource_HasAmmo
 #define CHudMenu_SelectMenuItem w3o_CHudMenu_SelectMenuItem
 #define CBasePlayerItem_FallThink w3o_CBasePlayerItem_FallThink   /* C4 Spawn stores its address: the original in tests */
+#define TEXTURETYPE_PlaySound w3o_TEXTURETYPE_PlaySound   /* w7 tests stub the originals of these (chat2 decompiled them) */
+#define Broadcast w3o_Broadcast
+#define UTIL_LogPrintf w3o_UTIL_LogPrintf
 #endif
