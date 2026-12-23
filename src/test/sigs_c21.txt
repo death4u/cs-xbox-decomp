@@ -1300,7 +1300,6 @@
 05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
 1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
 0F5EC0 LiveBrowse_ShowDetails v c
-0F5EC0 LiveBrowse_ShowDetails v c
 0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
 0F74B0 LiveOptiMatch_LoadOptions v c
 0FBB30 Leaderboard_LoadOptions v c
@@ -1372,10 +1371,7 @@
 2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
 20A4A6 XOnlineTaskClose_2 i r s:p:task
 # --- the menus over the game
-0CA550 UI_PopScreen v c
-0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
-1B6490 UTIL_GetPlayerStats v c esi:p:s
-1B92F0 ScorePanel_Update v c eax:p:self
+0CA550 UI_PopScreen p c
 0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 1B6490 UTIL_GetPlayerStats v c esi:p:s
 1B92F0 ScorePanel_Update v c eax:p:self
@@ -1534,7 +1530,7 @@
 03CF30 Mod_LeafPVS p c eax:p:leaf edx:p:model
 03D000 CM_LeafPVS p c s:i:leafnum
 03D020 CM_LeafPAS p c s:i:leafnum
-03D040 CM_CalcPAS v c s:s:filename
+03D040 CM_CalcPAS v c s:p:pModel
 03D470 CM_HeadnodeVisible i c s:p:node s:p:visbits s:p:pLeafnum
 03DB20 Q_strcpy v c ecx:p:dest edx:s:src
 03DB70 Q_strlen i c ecx:s:str
@@ -1677,6 +1673,9 @@
 09FEC0 SV_ServerDeactivate v c
 09FEF0 SV_SpawnServer i c s:s:server s:s:startspot
 # more engine functions of other ranges
+0B7590 SV_CreateAreaNode p c s:i:depth s:v:mins s:v:maxs
+0C8EE0 Hunk_Alloc p c eax:i:size
+03F540 COM_LoadFile p c s:s:path s:i:usehunk s:p:pLength
 01B8A0 Sequence_ParseFile v c esi:s:fileName s:i:isGlobal
 01BAC0 Sequence_PurgeEntries v c s:i:purgeGlobals
 01BDE0 build_number i c
@@ -1685,11 +1684,11 @@
 03DE60 COM_HexConvert v c ebx:s:pszInput edi:i:nInputLength eax:p:pOutput
 040330 COM_UnMunge2 v c s:p:data eax:i:len s:i:seq
 040430 COM_Munge3 v c s:p:data eax:i:len s:i:seq
-059500 HPAK_AddToQueue v c eax:p:pResource s:p:pData s:p:fpSource
+059500 HPAK_AddToQueue v c eax:s:pakname s:p:pResource s:p:pData s:p:fpSource
 0596E0 HPAK_FlushHostQueue v c
-05BAB0 HPAK_CheckSize v c s:s:pakname
-05CC60 Host_ClearMemory v c s:i:bQuiet
-05CF10 Host_IsServerActive_5CF10 i c
+05BAB0 HPAK_CheckSize v c ecx:s:pakname
+05CC60 Host_ClearMemory v c
+05CF10 Host_IsServerLan i c
 069630 Netchan_Clear v c esi:p:chan
 0696A0 Netchan_Setup v c s:i:sock ebx:p:chan s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port s:i:player_slot s:p:connection_status s:p:pfnBlocksize
 0698D0 Netchan_Transmit v c s:p:chan s:i:length s:p:data
@@ -1709,14 +1708,16 @@
 078FC0 PF_precache_generic_I v c s:s:s
 0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
 0A6470 SV_Physics v c
-0A73E0 CRC_MapFileMD5_A73E0 v c s:p:digest s:s:filename
+0A73E0 SV_InstallSecurityModules v c
 0A7760 SV_ClearResourceLists v c esi:p:cl
 0A7AE0 SV_MoveToOnHandList v c eax:p:pResource
 0A8710 SV_TransferConsistencyInfo i c
 0A8900 SV_SendConsistencyList v c
 0ABEC0 SV_ExecuteClientMessage v c esi:p:cl
+0B0740 TrimSpace v c edx:s:source ebx:p:dest
 0B2890 CL_Packet_N v c
 0B68C0 Auth_IsAuthPacket i c eax:b:c
+0B68E0 Auth_CheckTicket i c edx:p:ticket ecx:p:adr s:p:userid
 0B69F0 Auth_FindClient i c s:i:create s:p:adr
 0B6B90 Auth_HandleClientPacket v c s:b:c
 0B6ED0 Auth_ClearState v c ebx:p:p
