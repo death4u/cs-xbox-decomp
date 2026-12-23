@@ -319,15 +319,17 @@ def same(mc, t, x, y, c):
     return a == b
 def side(mc, c, which, seed, cover=None):
     mc.reset(); u = mc.u; e = Env(mc, which, seed); sig = SIGS[c['new']]
-    args = [f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for x in (c['setup'](e) or [])]
-    e.log.clear(); at = sig[3]; ret = sig[1]
+    e_args = c['setup'](e) or []; at = sig[3]; ret = sig[1]
+    args = [struct.pack('<d', x) if k < len(at) and at[k][1] == 'd' else f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for k, x in enumerate(e_args)]
+    e.log.clear()
     if len(args) != len(at): raise ValueError('%s: setup gives %d arguments, the signature has %d' % (c['new'], len(args), len(at)))
     if which == 'orig': stk = [v for v, (l, t) in zip(args, at) if l == 's']; regs = {l: v for v, (l, t) in zip(args, at) if l != 's'}; addr = sig[0]
     else: stk = args; regs = {}; addr = mc.sym[c['new']]
     if addr in mc.act: raise ValueError('%s stubs itself' % c['new'])
     sp = _d.STACK_TOP - 0x1000
     u.mem_write(sp - 0x800, b'\xcc' * 0x7F0)
-    for a in reversed(stk): sp -= 4; u.mem_write(sp, struct.pack('<I', a))
+    for a in reversed(stk):
+        a = a if isinstance(a, bytes) else struct.pack('<I', a); sp -= len(a); u.mem_write(sp, a)
     sp -= 4; u.mem_write(sp, struct.pack('<I', RET))
     for k, r in enumerate(('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp')): u.reg_write(R[r], regs.get(r, 0xBAD00000 + k))
     u.reg_write(UC_X86_REG_ESP, sp); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF); u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPCW, 0x27F if c.get('p53') else 0x37F)
