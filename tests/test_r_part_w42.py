@@ -136,3 +136,11 @@ def _funnel(r, u):
     vec(u, ORG, rv(r))
     return [ORG, r.choice([0, 1])]
 CASES += [dict(orig=0x084DE0, new='R_LargeFunnel', args=_funnel, out=OUT, n=60)]
+
+CASES += [dict(orig=0x0850B0, new='R_TeleportSplash', args=_effect(900), out=OUT, n=40)]
+def _line(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40, 300]))
+    a = rv(r); vec(u, ORG, a); vec(u, DIR, [x + r.choice([0.0, r.uniform(-100, 100), r.uniform(-1000, 1000)]) for x in a])
+    wr(u, 0x551DFC, '3f', 0, 0, 0)
+    return [ORG, DIR]
+CASES += [dict(orig=0x085470, new='R_ShowLine', args=_line, out=OUT + [(ORG, 12, 'bytes')], n=100)]

@@ -65,6 +65,8 @@ int ran1(void);                             /* 07AA20 */
 int RandomLong(int lLow, int lHigh);        /* 07AB40 */
 typedef void (*w42_randhook_t)(float *lo, float *hi);
 GLOBAL(w42_randhook_t, g_pfnRandomFloatHook);   /* 3785CC (an empty function) */
+xreal VectorNormalize(float *v);            /* 1BA870 (ecx = v; pm_math_w2.c) */
+GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
@@ -109,4 +111,6 @@ void R_StreakSplash(const float *pos, const float *dir, int color, int count, fl
 void R_ParticleBurst(const float *org, int size, int color, float life);
 void R_LavaSplash(const float *org);
 void R_LargeFunnel(const float *org, int reverse);
+void R_TeleportSplash(const float *org);
+void R_ShowLine(float *start, const float *end);
 #endif

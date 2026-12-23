@@ -544,3 +544,90 @@ void R_LargeFunnel(const float *org, int reverse)
             p->die = dist / total + cl_time;
         }
 }
+
+/* 0850B0: R_TeleportSplash: an 8 x 8 x 14 block of particles flying out of org */
+void R_TeleportSplash(const float *org)
+{
+    int i, j, k;
+    particle_t *p;
+    float dir0, dir1, dir2;
+    xreal len, il, vel;
+
+    for (i = -16; i < 16; i += 4)
+        for (j = -16; j < 16; j += 4)
+            for (k = -24; k < 32; k += 4) {
+                p = free_particles;
+                if (!p)
+                    return;
+                free_particles = p->next;
+                p->next = active_particles;
+                active_particles = p;
+                W42_RANDPLUS(p->die, 0.2f, 0.34f, cl_time);
+                p->color = RandomLong(7, 14);
+                p->packedColor = 0;
+                p->type = pt_slowgrav;
+                dir0 = j * 8;
+                dir1 = i * 8;
+                dir2 = k * 8;
+                {
+                    float _lo = 0.0f, _hi = 3.0f;
+                    xreal _f = w42_frac(&_lo, &_hi);
+                    p->org[0] = ((xreal)_hi - _lo) * _f + i + org[0] + _lo;
+                }
+                {
+                    float _lo = 0.0f, _hi = 3.0f;
+                    xreal _f = w42_frac(&_lo, &_hi);
+                    p->org[1] = ((xreal)_hi - _lo) * _f + org[1] + j + _lo;
+                }
+                {
+                    float _lo = 0.0f, _hi = 3.0f;
+                    xreal _f = w42_frac(&_lo, &_hi);
+                    p->org[2] = ((xreal)_hi - _lo) * _f + org[2] + k + _lo;
+                }
+                len = R_sqrt((xreal)dir2 * dir2 + (xreal)dir1 * dir1 + (xreal)dir0 * dir0);
+                if (len != 0.0f) {
+                    il = 1.0f / len;
+                    dir0 = dir0 * il;
+                    dir1 = dir1 * il;
+                    dir2 = il * dir2;
+                }
+                W42_RAND(vel, 50.0f, 113.0f);
+                p->vel[0] = dir0 * vel;
+                p->vel[1] = dir1 * vel;
+                p->vel[2] = vel * dir2;
+            }
+}
+
+/* 085470: R_ShowLine: a dotted line of particles (colour 75, 30 seconds) every 5 units; moves start to the end */
+void R_ShowLine(float *start, const float *end)
+{
+    vec3_t dir;
+    xreal len;
+    particle_t *p;
+
+    dir[0] = end[0] - start[0];
+    dir[1] = end[1] - start[1];
+    dir[2] = end[2] - start[2];
+    len = VectorNormalize(dir);
+    dir[0] = dir[0] * 5.0f;
+    dir[1] = dir[1] * 5.0f;
+    dir[2] = dir[2] * 5.0f;
+    while (len > 0.0f) {
+        len -= 5.0f;
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        VectorCopy(vec3_origin, p->vel);
+        p->color = 75;
+        p->packedColor = 0;
+        p->type = pt_static;
+        p->die = cl_time + 30.0;
+        VectorCopy(start, p->org);
+        start[0] = dir[0] + start[0];
+        start[1] = dir[1] + start[1];
+        start[2] = dir[2] + start[2];
+    }
+}
