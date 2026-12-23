@@ -4,6 +4,7 @@
 #undef CL_ParseConsistencyInfo
 #undef CL_ParseCustomization
 #undef CL_ParseResourceList
+#undef CL_ReallocateDynamicData
 #undef CL_RegisterResources
 #undef CL_RemoveCustomization
 #undef CL_SendConsistencyInfo
@@ -36,6 +37,8 @@
 #define R_DecalRemoveAll w24o_R_DecalRemoveAll
 #undef Cache_Free
 #define Cache_Free w24o_Cache_Free
+#undef CL_AllocEntityBuffer551EF4
+#define CL_AllocEntityBuffer551EF4 w24o_CL_AllocEntityBuffer551EF4
 #undef SZ_GetSpace
 #define SZ_GetSpace w24o_SZ_GetSpace
 #undef Host_Error

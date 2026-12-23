@@ -126,4 +126,6 @@ int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, i
     customization_t **pCustomization, int *nLumps); /* 03D620 */
 #define FCUST_FROMHPAK 1
 void CL_ParseCustomization(void);
+void CL_AllocEntityBuffer551EF4(int maxEdicts); /* 093180 (ebx = maxEdicts): allocates cl_551EF4 (8 bytes an entity) */
+void CL_ReallocateDynamicData(int nMaxClients);
 #endif

@@ -377,3 +377,20 @@ void CL_ParseCustomization(void)
     Con_Printf("Requesting %s from server\n", pRes->szFileName);
     CL_StartResourceDownloading(1);
 }
+
+/* 02E2E0: CL_ReallocateDynamicData (eax = nMaxClients) - entity array for the server's player count */
+void CL_ReallocateDynamicData(int nMaxClients)
+{
+    int size;
+
+    cl_max_edicts = nMaxClients * 15 + 785;   /* COM_EntsForPlayerSlots */
+    if (cl_max_edicts <= 0)
+        Sys_Error("CL_ReallocateDynamicData allocating 0 entities");
+    if (cl_entities)
+        Con_Printf("CL_Reallocate cl_entities\n");
+    size = cl_max_edicts * 0x74C;   /* sizeof(cl_entity_t) */
+    cl_entities = malloc(size);
+    memset(cl_entities, 0, size);
+    CL_AllocEntityBuffer551EF4(cl_max_edicts);
+    memset(cl_frames, 0, cl_update_backup * FRAME_SIZE);
+}

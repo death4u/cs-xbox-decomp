@@ -162,3 +162,13 @@ def parsecust(r, u):
 CASES += [
     dict(orig=0x02DFE0, new='CL_ParseCustomization', args=_fresh(parsecust), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(0x749DCC, 0x88, 'bytes')], n=400),
 ]
+def realloc(r, u):
+    clear_trace(u); patch_printf(u, 0x040790, 0x0AC090)
+    w18util.stub(u, 0x22D86A, 2, logs=('s0',), rets=(0x01000000,)); u.mem_write(0x01000000, b'\x55' * 0x10000); u.mem_write(0x01200000, b'\x55' * 0x10000)
+    w18util.stub(u, 0x093180, 1, logs=('ebx', 'm:0x749D40'))
+    u.mem_write(0x551890, I(r.choice([0, 0x1234]))); u.mem_write(0x371CF0, I(r.choice([2, 4, 1])))
+    u.mem_write(0x74A2A0, bytes(r.randrange(1, 256) for _ in range(0x1B60 * 5)))
+    return [r.choice([1, 16, 32, 0])]   # <= 0 entities: Sys_Error does not return
+CASES += [
+    dict(orig=0x02E2E0, new='CL_ReallocateDynamicData', args=_fresh(realloc), orig_regs={'eax': 0}, out=PRINTOUT + TRACEOUT + [(0x01000000, 0x10000, 'bytes'), (0x01200000, 0x10000, 'bytes'), (0x74A2A0, 0x1B60 * 5, 'bytes'), (0x749D40, 4, 'bytes'), (0x551890, 4, 'bytes')], n=50),
+]

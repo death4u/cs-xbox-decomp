@@ -21,6 +21,7 @@ T = [
     ("COM_UnMunge", 0x040140, ["s", "eax", "s"], False),
     ("R_DecalRemoveAll", 0x053160, ["esi"], False),
     ("Cache_Free", 0x0C9020, ["eax"], False),
+    ("CL_AllocEntityBuffer551EF4", 0x093180, ["ebx"], False),
 ]
 CDECL = ['SZ_GetSpace', 'Host_Error', 'Q_snprintf', 'Sys_Error', 'Sys_FloatTime', 'va', 'Unk_0C3B10', 'Unk_04F8D0', 'Unk_033A50', 'HPAK_GetDataPointer', 'Netchan_CreateFragments_', 'Con_Printf', 'free', 'CL_BatchUploadRequest', 'strstr', 'malloc', 'Cache_Check', 'MSG_ReadShort', 'MSG_ReadString', 'MSG_ReadLong', 'COM_CreateCustomization']
 if __name__ == '__main__':
