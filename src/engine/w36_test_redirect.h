@@ -66,4 +66,16 @@
 #undef SCR_DrawCenterLines
 #define SCR_DrawCenterLines w36o_SCR_DrawCenterLines
 #endif
+#ifndef W36_DEFINES_SCR_DrawCenterString
+#undef SCR_DrawCenterString
+#define SCR_DrawCenterString w36o_SCR_DrawCenterString
+#endif
+#ifndef W36_DEFINES_SCR_DrawRadioText
+#undef SCR_DrawRadioText
+#define SCR_DrawRadioText w36o_SCR_DrawRadioText
+#endif
+#ifndef W36_DEFINES_SCR_DrawChatText
+#undef SCR_DrawChatText
+#define SCR_DrawChatText w36o_SCR_DrawChatText
+#endif
 #endif

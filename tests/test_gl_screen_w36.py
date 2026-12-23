@@ -71,3 +71,11 @@ CASES += [dict(orig=0x0552B0, new='SCR_DrawCenterLines', args=_lines, orig_regs=
           dict(orig=0x055490, new='SCR_DrawCenterString', args=_center, out=COUT, n=800),
           dict(orig=0x0555A0, new='SCR_DrawRadioText', args=_radio, out=[logout(0x10), (WLOG, 0x400, 'bytes')], n=300),
           dict(orig=0x055670, new='SCR_DrawChatText', args=_radio, out=[logout(0x10), (WLOG, 0x400, 'bytes')], n=300)]
+def _check(r, u):
+    s = Stubs(u); s.add(0x0555A0, []); s.add(0x055670, []); s.add(0x055490, [])
+    t = rf(r, 10, 5000); wr(u, 0x74A290, 'd', t)
+    wr(u, 0x551CCC, 'ff', r.choice([0.0, t - 1, t - 5, t - 4.99]), r.choice([0.0, t - 1, t - 6]))
+    wr(u, 0x6CE280, 'f', r.choice([0.0, 1.0, 0.01, -2.0])); wr(u, 0x6CE0E0, 'd', r.choice([0.01, 0.1]))
+    wr(u, 0x74A27C, 'i', r.choice([0, 0, 1])); wr(u, 0x551DF0, 'i', r.choice([0, 0, 1])); wr(u, 0x551CC8, 'I', 1234)
+    return []
+CASES += [dict(orig=0x055790, new='SCR_CheckDrawCenterString', args=_check, out=[(0x551CC4, 0x10, 'bytes'), (0x6CE280, 4, 'bytes'), logout(4)], n=500)]

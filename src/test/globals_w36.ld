@@ -23,3 +23,6 @@ PROVIDE(scr_printspeed_value = 0x3776B4);
 PROVIDE(scr_centerline = 0x43DF20);
 w36o_LoadFonts = 0x0BC900;
 w36o_swprintf = 0x22D313;
+w36o_SCR_DrawCenterString = 0x055490;
+w36o_SCR_DrawRadioText = 0x0555A0;
+w36o_SCR_DrawChatText = 0x055670;

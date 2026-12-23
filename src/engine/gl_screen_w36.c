@@ -1,6 +1,9 @@
 /* gl_screen_w36.c - the screen (GoldSrc gl_screen.c; Xbox: centre, radio and chat texts localised to wide strings
  * for the UI), agent w36 */
 #define W36_DEFINES_SCR_DrawCenterLines
+#define W36_DEFINES_SCR_DrawCenterString
+#define W36_DEFINES_SCR_DrawRadioText
+#define W36_DEFINES_SCR_DrawChatText
 #include "r_w36.h"
 #undef SCR_CenterPrint          /* (w24's redirect: defined here) */
 

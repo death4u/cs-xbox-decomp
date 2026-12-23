@@ -76,6 +76,8 @@ int Font_GetTextExtent(void *font, const wchar16 *text, float *width, float *hei
                                                     /* 0B96A0 (eax = text; callee pops) */
 float XFont_TextWidth(int font, const wchar16 *text);   /* 0BCB40 (eax = font) */
 void XFont_SetScale(int font, float scale);         /* 0BCD00 (eax = font) */
+GLOBAL(double, host_frametime);             /* 6CE0E0 */
+GLOBAL(int, key_dest_menu);                 /* 551DF0: the menu has the keys (w18) */
 
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
 void *memcpy(void *d, const void *s, unsigned n);
@@ -92,6 +94,7 @@ void SCR_DrawCenterLines(const wchar16 *str, int x, int y, int r, int g, int b, 
 void SCR_DrawCenterString(void);
 void SCR_DrawRadioText(void);
 void SCR_DrawChatText(void);
+void SCR_CheckDrawCenterString(void);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);
