@@ -590,7 +590,7 @@ class CVoiceStatus
   0x7C40 void *m_pHelper
   0x7CAC unsigned char m_bInSquelchMode
 class ProfileOptions                 # controller options of the player profile
-  0x0 unsigned char aimAssist
+  0x0 unsigned char invertLook
   0x1 unsigned char sensitivity
   0x24 unsigned char stickLayout
   0x25 unsigned char buttonLayout

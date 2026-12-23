@@ -2763,6 +2763,7 @@ addr	name	file
 543178	in	src/dlls/cl_dll_int_c2.c
 543360	by	src/cl_dll/hl_weapons_c2.c
 543630	of	src/cl_dll/tri_c2.c
+543A0C	set	src/cl_dll/input_c2.c
 548488	gWR	src/cl_dll/hl_weapons_c2.c
 552080	system	src/dlls/player_spawn_c2.c
 552084	Xbox	src/dlls/player_spawn_c2.c
