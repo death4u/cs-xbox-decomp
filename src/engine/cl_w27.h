@@ -84,6 +84,13 @@ typedef struct { int dynamic, fieldCount; byte _pad[0x24]; void *pdd; } w27_delt
 void DELTA_FreeDescription(delta_t **ppdesc); /* 045670 (esi = ppdesc) */
 GLOBAL(byte, g_MetaDelta[]);              /* 37244C: the delta description of delta_description_t */
 void CL_ParseDeltaDescription(void);
+/* CL_Restore: the decals of a saved game */
+int Draw_DecalIndexFromName(const char *name); /* 043310 */
+int Draw_DecalIndex(int id);              /* 043110 */
+void *Draw_DecalTexture(int index);       /* 0431C0 (ecx = index) */
+void R_DecalShoot(int modelIndex, int entity, void *texture, int textureIndex, const float *position, int flags); /* 053A70 (eax = modelIndex, ebx = entity) */
+typedef int (FS_THISCALL *w27_fs_setvbuffn_t)(IFileSystem *fs, FileHandle_t f, char *buf, int mode, int size);
+#define FS_SetVBufW27(f, b, m, n) ((w27_fs_setvbuffn_t)((void *const *)g_pFileSystem->vtbl)[0xC4 / 4])(g_pFileSystem, f, b, m, n)
 /* message statistics and history (cl_parse.c) */
 typedef struct { int opcode; char *pszname; void (*pfnParse)(void); } svc_func_t;
 GLOBAL(svc_func_t, cl_parsefuncs[]);      /* 371CF8: svc_bad .. svc_timescale (55), then "End of List" */

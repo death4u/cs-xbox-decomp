@@ -45,3 +45,13 @@ int __attribute__((thiscall)) w27_fsopen(void *fs, const char *name, const char 
 /* *(543170): the client's aim angles */
 void w27_aim(int *out) { w5_printf_log("A|"); out[0] = 0x11223344; out[1] = 0x55667788; }
 #endif
+#ifdef DECOMP_TEST
+/* IFileSystem::Read (vtable +54, thiscall): from the stream at 0x0C00E100 (cursor at 0x0C00E000, end at 0x0C00E004) */
+int __attribute__((thiscall)) w27_fsread(void *fs, unsigned char *buf, int n, int f)
+{
+    int *cur = (int *)0x0C00E000, end = ((int *)0x0C00E000)[1], i;
+    w5_printf_log("R%d,%x|", n, f);
+    for (i = 0; i < n && *cur < end; i++) buf[i] = ((unsigned char *)0x0C00E100)[(*cur)++];
+    return i;
+}
+#endif

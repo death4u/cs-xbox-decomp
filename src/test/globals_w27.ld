@@ -54,3 +54,5 @@ tent_textmessage = 0x37A050;
 tent_textmessageNames = 0x37A03C;
 tent_textmessageText = 0x5E6460;
 w27o_DispatchDirectUserMsg = 0x02C5E0;
+w27o_Draw_DecalIndexFromName = 0x043310;
+w27o_Draw_DecalIndex = 0x043110;

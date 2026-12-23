@@ -698,3 +698,43 @@ void CL_Parse_SoundFade(void) { CL_ParseSoundFade(); }
 void CL_Parse_HLTV(void) { CL_ParseHLTV(); }
 /* 031B70: CL_Parse_VoiceInit - svc_voiceinit: the codec name is skipped */
 void CL_Parse_VoiceInit(void) { MSG_ReadString(); }
+
+/* 02FCC0: CL_Restore (edx = fileName) - svc_restore: the decals saved with the game ("VALV" files), then the names
+ * of the maps whose decals are loaded */
+void CL_Restore(const char *fileName)
+{
+    FileHandle_t f;
+    int header, version, decalCount, i, mapCount, index, texture;
+    char name[16];
+    short entity;
+    byte depth, flags;
+    vec3_t pos;
+    void *tex;
+
+    f = FS_OpenW27(fileName, "rb");
+    if (f) {
+        FS_SetVBufW27(f, 0, 0, 0x1000);
+        FS_ReadW27(&header, 4, f);
+        FS_ReadW27(&version, 4, f);
+        if (header == 0x564C4156) {   /* "VALV" */
+            FS_ReadW27(&decalCount, 4, f);
+            for (i = 0; i < decalCount; i++) {
+                FS_ReadW27(name, 16, f);
+                FS_ReadW27(&entity, 2, f);
+                FS_ReadW27(&depth, 1, f);
+                FS_ReadW27(&flags, 1, f);
+                FS_ReadW27(pos, 12, f);
+                if (r_decals.value != 0.0f) {
+                    index = Draw_DecalIndexFromName(name);
+                    texture = Draw_DecalIndex(index);
+                    tex = Draw_DecalTexture(texture);
+                    R_DecalShoot(0, entity, tex, texture, pos, flags);
+                }
+            }
+        }
+        FS_CloseW27(f);
+    }
+    mapCount = MSG_ReadByteInline();
+    for (i = 0; i < mapCount; i++)
+        Con_Printf("Loading decals from %s\n", MSG_ReadString());
+}

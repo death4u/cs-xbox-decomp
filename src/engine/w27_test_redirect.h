@@ -37,6 +37,7 @@
 #undef CL_Parse_UpdateUserinfo
 #undef CL_Parse_VoiceInit
 #undef CL_ResetFrame
+#undef CL_Restore
 #undef CL_StartQueuedStaticSounds
 #undef CL_WriteErrorMessage
 #undef CL_WriteMessageHistory
@@ -64,6 +65,10 @@
 #define DispatchUserMsg w27o_DispatchUserMsg
 #undef COM_AddDefaultDir
 #define COM_AddDefaultDir w27o_COM_AddDefaultDir
+#undef Draw_DecalTexture
+#define Draw_DecalTexture w27o_Draw_DecalTexture
+#undef R_DecalShoot
+#define R_DecalShoot w27o_R_DecalShoot
 #undef Draw_DecalSetName
 #define Draw_DecalSetName w27o_Draw_DecalSetName
 #undef NET_StringToAdr
@@ -108,4 +113,8 @@
 #define CL_ParseBaseline w27o_CL_ParseBaseline
 #undef DispatchDirectUserMsg
 #define DispatchDirectUserMsg w27o_DispatchDirectUserMsg
+#undef Draw_DecalIndexFromName
+#define Draw_DecalIndexFromName w27o_Draw_DecalIndexFromName
+#undef Draw_DecalIndex
+#define Draw_DecalIndex w27o_Draw_DecalIndex
 #endif
