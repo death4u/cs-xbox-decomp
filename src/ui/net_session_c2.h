@@ -40,7 +40,7 @@ enum {
 };
 enum { NET_PLAYERS = 16, NET_MAPS = 21, NET_VOICE_PACKET = 10, NET_VOICE_PACKETS = 5 };
 /* what MSG_VOICE_STATE reports (the upper half of flags) */
-enum { VOICE_HEADSET_IN, VOICE_HEADSET_OUT, VOICE_MUTED, VOICE_UNMUTED, VOICE_ROUND_ENDED, VOICE_OPEN_TO_ALL, VOICE_USER_ID, VOICE_ONLINE, VOICE_OFFLINE };
+enum { VOICE_HEADSET_IN, VOICE_HEADSET_OUT, VOICE_MUTED, VOICE_UNMUTED, VOICE_ROUND_ENDED, VOICE_DEAD_TEAM_ONLY, VOICE_USER_ID, VOICE_ONLINE, VOICE_OFFLINE };
 enum { VERSION_SECURE = 0x54, VERSION_INSECURE = 0x43C };       /* consoles only see others with the same number */
 enum { SLOT_PUBLIC = 1, SLOT_PRIVATE = 2, SLOT_FRIEND = 3 };
 enum { DENIED_FULL, DENIED_NO_RESERVATION };
@@ -185,7 +185,7 @@ struct GameSession_s {
     int m_x0C84, m_playerId;              /* 0C84 */
     int m_dead;                           /* 0C8C */
     int m_voiceOnSpeakers, m_voiceMask, m_voiceVolume, m_x0C9C;   /* 0C90 */
-    byte m_live, m_openToAll;             /* 0CA0 */
+    byte m_live, m_deadTeamOnly;             /* 0CA0 */
     int m_voiceOutput;                    /* 0CA4: VOICE_OUTPUT_... */
     void *m_muteListTask, *m_muteListGetTask;   /* 0CA8 */
     unsigned m_receivedMuteCount;         /* 0CB0 */
@@ -299,7 +299,7 @@ void GameSession_SendJoinDenied(GameSession *self, const SockAddr *to, int reaso
 void GameSession_SendPlayerJoined(GameSession *self, const NetPlayerInfo *player);
 void NetGame_SendRoundStart(GameSession *self);
 void NetGame_SendRoundEnd(GameSession *self);
-void GameSession_SendOpenVoice(GameSession *self);
+void GameSession_SendDeadTeamOnly(GameSession *self);
 void GameSession_PlayerSpawned(GameSession *self, int userId);
 void GameSession_SendPlayerLeft(GameSession *self, int id, int kicked);
 void NetGame_ChangeMap(GameSession *self, int isNewMap, const char *map);
@@ -355,6 +355,8 @@ void GameSession_RunGame(GameSession *self);
 void GameSession_RunBrowse(GameSession *self);
 void GameSession_RunConnect(GameSession *self);
 /* session_voice_c2.c */
+enum { VOICEFLAG_SPEAKERS = 1, VOICEFLAG_HEADSET = 0x10, VOICEFLAG_NOT_ALLOWED = 0x100, VOICEFLAG_MUTED = 0x1000, VOICEFLAG_ONLINE = 0x10000 };
+void GameSession_FreeSlot(GameSession *self, int isPrivate);
 void GameSession_ApplyMuteList(GameSession *self);
 void GameSession_SetMuted(GameSession *self, const XUID_ *player, int muted);
 void GameSession_SetPlayerMuted(GameSession *self, NetPlayer *player, int muted, int fromList);
@@ -423,6 +425,7 @@ static inline void Stopwatch_Restart(Stopwatch *watch)
     watch->start = now;
     watch->running = 1;
 }
+static inline void GameSession_UpdateSlots(const GameSession *self) { Live_UpdateSlots(self->m_privateFilled, self->m_publicFilled, self->m_publicOpen, self->m_privateOpen); }
 /* the sum of players and reserved places */
 static inline int GameSession_PlacesTaken(const GameSession *self) { return VECTOR_SIZE(&self->m_players) + VECTOR_SIZE(&self->m_reservations); }
 #endif

@@ -112,5 +112,23 @@ void Live_Frame(XOnline *online);
 void Scr_F4CD0(void);
 void Session_F79F0(void *leaderboard);
 void Live_SetOnlineStatus(int online);
-void Live_SetPlayingState(XOnline *online, const byte *playing, const byte *joinable, const byte *voice, int user, const XNetId *session);
+void Live_SetPresence(const byte *joinable, const byte *online, const byte *playing, const byte *voice, XOnline *live, int user, const XNetId *session);
+/* what friends see of this player */
+GLOBAL(byte, g_bPresenceVoice);                      /* 5BD9EC */
+GLOBAL(byte, g_bPresencePlaying);                    /* 5BD9ED */
+GLOBAL(byte, g_bPresenceOnline);                     /* 5BD9EE */
+GLOBAL(byte, g_bPresenceJoinable);                   /* 5BD9EF */
+GLOBAL(XNetId, g_PresenceSession);                   /* 5BD9F0 */
+GLOBAL(int, g_PresenceState);                        /* 3A402C: as last sent */
+static inline void Live_SendPresence(XOnline *live, int user)
+{
+    int state = 0;
+    if (g_bPresenceJoinable) state |= FRIENDSTATE_FLAG_JOINABLE;
+    if (g_bPresenceOnline) state |= FRIENDSTATE_FLAG_ONLINE;
+    if (g_bPresencePlaying) state |= FRIENDSTATE_FLAG_PLAYING;
+    if (g_bPresenceVoice) state |= FRIENDSTATE_FLAG_VOICE;
+    if (g_PresenceState == state) return;
+    g_PresenceState = state;
+    XOnlineNotificationSetState(live->notificationTask, user, state, g_PresenceSession, NULL, 0);
+}
 #endif

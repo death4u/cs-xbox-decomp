@@ -261,14 +261,14 @@ void NetGame_SendRoundEnd(GameSession *self)
     GameSession_UpdateVoices(self);
 }
 
-/* 0EC8B0: GameSession_SendOpenVoice - so many are dead that only the teams matter for who hears whom */
-void GameSession_SendOpenVoice(GameSession *self)
+/* 0EC8B0: GameSession_SendDeadTeamOnly - when many are dead, they hear only their own team */
+void GameSession_SendDeadTeamOnly(GameSession *self)
 {
     NetMessage message;
     if (!self->m_voiceEngine) return;
     NetMessage_Init(&message, MSG_VOICE_STATE);
     message.state.id = self->m_playerId;
-    message.state.flags = VOICE_OPEN_TO_ALL << 4;
+    message.state.flags = VOICE_DEAD_TEAM_ONLY << 4;
     GameSession_Send(NULL, &message, self, TRUE, FALSE);
     GameSession_UpdateVoices(self);
 }

@@ -996,7 +996,7 @@
 0EC7C0 GameSession_SendPlayerJoined v r ebx:p:self s:p:player
 0E9FA0 NetGame_SendRoundStart v r s:p:self
 0EC830 NetGame_SendRoundEnd v c edi:p:self
-0EC8B0 GameSession_SendOpenVoice v c edi:p:self
+0EC8B0 GameSession_SendDeadTeamOnly v c edi:p:self
 0EC980 GameSession_SendPlayerLeft v r eax:p:self s:i:id s:i:kicked
 0ECB10 GameSession_SendHostQuit v r s:p:self s:i:endSession
 0ECBA0 GameSession_SendLeaving v r s:p:self
@@ -1069,3 +1069,18 @@
 1FFC7D lstrcpyW_xb i r s:p:to s:p:from
 2016D6 WideCharToMultiByte_xb i r s:i:codePage s:i:flags s:p:wide s:i:length s:p:text s:i:size s:p:unknown s:p:used
 0BF0E0 Sys_RelaunchGame v c s:p:launchData
+0E9F30 GameSession_ApplyMuteList v c eax:p:self
+0EA1C0 GameSession_SetPlayerMuted v r esi:p:self ecx:p:player eax:b:muted s:b:fromList
+0ED020 Live_SetOnlineStatus v r s:b:online
+0EEB40 GameSession_RegisterTalker v c ebx:p:self edi:p:player
+0EF690 GameSession_GetVoiceFlags i c edi:p:self eax:p:xuid
+0EF720 GameSession_FindPlayer p c ecx:p:self edx:p:xuid
+0EF980 GameSession_SetVoicePriorities i c esi:p:self
+0EFA90 GameSession_SetVoiceMask v c esi:p:self ecx:i:mask
+0EFAE0 GameSession_SetVoiceVolume v c esi:p:self eax:i:volume
+0EFBD0 GameSession_RemovePlayer i c ebx:p:self edx:i:id
+0FE4B0 RecentPlayers_Add v r esi:p:self s:p:player
+0FEDB0 LivePlayersList_Update v r s:p:list
+0F6EC0 Live_UpdateSlots v c eax:i:privateFilled ecx:i:publicFilled edi:i:publicOpen s:i:privateOpen
+0E8B30 Live_SignedInUserIndex b c edx:p:online
+0E8AF0 Live_SignedInXuid p c edx:p:online
