@@ -42,7 +42,7 @@ int COM_ExpandFilename(char *filename);                    /* 03F490 (esi = file
 int COM_FileSize(const char *filename);                    /* 03F500 */
 int COM_CompareFileTime(const char *filename1, const char *filename2, int *iCompare);   /* 03FED0 */
 void COM_GetGameDir(char *szGameDir);                      /* 03FF30 */
-int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+int Q_snprintf(char *buf, w8_size_t n, const char *fmt, ...);   /* 22CB64 */
 /* Auth_Init: the WON authentication hooks */
 typedef int (*w40_authgetfn_t)(char *data, int *size);
 GLOBAL(w40_authgetfn_t, g_pfnAuthGetData);                 /* 5EF158 */

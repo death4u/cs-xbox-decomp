@@ -140,7 +140,7 @@ w20_FileHandle_t FS_Open(const char *path, const char *options);   /* 046870 (ed
 void FS_Close(w20_FileHandle_t file);                      /* 046890 (edx = file) */
 void FS_FPrintf(void *f, const char *fmt, ...);            /* 0468A0 */
 #define FS40_GetLocalPath(p, buf, n) W34_FST(0x7C, const char *, const char *, char *, int)(g_pFileSystem, (p), (buf), (n))
-int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+int Q_snprintf(char *buf, w8_size_t n, const char *fmt, ...);   /* 22CB64 */
 void COM_ListMaps(const char *pszSubString);               /* 03FA70 */
 void COM_Log(const char *pszFile, const char *fmt, ...);   /* 03FCA0 (ecx = pszFile) */
 typedef struct { int size; } w40_resourceinfo_entry_t;
