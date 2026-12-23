@@ -13,6 +13,7 @@ T = [
     ("Unk_0C3E90", 0x0C3E90, ["eax"], False),
     ("CL_ReallocateDynamicData", 0x02E2E0, ["eax"], False),
     ("CL_CheckGameDirectory", 0x02E3A0, ["esi"], False),
+    ("DELTA_FreeDescription", 0x045670, ["esi"], False),
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
          'COM_ClearCustomizationList']

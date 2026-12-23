@@ -256,3 +256,40 @@ void CL_ParseSoundFade(void)
     cl_fade_hold = hold;
     cl_fade_in = in;
 }
+
+/* 02FAE0: CL_ParseDeltaDescription - svc_deltadescription: replaces a registered delta description */
+void CL_ParseDeltaDescription(void)
+{
+    byte nullbuf[DELTA_DESCRIPTION_SIZE];
+    char szDesc[256];
+    char *s;
+    delta_t **ppdesc;
+    w27_delta_t *d;
+    byte *pFields;
+    int c, i;
+
+    memset(nullbuf, 0, sizeof(nullbuf));
+    s = MSG_ReadString();
+    if (!s || !*s) {
+        Host_Error("CL_Parse_DeltaDescription:  Illegible description name\n");
+        return;
+    }
+    Q_strncpyInline(szDesc, s, 255);
+    szDesc[255] = 0;
+    ppdesc = DELTA_LookupRegistration(szDesc);
+    if (ppdesc && *ppdesc)
+        DELTA_FreeDescription(ppdesc);
+    MSG_StartBitReading(&net_message);
+    c = MSG_ReadBits(16);
+    d = malloc(sizeof(w27_delta_t));
+    memset(d, 0, sizeof(w27_delta_t));
+    *ppdesc = (delta_t *)d;
+    pFields = malloc(c * DELTA_DESCRIPTION_SIZE);
+    memset(pFields, 0, c * DELTA_DESCRIPTION_SIZE);
+    ((w27_delta_t *)*ppdesc)->dynamic = 1;
+    ((w27_delta_t *)*ppdesc)->fieldCount = c;
+    for (i = 0; i < c; i++)
+        DELTA_ParseDelta(nullbuf, pFields + DELTA_DESCRIPTION_SIZE * i, (delta_t *)g_MetaDelta);
+    ((w27_delta_t *)*ppdesc)->pdd = pFields;
+    MSG_EndBitReadingInline(&net_message);
+}

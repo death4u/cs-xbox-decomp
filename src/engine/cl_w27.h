@@ -68,4 +68,10 @@ GLOBAL(cvar_t, gl_wateramp);              /* 3774C4 */
 static inline void MSG_GetFloatInline(float *f, const byte *src) { byte *d = (byte *)f; d[0] = src[0]; d[1] = src[1]; d[2] = src[2]; d[3] = src[3]; }
 void CL_ParseMovevars(void);
 void CL_ParseSoundFade(void);
+/* svc_deltadescription */
+typedef struct { int dynamic, fieldCount; byte _pad[0x24]; void *pdd; } w27_delta_t; /* 0x30: delta_t (fields at +2C, 0x44 each) */
+#define DELTA_DESCRIPTION_SIZE 0x44
+void DELTA_FreeDescription(delta_t **ppdesc); /* 045670 (esi = ppdesc) */
+GLOBAL(byte, g_MetaDelta[]);              /* 37244C: the delta description of delta_description_t */
+void CL_ParseDeltaDescription(void);
 #endif

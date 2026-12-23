@@ -89,3 +89,19 @@ CASES += [
     dict(orig=0x02F500, new='CL_ParseMovevars', args=_fresh(movevars), out=MSGOUT + TRACEOUT + [(0x6A9500, 0x84, 'bytes'), (SCRATCH + 0x1000, 0x800, 'bytes')], n=300),
     dict(orig=0x02FA10, new='CL_ParseSoundFade', args=_fresh(soundfade), out=MSGOUT + [(0x785630, 0x20, 'bytes')], n=100),
 ]
+from w4util import patch_heap
+def deltadesc(r, u):
+    clear_trace(u); patch_printf(u, 0x05BD30); patch_heap(u)
+    u.mem_write(SCRATCH + 0x40, I(r.choice([0, 0x5550])))
+    st(u, 0x046070, 1, logs=('r:ecx',), rets=(r.choice([SCRATCH + 0x40] * 5 + [0]),)); st(u, 0x045670, 2, logs=('esi',))
+    stub(u, 0x0448F0, 'w24_parsedelta')
+    b = Bits().put(n := r.randrange(0, 20), 16)
+    for j in range(n): b.put(r.randrange(256), 8)
+    nm = r.choice([b'entity_state_t', b'', b'x' * 300])
+    data = s0(nm) + b.bytes() + bytes(4)
+    if r.random() < 0.1: data = data[:r.randrange(len(data))]
+    set_msg(u, data, bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x02FAE0, new='CL_ParseDeltaDescription', args=_fresh(deltadesc), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(SCRATCH + 0x40, 4, 'bytes')], n=300),
+]
