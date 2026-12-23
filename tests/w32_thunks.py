@@ -28,6 +28,8 @@ T = [
     ('Host_Load', 0x061450, ['ecx'], False),
     ('SaveExit', 0x060CE0, ['esi'], False),
     ('Info_Print', 0x0659E0, ['ecx'], False),
+    ('Q_strlen', 0x03DB70, ['ecx'], False),
+    ('Q_strcat', 0x03DB90, ['ecx', 'edx'], False),
     ('COM_Log', 0x03FCA0, ['ecx', 's', 's', 's'], False),
     ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),
     ('SV_CountPlayers', 0x095B10, ['edx'], False),

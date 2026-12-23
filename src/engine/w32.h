@@ -119,6 +119,10 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_SayEngine(qboolean teamonly);                        /* 063800 */
+void Host_Say_f(void);                                     /* 063990 (jmp Host_SayEngine) */
+int Q_strlen(const char *str);                             /* 03DB70 (ecx = str) */
+void Q_strcat(char *dest, const char *src);                /* 03DB90 (ecx = dest, edx = src) */
 void Host_FullInfo_f(void);                                /* 063530 */
 void Host_SetInfo_f(void);                                 /* 063700 */
 void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);   /* 065760 */

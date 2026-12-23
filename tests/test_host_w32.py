@@ -282,3 +282,16 @@ def _info(r, u):
 INFO = [PBUF_OUT, (CL + 0x4CC8, 4, 'bytes'), logout(0x10)]
 CASES.append(dict(orig=0x063530, new='Host_FullInfo_f', args=_info, out=INFO, n=150))
 CASES.append(dict(orig=0x063700, new='Host_SetInfo_f', args=_info, out=INFO, n=100))
+def _say(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x0AC190); printf_stub(st, u, 0x094090)
+    st.add(0x03CB30, ['ebx'])
+    cv = SCRATCH + 0x5000; wr(u, cv, 'II', 0, s.add(r.choice(['My Server', 'h' * 120])))
+    st.add(0x041F20, ['s0$'], eax=r.choice([0, cv]))
+    n = r.choice([0, 1, 3]); clients(r, u, n); wr(u, 0x6CDFEC, 'I', 0x1234)
+    wr(u, 0x7812E0, 'i', r.choice([0, 0, 1])); wr(u, 0x748648, 'i', r.choice([0, 1]))
+    txt = r.choice(['hello', '"quoted hi"', 'x' * 100, '"' + 'y' * 90 + '"', '"', ''])
+    a = SCRATCH + 0x5800; u.mem_write(a, txt.encode() + b'\0'); wr(u, 0x5518E0, 'I', r.choice([a, a, 0]))
+    argv(u, s, ['say', 'w'][:r.choice([1, 2, 2])])
+    return []
+for a, n in ((0x063800, 'Host_SayEngine'), (0x063990, 'Host_Say_f')):
+    CASES.append(dict(orig=a, new=n, args=_say, out=[PBUF_OUT, (SCRATCH + 0x5800, 0x80, 'bytes'), (0x6CDFEC, 4, 'bytes'), logout(0x10)], n=100))

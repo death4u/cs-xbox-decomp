@@ -14,6 +14,8 @@
 #undef Host_Reconnect_f
 #undef Host_Reload_f
 #undef Host_Restart_f
+#undef Host_Say
+#undef Host_Say_f
 #undef Host_SetInfo_f
 #undef Host_ShutdownServer
 #undef Host_Stats_f
@@ -67,6 +69,10 @@
 #define SaveExit w32o_SaveExit
 #undef Info_Print
 #define Info_Print w32o_Info_Print
+#undef Q_strlen
+#define Q_strlen w32o_Q_strlen
+#undef Q_strcat
+#define Q_strcat w32o_Q_strcat
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString

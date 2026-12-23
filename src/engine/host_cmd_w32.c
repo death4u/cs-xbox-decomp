@@ -438,3 +438,52 @@ void Host_SetInfo_f(void)
     Info_SetValueForStarKey(W32_HOST_CLIENT->userinfo, key, value, 256);
     host_client->sendinfo = 1;
 }
+
+/* 063800: Host_SayEngine - host_cmd.c's Host_Say (renamed: the game DLL has its own Host_Say); "say" on a listen server: only the console and the log see it (the Xbox build sends it to no
+ * client: the loop over the clients is left without its message) */
+void Host_SayEngine(qboolean teamonly)
+{
+    w32_client_t *client, *save;
+    char text[128];
+    char *p;
+    int j;
+    w8_cvar_t *var;
+    (void)teamonly;
+    if (cls_state) {
+        if (cmd_source == 1)
+            Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (Cmd_Argc() < 2)
+        return;
+    p = cmd_args;
+    if (!p)
+        return;
+    save = W32_HOST_CLIENT;
+    if (*p == '"') {
+        p++;
+        p[Q_strlen(p) - 1] = 0;
+    }
+    var = Cvar_FindVar("hostname");
+    Q_snprintf(text, sizeof text, "%c<%s> ", 1, var ? var->string : cvar_null_string);
+    if ((int)strlen(p) > 63)
+        p[63] = 0;
+    j = sizeof text - 2 - strlen(text);
+    if ((int)strlen(p) > j)
+        p[j] = 0;
+    Q_strcat(text, p);
+    Q_strcat(text, "\n");
+    for (j = 0, client = W32_CL(0); j < svs_maxclients; j++, client++) {
+        if (client && client->active && client->spawned && !client->fakeclient)
+            W32_HOST_CLIENT = client;
+    }
+    W32_HOST_CLIENT = save;
+    Con_SafePrintf("%s", text + 1);
+    Log_Printf("Server say \"%s\"\n", p);
+}
+
+/* 063990: Host_Say_f */
+void Host_Say_f(void)
+{
+    Host_SayEngine(0);
+}
