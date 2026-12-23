@@ -36,6 +36,9 @@ PROVIDE(r_trickframe = 0x43A8EC);
 w22o_R_AnimateLight = 0x04B550;
 w22o_AngleVectors = 0x067330;
 w22o_Cvar_DirectSet = 0x041F90;
+PROVIDE(gl_round_down = 0x372970);
+PROVIDE(gl_picmip = 0x372984);
+PROVIDE(gl_max_size = 0x37295C);
 /* end of hand-written part */
 /* qgl begin */
 PROVIDE(qglAccum = 0x6A89C4);

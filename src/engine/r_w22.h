@@ -162,6 +162,9 @@ GLOBAL(cvar_t, gl_alphamin);                /* 37753C */
 GLOBAL(cvar_t, r_drawentities);             /* 3772A8 */
 GLOBAL(cvar_t, r_mirroralpha);              /* 377334 */
 GLOBAL(cvar_t, gl_ztrick);                  /* 377748 */
+GLOBAL(cvar_t, gl_round_down);              /* 372970 */
+GLOBAL(cvar_t, gl_picmip);                  /* 372984 */
+GLOBAL(cvar_t, gl_max_size);                /* 37295C */
 /* frame state */
 GLOBAL(int, cl_maxclients);                 /* 778A5C: cl.maxclients */
 GLOBAL(int, cl_waterlevel);                 /* 74A268: cl.waterlevel of the local player */
@@ -211,4 +214,5 @@ xreal CalcFov(float fov_x, float width, float height);
 void R_SetFrustum(void);
 void R_SetupFrame(void);
 void R_Clear(void);
+void GL_ComputeScaledSize(int width, int height, int *scaled_width, int *scaled_height);
 #endif
