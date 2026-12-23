@@ -1,0 +1,80 @@
+/* w47.h - agent w47: continues w40 on the 0x03B000-0x047000 engine range (console.c, draw/wad, leftovers) and
+ * 0x012000-0x024000 / 0x058000-0x066000.  Builds on w40's header chain (w38 / w34 / w32 ...). */
+#ifndef W47_H
+#define W47_H
+#include "common_w40.h"
+#include "w47_test_redirect.h"   /* last: w47's own redirects */
+
+typedef unsigned short w47_wchar16;
+
+/* console.c (Xbox): 201 text lines of 78 chars at con_lines (744060; Con_Init clears 200 of them), shown 10 at a
+ * time while the console (key_menuactive) is up; one input line; the notify lines of Con_NPrintf */
+#define W47_CON_LINE(i) ((char *)con_lines + (i) * 78)
+typedef struct { char text[80]; float expire; float color[3]; } w47_con_notify_t;   /* 0x60 */
+typedef struct { int index; float time_to_live; float color[3]; } w47_con_nprint_t;   /* con_nprint_t */
+typedef void (*w47_nprintfhook_t)(int *idx, const char **fmt);
+typedef void (*w47_nxprintfhook_t)(w47_con_nprint_t **info, const char **fmt);
+GLOBAL(char, con_debuglog_buf[1024]);       /* 4345E0: Con_DebugLog's text */
+GLOBAL(int, sv_redirected);                 /* 6391A4: rcon output redirect (RD_NONE ...) */
+GLOBAL(char, outputbuf[1400]);              /* 637C20: the redirected output */
+GLOBAL(int, con_debuglog);                  /* 551900: -condebug (never set on the Xbox) */
+GLOBAL(int, con_safeprinting);              /* 551908: set while Con_SafePrintfEngine prints */
+GLOBAL(int, con_wrapped);                   /* 551914: con_current has wrapped around once */
+GLOBAL(int, key_menuactive);                /* 551910: the console is up (w44's name) */
+GLOBAL(char, con_input[100]);               /* 743FE0: the console input line */
+GLOBAL(signed char, con_inputlen);          /* 551920 */
+GLOBAL(w47_con_notify_t, con_notify[32]);   /* 4339D8 */
+GLOBAL(float, con_nprint_color[3]);         /* 372168: Con_NPrintf's colour (1 1 1) */
+GLOBAL(w47_nprintfhook_t, g_pfnConNPrintfHook);    /* 378568 (the no-op 1141E0) */
+GLOBAL(w47_nxprintfhook_t, g_pfnConNXPrintfHook);  /* 37856C (the no-op 1141E0) */
+
+void Con_Printf(const char *fmt, ...);
+void Con_SafePrintf(const char *fmt, ...);                 /* 0AC190 (the debug output) */
+void SV_FlushRedirect(void);                               /* 09B570 */
+void Cbuf_AddText(const char *text);                       /* 03B970 (edi = text) */
+const w47_wchar16 *UI_Localize(const char *text);          /* 0BB6A0 (ebx = text) */
+float XFont_DrawText(const w47_wchar16 *text, int flags, float x, float y, int r, int g, int b, int a, int width, int bShadow);
+                                                           /* 0BCBC0 (edi = text, ebx = flags) */
+int _open(const char *name, int oflag, int pmode);         /* 23743F (CRT) */
+int _write(int fd, const void *buf, unsigned int n);       /* 233D08 (CRT) */
+int _close(int fd);                                        /* 233E34 (CRT) */
+#define W47_O_WRONLY 0x0001                                /* the MSVC CRT's flags */
+#define W47_O_APPEND 0x0008
+#define W47_O_CREAT  0x0100
+void Con_DebugLog(const char *file, const char *fmt, ...);
+void Con_AddLine(const char *text);
+void Con_ConsoleUp_f(void);
+void Con_ConsoleDown_f(void);
+void Con_ConsoleExecute_f(void);
+
+/* draw.c: wad caches and decals (w20 / w26 / w34 types) */
+typedef struct { char name[16]; } w47_decalname_t;
+GLOBAL(w47_decalname_t, decal_names[256]);  /* 742FC0 */
+GLOBAL(float, violence_hblood_value);       /* 3796D4: violence_hblood.value */
+#define W47_PLAYERINFO_SIZE 0x24C
+GLOBAL(byte, cl_playerinfo[]);              /* 7791F0: player_info_t (cl_w21.h): name +104, customdata +194 */
+typedef struct w47_customization_s {        /* customization_t (Xbox) */
+    int bInUse;                             /* +00 */
+    byte resource[0x88];                    /* +04: resource_t, nDownloadSize at +48 */
+    int bTranslated;                        /* +8C */
+    int nUserData1, nUserData2;             /* +90 */
+    void *pInfo;                            /* +98: the decal's cache wad */
+    void *pBuffer;                          /* +9C */
+    struct w47_customization_s *pNext;      /* +A0 */
+} w47_customization_t;
+void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
+void Draw_CacheWadInitFromFile(void *fp, int len, const char *name, int cacheMax, w20_cachewad_t *wad);
+                                                           /* 042C50 (edx = len, ecx = cacheMax) */
+void Draw_AllocateCacheSpace(w20_cachewad_t *wad, int cacheMax, int tempWad);   /* 042BF0 (ebx = wad, eax = cacheMax) */
+void W_CleanupName(const char *in, char *out);             /* 0B6860 (in on the stack, eax = out) */
+char *X_StrDup(const char *s);                             /* 0C91D0 (eax = s) */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax, ecx, edx) */
+int Draw_CacheIndex(w20_cachewad_t *wad, const char *name);   /* 043CF0 (eax = wad) */
+void *Draw_CacheGet(w20_cachewad_t *wad, int index);          /* 043790 (ecx = index) */
+void *Draw_CustomCacheGet(w20_cachewad_t *wad, void *raw, int rawsize, int index);   /* 0438C0 (ecx = index) */
+void Draw_FreeWad(w20_cachewad_t *wad);                       /* 043050 (esi = wad) */
+void Draw_MiptexTexture(w20_cachewad_t *wad, byte *data);     /* 048BD0 */
+int Draw_CustomCacheWadInit(int cacheMax, w20_cachewad_t *wad, void *raw, int nFileSize);
+int Draw_CacheByIndex(w20_cachewad_t *wad, int nIndex, int playernum);
+int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernum);
+#endif
