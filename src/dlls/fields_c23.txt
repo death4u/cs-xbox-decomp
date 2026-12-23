@@ -548,3 +548,74 @@ class CPendulum : CBaseEntity
   0xA8 float m_dampSpeed
   0xAC vec3_t m_center
   0xB8 vec3_t m_start
+# client DLL (src/cl_dll).  CHud: gHUD at 5623D0
+class ParticleManApi
+virtual ParticleManApi 3 v SetVariables f f f f
+class CHudSpectator
+  0xF10 struct cvar_s *m_pip
+class CHud
+  0x18 float m_flMouseSensitivity
+  0x84 vec3_t m_vecAngles
+  0x2A0 CHudSpectator m_Spectator
+class extra_player_info_t
+  0x0 short frags
+  0x2 short deaths
+  0x28 short playerclass
+  0x2A short teamnumber
+  0x48 int _size
+class CHud
+  0x174 int m_iHealth                 # m_Health.m_iHealth
+class CBasePlayerWeapon : CBasePlayerItem
+  0xF4 float m_fMaxSpeed
+class CShieldGun : CBasePlayerWeapon
+  0x168 float m_fShieldSpeed
+class WEAPON
+  0x90 int iSlot
+  0x94 int iSlotPos
+  0xA0 int iId
+virtual CBasePlayerItem 68 i CanDeployClient
+virtual CBasePlayerItem 71 i DeployClient
+virtual CBasePlayerItem 79 v ItemPostFrameClient
+virtual ParticleManApi 2 v Update
+class CHudSpectator
+  0x1038 float m_zoomDelta
+  0x103C float m_moveDelta
+class CHud
+  0x18EC unsigned char m_bUseIconActive   # the icon of the thing the use button would do (Xbox)
+  0x19A0 int m_iUseAction
+class CounterStrikeViewport
+  0xA5C void *m_pScoreBoard
+  0xA60 void *m_pSpectatorPanel
+class CVoiceStatus
+  0x7C40 void *m_pHelper
+  0x7CAC unsigned char m_bInSquelchMode
+class ProfileOptions                 # controller options of the player profile
+  0x0 unsigned char aimAssist
+  0x1 unsigned char sensitivity
+  0x24 unsigned char stickLayout
+  0x25 unsigned char buttonLayout
+class Panel
+virtual Panel 9 v setVisible i
+virtual Panel 10 b isVisible
+class IVoiceStatusHelper
+virtual IVoiceStatusHelper 2 v UpdateCursorState
+class Deletable
+virtual Deletable 0 p ScalarDeletingDtor i
+class CStudioModelRenderer
+virtual CStudioModelRenderer 4 p StudioGetAnim p p
+virtual CStudioModelRenderer 5 v StudioSetUpTransform i
+virtual CStudioModelRenderer 6 v StudioSetupBones
+virtual CStudioModelRenderer 7 v StudioCalcAttachments
+virtual CStudioModelRenderer 8 v StudioSaveBones
+virtual CStudioModelRenderer 9 v StudioMergeBones p
+virtual CStudioModelRenderer 11 f StudioEstimateFrame p
+virtual CStudioModelRenderer 12 v StudioFxTransform p p
+virtual CStudioModelRenderer 13 v StudioSlerpBones p p p p f
+virtual CStudioModelRenderer 18 v StudioCalcRotations p p p p f
+virtual CStudioModelRenderer 19 v StudioRenderModel
+virtual CStudioModelRenderer 23 v StudioPlayerBlend p o p
+virtual CStudioModelRenderer 24 v StudioEstimateGait p
+virtual CStudioModelRenderer 25 v StudioProcessGait p
+virtual CStudioModelRenderer 26 i _StudioDrawPlayer i p
+virtual CStudioModelRenderer 27 v CalculateYawBlend p
+virtual CStudioModelRenderer 28 v CalculatePitchBlend p

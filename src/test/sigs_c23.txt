@@ -636,3 +636,196 @@
 160580 GetClassPtr_CPendulum p c eax:p:pev
 143830 info_map_parameters v c s:p:pev
 1436F0 CHalfLifeMultiplay_GetGameDescription s r ecx:p:self
+# client DLL
+18BFE0 CAM_PitchUpDown v c
+18BFF0 CAM_PitchUpUp v c
+18C000 CAM_PitchDownDown v c
+18C010 CAM_PitchDownUp v c
+18C020 CAM_YawLeftDown v c
+18C030 CAM_YawLeftUp v c
+18C040 CAM_YawRightDown v c
+18C050 CAM_YawRightUp v c
+18C060 CAM_InDown v c
+18C070 CAM_InUp v c
+18C080 CAM_OutDown v c
+18C090 CAM_OutUp v c
+18C0A0 CAM_ToThirdPerson v c
+18C100 CAM_ToFirstPerson v c
+18C120 CAM_ToggleSnapto v c
+18C150 CAM_Init v c
+18C3B0 CAM_StartMouseMove v c
+18C440 CAM_EndMouseMove v c
+18C450 CAM_StartDistance v c
+18C4D0 CAM_EndDistance v c
+18C4F0 CL_IsThirdPerson i c
+18C520 CL_CameraOffset v c s:o:ofs
+18C540 HUD_AddEntity i c s:i:type s:p:ent s:s:modelname
+18C5A0 HUD_TxferLocalOverrides v c s:p:state s:p:client
+18C5E0 HUD_ProcessPlayerState v c s:p:dst s:p:src
+18C780 HUD_TxferPredictionData v c s:p:ps s:p:pps s:p:pcd s:p:ppcd s:p:wd s:p:pwd
+18C8F0 HUD_CreateEntities v c
+18C900 HUD_StudioEvent v c s:p:event s:p:entity
+18CA50 HUD_TempEntUpdate v c s:d:frametime s:d:client_time s:d:cl_gravity s:p:ppTempEntFree s:p:ppTempEntActive s:p:Callback_AddVisibleEntity s:p:Callback_TempEntPlaySound
+18F820 KeyDown v c esi:p:b
+18F880 KeyUp v c esi:p:b
+1AA680 CHudSpectator_AddOverviewEntity i r ebx:p:self ecx:i:type s:p:ent s:s:modelname
+1B83B0 CVoiceStatus_CreateEntities v r s:p:self
+1BA870 VectorNormalize f c ecx:p:v
+1BA770 Length f c eax:v:v
+067800 VectorMA v c edx:v:veca s:f:scale ecx:v:vecb eax:p:vecc
+18D450 CBaseEntity_Return2 i r ecx:p:self
+18D460 CBaseEntity_ReturnTRUE i r ecx:p:self
+18D470 CSMG_GetMaxSpeed f r ecx:p:self
+18D480 CAK47_GetMaxSpeed f r ecx:p:self
+18D490 CAUG_GetMaxSpeed f r ecx:p:self
+18D4A0 CC4_iItemSlot i r ecx:p:self
+18D4B0 CHEGrenade_iItemSlot i r ecx:p:self
+18D4C0 CKnife_iItemSlot i r ecx:p:self
+18D4D0 CM249_GetMaxSpeed f r ecx:p:self
+18D4E0 CM3_GetMaxSpeed f r ecx:p:self
+18D4F0 CP90_GetMaxSpeed f r ecx:p:self
+18D500 CWeapon_GetMaxSpeed f r ecx:p:self
+18D510 CShield_GetMaxSpeed f r ecx:p:self
+18D520 ClientAlertMessage v c s:i:atype s:s:szFmt ...
+18D550 HUD_PrepEntity v c ebx:p:pEntity eax:p:pWeaponOwner
+18D5E0 CBaseEntity_KilledClient v r ecx:p:self s:p:pevAttacker s:i:iGib
+18D700 CBasePlayerWeapon_HolsterClient v r ecx:p:self s:i:skiplocal
+18D720 ClientSide_FireBullets3 p r edi:o:result eax:p:pevAttacker esi:i:shared_rand s:f:srcX s:f:srcY s:f:srcZ s:f:dirX s:f:dirY s:f:dirZ s:f:vecSpread
+18D840 CBasePlayerWeapon_SendWeaponAnimClient v r ecx:p:self s:i:iAnim s:i:skiplocal
+18D880 CBasePlayerWeapon_FireRemainingClient v r s:p:self s:p:shotsFired s:p:shootTime s:i:bIsGlock
+18DB10 CBasePlayerWeapon_ItemPostFrameClient v r ecx:p:self
+18DF30 CBasePlayer_ClientKilled v r ecx:p:self s:p:pevAttacker s:i:iGib
+18DF50 CBasePlayer_ClientSpawn v r ecx:p:self
+18E160 HUD_InitClientWeapons v c
+18E430 HUD_WeaponsPostThink v c eax:p:from s:p:to s:p:cmd s:d:time s:i:random_seed
+18F330 HUD_PostRunCmd v c s:p:from s:p:to s:p:cmd s:i:runfuncs s:d:time s:i:random_seed
+1AB0B0 WeaponsResource_GetNextActivePos p c edx:i:iSlot ecx:i:iSlotPos
+1A7550 stub_PrecacheModel i c s:s:s
+1A7560 stub_NameForFunction s c s:i:function
+1141E0 CBaseEntity_SUB_DoNothing v c
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+18F920 IN_BreakDown v c
+18F930 IN_BreakUp v c
+18F940 IN_KLookDown v c
+18F950 IN_KLookUp v c
+18F960 IN_JLookDown v c
+18F970 IN_JLookUp v c
+18F980 IN_MLookDown v c
+18FE70 IN_MLookUp v c
+18F990 IN_UpDown v c
+18F9A0 IN_UpUp v c
+18F9B0 IN_DownDown v c
+18F9C0 IN_DownUp v c
+18F9D0 IN_LeftDown v c
+18F9E0 IN_LeftUp v c
+18F9F0 IN_RightDown v c
+18FA00 IN_RightUp v c
+18FA10 IN_ForwardDown v c
+18FA30 IN_ForwardUp v c
+18FA60 IN_BackDown v c
+18FA80 IN_BackUp v c
+18FAB0 IN_LookupDown v c
+18FAC0 IN_LookupUp v c
+18FAD0 IN_LookdownDown v c
+18FAE0 IN_LookdownUp v c
+18FAF0 IN_MoveleftDown v c
+18FB10 IN_MoveleftUp v c
+18FB40 IN_MoverightDown v c
+18FB60 IN_MoverightUp v c
+18FB90 IN_SpeedDown v c
+18FBA0 IN_SpeedUp v c
+18FBB0 IN_StrafeDown v c
+18FBC0 IN_StrafeUp v c
+18FBD0 IN_Attack2Down v c
+18FBF0 IN_Attack2Up v c
+18FC00 IN_UseDown v c
+18FC20 IN_UseUp v c
+18FC30 IN_JumpDown v c
+18FC50 IN_JumpUp v c
+18FC60 IN_DuckDown v c
+18FC80 IN_DuckUp v c
+18FCA0 IN_FastLookDown v c
+18FC90 IN_FastLookUp v c
+18FD20 IN_ReloadDown v c
+18FD30 IN_ReloadUp v c
+18FD40 IN_Alt1Down v c
+18FD50 IN_Alt1Up v c
+18FD60 IN_GraphDown v c
+18FD70 IN_GraphUp v c
+18FD80 IN_AttackDown v c
+18FDA0 IN_AttackUp v c
+18FDE0 IN_ScoreDown v c
+18FE20 IN_ScoreUp v c
+18FCD0 IN_BuyMenuDown v c
+18FCB0 IN_BuyMenuUp v c
+18F600 UTIL_ReplaceKeyBindings i c ecx:s:pszText s:p:ppszResult
+18F750 KB_Find p c s:s:name
+18F790 KB_Add v c edi:s:name s:p:pkb
+18F7F0 KB_Shutdown v c
+18F8F0 HUD_Key_Event i c s:i:down s:i:keynum s:s:pszCurrentBinding
+18FDC0 IN_Impulse v c
+18FE80 IN_SetForwardAxis v c
+18FEC0 IN_SetLookAxis v c
+18FF00 IN_SetSideAxis v c
+18FF40 IN_SetTurnAxis v c
+18FF80 CL_KeyState f c esi:p:key
+18FFF0 CL_AdjustAngles v c s:f:frametime edi:p:viewangles
+190150 CL_CreateMove v c s:f:frametime s:p:cmd s:i:active
+190400 CL_UseButtons i c
+190550 CL_ButtonBits i c s:i:bResetState
+190690 InitInput v c
+190CA0 ShutdownInput v c
+19E160 IN_Move v c s:f:frametime edi:p:cmd
+19E660 IN_Init v c
+19DE80 IN_SetSensitivityLevel v c eax:b:level
+1A0F50 V_Init v c
+1A7F70 ForceFeedback_Init v c
+1B6670 JoystickConfig_Init v c
+1B6850 JoystickConfig_Load v c s:i:stickLayout ebx:b:buttonLayout
+1B6B30 JoystickConfig_SetForwardAxis v c edi:p:self esi:s:axis
+1B6BA0 JoystickConfig_SetLookAxis v c edi:p:self esi:s:axis
+1B6C10 JoystickConfig_SetSideAxis v c edi:p:self esi:s:axis
+1B6C80 JoystickConfig_SetTurnAxis v c edi:p:self esi:s:axis
+1A9330 CHudSpectator_HandleButtonsDown v c esi:p:self ebx:i:ButtonPressed
+1B4FB0 CounterStrikeViewport_KeyInput i r s:p:self s:i:down s:i:keynum eax:s:pszCurrentBinding
+1BA710 ScorePanel_Open v c eax:p:self
+0E62C0 BuyMenu_ButtonUp v c
+03CA10 Cmd_ExecuteString v c s:s:text eax:i:src
+200E2C QueryPerformanceCounter i r s:o:count
+190CF0 XGBuffer_Release i c esi:p:self
+190D20 CStudioModelRenderer_dtor p c eax:p:self
+190D30 CGameStudioModelRenderer_ctor p c eax:p:self
+190D50 CGameStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1CF590 CStudioModelRenderer_ctor p c eax:p:self
+202F3A XMemFree v r s:p:p s:i:dwAllocAttributes
+18F570 RenderFog v c
+18F5D0 HUD_DrawNormalTriangles v c
+18F5E0 HUD_DrawTransparentTriangles v c
+1AA5F0 CHudSpectator_DrawOverview v c eax:p:self
+1CD830 CEnvironment_Update v c eax:p:self
+190D80 CGameStudioModelRenderer_StudioSetupBones v r ecx:p:self
+191CE0 CGameStudioModelRenderer_StudioEstimateGait v r ecx:p:self s:p:pplayer
+191F70 CGameStudioModelRenderer_StudioPlayerBlend v r ecx:p:self s:p:pseqdesc s:p:pBlend s:p:pPitch
+192000 CGameStudioModelRenderer_CalculatePitchBlend v r ecx:p:self s:p:pplayer
+192080 CGameStudioModelRenderer_CalculateYawBlend v r ecx:p:self s:p:pplayer
+192200 CGameStudioModelRenderer_StudioProcessGait v r ecx:p:self s:p:pplayer
+192300 CGameStudioModelRenderer_SavePlayerState v r s:p:pplayer
+1923F0 ClientGetSequenceInfo v c ecx:p:pstudiohdr eax:p:pev esi:p:pflFrameRate edx:p:pflGroundSpeed
+192490 StudioFrameAdvance f c esi:p:st s:f:framerate s:f:flInterval
+192590 CGameStudioModelRenderer_SetupClientAnimation v r s:p:pplayer
+192820 CGameStudioModelRenderer_RestorePlayerState v r s:p:pplayer
+1929D0 CGameStudioModelRenderer_StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+192A40 WeaponHasAttachments b c eax:p:pplayer
+192A70 CGameStudioModelRenderer__StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+193390 cl_entity_Copy p c esi:p:dst edi:p:src
+193630 entity_state_Copy v c eax:p:dst ecx:p:src
+1938F0 CGameStudioModelRenderer_CachePlayerBoneIndices v c ebx:p:self
+1939F0 CGameStudioModelRenderer_GetPlayerBoneWorldPosition b r eax:p:self s:i:whichBone esi:o:pos
+193A50 CGameStudioModelRenderer_StudioFxTransform v r ecx:p:self s:p:ent s:p:transform
+193BC0 R_StudioDrawPlayer i c s:i:flags s:p:pplayer
+193BE0 R_StudioDrawModel i c s:i:flags
+193BF0 HUD_GetStudioModelInterface i c s:i:version s:p:ppinterface s:p:pstudio
+1D0760 CStudioModelRenderer_StudioSetupBones v r ecx:p:self
+1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
+1CF510 CStudioModelRenderer_Init v r ecx:p:self
+089600 R_DrawShadowQuad v c s:v:p1 s:v:p2 s:v:p3 s:v:p4 eax:h:modelindex

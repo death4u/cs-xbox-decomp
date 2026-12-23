@@ -332,10 +332,10 @@
 124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
 156310 FireBullets v r eax:i:cShots s:p:pShooter s:p:info
 18DF70 UTIL_MakeVectors v c ecx:v:angles
-18E0F0 PLAYBACK_EVENT_FULL v c s:i:flags s:p:invoker s:i:eventindex s:f:delay edi:v:origin ebx:v:angles s:f:fparam1 s:f:fparam2 esi:i:iparam1 edx:i:iparam2 s:i:bparam1 s:i:bparam2
+18E0F0 PLAYBACK_EVENT_FULL v c s:i:flags s:p:invoker s:i:eventindex s:f:delay ebx:v:origin edi:v:angles s:f:fparam1 s:f:fparam2 esi:i:iparam1 edx:i:iparam2 s:i:bparam1 s:i:bparam2
 18D5F0 ClientSide_DefaultReload i r esi:p:self s:i:iClipSize s:i:iAnim s:f:fDelay
 18D690 ClientSide_DefaultDeploy i r esi:p:self s:s:szViewModel s:i:iAnim s:i:skiplocal
-18F410 ClientSide_RetireWeapon v c s:p:player s:p:weapon
+18F410 ClientSide_RetireWeapon i c s:p:player s:p:weapon
 14BC10 UTIL_PrecacheOther v c eax:s:szClassname
 136740 BulletInfo_BulletInfo p r esi:p:self s:f:srcx s:f:srcy s:f:srcz s:f:dirx s:f:diry s:f:dirz s:f:flSpread s:f:flDamage s:f:flBulletType
 1367F0 MaxAmmoCarry i c edx:i:iszName
