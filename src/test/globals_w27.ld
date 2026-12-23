@@ -50,3 +50,7 @@ w27o_CL_ParseResourceList = 0x02DC00;
 w27o_CL_SendResourceListBlock = 0x02B5E0;
 w27o_CL_ParseCustomization = 0x02DFE0;
 w27o_CL_ParseBaseline = 0x02EF00;
+tent_textmessage = 0x37A050;
+tent_textmessageNames = 0x37A03C;
+tent_textmessageText = 0x5E6460;
+w27o_DispatchDirectUserMsg = 0x02C5E0;

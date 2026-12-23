@@ -26,7 +26,7 @@ T = [
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
          'COM_ClearCustomizationList', 'CL_SignonReply', 'MSG_ReadWord', 'CL_ParseClientdata', 'R_ParseParticleEffect', 'CL_ParseTEnt',
-         'CL_ParseNewUserMsg', 'CL_UpdateUserinfo', 'CL_ParseResourceList', 'CL_SendResourceListBlock', 'CL_ParseCustomization', 'CL_ParseBaseline']
+         'CL_ParseNewUserMsg', 'CL_UpdateUserinfo', 'CL_ParseResourceList', 'CL_SendResourceListBlock', 'CL_ParseCustomization', 'CL_ParseBaseline', 'DispatchDirectUserMsg']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w27.c', 'w') as f:

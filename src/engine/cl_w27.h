@@ -22,6 +22,7 @@ void CL_UpdateUserinfo(void);             /* 02CA00 */
 void CL_ParseResourceList(void);          /* 02DC00 */
 void CL_SendResourceListBlock(void);      /* 02B5E0 */
 void CL_ParseCustomization(void);         /* 02DFE0 */
+int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
 /* CL_ParseServerInfo */
 void HPAK_CheckSize(const char *pakname);  /* 05BAB0 (ecx = pakname) */
 void ClientDLL_HudVidInit(void);          /* 01CAC0: calls the client dll's HUD_VidInit (cdll_int.c) */
@@ -181,4 +182,27 @@ void CL_Parse_VoiceInit(void);
 void CL_ParseClientdata(void);            /* 023D10 */
 void R_ParseParticleEffect(void);         /* 083750 */
 void CL_ParseTEnt(void);                  /* 0386A0 */
+/* TE_TEXTMESSAGE: hlsdk client_textmessage_t, one per channel */
+typedef struct {
+    int effect;                           /* 00 */
+    byte r1, g1, b1, a1, r2, g2, b2, a2;  /* 04 */
+    float x, y, fadein, fadeout, holdtime, fxtime; /* 0C */
+    const char *pName;                    /* 24 */
+    const char *pMessage;                 /* 28 */
+} client_textmessage_t;                   /* 0x2C */
+GLOBAL(client_textmessage_t, tent_textmessage[4]); /* 37A050 */
+GLOBAL(const char *, tent_textmessageNames[4]);   /* 37A03C: "__NETMESSAGE__1".. */
+GLOBAL(char, tent_textmessageText[4][512]);       /* 5E6460 */
+static inline int MSG_ReadWordInline(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8);
+    msg_readcount += 2;
+    return c;
+}
+void CL_ParseTextMessage(void);
 #endif

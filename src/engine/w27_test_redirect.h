@@ -19,6 +19,7 @@
 #undef CL_ParseSignonNum
 #undef CL_ParseSoundFade
 #undef CL_ParseStaticSound
+#undef CL_ParseTextMessage
 #undef CL_ParseTime
 #undef CL_ParseWeaponAnim
 #undef CL_Parse_ClientData
@@ -105,4 +106,6 @@
 #define CL_ParseCustomization w27o_CL_ParseCustomization
 #undef CL_ParseBaseline
 #define CL_ParseBaseline w27o_CL_ParseBaseline
+#undef DispatchDirectUserMsg
+#define DispatchDirectUserMsg w27o_DispatchDirectUserMsg
 #endif
