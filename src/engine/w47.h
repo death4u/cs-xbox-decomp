@@ -88,4 +88,30 @@ int Draw_CacheLoadFromCustom(const char *clean, w20_cachewad_t *wad, void *raw, 
 int Draw_CustomCacheWadInit(int cacheMax, w20_cachewad_t *wad, void *raw, int nFileSize);
 int Draw_CacheByIndex(w20_cachewad_t *wad, int nIndex, int playernum);
 int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernum);
+
+/* sprites and client effects (r_sprite / r_efx; w25's cl_entity_t: offsets here) */
+#define W47_ENT_SIZE        0x74C
+#define W47_ENT_RENDERMODE  0x226   /* curstate.rendermode (unaligned) */
+#define W47_ENT_RENDERCOLOR 0x25A   /* curstate.rendercolor r, g, b */
+#define W47_ENT_ORIGIN      0x6C0
+#define W47_ENT_ATTACHMENT  0x6D8   /* vec3_t attachment[4] */
+typedef struct { int type; void *frameptr; } w47_spriteframedesc_t;
+typedef struct { int ident, version, type, numframes; int pad[3]; w47_spriteframedesc_t frames[1]; } w47_msprite_t;   /* numframes +0C, frames +1C */
+typedef struct { int r, g, b; } w47_colorVec;
+typedef byte *(*w47_tentallocfn_t)(float *org, void *model);
+typedef byte *(*w47_allocdlightfn_t)(int key);
+typedef void (*w47_explodefn_t)(byte *pTemp, float scale, int flags);
+typedef void (*w47_vecfn_t)(float *pos);
+GLOBAL(byte *, cl_entities);                       /* 551890 */
+GLOBAL(w47_tentallocfn_t, efx_CL_TempEntAlloc);    /* 371550 */
+GLOBAL(w47_tentallocfn_t, efx_CL_TempEntAllocHigh);   /* 371558 */
+GLOBAL(w47_allocdlightfn_t, efx_CL_AllocDlight);   /* 371548 */
+GLOBAL(w47_explodefn_t, efx_R_Sprite_Explode);     /* 3714DC */
+GLOBAL(w47_vecfn_t, efx_R_FlickerParticles);       /* 37147C */
+GLOBAL(void *, cl_sfx_r_exp1);                     /* 74868C */
+GLOBAL(void *, cl_sfx_r_exp2);                     /* 748708 */
+GLOBAL(void *, cl_sfx_r_exp3);                     /* 7486AC */
+byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate);   /* 037A50 */
+int RandomLong(int lLow, int lHigh);                                  /* 07AB40 */
+void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
 #endif

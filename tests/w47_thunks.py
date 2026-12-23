@@ -23,10 +23,11 @@ T = [
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
 ]
 # plain cdecl originals
 C = [
-    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0), ('Cache_Check', 0x0C9080), ('Cache_MakeRoom', 0x0C89E0),
+    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0), ('Cache_Check', 0x0C9080), ('Cache_MakeRoom', 0x0C89E0), ('R_DefaultSprite', 0x037A50), ('RandomLong', 0x07AB40),
     ('_open', 0x23743F), ('_write', 0x233D08), ('_close', 0x233E34),
 ]
 if __name__ == '__main__':
