@@ -424,7 +424,7 @@
 0B1290 PointerVector_GrowVector v c esi:p:self edi:i:num
 0C9F50 stristr_ p c eax:s:string ebx:s:find
 03F430 COM_FixSlashes v c eax:p:path
-10FFD0 DirtyDiscError v c eax:s:name
+10FFD0 LogCacheTree_Begin v c eax:s:name
 1FC4F0 CLangArchive_FileExists b r edi:p:self s:s:name
 1FC5D0 CLangArchive_FindFile i r edi:p:self s:s:name
 1FC6B0 CLangArchive_OpenFile b r edi:p:self s:s:name
@@ -555,7 +555,7 @@
 108D00 FileInputStream_readUChar b r ecx:p:self s:o:success
 108D40 FileInputStream_readUChars v r ecx:p:self s:p:buf s:i:count s:o:success
 108D80 FileInputStream_close_Checked v r ecx:p:self s:o:success
-108DB0 FileInputStream_close v r ecx:p:self
+108DB0 FileInputStream_closeQuietly v r ecx:p:self
 108E10 BitmapTGA_loadTGA b r ecx:p:self s:p:is s:b:invertAlpha
 10A5C0 Panel_setSize v r ecx:p:self s:i:wide s:i:tall
 10A5F0 Panel_setBounds v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall
@@ -778,3 +778,119 @@
 0B5130 DarChar_ensureCapacity v c ebx:p:self eax:i:wantedCapacity
 10A440 Panel_init v r esi:p:self eax:i:x ecx:i:y edx:i:wide s:i:tall
 10A4E0 Panel_Construct p r eax:p:self s:i:x s:i:y s:i:wide s:i:tall
+1094A0 App_getCursorPos v r ecx:p:self s:o:x s:o:y
+109A70 App_start v r ecx:p:self
+109AD0 App_stop v r ecx:p:self
+109A20 App_externalTick v r ecx:p:self
+109D90 App_wasMousePressed b r ecx:p:self s:i:code s:p:panel
+109DA0 App_wasMouseDoublePressed b r ecx:p:self s:i:code s:p:panel
+109DB0 App_isMouseDown b r ecx:p:self s:i:code s:p:panel
+109DC0 App_wasMouseReleased b r ecx:p:self s:i:code s:p:panel
+109DD0 App_wasKeyPressed b r ecx:p:self s:i:code s:p:panel
+109DF0 App_isKeyDown b r ecx:p:self s:i:code s:p:panel
+109E10 App_wasKeyTyped b r ecx:p:self s:i:code s:p:panel
+109E30 App_wasKeyReleased b r ecx:p:self s:i:code s:p:panel
+109E50 App_addTickSignal v r ecx:p:self s:p:s
+10A170 App_setMouseCapture v r ecx:p:self s:p:panel
+10A390 App_setMouseArena v r ecx:p:self s:p:panel
+10A3A0 App_setMouseArena_Rect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1 s:b:enabled
+10A1B0 App_requestFocus v r ecx:p:self s:p:panel
+10A1C0 App_getFocus p r ecx:p:self
+10A1D0 App_repaintAll v r ecx:p:self
+10A240 App_setScheme v r ecx:p:self s:p:scheme
+10A260 App_getScheme p r ecx:p:self
+10A270 App_enableBuildMode v r ecx:p:self
+109500 App_getTimeMillis i r ecx:p:self
+10A280 App_getKeyCodeChar b r ecx:p:self s:i:code s:b:shifted
+10A2B0 App_getKeyCodeText v r ecx:p:self s:i:code s:p:buf s:i:buflen
+109510 App_getClipboardText i r ecx:p:self s:i:offset s:p:buf s:i:bufLen
+10A2F0 App_reset v r ecx:p:self
+109520 App_setRegistryString b r ecx:p:self s:s:key s:s:value
+10A3D0 App_setCursorOveride v r ecx:p:self s:p:cursor
+10A3E0 App_getCursorOveride p r ecx:p:self
+10A3F0 App_setMinimumTickMillisInterval v r ecx:p:self s:i:interval
+109A30 App_run v r ecx:p:self
+109BA0 App_internalCursorMoved v r ecx:p:self s:i:x s:i:y s:p:surfaceBase
+109C10 App_internalMousePressed v r ecx:p:self s:i:code s:p:surfaceBase
+109C40 App_internalMouseDoublePressed v r ecx:p:self s:i:code s:p:surfaceBase
+109C70 App_internalMouseReleased v r ecx:p:self s:i:code s:p:surfaceBase
+109CA0 App_internalMouseWheeled v r ecx:p:self s:i:delta s:p:surfaceBase
+109CD0 App_internalKeyPressed v r ecx:p:self s:i:code s:p:surfaceBase
+109D10 App_internalKeyTyped v r ecx:p:self s:i:code s:p:surfaceBase
+109D50 App_internalKeyReleased v r ecx:p:self s:i:code s:p:surfaceBase
+109530 App_init v r ecx:p:self
+109B40 App_updateMouseFocus v r ecx:p:self s:i:x s:i:y s:p:surfaceBase
+10A400 App_setMouseFocus v r ecx:p:self s:p:newMouseFocus
+109AE0 App_surfaceBaseCreated v r ecx:p:self s:p:surfaceBase
+109B20 App_surfaceBaseDeleted v r ecx:p:self s:p:surfaceBase
+109EA0 App_internalTick v r ecx:p:self
+200487 GetTickCount i r
+10CEC0 Scheme_Construct p c esi:p:self
+10C3F0 DataInputStream_seekStart v r ecx:p:base s:o:success
+10C410 DataInputStream_seekRelative v r ecx:p:base s:i:count s:o:success
+10C430 DataInputStream_seekEnd v r ecx:p:base s:o:success
+10C450 DataInputStream_getAvailable i r ecx:p:base s:o:success
+10C470 DataInputStream_readUChars v r ecx:p:base s:p:buf s:i:count s:o:success
+10C490 DataInputStream_close v r ecx:p:base s:o:success
+10C520 DataInputStream_readUChar b r ecx:p:base s:o:success
+10C6B0 DataInputStream_seekStart_adjustor v r ecx:p:base s:o:success
+10C6C0 DataInputStream_seekRelative_adjustor v r ecx:p:base s:i:count s:o:success
+10C6D0 DataInputStream_seekEnd_adjustor v r ecx:p:base s:o:success
+10C6E0 DataInputStream_getAvailable_adjustor i r ecx:p:base s:o:success
+10C6F0 DataInputStream_readUChars_adjustor v r ecx:p:base s:p:buf s:i:count s:o:success
+10C700 DataInputStream_readUChar_adjustor b r ecx:p:base s:o:success
+10C710 DataInputStream_close_adjustor v r ecx:p:base s:o:success
+10C4B0 DataInputStream_closeQuietly v r ecx:p:self
+10C4D0 DataInputStream_readBool b r ecx:p:self s:o:success
+10C500 DataInputStream_readChar b r ecx:p:self s:o:success
+10C540 DataInputStream_readShort h r ecx:p:self s:o:success
+10C570 DataInputStream_readInt i r ecx:p:self s:o:success
+10C5A0 DataInputStream_readFloat f r ecx:p:self s:o:success
+10C5D0 DataInputStream_readDouble f r ecx:p:self s:o:success
+10C610 DataInputStream_readLine v r ecx:p:self s:o:buf s:i:bufLen s:o:success
+108990 SurfaceBase_Construct p r esi:p:self s:p:embeddedPanel
+108A70 SurfaceBase_Destruct v c eax:p:self
+108DC0 BitmapTGA_Construct p c eax:p:self
+10C720 BaseFontPlat_DeletingDestructor p r ecx:p:self s:i:flags
+10C740 FontPlat_Construct p r s:p:self eax:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10C850 FontPlat_DeletingDestructor p r ecx:p:self s:i:flags
+10C880 FontPlat_Destruct v c esi:p:self
+10C8A0 FontPlat_equals b r ecx:p:self s:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10C940 FontPlat_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10C950 FontPlat_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10C9A0 FontPlat_Bitmap_DeletingDestructor p r ecx:p:self s:i:flags
+10C9D0 FontPlat_Bitmap_Destruct v c ecx:p:self
+10CA10 FontPlat_Bitmap_Create p c s:s:name s:p:pStream
+10CAB0 FontPlat_Bitmap_equals b r ecx:p:self s:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10CAC0 FontPlat_Bitmap_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10CBB0 FontPlat_Bitmap_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10CBF0 FontPlat_Bitmap_getTall i r ecx:p:self
+10E4C0 Color_index i r ecx:p:self s:i:index
+10E4F0 FileImage_Term v c esi:p:self
+10E520 LoadVFontDataFrom32BitTGA b c ecx:p:fp esi:p:pData
+10E6C0 FileImageStream_Memory_Read v r ecx:p:self s:p:pData s:i:len
+10E700 FileImageStream_Memory_ErrorStatus b r ecx:p:self
+10E710 Load32BitTGA b c edi:p:fp s:p:pImage
+10E870 DefaultCursorBitmap_Construct p c esi:p:self eax:i:dc
+10E960 DefaultCursorBitmap_getHotspot v r ecx:p:self s:o:x s:o:y
+10E980 Cursor_Construct p r edi:p:self s:i:dc
+10EA10 Cursor_privateInit v r ecx:p:self s:p:bitmap s:i:hotspotX s:i:hotspotY
+10EA30 TextEntryFocusSignal_focusChanged v r ecx:p:self s:b:lost s:p:panel
+10D390 TreeFolderLayout_performLayout v r ecx:p:self s:p:panel
+10D4E0 TreeFolderMouseSignal_mousePressed v r ecx:p:self s:i:code s:p:panel
+10D510 TreeFolder_init v r ecx:p:self s:s:name
+10D600 TreeFolder_setOpened v r ecx:p:self s:b:state
+10D670 TreeFolder_isOpened b r ecx:p:self
+10D680 TreeFolder_paintBackground v r ecx:p:self
+10D860 TreeFolder_setOpenedTraverse v r ecx:p:self s:b:state
+10D8D0 LabelTextPanel_Construct p r ebx:p:self s:p:label
+10DA20 LabelTextPanel_actionPerformed v r ecx:p:self s:p:panel
+10DA80 Label_init v r edi:p:self s:i:textBufferLen s:s:text s:b:textFitted
+10EA50 TextEntry_Construct p r esi:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+10EF70 TextEntry_mousePressed v r ecx:p:signal s:i:code s:p:panel
+10EFA0 TextEntry_keyTyped v r ecx:p:signal s:i:code s:p:panel
+10F160 TextEntry_keyFocusTicked v r ecx:p:signal s:p:panel
+10F7C0 TextImage_Construct p r esi:p:self s:s:text
+10FF30 FlowLayout_performLayout v r ecx:p:self s:p:panel
+10FFB0 CFileHandle_Construct p c eax:p:self
+22F8A7 RTDynamicCast p c s:p:object s:i:vfDelta s:p:srcType s:p:targetType s:i:isReference

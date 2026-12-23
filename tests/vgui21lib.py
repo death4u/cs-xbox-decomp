@@ -1,6 +1,6 @@
 """helpers of the VGUI tests: objects with fake vtables whose methods give random (but repeatable) results"""
 from ui21lib import *
-SLOTS = dict(Panel=128, Label=139, TextEntry=151, TreeFolder=131, ImagePanel=128, Image=24, Bitmap=26, BitmapTGA=26, TextImage=32, Border=26, SurfaceBase=34, App=55, Font=7, Scheme=6, Color=5, Cursor=4, Layout=1, BuildGroup=14, FocusNavGroup=4, InputSignal=11, BaseFontPlat=6, InputStream=8, FileInputStream=8)
+SLOTS = dict(Panel=128, DefaultCursorBitmap=26, FileImageStream=2, Label=139, TextEntry=151, TreeFolder=131, ImagePanel=128, Image=24, Bitmap=26, BitmapTGA=26, TextImage=32, Border=26, SurfaceBase=34, App=55, Font=7, Scheme=6, Color=5, Cursor=4, Layout=1, BuildGroup=14, FocusNavGroup=4, InputSignal=11, BaseFontPlat=6, InputStream=8, FileInputStream=8)
 def vt(e, cls, real=None):
     """the fake vtable of a class, one per test case"""
     k = 'vt:' + cls
@@ -11,6 +11,8 @@ def vt(e, cls, real=None):
                 if c1 == c and slot not in seen and slot < SLOTS.get(cls, 2):
                     seen.add(slot); e.mc.act[e.ru(v + 4 * slot)] = e._mk('v:' + nm, ret, [('ecx', 'p')] + [('s', t) for t in at], 'r', _text if nm.startswith('drawPrintText') else _outs(at), _ret(e, nm, ret))
             c = CLASSES[c][0]
+        if cls == 'Label': e.mc.act[e.ru(v + 4 * 128)] = e._mk('v:setText', 'v', [('s', 'p'), ('s', 's')], 'c', None, 0)      # varargs: C convention
+        if cls == 'Font': e.mc.act[e.ru(v + 4 * 2)] = e._mk('v:getCharABCwide', 'v', [('ecx', 'p')] + [('s', t) for t in 'iooo'], 'r', lambda e, a: [e.u.mem_write(p, struct.pack('<i', e.rs.randrange(-1, 7))) for p in a[2:]], 0)
         if real: return v
         e.on[k] = v
     return e.on[k]
@@ -78,3 +80,6 @@ def auto(names, mk, pre='', n=30, **kw):
     """cases for many simple methods of one class"""
     k2 = {k: v for k, v in kw.items() if k in ('mincov', 'note')}; kw = {k: v for k, v in kw.items() if k not in k2}
     return [case(pre + nm, (lambda nm: lambda e: args(e, pre + nm, mk(e), **kw))(nm), n=n, **k2) for nm in names.split()]
+
+def image(e, cls='Image', size=0x60):
+    world(e); o = new(e, cls, size); rnd(e, o + 4, 4); e.wu(o + 0x14, new(e, 'Panel', 0x100) if B(e, .95) or cls == 'Image' else 0); e.wu(o + 0x18, vt(e, 'Color'), e.r.getrandbits(32), e.r.randrange(9)); return o

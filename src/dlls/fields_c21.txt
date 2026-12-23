@@ -423,6 +423,63 @@ class InputStream
 class FileInputStream : InputStream
   0x4 void *_fp
 class BaseFontPlat
+  0x0 void **vtbl
+virtual BaseFontPlat 0 p DeletingDestructor i
+virtual BaseFontPlat 1 b equals s i i f i b b b b
+virtual BaseFontPlat 2 v getCharRGBA i i i i i p
+virtual BaseFontPlat 3 v getCharABCwide i o o o
+virtual BaseFontPlat 4 i getTall
+virtual BaseFontPlat 5 v drawSetTextFont p
+class FontPlat : BaseFontPlat
+  0x10 int tmHeight
+  0x14 int tmAscent
+  0x18 int tmDescent
+  0x24 int tmAveCharWidth
+  0x28 int tmMaxCharWidth
+  0x48 int _charABC[256][3]
+  0xC48 int _bufSize[2]
+  0x1054 int m_x1054
+  0x1058 int m_x1058
+  0x105C void *_buf
+  0x1064 char *_name
+  0x1068 int _wide
+  0x106C int _tall
+  0x1070 float _rotation
+  0x1074 int _weight
+  0x1078 unsigned char _italic
+  0x1079 unsigned char _underline
+  0x107A unsigned char _strikeout
+  0x107B unsigned char _symbol
+class VFontData
+  0x0 int m_CharWidths[256]
+  0x400 int m_PixelsWide
+  0x404 int m_PixelsTall
+  0x408 unsigned char *m_pBits
+class FontPlat_Bitmap : BaseFontPlat
+  0x4 VFontData m_FontData
+  0x410 char *m_pName
+class FileImage
+  0x0 int m_Width
+  0x4 int m_Height
+  0x8 unsigned char *m_pData
+class FileImageStream
+virtual FileImageStream 0 v Read p i
+virtual FileImageStream 1 b ErrorStatus
+class FileImageStream_Memory : FileImageStream
+  0x0 void **vtbl
+  0x4 unsigned char *m_pData
+  0x8 int m_DataLen
+  0xC int m_CurPos
+  0x10 unsigned char m_bError
+class TreeFolder : Panel
+  0xBC unsigned char _opened
+virtual TreeFolder 127 v init s
+virtual TreeFolder 128 v setOpenedTraverse b
+virtual TreeFolder 129 v setOpened b
+virtual TreeFolder 130 b isOpened
+class DefaultCursorBitmap : Bitmap
+  0x30 int _hotspot[2]
+virtual DefaultCursorBitmap 25 v getHotspot o o
 class Layout
 class BuildGroup
 class FocusNavGroup
@@ -435,6 +492,31 @@ class TickSignal
 class ChangeSignal
 class App
   0x0 void **vtbl
+  0x4 unsigned char _running
+  0x5 unsigned char _externalMain
+  0x8 Dar _surfaceBaseDar
+  0x14 Panel *_keyFocus
+  0x18 Panel *_oldMouseFocus
+  0x1C Panel *_mouseFocus
+  0x20 Panel *_mouseCapture
+  0x24 Panel *_wantedKeyFocus
+  0x28 unsigned char _mousePressed[3]
+  0x2B unsigned char _mouseDoublePressed[3]
+  0x2E unsigned char _mouseDown[3]
+  0x31 unsigned char _mouseReleased[3]
+  0x34 unsigned char _keyPressed[103]
+  0x9B unsigned char _keyTyped[103]
+  0x102 unsigned char _keyDown[103]
+  0x169 unsigned char _keyReleased[103]
+  0x1D0 Dar _tickSignalDar
+  0x1DC Scheme *_scheme
+  0x1E0 unsigned char _buildMode
+  0x1E1 unsigned char _wantedBuildMode
+  0x1E4 Panel *_mouseArenaPanel
+  0x1E8 Cursor *_cursor[14]
+  0x220 Cursor *_cursorOveride
+  0x224 int _nextTickMillis
+  0x228 int _minimumTickMillisInterval
 virtual Panel 0 v setPos i i
 virtual Panel 1 v getPos o o
 virtual Panel 2 v setSize i i
@@ -589,7 +671,6 @@ virtual Image 23 v doPaint p
 virtual Bitmap 24 v setRGBA i i b b b b
 virtual ImagePanel 127 v setImage p
 virtual Label 127 v setImage p
-virtual Label 128 v setText s
 virtual Label 129 v setText_Len i s
 virtual Label 130 v setFont_Font p
 virtual Label 131 v setFont_Scheme i
