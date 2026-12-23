@@ -120,3 +120,12 @@ CASES.append(dict(orig=0x03F0A0, new='COM_ParseLine', args=parse_args, orig_regs
 def _waiting(r, u):
     s = Strs(u); return [s.add(r.choice(['', '  \n x', ' \t y', 'a', '   ', '\x01\x02', ' \x7f ', '\n']))]
 CASES.append(dict(orig=0x03F110, new='COM_TokenWaiting', args=_waiting, orig_regs={'eax': 0}, ret='eax', n=200))
+# ---- COM_InitArgv
+ARGS = ['cs', '-safe', '-game', 'cstrike', '', '+map', 'de_dust', 'x' * 120, '-safer', '-saf']
+def _initargv(r, u):
+    s = Strs(u); n = r.choice([0, 1, 2, 3, 5, 8, 99, 100, 102])
+    av = SCRATCH + 0x24000
+    for i in range(n): wr(u, av + 4 * i, 'I', s.add(r.choice(ARGS) if n < 20 else r.choice(['a', '-safe', 'bb'])))
+    u.mem_write(0x748540, b'\x77' * 0x100); u.mem_write(0x431810, b'\x77' * 0x1B0)
+    return [av, n]
+CASES.append(dict(orig=0x03F1B0, new='COM_InitArgv', args=_initargv, orig_regs={'eax': 0}, out=[(0x748540, 0x100, 'bytes'), (0x431810, 0x1B0, 'bytes'), (0x748528, 4, 'bytes'), (0x7482E4, 4, 'bytes')], n=300))

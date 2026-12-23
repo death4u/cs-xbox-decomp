@@ -148,4 +148,10 @@ int isalnum(int c);
 char *eng_COM_Parse(char *data);                           /* 03EF80 (eax = data): COM_Parse (the game DLL has its own, 149F10) */
 char *COM_ParseLine(char *data);                           /* 03F0A0 (eax = data) */
 int COM_TokenWaiting(char *buffer);                        /* 03F110 (eax = buffer) */
+/* the command line */
+GLOBAL(char, com_cmdline[256]);                            /* 748540 */
+GLOBAL(char *, largv[100 + 7 + 1]);                        /* 431810 */
+GLOBAL(char *, argvdummy);                                 /* 3720B0: " " */
+GLOBAL(char *, safeargvs[7]);                              /* 3720B4: -nolan -nosound -nocdaudio -nojoy -nomouse -dibonly ... */
+void COM_InitArgv(char **argv, int argc);                  /* 03F1B0 (eax = argv) */
 #endif

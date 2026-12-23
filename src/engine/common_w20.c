@@ -455,3 +455,31 @@ int COM_TokenWaiting(char *buffer)
         if (!isspace(*p) || isalnum(*p)) return 1;
     return 0;
 }
+
+/* 03F1B0: COM_InitArgv (eax = argv: com_cmdline, com_argc/com_argv; -safe appends the safe-mode switches) */
+void COM_InitArgv(char **argv, int argc)
+{
+    int i, j = 0, n = 0, safe = 0;
+    while (j < argc && n < 0xFF) {
+        for (i = 0; argv[j][i]; i++) {
+            com_cmdline[n++] = argv[j][i];
+            if (n >= 0xFF) goto done;
+        }
+        if (n >= 0xFF) break;
+        com_cmdline[n++] = ' ';
+        if (++j >= 100) break;
+    }
+done:
+    com_cmdline[n] = 0;
+    for (com_argc = 0; com_argc < argc && com_argc < 100; com_argc++) {
+        const char *a = argv[com_argc], *b = "-safe";
+        largv[com_argc] = argv[com_argc];
+        while (*a == *b && *a) a++, b++;
+        if (*a == *b) safe = 1;
+    }
+    com_argv = largv;
+    if (safe) {
+        for (i = 0; i < 7; i++) largv[com_argc++] = safeargvs[i];
+    }
+    largv[com_argc] = argvdummy;
+}

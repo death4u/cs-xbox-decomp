@@ -13,3 +13,7 @@ msg_string = 0x4319D0;
 msg_stringline = 0x430010;
 s_com_token_unget = 0x5518F4;
 com_ignorecolons = 0x5518F0;
+com_cmdline = 0x748540;
+largv = 0x431810;
+argvdummy = 0x3720B0;
+safeargvs = 0x3720B4;
