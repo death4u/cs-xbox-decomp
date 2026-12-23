@@ -156,7 +156,7 @@ GLOBAL(double, sv_time);                                   /* 5EF7D0 */
 GLOBAL(w8_sizebuf_t, sv_reliable_datagram);                /* 62C3E4 */
 GLOBAL(char *, pr_strings);                                /* 3791EC */
 GLOBAL(char, cl_levelname[40]);                            /* 778A34 */
-GLOBAL(w8_cvar_t, pausable);                               /* 377E30 */
+GLOBAL(w8_cvar_t, pausable);                               /* 377E24 */
 GLOBAL(int, sv_num_edicts);                                /* 62B418 */
 GLOBAL(w26_edict_t *, sv_edicts);                          /* 62B420 */
 typedef struct w26_model_s {       /* model_t (model_w10.h) */

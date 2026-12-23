@@ -71,17 +71,17 @@ CASES.append(dict(orig=0x05F200, new='FindPassableSpace', args=_passable, orig_r
 # ---- kill / pause
 RD = SCRATCH + 0x4A000
 def _pause(r, u):
-    s = Strs(u); st = W8Stubs(u); st.add(0x03CB30, ['ebx']).add(0x05C460, ['s0$', 's1$'])
+    s = Strs(u); st = W8Stubs(u); st.add(0x03CB30, ['ebx']); printf_stub(st, u, 0x05C460, also=[sym('SV_BroadcastPrintf')])
     st.add(fake(0), ['s0'])
     client(r, u); edict(r, u)
     wr(u, 0x3791EC, 'I', s.add('names:') - 0x40); wr(u, ED + 0x250, 'i', 0x40 + 6 * r.choice([0, 0, 1]))
     wr(u, ED + 0x1E0, 'f', r.choice([0.0, -1.0, 1.0, 100.0, -0.0]))
     wr(u, 0x5EF1E4, 'I', fake(0)); wr(u, 0x5EF7D0, 'd', r.uniform(0, 1000)); wr(u, 0x63B000, 'f', -1.0)
-    wr(u, 0x748648, 'i', r.choice([0, 1, 0, 0])); wr(u, 0x377E30 + 12, 'f', r.choice([0.0, 1.0, 1.0]))
+    wr(u, 0x748648, 'i', r.choice([0, 1, 0, 0])); wr(u, 0x377E30, 'f', r.choice([0.0, 1.0, 1.0]))
     wr(u, 0x5EF7C4, 'i', r.choice([0, 1])); u.mem_write(0x778A34, r.choice([b'\0', b'de_dust']))
     wr(u, 0x62C3E4, 'IHHIii', 0, 0, 0, RD, 0x100, r.choice([0, 7])); u.mem_write(RD, b'\0' * 0x100)
     return []
-PAUSE = CLOUT + [(0x5EF7C4, 4, 'bytes'), (0x63B000, 4, 'bytes'), (0x62C3E4, 0x14, 'bytes'), (RD, 0x100, 'bytes'), logout(8)]
+PAUSE = CLOUT + [(0x5EF7C4, 4, 'bytes'), (0x63B000, 4, 'bytes'), (0x62C3E4, 0x14, 'bytes'), (RD, 0x100, 'bytes'), logout(8), PBUF_OUT]
 for a, n in ((0x063B20, 'Host_Kill_f'), (0x063B80, 'Host_TogglePause_f'), (0x063C30, 'Host_Pause_f'), (0x063CA0, 'Host_Unpause_f')):
     CASES.append(dict(orig=a, new=n, args=_pause, out=PAUSE, n=80))
 # ---- the viewthing commands
