@@ -983,3 +983,314 @@
 0122F0 StdLogicError_Construct p r ecx:p:self s:p:message
 23048F CxxThrowException v r s:p:object s:p:throwInfo
 181360 NavAreaVector_ResizeWith v r edi:p:self ecx:i:count s:i:v0 s:i:v1 s:i:v2 s:i:v3 s:i:v4 s:i:v5 s:i:v6 s:i:v7 s:i:v8 s:i:v9 s:i:v10 s:i:v11 s:i:v12 s:i:v13 s:i:v14 s:i:v15 s:i:v16 s:i:v17 s:i:v18 s:i:v19 s:i:v20 s:i:v21 s:i:v22 s:i:v23 s:i:v24 s:i:v25 s:i:v26 s:i:v27 s:i:v28 s:i:v29 s:i:v30 s:i:v31 s:i:v32 s:i:v33 s:i:v34 s:i:v35 s:i:v36 s:i:v37 s:i:v38 s:i:v39 s:i:v40 s:i:v41 s:i:v42 s:i:v43 s:i:v44 s:i:v45 s:i:v46 s:i:v47 s:i:v48 s:i:v49 s:i:v50 s:i:v51 s:i:v52 s:i:v53 s:i:v54 s:i:v55 s:i:v56 s:i:v57 s:i:v58 s:i:v59 s:i:v60 s:i:v61 s:i:v62 s:i:v63 s:i:v64 s:i:v65 s:i:v66 s:i:v67 s:i:v68 s:i:v69 s:i:v70 s:i:v71 s:i:v72 s:i:v73 s:i:v74 s:i:v75 s:i:v76 s:i:v77 s:i:v78 s:i:v79 s:i:v80 s:i:v81 s:i:v82 s:i:v83 s:i:v84 s:i:v85 s:i:v86 s:i:v87 s:i:v88 s:i:v89 s:i:v90 s:i:v91 s:i:v92 s:i:v93 s:i:v94 s:i:v95 s:i:v96 s:i:v97 s:i:v98 s:i:v99 s:i:v100 s:i:v101 s:i:v102 s:i:v103 s:i:v104 s:i:v105 s:i:v106 s:i:v107 s:i:v108 s:i:v109 s:i:v110 s:i:v111 s:i:v112 s:i:v113 s:i:v114 s:i:v115 s:i:v116 s:i:v117 s:i:v118 s:i:v119 s:i:v120 s:i:v121 s:i:v122 s:i:v123 s:i:v124 s:i:v125 s:i:v126 s:i:v127 s:i:v128 s:i:v129 s:i:v130 s:i:v131 s:i:v132 s:i:v133 s:i:v134 s:i:v135 s:i:v136 s:i:v137 s:i:v138 s:i:v139 s:i:v140 s:i:v141
+# --- the Xbox menus
+0C9EE0 UI_ParseError v c s:s:format ...
+0C9E60 UI_FatalError v c s:s:format ...
+0C91D0 CopyString p c eax:s:text
+0CDBC0 UI_SkipSpace v c
+0CDC00 UI_ParseName v c s:o:name
+0CDC70 UI_ParseQuotedString v c ebx:o:text
+0CD9A0 UI_LoadFile p c ecx:s:file
+0CDB40 UI_StripComments v c eax:p:text
+0C9D10 UI_LoadTexture i c eax:s:name
+0BA690 UI_LocalizeText p c s:s:text
+0BA870 UI_LocalizeWide p c s:o:w0 s:o:w1 s:o:w2 s:o:w3 s:o:w4 s:o:w5 s:o:w6
+0C9C20 UI_LocalizeString p c esi:p:result eax:p:text
+0C9C70 WString_ToString p c esi:p:result s:p:text
+0CDD40 UIDialog_AddBackgroundImage v c esi:p:self s:s:text
+0CDDD0 UIDialog_AddBackgroundText v c esi:p:self s:s:layout s:s:text
+0CDEB0 UIDialog_AddStatusBox v c esi:p:self s:s:text
+0CF890 UIDialog_ParseProfileList v c ecx:p:self
+0D0580 UIDialog_AddEditBox v c edi:p:self s:s:layout ecx:s:text
+0D3410 UIDialog_AddSelectBox v c s:p:self edx:i:index ecx:s:text
+0D3520 UIDialog_AddKeyboard v c esi:p:self s:s:text
+0D4460 UIPiece_AddHighlightText v c esi:p:self s:p:dialog s:s:layout s:s:text
+0D44F0 UIDialog_AddHighlightText v c esi:p:self s:s:layout s:s:text
+0D4590 UIDialog_AddCachedImage v c esi:p:self s:s:text
+0D4620 UIPiece_SetBackgroundImage v c esi:p:self s:p:dialog edi:s:text
+0D46B0 UIDialog_SetDoubleAttribute v c ecx:p:self s:s:name ebx:s:layout eax:s:text
+0D4740 UIDialog_SetAttribute v c ebx:p:self ecx:s:name eax:s:text
+0D4FD0 UICell_ParseListItem v c ecx:s:word s:p:dialog s:p:cell
+0D51A0 UICell_ParseList v c ebx:p:cell edi:p:dialog
+0D52B0 UIRow_ParseElement v c edx:p:dialog ecx:s:word s:p:row
+0D55C0 UITable_ParseLayoutElement v c edx:p:table ecx:s:word
+0D5CE0 UI_ParseJustifyElement b c s:s:word s:p:justify
+0D5D70 UI_ParsePointElement b c ecx:s:word s:s:name esi:p:point
+0D5E10 UI_ParseColorElement b c ecx:s:word s:s:name esi:p:color
+0D5EB0 UI_ParseIntElement b c ecx:s:word s:p:value s:s:name
+0D5F30 UI_ParseFloatElement b c ecx:s:word s:p:value s:s:name
+0D5FB0 UI_ParseImageElement b c ecx:s:word s:s:name esi:p:box
+0D6060 UITable_ParseRow v c s:p:table edi:p:dialog s:b:header
+0D6220 UITable_ParseLayout v c edi:p:table ebx:p:dialog
+0D6330 UITable_ParseElement v c eax:p:table ecx:p:dialog esi:s:word
+0D63B0 UITable_ParseBlock v c s:p:dialog s:p:table
+0D64D0 UIDialog_ParseTable v c s:p:self s:b:active
+0D6630 UIDialog_ParseRowTable v c s:p:self s:p:row
+0D6750 UIDialog_ParseAttribute v c ecx:p:self s:s:name
+0D6880 UIPiece_ParseDoubleAttribute v c ecx:p:self s:p:dialog edi:s:name
+0D6920 UIPiece_SetAttribute v c s:p:self edx:p:dialog ecx:s:name eax:s:text
+0D6AB0 UIImage_Copy v c eax:p:self ecx:p:from
+0D6AE0 UIPiece_ParseAttribute v c s:p:dialog s:p:self ebx:s:name
+0D6C30 UIPiece_ParseBlock v c s:p:dialog s:p:self
+0D6DF0 UIDialog_ParsePiece v c s:p:self eax:s:name
+0D6E80 UIDialog_ParseBlock v c edi:p:self
+0D70B0 UI_ParseScreen v c
+0D7160 UI_ParseScreens v c eax:s:text
+0D71B0 UI_LoadScreens v c ecx:s:file
+0D7AF0 UIPiece_Delete v c esi:p:self
+0D7B90 UIDialog_Delete v c edi:p:self
+0D7F80 UIText_Destroy v c esi:p:self
+0DA360 UIPoint_Parse p r esi:p:point s:s:text
+0DA390 UIPoint_Add p c eax:p:sum ecx:p:a edx:p:b
+0DA3C0 UIColor_Parse p r esi:p:color s:s:text
+0DA3F0 UIImage_Construct p r ebx:p:self s:s:text
+0DA4F0 UIImageBox_ConstructDefault p c esi:p:self
+0DA540 UIImageBox_Construct p r s:p:self s:s:text
+0DA6E0 UIText_Construct p r s:p:self s:s:layout s:s:text
+0DA830 UIPiece_Construct p c eax:p:self
+0DABE0 UIDialog_Construct p c eax:p:self
+0DA1C0 WStringVector_CopyBackward p c edi:p:first eax:p:last ecx:p:destEnd
+0D9B80 WStringVector_PushBack v c eax:p:self ecx:p:value
+0DBF80 UICell_Construct p r s:p:self
+0D5550 UICell_Destroy v c esi:p:self
+0DC010 UICell_ConstructLabel p r s:p:self ecx:p:label s:f:f0 s:f:f1 s:f:f2 s:f:f3 s:f:b0 s:f:b1 s:f:b2 s:f:b3 s:b:localize
+0DC190 UICell_AddChoice v r edi:p:self s:p:label s:p:value s:b:isDefault s:b:localize
+0DC2B0 UIRow_Construct p c eax:p:self
+0DC2D0 UIRow_Destroy v c eax:p:self
+0DC2E0 UIRow_AddCell v r s:p:self s:p:cell
+0DC380 UICell_CopyConstruct p r s:p:self s:p:from
+0DC440 UIRow_AddLabel p r edx:p:self ecx:p:foreground s:p:label s:p:background
+0DC540 UIRow_AddText p r edx:p:self ecx:p:foreground s:p:text s:p:background
+0DC640 UIRow_SetForeground v c esi:p:self ecx:p:color
+0DC680 UIRow_SetBackground v c esi:p:self ecx:p:color
+0DC6C0 UITable_Clear v c esi:p:self
+0DC6E0 UITable_Construct p r s:p:self ecx:p:frame s:p:name
+0DC8F0 UITable_UpdateInner v c eax:p:self
+0DC950 UITable_GetVisibleRows v r esi:p:self s:i:fontHeight s:f:scale edi:o:last s:o:count
+0DC9B0 UITable_AddColumnWidth v r eax:p:self s:f:width
+0DCA10 UITable_AddColumnMargin v r eax:p:self s:f:margin
+0DCA70 UITable_AddColumnJustify v r eax:p:self s:i:justify
+0DCAD0 UITable_NextChoice v c ecx:p:self eax:i:row
+0DCB60 UITable_PreviousChoice v c ecx:p:self eax:i:row
+0DCBE0 UITable_ResetChoices v c edx:p:self
+0DD4D0 UICellVector_Destroy v c ebx:p:self
+0DD0C0 UICellVector_Assign p r s:p:self s:p:from
+0DD2F0 UIRowVector_PushBack v c esi:p:self ecx:p:row
+0DA1F0 WString_Free v c esi:p:self
+0DA100 WStringVector_DestroyRange v c eax:p:first ebx:p:last
+0DA180 WStringVector_CopyInto p r s:p:first s:p:last edx:p:dest
+0DA1A0 WStringVector_Fill v c eax:p:first esi:p:last edi:p:value
+0DA220 WStringVector_UninitializedFillN v c s:p:dest edx:i:count ecx:p:value
+0DA2C0 WStringVector_UninitializedCopy p c ecx:p:first s:p:last s:p:dest
+0D9C90 WStringVector_Insert p r edi:p:self s:p:result s:p:pos s:p:value
+0D9D00 WStringVector_InsertN v r s:p:self s:p:pos s:i:count ecx:p:value
+0DCEB0 WStringVector_CopyConstruct p r s:p:self ecx:p:from
+0DE120 WStringVector_Assign p r eax:p:self s:p:from
+0DE460 WStringVector_Destroy v c esi:p:self
+0DE710 WStringVector_Copy p c eax:p:first edi:p:last ecx:p:dest
+0DE770 WStringVector_UninitializedCopyConst p c s:p:first s:p:last s:p:dest
+0D9760 VecStr_Size i c ecx:p:self
+0DD570 VecStr_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+0DE4E0 VecStr_Ufill v c s:p:dest ecx:i:count s:p:value
+0DE940 VecStr_Ucopy p c ecx:p:first s:p:last s:p:dest
+0DE740 MStr_CopyRange p c eax:p:first ebx:p:last ecx:p:dest
+0DA140 MStr_DestroyRange v c eax:p:first edi:p:last
+0DD3C0 VecStr_Buy b c esi:p:self eax:i:count
+0DCF70 VecStr_CopyConstruct p r s:p:self ecx:p:from
+0DDFA0 CStringVector_CopyInto p r s:p:first s:p:last edx:p:dest
+0DE4A0 CStringVector_Destroy v c esi:p:self
+0DD350 CStringVector_Insert p r edi:p:self s:p:result s:p:pos s:p:value
+0DD030 CStringVector_PushBack v r eax:p:self s:p:value
+0DE2C0 CStringVector_Assign p r eax:p:self s:p:from
+0D9790 UICellVector_Size i c ecx:p:self
+0DD250 UICellVector_PushBack v r eax:p:self s:p:value
+0DD400 UICellVector_Insert p r edi:p:self s:p:result s:p:pos s:p:value
+0DD4B0 UICellVector_DestroyRange v c eax:p:first edi:p:last
+0DD8B0 UICellVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+0DDEB0 UICellVector_CopyConstruct p r s:p:self ecx:p:from
+0DDF70 UICellVector_Copy p c eax:p:first ebx:p:last ecx:p:dest
+0DE010 UICellVector_Fill v c ecx:p:first ebx:p:last eax:p:value
+0DE030 UICellVector_CopyBackward p c ebx:p:first eax:p:last ecx:p:destEnd
+0DE580 UICellVector_UninitializedFillN v c s:p:dest ecx:i:count s:p:value
+0DE8B0 UICellVector_UninitializedCopy p c ecx:p:first s:p:last s:p:dest
+0DEA90 UICellVector_UninitializedCopyConst p c s:p:first s:p:last s:p:dest
+0DE0A0 UICell_Assign p c esi:p:self edi:p:from
+0DD520 UIRowVector_Destroy v c ebx:p:self
+0DDBF0 UIRowVector_DestroyRange v c eax:p:first edi:p:last
+0DDC10 UIRowVector_InsertN v r s:p:self s:p:pos s:i:count ecx:p:value
+0DE060 UIRowVector_Fill v c eax:p:first s:p:last edi:p:value
+0DE610 UIRowVector_UninitializedFillN v c s:p:dest edx:i:count ecx:p:value
+0DE6C0 UIRowVector_CopyBackward p c ebx:p:first ecx:p:last eax:p:destEnd
+0DE9E0 UIRowVector_UninitializedCopy p c ecx:p:first s:p:last s:p:dest
+012C30 MStr_AssignSub p r ecx:p:self s:p:from s:i:position s:i:count
+014930 MStr_AppendSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
+018560 MStr_AppendPtr p c edx:p:self ecx:s:text eax:i:length
+0DCC20 UITable_RunCommands v r s:p:self
+0DCD40 UITable_CollectValues p r ecx:p:self s:i:column s:b:all
+0B96A0 Font_GetTextExtent i r s:p:font eax:p:text s:p:width s:p:height s:i:firstLineOnly
+0B9B20 Font_DrawText v r ecx:p:font s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
+0DEBC0 UI_DrawText v r ebx:p:text edi:p:font s:f:x s:f:y s:f:red s:f:green s:f:blue s:f:alpha s:f:scaleX s:f:scaleY s:i:flags s:f:maxWidth
+0CD310 UI_DrawFrame v c eax:v:color s:f:left s:f:top s:f:right s:f:bottom
+0CC1C0 UI_DrawImage v c edi:p:image esi:v:color ecx:p:topLeft s:p:bottomRight
+0CB8B0 UI_NormalizeAngle v c ecx:p:angle
+0CE1C0 UIProfileList_MoveUp v c eax:p:self
+0CE1F0 UIProfileList_MoveDown v c eax:p:self
+0BBA30 WString_ConstructText p c esi:p:self edi:p:text
+0BBA90 WString_Substring p r ecx:p:self eax:p:result s:i:position s:i:count
+0BC6E0 WString_Grow b r eax:p:self edi:i:count s:b:trim
+0BC0C0 WString_AppendChars p r esi:p:self s:i:count s:h:character
+0BC7C0 WString_Reallocate v r s:p:self eax:i:size s:i:oldLength
+0BC370 WStr_Erase p r esi:p:self s:i:position eax:i:count
+0D9C10 WStr_Compare i r ecx:p:self edi:i:position eax:i:count s:p:text s:i:length
+0DA040 WString_ConstructRange v r s:p:self s:p:first s:p:last s:i:unused
+0D97C0 WString_InsertChars p r esi:p:self eax:i:position s:i:count s:h:character
+0D96C0 WString_InsertAt p r eax:p:self s:p:result s:p:where s:h:character
+0D9710 WString_EraseAt p r eax:p:self s:p:result s:p:where
+0D96A0 WString_AssignText p r s:p:self esi:p:text
+0D98D0 WString_Append p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0D9A30 WString_Concat p c esi:p:result ecx:p:first s:p:second
+0D9AD0 WString_ConcatText p c esi:p:result ecx:p:first s:p:second
+019760 Profile_ListNames i c ecx:p:names s:i:max
+0D02A0 UIDialog_ProfileListInput v c edi:p:dialog
+0D0440 UIEditBox_Construct p c eax:p:self
+0D04A0 UIEditBox_InsertChar b r esi:p:self s:h:character
+0D0510 UIEditBox_Backspace b c esi:p:self
+0D07E0 UIDialog_ResetEditBox v c s:p:dialog
+0D0C20 UIDialog_DrawEditBox v c s:p:dialog
+0D0F60 UIKeyboard_Construct p c eax:p:self
+0D1040 UIKeyboard_MoveUp v c eax:p:self
+0D1120 UIKeyboard_MoveDown v c eax:p:self
+0D1200 UIKeyboard_MoveLeft v c eax:p:self
+0D1280 UIKeyboard_MoveRight v c eax:p:self
+0D12F0 UIKeyboard_Press b c ecx:p:self
+0D1310 UIKeyboard_UpdateKeys v c ecx:p:self
+0D17A0 UIKeyboard_SetLowerCase v c eax:p:self
+0D1D50 UIKeyboard_SetUpperCase v c eax:p:self
+0D2300 UIKeyboard_SetSymbols v c eax:p:self
+0D28B0 UIKeyboard_SetAccentsLowerCase v c eax:p:self
+0D2E60 UIKeyboard_SetAccentsUpperCase v c eax:p:self
+0D1370 UIKeyboard_Done b c ecx:p:self
+0D13A0 UIKeyboard_ToggleShift b c ecx:p:self
+0D13D0 UIKeyboard_ToggleCapsLock b c ecx:p:self
+0D1400 UIKeyboard_ShowLetters b c ecx:p:self
+0D14D0 UIKeyboard_ShowSymbols b c ecx:p:self
+0D15A0 UIKeyboard_ShowAccents b c ecx:p:self
+0D1670 UIKeyboard_TypeSpace b c ecx:p:self
+0D16C0 UIKeyboard_TypeKey b c ecx:p:self
+0D1720 UIKeyboard_Backspace b c ecx:p:self
+0D1740 UIKeyboard_CursorLeft b c ecx:p:self
+0D1770 UIKeyboard_CursorRight b c ecx:p:self
+0D36B0 UIDialog_ResetKeyboard v c s:p:dialog
+0D3AC0 UIDialog_DrawKeyboard v c s:p:dialog
+0D40F0 UIDialog_KeyboardInput v c edi:p:dialog
+0D9560 UI_DrawPassCodeBox v c s:b:isNext s:b:isEntered s:f:left s:f:top
+0D9650 UI_DrawPassCode v c
+0AE5E0 LanguageMap_Get p c edx:p:self ecx:o:language
+0B9180 CXBFont_Construct p r s:p:self
+0B9420 CXBFont_Create i c ecx:p:self eax:s:path ebx:i:unused
+0C41D0 UI_LoadScreenResources v c s:s:name
+0C4770 UI_FreeScreenResources v c edx:s:name
+0C4C20 ExportPrecacheList_Find p r edi:p:self s:s:name
+0C9AB0 UI_StartClock v c
+0C9BE0 UI_ClearTextures v c
+0C9FC0 UI_PauseGame b c s:b:pause
+0CA0B0 UI_CloseAll v c
+0CA190 UI_PushScreen v c eax:p:screen
+0CA2A0 UI_SwapScreen v c eax:p:screen
+0CA770 UI_ScreenOpened v c
+0CA830 UI_OpenBuyMenu v c
+0CA8F0 UI_ShowMainMenu v c
+0CACD0 UI_CloseScreen v c s:s:button
+0CC260 UI_CanBuy b c edx:p:item
+0CD6F0 UI_DelayCommand v c edi:s:command
+0CE220 UIProfileList_LoadSelected b c eax:p:self edx:p:profile
+0CE300 UIProfileList_DeleteSelected b c esi:p:self
+0F4340 LiveAware_Restart v c eax:p:self
+0F4190 LiveAware_Start v r esi:p:self s:i:mode s:i:unused
+0F36B0 LiveAware_GetStatusText v r eax:p:title s:p:message
+104B60 SoundSystem_ShowSoundtracks v r s:p:self
+106D30 SoundSystem_SetVolume v r ecx:p:self s:i:category s:b:volume
+0191F0 Profile_LoadData i c ebx:p:profile
+019480 Profile_Save i c ebx:p:profile
+019950 Profile_MakeCurrent v c
+019820 Profile_LoadCurrent i c
+0196D0 Profile_Delete i c s:p:profile
+03ED90 MSG_WriteString v c ecx:p:buffer edi:s:text
+2001DE GetFileAttributesExA i r s:s:name s:i:level s:o:data
+200EA0 GetDiskFreeSpaceExA i r s:s:root s:o:available s:i:total s:i:free
+2024B3 XFindFirstContent p r s:s:root s:i:type s:o:data
+202603 XFindNextContent i r s:p:find s:o:data
+1FFA91 XFindFirstSaveGame p r s:s:root s:o:data
+1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:o:path s:i:pathSize
+1FFBE2 XFindClose i r s:p:find
+201D12 XLaunchNewImageA i r s:s:image s:p:launchData
+20738C XNetGetEthernetLinkStatus i r
+1FFCB5 lstrcpynW p r s:o:to s:o:from s:i:size
+1FFC38 lstrcmpW i r s:o:a s:o:b
+201F56 lstrcmpiA i r s:s:a s:s:b
+0D7450 xbui_f v c
+0D74E0 UI_GetLanguageName p c esi:p:result
+0D7520 LiveAware_f v c
+0D7550 InGame_Root_Simulate_f v c
+0D7220 UI_FindOpenDialog p c edi:s:name
+0D7260 UI_JoinTeam v c ecx:i:team
+0D72A0 UI_OpenScreen v c ecx:s:name s:b:swap
+0D7710 XboxUI_Init v c
+0D7FB0 UI_FreeScreens v c
+0D7FE0 UI_Restart v c
+0D8040 UI_PlayBuyFailure v c
+0D8060 UI_Buy v c ecx:s:name
+0D8180 XUICmd_Buy v c
+0D81D0 XUICmd_Exit v c
+0D81E0 XUICmd_Debug v c
+0D81F0 XUICmd_BuyMenu v c
+0D8200 XUICmd_CanBuy v c
+0D8250 XUICmd_MainMenu v c
+0D8260 XUICmd_DelayedCommand v c
+0D8360 UITable_MoveSelection b c s:i:delta
+0D8480 XUICmd_TableMoveUp v c
+0D8490 XUICmd_TableMoveDown v c
+0D84A0 XUICmd_TableIncreaseValue v c
+0D84C0 XUICmd_TableDecreaseValue v c
+0D84E0 UITable_PlayVolume v c eax:p:self
+0D8630 XUICmd_SoundTableIncreaseValue v c
+0D8660 XUICmd_SoundTableDecreaseValue v c
+0D8690 XUICmd_TableIncreaseFontSize v c
+0D86B0 XUICmd_TableDecreaseFontSize v c
+0D86F0 XUICmd_TableToggleRowDisable v c
+0D8720 XUICmd_TableToggleRowHighlight v c
+0D8750 XUICmd_SetAppearance v c
+0D87B0 XUICmd_EnterPassCode v c
+0D87E0 XUICmd_RowSelect v c
+0D8810 UI_LaunchDashboard v c s:i:blocks
+0D88A0 XUICmd_DashboardFree1Block v c
+0D88B0 XUICmd_DashboardFree2Blocks v c
+0D88C0 XUICmd_DashboardFree3Blocks v c
+0D88D0 XUICmd_DashboardFree4Blocks v c
+0D88E0 XUICmd_InitialLoadPlayerProfile v c
+0D8B50 XUICmd_InitialCreateDefaultPlayerProfile v c
+0D8BA0 UI_IsNotBlank b c ecx:p:text
+0D8BD0 XUICmd_CreatePlayerProfile v c
+0D8D50 XUICmd_CreatePlayerProfile2 v c
+0D8E70 XUICmd_RenamePlayerProfile v c
+0D9060 XUICmd_RenamePlayerProfile2 v c
+0D91C0 XUICmd_ChangePlayerProfile v c
+0D9210 XUICmd_CancelChangePlayerProfile v c
+0D9230 XUICmd_DeletePlayerProfileRequested v c
+0D9260 XUICmd_CreatePlayerProfileRequested v c
+0D9290 XUICmd_RenamePlayerProfileRequested v c
+0D92C0 XUICmd_DeletePlayerProfile v c
+0D93B0 XUICmd_List v c
+0D9410 XUICmd_Stack v c
+0D9440 XUICmd_Open v c
+0D9490 XUICmd_SilentOpen v c
+0D94B0 XUICmd_Swap v c
+0D9500 XUICmd_Back v c
+0D9550 XUICmd_Restart v c
+0DA890 UIDialog_LoadImages v r s:p:self
+0DAD40 UI_StorePlayerData v c
+0DB6D0 UICell_FindValue i c edx:p:self ecx:i:number
+0DB770 UI_FetchPlayerData v c
+0DBE70 UI_SendShowHints v c
+0DEB20 UIFont_ConstructNamed p r s:p:self s:s:name s:s:size
+0DEC60 UI_FindBuyItem p c ebx:s:name

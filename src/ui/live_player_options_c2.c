@@ -6,11 +6,11 @@
 static inline void LiveOptions_ShowFriendRequest(UIDialog *dialog, int sent)
 {
     if (sent) {
-        dialog->list->items[1].flags |= UIITEM_DISABLED;
-        dialog->list->items[2].flags &= ~UIITEM_DISABLED;
+        dialog->table->rows.begin[1].flags |= UIROW_DISABLED;
+        dialog->table->rows.begin[2].flags &= ~UIROW_DISABLED;
     } else {
-        dialog->list->items[1].flags &= ~UIITEM_DISABLED;
-        dialog->list->items[2].flags |= UIITEM_DISABLED;
+        dialog->table->rows.begin[1].flags &= ~UIROW_DISABLED;
+        dialog->table->rows.begin[2].flags |= UIROW_DISABLED;
     }
 }
 static inline UIDialog *LiveOptions_FindDialog(void) { return UI_FindDialog(LiveUI_Name(g_bSessionHost ? LIVEUI_HOST_OPTIONS : LIVEUI_PLAYER_OPTIONS)); }
@@ -45,7 +45,7 @@ void PlayerOptions_CancelRequest(void)
     dialog = LiveOptions_FindDialog();
     if (!dialog) return;
     LiveOptions_ShowFriendRequest(dialog, FALSE);
-    dialog->list->selection = 1;
+    dialog->table->selection = 1;
 }
 
 /* a command for the server about the picked player */
@@ -86,10 +86,10 @@ void Feedback_Startup(void)
     UIDialog *dialog = UI_FindDialog(LiveUI_Name(LIVEUI_FEEDBACK));
     if (!dialog) return;
     WString_Set(&dialog->title->text, UI_Localize(g_LivePlayerName));
-    if (dialog->list) {
-        dialog->list->items[0].flags |= UIITEM_DISABLED | UIITEM_HIDDEN;      /* the captions */
-        dialog->list->items[3].flags |= UIITEM_DISABLED;
-        dialog->list->items[4].flags |= UIITEM_DISABLED | UIITEM_HIDDEN;
+    if (dialog->table) {
+        dialog->table->rows.begin[0].flags |= UIROW_DISABLED | UIROW_HIDDEN;      /* the captions */
+        dialog->table->rows.begin[3].flags |= UIROW_DISABLED;
+        dialog->table->rows.begin[4].flags |= UIROW_DISABLED | UIROW_HIDDEN;
     }
 }
 
@@ -100,7 +100,7 @@ void Feedback_Pick(int type, int confirmDialog)
     int item;
     g_LiveFeedbackType = type;
     feedback = UI_FindDialog(LiveUI_Name(LIVEUI_FEEDBACK));
-    if (!feedback || !feedback->list) return;
+    if (!feedback || !feedback->table) return;
     confirm = UI_FindDialog(LiveUI_Name(confirmDialog));
     if (!confirm) return;
     WString_Set(&confirm->title->text, UI_Localize(g_LivePlayerName));
@@ -113,7 +113,7 @@ void Feedback_Pick(int type, int confirmDialog)
     case FEEDBACK_NEG_GAMEPLAY: item = 8; break;
     case FEEDBACK_NEG_HARASSMENT: item = 9; break;
     }
-    WString_Copy(&confirm->message->text, feedback->list->items[item].label->text);
+    WString_Copy(&confirm->message->text, feedback->table->rows.begin[item].cells.begin->labels.begin);
 }
 
 /* 1005C0: Feedback_GreatSession */
