@@ -13,7 +13,7 @@ void COM_ClearCustomizationList(customization_t *pHead, int bCleanDecals); /* 03
 void CL_CheckGameDirectory(const char *gamedir); /* 02E3A0 (esi) */
 int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap); /* 02E440 */
 int CL_CheckCRCs(void);                   /* 02CE20 */
-void NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
+int NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
 void CL_SignonReply(void);                /* 029F20 */
 void Draw_DecalSetName(int decal, const char *name); /* 0430C0 (eax = decal, ecx = name) */
 void CL_ParseBaseline(void);              /* 02EF00 */
