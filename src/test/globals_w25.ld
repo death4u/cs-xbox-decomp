@@ -62,3 +62,6 @@ PROVIDE(cl_funcs_CL_IsThirdPerson = 0x7D6CDC);
 w25o_V_FadeAlpha = 0x0B6630;
 PROVIDE(cl_sf = 0x74A244);
 PROVIDE(r_viewlighting = 0x6E7B00);
+PROVIDE(shadedots = 0x3771C8);
+PROVIDE(r_aliasshadelight = 0x6E7FBC);
+PROVIDE(lastposenum = 0x6E88A0);

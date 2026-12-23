@@ -35,3 +35,19 @@ def _sprite(r, u):
     vec(u, 0x6E7FD0, *[rf(r) for _ in range(3)]); vec(u, 0x6E8770, *[rf(r) for _ in range(3)])
     return [ENT]
 CASES = [dict(orig=0x04C570, new='R_DrawSpriteModel', args=_sprite, out=[(HIST, 4, 'bytes'), (0x69DFA0, 4, 'bytes'), (0x377630, 4, 'bytes'), logout(0x30)], n=1500)]
+HDR, DOTS = SCRATCH + 0x4000, SCRATCH + 0x3000
+def _aliasframe(r, u):
+    s = Stubs(u); qgl(s, u, ['glBegin', 'glTexCoord2f', 'glColor3f', 'glVertex3f', 'glEnd'])
+    wr(u, DOTS, '256f', *[rf(r, 0, 2) for _ in range(256)]); wr(u, 0x3771C8, 'I', DOTS); wr(u, 0x6E7FBC, 'f', rf(r, 0, 200))
+    nposes, nverts = 3, 20
+    wr(u, HDR + 0x58, 'iii', nverts, 0x100, 0x400)
+    u.mem_write(HDR + 0x100, bytes(r.randrange(256) for _ in range(nposes * nverts * 4)))
+    cmds = []; left = nverts
+    while left > 2 and r.random() < 0.8:
+        n = r.randrange(1, min(left, 6) + 1); left -= n
+        cmds.append(n * r.choice([1, -1]))
+        for _ in range(n): cmds += [rf(r, 0, 1), rf(r, 0, 1)]
+    cmds.append(0)
+    for i, c in enumerate(cmds): wr(u, HDR + 0x400 + 4 * i, 'f' if isinstance(c, float) else 'i', c)
+    return [HDR, r.randrange(nposes)]
+CASES += [dict(orig=0x04CB00, new='GL_DrawAliasFrame', args=_aliasframe, orig_regs={'eax': 0, 'ecx': 1}, out=[(0x6E88A0, 4, 'bytes'), logout(0x60)], n=800)]

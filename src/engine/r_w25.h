@@ -129,6 +129,16 @@ enum { kRenderTransColor = 1, kRenderTransTexture, kRenderGlow, kRenderTransAlph
 #define GL_ALPHA 0x1906
 #define GL_REPLACE_F 7681.0f
 
+/* alias models (Quake .mdl; the Xbox CS draws none, the code is still there) */
+typedef struct { byte v[3]; byte lightnormalindex; } trivertx_t;
+GLOBAL(float *, shadedots);                 /* 3771C8: r_avertexnormal_dots row for the yaw */
+GLOBAL(float, r_aliasshadelight);                /* 6E7FBC: shadelight (gl_rmain.c's float) */
+GLOBAL(int, lastposenum);                   /* 6E88A0 */
+#define GL_TRIANGLE_STRIP 5
+#define ALIAS_POSEVERTS 0x58                /* aliashdr_t offsets */
+#define ALIAS_POSEDATA 0x5C
+#define ALIAS_COMMANDS 0x60
+
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
 void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range: D3D device's view x projection, inverted, into 553160) */
@@ -167,6 +177,7 @@ void R_SetupGL(void);
 void R_RenderScene(void);
 void R_RenderView(void);
 void R_PolyBlend(void);
+void GL_DrawAliasFrame(byte *paliashdr, int posenum);
 
 /* GL_SelectTexture and GL_DisableMultitexture as the renderer inlines them */
 static inline void GL_SelectTexture_inline(int target)

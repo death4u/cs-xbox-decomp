@@ -107,3 +107,35 @@ void R_DrawSpriteModel(cl_entity_t *e)
         qglEnable(GL_DEPTH_TEST);
     }
 }
+
+/* 04CB00: GL_DrawAliasFrame (eax = paliashdr, ecx = posenum): the alias model's triangle strips and fans, each vertex
+ * lit by its normal's dot product with the shade vector */
+void GL_DrawAliasFrame(byte *paliashdr, int posenum)
+{
+    trivertx_t *verts;
+    int *order, count;
+    float l;
+
+    lastposenum = posenum;
+    verts = (trivertx_t *)(paliashdr + *(int *)(paliashdr + ALIAS_POSEDATA)) + posenum * *(int *)(paliashdr + ALIAS_POSEVERTS);
+    order = (int *)(paliashdr + *(int *)(paliashdr + ALIAS_COMMANDS));
+    while ((count = *order++) != 0) {
+        /* get the vertex count and primitive type */
+        if (count < 0) {
+            count = -count;
+            qglBegin(GL_TRIANGLE_FAN);
+        } else
+            qglBegin(GL_TRIANGLE_STRIP);
+        do {
+            /* texture coordinates come from the draw list */
+            qglTexCoord2f(((float *)order)[0], ((float *)order)[1]);
+            order += 2;
+            /* normals and vertexes come from the frame list */
+            l = shadedots[verts->lightnormalindex] * r_aliasshadelight;
+            qglColor3f(l, l, l);
+            qglVertex3f(verts->v[0], verts->v[1], verts->v[2]);
+            verts++;
+        } while (--count);
+        qglEnd();
+    }
+}
