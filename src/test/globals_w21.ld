@@ -20,3 +20,7 @@ w21o_COM_FileSize = 0x03F500;
 w21o_strstr = 0x22BE70;
 w21o_strchr = 0x22C8A0;
 w21o_strrchr = 0x22CC30;
+g_pfnHook3785E8 = 0x3785E8;
+cls_dl_doneregistering = 0x785590;
+cls_dl_custom = 0x785610;
+w21o_strncpy = 0x22CA40;

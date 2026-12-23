@@ -324,3 +324,102 @@ void CL_PrecacheBSPModels(const char *pfilename)
         }
     }
 }
+
+/* 02D290: CL_GetMapBaseName - the map's name without directories or extension (empty before connecting), copied
+ * to dest (strncpy: size bytes); returns dest */
+char *CL_GetMapBaseName(char *dest, int size)
+{
+    char buf[260];
+    char *s, *p;
+    g_pfnHook3785E8();
+    Q_snprintf(buf, sizeof(buf), "%s", cls_state >= 3 ? cl_levelname : "");
+    for (s = buf; *s; s++)
+        if (*s == '\\')
+            *s = '/';
+    p = buf;
+    do {
+        s = p;
+        if (*p == '/')
+            s = p + 1;
+        p = strstr(s, "/");
+    } while (p);
+    p = strstr(s, ".");
+    if (p)
+        *p = 0;
+    strncpy(dest, s, size);
+    return dest;
+}
+
+/* 02D490: CL_AddToResourceList - links the resource in before the list's head */
+void CL_AddToResourceList(resource_t *p, resource_t *list)
+{
+    if (p->pPrev || p->pNext) {
+        Con_Printf("Resource already linked\n");
+        return;
+    }
+    if (!list->pPrev || !list->pNext) {
+        Sys_Error("Resource list corrupted.\n");
+        return;
+    }
+    p->pPrev = list->pPrev;
+    list->pPrev->pNext = p;
+    list->pPrev = p;
+    p->pNext = list;
+}
+
+/* 02D500: CL_RemoveFromResourceList */
+void CL_RemoveFromResourceList(resource_t *p)
+{
+    if (!p->pPrev || !p->pNext)
+        Sys_Error("Mislinked resource in CL_RemoveFromResourceList");
+    if (p->pNext == p || p->pPrev == p)
+        Sys_Error("Attempt to free last entry in list.");
+    p->pPrev->pNext = p->pNext;
+    p->pNext->pPrev = p->pPrev;
+    p->pPrev = 0;
+    p->pNext = 0;
+}
+
+/* 02DE70: CL_PlayerHasCustomization - the player's customization of that resource type, if any */
+customization_t *CL_PlayerHasCustomization(int playernum, int type)
+{
+    customization_t *pList;
+    for (pList = cl_playerinfo[playernum].customdata.pNext; pList; pList = pList->pNext)
+        if (pList->resource.type == type)
+            return pList;
+    return 0;
+}
+
+/* 02E230: CL_RequestMissingResources - moves the next needed resource that is not missing to the list on hand;
+ * when none are left, downloading is over */
+int CL_RequestMissingResources(void)
+{
+    resource_t *p;
+    if (cls_dl_doneregistering || (!cls_dl_custom && cls_state != 4))
+        return 0;
+    p = cl_resourcesneeded.pNext;
+    if (p == &cl_resourcesneeded) {
+        cls_dl_custom = 0;
+        cls_dl_doneregistering = 1;
+        return 0;
+    }
+    if (p->ucFlags & RES_WASMISSING)
+        return 0;
+    CL_RemoveFromResourceList(p);
+    CL_AddToResourceList(p, &cl_resourcesonhand);
+    return 1;
+}
+
+/* 02E2A0: CL_FreeEntities - frees the entity array and the buffer at 551EF4 */
+void CL_FreeEntities(void)
+{
+    if (cl_entities) {
+        free(cl_entities);
+        cl_entities = 0;
+    }
+    if (cl_551EF4) {
+        free(cl_551EF4);
+        cl_551EF4 = 0;
+    }
+    cl_551EF0 = 0;
+}

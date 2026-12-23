@@ -113,4 +113,12 @@ int CL_IsSafeFileToDownload(const char *filename);
 GLOBAL(int, cl_77F7C0);                   /* 77F7C0: -1 when CL_CheckCRCs runs without a local server */
 int CL_CheckCRCs(void);
 void CL_PrecacheBSPModels(const char *pfilename);
+GLOBAL(voidfn_t, g_pfnHook3785E8);        /* 3785E8: an empty hook CL_GetMapBaseName calls first */
+char *strncpy(char *d, const char *s, size_t n);
+char *CL_GetMapBaseName(char *dest, int size);
+customization_t *CL_PlayerHasCustomization(int playernum, int type);
+GLOBAL(int, cls_dl_doneregistering);      /* 785590 */
+GLOBAL(int, cls_dl_custom);               /* 785610 */
+int CL_RequestMissingResources(void);
+void CL_FreeEntities(void);
 #endif

@@ -144,3 +144,45 @@ CASES += [
     dict(orig=0x02CE20, new='CL_CheckCRCs', args=_fresh(crcs), ret='eax', out=[(0x526AE8, 256, 'bytes'), (0x37A5B8, 4, 'bytes'), (0x77F7C0, 4, 'bytes')], n=50),
     dict(orig=0x02CED0, new='CL_PrecacheBSPModels', args=_fresh(bspmodels), orig_regs={'eax': 0}, out=PRINTOUT + [(0x772228, 0x800, 'bytes')], n=300),
 ]
+def mapname(r, u):
+    u.mem_write(0x7812E0, I(r.choice([1, 3, 5])))
+    u.mem_write(0x778A34, r.choice([b'maps/de_dust.bsp', b'maps\\cs_office.bsp', b'de_aztec', b'/a/b/c.d.e', b'a/', b'', b'x.y']) + b'\0')
+    return [SCRATCH + 0x200, r.choice([0, 4, 40])]
+def reslist(r, u, n=None):
+    """two rings (749D44 on hand, 749DCC needed) of resources at RES"""
+    for head, base in ((0x749D44, RES), (0x749DCC, RES + 0x1000)):
+        k = r.randrange(0, 4) if n is None else n
+        nodes = [base + 0x90 * i for i in range(k)]; ring = [head] + nodes
+        for i, a in enumerate(nodes): u.mem_write(a + 0x4C, bytes([r.randrange(4)]))
+        for i, a in enumerate(ring): u.mem_write(a + 0x80, I(ring[(i + 1) % len(ring)], ring[i - 1]))
+RESOUT = [(RES, 0x400, 'bytes'), (RES + 0x1000, 0x400, 'bytes'), (0x749D44, 0x110, 'bytes')]
+def addres(r, u):
+    patch_printf(u, 0x040790, 0x0AC090); reslist(r, u)
+    p = RES + 0x800
+    u.mem_write(p + 0x80, I(r.choice([0, 0, 0x111]), r.choice([0, 0, 0x222])))
+    if r.random() < 0.1: u.mem_write(0x749D44 + 0x80, I(0, 0))
+    return [p, r.choice([0x749D44, 0x749DCC])]
+def remres(r, u):
+    patch_printf(u, 0x040790, 0x0AC090); reslist(r, u, r.randrange(1, 4))
+    return [r.choice([RES, RES + 0x1000, RES + 0x90])] if r.random() < 0.95 else [0x749D44]
+def hascust(r, u):
+    for pl in range(17):
+        n = r.randrange(0, 4); base = SCRATCH + 0x2000 + pl * 0x400
+        u.mem_write(0x7791F0 + 0x24C * pl + 0x234, I(base if n else 0))
+        for i in range(n): u.mem_write(base + 0xA8 * i + 0x44, I(r.randrange(4))); u.mem_write(base + 0xA8 * i + 0xA0, I(base + 0xA8 * (i + 1) if i + 1 < n else 0))
+    return [r.randrange(17), r.randrange(5)]
+def reqmissing(r, u):
+    patch_printf(u, 0x040790, 0x0AC090); reslist(r, u)
+    u.mem_write(0x785590, I(r.choice([0, 0, 1]))); u.mem_write(0x785610, I(r.choice([0, 1]))); u.mem_write(0x7812E0, I(r.choice([4, 4, 3])))
+    return []
+def freeents(r, u):
+    patch_heap(u); u.mem_write(0x551890, I(r.choice([0, 0x1111]))); u.mem_write(0x551EF4, I(r.choice([0, 0x2222]))); u.mem_write(0x551EF0, I(5))
+    return []
+CASES += [
+    dict(orig=0x02D290, new='CL_GetMapBaseName', args=_fresh(mapname), orig_regs={'edi': 0}, ret='eax', out=[(SCRATCH + 0x200, 64, 'bytes')], n=100),
+    dict(orig=0x02D490, new='CL_AddToResourceList', args=_fresh(addres), orig_regs={'eax': 0, 'ecx': 1}, out=PRINTOUT + RESOUT + [(RES + 0x800, 0x90, 'bytes')], n=200),
+    dict(orig=0x02D500, new='CL_RemoveFromResourceList', args=_fresh(remres), orig_regs={'esi': 0}, out=PRINTOUT + RESOUT, n=200),
+    dict(orig=0x02DE70, new='CL_PlayerHasCustomization', args=_fresh(hascust), orig_regs={'eax': 0, 'ecx': 1}, ret='eax', n=200),
+    dict(orig=0x02E230, new='CL_RequestMissingResources', args=_fresh(reqmissing), ret='eax', out=PRINTOUT + RESOUT + [(0x785590, 4, 'bytes'), (0x785610, 4, 'bytes')], n=200),
+    dict(orig=0x02E2A0, new='CL_FreeEntities', args=_fresh(freeents), out=[(0x551890, 4, 'bytes'), (0x551EF0, 8, 'bytes'), (0x0C00B000, 16, 'bytes'), (0x0C00BFFC, 4, 'bytes')], n=20),
+]
