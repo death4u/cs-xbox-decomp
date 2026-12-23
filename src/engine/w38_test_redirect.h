@@ -5,15 +5,21 @@
 #undef HPAK_GetDataPointer
 #undef HPAK_List_f
 #undef HPAK_RemoveLump
+#undef HPAK_Remove_f
 #undef HPAK_ResourceForHash
 #undef HPAK_ResourceForIndex
 #undef HPAK_SameHash_w38
+#undef HPAK_TypeName_w38
+#undef HPAK_Validate_f
+#undef MD5Init
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w38o_Mem_ZeroMalloc
 #undef HPAK_FindResource
 #define HPAK_FindResource w38o_HPAK_FindResource
 #undef COM_FileBase
 #define COM_FileBase w38o_COM_FileBase
+#undef Q_atoi
+#define Q_atoi w38o_Q_atoi
 #undef HPAK_FlushHostQueue
 #define HPAK_FlushHostQueue w38o_HPAK_FlushHostQueue
 #undef Cmd_Argv

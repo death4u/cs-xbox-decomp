@@ -313,6 +313,20 @@ int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *
     return bFound;
 }
 
+/* the resource type names of HPAK_List_f / HPAK_Validate_f (a switch of sprintf's) */
+static void HPAK_TypeName_w38(char *type, int t)
+{
+    switch (t) {
+    case 0: sprintf(type, "sound"); break;
+    case 1: sprintf(type, "skin"); break;
+    case 2: sprintf(type, "model"); break;
+    case 3: sprintf(type, "decal"); break;
+    case 4: sprintf(type, "generic"); break;
+    case 5: sprintf(type, "event"); break;
+    default: sprintf(type, "?"); break;
+    }
+}
+
 /* 05A880: HPAK_List_f - "hpklist <pak>": the directory of a hash pak */
 void HPAK_List_f(void)
 {
@@ -359,15 +373,7 @@ void HPAK_List_f(void)
     for (i = 0; i < directory.nEntries; i++) {
         entry = &directory.p_rgEntries[i];
         COM_FileBase(entry->resource.szFileName, szFileName);
-        switch (entry->resource.type) {
-        case 0: sprintf(type, "sound"); break;
-        case 1: sprintf(type, "skin"); break;
-        case 2: sprintf(type, "model"); break;
-        case 3: sprintf(type, "decal"); break;
-        case 4: sprintf(type, "generic"); break;
-        case 5: sprintf(type, "event"); break;
-        default: sprintf(type, "?"); break;
-        }
+        HPAK_TypeName_w38(type, entry->resource.type);
         Con_Printf("%i: %10s %.2fK %s\n  :  %s\n", i + 1, type,
                    (double)((xreal)entry->resource.nDownloadSize * (1.0f / 1024)), szFileName,
                    MD5_Print(entry->resource.rgucMD5_hash));
@@ -452,4 +458,114 @@ void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData,
     FS34_Seek(fp, 0, 0);
     FS34_Write(&hash_pack_header, sizeof hash_pack_header, fp);
     FS34_Close(fp);
+}
+
+/* 05AFB0: HPAK_Remove_f - "hpkremove <hpk> <index>" */
+void HPAK_Remove_f(void)
+{
+    w34_resource_t resource;
+    const char *pakname;
+    int index;
+
+    if (cmd_source != 1)
+        return;
+    HPAK_FlushHostQueue();
+    if (Cmd_Argc_w38() != 3) {
+        Con_Printf("Usage:  hpkremove <hpk> <index>\n");
+        return;
+    }
+    index = Q_atoi(Cmd_Argv_w38(2));
+    pakname = Cmd_Argv_w38(1);
+    if (HPAK_ResourceForIndex(index, pakname, &resource)) {
+        HPAK_RemoveLump(Cmd_Argv(1), &resource);
+    } else {
+        pakname = Cmd_Argv(1);
+        index = Q_atoi(Cmd_Argv(2));
+        Con_Printf("Could not locate resource %i in %s\n", index, pakname);
+    }
+}
+
+/* 05B0F0: HPAK_Validate_f - "hpkval <hpk>": lists the lumps and checks their MD5 hashes */
+void HPAK_Validate_f(void)
+{
+    char name[256], szFileName[256], type[32];
+    w34_hpakheader_t header;
+    w34_hpakdir_t directory;
+    w34_hpakentry_t *entry;
+    w20_FileHandle_t fp;
+    w34_md5ctx_t ctx;
+    byte md5[16];
+    byte *pData;
+    int i, nDataSize;
+
+    if (cmd_source != 1)
+        return;
+    HPAK_FlushHostQueue();
+    if (Cmd_Argc_w38() != 2) {
+        Con_Printf("Usage:  hpkval hpkname\n");
+        return;
+    }
+    Q_snprintf(name, sizeof name, "%s", Cmd_Argv_w38(1));
+    COM_DefaultExtension(name, ".hpk");
+    Con_Printf("Validating %s.\n", name);
+    fp = FS34_Open(name, "rb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return;
+    }
+    FS34_Read(&header, sizeof header, fp);
+    if (HPAK_BadStamp_w38(header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", name);
+        FS34_Close(fp);
+        return;
+    }
+    if (header.version != 1) {
+        Con_Printf("hpkval:  version mismatch\n");
+        FS34_Close(fp);
+        return;
+    }
+    FS34_Seek(fp, header.nDirectoryOffset, 0);
+    FS34_Read(&directory.nEntries, 4, fp);
+    if (directory.nEntries < 1 || directory.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", directory.nEntries);
+        FS34_Close(fp);
+        return;
+    }
+    Con_Printf("# of Entries:  %i\n", directory.nEntries);
+    Con_Printf("# Type Size FileName : MD5 Hash\n");
+    directory.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * directory.nEntries);
+    FS34_Read(directory.p_rgEntries, sizeof(w34_hpakentry_t) * directory.nEntries, fp);
+    for (i = 0; i < directory.nEntries; i++) {
+        entry = &directory.p_rgEntries[i];
+        COM_FileBase(entry->resource.szFileName, szFileName);
+        HPAK_TypeName_w38(type, entry->resource.type);
+        Con_Printf("%i: %10s %.2fK %s:  ", i + 1, type,
+                   (double)((xreal)entry->resource.nDownloadSize * (1.0f / 1024)), szFileName);
+        nDataSize = entry->nFileLength;
+        if (nDataSize < 1 || nDataSize >= 0x20000) {
+            Con_Printf("Unable to MD5 hash data, size invalid:  %i\n", nDataSize);
+            continue;
+        }
+        pData = malloc(nDataSize + 1);
+        Q_memset(pData, 0, nDataSize);
+        FS34_Seek(fp, entry->nOffset, 0);
+        FS34_Read(pData, nDataSize, fp);
+        Q_memset(&ctx, 0, sizeof ctx);
+        MD5Init(&ctx);
+        MD5Update(&ctx, pData, nDataSize);
+        MD5Final(md5, &ctx);
+        if (HPAK_SameHash_w38(entry->resource.rgucMD5_hash, md5)) {
+            Con_Printf(" OK\n");
+        } else {
+            Con_Printf(" MISMATCHED\n");
+            Con_Printf("--------------------\n");
+            Con_Printf(" File  :  %s\n", MD5_Print(entry->resource.rgucMD5_hash));
+            Con_Printf(" Actual:  %s\n", MD5_Print(md5));
+            Con_Printf("--------------------\n");
+        }
+        if (pData)
+            free(pData);
+    }
+    FS34_Close(fp);
+    free(directory.p_rgEntries);
 }

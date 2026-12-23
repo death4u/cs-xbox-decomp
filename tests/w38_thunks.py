@@ -11,6 +11,7 @@ T = [
     ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
     ('HPAK_FindResource', 0x059490, ['eax', 'edx', 's'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
+    ('Q_atoi', 0x03DC80, ['edx'], False),
 ]
 # plain cdecl originals
 C = [

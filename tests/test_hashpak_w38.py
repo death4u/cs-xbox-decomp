@@ -17,6 +17,7 @@ def hpk(r, hashes, ver=1, stamp=b'HPAK'):
     for h in hashes:
         d = rb(r, r.choice([0, 8, 40])); off = 12 + len(lumps); lumps += d
         res = rb(r, 0x88); res = res[:0x4D] + h + res[0x5D:]
+        res = (b'lump%d' % r.randrange(100)).ljust(8, b'\0') + res[8:]
         ents += res + struct.pack('<ii', r.choice([off] * 4 + [0, -5]), r.choice([len(d)] * 4 + [0, -1, 0x200000]))
     cnt = r.choice([n] * 8 + [-1, 0, 0x9000])
     return stamp + struct.pack('<ii', ver, 12 + len(lumps)) + lumps + struct.pack('<i', cnt) + ents
@@ -105,3 +106,28 @@ def _create(r, u):
     pd, pf = r.choice([(d, 0), (d, 0), (0, 0x201), (0, 0x201), (0, 0), (d, 0x201)])
     return [s.add(r.choice(['custom', 'a.hpk'])), res, pd, pf]
 CASES.append(dict(orig=0x05ABA0, new='HPAK_CreatePak', args=_create, out=[(0x6CE0F0, 12, 'bytes'), (0x551D74, 8, 'bytes'), WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _removef(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u)
+    st.add(0x0596E0); st.add(0x03F6F0, ['ebx', 'edi', 's0']); st.add(0x238F72, ['s0$']); st.add(0x22CBBB, ['s0$', 's1$'])
+    hashes = [rb(r, 16) for _ in range(r.choice([1, 2, 4]))]
+    hpk_setup(r, u, st, s, hashes)
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x4253E8, 'i', r.choice([3, 3, 3, 2]))
+    wr(u, 0x4251A8 + 4, 'II', s.add(r.choice(['custom'] * 4 + ['other'])), s.add(r.choice(['0', '1', '2', '3', '5', 'x'])))
+    wr(u, 0x6CE0F0, 'III', 0x11, 0x22, 0x33)
+    return []
+CASES.append(dict(orig=0x05AFB0, new='HPAK_Remove_f', args=_removef, out=[(0x6CE0F0, 12, 'bytes'), WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _validate(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u); st.add(0x0596E0)
+    n = r.choice([1, 2, 4]); lumps = b''; ents = b''
+    for k in range(n):
+        d = rb(r, r.choice([0, 8, 40, 300])); off = 12 + len(lumps); lumps += d
+        res = bytearray(rb(r, 0x88)); res[0:32] = (r.choice(['logo', 'a/b.wav', '']) + '\0').encode().ljust(32, b'\0')
+        res[0x40:0x44] = struct.pack('<i', r.choice([0, 1, 2, 3, 4, 5, 9])); res[0x48:0x4C] = struct.pack('<i', r.choice([0, 1000, len(d)]))
+        res[0x4D:0x5D] = hashlib.md5(d).digest() if r.random() < 0.6 else rb(r, 16)
+        ents += bytes(res) + struct.pack('<ii', off, r.choice([len(d)] * 5 + [0, -1, 0x20000]))
+    f = r.choice([b'HPAK'] * 8 + [b'HPAX']) + struct.pack('<ii', r.choice([1] * 8 + [2]), 12 + len(lumps)) + lumps + struct.pack('<i', r.choice([n] * 8 + [0, 0x9000])) + ents
+    FakeFS(st, u, files={'custom.hpk': f} if r.random() < 0.9 else {})
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x4253E8, 'i', r.choice([2, 2, 2, 3]))
+    wr(u, 0x4251A8 + 4, 'I', s.add('custom'))
+    return []
+CASES.append(dict(orig=0x05B0F0, new='HPAK_Validate_f', args=_validate, out=[HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))

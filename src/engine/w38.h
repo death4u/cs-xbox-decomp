@@ -35,6 +35,8 @@ static inline char *Cmd_Argv_w38(unsigned int arg)
     return arg < cmd_argc ? cmd_argv[arg] : cmd_null_string;
 }
 void COM_FileBase(const char *in, char *out);              /* 03EED0 (edi = in, ebx = out) */
+int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
+static inline unsigned int Cmd_Argc_w38(void) { g_pfnCmdArgcHook(); return cmd_argc; }   /* Cmd_Argc, inlined */
 /* originals declared by earlier headers, again under w38's test redirect */
 void HPAK_FlushHostQueue(void);                            /* 0596E0 */
 char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
@@ -43,6 +45,7 @@ int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pRe
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */
+void MD5Init(w34_md5ctx_t *ctx);                           /* 0411F0 (eax = ctx) */
 void MD5Update(w34_md5ctx_t *ctx, const byte *data, unsigned int len);   /* 041220 (eax = data) */
 void MD5Final(byte digest[16], w34_md5ctx_t *ctx);         /* 041320 (eax = digest, ebx = ctx) */
 char *MD5_Print(const byte *hash);                         /* 041E30 (ebx = hash) */
@@ -52,6 +55,8 @@ void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData,
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
 void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
 int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource);   /* 05A380 (ecx = index) */
+void HPAK_Validate_f(void);                                /* 05B0F0 */
+void HPAK_Remove_f(void);                                  /* 05AFB0 */
 void HPAK_List_f(void);                                    /* 05A880 */
 int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *pResourceEntry);
 #endif
