@@ -85,6 +85,24 @@ char *va(const char *fmt, ...);           /* 03F300 */
 GLOBAL(netadr_t, cls_netchan_remote_address); /* 7812EC */
 void CL_SendCvarValue(netadr_t *to, const char *name, const char *value);
 void CL_ParseCvarQuery(void);
+void NET_StringToAdr(const char *s, netadr_t *a); /* 06B7F0 (ecx = s) */
+void CL_StopPlayback(void);               /* 020C70 */
+void CL_Disconnect(void);                 /* 028F20 */
+void Q_memset(void *dest, int fill, int count);
+extern int cls_demoplayback;              /* 785458 */
+GLOBAL(netadr_t, cls_multicast_adr);      /* 785774 */
+GLOBAL(byte, cl_7492E0[256]);             /* 7492E0: cleared on a multicast connect */
+GLOBAL(byte, cl_749B20[256]);             /* 749B20: cleared on a multicast connect */
+GLOBAL(int, cls_7847C8);                  /* 7847C8 */
+GLOBAL(int, cls_7847CC);                  /* 7847CC */
+GLOBAL(int, g_551F9C);                    /* 551F9C */
+GLOBAL(char *, g_listenAddress);          /* 5518E0: the multicast address / commentator argument these commands use */
+GLOBAL(char, cls_userinfo[256]);          /* 785148 */
+const char *Info_ValueForKey(const char *s, const char *key); /* 065290 */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize); /* 065760 */
+void CL_ConnectMulticast(const char *address);
+void CL_Listen_f(void);
+void CL_Commentator_f(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

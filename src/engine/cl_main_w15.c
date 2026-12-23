@@ -246,3 +246,76 @@ void CL_ParseCvarQuery(void)
     else
         CL_SendCvarValue(&net_from, s, "unknown variable");
 }
+
+/* 027AE0: CL_ConnectMulticast (esi = address) - joins a multicast (class D) address: disconnects, then waits for the
+ * stream as if connecting */
+void CL_ConnectMulticast(const char *address)
+{
+    if (!address)
+        return;
+    NET_StringToAdr(address, &cls_multicast_adr);
+    cls_multicast_adr.type = 3;
+    if (cls_multicast_adr.ip[0] < 0xE0 || cls_multicast_adr.ip[0] > 0xEF) {
+        Con_Printf("%s is not a class D IP.\n", address);
+        return;
+    }
+    if (cls_demoplayback)
+        CL_StopPlayback();
+    CL_Disconnect();
+    Q_memset(cl_7492E0, 0, 256);
+    Q_memset(cl_749B20, 0, 256);
+    cls_7847C8 = 0;
+    g_551F9C = 0;
+    if (g_netThreaded[0] && g_netThreaded[1])
+        pRtlEnterCriticalSection(g_netCritSec);
+    NET_ClearLagData(g_netLagData);
+    if (g_netThreaded[0] && g_netThreaded[1])
+        pRtlLeaveCriticalSection(g_netCritSec);
+    cls_connect_time = realtime;
+    cls_signon = 0;
+    cl_validsequence = 0;
+    cls_demoplaystart = realtime;
+    cls_state = 2;
+    cls_demonum = -1;
+    cl_771220 = -1;
+    cls_demoplayframe = -1;
+}
+
+/* 027BF0: CL_Listen_f - "listen <IP>" */
+void CL_Listen_f(void)
+{
+    char *s;
+
+    if (Cmd_ArgcInline() < 2) {
+        Con_Printf("usage: listen <IP>\n");
+        return;
+    }
+    s = g_listenAddress;
+    if (s) {
+        cls_7847CC = 0;
+        CL_ConnectMulticast(s);
+    }
+}
+
+/* 027C30: CL_Commentator_f - "commentator [0|1]": the *hltv userinfo key (3 = commentator) */
+void CL_Commentator_f(void)
+{
+    const char *s;
+
+    if (Cmd_ArgcInline() < 2) {
+        s = Info_ValueForKey(cls_userinfo, "*hltv");
+        if (Q_strlenInline(s) && Q_atoi(s) == 3)
+            Con_Printf("HLTV commentator mode enabled.\n");
+        else
+            Con_Printf("HLTV commentator mode disabled.\n");
+        return;
+    }
+    switch (Q_atoi(g_listenAddress)) {
+    case 0:
+        Info_SetValueForStarKey(cls_userinfo, "*hltv", va("%i", 0), 256);
+        break;
+    case 1:
+        Info_SetValueForStarKey(cls_userinfo, "*hltv", va("%i", 3), 256);
+        break;
+    }
+}

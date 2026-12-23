@@ -119,3 +119,34 @@ CASES += [
     dict(orig=0x027870, new='CL_SendCvarValue', args=cvarval, orig_regs={'esi': 0, 'ecx': 1}, out=LOGOUT, n=50),
     dict(orig=0x027950, new='CL_ParseCvarQuery', args=cvarquery, out=LOGOUT, n=300),
 ]
+ADRS = SCRATCH + 0x5B00
+def mcast_state(r, u):
+    u.mem_write(0x785458, I(r.randrange(2))); u.mem_write(0x551E14, I(r.randrange(2), 0))
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 1000)))
+    u.mem_write(0x7492E0, b'\x55' * 256); u.mem_write(0x749B20, b'\x66' * 256)
+    patch_printf(u)
+    patch_reglog(u, 0x020C70, 0); patch_reglog(u, 0x028F20, 0); patch_reglog(u, 0x06BC20, 0, 'ebx')
+    s = r.choice(['224.1.2.3', '239.255.0.1:27015', '10.0.0.1', '240.0.0.0', '223.9.9.9'])
+    u.mem_write(ADRS, s.encode() + b'\0')
+MOUT = PRINTOUT + [(0x7847C0, 0x10, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785248, 12, 'bytes'), (0x784800, 4, 'bytes'), (0x74A05C, 4, 'bytes'), (0x771220, 4, 'bytes'),
+    (0x785774, 20, 'bytes'), (0x7492E0, 256, 'bytes'), (0x749B20, 256, 'bytes'), (0x551F9C, 4, 'bytes')]
+def mcast(r, u):
+    mcast_state(r, u)
+    return [r.choice([ADRS, ADRS, 0])]
+def listen(r, u):
+    mcast_state(r, u)
+    u.mem_write(0x5518E0, I(r.choice([ADRS, 0])))
+    set_args(u, r.choice([['listen'], ['listen', 'x']]))
+    return []
+def commentator(r, u):
+    u.mem_write(0x785148, r.choice([b'\\name\\bob\0', b'\\*hltv\\3\\name\\x\0', b'\\*hltv\\1\0', b'\\*hltv\\\0']) + bytes(30))
+    u.mem_write(ADRS, r.choice([b'0\0', b'1\0', b'2\0', b'x\0']))
+    u.mem_write(0x5518E0, I(ADRS))
+    set_args(u, r.choice([['commentator'], ['commentator', 'x']]))
+    patch_printf(u)
+    return []
+CASES += [
+    dict(orig=0x027AE0, new='CL_ConnectMulticast', args=mcast, orig_regs={'esi': 0}, out=MOUT, n=200),
+    dict(orig=0x027BF0, new='CL_Listen_f', args=listen, out=MOUT + [(0x7847CC, 4, 'bytes')], n=100),
+    dict(orig=0x027C30, new='CL_Commentator_f', args=commentator, out=PRINTOUT + [(0x785148, 256, 'bytes')], n=100),
+]
