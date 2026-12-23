@@ -1,6 +1,14 @@
 /* hashpak_w34.c - hashpak.c (agent w34): the hash paks (custom.hpk: the players' logos and sprays by MD5) */
 #include "w34.h"
 
+/* COM_FixSlashes, inlined: '/' -> '\\' */
+static void COM_FixSlashes_hpk_w34(char *pname)
+{
+    for (; *pname; pname++)
+        if (*pname == '/')
+            *pname = '\\';
+}
+
 /* 059490: HPAK_FindResource (eax = pDir, edx = hash) - the directory entry with the MD5 hash (copied out) */
 int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry)
 {
@@ -200,5 +208,36 @@ next:
         free(p->pakname);
         free(p->data);
         free(p);
+    }
+}
+
+/* 05BAB0: HPAK_CheckSize (ecx = pakname) - deletes the hash pak when it outgrew hpk_maxsize (MB) */
+void HPAK_CheckSize(const char *pakname)
+{
+    char fullname[256];
+    float maxSize, actualSize;
+    w20_FileHandle_t hfile;
+
+    if (hpk_maxsize.value == 0.0f || !pakname)
+        return;
+    if (hpk_maxsize.value < 0.0f) {
+        Con_Printf("hpk_maxsize < 0, setting to 0\n");
+        Cvar_DirectSet(&hpk_maxsize, "0");
+        return;
+    }
+    Q_snprintf(fullname, sizeof fullname, "%s", pakname);
+    COM_DefaultExtension(fullname, ".hpk");
+    COM_FixSlashes_hpk_w34(fullname);
+    maxSize = hpk_maxsize.value * 1000000.0f;
+    actualSize = 0.0f;
+    hfile = FS34_Open(fullname, "rb");
+    if (hfile) {
+        actualSize = (float)(unsigned int)FS34_Size(hfile);
+        FS34_Close(hfile);
+    }
+    if (actualSize >= maxSize) {
+        Con_Printf("Server: Size of %s > %f MB, deleting.\n", fullname, (double)hpk_maxsize.value);
+        Log_Printf("Server: Size of %s > %f MB, deleting.\n", fullname, (double)hpk_maxsize.value);
+        FS34_RemoveFile(fullname);
     }
 }

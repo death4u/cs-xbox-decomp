@@ -61,3 +61,12 @@ def _flush(r, u):
     wr(u, 0x6CE0F0, 'III', 0x11, 0x22, 0x33)
     return []
 CASES.append(dict(orig=0x0596E0, new='HPAK_FlushHostQueue', args=_flush, out=[(0x551D70, 4, 'bytes'), (0x6CE0F0, 12, 'bytes'), WBUF_OUT, PBUF_OUT, HEAP_OUT(0x2000), logout(0x40)], n=150))
+def _csize(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790, also=()); 
+    st.add(0x0AC190, ['s0$']); st.add(0x094090, ['s0$', 's1$']); st.add(0x041F90, ['s0', 's1$'])
+    wr(u, 0x3798DC, 'f', r.choice([0.0, -1.0, 0.001, 0.002, 4.0, float('nan')]))
+    files = {}
+    if r.random() < 0.8: files['custom.hpk'] = b'x' * r.choice([0, 1500, 2000, 5000])
+    FakeFS(st, u, files=files)
+    return [r.choice([0, s.add('custom'), s.add('custom'), s.add('custom.hpk')])]
+CASES.append(dict(orig=0x05BAB0, new='HPAK_CheckSize', args=_csize, orig_regs={'ecx': 0}, out=[PBUF_OUT, logout(0x10)], n=80))

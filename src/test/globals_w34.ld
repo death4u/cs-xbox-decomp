@@ -16,3 +16,4 @@ sv_skyvec_x = 0x379920;
 sv_skyvec_y = 0x379934;
 sv_skyvec_z = 0x379948;
 hash_pack_header = 0x6CE0F0;
+hpk_maxsize = 0x3798D0;

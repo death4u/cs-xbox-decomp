@@ -153,6 +153,8 @@ void COM_CopyFileChunk(w20_FileHandle_t dst, w20_FileHandle_t src, int nSize);  
 void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
 void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 05ABA0 */
 void HPAK_FlushHostQueue(void);                            /* 0596E0 */
+void HPAK_CheckSize(const char *pakname);                  /* 05BAB0 (ecx = pakname) */
+GLOBAL(w8_cvar_t, hpk_maxsize);                            /* 3798D0 */
 int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry);   /* 059490 (eax = pDir, edx = hash) */
 void HPAK_AddToQueue(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 059500 (eax = pakname) */
 
