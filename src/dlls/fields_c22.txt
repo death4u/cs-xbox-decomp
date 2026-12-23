@@ -325,3 +325,32 @@ class CCareerTaskManager
   0x24 CareerCharacterVector m_available
   0x34 CareerMapSetVector m_mapSets
 virtual CBotManager 5 v ServerCommand s
+
+# func_break.cpp (the constructor's m_xBC, m_x128, m_x12C are not used by anything found so far)
+class CBreakable : CBaseDelay
+  0x9C int m_Material
+  0xA0 int m_Explosion
+  0xA4 int m_idShard
+  0xA8 float m_angle
+  0xAC string_t m_iszGibModel
+  0xB0 string_t m_iszSpawnObject
+  0xB4 float m_flHealth
+  0xBC vec3_t m_xBC
+  0xC8 vec3_t m_vecHitNormal
+  0xD4 vec3_t m_vecHitPos
+  0xE0 vec3_t m_vecHitDir
+  0xEC vec3_t m_vecGlassNormal
+  0xF8 vec3_t m_vecGlassCorner1
+  0x104 vec3_t m_vecGlassCorner2
+  0x110 vec3_t m_vecShatterOffset
+  0x11C int m_x11C
+  0x120 int m_iGlassId
+  0x124 unsigned short m_usCreateGlass
+  0x128 int m_x128
+  0x12C float m_x12C
+  0x130 unsigned char m_bAllowed
+  0x131 unsigned char m_bBroken
+class CPushable : CBreakable
+  0x134 int m_lastSound
+  0x138 float m_maxSpeed
+  0x13C float m_soundTime

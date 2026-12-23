@@ -583,3 +583,40 @@ BB6A0 Str_ToWide p c ebx:s:str
 1278F0 Career_SaveCareer_f v c
 127960 Career_LoadCareer_f v c
 127A10 InstallCareerTaskManager v c
+# func_break.cpp
+14B9F0 UTIL_Ricochet v c esi:v:position s:f:scale
+14AC40 UTIL_EntitiesInBox i c s:o:pList s:i:listMax s:v:mins s:v:maxs s:i:flagMask
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+155E20 CBaseEntity_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+163390 CBreakable_KeyValue v r ecx:p:self s:p:pkvd
+163560 func_breakable v c s:p:pev
+163570 CBreakable_Save i r ecx:p:self s:p:save
+1635D0 CBreakable_Restore i r ecx:p:self s:p:restore
+163600 CBreakable_CBreakable v c eax:p:self
+163650 CBreakable_Spawn v r ecx:p:self
+1637B0 CBreakable_Restart v r ecx:p:self
+1638C0 CBreakable_MaterialSoundList p c edx:i:precacheMaterial ecx:p:soundCount
+163990 CBreakable_MaterialSoundRandom v c s:p:pEdict edx:i:soundMaterial s:f:volume
+1639F0 CBreakable_Precache v r ecx:p:self
+163C40 CBreakable_DamageSound v c eax:p:self
+163DE0 CBreakable_BreakTouch v r ecx:p:self s:p:pOther
+163FC0 CBreakable_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+164070 CBreakable_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+1641C0 CBreakable_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1643B0 CBreakable_ShatterGlass v c eax:p:self
+164630 CBreakable_CreateGlass v r eax:p:self s:f:dirx s:f:diry s:f:dirz
+164B40 CBreakable_Die v r ecx:p:self
+165230 ObjectCaps_ContinuousUse i r ecx:p:self
+165240 CPushable_Save i r ecx:p:self s:p:save
+165270 CPushable_Restore i r ecx:p:self s:p:restore
+1652C0 func_pushable v c s:p:pev
+1652D0 CPushable_Spawn v r ecx:p:self
+165400 CPushable_Precache v r ecx:p:self
+165450 CPushable_KeyValue v r ecx:p:self s:p:pkvd
+165650 CPushable_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1656C0 CPushable_Touch v r ecx:p:self s:p:pOther
+165700 CPushable_Move v r eax:p:self ecx:p:pOther s:i:push
+1658F0 CPushable_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+165910 GetClassPtr_CBreakable p c eax:p:pev
+165960 GetClassPtr_CPushable p c eax:p:pev
+1659B0 CPushable_CPushable v c eax:p:self
