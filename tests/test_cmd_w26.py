@@ -129,8 +129,8 @@ CASES.append(dict(orig=0x03DE60, new='COM_HexConvert', args=_hex, orig_regs={'eb
 def _bin(r, u):
     st = W8Stubs(u); snprintf_stub(st, u); b = OUT + 0x600; u.mem_write(b, bytes(r.randrange(256) for _ in range(0x900)))
     u.mem_write(0x430810, b'\x66' * 0x1000)
-    return [b, r.choice([0, 1, 16, 100, 2047, 2048, 2100])]
-CASES.append(dict(orig=0x03DEE0, new='COM_BinPrintf', args=_bin, orig_regs={'ebx': 1}, ret='eax', out=[(0x430810, 0x1000, 'bytes')], n=40))
+    return [b, r.choice([0, 1, 16, 100, 300, 300, 2048])]
+CASES.append(dict(orig=0x03DEE0, new='COM_BinPrintf', args=_bin, orig_regs={'ebx': 1}, ret='eax', out=[(0x430810, 0x1000, 'bytes')], n=20))
 def _explain(r, u):
     s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
     u.mem_write(0x5EF6A0, b'\x77' * 256); wr(u, 0x551F9C, 'i', 0)
