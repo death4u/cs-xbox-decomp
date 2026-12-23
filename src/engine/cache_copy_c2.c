@@ -58,7 +58,7 @@ void ExitThread(int code);
 typedef unsigned (*ThreadFunction)(void *parameter);
 void *CreateThread_xb(void *security, int stackSize, ThreadFunction start, void *parameter, int flags, unsigned *threadId);
 void XQueryDriveD(void);
-int CopyDirectory(const char *from, const char *to, int subdirectories, int overwrite);
+unsigned char CopyDirectory(const char *from, const char *to, int subdirectories, int overwrite);
 GLOBAL(const char *, g_bRebootToDash5522E8);    /* 5522E8: the main thread shows the "dirty disc" screen */
 #define g_pszDirtyDisc g_bRebootToDash5522E8
 void *memmove(void *to, const void *from, unsigned size);

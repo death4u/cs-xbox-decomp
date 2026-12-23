@@ -1095,7 +1095,7 @@
 201A4E CreateDirectoryA i r s:s:path s:p:security
 200BF2 ExitThread v r s:i:code
 2012E4 XQueryDriveD v c
-0BD770 CopyDirectory i c s:s:from s:s:to s:i:subdirectories s:i:overwrite
+0BD770 CopyDirectory b c s:s:from s:s:to s:i:subdirectories s:i:overwrite
 # movie_c2.c
 0C6BC0 Movie_Cleanup i c
 0C6CB0 Movie_GetNextPacket i r s:p:self s:p:packet s:p:size
