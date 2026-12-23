@@ -4,6 +4,11 @@
  * The game's copies of these (statically linked at 0x1FE800-0x240220) are not decompiled: decompiled code calls
  * these names instead (address -> name: docs/xapi_names.tsv). */
 #include <stdint.h>
+#ifdef DECOMP_TEST
+#define WINAPI __attribute__((stdcall))   /* the test image calls the originals */
+#else
+#define WINAPI
+#endif
 typedef void *HANDLE;
 typedef uint32_t DWORD;
 typedef int BOOL;
@@ -25,35 +30,41 @@ typedef int BOOL;
 /* path of an Xbox path on the Vita: D:\ -> the disc, T:\ U:\ Z:\ -> save / cache folders */
 const char *xapi_path(const char *xbox_path, char *out, unsigned cap);
 
-/* 1FF75E */ HANDLE CreateFileA(const char *name, DWORD access, DWORD share, void *sec, DWORD disposition, DWORD flags, HANDLE templ);
-/* 1FED71 */ BOOL ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
-/* 1FEE5E */ BOOL WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
-/* 1FF2F2 */ BOOL CloseHandle(HANDLE h);
-DWORD SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
-DWORD GetFileSize(HANDLE h, DWORD *hi);
-/* 200193 */ DWORD GetFileAttributesA(const char *name);
-BOOL CreateDirectoryA(const char *name, void *sec);
-BOOL DeleteFileA(const char *name);
+/* 1FE8E5 */ HANDLE WINAPI CreateFileA(const char *name, DWORD access, DWORD share, void *sec, DWORD disposition, DWORD flags, HANDLE templ);
+/* 1FED71 */ BOOL WINAPI ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
+/* 1FEE5E */ BOOL WINAPI WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
+/* 1FF2F2 */ BOOL WINAPI CloseHandle(HANDLE h);
+DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
+/* 1FF2B7 */ DWORD WINAPI GetFileSize(HANDLE h, DWORD *hi);
+/* 200193 */ DWORD WINAPI GetFileAttributesA(const char *name);
+BOOL WINAPI CreateDirectoryA(const char *name, void *sec);
+BOOL WINAPI DeleteFileA(const char *name);
 
-/* 200487 */ DWORD GetTickCount(void);
-/* 200AA0 */ DWORD SleepEx(DWORD ms, BOOL alertable);
-void Sleep(DWORD ms);
-BOOL QueryPerformanceCounter(int64_t *c);
-BOOL QueryPerformanceFrequency(int64_t *f);
+/* 200487 */ DWORD WINAPI GetTickCount(void);
+/* 200AA0 */ DWORD WINAPI SleepEx(DWORD ms, BOOL alertable);
+/* 200B04 */ void WINAPI Sleep(DWORD ms);
+BOOL WINAPI QueryPerformanceCounter(int64_t *c);
+BOOL WINAPI QueryPerformanceFrequency(int64_t *f);
 
 typedef struct { int32_t lock[8]; } CRITICAL_SECTION;   /* SceKernelLwMutexWork (32 bytes) */
-void InitializeCriticalSection(CRITICAL_SECTION *cs);
-void EnterCriticalSection(CRITICAL_SECTION *cs);
-void LeaveCriticalSection(CRITICAL_SECTION *cs);
-void DeleteCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI InitializeCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI EnterCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI LeaveCriticalSection(CRITICAL_SECTION *cs);
+void WINAPI DeleteCriticalSection(CRITICAL_SECTION *cs);
 
 typedef DWORD (*LPTHREAD_START_ROUTINE)(void *);
-HANDLE CreateThread(void *sec, DWORD stack, LPTHREAD_START_ROUTINE fn, void *arg, DWORD flags, DWORD *id);
-HANDLE CreateEventA(void *sec, BOOL manual, BOOL initial, const char *name);
-BOOL SetEvent(HANDLE e);
-BOOL ResetEvent(HANDLE e);
-DWORD WaitForSingleObject(HANDLE h, DWORD ms);
+HANDLE WINAPI CreateThread(void *sec, DWORD stack, LPTHREAD_START_ROUTINE fn, void *arg, DWORD flags, DWORD *id);
+/* 2009BD */ HANDLE WINAPI CreateEventA(void *sec, BOOL manual, BOOL initial, const char *name);
+/* 200A1E */ BOOL WINAPI SetEvent(HANDLE e);
+/* 200A3E */ BOOL WINAPI ResetEvent(HANDLE e);
+/* 200AF2 */ DWORD WINAPI WaitForSingleObject(HANDLE h, DWORD ms);
 
-/* 202F3A */ void XMemFree(void *p, DWORD attrs);
-void *XMemAlloc(DWORD size, DWORD attrs);
+/* overlapped reads (the game's SXWad reader double-buffers the disc with them) */
+typedef struct { DWORD Internal, InternalHigh, Offset, OffsetHigh; HANDLE hEvent; } OVERLAPPED;
+#define ERROR_IO_PENDING 997
+/* 2019E9 */ BOOL WINAPI GetOverlappedResult(HANDLE h, OVERLAPPED *ov, DWORD *got, BOOL wait);
+/* 20197C */ DWORD WINAPI GetLastError(void);
+
+/* 202F3A */ void WINAPI XMemFree(void *p, DWORD attrs);
+void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
 #endif
