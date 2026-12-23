@@ -9,7 +9,7 @@ int MSG_ReadLong(void);                   /* 03E9F0 */
 double Sys_FloatTime(void);               /* 0AC240 */
 void *memset(void *d, int c, size_t n);
 const char *Info_ValueForKey(const char *s, const char *key); /* 065290 */
-void COM_ClearCustomizationList(void *pHead, int bCleanDecals); /* 03D500 */
+void COM_ClearCustomizationList(customization_t *pHead, int bCleanDecals); /* 03D500 */
 
 /* the client's user messages (hlsdk UserMsg plus the client dll's hook), list at 5518AC */
 typedef void (*pfnUserMsgHook)(const char *name, int size, void *buf);
@@ -121,4 +121,10 @@ GLOBAL(int, cls_dl_doneregistering);      /* 785590 */
 GLOBAL(int, cls_dl_custom);               /* 785610 */
 int CL_RequestMissingResources(void);
 void CL_FreeEntities(void);
+/* cl_main leftovers */
+GLOBAL(int, cl_servercount);              /* 74A058 (c21's name; the address comes from globals_c21.ld) */
+void Netchan_CreateFragments(int server, void *chan, sizebuf_t *msg); /* 06AA90 (esi = chan) */
+void Netchan_FragSend(void *chan);        /* 06A880 (eax = chan) */
+#define clc_resourcelist 5
+void CL_SendResourceListBlock(void);
 #endif

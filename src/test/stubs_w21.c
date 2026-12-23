@@ -25,3 +25,14 @@ void w21_explain_log(int print, const char *fmt, unsigned a, unsigned b, unsigne
     w5_printf_log("|");
 }
 #endif
+#ifdef DECOMP_TEST
+/* Netchan_CreateFragments (06AA90, esi = chan): the message's name, size and bytes (up to 16) */
+typedef struct { const char *name; int flags; unsigned char *data; int maxsize, cursize; } w21_sb_t;
+__asm__(".globl w21_createfrag\nw21_createfrag:\n push %esi\n call w21_createfrag_c\n add $4, %esp\n ret\n");
+void w21_createfrag_c(void *chan, int ret, int server, w21_sb_t *msg)
+{
+    w5_printf_log("F%x,%d,%s,%x,%d,%d:", (unsigned)chan, server, msg->name, msg->flags, msg->maxsize, msg->cursize);
+    for (int i = 0; i < msg->cursize && i < 16; i++) w5_printf_log("%x.", msg->data[i]);
+    w5_printf_log("|");
+}
+#endif

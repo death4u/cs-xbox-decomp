@@ -8,6 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('MSG_ReadBuf', 0x03EA50, ['edx', 's'], False),
+    ('Netchan_CreateFragments', 0x06AA90, ['s', 'esi', 's'], False),
+    ('Netchan_FragSend', 0x06A880, ['eax'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('S_StartStaticSound', 0x1011C0, ['s', 's', 'ecx', 's', 's', 's', 's', 's'], False),
 ]

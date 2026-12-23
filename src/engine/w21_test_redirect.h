@@ -14,12 +14,17 @@
 #undef CL_PrecacheBSPModels
 #undef CL_RemoveFromResourceList
 #undef CL_RequestMissingResources
+#undef CL_SendResourceListBlock
 #undef CL_UpdateUserinfo
 #undef DispatchDirectUserMsg
 #undef DispatchUserMsg
 #undef HookServerMsg
 #undef MSG_ReadBuf
 #define MSG_ReadBuf w21o_MSG_ReadBuf
+#undef Netchan_CreateFragments
+#define Netchan_CreateFragments w21o_Netchan_CreateFragments
+#undef Netchan_FragSend
+#define Netchan_FragSend w21o_Netchan_FragSend
 #undef S_StartDynamicSound
 #define S_StartDynamicSound w21o_S_StartDynamicSound
 #undef S_StartStaticSound
