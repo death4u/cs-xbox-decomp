@@ -359,3 +359,82 @@ void Host_Changelevel2_f(void)
     sv_loadgame = 1;
     SV_ActivateServer(0);
 }
+
+/* 063530: Host_FullInfo_f - "fullinfo \\key\\value...": sets the whole info string (the client forwards only the first
+ * pair to the server) */
+void Host_FullInfo_f(void)
+{
+    char key[512], value[512];
+    const char *s;
+    char *o;
+    if (Cmd_Argc() != 2) {
+        Con_Printf("fullinfo <complete info string>\n");
+        return;
+    }
+    s = Cmd_Argv(1);
+    if (*s == '\\')
+        s++;
+    while (*s) {
+        o = key;
+        while (*s && *s != '\\')
+            *o++ = *s++;
+        *o = 0;
+        if (!*s) {
+            Con_Printf("MISSING VALUE\n");
+            return;
+        }
+        o = value;
+        s++;
+        while (*s && *s != '\\')
+            *o++ = *s++;
+        *o = 0;
+        if (*s)
+            s++;
+        if (cmd_source == 1) {
+            if (key[0] == '*')
+                Con_Printf("Can't set * keys\n");
+            else
+                Info_SetValueForStarKey(cls_userinfo, key, value, 256);
+            Cmd_ForwardToServerInternal(&cls_netchan_message);
+            return;
+        }
+        if (key[0] == '*')
+            Con_Printf("Can't set * keys\n");
+        else
+            Info_SetValueForStarKey(W32_HOST_CLIENT->userinfo, key, value, 256);
+        host_client->sendinfo = 1;
+    }
+}
+
+/* 063700: Host_SetInfo_f - "setinfo [<key> <value>]" */
+void Host_SetInfo_f(void)
+{
+    const char *key, *value;
+    if (Cmd_Argc() == 1) {
+        Info_Print(cls_userinfo);
+        return;
+    }
+    if (Cmd_Argc() != 3) {
+        Con_Printf("usage: setinfo [ <key> <value> ]\n");
+        return;
+    }
+    if (cmd_source == 1) {
+        value = Cmd_Argv(2);
+        key = Cmd_Argv(1);
+        if (*key == '*')
+            Con_Printf("Can't set * keys\n");
+        else
+            Info_SetValueForStarKey(cls_userinfo, key, value, 256);
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    value = Cmd_Argv(2);
+    key = Cmd_Argv(1);
+    if (*key == '*') {
+        Con_Printf("Can't set * keys\n");
+        host_client->sendinfo = 1;
+        return;
+    }
+    Info_SetValueForStarKey(W32_HOST_CLIENT->userinfo, key, value, 256);
+    host_client->sendinfo = 1;
+}

@@ -7,12 +7,14 @@
 #undef Host_ClearGameState_w32
 #undef Host_EndGame
 #undef Host_Error
+#undef Host_FullInfo_f
 #undef Host_Map
 #undef Host_Map_f
 #undef Host_Maps_f
 #undef Host_Reconnect_f
 #undef Host_Reload_f
 #undef Host_Restart_f
+#undef Host_SetInfo_f
 #undef Host_ShutdownServer
 #undef Host_Stats_f
 #undef Host_Status_Formatted_f
@@ -63,6 +65,8 @@
 #define Host_Load w32o_Host_Load
 #undef SaveExit
 #define SaveExit w32o_SaveExit
+#undef Info_Print
+#define Info_Print w32o_Info_Print
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString
@@ -115,6 +119,8 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef Info_SetValueForStarKey
+#define Info_SetValueForStarKey w32o_Info_SetValueForStarKey
 #undef SaveGamestate
 #define SaveGamestate w32o_SaveGamestate
 #undef SV_LoadEntities

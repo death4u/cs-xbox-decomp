@@ -20,6 +20,7 @@ w32o_Voice_GetCompressedData = 0x102440;
 w32o_SZ_GetSpace = 0x03ECE0;
 w32o_SV_GetFragmentSize = 0x098B20;
 w32o_Sys_FloatTime = 0x0AC240;
+w32o_Info_SetValueForStarKey = 0x065760;
 w32o_SaveGamestate = 0x061680;
 w32o_SV_LoadEntities = 0x0A0690;
 w32o_LoadAdjacentEntities = 0x062C30;

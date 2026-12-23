@@ -119,6 +119,11 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_FullInfo_f(void);                                /* 063530 */
+void Host_SetInfo_f(void);                                 /* 063700 */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);   /* 065760 */
+void Info_Print(const char *s);                            /* 0659E0 (ecx = s) */
+GLOBAL(char, cls_userinfo[0x100]);                         /* 785148 */
 /* Q_strncpy (03DB40) as the compiler inlines it: at most count chars; terminated only when there is room left */
 static inline void Q_strncpy_w32(char *dest, const char *src, int count)
 {

@@ -270,3 +270,15 @@ def _cl2(r, u):
     argv(u, s, ['changelevel2'] + [r.choice(['c1a1', 'q' * 80, '', 'landmark'])] * r.choice([0, 1, 2, 2, 3]))
     return []
 CASES.append(dict(orig=0x063290, new='Host_Changelevel2_f', args=_cl2, out=[PBUF_OUT, (0x5EF7A0, 4, 'bytes'), (0x5EF7C4, 8, 'bytes'), (0x63B000, 4, 'bytes'), logout(0x20)], n=150))
+def _info(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x040790)
+    st.add(0x065760, ['s0', 's1$', 's2$', 's3']).add(0x03CB30, ['ebx']).add(0x0659E0, ['ecx'])
+    clients(r, u, 1); wr(u, 0x6CDFEC, 'I', CL); wr(u, CL + 0x4CC8, 'i', 0)
+    wr(u, 0x748648, 'i', r.choice([0, 1]))
+    full = r.choice(['\\name\\bob\\rate\\2500', 'name\\bob', '\\*sid\\1\\x\\y', '\\name', '\\a\\b\\', '', '\\\\', '\\k' * 3])
+    w = r.choice([['setinfo'], ['setinfo', 'name', 'bob'], ['setinfo', '*x', 'y'], ['setinfo', 'a'], ['fullinfo', full], ['fullinfo']])
+    argv(u, s, w)
+    return []
+INFO = [PBUF_OUT, (CL + 0x4CC8, 4, 'bytes'), logout(0x10)]
+CASES.append(dict(orig=0x063530, new='Host_FullInfo_f', args=_info, out=INFO, n=150))
+CASES.append(dict(orig=0x063700, new='Host_SetInfo_f', args=_info, out=INFO, n=100))
