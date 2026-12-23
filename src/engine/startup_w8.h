@@ -221,4 +221,80 @@ void Cbuf_Execute(void);                                              /* 03BB50 
 double Sys_FloatTime(void);                                           /* 0AC240 */
 float Q_atof(const char *s);                                          /* 03DD30 (ecx = s) */
 void Con_Printf(const char *fmt, ...);                                /* 040790 */
+
+/* host.c */
+typedef w8_cvar_t cvar_t_w8;
+typedef struct xblock_s { int size; void *data; struct xblock_s *next, *prev; } xblock_t;   /* the Xbox zone/hunk block lists */
+typedef struct { xblock_t *head, *tail; } xblocklist_t;
+GLOBAL(xblocklist_t, g_xblocks[4]);       /* 55231C (the hunk list is [1]) */
+void X_AddBlockToListTail(xblock_t *block, xblocklist_t *list);      /* 0C86F0 (esi = block, edi = list) */
+GLOBAL(double, realtime);                 /* 6CE040 */
+GLOBAL(w8_cvar_t, console);               /* 372118 */
+GLOBAL(int, g_bLockScoreboard);           /* 551D90 */
+GLOBAL(int, g_551928);
+GLOBAL(w8_cvar_t, chase_back);
+GLOBAL(w8_cvar_t, chase_up);
+GLOBAL(w8_cvar_t, chase_right);
+GLOBAL(w8_cvar_t, chase_active);          /* 3718D8 */
+GLOBAL(w8_cvar_t, com_filewarning);       /* 3720D0 */
+GLOBAL(int, g_4253F0[0x100]);
+GLOBAL(w8_cvar_t, net_log);
+GLOBAL(w8_cvar_t, net_showpackets);
+GLOBAL(w8_cvar_t, net_showdrop);
+GLOBAL(w8_cvar_t, net_chokeloop);
+GLOBAL(w8_cvar_t, net_drawslider);
+GLOBAL(int, g_43EB9C[5]);
+GLOBAL(int, cls_state);                   /* 7812E0 */
+GLOBAL(byte *, host_basepal);             /* 6CE0A0 */
+GLOBAL(byte, g_clmove[]);                 /* 78A6E0 (the client's playermove_t) */
+GLOBAL(int, g_5518C0);
+GLOBAL(w8_cvar_t, gl_ztrick);
+GLOBAL(w8_cvar_t, vid_d3d);
+GLOBAL(w8_cvar_t, gl_d3dflip);
+GLOBAL(int, g_37B0EC);
+GLOBAL(int, g_5526B4);
+GLOBAL(void *, g_5DD740);
+GLOBAL(int, g_5DD744);
+GLOBAL(int, g_5D8F40[0x1200]);
+#define g_438A20 g_demoPlayerActive       /* 438A20 (named by w4/w5) */
+GLOBAL(int, g_438A20);
+GLOBAL(w8_cvar_t, suitvolume);            /* 377D58 */
+GLOBAL(int, host_hunklevel);              /* 6CE0D8 */
+GLOBAL(int, giActive);                    /* 5EF7A0 */
+GLOBAL(int, scr_skipupdate);              /* 6CE234 */
+void Memory_Init(void);                                               /* 0C9220 */
+void Host_Init_101DE0(void);                                          /* 101DE0 */
+void Cvar_SetValue(const char *name, float value);                    /* 0421F0 */
+w8_cvar_t *Cvar_FindVar(const char *name);                            /* 041F20 */
+void Host_InitLocal(void);                                            /* 05BE30 */
+void Cbuf_Init(void);                                                 /* 03B900 */
+void Cmd_Init(void);                                                  /* 03C560 */
+void Cmd_AddCommand(const char *name, void (*fn)(void));              /* 03C760 */
+void Cvar_CvarList_f(void);                                           /* 042890 */
+void V_Init(void);                                                    /* 0B6710 */
+void COM_Init(void);                                                  /* 03E0D0 */
+void HPAK_Init(void);                                                 /* 05BA60 */
+void Key_Init(void);                                                  /* 0662B0 */
+void Con_Init(void);                                                  /* 040650 */
+void Decal_Init(void);                                                /* 0433B0 */
+void NET_Init(void);                                                  /* 06D530 */
+void DELTA_Init(void);                                                /* 0461F0 */
+void SV_Init(void);                                                   /* 0A2090 */
+void Host_Version(void);                                              /* 05D7B0 */
+void FUN_0004f0c0(void);
+byte *COM_LoadFile(const char *path, int usehunk, int *pLength);      /* 03F540 */
+void *Hunk_Alloc(int size);                                           /* 0C8EE0 (eax = size) */
+void GL_Init(void);                                                   /* 0568E0 */
+void PM_Init(void *pm);                                               /* 074830 */
+void VGui_Startup(void);                                              /* 0B54B0 */
+void ClientDLL_Init(void);                                            /* 01C5D0 */
+void GL_Log_f(void);                                                  /* 081140 */
+void Draw_Init(void);                                                 /* 046E30 */
+void SCR_Init(void);                                                  /* 0559F0 */
+void R_Init(void);                                                    /* 04F640 */
+void Host_Init_101AE0(void);                                          /* 101AE0 */
+void CL_Init(void);                                                   /* 02BA10 */
+void Cbuf_InsertText(const char *text);                               /* 03B9D0 (eax = text) */
+void FUN_000b6e40(void);
+void CheckGore(void);                                                 /* 05D710 */
 #endif

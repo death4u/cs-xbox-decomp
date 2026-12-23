@@ -33,3 +33,4 @@ XGetDiskSectorSize
 XGetLaunchInfo
 GetSystemTimeAsFileTime
 DirectSoundCreate
+GlobalMemoryStatus

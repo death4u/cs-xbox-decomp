@@ -26,6 +26,9 @@ T = [
     ('Key_SetBinding', 0x065D20, ['ebx', 'eax'], False),
     ('Z_Malloc', 0x0C8E90, ['eax'], False),
     ('Sys_InitGame', 0x0AD540, ['ecx', 's', 's'], False),
+    ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
+    ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
 ]
 # plain cdecl originals
 C = [
@@ -37,6 +40,13 @@ C = [
     ('Sys_ConsolePrintf_ACFE0', 0x0ACFE0), ('Launcher_AD0E0', 0x0AD0E0), ('Launcher_AD130', 0x0AD130), ('Sys_FSWarning_AD420', 0x0AD420),
     ('Sys_Init', 0x0AD190), ('Sys_InitMemory', 0x0AD310), ('Sys_InitAuthentication', 0x0AD380), ('Sys_CheckMMX', 0x0AFC00),
     ('Sys_InitFloatTime', 0x0AC360), ('Mem_DPrintf', 0x0C8690),
+    ('Memory_Init', 0x0C9220), ('Host_Init_101DE0', 0x101DE0), ('Cvar_SetValue', 0x0421F0), ('Cvar_FindVar', 0x041F20),
+    ('Host_InitLocal', 0x05BE30), ('Cbuf_Init', 0x03B900), ('Cmd_Init', 0x03C560), ('Cmd_AddCommand', 0x03C760),
+    ('Cvar_CvarList_f', 0x042890), ('V_Init', 0x0B6710), ('COM_Init', 0x03E0D0), ('HPAK_Init', 0x05BA60), ('Key_Init', 0x0662B0),
+    ('Con_Init', 0x040650), ('Decal_Init', 0x0433B0), ('NET_Init', 0x06D530), ('DELTA_Init', 0x0461F0), ('SV_Init', 0x0A2090),
+    ('Host_Version', 0x05D7B0), ('FUN_0004f0c0', 0x04F0C0), ('COM_LoadFile', 0x03F540), ('GL_Init', 0x0568E0), ('PM_Init', 0x074830),
+    ('VGui_Startup', 0x0B54B0), ('ClientDLL_Init', 0x01C5D0), ('GL_Log_f', 0x081140), ('Draw_Init', 0x046E30), ('SCR_Init', 0x0559F0),
+    ('R_Init', 0x04F640), ('Host_Init_101AE0', 0x101AE0), ('CL_Init', 0x02BA10), ('FUN_000b6e40', 0x0B6E40), ('CheckGore', 0x05D710),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

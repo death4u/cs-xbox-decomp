@@ -214,7 +214,7 @@ def _initgame(r, u):
     st.add(0x22D890, ['s0'], eax=r.choice([1072000000, 500, -500, 1000, -1000, 0, 999, -2000]))
     st.own(0x0AD310, [], 'Sys_InitMemory').own(0x0AFC00, [], 'Sys_CheckMMX', eax=1)
     st.add(0x056A70, ['eax', 'ebx', 'edi', 'esi$', 's0$'], eax=r.choice([0, 1, 1, 1]))
-    st.add(0x05D9E0, ['eax'], fn=lambda uc, rg, esp: uc.mem_write(0x551D7C, struct.pack('<i', 1 if hi else 0)))
+    st.own(0x05D9E0, ['eax'], 'Host_Init', ['s0'], fn=lambda uc, rg, esp: uc.mem_write(0x551D7C, struct.pack('<i', 1 if hi else 0)))
     st.own(0x0AD380, [], 'Sys_InitAuthentication').add(0x041F90, ['s0', 's1$'])
     return [r.choice([0, 1]), s.add('-dev +map de_dust'), 0x1234]
 SIG_OUT = [(0x5255C8, 4, 'bytes'), (0x5EF670, 4, 'bytes'), (0x551D7C, 4, 'bytes'), (0x5EF280, 0x238, 'bytes'), (0x551EC0, 4, 'bytes'),
@@ -228,3 +228,39 @@ def _engload(r, u):
     st.add(0x03B970, ['edi$']).add(0x03BB50, []).own(0x065D20, ['ebx', 'eax$'], 'Key_SetBinding', ['s0', 's1$'])
     return [E, r.choice([0, 1, 0x101]), s.add('d:'), s.add('-dev')]
 CASES.append(dict(orig=0x0AED30, new='CEngine_Load', args=_engload, orig_regs={'ecx': 0}, ret='eax_lo8', out=[logout(6)], n=50))
+# ---- host_init_w8.c
+XB = 0x55231C
+def _addblock(r, u):
+    st = W8Stubs(u).add(0x0AC090, ['s0$'])
+    B = OUT + 0x100; wr(u, OUT, 'II', 0, 0)
+    for i in range(4): wr(u, XB + 8 * i, 'II', 0, 0)
+    li = r.randrange(4)
+    if r.random() < 0.6: wr(u, B + 0x40, 'iiII', 5, 0, 0, 0); wr(u, XB + 8 * li, 'II', B + 0x40, B + 0x40)
+    u.mem_write(B, bytes(r.randrange(256) for _ in range(16)))
+    return [B, XB + 8 * li if r.random() < 0.9 else OUT]
+CASES.append(dict(orig=0x0C86F0, new='X_AddBlockToListTail', args=_addblock, orig_regs={'esi': 0, 'edi': 1}, out=[(XB, 0x20, 'bytes'), (OUT + 0x100, 0x50, 'bytes'), logout(2)], n=100))
+HI_VOID = [0x0C9220, 0x101DE0, 0x05BE30, 0x03B900, 0x03C560, 0x0B6710, 0x03E0D0, 0x05BA60, 0x0662B0, 0x040650, 0x0433B0, 0x06D530, 0x0461F0,
+           0x0A2090, 0x05D7B0, 0x04F0C0, 0x0568E0, 0x0B54B0, 0x01C5D0, 0x046E30, 0x0559F0, 0x04F640, 0x101AE0, 0x02BA10, 0x0B6E40, 0x05D710]
+def _hostinit(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    P = OUT + 0x600; argv(r, u, s, ['-lockscoreboard', '-console', '-toconsole', '-dev', 'x'], base=OUT + 0x700)
+    wr(u, P, 'IIiIIi', s.add('d:'), 0, r.randrange(1, 6), OUT + 0x700, 0, 0x400)
+    wr(u, 0x7812E0, 'i', r.choice([0, 1, 1])); wr(u, 0x37B0EC, 'i', r.choice([0, 1]))
+    for i in range(4): wr(u, XB + 8 * i, 'II', 0, 0)
+    if r.random() < 0.5: wr(u, OUT + 0x500, 'iiII', 0x77, 0, 0, 0); wr(u, XB + 8, 'II', OUT + 0x500, OUT + 0x500)
+    for a in HI_VOID: st.add(a, [])
+    PAL = OUT + 0x1000; u.mem_write(PAL, bytes(r.randrange(256) for _ in range(0x300)))
+    st.add(0x0422A0, ['s0']).add(0x041F90, ['s0', 's1$']).add(0x0421F0, ['s0$', 's1']).add(0x03C760, ['s0$', 's1'])
+    st.add(0x03F540, ['s0$', 's1', 's2'], eax=0 if r.random() < 0.05 else PAL).add(0x0AC090, ['s0$'])
+    st.add(0x0C8EE0, ['eax'], fn=lambda uc, rg, esp: HEAP + (0x10000 if rg['eax'] == 0x9000 else 0))
+    st.add(0x074830, ['s0']).add(0x041F20, ['s0$'], eax=r.choice([0, 0x377770]))
+    st.add(0x03B9D0, ['eax$']).add(0x22D86A, ['s0'], eax=r.choice([OUT + 0x540, 0]))
+    st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
+    wr(u, 0x551D7C, 'i', 0)
+    return [P]
+HI_OUT = [logout(0x50), (0x6CE040, 8, 'bytes'), (0x6CE0C0, 0x18, 'bytes'), (0x748528, 4, 'bytes'), (0x7482E4, 4, 'bytes'),
+          (0x551D90, 4, 'bytes'), (0x551928, 4, 'bytes'), (0x4253F0, 0x400, 'bytes'), (0x43EB9C, 0x14, 'bytes'), (0x6CE0A0, 4, 'bytes'),
+          (HEAP, 0x800, 'bytes'), (0x5518C0, 4, 'bytes'), (0x5526B4, 4, 'bytes'), (0x5DD740, 8, 'bytes'), (0x5D8F40, 0x4800, 'bytes'),
+          (0x438A20, 4, 'bytes'), (OUT + 0x500, 0x50, 'bytes'), (XB, 0x20, 'bytes'), (0x6CE0D8, 4, 'bytes'), (0x5EF7A0, 4, 'bytes'),
+          (0x6CE234, 4, 'bytes'), (0x551D7C, 4, 'bytes')]
+CASES.append(dict(orig=0x05D9E0, new='Host_Init', args=_hostinit, orig_regs={'eax': 0}, ret='eax', out=HI_OUT, n=150))
