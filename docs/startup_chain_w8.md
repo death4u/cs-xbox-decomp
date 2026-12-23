@@ -162,7 +162,6 @@ MSG_WriteUsercmd, 03EC30 MSG_ReadUsercmd, 03DE60/03DEE0 hex helpers, 03DF70, 03E
 01BDE0 build_number, 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile.
 Note: plain `com_token` in the test .ld files is the game DLL's (537B40, chat2's PROVIDE); w14.h now maps com_token to
 eng_com_token (747DC0), which fixes test_cvar_w14.py (Cvar_IsMultipleTokens, Cvar_Command, Cmd_TokenizeString).
-<<<<<<< HEAD
 ## w23: net_chan / net_api / net_ws (src/engine/net_chan_w23.c, net_setup_w23.c, net_api_w23.c, net_ws_w23.c, net_w23.h; tests/test_net_w23.py)
 netchan_t is now a struct (w23_netchan_t, 0x2520 bytes, in net_w23.h) with the flow statistics.
 done (all difftest-verified): 069770 Netchan_UpdateFlow, 06A2C0 Netchan_Process, 0698D0 Netchan_Transmit, 069390 Netchan_UnlinkFragment,
@@ -178,7 +177,6 @@ not yet (net_ws, in the order the offline loop needs them): 06C340 NET_QueuePack
 06BD50 NET_AdjustLag, 06BF20 NET_LagPacket (ecx = sock, eax = data), 06CAB0 NET_SendLong (ecx = sock, edx = buf), 06B8B0 NET_ErrorString (eax),
 06CDE0 NET_IPSocket, 06CFD0 NET_OpenIP, 06D150 NET_GetLocalAddress, 06D380 NET_Config(?), 06B520 NET_AdrToString, 06B610 NET_BaseAdrToString,
 06B6F0 NET_StringToSockaddr, 06B7F0 NET_StringToAdr (ecx = s), 06C530 / 06C5D0 the network thread (select 2630C8), 06C740, 06C950, 06CA20.
-=======
 ## w26: host_cmd.c, info.c, keys.c, cmd.c / cvar.c / common.c / draw.c leftovers (src/engine/host_cmdreg_w26.c, host_cmd_w26.c, info_w26.c, keys_w26.c, cmd_w26.c, cvar_w26.c, common_w26.c, draw_w26.c; header w26.h; tests/test_host_cmd_w26.py, test_info_w26.py, test_keys_w26.py, test_cmd_w26.py, test_draw_w26.py)
 done (all difftest-verified):
 - 064D80 Host_InitCommands (54 commands + HostMap / voice_recordtofile / voice_inputfromfile). In the test image it registers the ORIGINAL handler
@@ -206,4 +204,3 @@ not yet (host_cmd.c handlers): 05E880 Host_Status_f, 05ED30 Host_Status_Formatte
 05C1D0 Host_WriteCustomConfig, 063700 Host_SetInfo_f, 063530 Host_FullInfo_f, 064A50 Host_BGetMod_f; the save game code 0x060290-0x063220,
 HPAK 0x0590B0-0x05BC40, Host_EndGame 05BC40, Host_Error 05BD30, Host_ShutdownServer 05C9D0, SV_DropClient 05C600, SV_BroadcastPrintf 05C460,
 05D120 CL_AddVoiceToDatagram; draw.c 043970 Draw_CacheReload; 03D040 CM_CalcPAS.
->>>>>>> w26
