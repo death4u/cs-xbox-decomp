@@ -71,3 +71,21 @@ CASES += [
     dict(orig=0x02F160, new='CL_ParseStaticSound', args=_fresh(statsnd), out=PRINTOUT + MSGOUT + [(0x749400, 0x24 * 51, 'bytes'), (0x5518B0, 4, 'bytes')], n=400),
     dict(orig=0x02F420, new='CL_StartQueuedStaticSounds', args=_fresh(statsnd), out=PRINTOUT + MSGOUT + [(0x749400, 0x24 * 51, 'bytes'), (0x5518B0, 4, 'bytes')], n=100),
 ]
+def movevars(r, u):
+    clear_trace(u); st(u, 0x0421F0, 4, logs=('z0', 's1'))
+    u.mem_write(0x377528 + 0xC, F(r.choice([4096.0, 100.0]))); u.mem_write(0x3774C4 + 0xC, F(r.choice([0.0, 5.0])))
+    u.mem_write(0x551890, I(r.choice([0, SCRATCH + 0x1000]))); u.mem_write(0x6A9500, bytes(0x84))
+    fl = [r.choice([4096.0, 100.0, 0.0, 5.0, r.uniform(-1e4, 1e4)]) for _ in range(16)]
+    data = F(*fl) + bytes([r.randrange(256)]) + F(*[r.uniform(-1e3, 1e3) for _ in range(8)]) + s0(r.choice([b'desert', b'', b'x' * 40]))
+    if r.random() < 0.1: data = data[:r.randrange(len(data))]
+    set_msg(u, data, bitreading=False)
+    return []
+def soundfade(r, u):
+    u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 1e5)))
+    data = bytes(r.randrange(256) for _ in range(4))
+    set_msg(u, data[:r.choice([4, 4, 4, 0, 1, 2, 3])], bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x02F500, new='CL_ParseMovevars', args=_fresh(movevars), out=MSGOUT + TRACEOUT + [(0x6A9500, 0x84, 'bytes'), (SCRATCH + 0x1000, 0x800, 'bytes')], n=300),
+    dict(orig=0x02FA10, new='CL_ParseSoundFade', args=_fresh(soundfade), out=MSGOUT + [(0x785630, 0x20, 'bytes')], n=100),
+]

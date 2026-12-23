@@ -51,4 +51,21 @@ GLOBAL(int, g_bLevelSoundsLoaded5518A4);  /* 5518A4 */
 static inline float MSG_ReadCoordInline(void) { return (float)((xreal)MSG_ReadShortInline() * 0.125); }
 void CL_ParseStaticSound(void);
 void CL_StartQueuedStaticSounds(void);
+/* svc_newmovevars: movevars_t (pm_defs_w2.h's layout) */
+typedef struct {
+    float gravity, stopspeed, maxspeed, spectatormaxspeed, accelerate, airaccelerate, wateraccelerate, friction;
+    float edgefriction, waterfriction, entgravity, bounce, stepsize, maxvelocity, zmax, waveHeight;
+    int footsteps;                        /* 40 */
+    char skyName[32];                     /* 44 */
+    float rollangle, rollspeed;           /* 64 */
+    float skycolor_r, skycolor_g, skycolor_b;
+    float skyvec_x, skyvec_y, skyvec_z;
+} w27_movevars_t;
+GLOBAL(w27_movevars_t, movevars);         /* 6A9500 */
+GLOBAL(cvar_t, gl_zmax);                  /* 377528 */
+GLOBAL(cvar_t, gl_wateramp);              /* 3774C4 */
+/* MSG_ReadFloat's copy, byte by byte (unaligned, little-endian) */
+static inline void MSG_GetFloatInline(float *f, const byte *src) { byte *d = (byte *)f; d[0] = src[0]; d[1] = src[1]; d[2] = src[2]; d[3] = src[3]; }
+void CL_ParseMovevars(void);
+void CL_ParseSoundFade(void);
 #endif

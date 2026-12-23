@@ -16,3 +16,5 @@ cl_moduleHash = 0x7493E0;
 g_pfnMakeReceipt = 0x5EF184;
 cl_queuedStatic = 0x749400;
 cl_numQueuedStatic = 0x5518B0;
+gl_zmax = 0x377528;
+gl_wateramp = 0x3774C4;

@@ -213,3 +213,46 @@ void CL_StartQueuedStaticSounds(void)
         S_StartStaticSound(q->ent, 6, sfx, org, q->vol, q->atten, q->flags, q->pitch);
     }
 }
+
+/* 02F500: CL_ParseMovevars - svc_newmovevars: the floats are read without a bounds check (MSG_ReadFloat inlined) */
+void CL_ParseMovevars(void)
+{
+    const byte *p = net_message.data;
+    int c = msg_readcount, i;
+    float *f = &movevars.gravity;
+
+    for (i = 0; i < 16; i++, c += 4)   /* gravity .. waveHeight */
+        MSG_GetFloatInline(&f[i], p + c);
+    if (c + 1 > net_message.cursize) {
+        msg_badread = 1;
+        movevars.footsteps = -1;
+    } else
+        movevars.footsteps = p[c++];
+    f = &movevars.rollangle;
+    for (i = 0; i < 8; i++, c += 4)    /* rollangle .. skyvec_z */
+        MSG_GetFloatInline(&f[i], p + c);
+    msg_readcount = c;
+    Q_strncpyInline(movevars.skyName, MSG_ReadString(), 31);
+    movevars.skyName[31] = 0;
+    if (movevars.zmax != gl_zmax.value)
+        Cvar_SetValue("gl_zmax", movevars.zmax);
+    if (movevars.waveHeight != gl_wateramp.value)
+        Cvar_SetValue("gl_wateramp", movevars.waveHeight);
+    if (cl_entities)
+        *(float *)(cl_entities + 0x222) = gl_wateramp.value;   /* cl_entities[0] (the world), unaligned as in the original */
+}
+
+/* 02FA10: CL_ParseSoundFade - svc_soundfade */
+void CL_ParseSoundFade(void)
+{
+    int percent = MSG_ReadByteInline();
+    int hold = MSG_ReadByteInline();
+    int out = MSG_ReadByteInline();
+    int in = MSG_ReadByteInline();
+
+    cl_fade_out = out;
+    cl_fade_start = realtime;
+    cl_fade_maxalpha = percent;
+    cl_fade_hold = hold;
+    cl_fade_in = in;
+}
