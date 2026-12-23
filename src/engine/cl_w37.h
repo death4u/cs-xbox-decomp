@@ -153,4 +153,8 @@ void PM_ParticleLine(float *start, float *end, int pcolor, float life, float ver
 void PM_DrawBBox(float *mins, float *maxs, float *origin, int pcolor, float life); /* 074B30 (edx = mins, ecx = maxs, eax = origin) */
 void R_ParticleLine(float *start, float *end, int r, int g, int b, float life);
 void R_ParticleBox(float *mins, float *maxs, int r, int g, int b, float life);
+/* CL_ParseTEnt's messages */
+int MSG_ReadWord(void);                   /* 03E9B0 */
+char *MSG_ReadString(void);               /* 03EA90 */
+int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
 #endif

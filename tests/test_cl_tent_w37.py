@@ -204,6 +204,7 @@ CASES += [
     dict(orig=0x038220, new='R_ParticleLine', args=_fresh(pline), out=TOUT, n=50),
     dict(orig=0x038260, new='R_ParticleBox', args=_fresh(pline), out=TOUT, n=100),
 ]
+from w11util import set_msg, MSGOUT
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

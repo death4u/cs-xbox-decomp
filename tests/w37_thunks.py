@@ -12,7 +12,7 @@ T = [
     ("PM_ParticleLine", 0x074A70, ["esi", "eax", "s", "s", "s"], False),
     ("PM_DrawBBox", 0x074B30, ["edx", "ecx", "eax", "s", "s"], False),
 ]
-CDECL = ['R_LookupColor']
+CDECL = ['R_LookupColor', 'MSG_ReadWord', 'MSG_ReadString', 'DispatchDirectUserMsg']
 W27 = []
 OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_'}
 if __name__ == '__main__':

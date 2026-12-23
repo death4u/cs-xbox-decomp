@@ -1227,3 +1227,39 @@ void R_ParticleBox(float *mins, float *maxs, int r, int g, int b, float life)
     tmins[2] = mins[2] - org[2];
     PM_DrawBBox(tmins, tmaxs, org, color, life);
 }
+
+/* the original's inlined MSG_ReadByte, MSG_ReadShort and MSG_ReadWord (byte reading only) */
+static int w37_readbyte(void)
+{
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    return net_message.data[msg_readcount++];
+}
+
+static int w37_readshort(void)
+{
+    int c;
+
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = (short)(net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8));
+    msg_readcount += 2;
+    return c;
+}
+
+static int w37_readword(void)
+{
+    int c;
+
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8);
+    msg_readcount += 2;
+    return c;
+}
