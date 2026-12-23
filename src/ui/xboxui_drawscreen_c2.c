@@ -1,6 +1,7 @@
 /* xboxui_drawscreen_c2.c - draws the open screen and lets the stick move through it, once in each frame */
 #include "xboxui_frame_c2.h"
 #include "../engine/d3d_types_c2.h"
+GLOBAL(int, g_x37CA8C);                         /* 37CA8C: milliseconds until the match can be restarted (again) */
 double sin(double); double cos(double); double atan2(double, double); double floor(double);
 enum { GL_LINES = 1, GL_QUADS = 7, GL_ONE = 1, GL_FRONT_AND_BACK = 0x408, GL_BLEND = 0xBE2, GL_TEXTURE_2D = 0xDE1, GL_LINE = 0x1B01, GL_FILL = 0x1B02,
     GL_TEXTURE_ENV = 0x2300, GL_TEXTURE_ENV_MODE = 0x2200, GL_MODULATE = 0x2100, GL_SRC_ALPHA = 0x302, GL_ONE_MINUS_SRC_ALPHA = 0x303 };
@@ -536,7 +537,6 @@ void UI_CheckSelect(void)
 }
 
 /* 0CD7D0: UI_RunFrame */
-GLOBAL(int, g_x37CA8C);                         /* 37CA8C: milliseconds until the match can be restarted (again) */
 void UI_RunFrame(void)
 {
     char text[1024];

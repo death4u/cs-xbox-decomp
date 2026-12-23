@@ -468,3 +468,52 @@ void CPendulum_Stop(CPendulum *self)
     self->m_pfnThink = NULL;
     SetVec(self->pev->avelocity, g_vecZero);
 }
+
+/* 160040: CPendulum_Swing (agent p4) - the think while it swings: accelerate towards the centre, clamp to the maximum
+ * speed, the angular velocity, and with damping the swing dies down (stops below 30) */
+void CPendulum_Swing(CPendulum *self)
+{
+    entvars_t *pev = self->pev;
+    xreal delta, damp;
+    float dt, time;
+    int flags = pev->spawnflags;
+    if (flags & 0x40) delta = (xreal)pev->angles[2] - self->m_center[2];          /* CBaseToggle::AxisDelta: SF_DOOR_ROTATE_Z */
+    else if (flags & 0x80) delta = (xreal)pev->angles[0] - self->m_center[0];     /* SF_DOOR_ROTATE_X */
+    else delta = (xreal)pev->angles[1] - self->m_center[1];
+    time = gpGlobals->time;
+    dt = (xreal)time - self->m_time;
+    self->m_time = time;
+    if (delta > 0 && self->m_accel > 0)
+        pev->speed = (xreal)pev->speed - (xreal)dt * self->m_accel;
+    else
+        pev->speed = (xreal)dt * self->m_accel + pev->speed;
+    pev = self->pev;
+    if (pev->speed > self->m_maxSpeed)
+        pev->speed = self->m_maxSpeed;
+    else if (-(xreal)self->m_maxSpeed > pev->speed)
+        pev->speed = -self->m_maxSpeed;
+    pev = self->pev;
+    pev->avelocity[0] = (xreal)pev->speed * pev->movedir[0];
+    pev->avelocity[1] = (xreal)pev->speed * pev->movedir[1];
+    pev->avelocity[2] = (xreal)pev->speed * pev->movedir[2];
+    pev->nextthink = pev->ltime + 0.1;
+    if (self->m_damp == 0) return;
+    damp = (xreal)self->m_dampSpeed - (xreal)self->m_dampSpeed * self->m_damp * dt;
+    self->m_dampSpeed = damp;
+    if (damp < 30.0) {
+        pev = self->pev;
+        pev->angles[0] = self->m_center[0];
+        pev->angles[1] = self->m_center[1];
+        pev->angles[2] = self->m_center[2];
+        self->pev->speed = 0;
+        self->m_pfnThink = NULL;
+        pev = self->pev;
+        pev->avelocity[0] = g_vecZero[0];
+        pev->avelocity[1] = g_vecZero[1];
+        pev->avelocity[2] = g_vecZero[2];
+        return;
+    }
+    pev = self->pev;
+    if (damp < pev->speed) pev->speed = damp;
+    else if (-damp > pev->speed) pev->speed = -damp;
+}

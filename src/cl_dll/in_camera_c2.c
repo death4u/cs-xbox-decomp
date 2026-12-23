@@ -170,3 +170,135 @@ void CAM_Init(void)
     c_maxdistance = gEngfuncs.pfnRegisterVariable("c_maxdistance", "200.0", 0);
     c_mindistance = gEngfuncs.pfnRegisterVariable("c_mindistance", "30.0", 0);
 }
+
+float SmoothYaw(float from, float to);
+void CAM_ToThirdPerson(void);
+/* float -> int as MSVC's _ftol2 (22EB94) without reloading the x87 control word (src/engine/engine_w4.h) */
+#ifdef XREAL_X87
+static inline int CAM_ftol(xreal x)
+{
+    long long n;
+    __asm__("fistpll %0" : "=m"(n) : "t"(x) : "st");
+    if (x >= 0 ? (xreal)n > x : (xreal)n < x) n += x >= 0 ? -1 : 1;
+    return (int)n;
+}
+#else
+#define CAM_ftol(x) ((int)(x))
+#endif
+
+/* 18BA60: CAM_Think (agent p4) - the third person camera of the Xbox: no mouse cursor (the "mouse" stays in the middle
+ * of the 640x480 screen), the distance is always 150 (+camin / +camout only nudge it by one for a frame), and the
+ * angles move towards the ideal with SmoothYaw instead of MoveToward */
+void CAM_Think(void)
+{
+    vec3_t camAngles, viewangles;
+    float dist;
+    xreal v;
+    switch (CAM_ftol(cam_command->value)) {
+    case 1:
+        CAM_ToThirdPerson();
+        break;
+    case 2:
+        cam_thirdperson = 0;   /* CAM_ToFirstPerson */
+        gEngfuncs.Cvar_SetValue("cam_command", 0);
+        break;
+    }
+    if (!cam_thirdperson)
+        return;
+    camAngles[PITCH] = cam_idealpitch->value;
+    camAngles[YAW] = cam_idealyaw->value;
+    dist = 150.0f;
+    if (cam_mousemove) {
+        cam_mouse.x = 320;
+        cam_mouse.y = 240;
+        if (!cam_distancemove) {
+            if (cam_mouse.x > gEngfuncs.GetWindowCenterX()) {
+                if (camAngles[YAW] < c_maxyaw->value)
+                    camAngles[YAW] += 0.5 * ((cam_mouse.x - gEngfuncs.GetWindowCenterX()) / 2);
+                if (camAngles[YAW] > c_maxyaw->value)
+                    camAngles[YAW] = c_maxyaw->value;
+            } else if (cam_mouse.x < gEngfuncs.GetWindowCenterX()) {
+                v = camAngles[YAW];
+                if (v > c_minyaw->value) {
+                    v = (double)camAngles[YAW] - 0.5 * ((gEngfuncs.GetWindowCenterX() - cam_mouse.x) / 2);
+                    camAngles[YAW] = v;
+                }
+                if (v < c_minyaw->value)
+                    camAngles[YAW] = c_minyaw->value;
+            }
+            if (cam_mouse.y > gEngfuncs.GetWindowCenterY()) {
+                if (camAngles[PITCH] < c_maxpitch->value)
+                    camAngles[PITCH] += 0.5 * ((cam_mouse.y - gEngfuncs.GetWindowCenterY()) / 2);
+                if (camAngles[PITCH] > c_maxpitch->value)
+                    camAngles[PITCH] = c_maxpitch->value;
+            } else if (cam_mouse.y < gEngfuncs.GetWindowCenterY()) {
+                v = camAngles[PITCH];
+                if (v > c_minpitch->value) {
+                    v = (double)camAngles[PITCH] - 0.5 * ((gEngfuncs.GetWindowCenterY() - cam_mouse.y) / 2);
+                    camAngles[PITCH] = v;
+                }
+                if (v < c_minpitch->value)
+                    camAngles[PITCH] = c_minpitch->value;
+            }
+            if (gHUD.m_flMouseSensitivity != 0) {
+                cam_old_mouse_x = CAM_ftol(cam_mouse.x * (xreal)gHUD.m_flMouseSensitivity);
+                cam_old_mouse_y = CAM_ftol(cam_mouse.y * (xreal)gHUD.m_flMouseSensitivity);
+            } else {
+                cam_old_mouse_x = cam_mouse.x;
+                cam_old_mouse_y = cam_mouse.y;
+            }
+            gEngfuncs.GetWindowCenterY();   /* SetCursorPos(GetWindowCenterX(), GetWindowCenterY()), without the cursor */
+            gEngfuncs.GetWindowCenterX();
+        }
+    }
+    if (CL_KeyState(&cam_pitchup) != 0)
+        camAngles[PITCH] += 2.5;
+    else if (CL_KeyState(&cam_pitchdown) != 0)
+        camAngles[PITCH] -= 2.5;
+    if (CL_KeyState(&cam_yawleft) != 0)
+        camAngles[YAW] -= 2.5;
+    else if (CL_KeyState(&cam_yawright) != 0)
+        camAngles[YAW] += 2.5;
+    if (CL_KeyState(&cam_in) != 0)
+        dist = 149.0f;
+    else if (CL_KeyState(&cam_out) != 0)
+        dist = 151.0f;
+    if (cam_distancemove) {
+        if (cam_mouse.y > gEngfuncs.GetWindowCenterY()) {
+            if (dist < c_maxdistance->value)
+                dist += (cam_mouse.y - gEngfuncs.GetWindowCenterY()) / 2;
+            if (dist > c_maxdistance->value)
+                dist = c_maxdistance->value;
+        } else if (cam_mouse.y < gEngfuncs.GetWindowCenterY()) {
+            v = dist;
+            if (v > c_mindistance->value) {
+                v = (double)dist - (gEngfuncs.GetWindowCenterY() - cam_mouse.y) / 2;
+                dist = v;
+            }
+            if (v < c_mindistance->value)
+                dist = c_mindistance->value;
+        }
+        cam_old_mouse_x = CAM_ftol(cam_mouse.x * (xreal)gHUD.m_flMouseSensitivity);
+        cam_old_mouse_y = CAM_ftol(cam_mouse.y * (xreal)gHUD.m_flMouseSensitivity);
+        gEngfuncs.GetWindowCenterY();
+        gEngfuncs.GetWindowCenterX();
+    }
+    cam_idealpitch->value = camAngles[PITCH];
+    cam_idealyaw->value = camAngles[YAW];
+    cam_idealdist->value = 150.0f;
+    camAngles[PITCH] = cam_ofs[PITCH];
+    camAngles[YAW] = cam_ofs[YAW];
+    gEngfuncs.GetViewAngles(viewangles);
+    if (cam_snapto->value != 0) {
+        camAngles[YAW] = (xreal)viewangles[YAW] + cam_idealyaw->value;
+        camAngles[PITCH] = (xreal)viewangles[PITCH] + cam_idealpitch->value;
+    } else {
+        if ((xreal)camAngles[YAW] - viewangles[YAW] != cam_idealyaw->value)
+            camAngles[YAW] = SmoothYaw(camAngles[YAW], (xreal)viewangles[YAW] + cam_idealyaw->value);
+        if ((xreal)camAngles[PITCH] - viewangles[PITCH] != cam_idealpitch->value)
+            camAngles[PITCH] = SmoothYaw(camAngles[PITCH], (xreal)viewangles[PITCH] + cam_idealpitch->value);
+    }
+    cam_ofs[PITCH] = camAngles[PITCH];
+    cam_ofs[YAW] = camAngles[YAW];
+    cam_ofs[2] = dist;
+}

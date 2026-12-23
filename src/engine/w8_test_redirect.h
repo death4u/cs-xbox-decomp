@@ -12,11 +12,11 @@
 #define Q_memcpy w8o_Q_memcpy
 #define Q_strncasecmp w8o_Q_strncasecmp
 #define Cbuf_InsertText w8o_Cbuf_InsertText
+#define Xbox_Startup110280 w8o_Xbox_Startup110280
 #define Con_SafePrintf w8o_Con_SafePrintf
 #define Sys_Error w8o_Sys_Error
 #define Con_DPrintf w8o_Con_DPrintf
 #define Xbox_Startup108340 w8o_Xbox_Startup108340
-#define Xbox_Startup110280 w8o_Xbox_Startup110280
 #define FUN_000bf330 w8o_FUN_000bf330
 #define Lang_Init w8o_Lang_Init
 #define LinkEntityTable_Init w8o_LinkEntityTable_Init

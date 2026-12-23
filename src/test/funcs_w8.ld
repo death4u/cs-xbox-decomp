@@ -4,7 +4,6 @@ w8o_Con_SafePrintf = 0x0AC190;
 w8o_Sys_Error = 0x0AC090;
 w8o_Con_DPrintf = 0x1141E0;
 w8o_Xbox_Startup108340 = 0x108340;
-w8o_Xbox_Startup110280 = 0x110280;
 w8o_FUN_000bf330 = 0x0BF330;
 w8o_Lang_Init = 0x0BA550;
 w8o_LinkEntityTable_Init = 0x0C2710;

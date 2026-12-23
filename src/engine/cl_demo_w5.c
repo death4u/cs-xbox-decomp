@@ -42,7 +42,7 @@ xreal CL_DemoTime(void)
 void CL_DemoInfoFixPointers(demo_info_t *info); /* 01DE20 (eax = info) */
 
 /* 067800: VectorMA (edx = start, ecx = dir, eax = dest) */
-static void VectorMA_(const float *start, float scale, const float *dir, float *dest)
+void VectorMA(const float *start, float scale, const float *dir, float *dest)
 {
     dest[0] = (xreal)scale * dir[0] + start[0];
     dest[1] = (xreal)scale * dir[1] + start[1];
@@ -88,7 +88,7 @@ void CL_DemoInterpolateView(ref_params_t *rp, float *view, int *viewmodel)
 
     float delta[3];
     for (int i = 0; i < 3; i++) delta[i] = F32((xreal)prev->rp.vieworg[i] - cur->rp.vieworg[i]);
-    VectorMA_(cur->rp.vieworg, frac, delta, rp->vieworg);
+    VectorMA(cur->rp.vieworg, frac, delta, rp->vieworg);
     for (int i = 0; i < 3; i++) {
         float d = F32((xreal)prev->rp.viewangles[i] - cur->rp.viewangles[i]);
         if (d > 180.0f) d = F32(d - 360.0f);
@@ -97,13 +97,13 @@ void CL_DemoInterpolateView(ref_params_t *rp, float *view, int *viewmodel)
     }
     NormalizeAngles(rp->viewangles);
     for (int i = 0; i < 3; i++) delta[i] = F32((xreal)prev->rp.simvel[i] - cur->rp.simvel[i]);
-    VectorMA_(cur->rp.simvel, frac, delta, rp->simvel);
+    VectorMA(cur->rp.simvel, frac, delta, rp->simvel);
     for (int i = 0; i < 3; i++) delta[i] = F32((xreal)prev->rp.simorg[i] - cur->rp.simorg[i]);
-    VectorMA_(cur->rp.simorg, frac, delta, rp->simorg);
+    VectorMA(cur->rp.simorg, frac, delta, rp->simorg);
     for (int i = 0; i < 3; i++)
         rp->viewheight[i] = ((xreal)prev->rp.viewheight[i] - cur->rp.viewheight[i]) * frac + cur->rp.viewheight[i];
     for (int i = 0; i < 3; i++) delta[i] = F32((xreal)prev->view[i] - cur->view[i]);
-    VectorMA_(cur->view, frac, delta, view);
+    VectorMA(cur->view, frac, delta, view);
     *viewmodel = prev->viewmodel;
 }
 
