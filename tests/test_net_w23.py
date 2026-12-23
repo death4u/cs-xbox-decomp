@@ -141,7 +141,7 @@ CASES += [
 def oob(r, u):
     clear_trace(u)
     u.mem_write(0x785458, I(r.choice([0, 0, 1])))
-    stub(u, 0x06CC70, 1, ['ebx', 's0', 'r:ecx', 's1', 's2', 's3', 's4', 's5'])
+    stubc(u, 0x06CC70, 'NET_SendPacket', 1, ['ebx', 's0', 'r:ecx', 's1', 's2', 's3', 's4', 's5'], clogs=['s0', 's1', 'z2', 's3', 's4', 's5', 's6', 's7'])
     n = r.randrange(0, 11); u.mem_write(SCRATCH + 0x100, bytes(r.randrange(1, 256) for _ in range(n)) + b'\0' * 4)
     return [r.randrange(3)] + list(struct.unpack('<5I', adr(r))) + [n + 1, SCRATCH + 0x100]   # the NUL ends the logged 16 bytes
 def oobprint(r, u):
@@ -193,15 +193,23 @@ CASES += [
     dict(orig=0x069250, new='NetAPI_Status', args=status, out=[(SCRATCH + 0x100, 0x48, 'bytes')], n=1000),
 ]
 
-from w4util import jmp
+from w4util import jmp, sym
+from w18util import _saved as _saved_c
 PKT = SCRATCH + 0x78000      # NET_SendPacket's data, copied
 FSOBJ = SCRATCH + 0x7C000; FSFN = 0x0C0BD000
 def sendpacket_copy(u):
     # NET_SendPacket (06CC70) -> copy s0 bytes from ecx to PKT, then the tracer stub at FSFN+0x100
     c = b'\x56\x57\x51\x89\xce\xbf' + struct.pack('<I', PKT) + b'\x8b\x4c\x24\x10\xf3\xa4\x59\x5f\x5e'
     c += b'\xe9' + struct.pack('<i', (FSFN + 0x100) - (FSFN + 0x200 + len(c) + 5))
-    u.mem_write(FSFN + 0x200, c); jmp(u, 0x06CC70, FSFN + 0x200)
+    u.mem_write(FSFN + 0x200, c); jmp(u, 0x06CC70, FSFN + 0x200); _flush(u, 0x06CC70)
     stub(u, FSFN + 0x100, 20, ['ebx', 's0', 's1', 's2', 's3', 's4', 's5'])
+    # w23's C of NET_SendPacket (cdecl: sock, length, data, to)
+    c = b'\x56\x57\x51\x8b\x74\x24\x18\xbf' + struct.pack('<I', PKT) + b'\x8b\x4c\x24\x14\xf3\xa4\x59\x5f\x5e'
+    c += b'\xe9' + struct.pack('<i', (FSFN + 0x180) - (FSFN + 0x280 + len(c) + 5))
+    u.mem_write(FSFN + 0x280, c); s_ = sym('NET_SendPacket')
+    if s_ not in _saved_c: _saved_c[s_] = bytes(u.mem_read(s_, 5))
+    jmp(u, s_, FSFN + 0x280); _flush(u, s_)
+    stub(u, FSFN + 0x180, 20, ['s0', 's1', 's3', 's4', 's5', 's6', 's7'])
 def fake_fs(u, openret=0x4444):
     u.mem_write(0x438C28, I(FSOBJ)); u.mem_write(FSOBJ, I(FSOBJ + 0x10))
     for k, (off, logs, pops) in enumerate([(0x2C, ['ecx', 'z0', 'z1', 's2'], 12), (0x30, ['ecx', 's0'], 4), (0x34, ['ecx', 's0', 's1', 's2'], 12), (0x54, ['ecx', 's1', 's2'], 12)]):
