@@ -1,8 +1,6 @@
 /* nav_area_c2.c - CNavArea, the walkable rectangles of the navigation mesh (decompiled from default.xbe; ReGameDLL nav_area.cpp) */
 #include "nav_area_c2.h"
 
-GLOBAL(int, BlockedID[256]);                      /* 542CD8: areas ApproachAreaCost may not enter */
-GLOBAL(int, BlockedIDCount);                      /* 552B6C */
 GLOBAL(vec3_t, s_cornerPos);                      /* 5C9214 */
 GLOBAL(int, s_cornerPosInit);                     /* 5C9220 */
 
@@ -575,6 +573,11 @@ float PathCost_Call(PathCost *self, CNavArea *area, CNavArea *fromArea, const CN
 }
 
 /* the loop of the A* search: looks at all neighbours of the area */
+/* costFunc NULL: ApproachAreaCost (a second instance of the search in the original) */
+static inline float SearchCost(PathCost *costFunc, CNavArea *area, CNavArea *fromArea, const CNavLadder *ladder)
+{
+    return costFunc ? PathCost_Call(costFunc, area, fromArea, ladder) : ApproachAreaCost(area, fromArea, ladder);
+}
 static inline void ExpandArea(CNavArea *area, const float *goalPos, PathCost *costFunc, CNavArea **closestArea, float *closestAreaDist)
 {
     NeighborIterator it;
@@ -584,7 +587,7 @@ static inline void ExpandArea(CNavArea *area, const float *goalPos, PathCost *co
     NeighborIterator_Init(&it, area);
     while ((newArea = NeighborIterator_Next(&it, &how, &ladder))) {
         if (newArea == area) continue;                      /* don't backtrack */
-        float newCostSoFar = PathCost_Call(costFunc, newArea, area, ladder);
+        float newCostSoFar = SearchCost(costFunc, newArea, area, ladder);
         if (newCostSoFar < 0) continue;                     /* dead end */
         if ((IsAreaOpen(newArea) || IsAreaMarked(newArea)) && newArea->m_costSoFar <= newCostSoFar) continue;
         xreal newCostRemaining = Distance(newArea->m_center, goalPos);
@@ -613,7 +616,7 @@ bool NavAreaBuildPath(CNavArea *startArea, CNavArea *goalArea, const float *goal
     ClearSearchLists();
 
     startArea->m_totalCost = Distance(startArea->m_center, actualGoalPos);
-    float initCost = PathCost_Call(costFunc, startArea, NULL, NULL);
+    float initCost = SearchCost(costFunc, startArea, NULL, NULL);
     if (initCost < 0) return false;
     startArea->m_costSoFar = initCost;
     CNavArea_AddToOpenList(startArea);

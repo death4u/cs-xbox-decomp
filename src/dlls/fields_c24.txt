@@ -265,8 +265,11 @@ class HidingSpot
 class SpotEncounter
   0x0 CNavArea *m_from
   0x4 CNavArea *m_to
+  0x8 short m_fromDir
+  0xA short m_toDir
   0xC vec3_t m_pathFrom
   0x18 vec3_t m_pathTo
+  0x24 int m_spotListAlloc
   0x28 SpotOrder *m_spotListBegin
   0x2C SpotOrder *m_spotListEnd
   0x30 SpotOrder *m_spotListCap
@@ -282,8 +285,10 @@ class CNavArea
   0x34 float m_clearedTimestamp[2]
   0x3C float m_danger[2]
   0x44 float m_dangerTimestamp[2]
+  0x4C int m_hidingSpotAlloc
   0x50 HidingSpot **m_hidingSpotBegin
   0x54 HidingSpot **m_hidingSpotEnd
+  0x5C int m_spotEncounterAlloc
   0x60 SpotEncounter *m_spotEncounterBegin
   0x64 SpotEncounter *m_spotEncounterEnd
   0x6C ApproachInfo m_approach[16]
@@ -299,6 +304,7 @@ class CNavArea
   0x1D0 int m_connectFirst[4]           # adjacent areas: a range of TheNavConnections per direction
   0x1E0 int m_connectCount[4]
   0x1F0 LadderList m_ladder[2]          # ladders up, down
+  0x220 int m_overlapAlloc
   0x224 CNavArea **m_overlapBegin
   0x228 CNavArea **m_overlapEnd
   0x230 CNavArea *m_prevHash

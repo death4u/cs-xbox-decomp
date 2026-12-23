@@ -143,7 +143,41 @@ static inline CNavArea *NeighborIterator_Next(NeighborIterator *it, int *how, CN
         if (next) return next;
     }
 }
+/* a std::vector of pointers; CareerTaskVector_InsertN is its instance for all pointer types */
+typedef struct { int m_alloc; void **begin, **end, **cap; } PtrVector;
+void CareerTaskVector_InsertN(void *self, void *pos, int count, const void *value);
+void *malloc(unsigned); void free(void *);
+static inline void PtrVector_PushBack(PtrVector *v, void *value)
+{
+    if (v->begin && v->end - v->begin < v->cap - v->begin) *v->end++ = value;
+    else CareerTaskVector_InsertN(v, v->end, 1, &value);
+}
+static inline void PtrVector_Destroy(PtrVector *v)
+{
+    if (v->begin) free(v->begin);
+    v->begin = v->end = v->cap = NULL;
+}
+typedef struct { int m_alloc; SpotOrder *begin, *end, *cap; } SpotVector;
+typedef struct { int m_alloc; SpotEncounter *begin, *end, *cap; } SpotEncounterVector;
+void SpotVector_PushBack(SpotVector *self, const SpotOrder *value);
+void SpotEncounter_Destroy(SpotEncounter *self);
+void SpotEncounterVector_Clear(SpotEncounterVector *self);
+void SpotEncounterVector_PushBack(SpotEncounterVector *self, const SpotEncounter *value);
+void SpotEncounterVector_Reserve(SpotEncounterVector *self, unsigned count);
+#define HidingSpots(area) ((PtrVector *)&(area)->m_hidingSpotAlloc)
+#define SpotEncounters(area) ((SpotEncounterVector *)&(area)->m_spotEncounterAlloc)
+#define SpotOrders(e) ((SpotVector *)&(e)->m_spotListAlloc)
+GLOBAL(int, BlockedID[256]);                      /* 542CD8: areas ApproachAreaCost may not enter */
+GLOBAL(int, BlockedIDCount);                      /* 552B6C */
+GLOBAL(PtrVector, TheHidingSpotList);             /* 5623A8 */
+GLOBAL(PtrVector, goodSizedAreaList);             /* 56235C */
+
 /* --- analysis of the map (nav_area.cpp) */
+HidingSpot *HidingSpot_Construct(HidingSpot *self);
+HidingSpot *HidingSpot_ConstructAt(HidingSpot *self, const float *pos, byte flags);
+void CleanupApproachAreaAnalysisPrep(void);
+void CNavArea_AddSpotEncounters(CNavArea *self, CNavArea *from, int fromDir, CNavArea *to, int toDir);
+void CNavArea_Draw(CNavArea *self, byte red, byte green, byte blue, int duration);
 void DestroyHidingSpots(void);
 void ApproachAreaAnalysisPrep(void);
 void CNavArea_ComputeHidingSpots(CNavArea *self);

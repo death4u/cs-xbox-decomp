@@ -3,11 +3,8 @@
 GLOBAL(int, drawProgressMeter_last);              /* 3A4CA8 */
 GLOBAL(int, navAreaCount);                        /* 552B70 */
 GLOBAL(int, currentIndex);                        /* 552B74 */
-typedef struct { CNavArea **begin, **end, **cap; } AreaVector;
-GLOBAL(AreaVector, goodSizedAreaList);            /* 562360 */
 GLOBAL(char, s_navFilename[256]);                 /* 5BE5A0 */
 int sprintf(char *, const char *, ...);
-void free(void *);
 enum { NUM_CHEAP_AREAS = 32 };
 
 static inline int NavAreaCount(void) { return TheNavAreaListBegin ? TheNavAreaListEnd - TheNavAreaListBegin : 0; }
@@ -69,8 +66,8 @@ void CCSBot_StartAnalyzeAlphaProcess(CCSBot *self)
     self->m_analyzeIter = TheNavAreaListBegin;
     navAreaCount = NavAreaCount();
     currentIndex = 0;
-    DestroyHidingSpots();
     ApproachAreaAnalysisPrep();
+    DestroyHidingSpots();
     drawProgressMeter("Analyzing...", 0);
 }
 
@@ -83,8 +80,7 @@ void CCSBot_UpdateAnalyzeAlphaProcess(CCSBot *self)
         currentIndex++;
         if (area == TheNavAreaListEnd) {
             drawProgressMeter("Analyzing...", 0.5f);
-            if (goodSizedAreaList.begin) free(goodSizedAreaList.begin);
-            goodSizedAreaList.begin = goodSizedAreaList.end = goodSizedAreaList.cap = NULL;
+            CleanupApproachAreaAnalysisPrep();
             CCSBot_StartAnalyzeBetaProcess(self);
             return;
         }
