@@ -1203,3 +1203,27 @@ void R_MuzzleFlash(float *pos, int type)
         F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 359);
     R_AddTEntity(t + TE_ENTITY);
 }
+
+/* 038220: R_ParticleLine - a line of particles from start to end in the palette color nearest r, g, b */
+void R_ParticleLine(float *start, float *end, int r, int g, int b, float life)
+{
+    PM_ParticleLine(start, end, R_LookupColor(r, g, b), life, 0);
+}
+
+/* 038260: R_ParticleBox - the edges of the box mins..maxs in particles */
+void R_ParticleBox(float *mins, float *maxs, int r, int g, int b, float life)
+{
+    float org[3], tmaxs[3], tmins[3];
+    int color = R_LookupColor(r, g, b);
+
+    org[0] = (float)((mins[0] + (xreal)maxs[0]) * 0.5);
+    tmaxs[0] = maxs[0] - org[0];
+    tmins[0] = mins[0] - org[0];
+    org[1] = (float)((mins[1] + (xreal)maxs[1]) * 0.5);
+    tmaxs[1] = maxs[1] - org[1];
+    tmins[1] = mins[1] - org[1];
+    org[2] = (float)((maxs[2] + (xreal)mins[2]) * 0.5);
+    tmaxs[2] = maxs[2] - org[2];
+    tmins[2] = mins[2] - org[2];
+    PM_DrawBBox(tmins, tmaxs, org, color, life);
+}

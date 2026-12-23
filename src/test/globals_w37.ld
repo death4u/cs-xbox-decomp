@@ -8,3 +8,4 @@ efx_R_RicochetSound = 0x3714B4;
 efx_R_BulletImpactParticles = 0x371468;
 efx_Draw_DecalIndex = 0x371514;
 efx_R_DecalShoot = 0x37151C;
+w37o_R_LookupColor = 0x089E20;

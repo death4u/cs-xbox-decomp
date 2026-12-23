@@ -13,6 +13,8 @@
 #undef R_KillAttachedTents
 #undef R_MultiGunshot
 #undef R_MuzzleFlash
+#undef R_ParticleBox
+#undef R_ParticleLine
 #undef R_PlayerSprites
 #undef R_Projectile
 #undef R_RicochetSprite
@@ -36,6 +38,12 @@
 #undef w37_sprayvel
 #undef R_AddTEntity
 #define R_AddTEntity w37o_R_AddTEntity
+#undef PM_ParticleLine
+#define PM_ParticleLine w37o_PM_ParticleLine
+#undef PM_DrawBBox
+#define PM_DrawBBox w37o_PM_DrawBBox
+#undef R_LookupColor
+#define R_LookupColor w37o_R_LookupColor
 #undef CL_GetModelByIndex
 #define CL_GetModelByIndex w5o_CL_GetModelByIndex
 #undef RandomFloat

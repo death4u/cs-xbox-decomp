@@ -195,6 +195,15 @@ def muzzle(r, u):
 CASES += [
     dict(orig=0x038090, new='R_MuzzleFlash', args=_fresh(muzzle), out=TOUT, n=300),
 ]
+def pline(r, u):
+    s = base(r, u); s.add(0x089E20, ['s0', 's1', 's2'], eax=r.randrange(1 << 32)); s.add(0x074A70, ['esi*12', 'eax*12', 's0', 's1', 's2'])
+    s.add(0x074B30, ['edx*12', 'ecx*12', 'eax*12', 's0', 's1'])
+    for k in range(2): u.mem_write(SCRATCH + 0x100 + 12 * k, F(*vec(r)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, r.randrange(256), r.randrange(256), r.randrange(256), f2i(r.uniform(0, 5))]
+CASES += [
+    dict(orig=0x038220, new='R_ParticleLine', args=_fresh(pline), out=TOUT, n=50),
+    dict(orig=0x038260, new='R_ParticleBox', args=_fresh(pline), out=TOUT, n=100),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]
