@@ -2,6 +2,8 @@
 #ifdef DECOMP_TEST
 #undef CL_FxBlend
 #define CL_FxBlend w43o_CL_FxBlend
+#undef PVSNode
+#define PVSNode w43o_PVSNode
 #ifndef W43_DEFINES_ScreenTransform
 #undef ScreenTransform
 #define ScreenTransform w43o_ScreenTransform

@@ -13,7 +13,7 @@ T = [
     ('CL_FxBlend', 0x03AF80, ['eax'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w43.ld as w43o_NAME)
-CDECL = {'R_DrawBeam': 0x0896E0, 'R_DrawCustomBeams': 0x0871D0}
+CDECL = {'PVSNode': 0x0779E0, 'R_DrawBeam': 0x0896E0, 'R_DrawCustomBeams': 0x0871D0}
 FORCE = ['ScreenTransform', 'ScreenToWorld', 'R_DrawBeam', 'R_DrawCustomBeams']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

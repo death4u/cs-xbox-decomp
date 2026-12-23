@@ -60,7 +60,13 @@ int CL_FxBlend(byte *e);                  /* 03AF80 (eax = e) */
 #define FBEAM_ISACTIVE 0x40000000
 #define FBEAM_FOREVER 0x80000000
 
+int PVSNode(void *node, const float *mins, const float *maxs);   /* 0779E0 */
+GLOBAL(int, r_shadowSpriteFrame);         /* 551ED4: never written (0) */
+GLOBAL(int, r_shadowRenderMode);          /* 378AB0: kRenderTransAlpha */
+GLOBAL(float, r_shadowColor[4]);          /* 378AB4: 0, 0, 0, 1 */
+
 /* ---- this module ---- */
+void R_DrawShadowQuad(const float *p1, const float *p2, const float *p3, const float *p4, int modelindex);   /* 089600 (eax = modelindex) */
 void R_DrawBeam(BEAM *pbeam, float frametime);   /* 0896E0 */
 void R_DrawCustomBeams(float frametime);         /* 0871D0 */
 int ScreenTransform(const float *point, float *screen);   /* 087D20 (eax = point, ecx = screen) */
