@@ -355,4 +355,8 @@ void *Hunk_TempAlloc(int size);              /* 0C8FA0 */
 void *Z_Malloc(int size);                    /* 0C8E90 (eax = size) */
 void *Cache_Alloc(void *c, int size);        /* 0C9130 (ebx = c, eax = size) */
 w51_client_sprite_t *SPR_GetList(char *psz, int *piCount);       /* 01CE10 */
+
+/* ---- LoadBMP8 (an 8-bit Windows bitmap from an open file) */
+void *memmove(void *d, const void *s, size_t n);
+void LoadBMP8(FileHandle_t file, unsigned char **ppbPalette, unsigned char **ppbBits, int *width, int *height); /* 01BBC0 (eax = ppbPalette) */
 #endif
