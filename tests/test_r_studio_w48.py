@@ -187,3 +187,32 @@ def _chrome(r, u):
     return [OUTL, bone, VERT]
 CASES += [dict(orig=0x08EAE0, new='R_StudioSetupChrome', args=_chrome, orig_regs={'eax': 1, 'edi': 2},
                out=[(OUTL, 8, 'bytes'), (0x49FC98, 96, 'bytes'), (0x4DA768, 96, 'bytes'), (0x4C7348, 32, 'bytes')], n=N)]
+TMDL, THDR = SCRATCH + 0x80000, SCRATCH + 0x81000
+def _loadtex(r, u):
+    u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); wr(u, HDR + 0xB8, 'i', r.choice([0, 0, 0, 0x100]))
+    u.mem_write(MDL, rnd(r, 0x190)); u.mem_write(MDL, r.choice([b'models/player/gign/gign.mdl', b'models/v_ak47.mdl', b'x' * 300, b'ab'])[:0x100] + b'\0')
+    u.mem_write(TMDL, rnd(r, 0x190)); wr(u, TMDL + 0x184, 'I', THDR); u.mem_write(THDR, rnd(r, 0x100))
+    wr(u, MDL + 0xAC, 'I', r.choice([0, TMDL]))
+    s = Stubs(u); s.add(0x0C9080, ['s0'], eax=r.choice([0, 1])); s.add(0x048E40, ['eax$', 's0'], eax=TMDL); s.add(0x048F30, ['eax', 's0', 's1'], eax=TMDL)
+    return [MDL]
+CASES += [dict(orig=0x08ED70, new='R_LoadTextures', args=_loadtex, orig_regs={'ecx': 0}, ret='eax',
+               out=[(MDL, 0x190, 'bytes'), (THDR, 0x100, 'bytes'), logout(4)], n=N)]
+def _skin(r, u):
+    u.mem_write(HDR, rnd(r, 0xF4)); wr(u, HDR + 0xB8, 'i', 0x200); u.mem_write(HDR + 0x200, rnd(r, 0x50 * 4))
+    wr(u, 0x69DFC4, 'i', r.choice([0, 2, 3, 1])); s = Stubs(u); s.add(0x046900, ['ecx'])
+    return [HDR, r.randrange(4)]
+CASES += [dict(orig=0x08EEA0, new='R_StudioSetupSkin', args=_skin, out=[logout(2)], n=N)]
+AL = SCRATCH + 0x82000
+def _slight(r, u):
+    lxf(r, u); u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); wr(u, HDR + 0x8C, 'i', r.randrange(0, 9))
+    wr(u, AL, 'ii3fI', r.randrange(0, 256), r.randrange(0, 256), *[r.uniform(0, 1.2) for _ in range(3)], AL + 0x40)
+    wr(u, AL + 0x40, '3f', *[r.uniform(-1, 1) for _ in range(3)])
+    return [AL]
+CASES += [dict(orig=0x08EED0, new='R_StudioSetupLighting', args=_slight,
+               out=[(0x6A384C, 4, 'bytes'), (0x69DFC0, 4, 'bytes'), (0x6E7AE0, 12, 'bytes'), (0x6A5B80, 12 * 9, 'bytes'), (0x69DFB0, 12, 'bytes'), (0x6A3890, 12, 'bytes'), (0x69DFE0, 12, 'bytes')], n=N)]
+def _smodel(r, u):
+    entity(r, u); u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); nb = r.randrange(1, 4); wr(u, HDR + 0xCC, 'ii', nb, 0x300)
+    for i in range(nb): wr(u, HDR + 0x300 + 0x4C * i + 0x40, 'iii', r.randrange(1, 5), r.choice([1, 2, 3, 6]), 0x800)
+    wr(u, ENT + 0x236, 'i', r.randrange(-50, 100))
+    return [r.randrange(5)]
+CASES += [dict(orig=0x08F050, new='R_StudioSetupModel', args=_smodel, orig_regs={'eax': 0}, out=[(0x4D2F60, 4, 'bytes'), (0x4A0298, 4, 'bytes')], n=N)]

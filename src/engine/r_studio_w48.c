@@ -567,3 +567,88 @@ void R_StudioSetupChrome(int *pchrome, int bone, const float *normal)
     pchrome[1] = Q_ftol(((xreal)g_chromeup[bone][1] * normal[1] + (xreal)g_chromeup[bone][0] * normal[0]
                          + (xreal)g_chromeup[bone][2] * normal[2] + 1.0) * 32768.0);
 }
+
+/* Q_strncpy inlined: at most count characters, terminated when room is left */
+static void w48_strncpy(char *dst, const char *src, int count)
+{
+    while (*src && count--)
+        *dst++ = *src++;
+    if (count > 0)
+        *dst = 0;
+}
+
+/* 08ED70: R_LoadTextures (ecx = psubmodel): the studio header holding the textures: the model's own, or the one of
+ * "<name>T.mdl", loaded once and kept in psubmodel->texinfo */
+studiohdr_full_t *R_LoadTextures(model_t *psubmodel)
+{
+    char modelname[260];
+    model_t *texmodel;
+    studiohdr_full_t *ptexturehdr;
+    int len;
+
+    if (pstudiohdr->textureindex)
+        return pstudiohdr;
+    texmodel = (model_t *)psubmodel->texinfo;
+    if (texmodel && Cache_Check(&texmodel->cache))
+        return texmodel->cache.data;
+    w48_strncpy(modelname, psubmodel->name, 258);
+    modelname[258] = 0;
+    for (len = 0; modelname[len]; len++)
+        ;
+    strcpy(&modelname[len - 4], "T.mdl");
+    texmodel = Mod_LoadModel(Mod_FindName(modelname, 0), 1, 0);
+    psubmodel->texinfo = (mtexinfo_t *)texmodel;
+    ptexturehdr = texmodel->cache.data;
+    w48_strncpy(ptexturehdr->name, modelname, 63);
+    ptexturehdr->name[63] = 0;
+    return texmodel->cache.data;
+}
+
+/* 08EEA0: R_StudioSetupSkin: bind texture index of ptexturehdr (not with g_ForcedFaceFlags 2) */
+void R_StudioSetupSkin(studiohdr_full_t *ptexturehdr, int index)
+{
+    if (g_ForcedFaceFlags & 2)
+        return;
+    GL_Bind(((mstudiotexture_t *)((byte *)ptexturehdr + ptexturehdr->textureindex))[index].index);
+}
+
+/* 08EED0: R_StudioSetupLighting: the entity's light: levels, direction (also per bone in bone space), colour */
+void R_StudioSetupLighting(alight_t *plighting)
+{
+    float (*m)[4];
+    int i;
+
+    r_shadelight = plighting->ambientlight;
+    r_colormix[0] = plighting->plightvec[0];
+    r_colormix[1] = plighting->plightvec[1];
+    r_ambientlight = plighting->shadelight;
+    r_colormix[2] = plighting->plightvec[2];
+    for (i = 0; i < pstudiohdr->numbones; i++) {        /* VectorIRotate */
+        m = lighttransform[i];
+        r_blightvec[i][0] = (xreal)r_colormix[2] * m[2][0] + (xreal)r_colormix[0] * m[0][0] + (xreal)r_colormix[1] * m[1][0];
+        r_blightvec[i][1] = (xreal)r_colormix[2] * m[2][1] + (xreal)r_colormix[1] * m[1][1] + (xreal)r_colormix[0] * m[0][1];
+        r_blightvec[i][2] = (xreal)r_colormix[2] * m[2][2] + (xreal)r_colormix[1] * m[1][2] + (xreal)r_colormix[0] * m[0][2];
+    }
+    r_lightcolorfixed[0] = Q_ftol(plighting->color[0] * 49407.0f) & 0xFF00;
+    r_lightcolorfixed[1] = Q_ftol(plighting->color[1] * 49407.0f) & 0xFF00;
+    r_lightcolorfixed[2] = Q_ftol(plighting->color[2] * 49407.0f) & 0xFF00;
+    r_lightcolorint[0] = Q_ftol(plighting->color[0] * 255.0f);
+    r_lightcolorint[1] = Q_ftol(plighting->color[1] * 255.0f);
+    r_lightcolorint[2] = Q_ftol(plighting->color[2] * 255.0f);
+    r_plightvec[0] = plighting->color[0];
+    r_plightvec[1] = plighting->color[1];
+    r_plightvec[2] = plighting->color[2];
+}
+
+/* 08F050: R_StudioSetupModel (eax = bodypart): the submodel of the body part chosen by curstate.body */
+void R_StudioSetupModel(int bodypart)
+{
+    int index;
+
+    if (bodypart >= pstudiohdr->numbodyparts)
+        bodypart = 0;
+    r_pbodypart = (w48_mstudiobodyparts_t *)((byte *)pstudiohdr + pstudiohdr->bodypartindex) + bodypart;
+    index = r_currententity->curstate.body / r_pbodypart->base;
+    index = index % r_pbodypart->nummodels;
+    r_psubmodel = (w45_mstudiomodel_t *)((byte *)pstudiohdr + r_pbodypart->modelindex) + index;
+}

@@ -72,6 +72,17 @@ GLOBAL(vec3_t, lightbonepos[MAXSTUDIOBONES][MAXLOCALLIGHTS]);   /* 4BF2D8: the l
 GLOBAL(vec3_t, g_chromeup[MAXSTUDIOBONES]);    /* 49FC98 */
 GLOBAL(vec3_t, g_chromeright[MAXSTUDIOBONES]); /* 4DA768 */
 xreal VectorNormalize(float *v);            /* 1BA870 (ecx = v; pm_math_w2.c) */
+model_t *Mod_FindName(const char *name, int trackCRC);        /* 048E40 (eax = name; model_w10.c) */
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC); /* 048F30 (eax = mod; model_w10.c) */
+void *Cache_Check(cache_user_t *c);                            /* 0C9080 */
+void GL_Bind(int texnum);                                      /* 046900 (ecx = texnum; gl_draw_w16.c) */
+GLOBAL(int, g_ForcedFaceFlags);             /* 69DFC4 (globals_c22.ld): 2 = no texture binds */
+GLOBAL(vec3_t, r_plightvec);                /* 69DFE0 (globals_c22.ld); R_StudioSetupLighting stores the light colour
+                                             * here and the light direction in r_colormix: the c22 names are swapped */
+GLOBAL(int, r_lightcolorfixed[3]);          /* 69DFB0: colour * 49407 & 0xFF00 */
+GLOBAL(int, r_lightcolorint[3]);            /* 6A3890: colour * 255 */
+typedef struct { char name[64]; int nummodels, base, modelindex; } w48_mstudiobodyparts_t;   /* 0x4C */
+GLOBAL(w48_mstudiobodyparts_t *, r_pbodypart);   /* 4D2F60 (globals_c22.ld) */
 
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
@@ -88,4 +99,8 @@ void R_StudioCalcHitboxBounds(void);                         /* 08D920 */
 void R_StudioDrawAbsBBox(void);                              /* 08DDD0 */
 void R_LightStrength(int bone, const float *vert, float (*light)[4]);   /* 08E7A0 (edi = bone) */
 void R_StudioSetupChrome(int *pchrome, int bone, const float *normal);  /* 08EAE0 (eax = bone, edi = normal) */
+studiohdr_full_t *R_LoadTextures(model_t *psubmodel);        /* 08ED70 (ecx = psubmodel) */
+void R_StudioSetupSkin(studiohdr_full_t *ptexturehdr, int index);   /* 08EEA0 */
+void R_StudioSetupLighting(alight_t *plighting);             /* 08EED0 */
+void R_StudioSetupModel(int bodypart);                       /* 08F050 (eax = bodypart) */
 #endif

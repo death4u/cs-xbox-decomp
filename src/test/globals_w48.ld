@@ -28,3 +28,5 @@ lightbonecache = 0x4C2D30;
 lightbonepos = 0x4BF2D8;
 g_chromeup = 0x49FC98;
 g_chromeright = 0x4DA768;
+r_lightcolorfixed = 0x69DFB0;
+r_lightcolorint = 0x6A3890;
