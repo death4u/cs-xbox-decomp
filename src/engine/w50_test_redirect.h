@@ -2,4 +2,6 @@
 #ifdef DECOMP_TEST
 #undef D3DDevice_SetPixelShaderConstant
 #define D3DDevice_SetPixelShaderConstant w50o_D3DDevice_SetPixelShaderConstant
+#undef D3DDevice_GetPixelShaderConstant
+#define D3DDevice_GetPixelShaderConstant w50o_D3DDevice_GetPixelShaderConstant
 #endif

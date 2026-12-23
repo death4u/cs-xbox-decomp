@@ -26,7 +26,7 @@ GLOBAL(byte, g_ExportPrecacheList[]);           /* 553E78 */
 void xglColor4f(float r, float g, float b, float a);           /* 070550 */
 void xglTexCoord2f(float s, float t);  /* 071890 */
 void xglVertex2f(float x, float y);    /* 071D40 */
-void D3DState_Push(void);                       /* 012AE0: all render and texture states on a stack */
+void D3DState_Push(void);                       /* 012AE0 (all render and texture states on a stack) */
 void D3DState_Pop(void);                        /* 012B20 */
 void D3DDevice_SetTransform(int state, const float *matrix);
 void D3D_LazySetState(void);
