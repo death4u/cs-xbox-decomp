@@ -928,7 +928,7 @@
 3070C0 D3DDevice_SetStreamSource v r eax:i:streamNumber ebx:p:streamData s:i:stride
 306610 D3DDevice_SetIndices v r ebx:p:indexData s:i:baseVertexIndex
 308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
-24073E D3DXMatrixMultiply p r s:p:out s:p:a s:p:b
+24073E D3DXMatrixMultiply p r s:o:out s:p:a s:p:b
 2DC530 XGAssembler_Assemble i r s:p:self s:s:name s:p:source s:i:length s:p:constants s:p:shader s:p:errors s:p:listing s:p:resolver s:p:resolverData s:p:shaderType ecx:i:flags
 06EC50 XGL_InvalidateState v c
 06F910 XGL_ApplyTextureStages v c

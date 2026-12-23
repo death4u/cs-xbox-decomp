@@ -36,7 +36,7 @@ _Static_assert(sizeof(mstudiotexture_t) == 0x50 && sizeof(mstudiobodyparts_t) ==
 typedef struct {
     DWORD position;                             /* -1 .. 1 between the bounds of the mesh */
     DWORD normal;
-    DWORD st;                                   /* x, z: texture coordinates -1 .. 1 between the bounds; y: first constant of the bone, 3 per bone */
+    DWORD st;                                   /* x, y: texture coordinates -1 .. 1 between the bounds; z: first constant of the bone, 3 per bone */
 } studiomeshvertex_t;
 typedef struct {                                /* what makes two vertices of a model the same one */
     mstudiotrivert_t vert;
