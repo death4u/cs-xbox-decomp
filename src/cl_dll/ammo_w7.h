@@ -2,6 +2,7 @@
 #define AMMO_W7_H
 /* ammo_w7.h: client HUD weapon selection types and globals (agent w7; hlsdk cl_dll/ammo.h, parsemsg.cpp) */
 #include "mathlib.h"
+#include "../dlls/w3_test_redirect.h"
 #ifdef XREAL_X87
 #pragma GCC optimize("excess-precision=standard")
 #endif

@@ -1,5 +1,6 @@
-/* generated from tests/w3_thunks.py: in the test image the weapons call the ORIGINAL versions of these
- * (through src/test/thunks_w3.c, so tests/w3lib.py stubs see the calls); the Vita build calls the decompiled C. */
+/* generated from tests/w3_thunks.py and tests/w7_thunks.py: in the test image the weapons call the ORIGINAL versions
+ * of these (through src/test/thunks_w3.c / thunks_w7.c, so tests/w3lib.py stubs see the calls); the Vita build calls the
+ * decompiled C. */
 #ifdef DECOMP_TEST
 #define CBasePlayerWeapon_DefaultDeploy w3o_CBasePlayerWeapon_DefaultDeploy
 #define CBasePlayerWeapon_DefaultDeployViewModel w3o_CBasePlayerWeapon_DefaultDeployViewModel
@@ -21,4 +22,13 @@
 #define CBasePlayer_SetProgressBarTime w3o_CBasePlayer_SetProgressBarTime
 #define FStrEq w3o_FStrEq
 #define UTIL_SharedRandomFloat w3o_UTIL_SharedRandomFloat
+#define CL_TraceLine w3o_CL_TraceLine
+#define CGrenade_ShootSatchelCharge w3o_CGrenade_ShootSatchelCharge
+#define CBasePlayer_SetBombIcon w3o_CBasePlayer_SetBombIcon
+#define CBaseEntity_SUB_Remove w3o_CBaseEntity_SUB_Remove
+#define WeaponsResource_AddWeapon w3o_WeaponsResource_AddWeapon
+#define WeaponsResource_GetFirstPos w3o_WeaponsResource_GetFirstPos
+#define WeaponsResource_GetNextActivePos w3o_WeaponsResource_GetNextActivePos
+#define WeaponsResource_HasAmmo w3o_WeaponsResource_HasAmmo
+#define CHudMenu_SelectMenuItem w3o_CHudMenu_SelectMenuItem
 #endif
