@@ -1304,7 +1304,7 @@
 0F74B0 LiveOptiMatch_LoadOptions v c
 0FBB30 Leaderboard_LoadOptions v c
 0FBBC0 Leaderboard_Request v c ecx:i:pageUp edx:i:pageDown s:i:first s:i:findMe
-0FBF40 Leaderboard_ShowDetails v c eax:p:screen
+0FBF40 Leaderboard_ShowDetails v c
 0FB000 Leaderboard_Think v c
 0EFA90 GameSession_SetVoiceMask v c esi:p:self ecx:i:mask
 0EFA50 GameSession_SetVoiceOutput v r eax:p:self s:i:speakers

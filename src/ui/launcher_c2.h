@@ -95,6 +95,6 @@ void LiveBrowse_Search(int maxPlayers, int minPlayers, int choice2, int choice3,
 void LiveOptiMatch_LoadOptions(void);
 void Leaderboard_LoadOptions(void);
 void Leaderboard_Request(int pageUp, int pageDown, int first, int findMe);
-void Leaderboard_ShowDetails(UIDialog *screen);
+void Leaderboard_ShowDetails(void);
 void Leaderboard_Think(void);
 #endif

@@ -1226,7 +1226,7 @@
 0F7570 LiveMatch_ResetAll v c
 0F7640 LiveMatch_RegisterCommands v c
 0F6CC0 Live_JoinFriend v c eax:p:friend s:i:slotType
-0FE880 Live_UpdateFriends v r s:p:list s:i:x
+0FE880 Live_UpdateFriends v r s:p:self s:b:force
 0FE380 RecentPlayers_Open v r esi:p:self ecx:s:gamertag s:i:x
 0BF010 GetLaunchData p c
 201F56 lstrcmpiA i r s:s:a s:s:b
@@ -1355,3 +1355,62 @@
 2098FA XFriends_Refresh i r s:p:friends
 05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
 0E2B20 UI_AddMaxPlayers v c s:p:command
+0F7720 Leaderboard_Init v c edx:p:self
+0F7780 Leaderboard_Construct p r s:p:self
+0F7810 Leaderboard_Destruct v c esi:p:self
+0F7840 Leaderboard_ClearRows v c eax:p:table edi:p:self
+0F78B0 Leaderboard_FindRank i c ecx:p:self ebx:i:rank
+0F7910 Leaderboard_FindMe i c ecx:p:self
+0FB000 Leaderboard_Think v c
+0FB1F0 Leaderboard_ReadStart v r esi:p:self s:b:bRanked
+0FB300 Leaderboard_ReportRound v r ecx:p:self s:b:bRanked s:i:event s:b:bWon s:i:bonus s:p:pbLeft
+0FBB30 Leaderboard_LoadOptions v c
+0FBBC0 Leaderboard_Request v c ecx:i:pageUp edx:i:pageDown s:i:reload s:i:findMe
+0FBF40 Leaderboard_ShowDetails v c
+0FBAC0 Xbox_StatsAvailable b c
+0FC690 Xbox_StatsStart v c
+0FC870 Xbox_StartRoundEndFade v c ebx:i:iWinStatus s:f:flTime
+20995A XFriends_GetCount i r s:p:friends
+20997B XFriends_Get i r s:p:friends s:i:index s:o:result
+0BA690 UI_LocalizeText p c s:s:text
+20098D GetSystemTimeAsFileTime v r s:p:time
+0E6260 UI_BackIfNotPaused v c
+0E52F0 UI_SendPlayerName v c
+0E6160 XUI_AllowInputPolling v c
+0E6280 XUI_BuyButtonDown v c
+0E7220 XUI_ChangeMapsOnEntry v c
+0E7C00 XUI_ChangeTeamsConfirmed v c
+0E60F0 XUI_InGameControllerOptionsSimulate v c
+0E6050 XUI_InGameLivePlayersListSimulate v c
+0E6480 XUI_InGameStatsDisplayInit v c
+0E5000 XUI_ScoreboardSimulate v c
+0E61F0 XUI_SetCurrentControllerOptions v c
+0E6170 XUI_SetCurrentOnlineOptions v c
+0E6FE0 XUI_SetNextMap v c
+0E7BA0 XUI_SetNextTeam v c
+0E6440 XUI_SystemLinkClientEndSession v c
+0E6430 XUI_SystemLinkHostEndSession v c
+0E5370 XUI_TeamSelectRootSimulate v c
+0E5770 XUI_TeamSelectRootSinglePlayerSimulate v c
+0E59E0 XUI_TeamSelectStartSimulate v c
+0E5DE0 XUI_TeamSelectStartSinglePlayerSimulate v c
+0E7C90 XUI_VoteMapOnEntry v c
+1141E0 XUI_InGameDoNothing v c
+0E8610 XboxUI_InitGame v c
+0F2A40 LiveBrowser_Construct p r s:p:self
+0FE0A0 RecentQueue_PushFront b c eax:p:self edx:i:index
+0FE100 RecentQueue_PopFront h c edx:p:self
+0FE150 RecentQueue_PopBack h c edx:p:self
+0FE1B0 RecentQueue_Remove b c eax:i:index edx:p:self
+0FE250 RecentPlayers_Construct p c esi:p:self
+0FE2D0 RecentPlayers_Destruct v c esi:p:self
+0FE300 RecentPlayers_Reset v c edx:p:self
+0FE680 LivePlayersList_Destruct v c eax:p:self
+0FE6C0 LivePlayersList_Construct p r s:p:self
+0FE860 LivePlayers_Column i c eax:i:column
+0FFAD0 LivePlayersList_PickSelected b c ebx:p:self
+0FFD10 PlayersList_Startup v c
+0FFE20 PlayersList_Shutdown v c
+0FFE50 PlayersList_Select v c
+0FFFD0 PlayerOptions_Show v c
+20D9C1 XHVEngine_IsTalking i r s:p:engine s:i:id0 s:i:id1 s:i:id2

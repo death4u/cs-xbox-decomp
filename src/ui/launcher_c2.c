@@ -731,7 +731,11 @@ void XUI_LiveLeaderboardDisplayTop(void) { Leaderboard_Request(FALSE, FALSE, FAL
 void XUI_LiveLeaderboardDisplayFindMe(void) { Leaderboard_Request(FALSE, FALSE, FALSE, TRUE); }
 
 /* 0E48F0: XUI_LiveLeaderboardDisplayDetails */
-void XUI_LiveLeaderboardDisplayDetails(void) { Leaderboard_ShowDetails(UI_FindDialog("SuperLauncher_LiveLeaderboardDisplay")); }
+void XUI_LiveLeaderboardDisplayDetails(void)
+{
+    UI_FindDialog("SuperLauncher_LiveLeaderboardDisplay");      /* sic: the result is not used */
+    Leaderboard_ShowDetails();
+}
 
 /* 0E4910: XUI_LiveLeaderboardDisplayStop */
 void XUI_LiveLeaderboardDisplayStop(void)
