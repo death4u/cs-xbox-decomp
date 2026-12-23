@@ -60,3 +60,40 @@ def _hasatt(r, u):
     s = Stubs(u); s.add(0x02C200, ['edi'], eax=SCRATCH + 0x5F000); s.add(0x048D60, ['s0'], eax=HDR)
     return [r.choice([PSTATE, PSTATE, 0])]
 CASES += [dict(orig=0x08F800, new='R_StudioWeaponHasAttachments', args=_hasatt, orig_regs={'eax': 0}, ret='eax', out=[logout(4)], n=N)]
+MDLX, WHDR, CLENTS, LDIFF = SCRATCH + 0x5F000, SCRATCH + 0x5E000, SCRATCH + 0x100000, SCRATCH + 0x5DFF0
+MODELS = [b'gign', b'', b'leet', b'x' * 300, b'arctic']
+def _dplayer(r, u):
+    entity(r, u); u.mem_write(PSTATE, rnd(r, 0xFB))
+    nmax = r.choice([1, 2, 16]); wr(u, 0x778A5C, 'i', nmax)
+    idx = r.choice([0, 1, nmax - 1, nmax, -1, 5]); wr(u, PSTATE + 0xA, 'h', idx + 1)
+    wr(u, 0x377DCC, 'f', r.choice([0.0, 1.0])); wr(u, 0x5EF7C0, 'i', r.choice([0, 1])); wr(u, 0x636CE8, 'i', r.choice([1, 8]))
+    wr(u, PSTATE + 0x99, 'B', r.choice([0, 0, 3])); wr(u, PSTATE + 0x9D, 'h', r.choice([0, 0, 7]))
+    if 0 <= idx < 17:
+        pi = 0x7791F0 + 0x24C * idx; u.mem_write(pi, rnd(r, 0x24C))
+        u.mem_write(pi + 0x130, r.choice(MODELS)[:63] + b'\0')
+        wr(u, pi + 0x170, 'ii', r.choice([-5, 0, 100, 360, 400]), r.choice([-5, 0, 100, 360, 400]))
+        st = 0x6A38A0 + 0x20C * idx; u.mem_write(st, rnd(r, 0x20C))
+        u.mem_write(st, r.choice([bytes(u.mem_read(pi + 0x130, 64)).split(b'\0')[0], b'', b'gign'])[:200] + b'\0')
+        wr(u, st + 0x208, 'I', r.choice([0, MDLX, SCRATCH + 0x5F800]))
+    wr(u, ENT + 0x70C, 'I', r.choice([MDLX, SCRATCH + 0x5F800, 0]))
+    wr(u, ENT, 'i', r.choice([0, 3]))
+    wr(u, 0x551890, 'I', CLENTS); u.mem_write(CLENTS + 3 * 0x74C, rnd(r, 0x74C))
+    wr(u, 0x371A20, 'f', r.choice([0.0, 1.0]))
+    u.mem_write(HDR, rnd(r, 0xF4)); wr(u, HDR + 0xCC, 'i', r.choice([0, 1, 2])); wr(u, HDR + 0xD4, 'i', r.choice([0, 1, 4]))
+    wr(u, 0x4C2F30, 'I', 0); u.mem_write(0x6A6180, rnd(r, 4)); u.mem_write(0x6A79E0, rnd(r, 4))
+    s = Stubs(u)
+    s.add(0x048E40, ['eax$', 's0'], eax=MDLX); s.add(0x048F30, ['eax', 's0', 's1'], eax=r.choice([MDLX, 0]))
+    s.add(0x048D60, ['s0'], eax=HDR); s.add(0x02C200, ['edi'], eax=SCRATCH + 0x5F800)
+    s.add(0x08F570, ['s0']); s.add(0x08C590, []); s.add(0x08BF60, [], eax=r.choice([0, 1, 1]))
+    s.add(0x08CB50, []); s.add(0x08D1A0, []); s.add(0x090B10, []); s.add(0x090BE0, [])
+    def ldiff(uc, regs, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 8, 4))[0]
+        uc.mem_write(LDIFF, struct.pack('<i', struct.unpack('<I', uc.mem_read(p + 0x14, 4))[0] - p))
+    s.add(0x08FDA0, ['s0'], fn=ldiff); s.add(0x0907C0, []); s.add(0x08EED0, []); s.add(0x090D50, [])
+    s.add(0x08D310, ['s0']); s.add(0x05D790, [], eax=r.choice([0, 1]))
+    return [r.choice([0, 1, 2, 3, 3]), PSTATE]
+CASES += [dict(orig=0x08F830, new='R_StudioDrawPlayerEngine', args=_dplayer, ret='eax',
+               out=[(ENT, 0x74C, 'bytes'), (0x4C7144, 4, 'bytes'), (0x4D2F64, 4, 'bytes'), (0x4C12D8, 4, 'bytes'),
+                    (0x6A38A0, 0x20C * 17, 'bytes'), (0x7791F0, 0x24C * 17, 'bytes'), (0x4C2F30, 4, 'bytes'),
+                    (0x6A6180, 4, 'bytes'), (0x6A79E0, 4, 'bytes'), (0x4CCF5C, 4, 'bytes'), (0x4C7548, 4, 'bytes'),
+                    (CLENTS + 3 * 0x74C, 0x74C, 'bytes'), (LDIFF, 4, 'bytes'), logout(0x20)], n=N)]

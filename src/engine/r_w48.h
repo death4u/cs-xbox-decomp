@@ -124,5 +124,6 @@ void R_StudioSetupLighting(alight_t *plighting);             /* 08EED0 */
 void R_StudioSetupModel(int bodypart);                       /* 08F050 (eax = bodypart) */
 int R_StudioDrawModelEngine(int flags);                            /* 08F0A0 */
 int R_StudioDrawPlayerEngine(int flags, entity_state_t *pplayer);  /* 08F830 */
-void R_StudioDynamicLight(cl_entity_t *ent, alight_t *plight);   /* 08FDA0 */
+void R_StudioDynamicLightEngine(cl_entity_t *ent, alight_t *plight);   /* 08FDA0 (GoldSrc R_StudioDynamicLight; the second chat
+                                             * gave that name to 0907C0, GoldSrc's R_StudioEntityLight) */
 #endif

@@ -12,8 +12,4 @@
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait
 #endif
-#ifndef W52_DEFINES_R_StudioDynamicLightEngine
-#undef R_StudioDynamicLightEngine
-#define R_StudioDynamicLightEngine w52o_R_StudioDynamicLightEngine
-#endif
 #endif

@@ -12,9 +12,8 @@ T = [
     ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w52.ld as w52o_NAME)
-CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570,
-         'R_StudioDynamicLightEngine': 0x08FDA0}
-FORCE = ['R_StudioProcessGait', 'R_StudioDynamicLightEngine']
+CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570}
+FORCE = ['R_StudioProcessGait']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w52.c', 'w') as f:
