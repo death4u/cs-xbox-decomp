@@ -1,0 +1,21 @@
+"""the client DLL's entry points (src/cl_dll/cdll_int_c2.c, agent p4) and VectorMA (src/engine/cl_demo_w5.c)"""
+from botlib_c24 import *
+def V3(e): a = e.alloc(12); e.f(a, *vec(e)); return a
+def _pminit(e): e.wi(0x552C30, flip(e) * 1); e.stub('PM_CreateStuckTable'); e.stub('PM_InitTextureTypes'); return [e.alloc(0x100)]
+def _tex(e): e.stub('PM_FindTextureType', lambda a: e.rs.choice([0x43, 0x4D, 0x57])); return [e.cstr('c1a0_floor')]
+def _move(e): e.stub('PM_Move'); return [e.alloc(0x100), flip(e) * e.r.choice([1, 7])]
+def _init(e):
+    e.stub('Game_HookEvents'); e.stub('CL_LoadParticleMan'); e.wi(0x552B80, 5); e.wi(0x552B84, 6)
+    s = e.alloc(0x1E0); e.randomize(s, 0x78); return [s, e.r.choice([6, 7])]
+def _vid(e): e.stub('CHud_VidInit'); e.stub('CL_VGui_Startup'); return []
+def _hinit(e): e.stub('InitInput'); e.stub('CHud_Init'); e.wu(0x543120, e.fn('RegisterVariable', 'p', 'ssi', val=0x7777)); return []
+def _shut(e): e.stub('ShutdownInput'); e.wu(0x552B8C, 0x1234); e.wu(0x552B88, 0x5678); return []
+def _redraw(e): e.stub('CHud_Redraw', lambda a: e.rs.randrange(2)); return [uni(e, 0, 1000), flip(e) * 1]
+def _ucd(e): e.stub('IN_Commands'); e.stub('CHud_UpdateClientData', lambda a: e.rs.randrange(2)); return [e.alloc(0x100), uni(e, 0, 100)]
+def _dir(e): e.stub('CHudSpectator_DirectorMessage'); return [e.r.randrange(64), e.alloc(64)]
+def _key(name): return lambda e: (e.stub(name), [])[1]
+def _ma(e): return [V3(e), uni(e, -10, 10), V3(e), e.alloc(12)]
+CASES = [case('HUD_PlayerMoveInit', _pminit, n=20), case('HUD_PlayerMoveTexture', _tex, n=10), case('HUD_PlayerMove', _move, n=10),
+    case('Initialize', _init, n=10), case('HUD_VidInit', _vid, n=5), case('HUD_Init', _hinit, n=5), case('HUD_Shutdown', _shut, n=5),
+    case('HUD_Redraw', _redraw, n=10), case('HUD_UpdateClientData', _ucd, n=10), case('HUD_Reset', _vid, n=5), case('HUD_DirectorMessage', _dir, n=10),
+    case('CAM_PitchUpDown', _key('KeyDown'), n=5), case('CAM_PitchUpUp', _key('KeyUp'), n=5), case('VectorMA', _ma, n=50)]

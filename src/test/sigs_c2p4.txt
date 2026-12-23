@@ -1,0 +1,17 @@
+# agent p4: originals the client DLL entry points call (tools/gen_c2.py)
+1A5850 PM_CreateStuckTable v c
+1A1140 PM_InitTextureTypes v c
+1A5B20 PM_Move v c s:p:ppmove s:i:server
+18B6C0 HUD_PlayerMoveInit v c s:p:ppmove
+18B6F0 HUD_PlayerMoveTexture b c s:s:name
+18B700 HUD_PlayerMove v c s:p:ppmove s:i:server
+18B7A0 Initialize i c s:p:pEnginefuncs s:i:iVersion
+18B7E0 HUD_VidInit i c
+18B800 HUD_Init v c
+18B830 HUD_Shutdown v c
+18B850 HUD_Redraw i c s:f:time s:i:intermission
+18B870 HUD_UpdateClientData i c s:p:pcldata s:f:flTime
+18B890 HUD_Reset v c
+18B970 HUD_DirectorMessage v c s:i:iSize s:p:pbuf
+18BFE0 CAM_PitchUpDown v c
+18BFF0 CAM_PitchUpUp v c
