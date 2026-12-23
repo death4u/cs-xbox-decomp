@@ -3,12 +3,15 @@
 #undef CL_AddStateToPhysEnt
 #undef CL_EmitEntities
 #undef CL_LinkPlayers
+#undef CL_Move
 #undef CL_MoveAiments
 #undef CL_PlayerFlashlight
 #undef CL_SetSolidEntities
 #undef CL_SetSolidPlayers
 #undef CL_SetUpPlayerPrediction
 #undef w33_copyname
+#undef COM_BlockSequenceCRCByte
+#define COM_BlockSequenceCRCByte w33o_COM_BlockSequenceCRCByte
 #undef PVSMark
 #define PVSMark w33o_PVSMark
 #undef CL_ComputePlayerOrigin
@@ -23,10 +26,32 @@
 #define CL_FireEvents w33o_CL_FireEvents
 #undef R_MarkLeaves
 #define R_MarkLeaves w33o_R_MarkLeaves
+#undef CL_PushPMStates
+#define CL_PushPMStates w33o_CL_PushPMStates
+#undef CL_PopPMStates
+#define CL_PopPMStates w33o_CL_PopPMStates
+#undef CL_PredictMove
+#define CL_PredictMove w33o_CL_PredictMove
+#undef CL_AddVoiceToDatagram
+#define CL_AddVoiceToDatagram w33o_CL_AddVoiceToDatagram
+#undef CL_ComputePacketLoss
+#define CL_ComputePacketLoss w33o_CL_ComputePacketLoss
+#undef CL_ComputeClientInterpAmount
+#define CL_ComputeClientInterpAmount w33o_CL_ComputeClientInterpAmount
+#undef Netchan_Transmit
+#define Netchan_Transmit w33o_Netchan_Transmit
 #undef CL_GetModelByIndex
 #define CL_GetModelByIndex w5o_CL_GetModelByIndex
 #undef Mod_PointInLeaf
 #define Mod_PointInLeaf w6o_Mod_PointInLeaf
 #undef Mod_LeafPVS
 #define Mod_LeafPVS w6o_Mod_LeafPVS
+#undef Netchan_CanPacket
+#define Netchan_CanPacket w23o_Netchan_CanPacket
+#undef Netchan_UpdateProgress
+#define Netchan_UpdateProgress w18o_Netchan_UpdateProgress
+#undef Cvar_Set
+#define Cvar_Set w14o_Cvar_Set
+#undef MSG_WriteUsercmd
+#define MSG_WriteUsercmd w26o_MSG_WriteUsercmd
 #endif

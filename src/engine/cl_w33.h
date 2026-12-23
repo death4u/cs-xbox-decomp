@@ -15,6 +15,18 @@ void R_MarkLeaves(void);                  /* 052380 */
 struct mleaf_s *Mod_PointInLeaf(const float *p, model_t *model); /* 048DB0 (esi = p, edi = model) */
 byte *Mod_LeafPVS(struct mleaf_s *leaf, model_t *model); /* 03CF30 (eax = leaf, edx = model) */
 void PVSMark(model_t *pmodel, const byte *ppvs); /* 077AA0 (edi = pmodel, ebx = ppvs) */
+void CL_PushPMStates(void);               /* 033550 */
+void CL_PopPMStates(void);                /* 033590 */
+void CL_PredictMove(int repredicting);    /* 032EB0 */
+void Cvar_Set(const char *name, const char *value); /* 0421D0 (eax = name) */
+void MSG_WriteUsercmd(sizebuf_t *buf, void *to, void *from); /* 03E080 (eax = buf) */
+byte COM_BlockSequenceCRCByte(byte *base, int length, int sequence); /* 041120 (edx = length, ecx = sequence) */
+void CL_AddVoiceToDatagram(int bFinal);   /* 05D120 */
+void CL_ComputePacketLoss(void);          /* 02A920 */
+void CL_ComputeClientInterpAmount(short *lerp_msec); /* 02AB50 */
+void Netchan_Transmit(void *chan, int length, byte *data); /* 0698D0 */
+int Netchan_CanPacket(void *chan);        /* 069730 (ecx = chan) */
+void Netchan_UpdateProgress(void *chan);  /* 06B1B0 (edi = chan) */
 
 /* x87 helpers (the original's fptan on a double constant) */
 #ifdef XREAL_X87
@@ -144,4 +156,37 @@ GLOBAL(w30_voidfn_t, cl_funcs_pCreateEntities); /* 7D6CF4: the client dll's HUD_
 void CL_TempEntUpdate(void);              /* 03AF20 */
 void CL_MoveAiments(void);
 void CL_EmitEntities(void);
+/* CL_Move: cl.commands[] (cmd_t, 0x4C: usercmd_t, then the fields below) */
+#define CL_CMD(i) (cl_commands + 0x10 + (i) * CMD_SIZE)
+#define CMDT_SENTTIME 0x34                /* float */
+#define CMDT_RECEIVEDTIME 0x38            /* float */
+#define CMDT_FRAME_LERP 0x3C              /* float */
+#define CMDT_PROCESSEDFUNCS 0x40
+#define CMDT_HELDBACK 0x44
+#define CMDT_SENDSIZE 0x48
+#define UCMD_MSEC 0x02                    /* byte */
+#define UCMD_LIGHTLEVEL 0x1C              /* byte */
+#define UCMD_SIZE 0x34
+#define clc_move 2
+#define clc_delta 4
+#define MAX_BACKUP_COMMANDS 8
+#define MAX_TOTAL_CMDS 16
+#define NA_LOOPBACK_W33 1
+typedef void (*w33_createmovefn_t)(float frametime, void *cmd, int active);
+GLOBAL(w33_createmovefn_t, cl_funcs_pCL_CreateMove); /* 7D6CD8: the client dll's CL_CreateMove */
+GLOBAL(byte, cl_cmd[UCMD_SIZE]);          /* 74A0EC: cl.cmd, the last command built */
+GLOBAL(int, g_bLauncherUI);               /* 551854 */
+GLOBAL(int, cls_signon);                  /* 784800 */
+GLOBAL(float, cl_packet_loss);            /* 785618 */
+GLOBAL(int, cl_light_level);              /* 74A278 */
+GLOBAL(cvar_t, voice_loopback);           /* 37B194 */
+GLOBAL(cvar_t, host_limitlocal);          /* 377DD4 */
+GLOBAL(cvar_t, cl_nodelta);               /* 371A8C */
+GLOBAL(int, cls_demorecording);           /* 785454 */
+GLOBAL(int, cls_demowaiting);             /* 785474 */
+GLOBAL(float, cls_netchan_last_received); /* 781304 */
+#define cls_nextcmdtime cls_demoplaystart /* 785248 (w15's name) */
+#define cls_lastoutgoingcommand cls_demoplayframe /* 78524C (w15's name) */
+#define cl_delta_sequence cl_771220       /* 771220 */
+void CL_Move(void);
 #endif
