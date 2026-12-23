@@ -119,7 +119,7 @@ def _dtor(e):
     m = manager(e)
     if e.ru(m + 8) != e.ru(m + 12) and chance(e): e.wi(e.ru(m + 8), 0)
     return [m]
-def _add(e): m = manager(e); e.stub('CareerTaskVector_InsertN'); return [m, 0x1234]
+def _add(e): m = manager(e); e.stub('PtrVector_InsertN'); return [m, 0x1234]
 def _setdone(e): m = manager(e); e.stub('CCareerTask_IsForMap', lambda a: e.rs.random() < 0.7); return [m, e.cstr('de_dust'), e.cstr(e.r.choice(['kill', 'win', 'killall', 'k'])), e.r.randrange(2)]
 def _event(e): m = manager(e); e.wi(e.globals + 0xC, e.string('de_dust')); return [m, e.r.randrange(9)]
 def _savemaps(e): m = manager(e); r = e.alloc(4); e.wi(r, 900); return [m, e.alloc(1000), r]

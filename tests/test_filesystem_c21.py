@@ -3,7 +3,7 @@ C = lambda e, a, n, r, *args, val=0, fn=None: e.stub_addr(a, n, r, 'c', [('s', t
 NAMES = WORDS + ['sub/x.nav', 'pak.wad', 'a/b.bsp', 'foo.txt', 'Maps/De.BSP']
 def files_(e):
     crt(e); sync(e); C(e, 0x22D56D, 'fopen', 'p', 's', 's', val=lambda a: e.rs.choice([0, 9, 9])); C(e, 0x22D431, 'printf', 'i', 's'); C(e, 0x22F984, 'mkdir', 'i', 's'); C(e, 0x238F72, 'unlink', 'i', 's')
-    e.stub('LogCacheTree') ; e.stub('DirtyDiscError')
+    e.stub('LogCacheTree') ; e.stub('LogCacheTree_Begin')
     for n, r in (('CLangArchive_FileExists', B(e, 0.7)), ('CLangArchive_FindFile', e.r.choice([-1, 5, 5])), ('CLangArchive_OpenFile', B(e, 0.8)), ('CLangArchive_Read', 6), ('CLangArchive_Seek', B(e)), ('CLangFile_Close', 0), ('CLangArchive_Destruct', 0)): e.stub(n, r)
 def lang(e): a = e.alloc(0x300); e.wi(a + 0x120, 3); e.wi(a + 0x238, e.r.choice([-1, 40, 40, 40]), 0, e.r.choice([0, 20, 40])); e.b(a + 0x244, B(e, 0.2)); p = e.alloc(4); e.wu(p, a); return p
 def handle(e, null=True):

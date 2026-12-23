@@ -13,10 +13,10 @@ int XFindClose(void *find);
 void *XCalculateSignatureBegin(unsigned flags);
 unsigned XCalculateSignatureUpdate(void *signature, const void *data, unsigned size);
 unsigned XCalculateSignatureEnd(void *signature, XCALCSIG_SIGNATURE *result);
-void *CreateFile_xb(const char *name, unsigned access, unsigned share, void *security, unsigned disposition, unsigned flags, void *templateFile);
+void *CreateFileA(const char *name, unsigned access, unsigned share, void *security, unsigned disposition, unsigned flags, void *templateFile);
 int WriteFile_xb(void *file, const void *data, unsigned size, unsigned *written, void *overlapped);
-int ReadFile_xb(void *file, void *data, unsigned size, unsigned *read, void *overlapped);
-unsigned GetFileSize_xb(void *file, unsigned *high);
+int ReadFile(void *file, void *data, unsigned size, unsigned *read, void *overlapped);
+unsigned GetFileSize(void *file, unsigned *high);
 int SetEndOfFile_xb(void *file);
 int CopyFile_xb(const char *from, const char *to, int failIfExists);
 int CloseHandle_xb(void *handle);
@@ -36,7 +36,7 @@ int SaveGame_WriteFile(const unsigned short *name, const void *data, int size)
     if (XCreateSaveGame("U:\\", name, OPEN_ALWAYS_, 0, path, MAX_PATH_)) return 0;
     char *end = path + strlen_(path);
     strcpy_(end, g_saveFileName);
-    void *file = CreateFile_xb(path, GENERIC_WRITE_, 0, NULL, CREATE_ALWAYS_, FILE_ATTRIBUTE_NORMAL_, NULL);
+    void *file = CreateFileA(path, GENERIC_WRITE_, 0, NULL, CREATE_ALWAYS_, FILE_ATTRIBUTE_NORMAL_, NULL);
     if (file == INVALID_HANDLE) return 0;
     int ok = WriteFile_xb(file, data, size, &written, NULL);
     void *calc = XCalculateSignatureBegin(0);
@@ -78,16 +78,16 @@ void *SaveGame_LoadData(const char *directory)
     XCALCSIG_SIGNATURE stored, actual;
     unsigned read;
     _snprintf(path, MAX_PATH_, "%s%s", directory, g_saveFileName);
-    void *file = CreateFile_xb(path, GENERIC_READ_, 0, NULL, OPEN_EXISTING_, 0, NULL);
+    void *file = CreateFileA(path, GENERIC_READ_, 0, NULL, OPEN_EXISTING_, 0, NULL);
     if (!file) return NULL;                                 /* (it is -1 if there is no such file; the size check catches that) */
-    unsigned size = GetFileSize_xb(file, NULL);
+    unsigned size = GetFileSize(file, NULL);
     if (size < 30) {
         CloseHandle_xb(file);
         return NULL;
     }
     size -= sizeof(stored);
     void *data = malloc(size), *calc;
-    int ok = ReadFile_xb(file, data, size, &read, NULL) && ReadFile_xb(file, &stored, sizeof(stored), &read, NULL) && (calc = XCalculateSignatureBegin(0)) != INVALID_HANDLE
+    int ok = ReadFile(file, data, size, &read, NULL) && ReadFile(file, &stored, sizeof(stored), &read, NULL) && (calc = XCalculateSignatureBegin(0)) != INVALID_HANDLE
           && !XCalculateSignatureUpdate(calc, data, size) && !XCalculateSignatureEnd(calc, &actual);
     for (int i = 0; ok && i < 5; i++) ok = stored.digest[i] == actual.digest[i];
     CloseHandle_xb(file);

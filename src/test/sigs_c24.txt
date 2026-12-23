@@ -457,10 +457,10 @@
 200046 XCalculateSignatureBegin p r s:i:flags
 20005A XCalculateSignatureUpdate i r s:p:signature s:p:data s:i:size
 2000A8 XCalculateSignatureEnd i r s:p:signature s:o:result
-1FE8E5 CreateFile_xb p r s:s:name s:i:access s:i:share s:p:security s:i:disposition s:i:flags s:p:templateFile
+1FE8E5 CreateFileA p r s:s:name s:i:access s:i:share s:p:security s:i:creation s:i:flags s:p:templateFile
 1FEE5E WriteFile_xb i r s:p:file s:o:data s:i:size s:o:written s:p:overlapped
-1FED71 ReadFile_xb i r s:p:file s:o:data s:i:size s:o:read s:p:overlapped
-1FF2B7 GetFileSize_xb i r s:p:file s:p:high
+1FED71 ReadFile i r s:p:file s:p:buffer s:i:size s:p:read s:p:overlapped
+1FF2B7 GetFileSize i r s:p:file s:p:high
 1FEF34 SetEndOfFile_xb i r s:p:file
 1FED52 CopyFile_xb i r s:s:from s:s:to s:i:failIfExists
 22E4B4 wcscmp_xb i c s:p:a s:o:b

@@ -143,14 +143,14 @@ static inline CNavArea *NeighborIterator_Next(NeighborIterator *it, int *how, CN
         if (next) return next;
     }
 }
-/* a std::vector of pointers; CareerTaskVector_InsertN is its instance for all pointer types */
+/* a std::vector of pointers; PtrVector_InsertN is its instance for all pointer types */
 typedef struct { int m_alloc; void **begin, **end, **cap; } PtrVector;
-void CareerTaskVector_InsertN(void *self, void *pos, int count, const void *value);
+void PtrVector_InsertN(void *self, void *pos, int count, const void *value);
 void *malloc(unsigned); void free(void *);
 static inline void PtrVector_PushBack(PtrVector *v, void *value)
 {
     if (v->begin && v->end - v->begin < v->cap - v->begin) *v->end++ = value;
-    else CareerTaskVector_InsertN(v, v->end, 1, &value);
+    else PtrVector_InsertN(v, v->end, 1, &value);
 }
 static inline void PtrVector_Destroy(PtrVector *v)
 {

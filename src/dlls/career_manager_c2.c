@@ -69,7 +69,7 @@ void CCareerTaskManager_AddTask(CCareerTaskManager *self, CCareerTask *task)
     if (tasks->begin && size < (unsigned)(tasks->capacity - tasks->begin))
         *tasks->end++ = task;
     else
-        CareerTaskVector_InsertN(tasks, tasks->end, 1, &task);
+        PtrVector_InsertN(tasks, tasks->end, 1, &task);
 }
 
 /* 126720: CCareerTaskManager_SetTaskCompleteness */

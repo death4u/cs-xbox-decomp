@@ -38,7 +38,7 @@ int CLangArchive_Seek(CLangArchive *self, int position);
 void CLangFile_Close(CLangArchive **self);
 void CLangArchive_Destruct(CLangArchive *self);
 CLangArchive **CLangFile_Construct(CLangArchive **self, const char *name);
-void DirtyDiscError(const char *name);
+GLOBAL(byte, g_bLogCacheTree);                   /* 552748 */
 int GetFileAttributes_xb(const char *name);
 char *lstrcpyn_xb(char *to, const char *from, int count);
 int GetLanguage_xb(void);
@@ -53,6 +53,34 @@ static void DeleteLangFile(CLangArchive **file)
         free(archive);
     }
     free(file);
+}
+
+/* 10FFB0: CFileHandle_Construct */
+CFileHandle *CFileHandle_Construct(CFileHandle *self)
+{
+    self->m_pLangFile = NULL;
+    self->m_pBuffer = NULL;
+    self->m_pFile = NULL;
+    self->m_iCacheEntry = -1;
+    self->m_nStartOffset = 0;
+    self->m_nLength = 0;
+    self->m_nFileTime = 0;
+    self->m_bPack = FALSE;
+    return self;
+}
+
+/* 10FFD0: LogCacheTree_Begin - a new log of the opened files for this map; NULL: none */
+void LogCacheTree_Begin(const char *name)
+{
+    if (!g_bLogCacheTree) return;
+    if (!name) {
+        g_szCacheTreeLog[0] = 0;
+        return;
+    }
+    strncpy(g_szCacheTreeLog, name, 259);
+    g_szCacheTreeLog[259] = 0;
+    strcpy_(g_szCacheTreeLog + strlen_(g_szCacheTreeLog), ".txt");
+    unlink_xb(g_szCacheTreeLog);
 }
 
 /* 110280: FileSystem_SetLanguageFile: open the archive with the files of the language of the console */
@@ -79,7 +107,7 @@ void FileSystem_SetLanguageFile(const char *name)
     if ((*file)->m_hFile == -1) {
         DeleteLangFile(file);
         g_pLangFile = NULL;
-        DirtyDiscError(name);
+        LogCacheTree_Begin(name);
     }
 }
 

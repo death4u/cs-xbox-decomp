@@ -8,14 +8,14 @@ API = {'SetEndOfFile_xb': 1, 'CopyFile_xb': 1, 'CloseHandle_xb': 1}
 def xapi(e, p=0.93):
     for n, r in API.items(): e.stub(n, r)
     e.stub('XCalculateSignatureBegin', 0x77 if flip(e, p) else 0xFFFFFFFF); e.stub('XCalculateSignatureUpdate', 0 if flip(e, p) else 5); e.stub('XCalculateSignatureEnd', 0 if flip(e, p) else 5, lambda e, a: e.u.mem_write(a[1], struct.pack('<5I', 1, 2, 3, 4, 5)))
-def _write(e): xapi(e); e.stub('XCreateSaveGame', 0 if flip(e, 0.9) else 3, lambda e, a: e.u.mem_write(a[4], b'U:\\ABC\\\0')); e.stub('CreateFile_xb', 0x55 if flip(e, 0.9) else 0xFFFFFFFF); e.stub('WriteFile_xb', lambda a: int(e.rs.random() < 0.8)); return [e.alloc(8), e.alloc(16), 9]
+def _write(e): xapi(e); e.stub('XCreateSaveGame', 0 if flip(e, 0.9) else 3, lambda e, a: e.u.mem_write(a[4], b'U:\\ABC\\\0')); e.stub('CreateFileA', 0x55 if flip(e, 0.9) else 0xFFFFFFFF); e.stub('WriteFile_xb', lambda a: int(e.rs.random() < 0.8)); return [e.alloc(8), e.alloc(16), 9]
 def _find(e, d=0):
     k = [0]; hit = e.r.choice([1, 2, 9])
     def f(e, a): e.u.mem_write(a[1] + 0x140, b'U:\\XYZ\\\0'); e.u.mem_write(a[1] + 0x244, b'n\0m\0\0\0')
     e.stub('XFindFirstSaveGame', 0x66 if flip(e, 0.9) else 0, f); e.stub('XFindNextSaveGame', lambda a: int(e.rs.random() < 0.8), f); e.stub('XFindClose', 1); e.stub('UI_Localize', e.alloc(8)); e.stub('wcscmp_xb', lambda a: int(e.rs.random() < 0.6)); return [e.cstr('Career'), e.alloc(260)]
 def _data(e):
     from test_nav_area_c24 import mal
-    mal(e); xapi(e); e.stub('CreateFile_xb', 0x55 if flip(e, 0.95) else 0); e.stub('GetFileSize_xb', e.r.choice([50, 50, 50, 29, 30])); g = flip(e, 0.8); n = [0]; e.stub('ReadFile_xb', lambda a: int(e.rs.random() < 0.95), lambda e, a: e.u.mem_write(a[1], struct.pack('<5I', 1, 2, 3, 4, 5 if g else 6)) if a[2] == 20 else None); return [e.cstr('U:\\XYZ\\')]
+    mal(e); xapi(e); e.stub('CreateFileA', 0x55 if flip(e, 0.95) else 0); e.stub('GetFileSize', e.r.choice([50, 50, 50, 29, 30])); g = flip(e, 0.8); n = [0]; e.stub('ReadFile', lambda a: int(e.rs.random() < 0.95), lambda e, a: e.u.mem_write(a[1], struct.pack('<5I', 1, 2, 3, 4, 5 if g else 6)) if a[2] == 20 else None); return [e.cstr('U:\\XYZ\\')]
 def _read(e): e.stub('SaveGame_FindDirectory', flip(e) * 1, lambda e, a: e.u.mem_write(a[1], b'U:\\XYZ\\\0')); e.stub('SaveGame_LoadData', 0x99); return [e.cstr('Career')]
 def _pman(e): e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], e.alloc(12) if flip(e, 0.8) else 0); m = e.alloc(12); e.wu(m, V(e)); e.stub('CParticleMan_CParticleMan', m if flip(e, 0.9) else 0); e.wu(0x543290, e.fn('GetGravity', 'f', '', val=800.0)); e.f(0x562454, 1, 2, 3); return []
 def V(e): t = e.alloc(32); e.wu(t + 4, e.fn('pm_SetUp', 'v', 'p', conv='t')); e.wu(t + 12, e.fn('pm_SetVariables', 'v', 'ffff', conv='t')); e.wu(t + 24, e.fn('pm_AddClassSize', 'v', 'i', conv='t')); return t

@@ -49,8 +49,8 @@ void **PtrVector_EraseRange(PtrVector *self, void ***result, void **first, void 
     return (void **)result;
 }
 
-/* 1814C0: CareerTaskVector_InsertN - for all vectors of pointers */
-void CareerTaskVector_InsertN(void *vector, void *pos, int insertCount, const void *newValue)
+/* 1814C0: PtrVector_InsertN - for all vectors of pointers */
+void PtrVector_InsertN(void *vector, void *pos, int insertCount, const void *newValue)
 {
     PtrVector *self = vector;
     void *value = *(void *const *)newValue, **where = pos;

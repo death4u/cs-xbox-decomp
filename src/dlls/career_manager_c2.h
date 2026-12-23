@@ -56,7 +56,7 @@ void CareerMapVector_PushBack(CareerMapVector *self, const CCareerMap *value);
 CareerMapVector *CareerMapVector_CopyConstruct(const CareerMapVector *source, CareerMapVector *self);
 void CareerMapSetVector_InsertN(CareerMapSetVector *self, CareerMapVector *pos, unsigned count, const CareerMapVector *value);
 void CareerMapSetVector_UninitializedFillN(CareerMapVector *dest, unsigned count, const CareerMapVector *value);
-void CareerTaskVector_InsertN(CareerTaskVector *self, CCareerTask **pos, unsigned count, CCareerTask *const *value);
+void PtrVector_InsertN(CareerTaskVector *self, CCareerTask **pos, unsigned count, CCareerTask *const *value);
 
 GLOBAL(CCareerTaskManager *, TheCareerTasks);    /* 552A78 */
 CCareerTaskManager *CCareerTaskManager_CCareerTaskManager(void *memory);
