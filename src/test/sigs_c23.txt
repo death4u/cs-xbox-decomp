@@ -829,3 +829,109 @@
 1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
 1CF510 CStudioModelRenderer_Init v r ecx:p:self
 089600 R_DrawShadowQuad v c s:v:p1 s:v:p2 s:v:p3 s:v:p4 eax:h:modelindex
+# --- studio / world mesh containers (198B00-19A55F)
+198B00 IntVector_Resize v r edi:p:self ecx:i:count s:i:value
+198B90 StudioBatchVector_Size i c ecx:p:self
+198BB0 StudioVertexKeyVector_Size i c ecx:p:self
+198BD0 StudioVertexKeyVector_PushBack v c eax:p:self ebx:p:value
+198C50 IndexVector_Reserve v c ecx:p:self edx:i:count
+198D20 IndexVector_PushBack v c ecx:p:self eax:p:value
+198D70 StudioVertexVector_Reserve v c edx:p:self ecx:i:count
+198E60 StudioVertexVector_Size i c ecx:p:self
+198E80 StudioVertexVector_PushBack v c eax:p:self ebx:p:value
+198F00 StudioMeshVector_Size i c ecx:p:self
+198F20 BrushVertexVector_Reserve v r ecx:p:self s:i:count
+199000 BrushMeshVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+199070 BrushVertexVector_PushBack v c esi:p:self edx:p:value
+1990D0 WorldMeshMap_ctor p c esi:p:self
+199100 WorldMeshMap_At p r ecx:p:self s:p:texture
+199240 SurfaceSet_ctor p c esi:p:self
+199270 SurfaceSet_Insert p r eax:p:self s:o:result ebx:p:surface
+199330 SurfaceSet_Find p c ecx:p:self eax:o:result ebx:p:surface
+199390 LightmapMap_At p r s:p:self edx:p:lightmap
+199480 StudioBatchVector_Reserve v c edx:p:self ecx:i:count
+199570 StudioBatchVector_PushBack v c eax:p:self ebx:p:value
+1995F0 TexturePair_Destruct v c eax:p:self
+199630 LightmapPair_Destruct v c esi:p:self
+199670 StudioBatchVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+1996E0 StudioVertexKeyVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+199750 IndexVector_FillN p c edi:p:dest esi:i:count edx:p:value
+199780 StudioVertexVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+1997F0 StudioMeshVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+199A80 BrushMeshVector_Size i c ecx:p:self
+199AA0 BrushMeshVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+199D30 WorldMeshMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+199E60 WorldMeshMap_EraseSubtree v r ecx:p:self s:p:root
+199EB0 SurfaceSet_EraseSubtree v r ecx:p:self s:p:root
+199EF0 SurfaceSet_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19A090 LightmapMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+19A1C0 worldmesh_CopyConstruct p r s:p:self edi:p:from
+19A210 StudioVertexKeyVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19A4B0 IndexVector_CopyConstruct p r s:p:self ecx:p:source
+# the containers of the next range (19A560-)
+19A560 IndexVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
+19A760 StudioVertexVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19A9F0 BrushVertexVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19AC30 BrushVertexVector_CopyConstruct p r s:p:self ecx:p:from
+19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
+19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19B040 SurfaceSet_RotateLeft v r s:p:self ecx:p:node
+19B0A0 SurfaceSet_RotateRight v r s:p:self ecx:p:node
+19B100 SurfaceSet_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+19B140 LightmapMap_CopyConstruct p r s:p:self s:p:from
+19B1C0 LightmapMap_Insert p r eax:p:self s:o:result ebx:p:value
+19B280 LightmapMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+19B460 StudioBatchVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+19B710 WorldMeshMap_Increment v c edx:p:it
+19B770 LightmapMap_Increment v c edx:p:it
+19BBA0 WorldMeshMap_BuyHead p c
+19BF40 SurfaceSet_BuyHead p c
+19BF80 SurfaceSet_Decrement v c edx:p:it
+19BFE0 LightmapMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19C690 LightmapMap_BuyHead p c
+19C6D0 WorldMeshMap_Decrement v c edx:p:it
+19C730 LightmapMap_Decrement v c edx:p:it
+19C9E0 WorldMeshMap_DestroyValue v c eax:p:node
+# --- the world mesh (1970D0-198AF5) and the D3D library functions it calls
+1970D0 WorldMesh_Build v c
+197A50 VertexShader_AssembleFile v c eax:s:filename s:p:shader
+197BD0 WorldMesh_DrawBatches v c
+1986E0 WorldMesh_Draw v c
+307490 D3DDevice_SetShaderConstantMode v c eax:i:mode
+3042E0 D3DDevice_SetRenderState_Simple v c ecx:i:method edx:i:value
+304190 D3DDevice_SetRenderState_FillMode v r s:i:value
+303B00 D3DDevice_SetRenderState_ZEnable v r s:i:value
+303BA0 D3DDevice_SetRenderState_StencilEnable v r s:i:value
+3039E0 D3DDevice_SetRenderState_CullMode v r s:i:value
+303CB0 D3DDevice_SetRenderState_TextureFactor v r s:i:value
+303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
+304130 D3DDevice_SetRenderState_LogicOp v r s:i:value
+303940 D3DDevice_SetRenderState_ShadowFunc v r s:i:value
+303D20 D3DDevice_SetRenderState_LineWidth v r s:f:value
+303E20 D3DDevice_SetRenderState_YuvEnable v r s:i:value
+307AD0 D3DDevice_SetVertexShader v r s:i:handle
+304F70 D3DDevice_SetPixelShader v c eax:p:shader
+306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
+30A2C0 D3DDevice_KickOff v c edx:p:device
+308200 D3DDevice_DrawVerticesUP v r s:i:primitiveType s:i:vertexCount s:p:data s:i:stride
+30A000 D3D_BlockOnTime v r s:i:time s:i:flags
+30A170 D3D_MakeRequestedSpace p r eax:i:requested s:i:minimum
+312C10 D3DDevice_CreatePushBuffer p c ebx:i:size edi:i:runUsingCpuCopy
+312C90 D3DDevice_BeginPushBuffer v c edi:p:pushBuffer
+312D10 D3DDevice_EndPushBuffer i c
+312900 D3DDevice_RunPushBuffer v r s:p:pushBuffer s:p:fixup
+3072E0 D3DDevice_LoadVertexShaderProgram v r s:p:function s:i:address
+307370 D3DDevice_SelectVertexShaderDirect v c ecx:p:vertexAttributeFormat eax:i:address
+307C40 D3DDevice_SetVertexShaderConstant1 v c ecx:i:hwRegister edx:p:data
+307CA0 D3DDevice_SetVertexShaderConstant4 v c ecx:i:hwRegister edx:p:data
+307D50 D3DDevice_SetVertexShaderConstantNotInline v r ecx:i:hwRegister edx:p:data s:i:dwords
+3070C0 D3DDevice_SetStreamSource v r eax:i:streamNumber ebx:p:streamData s:i:stride
+306610 D3DDevice_SetIndices v r ebx:p:indexData s:i:baseVertexIndex
+308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
+24073E D3DXMatrixMultiply p r s:o:out s:p:a s:p:b
+2DC530 XGAssembler_Assemble i r s:p:self s:s:name s:p:source s:i:length s:p:constants s:p:shader s:p:errors s:p:listing s:p:resolver s:p:resolverData s:p:shaderType ecx:i:flags
+06EC50 XGL_InvalidateState v c
+06F910 XGL_ApplyTextureStages v c
+046970 GL_SelectTexture v c esi:i:target
+046900 GL_Bind v c ecx:i:texnum
+0146C0 DetailTexture_Find p c s:i:texture s:p:scaleS s:p:scaleT
