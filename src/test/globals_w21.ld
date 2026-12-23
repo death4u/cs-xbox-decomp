@@ -24,3 +24,4 @@ g_pfnHook3785E8 = 0x3785E8;
 cls_dl_doneregistering = 0x785590;
 cls_dl_custom = 0x785610;
 w21o_strncpy = 0x22CA40;
+cl_mtime1 = 0x74A288;

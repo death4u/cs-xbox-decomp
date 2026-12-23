@@ -127,4 +127,8 @@ void Netchan_CreateFragments(int server, void *chan, sizebuf_t *msg); /* 06AA90 
 void Netchan_FragSend(void *chan);        /* 06A880 (eax = chan) */
 #define clc_resourcelist 5
 void CL_SendResourceListBlock(void);
+/* cl_ents */
+GLOBAL(double, cl_mtime1);                /* 74A288: cl.mtime[1] */
+GLOBAL(int, cls_timedemo);                /* 78545C */
+xreal CL_LerpPoint(void);
 #endif

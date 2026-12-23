@@ -8,6 +8,7 @@
 #undef CL_GetMapBaseName
 #undef CL_GetModelByIndex
 #undef CL_IsSafeFileToDownload
+#undef CL_LerpPoint
 #undef CL_ParseNewUserMsg
 #undef CL_ParseStartSoundPacket
 #undef CL_PlayerHasCustomization

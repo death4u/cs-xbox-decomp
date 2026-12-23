@@ -36,3 +36,8 @@ void w21_createfrag_c(void *chan, int ret, int server, w21_sb_t *msg)
     w5_printf_log("|");
 }
 #endif
+#ifdef DECOMP_TEST
+#include "mathlib.h"
+xreal CL_LerpPoint(void);
+void w21_st0_CL_LerpPoint(void) { *(volatile long double *)0x0C00F000 = CL_LerpPoint(); }
+#endif
