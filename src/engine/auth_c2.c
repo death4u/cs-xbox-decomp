@@ -39,7 +39,7 @@ GLOBAL(int, sv_active);
 void COM_HexConvert(const char *input, int length, byte *output);             /* 03DE60 */
 int Q_memcmp(const void *a, const void *b, int count);                        /* 03DAF0 */
 int Auth_FindClient(int create, const netadr_t *adr);
-void Auth_ClearState(authstate_t *auth);
+void Auth_ClearState(void *state);
 static inline void Auth_NextTry(authstate_t *auth) { auth->timeout = (AUTH_RETRIES - auth->retries) * (xreal)AUTH_SECONDS + realtime; }
 static inline void Auth_NextState(authstate_t *auth, int state)
 {
@@ -167,8 +167,9 @@ void Auth_HandlePacket(int c)
 }
 
 /* 0B6ED0: Auth_ClearState - sic: only if the library is there */
-void Auth_ClearState(authstate_t *auth)
+void Auth_ClearState(void *state)
 {
+    authstate_t *auth = state;
     if (!g_pfnAuthFree) return;
     g_pfnAuthFree(auth);
     memset(auth, 0, sizeof(authstate_t));
