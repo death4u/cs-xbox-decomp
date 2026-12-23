@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
 ]
-CDECL = ['Cvar_FindVar', 'Cvar_DirectSet', 'va', 'Con_Printf']
+CDECL = ['Cvar_FindVar', 'Cvar_DirectSet', 'va', 'Con_Printf', 'DispatchDirectUserMsg', 'CL_FreeEventHooks', 'NET_FreeList551E0C', 'NET_FreeList551E10']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w19.c', 'w') as f:

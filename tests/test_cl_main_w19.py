@@ -3,7 +3,7 @@ import struct
 from difftest import SCRATCH
 from w11util import *
 from w5util import patch_printf, PRINTOUT
-from w4util import jmp, sym
+from w4util import jmp, sym, patch_log, CALLLOG
 I = lambda *v: struct.pack('<%di' % len(v), *v)
 F = lambda *v: struct.pack('<%df' % len(v), *v)
 D = lambda v: struct.pack('<d', v)
@@ -76,3 +76,22 @@ def _fresh(f):
         return res
     return g
 for _c in CASES: _c['args'] = _fresh(_c['args'])
+def hudmsg(r, u):
+    patch_printf(u); jmp(u, 0x02C5E0, sym('w19_usermsg_log')); u.mem_write(SCRATCH + 0x200, bytes(r.choice(b'abc xyz') for _ in range(r.randrange(0, 60))) + b'\0')
+    return [SCRATCH + 0x200]
+def shutdown(r, u):
+    patch_printf(u)
+    for a in (0x031DD0, 0x067C40, 0x067C70, 0x22C609): patch_log(u, a, 1 if a == 0x22C609 else 0)
+    u.mem_write(0x551FF8, I(r.choice([0, 0x1234]))); u.mem_write(0x785470, I(r.choice([0, 0x5678])))
+    u.mem_write(0x438C28, I(sym('w19_test_fs'))); u.mem_write(0x0C006F00, I(r.choice([0, 1, 0x100, 0x101])))
+    return []
+def hulls(r, u):
+    patch_printf(u); u.mem_write(0x7D6D20, I(r.choice([0, sym('w19_hull'), sym('w19_hull')])))
+    u.mem_write(0x0C006F00, I(r.randrange(6))); u.mem_write(0x378890, bytes(r.randrange(256) for _ in range(0x60)))
+    return []
+CASES += [
+    dict(orig=0x02B710, new='CL_HudMessage', args=hudmsg, orig_regs={'ecx': 0}, out=PRINTOUT, n=50),
+    dict(orig=0x02B7D0, new='CL_Shutdown', args=shutdown, out=PRINTOUT + CALLLOG + [(0x551FF8, 4, 'bytes'), (0x785470, 4, 'bytes')], n=50),
+    dict(orig=0x02B910, new='CL_InitPlayerHulls', args=hulls, out=PRINTOUT + [(0x378890, 0x60, 'bytes')], n=50),
+]
+for _c in CASES[-3:]: _c['args'] = _fresh(_c['args'])

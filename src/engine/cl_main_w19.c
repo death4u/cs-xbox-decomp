@@ -1,4 +1,5 @@
 /* cl_main_w19.c - client main (cl_main.c of the Xbox engine), continued by agent w19 */
+#define W19_DEFINES_CL_HudMessage
 #include "engine_w4.h"
 #include "cl_w19.h"
 
@@ -191,4 +192,39 @@ void CL_ComputeClientInterpAmount(short *lerp_msec)
     if (interp > 100)
         interp = 100;
     *lerp_msec = CL_DriftInterpAmount(interp);
+}
+
+/* 02B710: CL_HudMessage (ecx = msg) - a text for the HUD, as a "HudText" user message */
+void CL_HudMessage(const char *msg)
+{
+    DispatchDirectUserMsg("HudText", Q_strlenInline(msg), (void *)msg);
+}
+
+/* 02B7D0: CL_Shutdown - frees the event hooks and network lists, closes the demo header and removes its file */
+void CL_Shutdown(void)
+{
+    CL_FreeEventHooks();
+    if (cl_551FF8) {
+        free(cl_551FF8);
+        cl_551FF8 = 0;
+    }
+    NET_FreeList551E0C();
+    NET_FreeList551E10();
+    if (cls_demoheader) {
+        FS_Close(cls_demoheader);
+        cls_demoheader = 0;
+    }
+    if ((unsigned char)FS_FileExists("demoheader.dmf"))
+        FS_RemoveFile("demoheader.dmf", 0);
+}
+
+/* 02B910: CL_InitPlayerHulls - the player hull sizes from the client dll, until it has no more */
+void CL_InitPlayerHulls(void)
+{
+    for (int i = 0; i < 4; i++) {
+        if (!cl_funcs_pGetHullBounds)
+            return;
+        if (!cl_funcs_pGetHullBounds(i, player_mins[i], player_maxs[i]))
+            return;
+    }
 }

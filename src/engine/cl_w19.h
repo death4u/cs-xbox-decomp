@@ -40,4 +40,25 @@ cvar_t *Cvar_FindVar(const char *name);   /* 041F20 */
 void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
 int CL_DriftInterpAmount(int goal);
 void CL_ComputeClientInterpAmount(short *lerp_msec);
+
+/* user messages (cl_parse) */
+void DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
+void CL_HudMessage(const char *msg);
+/* the client dll's hull sizes (cldll_func_t.pClientGetHullBounds, 7D6D20) */
+typedef int (*pfnGetHullBounds_t)(int hullnumber, float *mins, float *maxs);
+GLOBAL(pfnGetHullBounds_t, cl_funcs_pGetHullBounds); /* 7D6D20 */
+GLOBAL(vec3_t, player_mins[4]);           /* 378890 */
+GLOBAL(vec3_t, player_maxs[4]);           /* 3788C0 */
+void CL_InitPlayerHulls(void);
+/* CL_Shutdown's callees */
+void CL_FreeEventHooks(void);             /* 031DD0 (frees the list at 5518C0: node and its name) */
+void NET_FreeList551E0C(void);            /* 067C40 (frees the packet list at 551E0C) */
+void NET_FreeList551E10(void);            /* 067C70 (frees the packet list at 551E10) */
+GLOBAL(void *, cl_551FF8);                /* 551FF8: a buffer freed on shutdown */
+extern FileHandle_t cls_demoheader;       /* 785470: the startup segment, recorded while connecting */
+typedef int (FS_THISCALL *fs_existsfn_t)(IFileSystem *fs, const char *name);
+typedef void (FS_THISCALL *fs_removefn_t)(IFileSystem *fs, const char *name, const char *path);
+#define FS_FileExists(n) ((fs_existsfn_t)((void *const *)g_pFileSystem->vtbl)[0x20 / 4])(g_pFileSystem, n)
+#define FS_RemoveFile(n, p) ((fs_removefn_t)((void *const *)g_pFileSystem->vtbl)[0x18 / 4])(g_pFileSystem, n, p)
+void CL_Shutdown(void);
 #endif
