@@ -215,4 +215,7 @@ void R_SetFrustum(void);
 void R_SetupFrame(void);
 void R_Clear(void);
 void GL_ComputeScaledSize(int width, int height, int *scaled_width, int *scaled_height);
+void GL_MipMap(byte *in, int width, int height);
+void GL_ResampleTexture(unsigned *in, int inwidth, int inheight, unsigned *out, int outwidth, int outheight);
+void GL_ResampleTexture8(byte *in, int inwidth, int inheight, byte *out, int outwidth, int outheight);
 #endif

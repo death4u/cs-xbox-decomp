@@ -14,3 +14,18 @@ def _css(r, u):
 CASES = [
     dict(orig=0x047990, new='GL_ComputeScaledSize', args=_css, orig_regs={'eax': 0, 'ebx': 1}, out=[(OUTS, 8, 'bytes'), (0x372968, 4, 'bytes')], n=1000),
 ]
+IMG = SCRATCH + 0x1000
+def _mip(r, u):
+    w, h = r.choice([(1, 1), (2, 2), (4, 2), (8, 8), (16, 4), (3, 5), (64, 32)])
+    u.mem_write(IMG, bytes(r.randrange(256) for _ in range(0x4000)))
+    return [IMG, w, h]
+CASES += [dict(orig=0x047E90, new='GL_MipMap', args=_mip, orig_regs={'ecx': 1, 'eax': 2}, out=[(IMG, 0x4000, 'bytes')], n=300)]
+OUTIMG = SCRATCH + 0x20000
+def _rs(r, u):
+    iw, ih = r.choice([(16, 16), (17, 9), (64, 32), (3, 100), (256, 4)])
+    ow, oh = r.choice([(16, 16), (32, 8), (8, 64), (4, 4), (128, 2)])
+    u.mem_write(IMG, bytes(r.randrange(256) for _ in range(iw * ih * 4)))
+    u.mem_write(OUTIMG, b'\0' * 0x8004)
+    return [IMG, iw, ih, OUTIMG, ow, oh]
+CASES += [dict(orig=0x047AE0, new='GL_ResampleTexture', args=_rs, out=[(OUTIMG, 0x8004, 'bytes')], n=150),
+          dict(orig=0x047CB0, new='GL_ResampleTexture8', args=_rs, out=[(OUTIMG, 0x8004, 'bytes')], n=150)]
