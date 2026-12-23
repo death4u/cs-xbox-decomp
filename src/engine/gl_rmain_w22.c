@@ -72,7 +72,7 @@ void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, f
     for (i = 0; i < 3; i++)
         zrot[i][0] = zrot[i][1] = zrot[i][2] = 0;
     zrot[2][2] = 1.0f;
-    a = degrees * M_PI * (1.0 / 180.0);
+    a = degrees * M_PI * (double)(1.0 / 180.0);
     zrot[0][0] = zrot[1][1] = R_cos(a);
     s = R_sin(a);
     zrot[0][1] = s;
@@ -131,4 +131,56 @@ void R_RotateForEntity(const vec3_t origin, cl_entity_t *e)
     qglRotatef(angles[1], 0, 0, 1);
     qglRotatef(angles[0], 0, 1, 0);
     qglRotatef(angles[2], 1, 0, 0);
+}
+
+#define PLANE_ANYZ 5
+/* 04DF80: MYgluPerspective: the projection as glFrustum */
+void MYgluPerspective(double fovy, double aspect, double zNear, double zFar)
+{
+    xreal xmin, xmax, ymin, ymax;
+
+    ymax = zNear * R_tan(fovy * (double)(M_PI / 360.0));
+    ymin = -ymax;
+    xmin = ymin * aspect;
+    xmax = ymax * aspect;
+    qglFrustum(xmin, xmax, ymin, ymax, zNear, zFar);
+}
+
+/* 04DFD0: CalcFov: the vertical field of view for a horizontal one on a width x height screen (result on the x87
+ * stack) */
+xreal CalcFov(float fov_x, float width, float height)
+{
+    xreal x;
+
+    if (fov_x < 1 || fov_x > 179)
+        fov_x = 90;   /* error, set to 90 */
+    x = width / R_tan(fov_x * (float)(1.0f / 360) * M_PI);
+    return R_atan(height / x) * 360.0f * (double)(1 / M_PI);
+}
+
+/* 04DAB0: R_SetFrustum: the four side planes of the view */
+void R_SetFrustum(void)
+{
+    int i;
+    float fovx = scr_fov_value, a, b, halfy;
+    xreal fovy = CalcFov(fovx, glwidth, glheight);
+
+    halfy = fovy * 0.5;
+    a = 90 - fovx * 0.5;
+    b = 90 - halfy;
+    /* rotate VPN right by FOV_X/2 degrees, left, up by FOV_Y/2 degrees, down */
+    RotatePointAroundVector(frustum[0].normal, vup, vpn, -a);
+    RotatePointAroundVector(frustum[1].normal, vup, vpn, a);
+    RotatePointAroundVector(frustum[2].normal, vright, vpn, b);
+    RotatePointAroundVector(frustum[3].normal, vright, vpn, -b);
+    for (i = 0; i < 4; i++) {
+        int bits = 0;
+        frustum[i].type = PLANE_ANYZ;
+        frustum[i].dist = (xreal)r_origin[1] * frustum[i].normal[1] + (xreal)r_origin[0] * frustum[i].normal[0]
+                        + (xreal)r_origin[2] * frustum[i].normal[2];
+        if (frustum[i].normal[0] < 0) bits |= 1;   /* SignbitsForPlane */
+        if (frustum[i].normal[1] < 0) bits |= 2;
+        if (frustum[i].normal[2] < 0) bits |= 4;
+        frustum[i].signbits = bits;
+    }
 }

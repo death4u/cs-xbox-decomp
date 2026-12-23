@@ -11,6 +11,8 @@ PROVIDE(lightplane = 0x6E88A8);
 PROVIDE(r_refdef_ambientlight = 0x6E7AA8);
 w22o_R_MarkLights = 0x04B870;
 PROVIDE(frustum = 0x6E8840);
+PROVIDE(glwidth = 0x6CE3C8);
+PROVIDE(glheight = 0x6CE274);
 /* end of hand-written part */
 /* qgl begin */
 PROVIDE(qglAccum = 0x6A89C4);

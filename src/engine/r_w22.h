@@ -35,7 +35,11 @@
 static inline xreal R_sin(xreal x) { xreal r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
 static inline xreal R_cos(xreal x) { xreal r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
 static inline xreal R_sqrt(xreal x) { xreal r; __asm__("fsqrt" : "=t"(r) : "0"(x)); return r; }
+static inline xreal R_tan(xreal x) { xreal r, one; __asm__("fptan" : "=t"(one), "=u"(r) : "0"(x)); (void)one; return r; }
+static inline xreal R_atan(xreal y) { xreal r; __asm__("fld1\n\tfpatan" : "=t"(r) : "0"(y)); return r; }
 #else
+#define R_tan tan
+#define R_atan atan
 #define R_sin sin
 #define R_cos cos
 #define R_sqrt sqrt
@@ -136,6 +140,9 @@ GLOBAL(dlight_t, cl_dlights[MAX_DLIGHTS]);  /* 780DE0 */
 GLOBAL(double, cl_time);                    /* 74A290: cl.time */
 GLOBAL(float, gl_flashblend_value);         /* 37746C */
 GLOBAL(mplane_t, frustum[4]);               /* 6E8840 */
+GLOBAL(float, scr_fov_value);               /* 377668: scr_fov.value */
+GLOBAL(int, glwidth);                       /* 6CE3C8 */
+GLOBAL(int, glheight);                      /* 6CE274 */
 GLOBAL(model_t *, cl_worldmodel);           /* 778A68: cl.worldmodel */
 GLOBAL(vec3_t, lightspot);                  /* 6E88B0: where R_LightPoint's ray hit the world */
 GLOBAL(mplane_t *, lightplane);             /* 6E88A8: the plane it hit */
@@ -158,4 +165,7 @@ void PerpendicularVector(vec3_t dst, const vec3_t src);
 void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
 int R_CullBox(const vec3_t mins, const vec3_t maxs);
 void R_RotateForEntity(const vec3_t origin, cl_entity_t *e);
+void MYgluPerspective(double fovy, double aspect, double zNear, double zFar);
+xreal CalcFov(float fov_x, float width, float height);
+void R_SetFrustum(void);
 #endif

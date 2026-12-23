@@ -39,3 +39,23 @@ CASES = [
     dict(orig=0x04C320, new='R_CullBox', args=_cull, orig_regs={'edi': 0, 'ebx': 1}, ret='eax', n=1000),
     dict(orig=0x04C350, new='R_RotateForEntity', args=_rfe, orig_regs={'eax': 0, 'ecx': 1}, out=[logout(8)], n=1500),
 ]
+from w3lib import ftramp, FT_O, OUTF
+G_FOV, G_W, G_H = 0x377668, 0x6CE3C8, 0x6CE274
+G_ORIGIN, G_VPN, G_VRIGHT, G_VUP = 0x6E7FD0, 0x6E8890, 0x6E7AC0, 0x6E7FE0
+def _persp(r, u):
+    s = Stubs(u); qgl(s, u, ['glFrustum'])
+    a = [rf(r, 10, 120), rf(r, 0.5, 2), r.choice([4.0, 1.0, rf(r, 0.1, 8)]), r.choice([4096.0, 16000.0])]
+    return [x for v in a for x in struct.unpack('<II', struct.pack('<d', v))]
+def _fov(r, u):
+    ftramp(u, 0x04DFD0, 'CalcFov')
+    return [f2i(r.choice([0.5, 1.0, 179.0, 179.5, 90.0, rf(r, 1, 179)])), f2i(r.choice([640.0, 960.0, rf(r, 100, 1000)])), f2i(r.choice([480.0, 544.0, rf(r, 100, 1000)]))]
+def _frus(r, u):
+    wr(u, G_FOV, 'f', r.choice([90.0, 0.5, rf(r, 10, 170)])); wr(u, G_W, 'ii', r.choice([640, 960]), 0); wr(u, G_H, 'i', r.choice([480, 544]))
+    for a in (G_ORIGIN, G_VPN, G_VRIGHT, G_VUP): vec(u, a, *rvec(r))
+    vec(u, G_ORIGIN, *[rf(r, -3000, 3000) for _ in range(3)])
+    return []
+CASES += [
+    dict(orig=0x04DF80, new='MYgluPerspective', args=_persp, out=[logout(4)], n=500),
+    dict(orig=FT_O, new='w3_ftramp', args=_fov, out=[(OUTF, 4, 'f32')], n=500),
+    dict(orig=0x04DAB0, new='R_SetFrustum', args=_frus, out=[(G_FRUSTUM, 0x50, 'bytes')], n=800),
+]
