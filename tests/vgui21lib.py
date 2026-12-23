@@ -9,7 +9,7 @@ def vt(e, cls, real=None):
         while c:
             for (c1, nm), (c2, slot, ret, _, at) in VT_BY_NAME.items():
                 if c1 == c and slot not in seen and slot < SLOTS.get(cls, 2):
-                    seen.add(slot); e.mc.act[e.ru(v + 4 * slot)] = e._mk('v:' + nm, ret, [('ecx', 'p')] + [('s', t) for t in at], 'r', _text if nm.startswith('drawPrintText') else _outs(at), _ret(e, nm, ret))
+                    seen.add(slot); e.mc.act[e.ru(v + 4 * slot)] = e._mk('v:' + nm, ret, [('ecx', 'p')] + [('s', t) for t in at], 'r', _text if nm.startswith('drawPrintText') else _outs(at, 1 if 'InputStream' in c else 4), _ret(e, nm, ret))
             c = CLASSES[c][0]
         if cls == 'Label': e.mc.act[e.ru(v + 4 * 128)] = e._mk('v:setText', 'v', [('s', 'p'), ('s', 's')], 'c', None, 0)      # varargs: C convention
         if cls == 'Font': e.mc.act[e.ru(v + 4 * 2)] = e._mk('v:getCharABCwide', 'v', [('ecx', 'p')] + [('s', t) for t in 'iooo'], 'r', lambda e, a: [e.u.mem_write(p, struct.pack('<i', e.rs.randrange(-1, 7))) for p in a[2:]], 0)
@@ -17,11 +17,11 @@ def vt(e, cls, real=None):
         e.on[k] = v
     return e.on[k]
 def _text(e, a): e.log[-1][1].append(('b', bytes(e.u.mem_read(a[-2], a[-1])) if 0 < a[-1] < 5000 else b''))
-def _outs(at):
+def _outs(at, n):
     ix = [i + 1 for i, t in enumerate(at) if t == 'o']
     if not ix: return None
     def f(e, a):
-        for i in ix: e.u.mem_write(a[i], struct.pack('<i', e.rs.randrange(-40, 300)))
+        for i in ix: e.u.mem_write(a[i], struct.pack('<i', e.rs.randrange(-40, 300) if n == 4 else e.rs.randrange(2))[:n])
     return f
 def _ret(e, nm, ret):
     if nm == 'isBuildGroupEnabled': return lambda a: e.on.get('bg') and e.rs.randrange(2)

@@ -30,7 +30,7 @@ def _abc(e): return [fp(e), e.r.randrange(256), e.alloc(4), e.alloc(4), e.alloc(
 def bf(e, w=None, h=None):
     o = e.alloc(0x414); e.wu(o, 0x344758); w, h = e.r.randrange(1, 5), e.r.randrange(0, 5); e.wi(o + 4, *[e.r.randrange(9) for _ in range(256)]); b = e.alloc(257 * w * (h + 1)); e.w(b, bytes(e.r.randrange(2) for _ in range(256 * w * h))); e.wu(o + 0x404, w, h, b, e.cstr('nm')); return o
 def _bfd(e): libc(e); o = bf(e); B(e) or e.wu(o + 0x40C, 0); B(e) or e.wu(o + 0x410, 0); return [o]
-def _bfr(e): return [bf(e), e.r.choice([-3, 0, 65, 255]), e.r.randrange(0, 6), e.r.randrange(0, 6), 8, 7, e.alloc(400)]
+def _bfr(e): return [bf(e), e.r.choice([-3, 0, 65, 255, 300]), e.r.randrange(0, 6), e.r.randrange(0, 6), 8, 7, e.alloc(400)]
 def _bfcreate(e): libc(e); e.stub('LoadVFontDataFrom32BitTGA', B(e, .8)); w = B(e, .8); e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], lambda a: 0 if a[0] < 20 and not w else e.alloc(a[0])); return [e.cstr('font'), 0x77]
 def fstream(e, data):
     o = e.alloc(8); v = vt(e, 'FileImageStream'); e.wu(o, v); st = [0]

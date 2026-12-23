@@ -894,3 +894,33 @@
 10FF30 FlowLayout_performLayout v r ecx:p:self s:p:panel
 10FFB0 CFileHandle_Construct p c eax:p:self
 22F8A7 RTDynamicCast p c s:p:object s:i:vfDelta s:p:srcType s:p:targetType s:i:isReference
+1079B0 PtrVector_PushBack v c ecx:p:self eax:p:value
+1814C0 PtrVector_InsertN v r s:p:self ecx:i:count s:p:where eax:p:value
+107A00 SoundtrackVector_Size i c ecx:p:self
+107A20 SoundtrackVector_PushBack v c ecx:p:self eax:p:value
+107AA0 SoundtrackVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+107B10 SoundtrackVector_InsertN v r s:p:self s:p:where s:i:count edx:p:value
+107DA0 Soundtrack_Fill v c eax:p:first edx:p:last ebx:p:value
+107DC0 Soundtrack_CopyBackward v c ebx:p:first edx:p:last eax:p:destEnd
+107DE0 Soundtrack_UninitializedFill v c eax:p:dest ecx:i:count ebx:p:value s:i:unused
+107E00 Soundtrack_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest s:i:unused
+107E30 SwizzleLevel v c ebx:p:desc s:p:locked
+107EA0 XBUtil_CreateNormalizationCubeMap i c s:p:ppCubeMap ebx:i:size
+108230 LoadFileToMemory i c ecx:s:name s:p:ppData s:p:pSize
+108340 DirtyDisc_LoadTexture v c
+2D0C85 XGBytesPerPixelFromFormat i r s:i:format
+2D0D01 XGSwizzleRect v r s:p:pSource s:i:pitch s:p:pRect s:p:pDest s:i:width s:i:height s:p:pPoint s:i:bytesPerPixel
+202E9A XMemAlloc p r s:i:size s:i:attributes
+202F3A XMemFree i r s:p:memory s:i:attributes
+202BA3 XFreeSection v r s:s:name
+1FE8E5 CreateFileA p r s:s:name s:i:access s:i:share s:p:security s:i:creation s:i:flags s:p:templateFile
+1FF2B7 GetFileSize i r s:p:file s:p:high
+1FED71 ReadFile i r s:p:file s:p:buffer s:i:size s:p:read s:p:overlapped
+2019E9 GetOverlappedResult i r s:p:file s:p:overlapped s:o:bytes s:i:wait
+20197C GetLastError i r
+30D310 D3D_EncodeFormat i r edx:i:width eax:i:height s:i:depth s:i:levels s:i:format s:i:pitch s:i:isCube s:i:isVolume s:o:formatWord s:o:sizeWord
+30D040 D3D_GetLevelInfo v r s:p:resource s:i:face s:i:level s:o:bits s:o:a s:o:b s:o:formatWord s:o:sizeWord
+30A620 D3D_CreateLevelSurface p r eax:p:bits edi:p:parent s:i:formatWord s:i:sizeWord
+30A3E0 D3D_BlockOnResource v c eax:p:resource
+307FD0 D3DResource_Release i r s:p:resource
+307E80 D3D_DestroyResource v c edi:p:resource

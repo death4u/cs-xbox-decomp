@@ -295,12 +295,12 @@ byte BitmapTGA_loadTGA(BitmapTGA *self, InputStream *is, int invertAlpha)
     V_Image_setSize(self, columns, rows);
     if (!self->_rgba) return FALSE;
     if (idLength) V_InputStream_seekRelative(is, idLength, &ok);
-    if (imageType == TGA_TRUECOLOR) {
+    if (imageType == TGA_TRUECOLOR) {            /* sic: here invertAlpha means the opposite */
         for (row = rows - 1; row >= 0; row--) {
             dest = &self->_rgba[row * columns * 4];
             for (column = 0; column < columns; column++, dest += 4) {
                 if (!readPixel(in, pixelSize, dest)) return FALSE;
-                if (pixelSize == 32 && (byte)invertAlpha) dest[3] = 255 - dest[3];
+                if (pixelSize == 32 && !(byte)invertAlpha) dest[3] = 255 - dest[3];
             }
         }
         return TRUE;

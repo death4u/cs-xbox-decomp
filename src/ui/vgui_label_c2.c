@@ -120,7 +120,7 @@ void Label_recomputeMinimumSize(Label *self)
 {
     int wide, tall;
     V_Label_getContentSize(self, &wide, &tall);
-    V_Panel_setMinimumSize(self, wide, tall);
+    V_Panel_setPreferredSize(self, wide, tall);
     if (self->_contentFitted) V_Panel_setSize(self, wide, tall);
 }
 
@@ -212,7 +212,7 @@ void Label_paint(Label *self)
     }
     if (V_Panel_hasFocus(self)) {
         V_Panel_drawSetColor_Scheme(self, sc_primary2);
-        V_Panel_drawOutlinedRect(self, minX, minY, maxX, maxY);
+        V_Panel_drawOutlinedRect(self, tx0, ty0, tx1, ty1);
     }
 }
 

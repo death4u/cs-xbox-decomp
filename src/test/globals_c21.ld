@@ -248,3 +248,6 @@ PROVIDE(TextEntryFocusSignal_vtbl = 0x344F34);
 PROVIDE(g_Gamepads = 0x384F78);
 PROVIDE(g_iActiveGamepad = 0x3852F8);
 PROVIDE(g_bLogCacheTree = 0x552748);
+PROVIDE(g_DirtyDiscPictures = 0x7DF580);
+PROVIDE(g_DirtyDiscTexture = 0x52747C);
+PROVIDE(g_bDirtyDiscTextureLoaded = 0x55272C);
