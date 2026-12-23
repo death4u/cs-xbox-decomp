@@ -124,4 +124,10 @@ void R_RocketFlare(float *pos);
 GLOBAL(byte *, host_basepal);             /* 6CE0A0: 8 bytes a color, the components at 0, 2, 4 */
 #define kRenderFxClampMinScale_W37 20
 void R_BloodSprite(float *org, int colorIndex, int modelIndex, int modelIndex2, float size);
+/* R_DefaultSprite, R_Sprite_Smoke, R_Sprite_Explode, R_Sprite_WallPuff */
+#define TE_EXPLFLAG_NOADDITIVE_W37 1
+byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate);
+void R_Sprite_Smoke(byte *pTemp, float scale);
+void R_Sprite_Explode(byte *pTemp, float scale, int flags);
+void R_Sprite_WallPuff(byte *pTemp, float scale);
 #endif

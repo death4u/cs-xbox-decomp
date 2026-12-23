@@ -1021,3 +1021,88 @@ void R_BloodSprite(float *org, int colorIndex, int modelIndex, int modelIndex2, 
         F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 360);
     }
 }
+
+/* 037A50: R_DefaultSprite - a sprite at pos animating once through its frames (framerate, default 10) */
+byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate)
+{
+    model_t *mod;
+    byte *t;
+    int frames;
+
+    if (cl_time == cl_oldtime)            /* paused */
+        return NULL;
+    mod = CL_GetModelByIndex(spriteIndex);
+    if (!spriteIndex || !mod || EF(mod, MOD_TYPE_W37, int) != 1)
+        return NULL;
+    frames = ModelFrameCount(mod);
+    t = efx_CL_TempEntAlloc(pos, mod);
+    if (!t)
+        return NULL;
+    I32(t, TE_FLAGS) |= FTENT_SPRANIMATE;
+    F32(t, TE_FRAMEMAX) = (float)frames;
+    F32(t, TE_FRAMERATE) = 1.0f;
+    if (framerate == 0.0f)
+        framerate = 10.0f;
+    F32(t, TE_FRAMERATE) = framerate;
+    F32(t, TE_DIE) = (float)(frames / (xreal)framerate + cl_time);
+    I32(t, TE_FRAME) = 0;
+    memcpy(t + TE_ORIGIN, pos, 12);
+    return t;
+}
+
+/* 037B30: R_Sprite_Smoke - pTemp becomes a gray smoke puff rising 30 units/s */
+void R_Sprite_Smoke(byte *pTemp, float scale)
+{
+    int c;
+
+    if (!pTemp)
+        return;
+    I32(pTemp, TE_RENDERMODE) = kRenderTransAlpha_W37;
+    EF(pTemp, TE_RENDERAMT, byte) = 255;
+    I32(pTemp, TE_RENDERFX) = 0;
+    F32(pTemp, TE_VEL + 8) = 30.0f;
+    c = RandomLong(20, 35);
+    EF(pTemp, TE_RENDERCOLOR, byte) = (byte)c;
+    EF(pTemp, TE_RENDERCOLOR + 1, byte) = (byte)c;
+    EF(pTemp, TE_RENDERCOLOR + 2, byte) = (byte)c;
+    F32(pTemp, TE_ORIGIN + 8) = F32(pTemp, TE_ORIGIN + 8) + 20.0f;
+    F32(pTemp, TE_SCALE) = scale;
+}
+
+/* 037BA0: R_Sprite_Explode - pTemp becomes an explosion (additive unless TE_EXPLFLAG_NOADDITIVE) rising 8 units/s */
+void R_Sprite_Explode(byte *pTemp, float scale, int flags)
+{
+    if (!pTemp)
+        return;
+    if (flags & TE_EXPLFLAG_NOADDITIVE_W37) {
+        I32(pTemp, TE_RENDERMODE) = 0;
+        EF(pTemp, TE_RENDERAMT, byte) = 255;
+    } else {
+        I32(pTemp, TE_RENDERMODE) = kRenderTransAdd_W37;
+        EF(pTemp, TE_RENDERAMT, byte) = 180;
+    }
+    I32(pTemp, TE_RENDERFX) = 0;
+    EF(pTemp, TE_RENDERCOLOR, byte) = 0;
+    EF(pTemp, TE_RENDERCOLOR + 1, byte) = 0;
+    EF(pTemp, TE_RENDERCOLOR + 2, byte) = 0;
+    F32(pTemp, TE_ORIGIN + 8) = F32(pTemp, TE_ORIGIN + 8) + 10.0f;
+    F32(pTemp, TE_VEL + 8) = 8.0f;
+    F32(pTemp, TE_SCALE) = scale;
+}
+
+/* 037C10: R_Sprite_WallPuff - pTemp becomes a puff of dust, randomly rolled, for one frame */
+void R_Sprite_WallPuff(byte *pTemp, float scale)
+{
+    if (!pTemp)
+        return;
+    I32(pTemp, TE_RENDERMODE) = kRenderTransAlpha_W37;
+    EF(pTemp, TE_RENDERAMT, byte) = 255;
+    I32(pTemp, TE_RENDERFX) = 0;
+    EF(pTemp, TE_RENDERCOLOR, byte) = 0;
+    EF(pTemp, TE_RENDERCOLOR + 1, byte) = 0;
+    EF(pTemp, TE_RENDERCOLOR + 2, byte) = 0;
+    F32(pTemp, TE_SCALE) = scale;
+    F32(pTemp, TE_DIE) = (float)(cl_time + 0.01);
+    I32(pTemp, TE_FRAME) = 0;
+    F32(pTemp, TE_ANGLES + 8) = (float)RandomLong(0, 359);
+}

@@ -160,6 +160,17 @@ def blood(r, u):
 CASES += [
     dict(orig=0x0374A0, new='R_BloodSprite', args=_fresh(blood), out=TOUT, n=300),
 ]
+def defspr(r, u):
+    a = rflare(r, u); return a + [r.choice([0, 1, 5]), f2i(r.choice([0.0, -0.0, 10.0, r.uniform(-5, 30)]))]
+def onetent(r, u):
+    base(r, u); e = TE + TS * r.randrange(N); u.mem_write(e, rnd(r, TS)); u.mem_write(e + 0x704, F(*vec(r)))
+    return [r.choice([0, e, e]), f2i(r.uniform(0, 3)), r.randrange(4)]
+CASES += [
+    dict(orig=0x037A50, new='R_DefaultSprite', args=_fresh(defspr), out=TOUT, ret='eax', n=200),
+    dict(orig=0x037B30, new='R_Sprite_Smoke', args=_fresh(onetent), out=TOUT, n=50),
+    dict(orig=0x037BA0, new='R_Sprite_Explode', args=_fresh(onetent), out=TOUT, n=50),
+    dict(orig=0x037C10, new='R_Sprite_WallPuff', args=_fresh(onetent), out=TOUT, n=50),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]
