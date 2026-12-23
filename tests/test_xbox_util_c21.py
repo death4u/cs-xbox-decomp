@@ -7,7 +7,7 @@ def val(e, a, n): return a + 76 * e.r.randrange(n) if n and B(e) else item(e)
 def _ins(e): v, a, n = sv(e); return [v, a + 76 * e.r.randrange(n + 1) if a else 0, e.r.choice([0, 1, 1, 2, 3, 5]), val(e, a, n)]
 def _in1(e): v, a, n = sv(e); return [v, e.alloc(4), a + 76 * e.r.randrange(n + 1) if a else 0, val(e, a, n)]
 def _rng(e): n = e.r.randrange(0, 5); a = item(e, n + 3); return a, n
-def _pp(e): v = e.alloc(16); n = e.r.randrange(4); c = n + e.r.randrange(3); a = e.alloc(4 * c + 4) if c else 0; e.wu(v, 9, a, a + 4 * n, a + 4 * c); e.stub('PtrVector_InsertN'); x = e.alloc(4); e.wu(x, 0x1234); return [v, x]
+def _pp(e): v = e.alloc(16); n = e.r.randrange(4); c = n + e.r.randrange(3); a = e.alloc(4 * c + 4) if c else 0; e.wu(v, 9, a, a + 4 * n, a + 4 * c); e.stub('CareerTaskVector_InsertN'); x = e.alloc(4); e.wu(x, 0x1234); return [v, x]
 def _swz(e): libc(e); d = e.alloc(28); w, h, b = e.r.choice([1, 4, 8]), e.r.choice([1, 2, 8]), e.r.choice([1, 2, 4]); e.wi(d, 6, 0, 0, 0, 0, w, h); s = e.alloc(w * h * b); e.w(s, bytes(e.r.randrange(256) for _ in range(w * h * b))); l = e.alloc(8); e.wu(l, 4, s); e.stub('XGBytesPerPixelFromFormat', b); e.stub('XGSwizzleRect', fn=lambda e, a: e.log[-1][1].append(('b', bytes(e.u.mem_read(a[0], w * h * b))))); return [d, l]
 def _cube(e):
     libc(e); n = e.r.choice([2, 3, 8, 1 + 16]); f = e.r.choice([0, 0, 0, 1, 2]); k = [0]

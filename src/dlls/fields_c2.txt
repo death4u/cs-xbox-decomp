@@ -249,7 +249,7 @@ class CBasePlayer : CBaseMonster
   0x1FC int m_iJoiningState
 
 class CBasePlayerItem : CBaseAnimating
-  0xB0 void *m_pPlayer
+  0xB0 CBasePlayer *m_pPlayer
   0xB4 void *m_pNext
   0xB8 int m_iId
 
@@ -283,7 +283,7 @@ class CGrenade : CBaseMonster
   0x1CC int m_SGSmoke
   0x1BC unsigned char m_bJustBlew
   0x1D6 unsigned char m_bLightSmoke
-  0x1D4 int m_usEvent
+  0x1D4 unsigned short m_usEvent
 
 class CHalfLifeMultiplay
   0x0 void **vtbl

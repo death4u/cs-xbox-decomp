@@ -5,12 +5,12 @@ typedef struct { float key; void *value; } SpotPair;
 typedef struct { int allocator; SpotPair *first, *last, *end; } SpotVector;
 typedef struct { SpotPair *first, *second; } SpotRange;
 enum { ISORT_MAX = 32, MAX_SPOTS = 0x1FFFFFFF };
-SpotPair *SpotPair_UninitializedCopy(const SpotPair *first, const SpotPair *last, SpotPair *dest, int unused);
+SpotPair *ScoredItem_UninitializedCopy(const SpotPair *first, const SpotPair *last, SpotPair *dest);
 void SpotPair_UninitializedFill(SpotPair *dest, unsigned count, const SpotPair *value, int unused);
-void SpotPair_Median(SpotPair *first, SpotPair *mid, SpotPair *last);
-void SpotPair_InsertionSort(SpotPair *first, SpotPair *last);
-void SpotPair_MakeHeap(SpotPair *first, SpotPair *last);
-void SpotPair_SortHeap(SpotPair *first, SpotPair *last);
+void ScoredItemSort_Median(SpotPair *first, SpotPair *mid, SpotPair *last);
+void ScoredItemSort_InsertionSort(SpotPair *first, SpotPair *last);
+void ScoredItemSort_MakeHeap(SpotPair *first, SpotPair *last);
+void ScoredItemSort_SortHeap(SpotPair *first, SpotPair *last);
 void SpotVector_ThrowTooLong(void);
 
 /* 125DA0: SpotPair_Fill */
@@ -31,21 +31,21 @@ void SpotVector_InsertN(SpotVector *self, unsigned count, SpotPair *where, const
         capacity = MAX_SPOTS - capacity / 2 < capacity ? 0 : capacity + capacity / 2;
         if (capacity < size + count) capacity = size + count;
         SpotPair *memory = malloc(capacity * sizeof(SpotPair));
-        SpotPair *p = SpotPair_UninitializedCopy(self->first, where, memory, 0);
+        SpotPair *p = ScoredItem_UninitializedCopy(self->first, where, memory);
         SpotPair_UninitializedFill(p, count, &copy, 0);
-        SpotPair_UninitializedCopy(where, self->last, p + count, 0);
+        ScoredItem_UninitializedCopy(where, self->last, p + count);
         if (self->first) free(self->first);
         self->end = memory + capacity;
         self->last = memory + size + count;
         self->first = memory;
     } else if ((unsigned)(self->last - where) < count) {     /* the new elements reach beyond the old end */
-        SpotPair_UninitializedCopy(where, self->last, where + count, 0);
+        ScoredItem_UninitializedCopy(where, self->last, where + count);
         SpotPair_UninitializedFill(self->last, count - (self->last - where), &copy, 0);
         self->last += count;
         SpotPair_Fill(where, self->last - count, &copy);
     } else {
         SpotPair *last = self->last;
-        self->last = SpotPair_UninitializedCopy(last - count, last, last, 0);
+        self->last = ScoredItem_UninitializedCopy(last - count, last, last);
         SpotPair_CopyBackward(where, last - count, last);
         SpotPair_Fill(where, where + count, &copy);
     }
@@ -74,7 +74,7 @@ static void Swap(SpotPair *a, SpotPair *b)
 void SpotPair_Partition(SpotRange *result, SpotPair *first, SpotPair *last)
 {
     SpotPair *pfirst = first + (last - first) / 2;
-    SpotPair_Median(first, pfirst, last - 1);
+    ScoredItemSort_Median(first, pfirst, last - 1);
     SpotPair *plast = pfirst + 1;
     while (first < pfirst && !Before(pfirst - 1, pfirst) && !Before(pfirst, pfirst - 1)) pfirst--;
     while (plast < last && !Before(plast, pfirst) && !Before(pfirst, plast)) plast++;
@@ -126,10 +126,10 @@ void SpotPair_SortRange(SpotPair *first, SpotPair *last, int ideal)
         }
     }
     if (count > ISORT_MAX) {
-        if (last - first > 1) SpotPair_MakeHeap(first, last);
-        SpotPair_SortHeap(first, last);
+        if (last - first > 1) ScoredItemSort_MakeHeap(first, last);
+        ScoredItemSort_SortHeap(first, last);
     } else if (count > 1) {
-        SpotPair_InsertionSort(first, last);
+        ScoredItemSort_InsertionSort(first, last);
     }
 }
 

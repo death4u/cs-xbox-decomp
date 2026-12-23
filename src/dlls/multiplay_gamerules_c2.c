@@ -6,8 +6,8 @@ GLOBAL(void *, CVoiceGameMgr_vtbl[]);       /* 343220 */
 GLOBAL(char, g_GameMgrHelper);              /* 5622F4: IVoiceGameMgrHelper */
 GLOBAL(int, g_nRoundsPlayed);               /* 552ACC: rounds since the scores were last reset */
 GLOBAL(int, g_iHostageNumber);               /* 552B4C */
-GLOBAL(CHostageManager *, g_pHostages);                /* 552B08 */
-GLOBAL(void *, HostageManager_vtbl[]);      /* 351F10 */
+GLOBAL(CShotStats *, g_pShotStats);                /* 552B08 */
+GLOBAL(void *, CShotStats_vtbl[]);      /* 351F10 */
 GLOBAL(unsigned char, g_iRoundWinReason);   /* 552AC9: 1 bomb defused or hostages rescued, 2 target bombed; sent with gmsgRoundWin */
 GLOBAL(unsigned char, g_bShowRoundEnd);     /* 37CA84: cleared while the game commences */
 GLOBAL(unsigned char, g_bRoundEndPending);  /* 552AC0 */
@@ -301,13 +301,13 @@ CHalfLifeMultiplay *CHalfLifeMultiplay_CHalfLifeMultiplay(CHalfLifeMultiplay *se
     self->m_fRoundStartTime = 0;
     self->m_fRoundStartTimeReal = 0;
     InstallBotControl();
-    if (!g_pHostages) {   /* InstallHostageManager */
-        CHostageManager *manager = malloc(0x54);
-        if (manager) {
-            manager->vtbl = HostageManager_vtbl;
-            manager->m_hostageCount = 0;
+    if (!g_pShotStats) {   /* hits per shot, for the statistics */
+        CShotStats *stats = malloc(0x54);
+        if (stats) {
+            stats->vtbl = CShotStats_vtbl;
+            stats->m_pShooter = NULL;
         }
-        g_pHostages = manager;
+        g_pShotStats = stats;
     }
     return self;
 }
@@ -1373,7 +1373,7 @@ void CHalfLifeMultiplay_Think(CHalfLifeMultiplay *self)
     if (g_bRoundEndPending && g_flRoundEndTime != 0 && g_flRoundEndTime <= gpGlobals->time) {
         MESSAGE_BEGIN(MSG_ALL, gmsgRoundEnd, NULL, NULL);
         MESSAGE_END();
-        V_CHostageManager_OnRoundEnd(g_pHostages);
+        V_CShotStats_OnRoundEnd(g_pShotStats);
         g_bRoundEndPending = FALSE;
         g_flRoundEndTime = 0;
     }

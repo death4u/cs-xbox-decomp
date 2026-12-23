@@ -448,12 +448,12 @@
 125EB0 SpotPair_Partition v c s:p:result s:p:first s:p:last
 125DE0 SpotPair_SortRange v c s:p:first s:p:last s:i:ideal
 125BF0 SpotPair_Sort v c s:p:first s:p:last
-126160 SpotPair_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest s:i:unused
+126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
 182C80 SpotPair_UninitializedFill v c eax:p:dest ecx:i:count edx:p:value s:i:unused
-126180 SpotPair_Median v c s:p:first s:p:mid s:p:last
-1260F0 SpotPair_InsertionSort v c s:p:first s:p:last
-126210 SpotPair_MakeHeap v c s:p:first s:p:last
-1260A0 SpotPair_SortHeap v c s:p:first s:p:last
+126180 ScoredItemSort_Median v c s:p:first s:p:mid s:p:last
+1260F0 ScoredItemSort_InsertionSort v c s:p:first s:p:last
+126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last
+1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
 125A60 SpotVector_ThrowTooLong v c
 # --- sound, voice, Live menus (0x100000-0x103820)
 1001C0 PlayerOptions_ToggleMute v c
@@ -895,7 +895,6 @@
 10FFB0 CFileHandle_Construct p c eax:p:self
 22F8A7 RTDynamicCast p c s:p:object s:i:vfDelta s:p:srcType s:p:targetType s:i:isReference
 1079B0 PtrVector_PushBack v c ecx:p:self eax:p:value
-1814C0 PtrVector_InsertN v r s:p:self ecx:i:count s:p:where eax:p:value
 107A00 SoundtrackVector_Size i c ecx:p:self
 107A20 SoundtrackVector_PushBack v c ecx:p:self eax:p:value
 107AA0 SoundtrackVector_Insert p r edi:p:self s:p:result s:p:where s:p:value

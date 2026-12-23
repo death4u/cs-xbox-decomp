@@ -73,7 +73,7 @@ CCSBot *CCSBot_CCSBot(CCSBot *self)
     InitTimer(&self->m_avoidFriendTimer);
     InitTimer(&self->m_politeTimer);
     InitTimer(&self->m_ignoreEnemiesTimer);
-    self->m_processMode = 0;
+    self->m_analyzeIter = NULL;
     self->m_diedLastRound = false;
     self->m_morale = MORALE_POSITIVE;
     CCSBot_ResetValues(self);
@@ -107,7 +107,7 @@ CCSBot *CCSBot_CCSBot(CCSBot *self)
 
     self->m_combatRange = g_engfuncs.pfnRandomFloat(325.0f, 425.0f);
     self->m_name[0] = '\0';
-    self->m_x27E8 = 0;
+    self->m_processMode = PROCESS_NORMAL;
     return self;
 }
 

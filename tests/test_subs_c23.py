@@ -17,7 +17,7 @@ def _info(e):
     r = [e.r.choice([0, i[0], i[0]]), e.r.choice([0, i[1], i[1]])]
     if B(e, .1): e.wi(G_GLOBALS, 0)
     else: e.wi(e.globals + 4 * 17, 0); e.set(e.globals, 'globalvars_t', mapname=e.string('cs_italy'))
-    e.stub('CCareerTaskManager_FindMapInfo', r)
+    e.stub('CCareerTaskManager_FindMap', r)
 def _tsk(e, **kw):
     t = e.alloc(0x24); e.randomize(t, 0x24); e.wi(t, 0x3510D4); e.wi(t + 4, 0); e.w(t + 0xC, e.r.choice([b'de_dust\0', b'any\0', b'tour1\0', b'cs_italy\0'])); e.set(t, 'CCareerTask', **kw); return t
 M = ['de_dust', 'cs_italy', 'de_aztec']
@@ -32,7 +32,7 @@ def _addt(e):
     _mgr(e); conp(e); e.stub('CCareerTaskManager_AddTask'); m = e.alloc(0x24); e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], a_or0(e, m)); a = ['addtask', 'de_dust', e.r.choice(TN + ['none', 'KillAll'])]
     _args(e, *(a if B(e, .95) else a[:2])); return []
 def a_or0(e, a): return a if e.rs.random() < .9 else 0
-def _sett(e): _mgr(e); conp(e); e.stub('CCareerTaskManager_SetTaskComplete'); e.stub('Q_atoi', e.r.choice([0, 1, 5, -1])); a = ['settask', 'de_dust', 'defuse', '1']; _args(e, *(a if B(e, .9) else a[:3])); return []
+def _sett(e): _mgr(e); conp(e); e.stub('CCareerTaskManager_SetTaskCompleteness'); e.stub('Q_atoi', e.r.choice([0, 1, 5, -1])); a = ['settask', 'de_dust', 'defuse', '1']; _args(e, *(a if B(e, .9) else a[:3])); return []
 def _fire(e): _mgr(e, .8); e.stub('CCareerTaskManager_HandleEvent'); return []
 W = 'knife grenade hegrenade usp glock18 deagle p228 elite fiveseven mp5navy tmp p90 mac10 ump45 galil famas ak47 m4a1 sg552 aug awp g3sg1 sg550 scout m3 m249'.split()
 def _kill(e): _fire(e); return [B(e, .95), B(e), e.cstr(e.r.choice(W))]

@@ -170,6 +170,41 @@ void CBaseToggle_LinearMoveDone(CBaseToggle *self);
 void CBaseToggle_AngularMove(CBaseToggle *self, float destx, float desty, float destz, float flSpeed);
 void CBaseToggle_AngularMoveDone(CBaseToggle *self);
 void CBaseToggle_AxisDir(entvars_t *pev);
+/* combat.cpp */
+void CGib_LimitVelocity(CGib *self);
+void CGib_SpawnHeadGib(entvars_t *pevVictim);
+void CGib_SpawnRandomGibs(entvars_t *pevVictim, int cGibs, int human);
+void CGib_WaitTillLand(CGib *self);
+void CGib_BounceGibTouch(CGib *self, CBaseEntity *pOther);
+void CGib_Spawn(CGib *self, const char *szGibModel);
+void CBaseEntity_SUB_StartFadeOut(void *self);
+void CBaseEntity_SUB_FadeOut(CBaseEntity *self);
+void CBaseMonster_CallGibMonster(CBaseMonster *self);
+int CBaseMonster_DeadTakeDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
+void RadiusFlash(float srcx, float srcy, float srcz, entvars_t *pevInflictor, float flDamage);
+void RadiusDamage(float srcx, float srcy, float srcz, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, float flRadius, int iClassIgnore, int bitsDamageType);
+void RadiusDamage2(float srcx, float srcy, float srcz, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, float flRadius, int iClassIgnore, int bitsDamageType);
+void CBaseMonster_RadiusDamage(CBaseMonster *self, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int iClassIgnore, int bitsDamageType);
+int CBaseMonster_FInViewCone(CBaseMonster *self, const float *pOrigin);
+int CBaseEntity_FVisible(CBaseEntity *self, CBaseEntity *pEntity);
+int CBaseEntity_FVisibleVec(CBaseEntity *self, const float *vecOrigin);
+float *GetShotDirection(CBaseEntity *pShooter, float *result, float *vecSpread, float dirx, float diry, float dirz, float flSpread);
+void FireBullets(int cShots, CBaseEntity *pShooter, bulletinfo_t *info);
+/* explode.cpp */
+CBaseEntity *GetClassPtr_CShower(entvars_t *pev);
+CEnvExplosion *GetClassPtr_CEnvExplosion(entvars_t *pev);
+void CEnvExplosion_Smoke(CEnvExplosion *self);
+void ExplosionCreate(const float *center, const float *angles, edict_t *pOwner, int magnitude, BOOL doDamage, float flScale);
+/* training_gamerules.cpp */
+CBaseGrenCatch *GetClassPtr_CBaseGrenCatch(entvars_t *pev);
+CFuncWeaponCheck *GetClassPtr_CFuncWeaponCheck(entvars_t *pev);
+/* world.cpp */
+CBaseEntity *GetClassPtr_CDecal(entvars_t *pev);
+CBaseEntity *GetClassPtr_CCorpse(entvars_t *pev);
+CBaseEntity *GetClassPtr_CWorld(entvars_t *pev);
+void CDecal_StaticDecal(CBaseEntity *self);
+void CDecal_TriggerDecal(CBaseEntity *self, CBaseEntity *pActivator, CBaseEntity *pCaller, int useType, float value);
+int GetForceCamera(void);
 /* career_tasks.cpp */
 void CCareerTaskManager_HandleEvent(void *self, int event);
 void GameEvents_OnCTsWin(void);

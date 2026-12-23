@@ -4,7 +4,7 @@ G = 0x527CE8
 def fcv(e, a, v): e.f(a + 12, v)
 def _plrs(e): find(e); team(e); return []
 def _resetall(e): find(e); team(e); [e.stub(n) for n in ('CBasePlayer_Reset', 'CBasePlayer_GiveDefaultItems', 'NetGame_SendRoundEnd')]; return []
-def hmgr(e): o = e.alloc(16); e.wi(o, e.vtable('CHostageManager', 8)); e.wi(0x552B08, o)
+def hmgr(e): o = e.alloc(16); e.wi(o, e.vtable('CShotStats', 8)); e.wi(0x552B08, o)
 def cvp(e, a, v): p = e.alloc(20); e.f(p + 12, v); e.wi(a, p)
 def slots(e, P): e.engine('PEntityOfEntIndex', lambda a: e.edict(P[_ix(a[0]) - 1]) if 0 < _ix(a[0]) <= len(P) else 0)
 def _think(e):
