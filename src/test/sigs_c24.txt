@@ -1202,3 +1202,27 @@
 0CFB20 UIDialog_ResetProfileList v c edi:p:self
 107760 SoundSystem_Pause v r edi:p:self s:i:categories
 107860 SoundSystem_Resume v r ebx:p:self s:i:categories
+# xboxui_drawscreen_c2.c
+0CB840 UI_GetPieRect v c s:p:left s:p:top s:p:right s:p:bottom
+0CB910 UI_DrawPieSlice v c edi:p:size esi:p:center s:i:index s:b:picked
+0CC0A0 UIDialog_DrawPie v c s:p:self
+0CC4D0 UIDialog_DrawPiece v c ecx:p:self eax:i:index s:b:picked
+0CC580 UIDialog_DrawPieces v c edi:p:self
+0CC5D0 UIText_Draw v c eax:p:self
+0CC690 UIDialog_DrawHighlightTexts v c ecx:p:self eax:i:piece
+0CC700 UIDialog_DrawAimRate v c eax:p:self
+0CC790 UIDialog_DrawBackgroundImage v c ecx:p:self eax:i:index
+0CC7E0 UIDialog_DrawBackgroundImageGrey v c ecx:p:self eax:i:index
+0CC850 UIDialog_DrawBackgroundImages v c s:p:self
+0CC980 UIDialog_DrawBackgroundTexts v c ebx:p:self
+0CC9F0 UIDialog_Draw v c eax:p:self
+0CCA80 UITable_DrawCell v c esi:p:self ecx:p:cell s:p:row s:v:rect s:b:selected
+0CCD20 UITable_DrawRow v c s:p:dialog s:p:self s:p:row s:f:x s:f:y s:b:selected
+0CD030 UITable_Draw v c s:p:dialog s:p:self s:b:active
+0CD230 UIDialog_DrawTables v c edi:p:self
+0CD370 UI_DrawActiveScreen v c
+0CD470 UI_MoveStick v c
+0CD680 UI_CheckSelect v c
+0CD7D0 UI_RunFrame v c
+0CE030 UIDialog_DrawStatusBox v c s:p:self
+0CFB90 UIDialog_DrawProfileList v c s:p:self
