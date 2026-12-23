@@ -10,6 +10,10 @@
 #define SV_PointLeafnum w53o_SV_PointLeafnum
 #undef SV_ValidClientMulticast
 #define SV_ValidClientMulticast w53o_SV_ValidClientMulticast
+#undef GetEntityInit
+#define GetEntityInit w53o_GetEntityInit
+#undef ED_Free
+#define ED_Free w53o_ED_Free
 #undef R_ParticlePoint
 #define R_ParticlePoint w53o_R_ParticlePoint
 #undef Sys_FloatTime
@@ -20,6 +24,14 @@
 #define CLIENT_PlaybackEvent w53o_CLIENT_PlaybackEvent
 #undef Host_Error
 #define Host_Error w53o_Host_Error
+#undef Sys_Error
+#define Sys_Error w53o_Sys_Error
+#undef Con_Printf
+#define Con_Printf w53o_Con_Printf
+#undef ED_Alloc
+#define ED_Alloc w53o_ED_Alloc
+#undef GetDispatch
+#define GetDispatch w53o_GetDispatch
 #ifndef W46_DEFINES_EV_PlayReliableEvent
 #undef EV_PlayReliableEvent
 #define EV_PlayReliableEvent w53o_EV_PlayReliableEvent

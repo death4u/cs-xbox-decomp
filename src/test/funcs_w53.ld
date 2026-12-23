@@ -4,3 +4,7 @@ w53o_Sys_FloatTime = 0x0AC240;
 w53o_Netchan_CreateFragments_ = 0x06A910;
 w53o_CLIENT_PlaybackEvent = 0x1A74B0;
 w53o_Host_Error = 0x05BD30;
+w53o_Sys_Error = 0x0AC090;
+w53o_Con_Printf = 0x040790;
+w53o_ED_Alloc = 0x07B3B0;
+w53o_GetDispatch = 0x0C2690;
