@@ -775,3 +775,5 @@ PROVIDE(g_FontMap = 0x553920);
 PROVIDE(g_iLocalMoney = 0x552C74);
 PROVIDE(CM249_vtable = 0x359F10);
 PROVIDE(CFiveSeven_vtable = 0x35A930);
+PROVIDE(g_CustomConfigs = 0x56D6DC);
+PROVIDE(JoystickConfig_vtbl = 0x361C8C);

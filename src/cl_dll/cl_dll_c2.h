@@ -235,7 +235,11 @@ typedef struct cl_enginefuncs_s {
     demo_api_t *pDemoAPI;                    /* 54323C */
     void *pNetAPI, *pVoiceTweak;
     int (*IsSpectateOnly)(void);             /* 543248 */
-    void *rest[31];
+    void *LoadMapSprite, *COM_AddAppDirectoryToSearchPath, *COM_ExpandFilename, *PlayerInfo_ValueForKey, *PlayerInfo_SetValueForKey;
+    int (*GetPlayerUniqueID)(int iPlayer, char playerID[16]);        /* 543260 */
+    void *GetTrackerIDForPlayer, *GetPlayerForTrackerID;
+    int (*pfnServerCmdUnreliable)(char *szCmdString);                /* 54326C */
+    void *rest[22];
 } cl_enginefunc_t;
 _Static_assert(__builtin_offsetof(cl_enginefunc_t, pfnRegisterVariable) == 0x38 && __builtin_offsetof(cl_enginefunc_t, GetMaxClients) == 0x90 && __builtin_offsetof(cl_enginefunc_t, pEfxAPI) == 0x14C && __builtin_offsetof(cl_enginefunc_t, IsSpectateOnly) == 0x160 && __builtin_offsetof(efx_api_t, CL_AllocDlight) == 0x100, "cl_enginefunc_t");
 typedef struct { short lerp_msec; byte msec; vec3_t viewangles; float forwardmove, sidemove, upmove; byte lightlevel; unsigned short buttons; byte impulse, weaponselect; int impact_index; vec3_t impact_position; } usercmd_t;

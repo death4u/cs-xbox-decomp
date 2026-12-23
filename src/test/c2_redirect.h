@@ -73,6 +73,7 @@
 #define GetOverlappedResult c2o_GetOverlappedResult
 #define GetTickCount c2o_GetTickCount
 #define Length c2o_Length
+#define MStr_ConstructCStr c2o_MStr_ConstructCStr
 #define MultiByteToWideChar c2o_MultiByteToWideChar
 #define Q_atoi c2o_Q_atoi
 #define QuaternionMatrix c2o_QuaternionMatrix
@@ -85,6 +86,8 @@
 #define SetEvent_xb c2o_SetEvent_xb
 #define SetThreadPriority_xb c2o_SetThreadPriority_xb
 #define Sleep_xb c2o_Sleep_xb
+#define StrPair_Construct c2o_StrPair_Construct
+#define StrPair_Copy c2o_StrPair_Copy
 #define VectorNormalize c2o_VectorNormalize
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin

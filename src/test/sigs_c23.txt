@@ -1202,3 +1202,32 @@
 1ADC40 MsgFunc_Money i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC60 MsgFunc_BlinkAcct i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC80 MsgFunc_SrtBuyMenu i c s:s:pszName s:i:iSize s:p:pbuf
+1B6620 LoadConfig_f v c
+1B66D0 StringMap_Destruct v c eax:p:self
+1B6710 JoystickConfig_ReadCustomLayout v c s:s:filename
+1B6980 JoystickConfig_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1B69B0 JoystickConfig_FreeList v c esi:p:self
+1B69F0 JoystickConfig_ExecLayout v c ecx:s:name
+1B6DF0 StringMap_Construct p c esi:p:self
+1B6E20 StringMap_Index p r s:p:self ecx:p:key
+1B6F10 StringMap_Find p c esi:p:self ebx:o:result eax:p:key
+1B6F70 StringPair_Destruct v c esi:p:self
+1B6FC0 StringMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+1B71B0 StringMap_Insert p r s:p:self ebx:o:result s:p:value
+1B72B0 StringMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+1B7330 StringMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+1B74D0 StringMap_LowerBound p c eax:p:self edi:p:key
+1B7520 StringMap_Erase p r s:p:self s:o:result s:p:node
+1B7830 StringMap_RotateLeft v r s:p:self ecx:p:node
+1B7890 StringMap_RotateRight v r s:p:self ecx:p:node
+1B78F0 StringMap_BuyHead p c
+1B7930 StringMap_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+1B79D0 StringMap_EraseSubtree v r ecx:p:self s:p:node
+1B7A20 StringMap_Max p c eax:p:node
+1B7A40 StringMap_Min p c eax:p:node
+1B7A60 StringMap_Decrement v c edx:p:it
+1B7AC0 StringMap_Increment v c edx:p:it
+1B7B90 StringMap_DestroyValue v c eax:p:node
+1B7140 StrPair_Construct p r s:p:pair s:p:a s:p:b
+1B7B20 StrPair_Copy p r s:p:pair ecx:p:src
+0134B0 MStr_ConstructCStr p r ecx:p:s s:s:p

@@ -587,7 +587,7 @@ class CounterStrikeViewport
   0xA5C void *m_pScoreBoard
   0xA60 SpectatorPanel *m_pSpectatorPanel
 class CVoiceStatus
-  0x7C40 void *m_pHelper
+  0x7C40 IVoiceStatusHelper *m_pHelper
   0x7CAC unsigned char m_bInSquelchMode
 class ProfileOptions                 # controller options of the player profile
   0x0 unsigned char invertLook
@@ -900,3 +900,54 @@ class CMenuPanel : Panel
 virtual CMenuPanel 130 b SlotInput i
 class CHud
   0x16FC int m_fMenuDisplayed               # m_Menu.m_fMenuDisplayed
+class JoystickConfigItem
+  0x144 JoystickConfigItem *m_pNext
+class JoystickConfig
+  0x0 void **vtbl
+  0x4 int m_iMoveStick
+  0x8 int m_iLookStick
+  0xC JoystickConfigItem *m_pList
+  0x10 int m_iAxis[4]
+virtual JoystickConfig 0 p ScalarDeletingDtor i
+typedef struct { Label *m_pLabel, *m_pBackground; ImagePanel *m_pIcon; int m_clientindex; } CVoiceLabel;
+class CVoiceStatus
+  0x4 int m_pos[2]
+  0xC int m_type
+  0x10 int m_iFlags
+  0x14 void **vtblInputSignal                # the second base, CDefaultInputSignal
+  0x18 float m_LastUpdateServerState         # last time we called this function
+  0x1C int m_bServerModEnable                # what we've sent to the server about our "voice_modenable" cvar
+  0x20 Panel **m_pParentPanel
+  0x24 unsigned m_VoicePlayers               # who is currently talking; one bit per client
+  0x28 unsigned m_AudiblePlayers             # players in range
+  0x2C unsigned m_VoiceEnabledPlayers        # who has voice enabled on their client
+  0x30 unsigned m_ServerBannedPlayers        # who the server is currently banning for us
+  0x34 char m_VoiceHeadModels[17][0x74C]     # cl_entity_t: these aren't necessarily in the order of players
+  0x7C48 double m_BlinkTimer
+  0x7C50 Image *m_pScoreboardNeverSpoken
+  0x7C54 Image *m_pScoreboardNotSpeaking
+  0x7C58 Image *m_pScoreboardSpeaking
+  0x7C5C Image *m_pScoreboardSpeaking2
+  0x7C60 Image *m_pScoreboardSquelch
+  0x7C64 Image *m_pScoreboardBanned
+  0x7C68 Label *m_pBanButtons[17]
+  0x7CB0 int m_VoiceHeadModel                # voice head model (goes above players who are speaking)
+  0x7CB8 Image *m_pSpeakerLabelIcon          # icon next to speaker labels
+  0x7CBC Image *m_pLocalBitmap               # represents local client talking
+  0x7CC0 Image *m_pAckBitmap
+  0x7CC4 ImagePanel *m_pLocalLabel
+  0x7CC8 unsigned char m_bTalking            # set to true when the client thinks it's talking
+  0x7CC9 unsigned char m_bServerAcked        # set to true when the server knows the client is talking
+  0x7CCC char m_BanMgr[0x1800]               # tracks which users we have squelched and don't want to hear
+  0x94CC unsigned char m_bBanMgrInitialized
+  0x94D0 CVoiceLabel m_Labels[7]             # who is speaking
+  0x9540 char *m_pchGameDir
+  0x9544 float m_flTalkTime[17]              # Xbox: when each player was heard last
+  0x9588 struct cvar_s *m_pLinger            # voice_icon_linger: how long the icon stays
+  0x958C unsigned m_HeadIconPlayers          # who has an icon above the head
+  0x9590 int _end[0]
+class extra_player_info_t
+  0x48 int m_x48
+virtual IVoiceStatusHelper 1 v GetPlayerTextColor i o
+virtual IVoiceStatusHelper 3 i GetAckIconHeight
+virtual IVoiceStatusHelper 4 b CanShowSpeakerLabels
