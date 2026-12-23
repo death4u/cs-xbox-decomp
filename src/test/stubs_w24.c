@@ -1,0 +1,24 @@
+/* stubs_w24.c: test stand-ins for w24's tests (transcript: w5's printf transcript) */
+#ifdef DECOMP_TEST
+void w5_printf_log(const char *fmt, ...);
+static unsigned w24_hash(const char *s) { unsigned h = 2166136261u; while (*s) h = (h ^ (unsigned char)*s++) * 16777619u; return h; }
+/* MD5_Hash_File (041C70, edx = filename): digest = a hash of the name */
+__asm__(".globl w24_md5\nw24_md5:\n push %edx\n call w24_md5_c\n add $4, %esp\n ret\n");
+int w24_md5_c(const char *name, int ret, unsigned char *digest, int a, int b)
+{
+    unsigned h = w24_hash(name);
+    w5_printf_log("M%s,%d,%d|", name, a, b);
+    for (int i = 0; i < 16; i++) digest[i] = (unsigned char)(h >> (i % 4 * 8)) + i;
+    return 1;
+}
+/* R_GetStudioBounds (092880, ecx = filename): 0 for names containing 'q' */
+__asm__(".globl w24_bounds\nw24_bounds:\n push %ecx\n call w24_bounds_c\n add $4, %esp\n ret\n");
+int w24_bounds_c(const char *name, int ret, unsigned char *mins, unsigned char *maxs)
+{
+    unsigned h = w24_hash(name);
+    w5_printf_log("B%s|", name);
+    for (const char *p = name; *p; p++) if (*p == 'q') return 0;
+    for (int i = 0; i < 12; i++) { mins[i] = (unsigned char)(h >> i); maxs[i] = (unsigned char)(h >> (i + 7)); }
+    return 1;
+}
+#endif
