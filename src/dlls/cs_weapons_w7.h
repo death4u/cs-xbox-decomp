@@ -118,6 +118,9 @@ typedef struct CGrenade {
 /* not decompiled here (other ranges) */
 void *CGrenade_ShootSatchelCharge(entvars_t *pevOwner, float ox, float oy, float oz, float ax, float ay, float az); /* 15DFC0 */
 void Broadcast(const char *sentence);       /* 143920 */
+#ifdef DECOMP_TEST
+#define Training_BombPlanted w7o_Training_BombPlanted
+#endif
 void Training_BombPlanted(void);            /* 0E4D30: something for the training map only */
 void UTIL_LogPrintf(const char *fmt, ...);  /* 14BC80 */
 void CBasePlayer_SetBombIcon(CBasePlayer *p, int bFlash);   /* 119050 */

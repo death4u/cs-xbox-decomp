@@ -41,6 +41,8 @@
 #define Info_RemoveKey w6o_Info_RemoveKey
 #define Info_SetValueForStarKey w6o_Info_SetValueForStarKey
 #define Host_Error w6o_Host_Error
+#define R_MarkLeaves w6o_R_MarkLeaves
+#define SV_ExtractFromUserinfo w6o_SV_ExtractFromUserinfo
 #define GetDispatch w6o_GetDispatch
 #define Log_Printf w6o_Log_Printf
 #define SV_ClearFrames w6o_SV_ClearFrames

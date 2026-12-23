@@ -40,3 +40,4 @@ gViewPort = 0x552B7C;
 w3o_TEXTURETYPE_PlaySound = 0x152DD0;
 w3o_Broadcast = 0x143920;
 w3o_UTIL_LogPrintf = 0x14BC80;
+w7o_Training_BombPlanted = 0x0E4D30;   /* w7 tests stub the original (c2-1 decompiled it) */

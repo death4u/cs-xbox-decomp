@@ -9,7 +9,7 @@ typedef struct __attribute__((aligned(8))) { float secondsPerTick; int m_x4; lon
 void CStopwatch_Construct(Stopwatch *self);
 void CStopwatch_Start(Stopwatch *self);
 void CStopwatch_Stop(Stopwatch *self);
-float CStopwatch_GetSeconds(Stopwatch *self);
+xreal CStopwatch_GetSeconds(Stopwatch *self);
 int QueryPerformanceCounter(long long *count);
 int GetTickCount(void);
 void Sleep_xb(int milliseconds);

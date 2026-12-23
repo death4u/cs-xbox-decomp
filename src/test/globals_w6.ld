@@ -114,3 +114,5 @@ w6o_SV_ClearFrames = 0x0956E0;
 w6o_SV_RunCmd = 0x0A9550;
 w6o_SV_SkipUpdates = 0x09E390;
 w6o_Sys_Error = 0x0AC090;
+w6o_R_MarkLeaves = 0x052380;   /* w28 decompiled it */
+w6o_SV_ExtractFromUserinfo = 0x09E6C0;   /* c2-1 decompiled it */

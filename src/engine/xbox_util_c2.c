@@ -68,7 +68,7 @@ void CStopwatch_Stop(UIStopwatch *self)
 }
 
 /* 0C82E0: CStopwatch_GetSeconds */
-float CStopwatch_GetSeconds(UIStopwatch *self)
+xreal CStopwatch_GetSeconds(UIStopwatch *self)
 {
     long long ticks = self->elapsed, now;
     if (self->running) {

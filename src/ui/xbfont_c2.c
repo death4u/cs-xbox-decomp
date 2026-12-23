@@ -9,7 +9,7 @@ void PtrVector_InsertN(void *self, void *pos, int count, const void *value);
 int CXBPackedResource_Create(FontResource *self, unsigned bufferSize, const char *name, byte *buffer, int tagCount, void *tags);
 void CXBPackedResource_Destroy(FontResource *self);
 void CStopwatch_Start(stopwatch_t *self);
-float CStopwatch_GetSeconds(stopwatch_t *self);
+xreal CStopwatch_GetSeconds(stopwatch_t *self);
 int D3DDevice_CreateVertexShader(const DWORD *declaration, const DWORD *function, int *handle, DWORD usage);
 void D3DDevice_SetRenderState_EdgeAntiAlias(int value);
 int QueryPerformanceFrequency(long long *frequency);
