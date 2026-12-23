@@ -1,6 +1,6 @@
 """w20: common.c bit reader (common_w20.c)"""
 from difftest import SCRATCH
-from w3lib import wr
+from w3lib import wr, logout
 CASES = []
 BUF = SCRATCH + 0x20000
 SB = SCRATCH + 0x1F000
@@ -54,3 +54,27 @@ def _rstr(buf):
     return f
 CASES.append(dict(orig=0x03EA90, new='MSG_ReadString', args=_rstr(0x4319D0), ret='eax', out=RSTATE + [(0x4319D0, 0x40, 'bytes')], n=300))
 CASES.append(dict(orig=0x03EB10, new='MSG_ReadStringLine', args=_rstr(0x430010), ret='eax', out=RSTATE + [(0x430010, 0x40, 'bytes')], n=300))
+# ---- size buffers / writers
+from w8util import W8Stubs
+SBW = SCRATCH + 0x23000; SBD = SCRATCH + 0x23100
+def sizebuf(r, u):
+    s = Strs(u); mx = r.choice([0, 8, 16, 32, 64])
+    u.mem_write(SBD, bytes(r.choice([0, 0x41, 0x42]) for _ in range(0x80)))
+    wr(u, SBW, 'IHHIii', r.choice([0, s.add('net_message')]), r.choice([0, 1, 2, 3]), 0, SBD, mx, r.randrange(0, mx + 1) if mx else 0)
+    st = W8Stubs(u); st.add(0x0AC090, ['s0$']).add(0x040790, ['s0$', 's1$'])
+    return s
+SBOUT = [(SBW, 0x14, 'bytes'), (SBD, 0x80, 'bytes'), logout(4)]
+from w3lib import logout
+def _getspace(r, u):
+    sizebuf(r, u); return [SBW, r.choice([0, 1, 4, 9, 40, 100])]
+CASES.append(dict(orig=0x03ECE0, new='SZ_GetSpace', args=_getspace, ret='eax', out=SBOUT, n=300))
+TXT = ['', 'a', 'hello', 'x' * 20, 'say hi\n']
+def _szprint(r, u):
+    s = sizebuf(r, u); wr(u, SBW + 0x10, 'i', r.randrange(1, 9)); wr(u, SBW + 0xC, 'i', 64); return [SBW, s.add(r.choice(TXT))]
+CASES.append(dict(orig=0x03ED90, new='SZ_Print', args=_szprint, orig_regs={'ecx': 0, 'edi': 1}, out=SBOUT, n=300))
+def _wlong(r, u):
+    sizebuf(r, u); return [SBW, r.randrange(1 << 32)]
+CASES.append(dict(orig=0x03E000, new='MSG_WriteLong', args=_wlong, orig_regs={'eax': 0, 'ecx': 1}, out=SBOUT, n=300))
+def _wstr(r, u):
+    s = sizebuf(r, u); return [SBW, r.choice([0, s.add(r.choice(TXT))])]
+CASES.append(dict(orig=0x03E030, new='MSG_WriteString', args=_wstr, orig_regs={'ecx': 0, 'esi': 1}, out=SBOUT, n=300))

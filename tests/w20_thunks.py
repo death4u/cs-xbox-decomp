@@ -19,7 +19,7 @@ T = [
 # plain cdecl originals
 C = [
     ('SV_ClearFrames', 0x0956E0), ('SV_AllocClientFrames', 0x0951E0), ('Cvar_SetValue', 0x0421F0), ('build_number', 0x01BDE0),
-    ('Con_Printf', 0x040790), ('Con_DPrintf', 0x1141E0),
+    ('Con_Printf', 0x040790), ('Sys_Error', 0x0AC090), ('Con_DPrintf', 0x1141E0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -125,4 +125,12 @@ char *MSG_ReadString(void);                                /* 03EA90 */
 char *MSG_ReadStringLine(void);                            /* 03EB10 */
 xreal MSG_ReadAngle(void);                                 /* 03EB80 (st0) */
 xreal MSG_ReadHiresAngle(void);                            /* 03EBD0 (st0) */
+/* the size buffers and the byte writers */
+#define FSB_ALLOWOVERFLOW 1
+#define FSB_OVERFLOWED 2
+void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
+void *SZ_GetSpace(w8_sizebuf_t *buf, int length);          /* 03ECE0 */
+void SZ_Print(w8_sizebuf_t *buf, const char *data);        /* 03ED90 (ecx = buf, edi = data) */
+void MSG_WriteLong(w8_sizebuf_t *sb, int c);               /* 03E000 (eax = sb, ecx = c) */
+void MSG_WriteString(w8_sizebuf_t *sb, const char *s);     /* 03E030 (ecx = sb, esi = s) */
 #endif

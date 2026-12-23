@@ -4,4 +4,5 @@ w20o_SV_AllocClientFrames = 0x0951E0;
 w20o_Cvar_SetValue = 0x0421F0;
 w20o_build_number = 0x01BDE0;
 w20o_Con_Printf = 0x040790;
+w20o_Sys_Error = 0x0AC090;
 w20o_Con_DPrintf = 0x1141E0;

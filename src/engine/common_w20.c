@@ -234,3 +234,59 @@ xreal MSG_ReadHiresAngle(void)
     msg_readcount += 2;
     return i * (xreal)0.0054931640625;
 }
+
+/* 03ECE0: SZ_GetSpace */
+void *SZ_GetSpace(w8_sizebuf_t *buf, int length)
+{
+    void *data;
+    const char *name;
+    if (buf->cursize + length > buf->maxsize) {
+        if (!(buf->flags & FSB_ALLOWOVERFLOW)) {
+            name = buf->buffername ? buf->buffername : "???";
+            if (!buf->maxsize) Sys_Error("SZ_GetSpace:  Tried to write to an uninitialized sizebuf_t: %s", name);
+            else Sys_Error("SZ_GetSpace: overflow without FSB_ALLOWOVERFLOW set on %s", name);
+        }
+        if (length > buf->maxsize && !(buf->flags & FSB_ALLOWOVERFLOW))
+            Sys_Error("SZ_GetSpace: %i is > full buffer size on %s", length, buf->buffername ? buf->buffername : "???");
+        Con_Printf("SZ_GetSpace: overflow on %s\n", buf->buffername ? buf->buffername : "???");
+        buf->flags |= FSB_OVERFLOWED;
+        buf->cursize = 0;
+    }
+    data = buf->data + buf->cursize;
+    buf->cursize += length;
+    return data;
+}
+
+/* 03ED90: SZ_Print (ecx = buf, edi = data: appends, writing over a trailing 0) */
+void SZ_Print(w8_sizebuf_t *buf, const char *data)
+{
+    int len = 0;
+    while (data[len]) len++;
+    len++;
+    if (buf->data[buf->cursize - 1])
+        Q_memcpy(SZ_GetSpace(buf, len), data, len);
+    else
+        Q_memcpy((byte *)SZ_GetSpace(buf, len - 1) - 1, data, len);
+}
+
+/* 03E000: MSG_WriteLong (eax = sb, ecx = c) */
+void MSG_WriteLong(w8_sizebuf_t *sb, int c)
+{
+    byte *buf = SZ_GetSpace(sb, 4);
+    buf[0] = c;
+    buf[3] = c >> 24;
+    buf[1] = c >> 8;
+    buf[2] = c >> 16;
+}
+
+/* 03E030: MSG_WriteString (ecx = sb, esi = s; NULL writes "") */
+void MSG_WriteString(w8_sizebuf_t *sb, const char *s)
+{
+    int l = 0;
+    if (!s) {
+        Q_memcpy(SZ_GetSpace(sb, 1), "", 1);
+        return;
+    }
+    while (s[l]) l++;
+    Q_memcpy(SZ_GetSpace(sb, l + 1), s, l + 1);
+}

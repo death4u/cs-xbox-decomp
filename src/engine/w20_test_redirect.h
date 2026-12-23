@@ -4,6 +4,8 @@
 #undef DELTA_AddDefinition
 #undef Host_Version
 #undef SV_SetMaxclients
+#undef SZ_GetSpace
+#undef SZ_Print
 #undef COM_Parse
 #define COM_Parse w20o_COM_Parse
 #undef Q_strncasecmp
@@ -24,6 +26,8 @@
 #define build_number w20o_build_number
 #undef Con_Printf
 #define Con_Printf w20o_Con_Printf
+#undef Sys_Error
+#define Sys_Error w20o_Sys_Error
 #undef Con_DPrintf
 #define Con_DPrintf w20o_Con_DPrintf
 #endif
