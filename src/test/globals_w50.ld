@@ -49,3 +49,4 @@ dt_defaultCreated = 0x5BD960;
 g_detailTextures = 0x552F68;
 dt_whitespace = 0x371168;
 dt_tokenChars = 0x37116C;
+g_detailTextureNames = 0x552F5C;

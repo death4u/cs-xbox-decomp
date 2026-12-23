@@ -1,6 +1,7 @@
 /* detail_load_w50.c - DetailTexture.cpp, loading (agent w50): the default detail texture, the map's detail list
  * (maps/<map>_detail.txt) and the detail textures of the world textures */
 #include "xgl_w49.h"
+#include "sxwad_w9.h"
 #include "detail_w50.h"
 #include "stl_w12.h"
 GLOBAL(unsigned char, dt_defaultCreated);     /* 5BD960 */
@@ -173,4 +174,99 @@ void DT_ParseDetailList(const char *text)
     if (number.res >= 16 && number.bx.ptr) free(number.bx.ptr);
     if (detail.res >= 16 && detail.bx.ptr) free(detail.bx.ptr);
     if (texture.res >= 16 && texture.bx.ptr) free(texture.bx.ptr);
+}
+
+GLOBAL(sxwad_t **, g_pLangFile);              /* 552744: the open .SXWad archive of the language (or NULL) */
+GLOBAL(mapsi_map, g_detailTextureNames);      /* 552F5C: detail texture name -> xgl texture */
+void StringPair_Destruct(void *pair);                         /* 1B6F70 (esi) */
+void LogCacheTree(const char *fullPath, const char *name);    /* 110030 (ecx, stack) */
+void DT_ParseDetailList(const char *text);
+int SXWad_OpenEntry(sxwad_t *w, const char *name);            /* 1FC6B0 (edi = w) */
+unsigned SXWad_Read(sxwad_t *w, void *buf, unsigned len);    /* 1FC970 (esi = w) */
+
+/* the open archive entry closed (SXWad_CloseEntry inline) */
+static void DT_CloseEntry(sxwad_t *w)
+{
+    if (w->open) {
+        inflateEnd(&w->zs);
+        w->ent_offset = 0; w->ent_csize = 0; w->ent_size = 0; w->out_pos = 0;
+        w->open = 0;
+    }
+}
+
+/* 013C60: DetailTexture_LoadMap - forget the last map's detail textures, then read d:\shared\<map>_detail.txt (from
+ * the language archive when it has it, else from the disc) and parse it */
+void DetailTexture_LoadMap(const char *mapname)
+{
+    msvc_string path, shared, suffix, name, joined;
+    unsigned n, i, size, got;
+    unsigned char *buf;
+    sxwad_t *w;
+    HANDLE h;
+    dtmap_node *dh;
+    mapsi_node *sh;
+    n = g_detailTextures.first ? g_detailTextures.last - g_detailTextures.first : 0;
+    for (i = 0; i < n; i++) {
+        detailtex_t *e = g_detailTextures.first[i];
+        if (e) {
+            StringPair_Destruct(e);
+            free(e);
+        }
+        g_detailTextures.first[i] = 0;
+    }
+    if (g_detailTextures.first) free(g_detailTextures.first);
+    g_detailTextures.first = g_detailTextures.last = g_detailTextures.end = 0;
+    TreeI_EraseSub(&g_detailTextureMap, (treei_node *)g_detailTextureMap.head->parent);
+    dh = g_detailTextureMap.head;
+    dh->parent = dh;
+    g_detailTextureMap.size = 0;
+    dh->left = dh;
+    dh->right = dh;
+    MapSI_EraseSub(&g_detailTextureNames, g_detailTextureNames.head->parent);
+    sh = g_detailTextureNames.head;
+    sh->parent = sh;
+    g_detailTextureNames.size = 0;
+    sh->left = sh;
+    sh->right = sh;
+    MSTR_INIT(&shared);
+    MStr_AssignPtr(&shared, "d:\\shared\\", 10);
+    MSTR_INIT(&suffix);
+    MStr_AssignPtr(&suffix, "_detail.txt", 11);
+    MSTR_INIT(&name);
+    { const char *e = mapname; while (*e) e++; MStr_AssignPtr(&name, mapname, e - mapname); }
+    path = shared;     /* the "d:\shared\" string object becomes the path */
+    MStr_AppendSub(&path, MStr_Concat(&joined, &name, &suffix), 0, MSTR_NPOS);
+    if (joined.res >= 16 && joined.bx.ptr) free(joined.bx.ptr);
+    if (name.res >= 16 && name.bx.ptr) free(name.bx.ptr);
+    if (suffix.res >= 16 && suffix.bx.ptr) free(suffix.bx.ptr);
+    if (g_pLangFile && SXWad_OpenEntry(*g_pLangFile, MSTR(&path))) {
+        size = (*g_pLangFile)->ent_size;
+        buf = malloc(size + 10);
+        got = SXWad_Read(*g_pLangFile, buf, size);
+        if (got != size) {
+            Con_Printf("Detail texture file read failed.\n");
+            DT_CloseEntry(*g_pLangFile);
+            goto done;
+        }
+        DT_CloseEntry(*g_pLangFile);
+    } else {
+        h = CreateFileA(MSTR(&path), 0x80000000, 0, 0, 3, 0x8000000, 0);
+        if (h == (HANDLE)-1) {
+            LogCacheTree(0, MSTR(&path));
+            goto done;
+        }
+        LogCacheTree(MSTR(&path), MSTR(&path));
+        size = GetFileSize(h, 0);
+        buf = malloc(size + 10);
+        if (!ReadFile(h, buf, size, (DWORD *)&got, 0) || got != size) {
+            Con_Printf("Detail texture file read failed.\n");
+            goto done;
+        }
+        CloseHandle(h);
+    }
+    buf[got] = 0xFF;
+    DT_ParseDetailList((const char *)buf);
+    if (buf) free(buf);
+done:
+    if (path.res >= 16 && path.bx.ptr) free(path.bx.ptr);
 }

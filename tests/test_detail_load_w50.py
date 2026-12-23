@@ -48,3 +48,34 @@ def _parse(r, u):
     wr(u, 0x552F68, 'IIII', 0, VARR if n else 0, VARR + 4 * k if n else 0, VARR + 4 * n if n else 0)
     return [TXT]
 CASES.append(dict(orig=0x0139A0, new='DT_ParseDetailList', args=_parse, out=[(0x552F68, 16, 'bytes'), (VARR, 0x20, 'bytes'), logout(4)] + HEAPOUT, n=400))
+from w9util import xapi
+WAD = S + 0x45000; WP = S + 0x45800; HEADS = S + 0x46000; ENT = S + 0x47000
+def _lm(r, u):
+    heap(u); c = Ctx(r, u)
+    body = text(r, False)[:-2] if r.random() < 0.8 else b''
+    useWad = r.choice([0, 1, 1]); openOk = r.choice([0, 1, 1]); short = r.random() < 0.2
+    fail = r.choice([0, 0, 0, 1]) ; handle = r.choice([0x4400, 0x4400, 0xFFFFFFFF])
+    s = xapi(u, body, handle=handle, fail=fail)
+    s.add(0x040790, ['s0$']); s.add(0x240860, ['s0']); s.add(0x110030, ['s0$'])
+    u.mem_write(WAD, b'\0' * 0x2C4); wr(u, WAD + 0x238, 'I', len(body)); wr(u, WAD + 0x244, 'B', r.choice([0, 1]))
+    wr(u, WAD + 0x230, 'IIII', 5, 6, len(body), 7); wr(u, WAD + 0x240, 'I', 9)
+    wr(u, WP, 'I', WAD); wr(u, 0x552744, 'I', WP if useWad else 0)
+    s.add(0x1FC6B0, ['edi', 's0$'], retn=4, eax=openOk)
+    def rd_(uc, regs, sp):
+        buf, n = struct.unpack('<II', uc.mem_read(sp + 4, 8)); k = n - 1 if short and n else n
+        uc.mem_write(buf, body[:k]); return k
+    s.add(0x1FC970, ['esi', 's1'], retn=8, fn=rd_)
+    # old entries: k detailtex_t on the heap-like area, trees with only their heads
+    k = r.choice([0, 1, 3])
+    arr = ENT + 0x800
+    for i in range(k):
+        e = ENT + 0x60 * i; mstr(c, e); mstr(c, e + 0x1C); wr(u, arr + 4 * i, 'I', e if r.random() < 0.8 else 0)
+    wr(u, 0x552F68, 'IIII', 0, arr if k else 0, arr + 4 * k if k else 0, arr + 4 * k if k else 0)
+    for j, (m, nil) in enumerate(((0x552F50, 0x15), (0x552F5C, 0x2D))):
+        h = HEADS + 0x40 * j; u.mem_write(h, b'\0' * 0x30); wr(u, h, 'III', h, h, h); wr(u, h + nil, 'B', 1)
+        wr(u, m, 'III', 0, h, r.randrange(3))
+    return [r.choice([0x552000, NAMEBUF])]
+NAMEBUF = S + 0x45F00
+def _lm2(r, u):
+    a = _lm(r, u); u.mem_write(NAMEBUF, r.choice([b'de_dust\0', b'cs_italy2\0', b'x\0'])); return [NAMEBUF]
+CASES.append(dict(orig=0x013C60, new='DetailTexture_LoadMap', args=_lm2, out=[(0x552F50, 0x28, 'bytes'), (HEADS, 0x80, 'bytes'), (WAD + 0x230, 0x18, 'bytes'), logout(12)] + HEAPOUT, n=300))

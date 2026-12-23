@@ -8,6 +8,9 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('SXWad_OpenEntry', 0x1FC6B0, ['edi', 's'], True),
+    ('SXWad_Read', 0x1FC970, ['esi', 's', 's'], True),
+    ('LogCacheTree', 0x110030, ['ecx', 's'], False),
     ('XBUtil_CreateNormalizationCubeMap', 0x107EA0, ['s', 'ebx'], False),
     ('ExportPrecacheList_Load', 0x0C4E80, ['s', 's', 's', 's'], True),
     ('CXBPackedResource_GetData', 0x0C7510, ['esi', 's'], True),
