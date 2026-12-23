@@ -41,3 +41,10 @@ def setinfo(r, u):
     set_args(u, args)
     return []
 CASES += [dict(orig=0x01EE20, new='CL_SetDemoInfo_f', args=setinfo, out=OUT, n=3000)]
+def rmdemo(r, u):
+    append(r, u)
+    if r.random() < 0.05: args = ['removedemo', 'demo1']
+    else: args = ['removedemo', r.choice(['demo1', 'x.dem', '../evil']), str(r.choice([0, 1, 2, 2, 3, 3, 4, 5]))]
+    set_args(u, args)
+    return []
+CASES += [dict(orig=0x01F5B0, new='CL_RemoveDemo_f', args=rmdemo, out=OUT, n=2000)]

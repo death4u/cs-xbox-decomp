@@ -471,3 +471,112 @@ fail:
     remove(tmpname);
     cls_demofile = 0;
 }
+
+/* 01F5B0: CL_RemoveDemo_f - "removedemo <name> <seg#>": rewrites the demo (through <name>.dm2) without a segment */
+void CL_RemoveDemo_f(void)
+{
+    char name[256], tmpname[256], filename[256];
+    int seg, count, i, n;
+    FileHandle_t f;
+    demoentry_t *entries, *e;
+
+    if (g_demoCommandsAllowed != 1)
+        return;
+    if (cls_demorecording || cls_demoplayback) {
+        Con_Printf("Removedemo only available when not running or recording a demo.\n");
+        return;
+    }
+    g_pfnCmdArgcHook();
+    if (cmd_argc != 3) {
+        Con_Printf("removedemo <demoname> <segment to remove>\nSegment 1 cannot be removed\n");
+        return;
+    }
+    if (strstr(Cmd_Argv(1), "..")) {
+        Con_Printf("Relative pathnames are not allowed.\n");
+        return;
+    }
+    seg = Q_atoi(Cmd_Argv(2));
+    if (seg <= 1) {
+        Con_Printf("Cannot remove the STARTUP segment.\n");
+        return;
+    }
+    seg--;
+    Q_snprintf(name, sizeof(name), "%s", Cmd_Argv(1));
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("Removing segment %i from demo %s.\n", seg + 1, name);
+    w41_strncpy255(filename, name);
+    f = FS_Open(filename, "rb");
+    if (!f) {
+        Con_Printf("Error:  couldn't open demo file %s for segment removal.\n", name);
+        return;
+    }
+    COM_StripExtension(name, tmpname);
+    COM_DefaultExtension(tmpname, ".dm2");
+    cls_demofile = FS_Open(tmpname, "w+b");
+    if (!cls_demofile) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return;
+    }
+    FS_Seek(f, 0, 0);
+    FS_Seek(cls_demofile, 0, 0);
+    FS_Read(&g_demoHeader, sizeof(g_demoHeader), f);
+    FS_Write(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
+    for (i = 0; i < 6; i++) {
+        if (g_demoHeader.szFileStamp[i] != "HLDEMO"[i]) {
+            Con_Printf("%s is not a demo file\n", name);
+            goto fail;
+        }
+        if (!g_demoHeader.szFileStamp[i])
+            break;
+    }
+    if (g_demoHeader.nNetProtocolVersion != 46 || g_demoHeader.nDemoProtocol != 5) {
+        Con_Printf("ERROR: demo protocol outdated\nDemo file protocols %iN:%iD\nServer protocol is at %iN:%iD\n",
+                   g_demoHeader.nNetProtocolVersion, g_demoHeader.nDemoProtocol, 46, 5);
+        goto fail;
+    }
+    FS_Seek(f, g_demoHeader.nDirectoryOffset, 0);
+    FS_Read(&g_demoBufferSize, 4, f);
+    if (g_demoBufferSize < 1 || g_demoBufferSize > 1024) {
+        Con_Printf("ERROR: demo had bogus # of directory entries:  %i\n", g_demoBufferSize);
+        goto fail;
+    }
+    if (g_demoBufferSize == 1) {
+        Con_Printf("ERROR: Can't remove last directory entry.\n");
+        goto fail;
+    }
+    g_demoBuffer = malloc(g_demoBufferSize * sizeof(demoentry_t));
+    FS_Read(g_demoBuffer, g_demoBufferSize * sizeof(demoentry_t), f);
+    count = g_demoBufferSize - 1;
+    entries = malloc(count * sizeof(demoentry_t));
+    /* the other segments' data, one after the other behind the header */
+    for (i = 0, n = 0; i < g_demoBufferSize; i++) {
+        if (i == seg)
+            continue;
+        e = &entries[n++];
+        *e = g_demoEntries[i];
+        e->nOffset = FS_Tell(cls_demofile);
+        FS_Seek(f, g_demoEntries[i].nOffset, 0);
+        COM_CopyFileChunk(cls_demofile, f, e->nFileLength);
+    }
+    g_demoHeader.nDirectoryOffset = FS_Tell(cls_demofile);
+    FS_Write(&count, 4, cls_demofile);
+    for (i = 0; i < count; i++)
+        FS_Write(&entries[i], sizeof(demoentry_t), cls_demofile);
+    FS_Seek(cls_demofile, 0, 0);
+    FS_Write(&g_demoHeader, sizeof(g_demoHeader), cls_demofile);
+    FS_Close(cls_demofile);
+    cls_demofile = 0;
+    FS_Close(f);
+    Con_Printf("Replacing old demo with edited version.\n");
+    remove(filename);
+    rename(tmpname, filename);
+    free(entries);
+    free(g_demoBuffer);
+    g_demoBuffer = 0;
+    g_demoBufferSize = 0;
+    return;
+fail:
+    FS_Close(cls_demofile);
+    FS_Close(f);
+    cls_demofile = 0;
+}
