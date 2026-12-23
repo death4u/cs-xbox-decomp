@@ -4,6 +4,7 @@
 #include "../cl_dll/qgl_c2.h"
 #include "../cl_dll/world_mesh_c2.h"
 #include "loadscreen_c2.h"
+#include "inline_d3d.h"
 enum { GL_TRIANGLE_STRIP = 5, D3DPT_TRIANGLESTRIP = 6, D3DDEVICE_IN_BEGIN = 0x800 };
 enum { NV_BEGIN_END = 0x417FC, NV_VERTEX2F = 0x81880 };     /* commands for the graphics chip, with the number of words that follow */
 typedef struct { char m_x0[0x28]; void *resource; } GLXboxTexture;      /* a texture of the emulated OpenGL */
@@ -68,22 +69,10 @@ static void LoadIdentity(int matrix)
     D3DDevice_SetTransform(matrix, g_matIdentity);
 }
 
-static DWORD *PushBuffer_Reserve(void)
-{
-    DWORD *put = D3D__pDevice->m_pPut;
-    if (put >= D3D__pDevice->m_pThreshold) put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
-    return put;
-}
-
 static void Vertex2f(float x, float y)          /* xglVertex2f, inlined */
 {
-    DWORD *put;
     xgl_vertexFormat = 0x144;
-    put = PushBuffer_Reserve();
-    put[0] = NV_VERTEX2F;
-    ((float *)put)[1] = x;
-    ((float *)put)[2] = y;
-    D3D__pDevice->m_pPut = put + 3;
+    D3DDevice_SetVertexData2f_X(D3DVSDE_POSITION, x, y);
 }
 
 /* 0C2BC0: LoadScreen_DrawBar - the bar from 74 to x (its frame is part of the picture), then shows everything */
@@ -91,7 +80,6 @@ void LoadScreen_DrawBar(int x, int param)
 {
     void *whiteBox;
     GLXboxTexture *texture;
-    DWORD *put;
     float right;
     memset(xgl_stateFlags, 0, sizeof xgl_stateFlags);
     g_iLoadBarX = x;
@@ -128,12 +116,7 @@ void LoadScreen_DrawBar(int x, int param)
     xgl_vertexCount = 0;
     if (xgl_useVertexShader) D3DDevice_SetVertexShader(D3DFVF_XYZ | 0x40 | D3DFVF_TEX2);
     XGL_ApplyTextureStages();
-    D3D_LazySetState();
-    put = PushBuffer_Reserve();
-    put[0] = NV_BEGIN_END;
-    put[1] = D3DPT_TRIANGLESTRIP;
-    D3D__pDevice->m_pPut = put + 2;
-    D3D__pDevice->m_Flags |= D3DDEVICE_IN_BEGIN;
+    D3DDevice_Begin_X(D3DPT_TRIANGLESTRIP);
     xglTexCoord2f(0.5f, 0.5f);
     Vertex2f(74, 429);
     Vertex2f(74, 431);

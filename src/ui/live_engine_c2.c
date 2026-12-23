@@ -1,6 +1,7 @@
 /* live_engine_c2.c - the connection to Xbox Live: signing in, the ready-made screens of UIX, headsets and what friends see (decompiled
  * from default.xbe).  Based on the CXBApplication of the Xbox samples. */
 #include "live_browser_c2.h"
+#include "inline_d3d.h"
 enum { LOGON_TIMEOUT = 10000, SHUTDOWN_TRIES = 100, FRIENDS_CELL = 2, E_FAIL_ = 0x80004005 };
 enum { LOGON_NORMAL, LOGON_SILENT, LOGON_FROM_LAUNCH };
 enum { LOGON_E_KICKED = 0x80151005, LOGON_E_NO_USER = 0x80151080, LOGON_E_STATUS_5, LOGON_E_WRONG_PASSCODE };   /* names after what is shown */
@@ -776,7 +777,7 @@ void Live_ManageFriends(XOnline *self)
 /* D3DDevice_GetRenderTarget: the caller gets a reference */
 static D3DResource *RenderTarget_AddRef(void)
 {
-    D3DResource *surface = D3D__pDevice->renderTarget;
+    D3DResource *surface = D3DDevice_PeekFrameBuffer_X();   /* device +0x1A14 */
     if (!(surface->Common & D3DCOMMON_REFCOUNT) && (surface->Common & D3DCOMMON_TYPE) == D3DCOMMON_TYPE_SURFACE && surface->Parent) D3DResource_AddRef(surface->Parent);
     surface->Common++;
     return surface;

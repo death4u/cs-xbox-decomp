@@ -2,7 +2,6 @@
 #include "p4_test_redirect.h"
 #include "w32.h"
 #undef Mod_Print
-#undef FUN_000bf330
 GLOBAL(byte, mod_known[]);                     /* 6E88E0: model_t[], 188h bytes each (model_w10.h) */
 GLOBAL(int, mod_numknown);                     /* 551984 */
 void DirtyDisc_ShowScreen(void);               /* 108470 */
@@ -17,8 +16,7 @@ void Mod_Print(void)
         Con_Printf("%8p : %s\n", *(void **)(mod + 0x184), (char *)mod);   /* cache.data, name */
 }
 
-/* 0BF330: FUN_000bf330 - the "dirty disc" callback the start-up installs: jmp DirtyDisc_ShowScreen */
-void FUN_000bf330(void) { DirtyDisc_ShowScreen(); }
+/* 0BF330 (FUN_000bf330): agent p2, src/engine/startup_p2.c */
 
 #undef GL_Dump_f
 GLOBAL(const char *, gl_vendor);               /* 6CE22C */

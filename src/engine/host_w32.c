@@ -616,7 +616,7 @@ void Host_UpdateSounds(void)
 {
     if (cls_signon == 2) {
         if (VectorNormalize(vpn) != 0.0f && VectorNormalize(vup) != 0.0f)
-            S_SetListener(s_listener_origin552030, vpn, vup);
+            S_SetListener(vpn, s_listener_origin552030, vup);
     } else {
         if (VectorNormalize(vec3_origin) != 0.0f && VectorNormalize(vec3_origin) != 0.0f)
             S_SetListener(vec3_origin, vec3_origin, vec3_origin);

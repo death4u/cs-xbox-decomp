@@ -199,8 +199,8 @@ GLOBAL(D3DMATRIX, g_worldToClip);            /* 553160 */
 void GL_SaveViewProjection(void)
 {
     D3DMATRIX world, projection, product;
-    memcpy(world, D3D__pDevice->m_Transform[D3DTS_WORLD], sizeof(world));
-    memcpy(projection, D3D__pDevice->m_Transform[D3DTS_PROJECTION], sizeof(projection));
+    memcpy(world, DEVICE_TRANSFORM(D3DTS_WORLD), sizeof(world));
+    memcpy(projection, DEVICE_TRANSFORM(D3DTS_PROJECTION), sizeof(projection));
     D3DXMatrixMultiply(product, world, projection);
     D3DXMatrixTranspose(g_worldToClip, product);
 }
