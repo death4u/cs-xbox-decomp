@@ -161,3 +161,32 @@ Direct D3D8 / XGL calls, w36:
 Not D3D: R_BuildLightMap 04FD80 writes the lightmap texels (GL_RGBA through lineargammatable, gl_monolights in alpha; GL_LUMINANCE /
 GL_INTENSITY inverted); the uploads stay in R_RenderBrushPoly / R_BlendLightmaps (w28/w31).  The screen texts (centre print, radio,
 chat) are drawn by the UI's XFont_DrawText 0BCBC0 (second chat), not through qgl.
+
+Agent w39 (SCR_UpdateScreen, Draw_FillBox, SCR_DrawConnectMsg, Draw_String, GL_BeginRendering, GL_Init and its extension checks,
+GL_Config, GL_SetMode, VID_WriteBuffer, SCR_ScreenShot_f, LoadTGA, R_LoadSkys, GLimp_LogNewFrame):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glViewport | 6A8D3C | 072070 | GL_BeginRendering: the whole window every frame |
+| glGetString | 6A8784 | (see qgl_w22.tsv) | GL_Init: GL_VENDOR / RENDERER / VERSION / EXTENSIONS (the Xbox layer reports GL_ARB_multitexture) |
+| wglGetProcAddress | 6CE208 (qwgl) | - | CheckMultiTextureExtensions (glMultiTexCoord2fARB / glActiveTextureARB, or the SGIS pair), CheckATINPatchExtensions (glPNTrianglesiATI) |
+| wglMakeCurrent / wglDeleteContext | 6CE23C / 6CE230 | - | GL_SetMode: only when the context could not be made |
+| glClearColor, glCullFace, glPolygonMode, glShadeModel | 6A8DA0, 6A8BF0, 6A88A0, 6A8534 | | GL_Init: (1,0,0,0), GL_FRONT, FRONT_AND_BACK FILL, FLAT |
+| glTexParameterf | 6A8F30 | 071950 | GL_Init: NEAREST filters, REPEAT wrap; R_LoadSkys: CLAMP wrap (.xpr sky sides), LINEAR filters (TGA sides) |
+| glAlphaFunc | 6A8BA4 | 06F870 | GL_Init: NOTEQUAL 0; Draw_FillBox: GREATER 0.05 |
+| glTexEnvf | 6A8608 | 071920 | GL_Init: REPLACE; Draw_FillBox: MODULATE |
+| glBlendFunc | 6A86D8 | 070070 | GL_Init, Draw_FillBox: SRC_ALPHA, ONE_MINUS_SRC_ALPHA |
+| glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | GL_Init: TEXTURE_2D, ALPHA_TEST on; Draw_FillBox: TEXTURE_2D off, BLEND on, ALPHA_TEST, DEPTH_TEST off, all back after |
+| glColor4f / glColor3f | 6A8DE0 / 6A8A84 | 070550 / 070260 | Draw_FillBox: the box colour (bytes / 255, alpha 1), white after |
+| glBegin / glVertex2f / glEnd | 6A8C6C / 6A8B28 / 6A8990 | | Draw_FillBox: one GL_QUADS quad in 2D (GL_Set2D's ortho) |
+| glReadPixels | 6A89AC | (see qgl_w22.tsv) | VID_WriteBuffer (.bmp) and SCR_ScreenShot_f (.tga): the frame buffer as GL_RGB bytes. The GXM layer needs a read-back of the last colour surface |
+| glDeleteTextures | 6A8D94 | | R_LoadSkys: the six TGA sky textures (2500..2505) when the map has no sky texture |
+| glBindTexture / glColorTableEXT | 6A8AA0 / 6A88D8 | 070050 / - | R_LoadSkys: GL_Bind inlined |
+| glTexImage2D | 6A882C | 0728A0 | R_LoadSkys: a TGA sky side, 256 x 256 GL_RGBA bytes (internal format 3) |
+
+Not through qgl: SCR_UpdateScreen draws only the 2D layers; the 3D view comes from the client frame through VGui_Paint 0B55E0
+(second chat), cl_dynamicgamma brackets the frame with DynamicGamma_BeginFrame / EndFrame (0C21D0 / 0C2210: a render target and
+pixel shader 0BEE10, second chat), and the frame is presented through the launcher's pointer at 5EF674.  Draw_String draws with
+XFont_DrawText 0BCBC0 (second chat).  R_LoadSkys takes the sky sides from the map's .xpr first (GL_LoadXboxTexture 0725E0,
+type 3); the TGA path is the fallback.  GL_SetMode on the Xbox always takes the Direct3D path (D3D_InitDevice 093F70, then the
+XGL context 0720E0).
