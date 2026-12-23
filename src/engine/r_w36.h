@@ -77,6 +77,14 @@ int Font_GetTextExtent(void *font, const wchar16 *text, float *width, float *hei
 float XFont_TextWidth(int font, const wchar16 *text);   /* 0BCB40 (eax = font) */
 void XFont_SetScale(int font, float scale);         /* 0BCD00 (eax = font) */
 GLOBAL(double, host_frametime);             /* 6CE0E0 */
+GLOBAL(int, scr_fullupdate);               /* 6CE240 */
+GLOBAL(int, vid_recalc_refdef);             /* 6CE2CC */
+GLOBAL(float, scr_viewsize_value);          /* 377660: scr_viewsize.value */
+GLOBAL(int, sb_lines);                      /* 6CE284 */
+GLOBAL(void *, r_refdef_vrect_pnext);       /* 6E7A30: r_refdef.vrect.pnext */
+typedef struct { int x, y, width, height; void *pnext; } vrect5_t;   /* vrect_t with its pnext (r_w25.h's has 4 fields) */
+GLOBAL(vrect5_t, scr_vrect);                /* 6CE260 */
+void Cvar_SetValue(const char *name, float value);  /* 0421F0 */
 GLOBAL(int, key_dest_menu);                 /* 551DF0: the menu has the keys (w18) */
 
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
@@ -95,6 +103,9 @@ void SCR_DrawCenterString(void);
 void SCR_DrawRadioText(void);
 void SCR_DrawChatText(void);
 void SCR_CheckDrawCenterString(void);
+void SCR_CalcRefdef(void);
+void SCR_SizeUp_f(void);
+void SCR_SizeDown_f(void);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);

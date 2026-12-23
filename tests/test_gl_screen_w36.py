@@ -79,3 +79,15 @@ def _check(r, u):
     wr(u, 0x74A27C, 'i', r.choice([0, 0, 1])); wr(u, 0x551DF0, 'i', r.choice([0, 0, 1])); wr(u, 0x551CC8, 'I', 1234)
     return []
 CASES += [dict(orig=0x055790, new='SCR_CheckDrawCenterString', args=_check, out=[(0x551CC4, 0x10, 'bytes'), (0x6CE280, 4, 'bytes'), logout(4)], n=500)]
+def _calc(r, u):
+    wr(u, 0x377668, 'f', r.choice([5.0, 10.0, 90.0, 170.0, 171.0, 9.99])); wr(u, 0x74A27C, 'i', r.choice([0, 1]))
+    wr(u, 0x6CE3C8, 'i', r.choice([640, 50, 95, 96, 720, 1])); wr(u, 0x6CE274, 'i', r.choice([480, 30, 576, 7]))
+    wr(u, 0x6E7A30, 'I', r.getrandbits(32)); wr(u, 0x6CE240, 'i', 5); wr(u, 0x6CE2CC, 'i', 5)
+    return []
+def _size(r, u):
+    s = Stubs(u); s.add(0x0421F0, ['s0$', 's1']); wr(u, 0x377660, 'f', r.choice([10.0, 29.0, 30.0, 31.0, 110.0, 119.5, 120.0, 130.0]))
+    return []
+CASES += [dict(orig=0x055850, new='SCR_CalcRefdef', args=_calc,
+               out=[(0x377660, 0xC, 'bytes'), (0x6CE240, 4, 'bytes'), (0x6CE2CC, 4, 'bytes'), (0x6CE284, 4, 'bytes'), (0x6E7A20, 0x14, 'bytes'), (0x6CE260, 0x14, 'bytes')], n=300),
+          dict(orig=0x055970, new='SCR_SizeUp_f', args=_size, out=[(0x6CE2CC, 4, 'bytes'), logout(4)], n=100),
+          dict(orig=0x0559B0, new='SCR_SizeDown_f', args=_size, out=[(0x6CE2CC, 4, 'bytes'), logout(4)], n=100)]

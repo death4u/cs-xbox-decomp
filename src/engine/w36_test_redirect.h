@@ -22,6 +22,8 @@
 #define LoadFonts w36o_LoadFonts
 #undef swprintf
 #define swprintf w36o_swprintf
+#undef Cvar_SetValue
+#define Cvar_SetValue w36o_Cvar_SetValue
 #ifndef W36_DEFINES_R_DecalClipInside
 #undef R_DecalClipInside
 #define R_DecalClipInside w36o_R_DecalClipInside

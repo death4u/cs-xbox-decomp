@@ -27,7 +27,7 @@ T = [
     ('SCR_DrawCenterLines', 0x0552B0, ['eax', 's', 's', 's', 's', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w36.ld as w36o_NAME)
-CDECL = ['GetTickCount', 'AllocGLPoly', 'UI_LocalizeText', 'LoadFonts', 'swprintf', 'SCR_DrawCenterString', 'SCR_DrawRadioText', 'SCR_DrawChatText']
+CDECL = ['GetTickCount', 'AllocGLPoly', 'UI_LocalizeText', 'LoadFonts', 'swprintf', 'SCR_DrawCenterString', 'SCR_DrawRadioText', 'SCR_DrawChatText', 'Cvar_SetValue']
 FORCE = ['R_DecalClipInside', 'R_DecalClipIntersect', 'R_DecalClipEdge', 'R_DecalVertsLight', 'R_DecalVertsClip', 'R_DecalVertsNoclip',
          'R_DecalPoly', 'R_DecalMPoly', 'BoundPoly', 'SubdividePolygon', 'SCR_DrawCenterLines', 'SCR_DrawCenterString', 'SCR_DrawRadioText', 'SCR_DrawChatText']
 if __name__ == '__main__':

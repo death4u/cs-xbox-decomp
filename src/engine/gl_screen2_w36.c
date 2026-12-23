@@ -29,3 +29,54 @@ void SCR_CheckDrawCenterString(void)
         return;
     SCR_DrawCenterString();
 }
+
+/* 055850: SCR_CalcRefdef: the view rectangle: always the full screen on the Xbox (viewsize 120, no status bar
+ * lines); scr_fov kept within 10..170 */
+void SCR_CalcRefdef(void)
+{
+    xreal size;
+    int h = glheight;
+
+    scr_fullupdate = 0;
+    vid_recalc_refdef = 0;
+    scr_viewsize_value = 120;
+    if (scr_fov_value < 10)
+        scr_fov_value = 10;
+    else if (scr_fov_value > 170)
+        scr_fov_value = 170;
+    sb_lines = 0;
+    if (cl_intermission)
+        sb_lines = 0;
+    size = 1.0f;
+    r_refdef_vrect.width = Q_ftol(glwidth);            /* (the compiler folded the "* size") */
+    if (r_refdef_vrect.width < 96) {
+        size = 96.0 / r_refdef_vrect.width;
+        r_refdef_vrect.width = 96;
+    }
+    r_refdef_vrect.height = Q_ftol(glheight * size);
+    if (r_refdef_vrect.height > h)
+        r_refdef_vrect.height = h;
+    r_refdef_vrect.x = (glwidth - r_refdef_vrect.width) / 2;
+    r_refdef_vrect.y = (h - r_refdef_vrect.height) / 2;
+    scr_vrect.x = r_refdef_vrect.x;
+    scr_vrect.y = r_refdef_vrect.y;
+    scr_vrect.width = r_refdef_vrect.width;
+    scr_vrect.height = r_refdef_vrect.height;
+    scr_vrect.pnext = r_refdef_vrect_pnext;
+}
+
+/* 055970: SCR_SizeUp_f */
+void SCR_SizeUp_f(void)
+{
+    if (scr_viewsize_value < 120)
+        Cvar_SetValue("viewsize", scr_viewsize_value + 10);
+    vid_recalc_refdef = 1;
+}
+
+/* 0559B0: SCR_SizeDown_f */
+void SCR_SizeDown_f(void)
+{
+    if (scr_viewsize_value > 30)
+        Cvar_SetValue("viewsize", scr_viewsize_value - 10);
+    vid_recalc_refdef = 1;
+}
