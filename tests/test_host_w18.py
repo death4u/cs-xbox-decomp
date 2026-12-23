@@ -1,0 +1,28 @@
+import struct
+from difftest import SCRATCH
+I = lambda *v: struct.pack('<%di' % len(v), *v)
+F = lambda *v: struct.pack('<%df' % len(v), *v)
+D = lambda *v: struct.pack('<%dd' % len(v), *v)
+def cvar(u, addr, v): u.mem_write(addr + 12, F(v))
+def filtertime(r, u):
+    cvar(u, 0x377D84, r.choice([0.0, 0.0, -1.0, 0.01, r.uniform(0, 0.1)]))      # host_framerate
+    cvar(u, 0x377CF4, r.choice([1.0, 1.0, 0.5, r.uniform(0, 3)]))              # sys_timescale
+    cvar(u, 0x377CE0, r.choice([0.0, -1.0, 60.0, r.uniform(0, 200)]))          # sys_ticrate
+    cvar(u, 0x377D08, r.choice([0.0, 0.2, 60.0, 100.0, 150.0, 10.0, r.uniform(0, 200)]))   # fps_max
+    cvar(u, 0x377D1C, r.choice([0.0, 0.0, 30.0, r.uniform(-5, 200)]))          # fps_modem
+    cvar(u, 0x377DC0, r.choice([0.0, 0.0, 1.0]))                               # developer
+    u.mem_write(0x5EF7C0, I(r.choice([0, 1])))
+    u.mem_write(0x5EF7C4, I(r.choice([0, 1, 7])))
+    u.mem_write(0x636CE8, I(r.choice([1, 2])))
+    u.mem_write(0x778A5C, I(r.choice([0, 1, 2, 16])))
+    u.mem_write(0x785458, I(r.choice([0, 0, 1])))
+    u.mem_write(0x78545C, I(r.choice([0, 0, 1])))
+    u.mem_write(0x5EF670, I(r.choice([0, 0, 1])))
+    u.mem_write(0x7812E0, I(r.choice([0, 1, 2, 3, 4, 5])))
+    rt = r.uniform(0, 1000); u.mem_write(0x6CE040, D(rt))
+    u.mem_write(0x6CDFF0, D(rt - r.choice([0.0, 0.0001, 0.002, 0.01, 0.03, 0.5, r.uniform(0, 0.1)])))
+    u.mem_write(0x6CE0E0, D(r.uniform(-1, 1)))
+    return [struct.unpack('<I', F(r.choice([0.0, 0.001, 0.016, 0.05, r.uniform(0, 0.5)])))[0]]
+CASES = [
+    dict(orig=0x05CD00, new='Host_FilterTime', args=filtertime, ret='eax', out=[(0x6CE040, 8, 'bytes'), (0x6CDFF0, 8, 'bytes'), (0x6CE0E0, 8, 'bytes')], n=2000),
+]
