@@ -95,7 +95,7 @@ typedef struct { int id, userId; byte flags; } MsgPlayerState;      /* MSG_VOICE
 typedef struct { byte count; byte packet[NET_VOICE_PACKETS][NET_VOICE_PACKET]; } MsgVoice;
 typedef struct { int id, kicked; byte m_x8, openSlots; } MsgPlayerLeft;
 typedef struct { byte accepted, settings[2]; } MsgReserveAnswer;
-typedef struct { byte map, rebooting; } MsgChangeMap;
+typedef struct { byte map, isNewMap; } MsgChangeMap;            /* not new: the host starts the same map again */
 typedef struct { byte vote, oldVote; } MsgMapVote;
 typedef struct {
     unsigned short size;
@@ -186,7 +186,7 @@ struct GameSession_s {
     int m_dead;                           /* 0C8C */
     int m_voiceOnSpeakers, m_voiceMask, m_voiceVolume, m_x0C9C;   /* 0C90 */
     byte m_live, m_openToAll;             /* 0CA0 */
-    int m_voiceOutput;                    /* 0CA4: 0: the headset if there is one */
+    int m_voiceOutput;                    /* 0CA4: VOICE_OUTPUT_... */
     void *m_muteListTask, *m_muteListGetTask;   /* 0CA8 */
     unsigned m_receivedMuteCount;         /* 0CB0 */
     LiveMute m_receivedMutes[LIVE_MUTES_MAX];
@@ -259,7 +259,7 @@ GLOBAL(byte, g_bBrowseListEmpty);                /* 37AF7D */
 /* the profile of the player, 552F78 */
 GLOBAL(byte, g_ProfileState[]);                  /* 552F78: the name, wide */
 enum { PROFILE_VOICE_MASK = 0x27, PROFILE_VOICE_OUTPUT, PROFILE_ONLINE, PROFILE_VOICE_VOLUME };
-enum { VOICE_OUTPUT_AUTO, VOICE_OUTPUT_SPEAKERS, VOICE_OUTPUT_HEADSET };
+enum { VOICE_OUTPUT_HEADSET, VOICE_OUTPUT_SPEAKERS, VOICE_OUTPUT_AUTO };
 GLOBAL(cvar_t, mp_dedicated_server);             /* 377720 */
 GLOBAL(cvar_t, mp_player_voting);                /* 377734 */
 GLOBAL(cvar_t, maxhumanplayers);                 /* 3786E8 */
@@ -302,7 +302,7 @@ void NetGame_SendRoundEnd(GameSession *self);
 void GameSession_SendOpenVoice(GameSession *self);
 void GameSession_PlayerSpawned(GameSession *self, int userId);
 void GameSession_SendPlayerLeft(GameSession *self, int id, int kicked);
-void NetGame_ChangeMap(GameSession *self, int rebooting, const char *map);
+void NetGame_ChangeMap(GameSession *self, int isNewMap, const char *map);
 void GameSession_SendHostQuit(GameSession *self, int endSession);
 void GameSession_SendLeaving(GameSession *self);
 void NetGame_SendMapVote(GameSession *self, int iVote, int iOldVote);

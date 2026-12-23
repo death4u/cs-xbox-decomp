@@ -982,3 +982,90 @@
 0F2540 ReservationVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
 0F2980 ReservationVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
 0F1AF0 ReservationVector_Erase p r edi:p:self s:p:result s:p:where
+0E88B0 NetMessage_BaseSize i r s:p:self
+0E8A20 NetMessage_VoiceSize i c ecx:p:self
+0E8AC0 NetReceiver_Construct p c esi:p:self
+0ED910 GameConnection_Construct p c edi:p:self
+0ED270 GameSession_Send i r ecx:p:to esi:p:message s:p:self s:i:reliable s:i:onlyAudible
+0EBDF0 GameSession_SendFindGame v c esi:p:self
+0EBEE0 GameSession_SendFoundGame v r ebx:p:to s:p:self
+0EC270 GameSession_SendJoin v r eax:p:self s:p:to
+0EC3A0 GameSession_SendReserve v r eax:p:self s:p:to
+0EC4D0 GameSession_SendJoinApproved v r ebx:p:self s:p:to s:i:playerId s:i:hostUserId
+0EC770 GameSession_SendJoinDenied v r s:p:self s:p:to s:i:reason
+0EC7C0 GameSession_SendPlayerJoined v r ebx:p:self s:p:player
+0E9FA0 NetGame_SendRoundStart v r s:p:self
+0EC830 NetGame_SendRoundEnd v c edi:p:self
+0EC8B0 GameSession_SendOpenVoice v c edi:p:self
+0EC980 GameSession_SendPlayerLeft v r eax:p:self s:i:id s:i:kicked
+0ECB10 GameSession_SendHostQuit v r s:p:self s:i:endSession
+0ECBA0 GameSession_SendLeaving v r s:p:self
+0ECD40 GameSession_SendPlayerName v c edi:p:self eax:s:name
+0ECF10 GameSession_SendVoiceState v r ecx:p:self ebx:i:kind edi:p:player s:i:pad s:i:playerPad
+0ED0F0 GameSession_FlushVoice v c edi:p:self
+0ED160 GameSession_LocalChatDataReady i r s:p:self s:i:port s:i:size s:p:data
+0ED1C0 GameSession_CommunicatorStatusUpdate i r s:p:self s:i:port s:i:status
+0E8AE0 GameSession_VoiceMailDataReady i r s:p:self s:i:port s:i:duration s:i:size
+0E88A0 GameSession_VoiceMailStopped i r s:p:self s:i:port s:i:x s:i:y s:i:z
+0EF750 GameSession_UpdateVoices v c ecx:p:self
+0EFA50 GameSession_SetVoiceOutput v r eax:p:self s:i:speakers
+0E9120 GameSession_WaitForAddress p c
+0FC710 Xbox_StatsFlush v c s:i:wait
+05F830 Map_IndexFromName i c esi:s:name
+0ACFA0 Live_FindSignedInUser p c edx:p:online
+0E6370 XUI_SystemLinkEndSession v c
+# XNet, Winsock, XHV
+263056 socket_xb i r s:i:family s:i:type s:i:protocol
+263061 closesocket_xb i r s:i:s
+263077 ioctlsocket_xb i r s:i:s s:i:command s:o:argument
+263082 setsockopt_xb i r s:i:s s:i:level s:i:option s:p:value s:i:size
+26309C bind_xb i r s:i:s s:p:address s:i:size
+2630A7 connect_xb i r s:i:s s:p:address s:i:size
+2630B2 listen_xb i r s:i:s s:i:backlog
+2630BD accept_xb i r s:i:s s:o:address s:o:size
+2630F1 recv_xb i r s:i:s s:o:buffer s:i:size s:i:flags
+26310B recvfrom_xb i r s:i:s s:o:buffer s:i:size s:i:flags s:o:from s:o:fromSize
+26311A send_xb i r s:i:s s:p:buffer s:i:size s:i:flags
+263134 sendto_xb i r s:i:s s:p:buffer s:i:size s:i:flags s:p:to s:i:toSize
+263F75 htons_xb h r s:i:port
+2635CF WSAGetLastError_xb i r
+263451 WSAStartup_xb i r s:i:version s:o:data
+26343A XNetStartup i r s:p:params
+262FA5 XNetRandom i r s:o:buffer s:i:size
+262FB0 XNetCreateKey i r s:o:id s:o:key
+262FBB XNetRegisterKey i r s:p:id s:p:key
+262FC6 XNetUnregisterKey i r s:p:id
+262FD1 XNetXnAddrToInAddr i r s:p:from s:p:session s:o:address
+2631FC XNetInAddrToXnAddr i r s:i:address s:o:to s:o:session
+262FE8 XNetInAddrToString i r s:i:address s:o:text s:i:size
+26304B XNetGetTitleXnAddr i r s:o:address
+263213 XNetConnect i r s:i:address
+26321E XNetGetConnectStatus i r s:i:address
+20738C XNetGetEthernetLinkStatus i r
+0B9150 SockAddr_Set p r esi:p:self edx:p:address s:i:port
+0C80C0 Socket_Select i r eax:p:readable s:p:s s:p:writable s:p:failed
+20DC02 XHVEngineCreate i r s:p:params s:o:engine
+20D938 XHVEngine_EnableProcessingMode i r s:p:engine s:p:mode
+20D93D XHVEngine_SetCallbackInterface i r s:p:engine s:p:callbacks
+20D94C XHVEngine_RegisterLocalTalker i r s:p:engine s:i:port
+20DAD4 XHVEngine_UnregisterLocalTalker i r s:p:engine s:i:port
+20D951 XHVEngine_SetProcessingMode i r s:p:engine s:i:port s:p:mode
+20D956 XHVEngine_SetVoiceMask i r s:p:engine s:i:port s:p:mask
+20D95B XHVEngine_GetLocalTalkerStatus i r s:p:engine s:i:port s:o:status
+20D960 XHVEngine_RegisterRemoteTalker i r s:p:engine s:i:id0 s:i:id1 s:i:id2
+20D97C XHVEngine_UnregisterRemoteTalker i r s:p:engine s:i:id0 s:i:id1 s:i:id2
+20D998 XHVEngine_GetRemoteTalkers i r s:p:engine s:o:count s:o:players
+20D99D XHVEngine_SubmitIncomingVoice i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:p:data s:i:size
+20D9DD XHVEngine_SetPlaybackStreamVolumes i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:i:port s:p:volumes
+20DA01 XHVEngine_SetPlaybackMixBins i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:p:volumes
+20DA21 XHVEngine_SetPlaybackPriority i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:i:port s:i:priority
+20DACF XHVEngine_DoWork i r s:p:engine
+275A8C XOnlineMutelistGet i r s:i:user s:i:maxUsers s:p:event s:p:task s:p:users s:p:count
+275A9B XOnlineMutelistStartup i r s:p:event s:p:task
+275AA6 XOnlineMutelistAdd i r s:i:user s:i:id0 s:i:id1 s:i:id2
+275AC8 XOnlineMutelistRemove i r s:i:user s:i:id0 s:i:id1 s:i:id2
+20842F XOnlineNotificationSetState i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
+1FFCB5 lstrcpynW_xb i r s:p:to s:p:from s:i:count
+1FFC7D lstrcpyW_xb i r s:p:to s:p:from
+2016D6 WideCharToMultiByte_xb i r s:i:codePage s:i:flags s:p:wide s:i:length s:p:text s:i:size s:p:unknown s:p:used
+0BF0E0 Sys_RelaunchGame v c s:p:launchData
