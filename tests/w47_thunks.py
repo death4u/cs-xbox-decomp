@@ -23,6 +23,8 @@ T = [
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('R_DecalRemoveAll', 0x053160, ['esi'], False),
+    ('Cache_Free', 0x0C9020, ['eax'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
 ]
 # plain cdecl originals

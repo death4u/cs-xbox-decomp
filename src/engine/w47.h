@@ -114,4 +114,8 @@ GLOBAL(void *, cl_sfx_r_exp3);                     /* 7486AC */
 byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate);   /* 037A50 */
 int RandomLong(int lLow, int lHigh);                                  /* 07AB40 */
 void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
+
+/* customizations and the server PVS */
+void R_DecalRemoveAll(int textureIndex);                   /* 053160 (esi) */
+void Cache_Free(void *c);                                  /* 0C9020 (eax) */
 #endif
