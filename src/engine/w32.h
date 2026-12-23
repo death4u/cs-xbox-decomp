@@ -119,6 +119,22 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+GLOBAL(vec3_t, vpn);                                       /* 6E8890 */
+GLOBAL(vec3_t, vup);                                       /* 6E7FE0 */
+GLOBAL(vec3_t, s_listener_origin552030);                   /* 552030 */
+GLOBAL(vec3_t, vec3_origin);                               /* 551DFC */
+GLOBAL(w8_cvar_t, scr_connectmsg);                         /* 3776E4 */
+GLOBAL(int, giSubState5EF188);                             /* 5EF188 (bit 2: connecting) */
+GLOBAL(int, host_connectfailframes);                       /* 377E4C (5) */
+GLOBAL(vec3_t, player_mins[4]);                            /* 378890 */
+GLOBAL(vec3_t, player_maxs[4]);                            /* 3788C0 */
+xreal VectorNormalize(float *v);                           /* 1BA870 (ecx = v) */
+void S_SetListener(const float *origin, const float *forward, const float *up);   /* 0C59A0 (edx = origin, ecx = forward, eax = up) */
+void S_ExtraUpdate(void *soundmgr);                        /* 1045B0 (stdcall) */
+void Host_UpdateSounds(void);                              /* 05D1E0 */
+void Host_CheckConnectionFailure(void);                    /* 05D280 */
+int Host_IsSinglePlayerGame(void);                         /* 05D790 */
+void SV_InitPlayerHulls(void);                             /* 05E060 */
 GLOBAL(byte *, gPAS);                                      /* 5518E8 */
 GLOBAL(byte *, gPVS);                                      /* 5518EC */
 GLOBAL(int, host_hunklevel);                               /* 6CE0D8 */

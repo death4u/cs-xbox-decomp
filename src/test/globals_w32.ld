@@ -23,3 +23,7 @@ gfNoMasterServer = 0x377D6C;
 info_writevars_index = 0x43E100;
 g_pfnClientFindKey = 0x7D6CE4;
 g_HunkList552324 = 0x552324;
+s_listener_origin552030 = 0x552030;
+scr_connectmsg = 0x3776E4;
+giSubState5EF188 = 0x5EF188;
+host_connectfailframes = 0x377E4C;

@@ -610,3 +610,43 @@ void Host_GetHostInfo(float *fps, int *nActive, int *unused, int *nMaxPlayers, c
     }
     *nMaxPlayers = svs_maxclients;
 }
+
+/* 05D1E0: Host_UpdateSounds - the listener (the view, once signed on), then the sound manager's update */
+void Host_UpdateSounds(void)
+{
+    if (cls_signon == 2) {
+        if (VectorNormalize(vpn) != 0.0f && VectorNormalize(vup) != 0.0f)
+            S_SetListener(s_listener_origin552030, vpn, vup);
+    } else {
+        if (VectorNormalize(vec3_origin) != 0.0f && VectorNormalize(vec3_origin) != 0.0f)
+            S_SetListener(vec3_origin, vec3_origin, vec3_origin);
+    }
+    S_ExtraUpdate(g_553ED8);
+}
+
+/* 05D280: Host_CheckConnectionFailure - after 5 frames disconnected with nothing to show, back to the menu */
+void Host_CheckConnectionFailure(void)
+{
+    if (cls_state == 1 && !scr_connectmsg.string[0] && ((giSubState5EF188 & 4) || console.value == 0.0f)) {
+        if (host_connectfailframes-- > 0)
+            return;
+        giActive = 2;   /* DLL_PAUSED */
+    }
+    host_connectfailframes = 5;
+}
+
+/* 05D790: Host_IsSinglePlayerGame */
+int Host_IsSinglePlayerGame(void)
+{
+    return (sv_active ? svs_maxclients : cl_maxclients) == 1;
+}
+
+/* 05E060: SV_InitPlayerHulls - the game DLL's hull sizes (pfnGetHullBounds) */
+void SV_InitPlayerHulls(void)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        if (!(*(int (**)(int, float *, float *))((byte *)&gEntityInterface + 0xB8))(i, player_mins[i], player_maxs[i]))
+            break;
+    }
+}

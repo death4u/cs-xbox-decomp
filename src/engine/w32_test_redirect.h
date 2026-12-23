@@ -5,6 +5,7 @@
 #undef Host_BotKick_f
 #undef Host_Changelevel2_f
 #undef Host_Changelevel_f
+#undef Host_CheckConnectionFailure
 #undef Host_ClearClientFrames
 #undef Host_ClearClients
 #undef Host_ClearGameState_w32
@@ -14,6 +15,7 @@
 #undef Host_FullInfo_f
 #undef Host_GetHostInfo
 #undef Host_IsLanGame
+#undef Host_IsSinglePlayerGame
 #undef Host_KickCommon_w32
 #undef Host_Kick_f
 #undef Host_Map
@@ -30,6 +32,7 @@
 #undef Host_Status_Formatted_f
 #undef Host_Status_Printf
 #undef Host_Status_f
+#undef Host_UpdateSounds
 #undef Host_UpdateStats
 #undef Host_WriteConfigBody_w32
 #undef Host_WriteConfiguration
@@ -41,6 +44,7 @@
 #undef Map_PickRandom
 #undef SV_ClearClientStates
 #undef SV_DropClient
+#undef SV_InitPlayerHulls
 #undef Netchan_Clear
 #define Netchan_Clear w32o_Netchan_Clear
 #undef Netchan_Setup
@@ -97,6 +101,12 @@
 #define Cvar_WriteVariables w32o_Cvar_WriteVariables
 #undef Hunk_FreeToLowMark
 #define Hunk_FreeToLowMark w32o_Hunk_FreeToLowMark
+#undef VectorNormalize
+#define VectorNormalize w32o_VectorNormalize
+#undef S_SetListener
+#define S_SetListener w32o_S_SetListener
+#undef S_ExtraUpdate
+#define S_ExtraUpdate w32o_S_ExtraUpdate
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString

@@ -37,3 +37,29 @@ def _hinfo(r, u):
     return [O, O + 4, r.choice([0, O + 8]), O + 12, r.choice([0, O + 0x10])]
 CASES.append(dict(orig=0x05CF50, new='Host_GetHostInfo', args=_hinfo, orig_regs={'ecx': 0, 'edi': 2, 'ebx': 3, 'esi': 4},
                   out=[(O, 0x80, 'bytes'), (0x551D88, 8, 'bytes')], n=60))
+def _snd(r, u):
+    st = W8Stubs(u); vals = [r.choice([0.0, 1.0, 1.0]) for _ in range(2)]
+    from w3lib import TRAMP
+    def vn(uc, rg, esp): uc.mem_write(TRAMP + 0x18, struct.pack('<f', vals.pop(0) if vals else 1.0))
+    st.add(0x1BA870, ['ecx'], st0=0.0, fn=vn).add(0x0C59A0, ['edx', 'ecx', 'eax']).add(0x1045B0, ['s0'], retn=4)
+    wr(u, 0x784800, 'i', r.choice([1, 2, 2]))
+    return []
+CASES.append(dict(orig=0x05D1E0, new='Host_UpdateSounds', args=_snd, out=[logout(8)], n=40))
+def _ccf2(r, u):
+    s = Strs(u)
+    wr(u, 0x7812E0, 'i', r.choice([0, 1, 1])); wr(u, 0x3776E8, 'I', s.add(r.choice(['', '', 'x'])))
+    wr(u, 0x5EF188, 'i', r.choice([0, 4, 3])); wr(u, 0x372124, 'f', r.choice([0.0, 1.0]))
+    wr(u, 0x377E4C, 'i', r.choice([5, 1, 0, -1])); wr(u, 0x5EF7A0, 'i', 7)
+    return []
+CASES.append(dict(orig=0x05D280, new='Host_CheckConnectionFailure', args=_ccf2, out=[(0x377E4C, 4, 'bytes'), (0x5EF7A0, 4, 'bytes')], n=60))
+def _sp(r, u):
+    wr(u, 0x5EF7C0, 'i', r.choice([0, 1])); wr(u, 0x636CE8, 'i', r.choice([1, 2])); wr(u, 0x778A5C, 'i', r.choice([1, 2])); return []
+CASES.append(dict(orig=0x05D790, new='Host_IsSinglePlayerGame', args=_sp, ret='eax', n=20))
+def _hulls(r, u):
+    st = W8Stubs(u); k = r.randrange(0, 6)
+    cnt = [0]
+    def gb(uc, rg, esp):
+        i, a, b = struct.unpack('<iII', uc.mem_read(esp + 4, 12)); uc.mem_write(a, struct.pack('<fff', i, 1, 2)); cnt[0] += 1; return 1 if cnt[0] <= k else 0
+    st.add(fake(9), ['s0', 's1', 's2'], fn=gb); wr(u, 0x5EF258, 'I', fake(9))
+    return []
+CASES.append(dict(orig=0x05E060, new='SV_InitPlayerHulls', args=_hulls, out=[(0x378890, 0x60, 'bytes'), logout(8)], n=20))
