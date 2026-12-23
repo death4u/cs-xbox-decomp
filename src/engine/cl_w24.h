@@ -158,4 +158,42 @@ GLOBAL(int, cl_highentity);               /* 778A30: the highest entity number o
 #define ENTITY_BEAM 2
 #define ES_ENTITYTYPE 0x04                /* byte (Xbox) */
 void CL_ParseBaseline(void);
+/* the small svc_ handlers (cl_parsefuncs[] at 371CF8: opcode, name, handler) */
+#define PROTOCOL_VERSION 46
+GLOBAL(int, cl_viewentity);               /* 778A64 */
+GLOBAL(int, cl_paused);                   /* 74A25C */
+GLOBAL(int, cl_intermission);             /* 74A27C */
+GLOBAL(int, vid_recalc_refdef);           /* 6CE2CC */
+GLOBAL(byte, g_bShotFired);               /* 552B9D (c22's name) */
+GLOBAL(float, cl_viewangles[3]);          /* 74A120 */
+GLOBAL(int, host_6CE240);                 /* 6CE240 */
+GLOBAL(int, host_6CE278);                 /* 6CE278 */
+GLOBAL(int, host_6CE288);                 /* 6CE288 */
+GLOBAL(int, cls_playerbits);              /* 785628: zeroed before packet entities are parsed */
+void COM_ExplainDisconnection(int print, const char *fmt, ...); /* 03DF70 */
+void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
+void SCR_CenterPrint(const char *str);    /* 055180 (esi = str) */
+void Cbuf_AddText(const char *text);      /* 03B970 (edi = text) */
+float MSG_ReadHiresAngle(void);           /* 03EBD0 */
+void CL_ParseServerInfo(void);            /* 02E780 */
+int CL_ParsePacketEntities(int delta, int *playerbits); /* 0242F0 */
+void CL_25BF0(void);                      /* 025BF0 */
+void CL_Restore(const char *filename);    /* 02FCC0 (edx = filename) */
+void CL_Parse_Disconnect(void);
+void CL_Parse_Version(void);
+void CL_Parse_SetView(void);
+void CL_Parse_Print(void);
+void CL_Parse_CenterPrint(void);
+void CL_Parse_StuffText(void);
+void CL_Parse_ServerInfo(void);
+void CL_Parse_AddAngle(void);
+void CL_Parse_StopSound(void);
+void CL_Parse_SetPause(void);
+void CL_Parse_Intermission(void);
+void CL_Parse_Finale(void);
+void CL_Parse_Cutscene(void);
+void CL_Parse_PacketEntities(void);
+void CL_Parse_DeltaPacketEntities(void);
+void CL_Parse_Choke(void);
+void CL_Parse_Restore(void);
 #endif

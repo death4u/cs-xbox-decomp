@@ -213,3 +213,22 @@ def baseline(r, u):
 CASES += [
     dict(orig=0x02EF00, new='CL_ParseBaseline', args=_fresh(baseline), out=PRINTOUT + MSGOUT + TRACEOUT + [(SCRATCH + 0x100000, 0x74C * 40, 'bytes'), (0x77B8FC, 0x3EC0, 'bytes'), (0x77F7BC, 4, 'bytes'), (0x778A30, 4, 'bytes'), (0x37A5B8, 4, 'bytes'), (0x526AE8, 64, 'bytes'), (0x778A70, 4, 'bytes')], n=300),
 ]
+def small(r, u):
+    """state for the small svc_ handlers: a message of random bytes and strings, callees traced"""
+    clear_trace(u); patch_printf(u, 0x040790, 0x05BD30, 0x05BC40)
+    w18util.stub(u, 0x03DF70, 1, logs=('s0', 'z1')); w18util.stub(u, 0x055180, 2, logs=('r:esi',)); w18util.stub(u, 0x03B970, 3, logs=('r:edi',))
+    w18util.stub(u, 0x02E780, 4); w18util.stub(u, 0x0242F0, 5, logs=('s0', 's1', 'm:0x785628')); w18util.stub(u, 0x025BF0, 6); w18util.stub(u, 0x02FCC0, 7, logs=('r:edx',))
+    for a in (0x6CE240, 0x6CE278, 0x6CE288, 0x778A64, 0x74A25C, 0x74A27C, 0x785628): u.mem_write(a, I(0x55))
+    u.mem_write(0x6CE2CC, I(r.choice([0, 1, 5]))); u.mem_write(0x552B9D, b'\x07'); u.mem_write(0x377D00, F(0.5))
+    u.mem_write(0x74A120, F(r.uniform(-360, 360), r.uniform(-360, 360), r.uniform(-360, 360)))
+    u.mem_write(0x781320, I(r.randrange(1 << 20))); u.mem_write(0x371CF0, I(r.choice([64, 32, 3])))
+    data = r.choice([I(46), I(r.randrange(100)), b'hello %s %d\0', b'\0', bytes(r.randrange(256) for _ in range(6))])
+    set_msg(u, data[:r.choice([len(data)] * 4 + [r.randrange(len(data) + 1)])], bitreading=False)
+    return []
+SMALLOUT = PRINTOUT + MSGOUT + TRACEOUT + [(0x6CE240, 4, 'bytes'), (0x6CE278, 4, 'bytes'), (0x6CE288, 4, 'bytes'), (0x778A64, 4, 'bytes'), (0x74A25C, 4, 'bytes'),
+    (0x74A27C, 4, 'bytes'), (0x785628, 4, 'bytes'), (0x6CE2CC, 4, 'bytes'), (0x552B9D, 1, 'bytes'), (0x377D00, 4, 'bytes'), (0x74A120, 12, 'bytes'), (0x74A2A0, 0x1B60 * 64, 'bytes')]
+for a, n in [(0x030910, 'CL_Parse_Disconnect'), (0x030940, 'CL_Parse_Version'), (0x030A00, 'CL_Parse_SetView'), (0x030A50, 'CL_Parse_Print'), (0x030A70, 'CL_Parse_CenterPrint'),
+             (0x030A80, 'CL_Parse_StuffText'), (0x030A90, 'CL_Parse_ServerInfo'), (0x030BD0, 'CL_Parse_AddAngle'), (0x030D40, 'CL_Parse_StopSound'), (0x030DA0, 'CL_Parse_SetPause'),
+             (0x031030, 'CL_Parse_Intermission'), (0x031060, 'CL_Parse_Finale'), (0x031090, 'CL_Parse_Cutscene'), (0x0310C0, 'CL_Parse_PacketEntities'),
+             (0x0310E0, 'CL_Parse_DeltaPacketEntities'), (0x031100, 'CL_Parse_Choke'), (0x030ED0, 'CL_Parse_Restore')]:
+    CASES.append(dict(orig=a, new=n, args=_fresh(small), out=SMALLOUT, n=60))

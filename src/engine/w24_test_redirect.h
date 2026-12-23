@@ -7,6 +7,23 @@
 #undef CL_ParseConsistencyInfo
 #undef CL_ParseCustomization
 #undef CL_ParseResourceList
+#undef CL_Parse_AddAngle
+#undef CL_Parse_CenterPrint
+#undef CL_Parse_Choke
+#undef CL_Parse_Cutscene
+#undef CL_Parse_DeltaPacketEntities
+#undef CL_Parse_Disconnect
+#undef CL_Parse_Finale
+#undef CL_Parse_Intermission
+#undef CL_Parse_PacketEntities
+#undef CL_Parse_Print
+#undef CL_Parse_Restore
+#undef CL_Parse_ServerInfo
+#undef CL_Parse_SetPause
+#undef CL_Parse_SetView
+#undef CL_Parse_StopSound
+#undef CL_Parse_StuffText
+#undef CL_Parse_Version
 #undef CL_ReallocateDynamicData
 #undef CL_RegisterResources
 #undef CL_RemoveCustomization
@@ -52,6 +69,12 @@
 #define COM_TokenWaiting w24o_COM_TokenWaiting
 #undef DELTA_LookupRegistration
 #define DELTA_LookupRegistration w24o_DELTA_LookupRegistration
+#undef SCR_CenterPrint
+#define SCR_CenterPrint w24o_SCR_CenterPrint
+#undef Cbuf_AddText
+#define Cbuf_AddText w24o_Cbuf_AddText
+#undef CL_Restore
+#define CL_Restore w24o_CL_Restore
 #undef SZ_GetSpace
 #define SZ_GetSpace w24o_SZ_GetSpace
 #undef Host_Error
@@ -108,4 +131,16 @@
 #define DELTA_ParseDelta w24o_DELTA_ParseDelta
 #undef MSG_PeekBits
 #define MSG_PeekBits w24o_MSG_PeekBits
+#undef COM_ExplainDisconnection
+#define COM_ExplainDisconnection w24o_COM_ExplainDisconnection
+#undef Host_EndGame
+#define Host_EndGame w24o_Host_EndGame
+#undef MSG_ReadHiresAngle
+#define MSG_ReadHiresAngle w24o_MSG_ReadHiresAngle
+#undef CL_ParseServerInfo
+#define CL_ParseServerInfo w24o_CL_ParseServerInfo
+#undef CL_ParsePacketEntities
+#define CL_ParsePacketEntities w24o_CL_ParsePacketEntities
+#undef CL_25BF0
+#define CL_25BF0 w24o_CL_25BF0
 #endif

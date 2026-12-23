@@ -499,3 +499,128 @@ void CL_ParseBaseline(void)
         memcpy(ent + ENT_PREVSTATE, ent + ENT_BASELINE, ES_SIZE);
     }
 }
+
+/* 030910: CL_Parse_Disconnect - svc_disconnect */
+void CL_Parse_Disconnect(void)
+{
+    host_6CE278 = 0;
+    host_6CE240 = 0;
+    host_6CE288 = 0;
+    COM_ExplainDisconnection(1, "#GameUI_DisconnectedFromServer");
+    Host_EndGame("Server disconnected\n");
+}
+
+/* 030940: CL_Parse_Version - svc_version */
+void CL_Parse_Version(void)
+{
+    int i = MSG_ReadLong();
+    if (i != PROTOCOL_VERSION)
+        Host_Error("CL_Parse_Version: Server is protocol %i instead of %i\n", i, PROTOCOL_VERSION);
+}
+
+/* 030A00: CL_Parse_SetView - svc_setview */
+void CL_Parse_SetView(void)
+{
+    cl_viewentity = MSG_ReadShortInline();
+}
+
+/* 030A50: CL_Parse_Print - svc_print */
+void CL_Parse_Print(void)
+{
+    Con_Printf("%s", MSG_ReadString());
+}
+
+/* 030A70: CL_Parse_CenterPrint - svc_centerprint */
+void CL_Parse_CenterPrint(void)
+{
+    SCR_CenterPrint(MSG_ReadString());
+}
+
+/* 030A80: CL_Parse_StuffText - svc_stufftext */
+void CL_Parse_StuffText(void)
+{
+    Cbuf_AddText(MSG_ReadString());
+}
+
+/* 030A90: CL_Parse_ServerInfo - svc_serverinfo */
+void CL_Parse_ServerInfo(void)
+{
+    CL_ParseServerInfo();
+    vid_recalc_refdef = 1;
+    g_377D00 = 1.0f;
+}
+
+/* 030BD0: CL_Parse_AddAngle - svc_addangle: turns the view (yaw) */
+void CL_Parse_AddAngle(void)
+{
+    cl_viewangles[1] = (xreal)MSG_ReadHiresAngle() + cl_viewangles[1];
+}
+
+/* 030D40: CL_Parse_StopSound - svc_stopsound: the entity/channel short is skipped (Xbox) */
+void CL_Parse_StopSound(void)
+{
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return;
+    }
+    msg_readcount += 2;
+}
+
+/* 030DA0: CL_Parse_SetPause - svc_setpause */
+void CL_Parse_SetPause(void)
+{
+    cl_paused = MSG_ReadByteInline();
+}
+
+/* 031030: CL_Parse_Intermission - svc_intermission */
+void CL_Parse_Intermission(void)
+{
+    int recalc = vid_recalc_refdef == 0;
+    cl_intermission = 1;
+    g_bShotFired = 0;
+    vid_recalc_refdef = recalc;
+}
+
+/* 031060: CL_Parse_Finale - svc_finale */
+void CL_Parse_Finale(void)
+{
+    cl_intermission = 2;
+    vid_recalc_refdef = 1;
+    SCR_CenterPrint(MSG_ReadString());
+}
+
+/* 031090: CL_Parse_Cutscene - svc_cutscene */
+void CL_Parse_Cutscene(void)
+{
+    cl_intermission = 3;
+    vid_recalc_refdef = 1;
+    SCR_CenterPrint(MSG_ReadString());
+}
+
+/* 0310C0: CL_Parse_PacketEntities - svc_packetentities */
+void CL_Parse_PacketEntities(void)
+{
+    cls_playerbits = 0;
+    CL_ParsePacketEntities(0, &cls_playerbits);
+    CL_25BF0();
+}
+
+/* 0310E0: CL_Parse_DeltaPacketEntities - svc_deltapacketentities */
+void CL_Parse_DeltaPacketEntities(void)
+{
+    cls_playerbits = 0;
+    CL_ParsePacketEntities(1, &cls_playerbits);
+    CL_25BF0();
+}
+
+/* 031100: CL_Parse_Choke - svc_choke: marks the frame of the last incoming packet choked */
+void CL_Parse_Choke(void)
+{
+    *(int *)(FRAME(cls_incoming_sequence % cl_update_backup) + 0x14) = 1;   /* frame_t.choked */
+}
+
+/* 030ED0: CL_Parse_Restore - svc_restore */
+void CL_Parse_Restore(void)
+{
+    CL_Restore(MSG_ReadString());
+}
