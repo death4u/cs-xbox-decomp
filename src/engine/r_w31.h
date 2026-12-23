@@ -44,15 +44,40 @@ GLOBAL(model_t *, currentmodel);            /* 6E77E0 */
 GLOBAL(mvertex_t *, r_pcurrentvertbase);    /* 6D5940 */
 GLOBAL(int, nColinElim);                    /* 6D5B60 */
 GLOBAL(cvar_t, gl_keeptjunctions);          /* 37749C */
+GLOBAL(model_t *, cl_model_precache[512]);  /* 772228 */
+GLOBAL(int, numgltextures);                 /* 723268 */
+GLOBAL(int, xpr_numtextures);               /* 377788: textures taken from the .xpr */
+GLOBAL(char, gl_lasttexturename[64]);       /* 526BE8 */
+GLOBAL(int, loadscreen_off);                /* 5520B4 */
+GLOBAL(int, loadscreen_count);              /* 37A5B8 */
+GLOBAL(int, loadscreen_max);                /* 5520A8 */
+GLOBAL(cvar_t, fs_precache_timings);        /* 371CA8 */
+GLOBAL(int, r_lightmapSampleBytes);         /* 6E7A08: GL_BuildLightmaps sets 3, or 4 with gl_monolights (not read in 0x47000-0x58000) */
+GLOBAL(memlist_t, g_surfacePolyBlocks);   /* 552324: the blocks holding the surface polygons (freed with the map) */
+#define GL_TEXTURE_WRAP_S 0x2802
+#define GL_TEXTURE_WRAP_T 0x2803
+#define GL_CLAMP_F 10496.0f
+#define TEX_SPECIAL 1
 
 /* ---- original functions called ---- */
 void R_BuildLightMap(msurface_t *surf, byte *dest, int stride);   /* 04FD80 (eax = dest) */
 void R_DrawSkyChain(msurface_t *s);                   /* 058970 (ecx = s) */
 int BrushMesh_Draw(cl_entity_t *ent);                 /* 196240 (second chat: brush_mesh_c2.c): 0 not drawn, 1 drawn, 2 drawn except water/sky */
+model_t *CL_GetModelByIndex(int index);              /* 02C200 (edi = index) */
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);   /* 048F30 (eax = mod) */
+int GL_LoadXboxTexture(const char *name, int a, int textureType, int texnum, int xprnum);   /* 0725E0: -1 if the map's .xpr has no such texture */
+void LoadScreen_Progress(const char *name, int count, float frac);   /* 0C2FE0 */
+void BrushMesh_Precache(model_t *model);             /* 196160 (second chat: brush_mesh_c2.c) */
+void *malloc(unsigned n);
+void free(void *p);
+void *memset(void *d, int c, unsigned n);
+int sprintf(char *s, const char *fmt, ...);
+char *strstr(const char *s, const char *find);
 
 /* ---- this module ---- */
 int AllocBlock(int w, int h, int *x, int *y);
 void BuildSurfaceDisplayList(msurface_t *fa, byte **cursor);
+void GL_BuildLightmaps(void);
 void R_BlendLightmaps(void);
 void R_RenderBrushPolyTexSort(msurface_t *fa);
 void R_DrawWaterChain(msurface_t *s);

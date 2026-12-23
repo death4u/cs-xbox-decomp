@@ -1,4 +1,6 @@
 /* gl_rlmap_w31.c - lightmap pages and surface polygons at map load (GoldSrc gl_rsurf.c), agent w31 */
+#define W31_DEFINES_AllocBlock
+#define W31_DEFINES_BuildSurfaceDisplayList
 #include "r_w31.h"
 
 /* 0524A0: AllocBlock (ecx = w): a w x h place in a lightmap page, in steps of 4 texels (the Xbox pages are 128 x 128

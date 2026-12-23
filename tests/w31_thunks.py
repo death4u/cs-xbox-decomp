@@ -16,10 +16,16 @@ T = [
     ('R_DrawWaterChain', 0x051550, ['eax'], False),
     ('R_SetRenderMode', 0x051780, ['eax'], False),
     ('R_RotateForEntity', 0x04C350, ['eax', 'ecx'], False),
+    ('AllocBlock', 0x0524A0, ['ecx', 's', 's', 's'], False),
+    ('BuildSurfaceDisplayList', 0x0525B0, ['ecx', 'eax'], False),
+    ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
+    ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
+    ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
-CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw']
-FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode']
+CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw', 'GL_LoadXboxTexture', 'LoadScreen_Progress', 'Sys_FloatTime',
+         'BrushMesh_Precache']
+FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode', 'AllocBlock', 'BuildSurfaceDisplayList']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w31.c', 'w') as f:
