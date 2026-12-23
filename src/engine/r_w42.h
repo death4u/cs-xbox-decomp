@@ -152,4 +152,6 @@ BEAM *R_BeamEntPoint(int startEnt, const float *end, int modelIndex, float life,
                      float brightness, float speed, int startFrame, float framerate, float r, float g, float b);
 BEAM *R_BeamRing(int startEnt, int endEnt, int modelIndex, float life, float width, float amplitude, float brightness,
                  float speed, int startFrame, float framerate, float r, float g, float b);
+void R_KillDeadBeams(int deadEntity);
+void R_BeamKill(int deadEntity);
 #endif

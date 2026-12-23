@@ -72,3 +72,14 @@ CASES += [dict(orig=0x087410, new='R_BeamEnts', args=_ents, ret='eax', out=EOUT,
 def _ep(r, u):
     efx(r, u); return [ent(r), B, r.randrange(300), life(r), fl(r), fl(r), fl(r), fl(r), r.randrange(-5, 30), fl(r), fl(r), fl(r), fl(r)]
 CASES += [dict(orig=0x087570, new='R_BeamEntPoint', args=_ep, ret='eax', out=EOUT, n=200)]
+
+def _kill(r, u):
+    s = Stubs(u); s.add(0x083170, ['eax']); beams(r, u, 2, r.randrange(0, 4))
+    wr(u, 0x74A290, 'd', r.uniform(0, 3000))
+    for i in range(6):
+        a = BEAMS + 0x7C * i; wr(u, a + 4, 'i', r.choice([0, 22, 24])); wr(u, a + 8, 'I', r.choice([0, 1, 2, 3, 0x80000003]))
+        wr(u, a + 0x64, 'ii', r.choice([1, 2]), r.choice([1, 2])); wr(u, a + 0x78, 'I', r.choice([0, 0, SCRATCH + 0x5000]))
+    u.mem_write(SCRATCH + 0x5000, rnd(r, 0x38)); wr(u, SCRATCH + 0x5010, 'I', 0)
+    return [r.choice([1, 2])]
+CASES += [dict(orig=0x087970, new='R_KillDeadBeams', args=_kill, out=BOUT + [(SCRATCH + 0x5000, 0x38, 'bytes'), logout(8)], n=200),
+          dict(orig=0x087A90, new='R_BeamKill', args=_kill, out=BOUT, n=200)]

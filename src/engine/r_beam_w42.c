@@ -76,3 +76,50 @@ float *R_BeamEntityPosition(int index, cl_entity_t *ent)
         return cl_simorg;
     return ent->origin;
 }
+
+/* 087970: R_KillDeadBeams: free the beams that start at deadEntity (their particles die now) except follow beams, which
+ * only lose their entity flags; the surviving list comes out in reverse order */
+void R_KillDeadBeams(int deadEntity)
+{
+    BEAM *beam, *next, *newlist = 0;
+    particle_t *p;
+
+    for (beam = cl_active_beams; beam; beam = next) {
+        next = beam->next;
+        if (beam->startEntity == deadEntity) {
+            beam->flags &= ~3;
+            if (beam->type != 22 /* TE_BEAMFOLLOW */) {
+                beam->die = cl_time - 0.1;
+                for (p = beam->particles; p; p = p->next)
+                    p->die = cl_time - 0.1;
+                R_FreeDeadParticles(&beam->particles);
+                memset(beam, 0, sizeof(*beam));
+                beam->next = cl_free_beams;
+                cl_free_beams = beam;
+                continue;
+            }
+        }
+        beam->next = newlist;
+        newlist = beam;
+    }
+    cl_active_beams = newlist;
+}
+
+/* 087A90: R_BeamKill: the beams attached to deadEntity lose it (and FBEAM_FOREVER) and die now (follow beams keep
+ * their time) */
+void R_BeamKill(int deadEntity)
+{
+    BEAM *beam;
+
+    for (beam = cl_active_beams; beam; beam = beam->next) {
+        if ((beam->flags & 1) && beam->startEntity == deadEntity) {
+            beam->flags &= 0x7FFFFFFE;
+            if (beam->type != 22)
+                beam->die = cl_time;
+        }
+        if ((beam->flags & 2) && beam->endEntity == deadEntity) {
+            beam->flags &= 0x7FFFFFFD;
+            beam->die = cl_time;
+        }
+    }
+}
