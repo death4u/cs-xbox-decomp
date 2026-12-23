@@ -41,3 +41,4 @@ address	function	name	reason	evidence
 0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py
 1AF724	1AF710	MapButton_IsNotValid	tail	the same function, cut in two by Ghidra; written and tested as part of 1AF710 (test_viewport_c23.py)
 0B53DE	0B53A0	VGui_LoadBMP	part of the function	straight-line code after the test of the file type (0B53DC jumps over it to 0B5498); covered by test_vgui_surface_c23.py; the call Ghidra saw at 0C89F1 is the middle of another instruction
+0B85C9	0B8240	SV_SingleClipMoveToEntity	second part of the function	0B8240 runs without a break into 0B85C9 (its 905 bytes end there) and the ret at 0B871E ends it; no call goes to 0B85C9 (1326DC is the middle of an instruction); part of SV_SingleClipMoveToEntity in src/engine/world_w1.c

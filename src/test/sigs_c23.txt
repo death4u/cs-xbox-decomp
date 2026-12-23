@@ -1521,3 +1521,21 @@
 047940 SCR_DrawPause v c
 065130 SCR_DrawCrosshair v c
 0C2160 R_DrawPostEffects v c
+0B56A0 BuildGammaTable v c s:f:g
+0B5960 V_CheckGamma i c
+0B5A00 V_UpdatePalette v c
+0B5AB0 V_SetRefParams v c edx:p:pRefParams
+0B5D10 V_GetRefParams v c eax:p:pRefParams
+0B6200 V_CalcShake v c
+0B63F0 V_ApplyShake v c s:p:origin s:p:angles s:f:factor
+0B6460 V_ScreenShake i c s:p:pszName s:i:iSize s:p:pbuf
+0B6500 V_ScreenFade i c s:p:pszName s:i:iSize s:p:pbuf
+0B6630 V_FadeAlpha i c
+0B6770 V_InitLevel v c
+07AAF0 RandomFloat f c s:f:low s:f:high
+02C200 CL_GetModelByIndex p c edi:i:index
+01DE40 CL_SetDemoViewInfo v c edx:p:rp eax:p:view s:i:viewmodel
+01DEB0 CL_DemoInterpolateView v c s:p:rp s:p:view s:p:viewmodel
+01DC00 Chase_Update v c
+04BA10 R_PushDlights v c
+04EF00 R_RenderView v c
