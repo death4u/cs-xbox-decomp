@@ -3,6 +3,8 @@
 #undef HPAK_BadStamp_w38
 #undef HPAK_GetDataPointer
 #undef HPAK_RemoveLump
+#undef HPAK_ResourceForHash
+#undef HPAK_ResourceForIndex
 #undef HPAK_SameHash_w38
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w38o_Mem_ZeroMalloc

@@ -60,3 +60,20 @@ def _remove(r, u):
     wr(u, 0x6CE0F0, 'III', 0x11, 0x22, 0x33)
     return [r.choice([0, s.add(''), s.add('custom'), s.add('custom'), s.add('custom')]), r.choice([0, res, res, res, res])]
 CASES.append(dict(orig=0x059D80, new='HPAK_RemoveLump', args=_remove, out=[(0x6CE0F0, 12, 'bytes'), WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _forindex(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u)
+    hashes = [rb(r, 16) for _ in range(r.choice([1, 2, 4]))]
+    hpk_setup(r, u, st, s, hashes)
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0]))
+    zero(u, OUT, 0x88)
+    return [r.choice([-1, 0, 1, 2, 3, 4, 5]), s.add(r.choice(['custom', 'other'])), OUT]
+CASES.append(dict(orig=0x05A380, new='HPAK_ResourceForIndex', args=_forindex, orig_regs={'ecx': 0}, ret='eax', out=[(OUT, 0x88, 'bytes'), HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _forhash(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u)
+    hashes = [rb(r, 16) for _ in range(r.choice([0, 1, 3]))]
+    queue(r, u, s, hashes)
+    hpk_setup(r, u, st, s, hashes)
+    h = SCRATCH + 0x6000; u.mem_write(h, r.choice(hashes) if hashes and r.random() < 0.7 else rb(r, 16))
+    zero(u, OUT, 0x88)
+    return [s.add(r.choice(['custom', 'CUSTOM', 'other'])), h, r.choice([0, OUT])]
+CASES.append(dict(orig=0x05A5E0, new='HPAK_ResourceForHash', args=_forhash, ret='eax', out=[(OUT, 0x88, 'bytes'), HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))

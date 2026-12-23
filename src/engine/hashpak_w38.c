@@ -211,3 +211,104 @@ void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource)
     free(newdir.p_rgEntries);
     free(olddir.p_rgEntries);
 }
+
+/* 05A380: HPAK_ResourceForIndex (ecx = index) - the resource of directory entry index (1-based) of <pakname>.hpk;
+ * console commands only */
+int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource)
+{
+    char name[256];
+    w34_hpakheader_t header;
+    w34_hpakdir_t directory;
+    w20_FileHandle_t fp;
+
+    if (cmd_source != 1)
+        return 0;
+    Q_snprintf(name, sizeof name, "%s", pakname);
+    COM_DefaultExtension(name, ".hpk");
+    fp = FS34_Open(name, "rb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return 0;
+    }
+    FS34_Read(&header, sizeof header, fp);
+    if (HPAK_BadStamp_w38(header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", name);
+        FS34_Close(fp);
+        return 0;
+    }
+    if (header.version != 1) {
+        Con_Printf("HPAK_List:  version mismatch\n");
+        FS34_Close(fp);
+        return 0;
+    }
+    FS34_Seek(fp, header.nDirectoryOffset, 0);
+    FS34_Read(&directory.nEntries, 4, fp);
+    if (directory.nEntries < 1 || directory.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", directory.nEntries);
+        FS34_Close(fp);
+        return 0;
+    }
+    directory.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * directory.nEntries);
+    if (index < 1 || index > directory.nEntries) {
+        Con_Printf("ERROR: HPAK bogus directory entry request:  %i\n", index);
+        FS34_Close(fp);
+        return 0;                   /* (the directory leaks) */
+    }
+    FS34_Read(directory.p_rgEntries, sizeof(w34_hpakentry_t) * directory.nEntries, fp);
+    *pResource = directory.p_rgEntries[index - 1].resource;
+    FS34_Close(fp);
+    free(directory.p_rgEntries);
+    return 1;
+}
+
+/* 05A5E0: HPAK_ResourceForHash - the resource with the MD5 hash, from the host queue or <pakname>.hpk's directory */
+int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *pResourceEntry)
+{
+    w34_hpakqueue_t *p;
+    char name[256];
+    w34_hpakheader_t header;
+    w34_hpakdir_t directory;
+    w20_FileHandle_t fp;
+    int bFound;
+
+    for (p = hash_pak_queue; p; p = p->next) {
+        if (Q_stricmp_w38(p->pakname, pakname))
+            continue;
+        if (!HPAK_SameHash_w38(p->resource.rgucMD5_hash, hash))
+            continue;
+        if (pResourceEntry)
+            *pResourceEntry = p->resource;
+        return 1;
+    }
+    Q_snprintf(name, sizeof name, "%s", pakname);
+    COM_DefaultExtension(name, ".hpk");
+    fp = FS34_Open(name, "rb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return 0;
+    }
+    FS34_Read(&header, sizeof header, fp);
+    if (HPAK_BadStamp_w38(header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", name);
+        FS34_Close(fp);
+        return 0;
+    }
+    if (header.version != 1) {
+        Con_Printf("HPAK_List:  version mismatch\n");
+        FS34_Close(fp);
+        return 0;
+    }
+    FS34_Seek(fp, header.nDirectoryOffset, 0);
+    FS34_Read(&directory.nEntries, 4, fp);
+    if (directory.nEntries < 1 || directory.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", directory.nEntries);
+        FS34_Close(fp);
+        return 0;
+    }
+    directory.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * directory.nEntries);
+    FS34_Read(directory.p_rgEntries, sizeof(w34_hpakentry_t) * directory.nEntries, fp);
+    bFound = HPAK_FindResource(&directory, hash, pResourceEntry);
+    FS34_Close(fp);
+    free(directory.p_rgEntries);
+    return bFound;
+}

@@ -37,4 +37,6 @@ int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pRe
 #define W38_HPAK_MAX_ENTRIES 0x8000
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
 void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
+int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource);   /* 05A380 (ecx = index) */
+int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *pResourceEntry);
 #endif
