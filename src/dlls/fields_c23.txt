@@ -776,7 +776,7 @@ virtual CPlayerStats 1 v ResetRound
 virtual CPlayerStats 2 v ResetMatch
 virtual CPlayerStats 3 v OnShot i i i i i
 virtual CPlayerStats 4 v OnKill i b
-virtual CPlayerStats 5 v OnDeath i i b
+virtual CPlayerStats 5 v OnDeath i b b
 virtual CPlayerStats 6 i GetFavouriteWeapon b
 virtual CPlayerStats 7 i GetBestWeapon b
 virtual CPlayerStats 8 i GetKills b

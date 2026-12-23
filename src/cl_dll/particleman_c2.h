@@ -23,7 +23,7 @@ static inline void SetLightFlag(CBaseParticle *p, int flag) { p->m_iRenderFlags 
 static inline void SetCullFlag(CBaseParticle *p, int flag) { p->m_iRenderFlags = (p->m_iRenderFlags & ~(CULL_PVS | CULL_FRUSTUM_POINT | CULL_FRUSTUM_PLANE | CULL_FRUSTUM_SPHERE)) | flag; }
 typedef struct { char name[64]; int needload, type, numframes; } spritemodel_t;      /* the head of model_t */
 #define SPRITE_NUMFRAMES(sprite) (((const spritemodel_t *)(sprite))->numframes)
-#define LoadSprite(name) ((void *)gEngfuncs.GetSpritePointer(gEngfuncs.pfnSPR_Load(name)))
+#define GetSpriteModel(name) ((void *)gEngfuncs.GetSpritePointer(gEngfuncs.pfnSPR_Load(name)))
 /* `new Class`: a block of the particle pool; NULL when it is used up */
 static inline void *NewParticle(int size, void **vtbl)
 {
