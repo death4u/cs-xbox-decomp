@@ -41,6 +41,7 @@ for f in _g.glob(ROOT + '/src/test/sigs_c2*.txt'):
         l = l.split('#')[0].split()
         if len(l) >= 2 and re.fullmatch(r'[0-9A-Fa-f]{5,8}', l[0]): named.setdefault(l[1], int(l[0], 16))
 if os.path.exists(ROOT + '/tools/gen_c2.py'): subprocess.call([sys.executable, ROOT + '/tools/gen_c2.py'])
+NOT_NAMES = {'__attribute__', '__asm__', 'if', 'for', 'while', 'switch', 'return', 'sizeof', 'defined'}
 # function names actually defined in the decompiled C (a header comment alone does not define one)
 defined = set()
 for dp, _, fs in os.walk(ROOT + '/src'):
@@ -55,7 +56,7 @@ for dp, _, fs in os.walk(ROOT + '/src'):
     for f in fs:
         if f.endswith('.c'):
             for m in re.finditer(r'/\*\s*([0-9A-Fa-f]{6}):[^*]*(?:\*(?!/)[^*]*)*\*/\s*\n(?:[^\n{;]*\n){0,2}?[^\n{;(]*?\b(\w+)\s*\(', open(os.path.join(dp, f), errors='replace').read()):
-                if m.group(2) in defined: defname.setdefault(int(m.group(1), 16), m.group(2))
+                if m.group(2) in defined and m.group(2) not in NOT_NAMES: defname.setdefault(int(m.group(1), 16), m.group(2))
 dnames = set(done.values())
 libc = set(open(ROOT + '/port/libc_symbols.txt').read().split()) | set(open(ROOT + '/src/platform/provided.txt').read().split())
 with open(out + '/stubs.c', 'w') as w:
