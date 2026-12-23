@@ -134,7 +134,7 @@ typedef struct {
 } IDemoPlayerVtbl;
 struct IDemoPlayer_s { const IDemoPlayerVtbl *vtbl; };
 int COM_CheckParm(const char *parm) W5O(COM_CheckParm); /* 03F160 (edi = parm) */
-cvar_t *Cvar_FindVar(const char *name);   /* 041F20 */
+cvar_t *Cvar_FindVar(const char *name) W5O(Cvar_FindVar);   /* 041F20 (w8 decompiled it: w5 tests keep the original) */
 void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
 void FS_FPrintf(FileHandle_t f, const char *fmt, ...); /* 0468A0 */
 void Host_ShutdownServer(int crash);      /* 05C9D0 */

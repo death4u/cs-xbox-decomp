@@ -112,3 +112,6 @@ cvar_count = 0x551928;
 cvar_vars = 0x551924;
 g_pfnCvarFindHook = 0x3785E0;
 g_pfnCvarSetHook = 0x378554;
+/* cmd_w8.c */
+cmd_text = 0x748660;
+cmd_functions = 0x5518E4;

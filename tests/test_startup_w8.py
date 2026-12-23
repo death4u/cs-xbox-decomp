@@ -240,6 +240,7 @@ def _addblock(r, u):
     u.mem_write(B, bytes(r.randrange(256) for _ in range(16)))
     return [B, XB + 8 * li if r.random() < 0.9 else OUT]
 CASES.append(dict(orig=0x0C86F0, new='X_AddBlockToListTail', args=_addblock, orig_regs={'esi': 0, 'edi': 1}, out=[(XB, 0x20, 'bytes'), (OUT + 0x100, 0x50, 'bytes'), logout(2)], n=100))
+OWN = {0x0C9220: 'Memory_Init', 0x03B900: 'Cbuf_Init', 0x03C560: 'Cmd_Init'}
 HI_VOID = [0x0C9220, 0x101DE0, 0x05BE30, 0x03B900, 0x03C560, 0x0B6710, 0x03E0D0, 0x05BA60, 0x0662B0, 0x040650, 0x0433B0, 0x06D530, 0x0461F0,
            0x0A2090, 0x05D7B0, 0x04F0C0, 0x0568E0, 0x0B54B0, 0x01C5D0, 0x046E30, 0x0559F0, 0x04F640, 0x101AE0, 0x02BA10, 0x0B6E40, 0x05D710]
 def _hostinit(r, u):
@@ -249,9 +250,11 @@ def _hostinit(r, u):
     wr(u, 0x7812E0, 'i', r.choice([0, 1, 1])); wr(u, 0x37B0EC, 'i', r.choice([0, 1]))
     for i in range(4): wr(u, XB + 8 * i, 'II', 0, 0)
     if r.random() < 0.5: wr(u, OUT + 0x500, 'iiII', 0x77, 0, 0, 0); wr(u, XB + 8, 'II', OUT + 0x500, OUT + 0x500)
-    for a in HI_VOID: st.add(a, [])
+    for a in HI_VOID:
+        if a in OWN: st.own(a, [], OWN[a])
+        else: st.add(a, [])
     PAL = OUT + 0x1000; u.mem_write(PAL, bytes(r.randrange(256) for _ in range(0x300)))
-    st.own(0x0422A0, ['s0'], 'Cvar_RegisterVariable').add(0x041F90, ['s0', 's1$']).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue').add(0x03C760, ['s0$', 's1'])
+    st.own(0x0422A0, ['s0'], 'Cvar_RegisterVariable').add(0x041F90, ['s0', 's1$']).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue').own(0x03C760, ['s0$', 's1'], 'Cmd_AddCommand')
     st.add(0x03F540, ['s0$', 's1', 's2'], eax=0 if r.random() < 0.05 else PAL).add(0x0AC090, ['s0$'])
     st.add(0x0C8EE0, ['eax'], fn=lambda uc, rg, esp: HEAP + (0x10000 if rg['eax'] == 0x9000 else 0))
     st.add(0x074830, ['s0']).own(0x041F20, ['s0$'], 'Cvar_FindVar', eax=r.choice([0, 0x377770]))
@@ -292,7 +295,7 @@ def _register(r, u):
         n = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0] if own else rg['eax']
         p = struct.unpack('<I', uc.mem_read(HEAP, 4))[0]; uc.mem_write(HEAP, struct.pack('<I', p + 0x20)); uc.mem_write(p, b'\x55' * n); return p
     st.add(0x0C8E90, ['eax'], fn=zm, rid=0); st.add(sym('Z_Malloc'), ['s0'], fn=lambda uc, rg, esp: zm(uc, rg, esp, True), rid=0)
-    st.add(0x040790, ['s0$', 's1$']).add(0x03C9D0, ['edi$'], eax=1 if r.random() < 0.1 else 0)
+    st.add(0x040790, ['s0$', 's1$']).own(0x03C9D0, ['edi$'], 'Cmd_Exists', ['s0$'], eax=1 if r.random() < 0.1 else 0)
     if r.random() < 0.05: wr(u, 0x551928, 'I', 0x1000)
     V = CV + 0x1E0; wr(u, V, 'IIifI', s.add(r.choice(NAMES + ['b', 'DEVELOPER', 'new_var', '0first'])), s.add(r.choice(['1', '0.5', 'abc', ''])), 0, 0.0, 0)
     return [V]
@@ -307,3 +310,34 @@ def _setvalue(r, u):
     st.add(0x22CB64, ['s1', 's2$'], fn=snp)
     return [s.add('developer'), f2i(r.choice([1.0, 0.0, -3.0, 0.5, 1e-7, 2.9999999, 123456.78, -0.25, r.uniform(-1000, 1000)]))]
 CASES.append(dict(orig=0x0421F0, new='Cvar_SetValue', args=_setvalue, out=[logout(3)], n=300))
+# ---- cmd_w8.c
+def _cbufinit(r, u):
+    st = W8Stubs(u); st.add(0x22D86A, ['s0'], eax=HEAP); u.mem_write(HEAP, b'\x33' * 0x4010)
+    st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
+    post(lambda u: canon(u, 0x748660))
+    return []
+CASES.append(dict(orig=0x03B900, new='Cbuf_Init', args=_cbufinit, out=[(0x748660, 0x14, 'bytes'), (HEAP, 0x4010, 'bytes'), logout(3)], n=5))
+CMDN = ['exec', 'echo', 'alias', 'wait', 'cmdlist', 'Exec', 'map', 'zz', 'a']
+def cmds(r, u, s):
+    n = r.sample(CMDN, r.randrange(0, 6)); n.sort(key=lambda x: x.lower()); C = OUT + 0x3000
+    for i, nm in enumerate(n): wr(u, C + 0x10 * i, 'IIIi', C + 0x10 * (i + 1) if i + 1 < len(n) else 0, s.add(nm), 0x1000 + i, 0)
+    wr(u, 0x5518E4, 'I', C if n else 0)
+def _cmdexists(r, u):
+    s = Strs(u); cmds(r, u, s); return [s.add(r.choice(CMDN + ['ex', 'exec2', '']))]
+CASES.append(dict(orig=0x03C9D0, new='Cmd_Exists', args=_cmdexists, orig_regs={'edi': 0}, ret='eax', n=200))
+def _addcmd(r, u):
+    s = Strs(u); cmds(r, u, s); st = W8Stubs(u)
+    wr(u, 0x551D7C, 'i', 1 if r.random() < 0.05 else 0)
+    V = OUT + 0x10; wr(u, V, 'II', 0, s.add(r.choice(['', '', 'x'])))
+    st.add(0x0AC090, ['s0$']).own(0x041F20, ['s0$'], 'Cvar_FindVar', eax=r.choice([0, 0, V])).add(0x040790, ['s0$', 's1$'])
+    st.add(0x22D86A, ['s0'], eax=HEAP); u.mem_write(HEAP, b'\x33' * 0x20)
+    st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
+    return [s.add(r.choice(CMDN + ['b', 'map2', '0', 'ZZZ'])), 0x4444]
+CASES.append(dict(orig=0x03C760, new='Cmd_AddCommand', args=_addcmd, out=[(0x5518E4, 4, 'bytes'), (OUT + 0x3000, 0x60, 'bytes'), (HEAP, 0x20, 'bytes'), logout(5)], n=300))
+def _cmdinit(r, u):
+    W8Stubs(u).own(0x03C760, ['s0$', 's1'], 'Cmd_AddCommand'); return []
+CASES.append(dict(orig=0x03C560, new='Cmd_Init', args=_cmdinit, out=[logout(8)], n=2))
+def _meminit(r, u):
+    s = Strs(u); argv(r, u, s, ['-zone', '1024', 'x'])
+    W8Stubs(u).own(0x03C760, ['s0$', 's1'], 'Cmd_AddCommand').add(0x0AC090, ['s0$']); return []
+CASES.append(dict(orig=0x0C9220, new='Memory_Init', args=_meminit, out=[logout(9)], n=50))

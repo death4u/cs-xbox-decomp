@@ -320,4 +320,26 @@ static inline int Q_ftol(xreal x)
 #else
 #define Q_ftol(x) ((int)(x))
 #endif
+
+/* cmd.c */
+typedef struct { const char *buffername; unsigned short flags; byte *data; int maxsize, cursize; } w8_sizebuf_t;
+typedef struct cmd_function_s { struct cmd_function_s *next; const char *name; void (*function)(void); int flags; } cmd_function_t;
+GLOBAL(w8_sizebuf_t, cmd_text);           /* 748660 */
+GLOBAL(cmd_function_t *, cmd_functions);  /* 5518E4 */
+#define cvar_null_string g_pszCvarNull    /* 372174 (named by another agent) */
+GLOBAL(const char *, cvar_null_string);
+void Cmd_StuffCmds_f(void);    /* 03BCD0 */
+void Cmd_Exec_f(void);         /* 03BF60 */
+void Cmd_Echo_f(void);         /* 03C170 */
+void Cmd_Alias_f(void);        /* 03C260 */
+void Cmd_ForwardToServer(void);/* 03CCC0 */
+void Cmd_Wait_f(void);         /* 03B8F0 */
+void Cmd_CmdList_f(void);      /* 03CCD0 */
+void Cache_Flush_f(void);      /* 0C8FF0 */
+void X_MemPrintStats_f(void);  /* 0C8C40 */
+void X_CacheByteSize_f(void);  /* 0C8CA0 */
+void X_CacheItemCount_f(void); /* 0C8D40 */
+void X_ExpensiveChecks_f(void);/* 0C8DC0 */
+void X_AllocLocations_f(void); /* 0C8C70 */
+void X_GpuMemReport_f(void);   /* 0B1710 */
 #endif

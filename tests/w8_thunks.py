@@ -49,6 +49,10 @@ C = [
     ('Con_Init', 0x040650), ('Decal_Init', 0x0433B0), ('NET_Init', 0x06D530), ('DELTA_Init', 0x0461F0), ('SV_Init', 0x0A2090),
     ('Host_Version', 0x05D7B0), ('R_InitTextures', 0x04F0C0), ('COM_LoadFile', 0x03F540), ('GL_Init', 0x0568E0), ('PM_Init', 0x074830),
     ('VGui_Startup', 0x0B54B0), ('ClientDLL_Init', 0x01C5D0), ('GL_Log_f', 0x081140), ('Draw_Init', 0x046E30), ('SCR_Init', 0x0559F0),
+    ('Cmd_StuffCmds_f', 0x03BCD0), ('Cmd_Exec_f', 0x03BF60), ('Cmd_Echo_f', 0x03C170), ('Cmd_Alias_f', 0x03C260),
+    ('Cmd_ForwardToServer', 0x03CCC0), ('Cmd_Wait_f', 0x03B8F0), ('Cmd_CmdList_f', 0x03CCD0), ('Cache_Flush_f', 0x0C8FF0),
+    ('X_MemPrintStats_f', 0x0C8C40), ('X_CacheByteSize_f', 0x0C8CA0), ('X_CacheItemCount_f', 0x0C8D40), ('X_ExpensiveChecks_f', 0x0C8DC0),
+    ('X_AllocLocations_f', 0x0C8C70), ('X_GpuMemReport_f', 0x0B1710),
     ('R_Init', 0x04F640), ('Host_Init_101AE0', 0x101AE0), ('CL_Init', 0x02BA10), ('Host_ClearState_B6E40', 0x0B6E40), ('CheckGore', 0x05D710),
 ]
 if __name__ == '__main__':

@@ -100,3 +100,7 @@ PROVIDE(Cvar_FindVar = 0x41F20);
 PROVIDE(Cvar_SetValue = 0x421F0);
 PROVIDE(Cvar_RegisterVariable = 0x422A0);
 w6o_SV_CheckBottom = 0xA2CD0;   /* w6 tests call the original (cdecl) even though w1 decompiled it */
+/* cdecl originals decompiled by w8: w6 code keeps calling the originals in the test image */
+w6o_Cvar_FindVar = 0x041F20;
+w6o_Cvar_SetValue = 0x0421F0;
+w6o_Cvar_RegisterVariable = 0x0422A0;
