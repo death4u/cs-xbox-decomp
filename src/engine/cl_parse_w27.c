@@ -394,3 +394,91 @@ void CL_WriteMessageHistory(int starting_count, int cmd)
     if (developer.value != 0.0f)
         CL_WriteErrorMessage(&net_message, starting_count, msg_readcount - 1);
 }
+
+/* 030260: CL_ParseServerMessage - dispatches the svc_ messages of a packet (user messages above SVC_LASTMSG) and
+ * counts their bytes */
+void CL_ParseServerMessage(int normal_message)
+{
+    int starting_count = msg_readcount, cmd, start, i, bits;
+    byte *frame;
+    oldcmd_t *old;
+
+    if (cl_shownet.value == 1.0f)
+        Con_Printf("%i ", net_message.cursize);
+    else if (cl_shownet.value == 2.0f)
+        Con_Printf("------------------\n");
+    memset(frame_data, 0, sizeof(frame_data));
+    if (normal_message) {
+        i = cls_incoming_sequence % cl_update_backup;
+        if (cls_state == ca_active) {
+            *(int *)(FRAME(i) + 0x10) = 1;   /* invalid */
+            *(int *)(FRAME(i) + 0x14) = 0;   /* choked */
+        } else
+            CL_ResetFrame(FRAME(i));
+    }
+    for (;;) {
+        if (msg_badread)
+            Host_Error("CL_ParseServerMessage: Bad server message");
+        start = msg_readcount;
+        cmd = MSG_ReadByteInline();
+        if (cmd == -1)
+            break;
+        if (cmd != 1) {   /* svc_nop */
+            old = &oldcmd[currentcmd & (MSG_COUNT - 1)];
+            old->command = cmd;
+            old->starting_offset = start;
+            old->frame_number = host_framecount;
+            currentcmd++;
+        }
+        if (cmd > SVC_LASTMSG) {
+            msg_buckets[63]++;
+            DispatchUserMsg(cmd);
+            frame_data[63] += msg_readcount - start;
+            FRAME_MSGBYTES(FRAME(cl_parsecountmod), FRAME_MSGBYTES_USR) += msg_readcount - start;
+            continue;
+        }
+        if (cl_shownet.value == 2.0f && Q_strlenInline(cl_parsefuncs[cmd].pszname) > 1)
+            Con_Printf("%3i:%s\n", msg_readcount - 1, cl_parsefuncs[cmd].pszname);
+        msg_buckets[cmd]++;
+        if (cmd == 0) {   /* svc_bad */
+            CL_WriteMessageHistory(starting_count, cmd);
+            Host_Error("CL_ParseServerMessage: Illegible server message - %s\n", cl_parsefuncs[0].pszname);
+        } else if (cl_parsefuncs[cmd].pfnParse)
+            cl_parsefuncs[cmd].pfnParse();
+        frame_data[cmd] += msg_readcount - start;
+        frame = FRAME(cl_parsecountmod);
+        switch (cmd) {
+        case 40:   /* svc_packetentities */
+        case 41:   /* svc_deltapacketentities: the player bits counted apart */
+            FRAME_MSGBYTES(frame, FRAME_MSGBYTES_PACKETENTITIES) += msg_readcount - start;
+            bits = cls_playerbits / 8;
+            FRAME_MSGBYTES(FRAME(cl_parsecountmod), FRAME_MSGBYTES_PACKETENTITIES) -= bits;
+            FRAME_MSGBYTES(FRAME(cl_parsecountmod), FRAME_MSGBYTES_PLAYERINFO) += bits;
+            break;
+        case 23:   /* svc_temp_entity */
+            FRAME_MSGBYTES(frame, FRAME_MSGBYTES_TENTITY) += msg_readcount - start;
+            break;
+        case 6:    /* svc_sound */
+            FRAME_MSGBYTES(frame, FRAME_MSGBYTES_SOUND) += msg_readcount - start;
+            break;
+        case 15:   /* svc_clientdata */
+            FRAME_MSGBYTES(frame, FRAME_MSGBYTES_CLIENTDATA) += msg_readcount - start;
+            break;
+        case 3:    /* svc_event */
+        case 21:   /* svc_event_reliable */
+            FRAME_MSGBYTES(frame, FRAME_MSGBYTES_EVENT) += msg_readcount - start;
+            break;
+        }
+    }
+    if (cl_shownet.value == 2.0f && Q_strlenInline("END OF MESSAGE") > 1)
+        Con_Printf("%3i:%s\n", msg_readcount - 1, "END OF MESSAGE");
+    if (cls_state == ca_active)
+        FRAME_MSGBYTES(FRAME(cl_parsecountmod), FRAME_MSGBYTES_TOTAL) += net_message.cursize;
+    CL_AddFrameMessageData();
+    if (!cls_demoplayback) {
+        if (cls_state != ca_active)
+            CL_WriteDemoStartup(starting_count, &net_message);
+        if (cls_demorecording && !cls_demowaiting)
+            CL_WriteDemoMessage(starting_count, &net_message);
+    }
+}

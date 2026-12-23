@@ -146,3 +146,30 @@ CASES += [
     dict(orig=0x0300C0, new='CL_WriteErrorMessage', args=_fresh(errmsg), orig_regs={'ebx': 0}, out=PRINTOUT + TRACEOUT, n=50),
     dict(orig=0x0301B0, new='CL_WriteMessageHistory', args=_fresh(history), out=PRINTOUT + TRACEOUT + [(0x3AED20, 256, 'bytes')], n=200),
 ]
+def consumer(u, addr, k, id, logs=()):
+    """code at addr: msg_readcount += k, then a traced stub"""
+    u.mem_write(addr, b'\x83\x05' + I(0x748404) + bytes([k])); st(u, addr + 7, id, logs=logs)
+def servermsg(r, u):
+    clear_trace(u); patch_printf(u, 0x040790, 0x05BD30)
+    tab = SCRATCH + 0xA000; st(u, tab, 1, logs=('eax',))
+    for c in range(56):
+        if c >= 2 and r.random() < 0.9:
+            a = tab + 0x20 * (c + 1); u.mem_write(0x371CF8 + 12 * c + 8, I(a))
+            u.mem_write(a, b'\x83\x05' + I(0x748404) + bytes([r.choice([0, 1, 3])]) + b'\xb8' + I(100 + c)); jmp(u, a + 12, tab)
+        else: u.mem_write(0x371CF8 + 12 * c + 8, I(0))
+    if 0x02C510 not in w18util._saved: w18util._saved[0x02C510] = bytes(u.mem_read(0x02C510, 12))
+    consumer(u, 0x02C510, r.choice([0, 2]), 2, logs=('eax',))
+    st(u, 0x020B80, 3, logs=('s0', 'ebx')); st(u, 0x020D20, 4, logs=('s0', 'ebx'))
+    u.mem_write(0x371A50 + 0xC, F(r.choice([0.0, 1.0, 2.0, 2.0]))); u.mem_write(0x377DC0 + 0xC, F(0.0))
+    u.mem_write(0x371CF0, I(4)); u.mem_write(0x781320, I(r.randrange(1 << 20))); u.mem_write(0x74A064, I(r.randrange(4)))
+    u.mem_write(0x74A2A0, bytes(r.randrange(256) for _ in range(0x1B60 * 4)))
+    u.mem_write(0x7812E0, I(r.choice([5, 5, 3]))); u.mem_write(0x785628, I(r.randrange(-100, 1000)))
+    u.mem_write(0x785458, I(r.choice([0, 0, 1]))); u.mem_write(0x785454, I(r.choice([0, 1]))); u.mem_write(0x785474, I(r.choice([0, 1])))
+    u.mem_write(0x6CE048, I(r.randrange(1000))); u.mem_write(0x5518B4, I(r.randrange(1000))); u.mem_write(0x7492E0, bytes(r.randrange(256) for _ in range(0x540)))
+    usermsgs(r, u)
+    data = bytes(r.choice([1, 2, 3, 6, 15, 21, 23, 40, 41, r.randrange(2, 56), r.randrange(56, 256), 0 if r.random() < 0.05 else 1]) for _ in range(r.randrange(0, 30)))
+    set_msg(u, data, bitreading=False); u.mem_write(0x748404, I(0))
+    return [r.choice([0, 1])]
+CASES += [
+    dict(orig=0x030260, new='CL_ParseServerMessage', args=_fresh(servermsg), out=PRINTOUT + MSGOUT + TRACEOUT + [(0x74A2A0, 0x1B60 * 4, 'bytes'), (0x7492E0, 0x540, 'bytes'), (0x3AEBA0, 0x180, 'bytes'), (0x5518B4, 4, 'bytes')], n=400),
+]

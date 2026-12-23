@@ -101,4 +101,22 @@ void CL_ResetFrame(byte *frame);
 char *CL_MsgName(int cmd);
 void CL_WriteErrorMessage(sizebuf_t *msg, int starting_count, int current_count);
 void CL_WriteMessageHistory(int starting_count, int cmd);
+/* CL_ParseServerMessage */
+void CL_WriteDemoStartup(int start, sizebuf_t *msg);  /* 020B80 (ebx = msg) */
+void CL_WriteDemoMessage(int start, sizebuf_t *msg);  /* 020D20 (ebx = msg) */
+void DispatchUserMsg(int iMsg);           /* 02C510 (eax = iMsg) */
+extern int host_framecount;               /* 6CE048 */
+extern int cls_demorecording;             /* 785454 */
+/* frame_t's message byte counts (hlsdk frame_t.msgbytes) */
+#define FRAME_MSGBYTES_CLIENTDATA   0x1B48
+#define FRAME_MSGBYTES_PLAYERINFO   0x1B4A
+#define FRAME_MSGBYTES_PACKETENTITIES 0x1B4C
+#define FRAME_MSGBYTES_TENTITY      0x1B4E
+#define FRAME_MSGBYTES_SOUND        0x1B50
+#define FRAME_MSGBYTES_EVENT        0x1B52
+#define FRAME_MSGBYTES_USR          0x1B54
+#define FRAME_MSGBYTES_TOTAL        0x1B58
+#define FRAME_MSGBYTES(f, k) (*(short *)((f) + (k)))
+GLOBAL(cvar_t, cl_shownet);               /* 371A50 */
+void CL_ParseServerMessage(int normal_message);
 #endif

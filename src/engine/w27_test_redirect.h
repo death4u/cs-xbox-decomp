@@ -6,6 +6,7 @@
 #undef CL_ParseDeltaDescription
 #undef CL_ParseMovevars
 #undef CL_ParseServerInfo
+#undef CL_ParseServerMessage
 #undef CL_ParseSoundFade
 #undef CL_ParseStaticSound
 #undef CL_ResetFrame
@@ -28,6 +29,12 @@
 #define DELTA_FreeDescription w27o_DELTA_FreeDescription
 #undef COM_CreatePath
 #define COM_CreatePath w27o_COM_CreatePath
+#undef CL_WriteDemoStartup
+#define CL_WriteDemoStartup w27o_CL_WriteDemoStartup
+#undef CL_WriteDemoMessage
+#define CL_WriteDemoMessage w27o_CL_WriteDemoMessage
+#undef DispatchUserMsg
+#define DispatchUserMsg w27o_DispatchUserMsg
 #undef CL_ClearState
 #define CL_ClearState w27o_CL_ClearState
 #undef CL_FreeEntities

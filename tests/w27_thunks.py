@@ -17,6 +17,9 @@ T = [
     ("COM_CreatePath", 0x03F450, ["edi"], False),
     ("CL_MsgName", 0x030010, ["eax"], False),
     ("CL_WriteErrorMessage", 0x0300C0, ["ebx", "s", "s"], False),
+    ("CL_WriteDemoStartup", 0x020B80, ["s", "ebx"], False),
+    ("CL_WriteDemoMessage", 0x020D20, ["s", "ebx"], False),
+    ("DispatchUserMsg", 0x02C510, ["eax"], False),
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
          'COM_ClearCustomizationList']
