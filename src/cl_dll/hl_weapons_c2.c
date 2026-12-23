@@ -74,7 +74,7 @@ float CWeapon_GetMaxSpeed(CBasePlayerWeapon *self) { return self->m_fMaxSpeed; }
 /* 18D510: CShield_GetMaxSpeed */
 float CShield_GetMaxSpeed(CShieldGun *self) { return self->m_fShieldSpeed; }
 
-/* 18D520: AlertMessage (of the client: print debug messages to the console) */
+/* 18D520: ClientAlertMessage (of the client: print debug messages to the console) */
 void ClientAlertMessage(int atype, const char *szFmt, ...)
 {
     __builtin_va_list argptr;

@@ -54,3 +54,5 @@ XGetLanguage
 XGetGameRegion
 XQueryDriveD
 WideCharToMultiByte
+plat_apply_relocs
+plat_run_static_ctors
