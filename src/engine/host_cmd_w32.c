@@ -311,3 +311,51 @@ void Host_Reconnect_f(void)
     *(byte *)SZ_GetSpace(&cls_netchan_message, 1) = 3;   /* clc_stringcmd */
     MSG_WriteString(&cls_netchan_message, "new");
 }
+
+/* 063290: Host_Changelevel2_f - "changelevel2 <level> [landmark]": single player level transition */
+void Host_Changelevel2_f(void)
+{
+    char level[64], _startspot[64], oldlevel[64];
+    const char *startspot;
+    void *pSaveData;
+    giActive = 4;   /* DLL_TRANS */
+    if (Cmd_Argc() < 2) {
+        Con_Printf("changelevel2 <levelname> : continue game on a new level in the unit\n");
+        return;
+    }
+    if (!sv_active || cls_demoplayback || sv_paused) {
+        Con_Printf("Only the server may changelevel\n");
+        return;
+    }
+    if (svs_maxclients > 1) {
+        Con_Printf("changelevel2 <levelname> : not for use with multiplayer games\n");
+        return;
+    }
+    SCR_BeginLoadingPlaque();
+    S_StopAllSounds(g_553ED8);
+    Q_strncpy_w32(level, Cmd_Argv(1), 63);
+    level[63] = 0;
+    if (Cmd_Argc() != 2) {
+        Q_strncpy_w32(_startspot, Cmd_Argv(2), 63);
+        _startspot[63] = 0;
+        startspot = _startspot[0] ? _startspot : NULL;
+    } else
+        startspot = NULL;
+    Q_strncpy_w32(oldlevel, sv_name, 63);
+    oldlevel[63] = 0;
+    pSaveData = SaveGamestate();
+    SV_ServerShutdown();
+    FS_LogLevelLoadStarted(level);
+    if (!SV_SpawnServer(level, startspot)) {
+        Sys_Error("Host_Changelevel2: Couldn't load map %s\n", level);
+        return;
+    }
+    SaveExit(pSaveData);
+    if (!LoadGamestate(level, 0))
+        SV_LoadEntities();
+    LoadAdjacentEntities(oldlevel, startspot);
+    gGlobalVariables.time = (float)sv_time;
+    sv_paused = 1;
+    sv_loadgame = 1;
+    SV_ActivateServer(0);
+}

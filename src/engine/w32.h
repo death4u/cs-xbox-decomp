@@ -119,6 +119,25 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+/* Q_strncpy (03DB40) as the compiler inlines it: at most count chars; terminated only when there is room left */
+static inline void Q_strncpy_w32(char *dest, const char *src, int count)
+{
+    if (*src) {
+        do {
+            if (count-- == 0)
+                return;
+            *dest++ = *src++;
+        } while (*src);
+        if (count <= 0)
+            return;
+    }
+    *dest = 0;
+}
+void Host_Changelevel2_f(void);                            /* 063290 */
+void *SaveGamestate(void);                                 /* 061680 */
+void SaveExit(void *pSaveData);                            /* 060CE0 (esi = pSaveData) */
+void SV_LoadEntities(void);                                /* 0A0690 */
+void LoadAdjacentEntities(const char *pOldLevel, const char *pLandmarkName);   /* 062C30 */
 void Host_Maps_f(void);                                    /* 060200 */
 void Host_Changelevel_f(void);                             /* 060270 */
 void Host_Restart_f(void);                                 /* 0604E0 */

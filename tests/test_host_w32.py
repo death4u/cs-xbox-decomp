@@ -257,3 +257,16 @@ def _reconnect(r, u):
     return []
 CASES.append(dict(orig=0x060680, new='Host_Reconnect_f', args=_reconnect,
                   out=[(0x7812E0, 4, 'bytes'), (0x784800, 4, 'bytes'), (0x377D00, 4, 'bytes'), (0x781344, 0x14, 'bytes'), (SCRATCH + 0x7000, 0x100, 'bytes'), logout(8)], n=60))
+def _cl2(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x040790)
+    st.add(0x055CB0, []).add(0x106380, ['ebx']).add(0x061680, [], eax=r.choice([0, 0x4444])).add(0x09FEC0, [])
+    fs = SCRATCH + 0x3000; wr(u, fs, 'I', fs + 0x10)
+    for k in range(0x30): wr(u, fs + 0x10 + 4 * k, 'I', fake(16 + k))
+    st.add(fake(16 + 0x98 // 4), ['ecx', 's0$'], retn=4); wr(u, 0x438C28, 'I', fs)
+    st.add(0x09FEF0, ['s0$', 's1$'], eax=r.choice([0, 1, 1])).add(0x0AC090, ['s0$', 's1$']).add(0x060CE0, ['esi'])
+    st.add(0x0625A0, ['ecx$', 's0'], eax=r.choice([0, 1])).add(0x0A0690, []).add(0x062C30, ['s0$', 's1$']).add(0x09FC00, ['s0'])
+    wr(u, 0x5EF7C0, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x785458, 'i', r.choice([0, 0, 0, 1])); wr(u, 0x5EF7C4, 'ii', r.choice([0, 0, 0, 1]), 0)
+    wr(u, 0x636CE8, 'i', r.choice([1, 1, 2])); wr(u, 0x5EF7D0, 'd', r.uniform(0, 1000)); u.mem_write(0x5EF7F0, r.choice([b'\0', b'c1a0\0', b'z' * 70 + b'\0']))
+    argv(u, s, ['changelevel2'] + [r.choice(['c1a1', 'q' * 80, '', 'landmark'])] * r.choice([0, 1, 2, 2, 3]))
+    return []
+CASES.append(dict(orig=0x063290, new='Host_Changelevel2_f', args=_cl2, out=[PBUF_OUT, (0x5EF7A0, 4, 'bytes'), (0x5EF7C4, 8, 'bytes'), (0x63B000, 4, 'bytes'), logout(0x20)], n=150))
