@@ -12,6 +12,10 @@
 #define COM_StripExtension p4o_COM_StripExtension
 #undef Cvar_PrintCvar
 #define Cvar_PrintCvar p4o_Cvar_PrintCvar
+#undef GL_BeginRendering
+#define GL_BeginRendering p4o_GL_BeginRendering
+#undef COM_FileBase
+#define COM_FileBase p4o_COM_FileBase
 #undef Cbuf_Execute
 #define Cbuf_Execute p4o_Cbuf_Execute
 #undef Cmd_Argv
@@ -32,4 +36,6 @@
 #define fopen p4o_fopen
 #undef fclose
 #define fclose p4o_fclose
+#undef R_RenderView
+#define R_RenderView p4o_R_RenderView
 #endif

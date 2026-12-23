@@ -9,3 +9,4 @@ p4o_Con_Printf = 0x040790;
 p4o_fscanf = 0x22DB53;
 p4o_fopen = 0x22D56D;
 p4o_fclose = 0x22D75E;
+p4o_R_RenderView = 0x04EF00;

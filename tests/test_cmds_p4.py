@@ -78,3 +78,14 @@ def _cvl(r, u):
     wr(u, FSV, 'I', FSV + 0x10); wr(u, FSV + 0x10 + 0x2C, 'II', fake(1), fake(2)); wr(u, 0x438C28, 'I', FSV)
     return []
 CASES.append(dict(orig=0x042890, new='Cvar_CvarList_f', args=_cvl, out=[logout(0x40), PBUF_OUT], n=200))
+def _env(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    wr(u, 0x778A70, 'i', r.choice([0, 5])); ents = SCRATCH + 0x50000; wr(u, 0x551890, 'I', ents); wr(u, ents + 0x70C, 'I', r.choice([0, s.add('maps/de_dust.bsp')]))
+    st.add(0x03EED0, ['edi$'], fn=lambda uc, rg, esp: uc.mem_write(rg['ebx'], b'de_dust\0'))
+    st.add(fake(1), ['s0'], retn=4); st.add(fake(2), ['s0'], retn=4); st.add(fake(3), [])
+    wr(u, 0x6A8BEC, 'I', fake(1)); wr(u, 0x6A8A9C, 'I', fake(2)); wr(u, 0x5EF674, 'I', fake(3))
+    st.add(0x056A10, ['esi', 'edx', 'ecx', 's0']); st.add(0x04EF00, [])
+    wr(u, 0x6E7A20, 'iiiiI', 1, 2, 640, 480, 0x1234); wr(u, 0x6E7ACC, 'i', 7); u.mem_write(0x377598, struct.pack('<f', r.choice([256.0, 64.5, 128.0])))
+    u.mem_write(0x6E7A9C, struct.pack('<3f', 5, 6, 7))
+    return []
+CASES.append(dict(orig=0x04F330, new='R_Envmap_f', args=_env, out=[logout(0x40), (0x6E7A20, 20, 'bytes'), (0x6E7ACC, 4, 'bytes'), (0x6E7A9C, 12, 'bytes')], n=20))

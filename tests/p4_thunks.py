@@ -11,9 +11,11 @@ T = [
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),
     ('Cvar_PrintCvar', 0x042700, ['esi', 'edi'], False),
+    ('GL_BeginRendering', 0x056A10, ['esi', 'edx', 'ecx', 's'], False),
+    ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
 ]
 CDECL = {'Cbuf_Execute': 0x03BB50, 'Cmd_Argv': 0x03C5E0, 'Cvar_FindVar': 0x041F20, 'Cvar_DirectSet': 0x041F90,
-         'CacheCopy_CheckDone': 0x0C5E70, 'DirtyDisc_ShowScreen': 0x108470, 'Con_Printf': 0x040790, 'fscanf': 0x22DB53, 'fopen': 0x22D56D, 'fclose': 0x22D75E}
+         'CacheCopy_CheckDone': 0x0C5E70, 'DirtyDisc_ShowScreen': 0x108470, 'Con_Printf': 0x040790, 'fscanf': 0x22DB53, 'fopen': 0x22D56D, 'fclose': 0x22D75E, 'R_RenderView': 0x04EF00}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
