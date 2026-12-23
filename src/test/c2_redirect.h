@@ -93,6 +93,8 @@
 #define VecStr_Ucopy c2o_VecStr_Ucopy
 #define VecStr_Ufill c2o_VecStr_Ufill
 #define VectorNormalize c2o_VectorNormalize
+#define WStr_Compare c2o_WStr_Compare
+#define WStr_Erase c2o_WStr_Erase
 #define WriteFile_xb c2o_WriteFile_xb
 #define XCalculateSignatureBegin c2o_XCalculateSignatureBegin
 #define XCalculateSignatureEnd c2o_XCalculateSignatureEnd

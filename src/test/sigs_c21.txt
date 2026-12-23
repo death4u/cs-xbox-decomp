@@ -1127,3 +1127,61 @@
 018560 MStr_AppendPtr p c edx:p:self ecx:s:text eax:i:length
 0DCC20 UITable_RunCommands v r s:p:self
 0DCD40 UITable_CollectValues p r ecx:p:self s:i:column s:b:all
+0B96A0 Font_GetTextExtent i r s:p:font eax:p:text s:p:width s:p:height s:i:firstLineOnly
+0B9B20 Font_DrawText v r ecx:p:font s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
+0DEBC0 UI_DrawText v r ebx:p:text edi:p:font s:f:x s:f:y s:f:red s:f:green s:f:blue s:f:alpha s:f:scaleX s:f:scaleY s:i:flags s:f:maxWidth
+0CD310 UI_DrawFrame v c eax:v:color s:f:left s:f:top s:f:right s:f:bottom
+0CC1C0 UI_DrawImage v c edi:p:image esi:v:color ecx:p:topLeft s:p:bottomRight
+0CB8B0 UI_NormalizeAngle v c ecx:p:angle
+0CE1C0 UIProfileList_MoveUp v c eax:p:self
+0CE1F0 UIProfileList_MoveDown v c eax:p:self
+0BBA30 WString_ConstructText p c esi:p:self edi:p:text
+0BBA90 WString_Substring p r ecx:p:self eax:p:result s:i:position s:i:count
+0BC6E0 WString_Grow b r eax:p:self edi:i:count s:b:trim
+0BC0C0 WString_AppendChars p r esi:p:self s:i:count s:h:character
+0BC7C0 WString_Reallocate v r s:p:self eax:i:size s:i:oldLength
+0BC370 WStr_Erase p r esi:p:self s:i:position eax:i:count
+0D9C10 WStr_Compare i r ecx:p:self edi:i:position eax:i:count s:p:text s:i:length
+0DA040 WString_ConstructRange v r s:p:self s:p:first s:p:last s:i:unused
+0D97C0 WString_InsertChars p r esi:p:self eax:i:position s:i:count s:h:character
+0D96C0 WString_InsertAt p r eax:p:self s:p:result s:p:where s:h:character
+0D9710 WString_EraseAt p r eax:p:self s:p:result s:p:where
+0D96A0 WString_AssignText p r s:p:self esi:p:text
+0D98D0 WString_Append p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0D9A30 WString_Concat p c esi:p:result ecx:p:first s:p:second
+0D9AD0 WString_ConcatText p c esi:p:result ecx:p:first s:p:second
+019760 Profile_ListNames i c ecx:p:names s:i:max
+0D02A0 UIDialog_ProfileListInput v c edi:p:dialog
+0D0440 UIEditBox_Construct p c eax:p:self
+0D04A0 UIEditBox_InsertChar b r esi:p:self s:h:character
+0D0510 UIEditBox_Backspace b c esi:p:self
+0D07E0 UIDialog_ResetEditBox v c s:p:dialog
+0D0C20 UIDialog_DrawEditBox v c s:p:dialog
+0D0F60 UIKeyboard_Construct p c eax:p:self
+0D1040 UIKeyboard_MoveUp v c eax:p:self
+0D1120 UIKeyboard_MoveDown v c eax:p:self
+0D1200 UIKeyboard_MoveLeft v c eax:p:self
+0D1280 UIKeyboard_MoveRight v c eax:p:self
+0D12F0 UIKeyboard_Press b c ecx:p:self
+0D1310 UIKeyboard_UpdateKeys v c ecx:p:self
+0D17A0 UIKeyboard_SetLowerCase v c eax:p:self
+0D1D50 UIKeyboard_SetUpperCase v c eax:p:self
+0D2300 UIKeyboard_SetSymbols v c eax:p:self
+0D28B0 UIKeyboard_SetAccentsLowerCase v c eax:p:self
+0D2E60 UIKeyboard_SetAccentsUpperCase v c eax:p:self
+0D1370 UIKeyboard_Done b c ecx:p:self
+0D13A0 UIKeyboard_ToggleShift b c ecx:p:self
+0D13D0 UIKeyboard_ToggleCapsLock b c ecx:p:self
+0D1400 UIKeyboard_ShowLetters b c ecx:p:self
+0D14D0 UIKeyboard_ShowSymbols b c ecx:p:self
+0D15A0 UIKeyboard_ShowAccents b c ecx:p:self
+0D1670 UIKeyboard_TypeSpace b c ecx:p:self
+0D16C0 UIKeyboard_TypeKey b c ecx:p:self
+0D1720 UIKeyboard_Backspace b c ecx:p:self
+0D1740 UIKeyboard_CursorLeft b c ecx:p:self
+0D1770 UIKeyboard_CursorRight b c ecx:p:self
+0D36B0 UIDialog_ResetKeyboard v c s:p:dialog
+0D3AC0 UIDialog_DrawKeyboard v c s:p:dialog
+0D40F0 UIDialog_KeyboardInput v c edi:p:dialog
+0D9560 UI_DrawPassCodeBox v c s:b:isNext s:b:isEntered s:f:left s:f:top
+0D9650 UI_DrawPassCode v c
