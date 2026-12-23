@@ -209,3 +209,55 @@ void R_Projectile(float *origin, float *velocity, int modelIndex, int life, int 
     EF(t, TE_RENDERCOLOR + 2, byte) = 255;
     EF(t, TE_HITCALLBACK, void *) = hitcallback;
 }
+
+/* 035100: R_Sprite_Trail - count glowing sprites spread along start..end, thrown along it at speed with random
+ * jitter (amp / 256), living life plus up to 4 seconds */
+void R_Sprite_Trail(int type, float *start, float *end, int modelIndex, int count, float life, float size, float amp,
+                    int renderamt, float speed)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i;
+    float delta[3], dir[3], pos[3];
+    xreal f;
+
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    frames = w37_framecount(mod);
+    delta[0] = end[0] - start[0];
+    delta[1] = end[1] - start[1];
+    delta[2] = end[2] - start[2];
+    dir[0] = delta[0];
+    dir[1] = delta[1];
+    dir[2] = delta[2];
+    VectorNormalize(dir);
+    amp = (float)(amp * (1.0 / 256));
+    for (i = 0; i < count; i++) {
+        f = i ? i / ((xreal)count - 1.0) : (xreal)0.0f;
+        pos[0] = (float)(delta[0] * f + start[0]);
+        pos[1] = (float)(delta[1] * f + start[1]);
+        pos[2] = (float)(delta[2] * f + start[2]);
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        I32(t, TE_FLAGS) |= FTENT_COLLIDEWORLD | FTENT_SPRCYCLE | FTENT_FADEOUT | FTENT_SLOWGRAVITY;
+        F32(t, TE_VEL) = dir[0] * speed;
+        F32(t, TE_VEL + 4) = dir[1] * speed;
+        F32(t, TE_VEL + 8) = dir[2] * speed;
+        F32(t, TE_VEL) = (float)(RandomLong(-127, 128) * (xreal)amp + F32(t, TE_VEL));
+        F32(t, TE_VEL + 4) = (float)(RandomLong(-127, 128) * (xreal)amp + F32(t, TE_VEL + 4));
+        F32(t, TE_VEL + 8) = (float)(RandomLong(-127, 128) * (xreal)amp + F32(t, TE_VEL + 8));
+        F32(t, TE_SCALE) = size;
+        I32(t, TE_RENDERMODE) = kRenderGlow_W37;
+        I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        EF(t, TE_RENDERAMT, byte) = (byte)renderamt;
+        F32(t, TE_DIE) = (float)(w37_randf(0.0f, 4.0f) + life + cl_time);
+        F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+        EF(t, TE_BASERENDERAMT, byte) = (byte)renderamt;
+        EF(t, TE_RENDERCOLOR, byte) = 255;
+        EF(t, TE_RENDERCOLOR + 1, byte) = 255;
+        EF(t, TE_RENDERCOLOR + 2, byte) = 255;
+        F32(t, TE_FRAMEMAX) = (float)frames;
+    }
+}

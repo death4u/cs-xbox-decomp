@@ -54,4 +54,13 @@ GLOBAL(w37_tentallocfn_t, efx_CL_TempEntAllocHigh); /* 371558: CL_TempEntAllocHi
 #define FTENT_COLLIDEKILL 0x4000
 void VectorAngles(const float *forward, float *angles); /* 067910 (ecx, edx) */
 void R_Projectile(float *origin, float *velocity, int modelIndex, int life, int owner, void *hitcallback);
+/* R_Sprite_Trail */
+#define FTENT_COLLIDEWORLD 0x20
+#define FTENT_FADEOUT 0x80
+#define FTENT_SPRCYCLE 0x800
+#define FTENT_SLOWGRAVITY 0x8
+#define kRenderGlow_W37 3
+#define kRenderFxNoDissipation_W37 14
+void R_Sprite_Trail(int type, float *start, float *end, int modelIndex, int count, float life, float size, float amp,
+                    int renderamt, float speed);
 #endif

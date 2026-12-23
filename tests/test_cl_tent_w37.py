@@ -48,3 +48,11 @@ def proj(r, u):
 CASES += [
     dict(orig=0x034F80, new='R_Projectile', args=_fresh(proj), out=OUT + PRINTOUT + [(SCRATCH + 0x100, 0x18, 'bytes')], n=300),
 ]
+def strail(r, u):
+    s = base(r, u, r.choice([2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    a = vec(r); u.mem_write(SCRATCH + 0x100, F(*a)); u.mem_write(SCRATCH + 0x10C, F(*[x + r.choice([0.0, r.uniform(-300, 300)]) for x in a]))
+    return [r.randrange(30), SCRATCH + 0x100, SCRATCH + 0x10C, r.choice([0, 1, 5]), r.choice([0, 1, 2, 5]), f2i(r.uniform(0, 5)), f2i(r.uniform(0, 2)),
+            f2i(r.uniform(0, 300)), r.randrange(-50, 300), f2i(r.uniform(-500, 500))]
+CASES += [
+    dict(orig=0x035100, new='R_Sprite_Trail', args=_fresh(strail), out=OUT, n=300),
+]
