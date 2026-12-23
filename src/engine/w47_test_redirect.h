@@ -41,9 +41,12 @@
 #undef GL_SelectTexture
 #undef R_Explosion
 #undef R_GetAttachmentPoint
+#undef R_GetSpriteAxes
 #undef R_GetSpriteFrame
 #undef R_SpriteColor
 #undef SV_HeadnodeVisible
+#undef w47_fcos
+#undef w47_fsin
 #undef w47_strneq
 #undef Cbuf_AddText
 #define Cbuf_AddText w47o_Cbuf_AddText
@@ -115,6 +118,8 @@
 #define Draw_UpdateConColor w47o_Draw_UpdateConColor
 #undef HPAK_GetDataPointer
 #define HPAK_GetDataPointer w47o_HPAK_GetDataPointer
+#undef AngleVectors
+#define AngleVectors w47o_AngleVectors
 #undef _open
 #define _open w47o__open
 #undef _write

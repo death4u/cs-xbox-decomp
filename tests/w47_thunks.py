@@ -35,7 +35,7 @@ T = [
 C = [
     ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0), ('Cache_Check', 0x0C9080), ('Cache_MakeRoom', 0x0C89E0), ('R_DefaultSprite', 0x037A50), ('RandomLong', 0x07AB40),
     ('Cmd_AddCommand', 0x03C760), ('Cvar_RegisterVariable', 0x0422A0), ('GL_ResetPaletteSlots', 0x0487B0), ('Draw_UpdateConColor', 0x046F40),
-    ('HPAK_GetDataPointer', 0x0590B0),
+    ('HPAK_GetDataPointer', 0x0590B0), ('AngleVectors', 0x067330),
     ('_open', 0x23743F), ('_write', 0x233D08), ('_close', 0x233E34),
 ]
 if __name__ == '__main__':

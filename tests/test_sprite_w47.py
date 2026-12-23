@@ -46,3 +46,15 @@ def _custom(r, u):
     st.add(fake(2), ['s0', 's1'], eax=ret); wr(u, 0x371558, 'I', fake(2))
     return [POS, 0x777, r.choice([0, 1, 5]), 0x12345]
 CASES.append(dict(orig=0x03B8A0, new='CL_TentEntAllocCustom', args=_custom, ret='eax', out=[(SCRATCH + 0x5A00, 0x40, 'bytes'), logout(2)], n=60))
+AX = SCRATCH + 0x5C00
+def _axes(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x0AC090)
+    u.mem_write(ENT, b'\0' * 0x74C)
+    wr(u, ENT + 0x6CC, 'fff', r.uniform(-90, 90), r.uniform(-180, 180), r.choice([0.0, 0.0, 30.0, -45.5]))
+    cur = SCRATCH + 0x7000; u.mem_write(cur, b'\0' * 0x74C); wr(u, cur + 0x6D4, 'f', r.uniform(-180, 180)); wr(u, 0x6E7FA4, 'I', cur)
+    def vec(): return [r.uniform(-1, 1) for _ in range(3)]
+    wr(u, 0x6E8890, 'fff', *(r.choice([vec(), [0.0, 0.0, 1.0], [0.01, 0.0, -0.99999]]))); wr(u, 0x6E7AC0, 'fff', *vec()); wr(u, 0x6E7FE0, 'fff', *vec())
+    wr(u, 0x6E8000, 'fff', *r.choice([[r.uniform(-500, 500) for _ in range(3)], [0.0, 0.0, -100.0]]))
+    u.mem_write(AX, b'\xEE' * 36)
+    return [ENT, r.choice([0, 1, 2, 2, 3, 4, 5, -1]), AX, AX + 12, AX + 24]
+CASES.append(dict(orig=0x03B3F0, new='R_GetSpriteAxes', args=_axes, orig_regs={'ecx': 0, 'edi': 2, 'edx': 3, 'esi': 4}, out=[(AX, 36, 'bytes'), PBUF_OUT], n=300))

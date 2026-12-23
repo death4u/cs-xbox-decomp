@@ -181,4 +181,10 @@ GLOBAL(int, mtexenabled);                   /* 377630 */
 GLOBAL(float, draw_msg_sscale);             /* 741EC0, 741ED8: the message font's texture scales (only read) */
 GLOBAL(float, draw_msg_tscale);
 GLOBAL(int, draw_msg_texture);              /* 742FA8 (only read) */
+
+GLOBAL(vec3_t, vright);                     /* 6E7AC0 */
+GLOBAL(vec3_t, modelorg);                   /* 6E8000 */
+GLOBAL(byte *, r_currententity);            /* 6E7FA4 (cl_entity_t *) */
+#define W47_ENT_ANGLES 0x6CC
+void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
 #endif
