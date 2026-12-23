@@ -27,3 +27,4 @@ w24o_CL_BatchUploadRequest = 0x02D580;
 w24o_strstr = 0x22BE70;
 w24o_malloc = 0x22D86A;
 msg_bitstringbuf = 0x425BF8;
+w24o_Cache_Check = 0x0C9080;

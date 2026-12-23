@@ -122,3 +122,22 @@ def reslist(r, u):
 CASES += [
     dict(orig=0x02DC00, new='CL_ParseResourceList', args=_fresh(reslist), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(0x749DCC, 0x88, 'bytes'), (0x425BF8, 0x100, 'bytes')], n=400),
 ]
+def remcust(r, u):
+    clear_trace(u)
+    w18util.stub(u, 0x22C609, 1, logs=('s0',)); w18util.stub(u, 0x053160, 2, logs=('esi',)); w18util.stub(u, 0x0C9020, 3, logs=('eax',))
+    w18util.stub(u, 0x0C9080, 4, logs=('s0',), rets=[r.choice([0, 1]) for _ in range(20)])
+    u.mem_write(0x7812E0, I(r.choice([5, 3])))
+    pl = r.randrange(17); head = 0x779384 + 0x24C * pl
+    n = r.randrange(0, 5); nodes = [RES + 0xB0 * i for i in range(n)]
+    chain = [head] + nodes
+    for i, a in enumerate(chain):
+        if i: u.mem_write(a, I(r.choice([0, 1, 1]))); u.mem_write(a + 0x44, I(r.choice([3, 3, 0])))
+        if i: u.mem_write(a + 0x98, I(r.choice([0, RES + 0x800 + 0x40 * i]), r.choice([0, 0x5550 + i])))
+        u.mem_write(a + 0xA0, I(chain[i + 1] if i + 1 < len(chain) else 0))
+        wad = RES + 0x800 + 0x40 * i; u.mem_write(wad, I(0x6660 + i, RES + 0x1000, r.randrange(0, 4), 0, 0x7770 + i))
+    rem = r.choice(nodes + [0x1234]) if nodes else 0x1234
+    if r.random() < 0.2 and n >= 2: u.mem_write(nodes[-1] + 0xA0, I(nodes[0])) if False else None
+    return [pl, rem]
+CASES += [
+    dict(orig=0x02DEA0, new='CL_RemoveCustomization', args=_fresh(remcust), out=TRACEOUT + [(RES, 0xB0 * 5, 'bytes'), (0x779384, 0x24C * 17, 'bytes')], n=300),
+]

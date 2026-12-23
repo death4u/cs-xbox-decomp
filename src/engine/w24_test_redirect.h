@@ -4,6 +4,7 @@
 #undef CL_ParseConsistencyInfo
 #undef CL_ParseResourceList
 #undef CL_RegisterResources
+#undef CL_RemoveCustomization
 #undef CL_SendConsistencyInfo
 #undef CL_StartResourceDownloading
 #undef MSG_WriteBits
@@ -30,6 +31,10 @@
 #define Mod_FindName w24o_Mod_FindName
 #undef COM_UnMunge
 #define COM_UnMunge w24o_COM_UnMunge
+#undef R_DecalRemoveAll
+#define R_DecalRemoveAll w24o_R_DecalRemoveAll
+#undef Cache_Free
+#define Cache_Free w24o_Cache_Free
 #undef SZ_GetSpace
 #define SZ_GetSpace w24o_SZ_GetSpace
 #undef Host_Error
@@ -60,4 +65,6 @@
 #define strstr w24o_strstr
 #undef malloc
 #define malloc w24o_malloc
+#undef Cache_Check
+#define Cache_Check w24o_Cache_Check
 #endif

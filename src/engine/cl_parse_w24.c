@@ -287,3 +287,40 @@ void CL_ParseResourceList(void)
     MSG_EndBitReadingInline(&net_message);
     CL_StartResourceDownloading(0);
 }
+
+/* 02DEA0: CL_RemoveCustomization - unlinks and frees one of a player's customizations (a logo: its decals and its
+ * wad cache too) */
+void CL_RemoveCustomization(int nPlayerNum, customization_t *pRemove)
+{
+    customization_t *pList = CL_PLAYERCUSTOM(nPlayerNum), *pNext;
+    w24_cachewad_t *pWad;
+    int i;
+
+    while (pList->pNext) {
+        if (pList->pNext != pRemove) {
+            pList = pList->pNext;
+            continue;
+        }
+        pNext = pRemove->pNext;
+        if (pRemove->bInUse) {
+            if (pRemove->pBuffer)
+                free(pRemove->pBuffer);
+            if (pRemove->bInUse && pRemove->pInfo) {
+                if (pRemove->resource.type == 3) {   /* t_decal */
+                    if (cls_state == ca_active)
+                        R_DecalRemoveAll(~nPlayerNum);
+                    pWad = pRemove->pInfo;
+                    free(pWad->lumps);
+                    for (i = 0; i < pWad->cacheCount; i++)
+                        if (Cache_Check(&pWad->cache[i].cache))
+                            Cache_Free(&pWad->cache[i].cache);
+                    free(pWad->name);
+                    free(pWad->cache);
+                }
+                free(pRemove->pInfo);
+            }
+        }
+        free(pRemove);
+        pList->pNext = pNext;
+    }
+}

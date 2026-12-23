@@ -110,4 +110,13 @@ static inline char *MSG_ReadBitStringInline(void)
     return msg_bitstringbuf;
 }
 void CL_ParseResourceList(void);
+/* CL_RemoveCustomization: a decal customization's pInfo is a wad cache (model_w10.h's cachewad_t) */
+typedef struct { void *data; } w24_cache_user_t;
+typedef struct { char name[64]; w24_cache_user_t cache; } w24_cachepic_t;   /* 0x44 */
+typedef struct { char *name; w24_cachepic_t *cache; int cacheCount, cacheMax; void *lumps; } w24_cachewad_t;
+void R_DecalRemoveAll(int textureIndex);  /* 053160 (esi = textureIndex) */
+void *Cache_Check(w24_cache_user_t *c);   /* 0C9080 */
+void Cache_Free(w24_cache_user_t *c);     /* 0C9020 (eax = c) */
+#define CL_PLAYERCUSTOM(n) ((customization_t *)(cl_players + PLAYERINFO_SIZE * (n)))
+void CL_RemoveCustomization(int nPlayerNum, customization_t *pRemove);
 #endif
