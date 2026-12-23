@@ -1,0 +1,95 @@
+/* w20.h - start-up, part 3 (agent w20): Host_Init's remaining callees (Host_Version, SV_SetMaxclients,
+ * DELTA_AddDefinition, BuildGammaTable, Decal_Init, SV_Init ...), the rest of cmd.c / cvar.c / common.c
+ * (MSG_* bit/byte readers and writers, Q_* helpers) and RunEngine's cache / movie / language callees.
+ * Builds on w8's start-up header and w14's subsystem header. */
+#ifndef W20_H
+#define W20_H
+#include "w14.h"
+#include "w20_test_redirect.h"   /* after w8/w14: undoes their redirects of the functions w20 defines */
+
+/* callees, declared again after the test redirect (which may have renamed them) */
+char *COM_Parse(char *data);                               /* 03EF80 (eax = data) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
+int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
+int COM_CheckParm(const char *parm);                       /* 03F160 (edi = parm) */
+void X_AddBlockToListTail(xblock_t *block, xblocklist_t *list); /* 0C86F0 (esi = block, edi = list) */
+void Cvar_SetValue(const char *name, float value);         /* 0421F0 */
+void Con_Printf(const char *fmt, ...);                     /* 040790 */
+void Con_DPrintf(const char *fmt, ...);                    /* 1141E0 */
+
+/* the engine's IFileSystem as w20's code calls it (thiscall methods; slots w8's/w4's views leave out) */
+typedef struct w20_IFileSystem w20_IFileSystem;
+typedef void *w20_FileHandle_t;
+typedef struct {
+    void *pad0[11];
+    w20_FileHandle_t (W8_THISCALL *Open)(w20_IFileSystem *fs, const char *name, const char *mode, const char *pathID); /* +2C */
+    void (W8_THISCALL *Close)(w20_IFileSystem *fs, w20_FileHandle_t f);                          /* +30 */
+    void (W8_THISCALL *Seek)(w20_IFileSystem *fs, w20_FileHandle_t f, int pos, int type);        /* +34 */
+    unsigned int (W8_THISCALL *Tell)(w20_IFileSystem *fs, w20_FileHandle_t f);                   /* +38 */
+    void *pad1[6];
+    int (W8_THISCALL *Read)(w20_IFileSystem *fs, void *out, int size, w20_FileHandle_t f);       /* +54 */
+    void *pad2[28];
+    void (W8_THISCALL *GetInterfaceVersion)(w20_IFileSystem *fs, char *p, int maxlen);           /* +C8 */
+} w20_IFileSystemVtbl;
+struct w20_IFileSystem { const w20_IFileSystemVtbl *vtbl; };
+#define W20_FS ((w20_IFileSystem *)g_pFileSystem)
+#define FS20(m, ...) W20_FS->vtbl->m(W20_FS, __VA_ARGS__)
+
+void *memcpy(void *d, const void *s, w8_size_t n);
+double pow(double x, double y);
+/* pow with the arguments as the original passes them to _CIpow (22EC8C): unrounded x87 values */
+#if defined(DECOMP_TEST) && defined(XREAL_X87)
+static __attribute__((noinline, unused)) xreal pow_x87(xreal x, xreal y)
+{
+    xreal r;
+    __asm__ volatile("call *%3" : "=t"(r) : "0"(y), "u"(x), "r"(0x22EC8C) : "st(1)", "ecx", "edx", "cc", "memory");
+    return r;
+}
+#else
+#define pow_x87(x, y) pow((x), (y))
+#endif
+static inline int Q_strcasecmp_w20(const char *s1, const char *s2)   /* Q_strncasecmp(s1, s2, 99999), inlined */
+{
+    int n = 99999, c1, c2;
+    for (;;) {
+        c1 = *s1++; c2 = *s2++; n--;
+        if (c1 != c2) {
+            if (c1 >= 'a' && c1 <= 'z') c1 -= 'a' - 'A';
+            if (c2 >= 'a' && c2 <= 'z') c2 -= 'a' - 'A';
+            if (c1 != c2) return -1;
+        }
+        if (!c1 || !n) return 0;
+    }
+}
+
+/* ---- host_w20.c: Host_Init's callees */
+char *X_StrDup(const char *s);                             /* 0C91D0 (eax = s): NULL for NULL or "" */
+typedef struct delta_definition_list_s {
+    struct delta_definition_list_s *next;
+    char *ptypename;
+    int numelements;
+    void *pdefinition;
+} delta_definition_list_t;
+GLOBAL(delta_definition_list_t *, g_defs);                 /* 55193C */
+void DELTA_AddDefinition(const char *name, void *pdef, int numelements); /* 0456A0 */
+GLOBAL(byte, texgammatable[256]);                          /* 5E6340 */
+GLOBAL(int, lineargammatable[1024]);                       /* 5E4340 */
+GLOBAL(int, screengammatable[1024]);                       /* 5E5340 */
+GLOBAL(int, lineartoscreen[1024]);                         /* 5E3320 */
+GLOBAL(int, sv_active);                                    /* 5EF7C0 */
+GLOBAL(int, svs_maxclients);                               /* 636CE8 */
+GLOBAL(int, svs_maxclientslimit);                          /* 636CEC */
+GLOBAL(byte *, svs_clients);                               /* 636CE4 (client_t, 0x5010 bytes each) */
+GLOBAL(int, SV_UPDATE_BACKUP);                             /* 379970 */
+GLOBAL(int, SV_UPDATE_MASK);                               /* 379974 */
+#define W20_CLIENT_SIZE 0x5010
+#define W20_CLIENT_FRAMES 0x3598                           /* client_t.frames */
+#define W20_FRAME_SIZE 0x828                               /* client_frame_t */
+void BuildGammaTable(float gamma);                         /* 0B56A0 */
+void SV_ClearFrames(void *pframes);                        /* 0956E0 */
+void SV_AllocClientFrames(void);                           /* 0951E0 */
+void SV_SetMaxclients(void);                               /* 0A1960 */
+GLOBAL(char, gpszVersionString[32]);                       /* 7481C0 */
+int build_number(void);                                    /* 01BDE0 */
+void Host_Version(void);                                   /* 05D7B0 */
+#endif

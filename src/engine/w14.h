@@ -22,7 +22,8 @@ xreal Q_atof(const char *str);                             /* 03DD30 (ecx = str)
 char *COM_Parse(char *data);                               /* 03EF80 (eax = data) */
 char *va(const char *fmt, ...);                            /* 03F300 */
 void SZ_Print(w8_sizebuf_t *buf, const char *data);        /* 03ED90 (ecx = buf, edi = data) */
-GLOBAL(char, com_token[1024]);                             /* 747DC0 */
+#define com_token eng_com_token                            /* (w20) the engine's com_token: plain com_token is the game DLL's (537B40) */
+GLOBAL(char, eng_com_token[1024]);                         /* 747DC0 */
 
 /* cvar.c */
 void Cvar_Set(const char *name, const char *value);        /* 0421D0 (eax = name) */
