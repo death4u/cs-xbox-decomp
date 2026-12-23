@@ -11,3 +11,12 @@ void w15_sendpacket_c(int sock, const unsigned char *data, unsigned ret, int len
     put32('S'); put32(sock); put32(len); put(data, len > 0 && len < 0x1000 ? len : 0);
     put32(a0); put32(a1); put32(a2); put32(a3); put32(a4);
 }
+/* cl_funcs.pConnectionlessPacket (7D6D1C): logs its arguments, fills the response from 0x0C0AF000 (size at
+ * 0x0C0AF800, return value at 0x0C0AF804) */
+int w15_connectionless(const void *from, const char *args, unsigned char *resp, int *size)
+{
+    put32('C'); put32((unsigned)from); while (*args) put(args++, 1); put32(*size);
+    *size = *(int *)0x0C0AF800;
+    for (int i = 0; i < 64; i++) resp[i] = ((unsigned char *)0x0C0AF000)[i];
+    return *(int *)0x0C0AF804;
+}

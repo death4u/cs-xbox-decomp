@@ -69,6 +69,11 @@ void ClearHookedState(void *p);           /* 0B6ED0 (ebx = p): calls the hook at
 void Netchan_Setup(void *chan, int sock, netadr_t adr, int player_slot, void *connection_status, int (*pfnGetFragmentSize)(void *));
 void NET_ClearLagData(void *list);
 void CL_ParseConnectionAccepted(void);
+extern int sv_active;                     /* 5EF7C0 */
+extern int svs_maxclients;                /* 636CE8 */
+typedef int (*pfnConnectionlessPacket_t)(const netadr_t *net_from, const char *args, char *response_buffer, int *response_buffer_size);
+GLOBAL(pfnConnectionlessPacket_t, cl_funcs_pConnectionlessPacket); /* 7D6D1C */
+int CL_ClientDllConnectionless(const char *args);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

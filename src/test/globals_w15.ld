@@ -13,3 +13,4 @@ cls_connect_time = 0x7847C0;
 cl_771220 = 0x771220;
 g_37A5B8 = 0x37A5B8;
 g_hookedState = 0x5E13A0;
+cl_funcs_pConnectionlessPacket = 0x7D6D1C;

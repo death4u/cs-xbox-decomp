@@ -68,3 +68,15 @@ def accepted(r, u):
 CASES += [
     dict(orig=0x0272D0, new='CL_ParseConnectionAccepted', args=accepted, out=PRINTOUT + [(0x7847C0, 0x40, 'bytes'), (0x7812E0, 4, 'bytes'), (0x781344, 20, 'bytes'), (SCRATCH + 0x6000, 80, 'bytes'), (0x785248, 12, 'bytes'), (0x784800, 4, 'bytes'), (0x74A05C, 4, 'bytes'), (0x771220, 4, 'bytes'), (0x37A5B8, 4, 'bytes')], n=300),
 ]
+ARGS = SCRATCH + 0x5000
+def cdllconn(r, u):
+    u.mem_write(0x5EF7C0, I(r.choice([0, 1, 1]))); u.mem_write(0x636CE8, I(r.choice([1, 2, 32])))
+    u.mem_write(0x7D6D1C, I(r.choice([0, sym('w15_connectionless'), sym('w15_connectionless')])))
+    u.mem_write(0x0C0AF000, bytes(r.randrange(256) for _ in range(64)))
+    u.mem_write(0x0C0AF800, I(r.choice([0, 1, 10, 0x7FC, 0x7FD, -1, r.randrange(64)]), r.randrange(-5, 5)))
+    u.mem_write(ARGS, b'hello there\0')
+    clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    return [ARGS]
+CASES += [
+    dict(orig=0x0275C0, new='CL_ClientDllConnectionless', args=cdllconn, ret='eax', out=LOGOUT, n=200),
+]

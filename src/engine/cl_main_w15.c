@@ -154,3 +154,25 @@ void CL_ParseConnectionAccepted(void)
     cl_771220 = -1;
     cls_demoplayframe = -1;
 }
+
+/* 0275C0: CL_ClientDllConnectionless - an unknown connectionless packet goes to the client dll (only while a
+ * multiplayer server runs here); its response, if any, is sent back as a connectionless packet */
+int CL_ClientDllConnectionless(const char *args)
+{
+    char buf[2048];
+    int size, ret;
+
+    if (!sv_active || svs_maxclients == 1)
+        return 0;
+    Q_memset(buf, 0, sizeof(buf));
+    size = sizeof(buf) - 4;
+    if (cl_funcs_pConnectionlessPacket) {
+        ret = cl_funcs_pConnectionlessPacket(&net_from, args, buf + 4, &size);
+        if (!size || size > (int)sizeof(buf) - 4)
+            return ret;
+    } else
+        ret = 0;                          /* (sends the whole empty buffer) */
+    *(int *)buf = -1;
+    NET_SendPacket(NS_CLIENT, size + 4, buf, net_from);
+    return ret;
+}
