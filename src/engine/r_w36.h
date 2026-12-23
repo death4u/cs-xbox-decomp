@@ -62,6 +62,20 @@ const wchar16 *UI_LocalizeText(const char *text);   /* 0BA690 (second chat) */
 wchar16 *wcscpy(wchar16 *to, const wchar16 *from);  /* 22D3B4 (CRT, 16-bit) */
 int wcscmp(const wchar16 *a, const wchar16 *b);     /* 22D382 (CRT, 16-bit) */
 char *strncpy(char *d, const char *s, unsigned n);
+int swprintf(wchar16 *buf, const wchar16 *fmt, ...);   /* 22D313 (CRT, 16-bit) */
+GLOBAL(float, scr_printspeed_value);        /* 3776B4: scr_printspeed.value */
+GLOBAL(int, cl_intermission);               /* 74A27C */
+GLOBAL(wchar16, scr_centerline[81]);        /* 43DF20: the line being drawn */
+GLOBAL(unsigned char, g_bFontsLoaded);      /* 552049 */
+GLOBAL(byte, g_FontMap[]);                  /* 553920: font number -> font (second chat) */
+float XFont_DrawText(const wchar16 *text, int flags, float x, float y, int r, int g, int b, int a, int width, int bShadow);
+                                                    /* 0BCBC0 (edi = text, ebx = flags) */
+void LoadFonts(void);                               /* 0BC900 */
+void **FontMap_Index(void *map, const int *key);    /* 0BCD60 (ecx = map, eax = key) */
+int Font_GetTextExtent(void *font, const wchar16 *text, float *width, float *height, int firstLineOnly);
+                                                    /* 0B96A0 (eax = text; callee pops) */
+float XFont_TextWidth(int font, const wchar16 *text);   /* 0BCB40 (eax = font) */
+void XFont_SetScale(int font, float scale);         /* 0BCD00 (eax = font) */
 
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
 void *memcpy(void *d, const void *s, unsigned n);
@@ -74,6 +88,10 @@ void GL_SubdivideSurface(msurface_t *fa);
 void SCR_CenterPrint(const char *str);
 void UI_SetRadioText(const char *name, const char *text);
 void UI_SetChatText(const char *name, const char *text);
+void SCR_DrawCenterLines(const wchar16 *str, int x, int y, int r, int g, int b, int a);
+void SCR_DrawCenterString(void);
+void SCR_DrawRadioText(void);
+void SCR_DrawChatText(void);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);

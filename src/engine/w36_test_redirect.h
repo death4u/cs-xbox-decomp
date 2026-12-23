@@ -2,12 +2,26 @@
 #ifdef DECOMP_TEST
 #undef UI_Localize
 #define UI_Localize w36o_UI_Localize
+#undef XFont_DrawText
+#define XFont_DrawText w36o_XFont_DrawText
+#undef FontMap_Index
+#define FontMap_Index w36o_FontMap_Index
+#undef Font_GetTextExtent
+#define Font_GetTextExtent w36o_Font_GetTextExtent
+#undef XFont_TextWidth
+#define XFont_TextWidth w36o_XFont_TextWidth
+#undef XFont_SetScale
+#define XFont_SetScale w36o_XFont_SetScale
 #undef GetTickCount
 #define GetTickCount w36o_GetTickCount
 #undef AllocGLPoly
 #define AllocGLPoly w36o_AllocGLPoly
 #undef UI_LocalizeText
 #define UI_LocalizeText w36o_UI_LocalizeText
+#undef LoadFonts
+#define LoadFonts w36o_LoadFonts
+#undef swprintf
+#define swprintf w36o_swprintf
 #ifndef W36_DEFINES_R_DecalClipInside
 #undef R_DecalClipInside
 #define R_DecalClipInside w36o_R_DecalClipInside
@@ -47,5 +61,9 @@
 #ifndef W36_DEFINES_SubdividePolygon
 #undef SubdividePolygon
 #define SubdividePolygon w36o_SubdividePolygon
+#endif
+#ifndef W36_DEFINES_SCR_DrawCenterLines
+#undef SCR_DrawCenterLines
+#define SCR_DrawCenterLines w36o_SCR_DrawCenterLines
 #endif
 #endif

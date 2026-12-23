@@ -19,11 +19,17 @@ T = [
     ('R_DecalMPoly', 0x054C80, ['ecx', 's', 's', 's'], False),
     ('BoundPoly', 0x056CD0, ['eax', 's', 'edx', 'esi'], False),
     ('UI_Localize', 0x0BB6A0, ['ebx'], False),
+    ('XFont_DrawText', 0x0BCBC0, ['edi', 'ebx', 's', 's', 's', 's', 's', 's', 's', 's'], False),
+    ('FontMap_Index', 0x0BCD60, ['ecx', 'eax'], False),
+    ('Font_GetTextExtent', 0x0B96A0, ['s', 'eax', 's', 's', 's'], True),
+    ('XFont_TextWidth', 0x0BCB40, ['eax', 's'], False),
+    ('XFont_SetScale', 0x0BCD00, ['eax', 's'], False),
+    ('SCR_DrawCenterLines', 0x0552B0, ['eax', 's', 's', 's', 's', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w36.ld as w36o_NAME)
-CDECL = ['GetTickCount', 'AllocGLPoly', 'UI_LocalizeText']
+CDECL = ['GetTickCount', 'AllocGLPoly', 'UI_LocalizeText', 'LoadFonts', 'swprintf']
 FORCE = ['R_DecalClipInside', 'R_DecalClipIntersect', 'R_DecalClipEdge', 'R_DecalVertsLight', 'R_DecalVertsClip', 'R_DecalVertsNoclip',
-         'R_DecalPoly', 'R_DecalMPoly', 'BoundPoly', 'SubdividePolygon']
+         'R_DecalPoly', 'R_DecalMPoly', 'BoundPoly', 'SubdividePolygon', 'SCR_DrawCenterLines']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w36.c', 'w') as f:

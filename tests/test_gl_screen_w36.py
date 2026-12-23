@@ -27,3 +27,47 @@ def _ui(r, u):
 UOUT = [(0x6CE300, 0x200, 'bytes'), (0x551CCC, 8, 'bytes'), logout(4)]
 CASES += [dict(orig=0x055230, new='UI_SetRadioText', args=_ui, orig_regs={'ebx': 0}, out=UOUT, n=100),
           dict(orig=0x055270, new='UI_SetChatText', args=_ui, orig_regs={'ebx': 0}, out=UOUT, n=100)]
+FONT = SCRATCH + 0x3000; FPTR = SCRATCH + 0x3100; LS = SCRATCH + 0x2000; WLOG = SCRATCH + 0x5000
+def wlog(get):
+    # appends the wide string an argument points at (to its terminator) to WLOG
+    def f(uc, regs, esp):
+        a = get(uc, regs, esp); w = b''
+        while a:
+            c = bytes(uc.mem_read(a + len(w), 2))
+            if c == b'\0\0' or len(w) > 400: break
+            w += c
+        n = struct.unpack('<I', uc.mem_read(WLOG, 4))[0]; uc.mem_write(WLOG + 4 + n, w + b'\xFF\xFF'); wr(uc, WLOG, 'I', n + len(w) + 2)
+    return f
+def arg(k): return lambda uc, regs, esp: struct.unpack('<I', uc.mem_read(esp + 4 + 4 * k, 4))[0]
+def fonts(r, u, s):
+    s.add(0x0BCBC0, ['ebx', 's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7'], st0=1.0, fn=wlog(lambda uc, regs, esp: regs['edi']))
+    s.add(0x0BC900, []); s.add(0x0BCD60, ['ecx', 'eax*4'], eax=FPTR); wr(u, FPTR, 'I', FONT)
+    h = r.choice([20.0, 13.5, 7.25])
+    def ext(uc, regs, esp): wr(uc, struct.unpack('<I', uc.mem_read(esp + 12, 4))[0], 'f', h); return 1
+    s.add(0x0B96A0, ['s0', 's3'], retn=16, fn=lambda uc, regs, esp: (wlog(lambda uc, regs, esp: regs['eax'])(uc, regs, esp), ext(uc, regs, esp))[1])
+    s.add(0x0BCB40, ['eax'], fn=wlog(arg(0)), st0=r.choice([100.0, 543.5, 544.0, 600.25, 496.0, 497.5]))
+    s.add(0x0BCD00, ['eax', 's0'])
+    wr(u, 0x552049, 'B', r.choice([0, 1])); wr(u, 0x74A290, 'd', rf(r, 10, 5000))
+def lines(r, u, a):
+    t = ''.join(r.choice(['ab', 'c', '\n', '\n\n', 'x' * 30, 'Hello there ']) for _ in range(r.randrange(1, 12)))
+    wstr(u, a, t)
+def _lines(r, u):
+    s = Stubs(u); fonts(r, u, s); lines(r, u, LS)
+    wr(u, 0x74A27C, 'i', r.choice([0, 1])); wr(u, 0x6CE28C, 'f', rf(r, 0, 5000)); wr(u, 0x3776B4, 'f', r.choice([8.0, 100.0]))
+    t = struct.unpack('<f', u.mem_read(0x6CE28C, 4))[0]; wr(u, 0x74A290, 'd', t + r.choice([0.0, 0.5, 2.0, 30.0]))
+    return [LS, r.randrange(0, 400), r.randrange(0, 300), 1, 2, 3, r.randrange(256)]
+COUT = [(0x43DF20, 162, 'bytes'), logout(0x40), (WLOG, 0x800, 'bytes')]
+def _center(r, u):
+    s = Stubs(u); fonts(r, u, s); lines(r, u, LS); lines(r, u, LS + 0x400)
+    wr(u, 0x551CC4, 'II', r.choice([0, LS]), r.choice([0, LS + 0x400])); wr(u, 0x6CE280, 'f', r.choice([0.0, -1.0, 0.5, 1.5, 3.0]))
+    wr(u, 0x74A27C, 'i', 0)
+    return []
+def _radio(r, u):
+    s = Stubs(u); fonts(r, u, s); strs(r, u); wstr(u, 0x6CE3E0, 'Bob'); wstr(u, 0x6CE460, 'Fire in the hole'); wstr(u, 0x6CE420, 'Alice')
+    wstr(u, 0x6CE300, r.choice(['hi', 'x' * 100])); t = rf(r, 0, 5000); wr(u, 0x551CCC, 'ff', t, t)
+    wr(u, 0x74A290, 'd', t + r.choice([0.0, 1.0, 2.4, 2.6, 4.9, 5.1, 100.0]))
+    return []
+CASES += [dict(orig=0x0552B0, new='SCR_DrawCenterLines', args=_lines, orig_regs={'eax': 0}, out=COUT, n=800),
+          dict(orig=0x055490, new='SCR_DrawCenterString', args=_center, out=COUT, n=800),
+          dict(orig=0x0555A0, new='SCR_DrawRadioText', args=_radio, out=[logout(0x10), (WLOG, 0x400, 'bytes')], n=300),
+          dict(orig=0x055670, new='SCR_DrawChatText', args=_radio, out=[logout(0x10), (WLOG, 0x400, 'bytes')], n=300)]

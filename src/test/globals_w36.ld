@@ -19,3 +19,7 @@ PROVIDE(ui_chatName = 0x6CE420);
 PROVIDE(ui_chatText = 0x6CE300);
 PROVIDE(ui_chatTime = 0x551CD0);
 w36o_UI_LocalizeText = 0x0BA690;
+PROVIDE(scr_printspeed_value = 0x3776B4);
+PROVIDE(scr_centerline = 0x43DF20);
+w36o_LoadFonts = 0x0BC900;
+w36o_swprintf = 0x22D313;
