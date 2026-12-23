@@ -895,10 +895,7 @@
 10FFB0 CFileHandle_Construct p c eax:p:self
 22F8A7 RTDynamicCast p c s:p:object s:i:vfDelta s:p:srcType s:p:targetType s:i:isReference
 1079B0 PtrVector_PushBack v c ecx:p:self eax:p:value
-<<<<<<< HEAD
 1814C0 PtrVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
-=======
->>>>>>> c2-1
 107A00 SoundtrackVector_Size i c ecx:p:self
 107A20 SoundtrackVector_PushBack v c ecx:p:self eax:p:value
 107AA0 SoundtrackVector_Insert p r edi:p:self s:p:result s:p:where s:p:value

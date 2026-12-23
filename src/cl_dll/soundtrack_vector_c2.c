@@ -6,22 +6,14 @@ typedef struct { int allocator; Soundtrack *first, *last, *end; } SoundtrackVect
 typedef struct { int allocator; void **first, **last, **end; } PtrVector;
 _Static_assert(sizeof(Soundtrack) == 76, "Soundtrack");
 enum { MAX_SOUNDTRACKS = 0x35E50D7 };
-<<<<<<< HEAD
 void PtrVector_InsertN(PtrVector *self, void **where, int count, void *const *value);
-=======
-void CareerTaskVector_InsertN(void *self, void **where, int count, void *const *value);      /* any vector of pointers */
->>>>>>> c2-1
 void SpotVector_ThrowTooLong(void);
 
 /* 1079B0: PtrVector_PushBack */
 void PtrVector_PushBack(PtrVector *self, void *const *value)
 {
     if (self->first && (unsigned)(self->last - self->first) < (unsigned)(self->end - self->first)) *self->last++ = *value;
-<<<<<<< HEAD
     else PtrVector_InsertN(self, self->last, 1, value);
-=======
-    else CareerTaskVector_InsertN(self, self->last, 1, value);
->>>>>>> c2-1
 }
 
 /* 107A00: SoundtrackVector_Size */
