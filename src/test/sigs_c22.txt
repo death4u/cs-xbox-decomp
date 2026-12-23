@@ -1532,4 +1532,62 @@
 0AE900 LanguageMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 0BBD50 MapIS_Lrotate v r ecx:p:where s:p:map
 094090 Log_Printf v c s:s:fmt ...
-03EF80 eng_COM_Parse p c eax:p:data
+03EF80 eng_COM_Parse p c eax:s:data
+# sv_pmove_c2.c, sv_user_c2.c
+0A6910 PM_SV_PlaybackEventFull v c s:i:flags s:i:clientindex s:i:eventindex s:f:delay s:p:origin s:p:angles s:f:fparam1 s:f:fparam2 s:i:iparam1 s:i:iparam2 s:i:bparam1 s:i:bparam2
+0A6960 PM_SV_PlaySound v c s:i:channel s:s:sample s:f:volume s:f:attenuation s:i:fFlags s:i:pitch
+0A69B0 PM_SV_TraceTexture p c s:i:ground s:p:vstart s:p:vend
+0A8650 SV_FileInConsistencyList i c eax:s:filename s:p:ppconsist
+0A8710 SV_TransferConsistencyInfo i c
+0A8900 SV_SendConsistencyList v c
+0A80E0 SV_ParseConsistencyResponse v c s:p:pSenderClient
+0A89F0 SV_CopyEdictToPhysent v c edi:p:pe eax:i:e s:p:check
+0A8D90 SV_AddLinksToPM_ v c s:p:node s:p:pmove_mins s:p:pmove_maxs
+0A90C0 SV_AddLinksToPM v c s:p:node edx:p:origin
+0A9210 SV_PlayerRunPreThink v c ecx:p:player s:f:time
+0A9230 SV_PlayerRunThink i c eax:p:ent s:f:frametime s:d:clienttimebase
+0A92C0 SV_CheckMovingGround v c eax:p:player s:f:frametime
+0A93E0 SV_ConvertPMTrace v c eax:p:dest ecx:p:src s:p:ent
+0A9440 SV_ForceFullClientsUpdate v c
+0A9550 SV_RunCmd v c s:p:ucmd s:i:random_seed
+0AA680 SV_ValidateClientCommand i c eax:s:pszCommand
+0AA700 SV_CalcLatency f c s:p:cl
+0AA960 SV_UnlagCheckTeleport i c ecx:p:v1 eax:p:v2
+0AA990 SV_GetTrueOrigin v c edx:i:player esi:p:origin
+0AAA10 SV_GetTrueMinMax v c edx:i:player s:p:fmin s:p:fmax
+0AAA90 SV_FindEntInPack p c edi:i:index esi:p:pack
+0AAAC0 SV_SetupMove v c s:p:cl
+0AB3A0 SV_RestoreMove v c s:p:cl
+0AB4E0 SV_ParseStringCommand v c s:p:pSenderClient
+0AB550 SV_ParseDelta v c s:p:pSenderClient
+0AB5A0 SV_EstablishTimeBase v c ebx:p:cl edi:p:cmds eax:i:dropped edx:i:numbackup s:i:numcmds
+0AB710 SV_ParseMove v c s:p:pSenderClient
+0ABCC0 SV_ParseVoiceData v c s:p:pClient
+0ABEC0 SV_ExecuteClientMessage v c esi:p:cl
+0AC000 SV_ShowServerinfo_f v c
+0AC020 SV_SendEnts_f v c
+0AC060 SV_FullUpdate_f v c
+0AC3B0 Voice_GetClientListening i c s:i:iReceiver s:i:iSender
+0AC410 Voice_SetClientListening i c s:i:iReceiver s:i:iSender s:i:bListen
+0A7DF0 SV_ParseResourceList v c s:p:pSenderClient
+0B79C0 SV_LinkEdict v c esi:p:ent s:i:touch_triggers
+0A3C40 SV_Impact v c edi:p:e1 esi:p:e2 ebx:p:ptrace
+07BA30 EDICT_NUM p c esi:i:n
+07BA60 NUM_FOR_EDICT i c ecx:p:e
+0766F0 SetMinMaxSize v c eax:p:e s:p:min edi:p:max
+0677D0 VectorCompare i c ecx:p:v1 eax:p:v2
+03DB40 eng_Q_strncpy v c edx:p:dest ecx:s:src eax:i:count
+040050 COM_Munge v c s:p:data eax:i:len s:i:seq
+040140 COM_UnMunge v c s:p:data eax:i:len s:i:seq
+041120 COM_BlockSequenceCRCByte b c s:p:base edx:i:length ecx:i:sequence
+041C70 MD5_Hash_File i c s:o:digest edx:s:pszFileName s:i:bUsefopen s:i:bSeed
+092880 R_GetStudioBounds i c ecx:s:filename s:o:mins s:o:maxs
+03EC30 MSG_ReadUsercmd v c edi:p:to s:p:from
+05C3E0 SV_ClientPrintf v c s:s:fmt ...
+05BD30 Host_Error v c s:s:error ...
+03E560 MSG_ReadBits i c eax:i:numbits
+078E00 EV_SV_Playback v c ecx:i:flags eax:i:clientindex s:h:eventindex s:f:delay s:p:origin s:p:angles s:f:fparam1 s:f:fparam2 s:i:iparam1 s:i:iparam2 s:i:bparam1 s:i:bparam2
+03B9D0 Cbuf_InsertText v c eax:s:text
+03CB30 Cmd_ForwardToServerInternal i c ebx:p:pBuf
+0772E0 PF_TraceTexture p c s:p:pTextureEntity s:v:v1 s:v:v2
+07B4D0 ED_Free v c esi:p:ed
