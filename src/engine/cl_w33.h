@@ -111,4 +111,17 @@ GLOBAL(byte, g_clmove[]);                 /* 78A6E0: playermove_t (0x4BA7C bytes
 #define CONTENTS_LADDER_W33 -16
 void CL_AddStateToPhysEnt(const byte *state, byte *pe);
 void CL_SetSolidEntities(void);
+/* CL_SetUpPlayerPrediction */
+typedef struct {
+    int movetype, solid, usehull, active; /* 00 04 08 0C */
+    float origin[3], angles[3];           /* 10 1C */
+} predicted_player_t;                     /* 0x28 */
+GLOBAL(predicted_player_t, predicted_players[MAX_CLIENTS_W33]); /* 3AE3D0 */
+#define ES_USEHULL 0x8F                   /* int */
+void CL_SetUpPlayerPrediction(int bIncludeLocalClient);
+/* CL_SetSolidPlayers */
+GLOBAL(cvar_t, cv_cl_solid_players);      /* 371A78 */
+GLOBAL(vec3_t, player_mins[4]);           /* 378890 */
+GLOBAL(vec3_t, player_maxs[4]);           /* 3788C0 */
+void CL_SetSolidPlayers(int playernum);
 #endif

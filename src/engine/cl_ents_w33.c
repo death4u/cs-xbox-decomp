@@ -300,3 +300,83 @@ void CL_SetSolidEntities(void)
         CL_AddStateToPhysEnt(state, pe);
     }
 }
+
+/* 025EC0: CL_SetUpPlayerPrediction - the other players' positions for the prediction: the local player's from the
+ * packet, the others' interpolated (CL_ComputePlayerOrigin); EF_NODRAW players only if bIncludeLocalClient or not us */
+void CL_SetUpPlayerPrediction(int bIncludeLocalClient)
+{
+    byte *state = FRAME(cl_parsecountmod) + FRAME_PLAYERSTATE, *ent, *ps;
+    predicted_player_t *pp = predicted_players;
+    int j;
+
+    pmove = g_clmove;
+    for (j = 0; j < MAX_CLIENTS_W33; j++, pp++, state += ES_SIZE) {
+        pp->active = 0;
+        if (EF(state, ES_MESSAGENUM, int) != cl_parsecount)
+            continue;
+        if (!EF(state, ES_MODELINDEX, int))
+            continue;
+        if (EF(state, ES_EFFECTS_W33, signed char) < 0 && !bIncludeLocalClient && j == cl_playernum)
+            continue;   /* EF_NODRAW */
+        pp->movetype = state[ES_MOVETYPE];
+        pp->active = 1;
+        pp->solid = state[ES_SOLID];
+        pp->usehull = EF(state, ES_USEHULL, int);
+        if (j == cl_playernum) {
+            ps = FRAME(cl_parsecountmod) + FRAME_PLAYERSTATE + cl_playernum * ES_SIZE;
+            memcpy(pp->origin, ps + ES_ORIGIN, 12);
+            memcpy(pp->angles, ps + ES_ANGLES, 12);
+        } else {
+            ent = cl_entities + (j + 1) * CL_ENTITY_SIZE;
+            CL_ComputePlayerOrigin(ent);
+            memcpy(pp->origin, ent + ENT_ORIGIN, 12);
+            memcpy(pp->angles, ent + ENT_ANGLES, 12);
+        }
+    }
+}
+
+/* 026000: CL_SetSolidPlayers - the predicted players as solid physents (all but `playernum`; -1: all, the local player
+ * even when inactive), when cl_solid_players is set */
+void CL_SetSolidPlayers(int playernum)
+{
+    predicted_player_t *pp = predicted_players;
+    byte *pe, *state;
+    int j;
+
+    if (cv_cl_solid_players.value == 0.0f)
+        return;
+    pe = (byte *)pmove + PM_PHYSENTS + EF((byte *)pmove, PM_NUMPHYSENT, int) * PHYSENT_SIZE;
+    state = FRAME(cl_parsecountmod) + FRAME_PLAYERSTATE;
+    for (j = 0; j < MAX_CLIENTS_W33; j++, pp++, state += ES_SIZE) {
+        if (!(playernum == -1 && j == cl_playernum) && !pp->active)
+            continue;
+        if (j == playernum && playernum != -1)
+            continue;   /* not against himself */
+        if (!pp->solid)
+            continue;
+        memset(pe, 0, PHYSENT_SIZE);
+        EF(pe, PE_MODEL, void *) = NULL;
+        EF(pe, PE_PLAYER, int) = 1;
+        memcpy(pe + PE_ORIGIN, pp->origin, 12);
+        memcpy(pe + PE_MINS, player_mins[pp->usehull], 12);
+        memcpy(pe + PE_MAXS, player_maxs[pp->usehull], 12);
+        Q_snprintf((char *)pe + PE_NAME, 32, "player %i", j);
+        EF(pe, PE_SOLID, int) = pp->solid;
+        EF(pe, PE_SKIN, int) = 0;
+        EF(pe, PE_INFO, int) = j + 1;
+        EF(pe, PE_MOVETYPE, int) = pp->movetype;
+        EF(pe, PE_BLOODDECAL, int) = 0;
+        EF(pe, PE_TAKEDAMAGE, int) = 1;
+        memcpy(pe + PE_ANGLES, pp->angles, 12);
+        memcpy(pe + PE_IUSER1, state + ES_IUSER1, 0x44);
+        memcpy(pe + PE_BLENDING, state + ES_BLENDING, 2);
+        memcpy(pe + PE_CONTROLLER, state + ES_CONTROLLER, 4);
+        EF(pe, PE_FRAME, int) = EF(state, ES_FRAME_W33, int);
+        EF(pe, PE_RENDERMODE, int) = EF(state, ES_RENDERMODE, int);
+        EF(pe, PE_SEQUENCE, int) = state[ES_SEQUENCE];
+        EF(pe, PE_TEAM, int) = state[ES_TEAM];
+        EF(pe, PE_CLASSNUMBER, int) = state[ES_PLAYERCLASS];
+        EF((byte *)pmove, PM_NUMPHYSENT, int)++;
+        pe += PHYSENT_SIZE;
+    }
+}

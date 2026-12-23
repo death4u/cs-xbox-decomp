@@ -4,6 +4,8 @@
 #undef CL_LinkPlayers
 #undef CL_PlayerFlashlight
 #undef CL_SetSolidEntities
+#undef CL_SetSolidPlayers
+#undef CL_SetUpPlayerPrediction
 #undef w33_copyname
 #undef CL_ComputePlayerOrigin
 #define CL_ComputePlayerOrigin w33o_CL_ComputePlayerOrigin

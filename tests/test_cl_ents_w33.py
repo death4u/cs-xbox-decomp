@@ -97,3 +97,31 @@ def solid(r, u):
 CASES += [
     dict(orig=0x025BF0, new='CL_SetSolidEntities', args=_fresh(solid), out=TRACEOUT + [(0x552C34, 4, 'bytes'), (CLM, 0x2282C + 0xD4 * 40, 'bytes')], n=200),
 ]
+def setuppred(r, u):
+    clear_trace(u); u.mem_write(0x551890, I(ENTS)); u.mem_write(0x771224, I(r.randrange(17)))
+    u.mem_write(0x74A064, I(m := r.randrange(4))); u.mem_write(0x74A060, I(pc := r.randrange(100, 200)))
+    fr = 0x74A2A0 + 0x1B60 * m
+    for i in range(17):
+        s = bytearray(rnd(r, 0xFB)); s[0x1C:0x20] = I(r.choice([pc, pc, pc, pc - 1])); s[0xC:0x10] = I(r.choice([0, 5, 5, 5]))
+        s[0x14] = r.choice([0, 0x80, r.randrange(256)]); u.mem_write(fr + 0x18 + 0xFB * i, bytes(s))
+    for e in range(18): u.mem_write(ENTS + 0x74C * e, rnd(r, 0x74C))
+    u.mem_write(0x3AE3D0, rnd(r, 0x28 * 17)); st(u, 0x026920, 3, logs=('eax',))
+    return [r.choice([0, 1])]
+CASES += [
+    dict(orig=0x025EC0, new='CL_SetUpPlayerPrediction', args=_fresh(setuppred), out=TRACEOUT + [(0x3AE3D0, 0x28 * 17, 'bytes'), (0x552C34, 4, 'bytes')], n=300),
+]
+def solidpl(r, u):
+    clear_trace(u); u.mem_write(0x771224, I(r.randrange(17))); u.mem_write(0x74A064, I(m := r.randrange(4)))
+    u.mem_write(0x371A78 + 0xC, F(r.choice([0.0, 1.0, 1.0])))
+    fr = 0x74A2A0 + 0x1B60 * m
+    for i in range(17): u.mem_write(fr + 0x18 + 0xFB * i, rnd(r, 0xFB))
+    pp = bytearray(rnd(r, 0x28 * 17))
+    for i in range(17):
+        pp[0x28 * i + 0xC:0x28 * i + 0x10] = I(r.choice([0, 1])); pp[0x28 * i + 4:0x28 * i + 8] = I(r.choice([0, 2, 3]))
+        pp[0x28 * i + 8:0x28 * i + 0xC] = I(r.randrange(4))
+    u.mem_write(0x3AE3D0, bytes(pp))
+    u.mem_write(0x552C34, I(CLM)); u.mem_write(CLM + 0x240, I(r.randrange(0, 20))); u.mem_write(CLM + 0x244, rnd(r, 0xD4 * 40))
+    return [r.choice([-1, r.randrange(17)])]
+CASES += [
+    dict(orig=0x026000, new='CL_SetSolidPlayers', args=_fresh(solidpl), out=TRACEOUT + [(CLM + 0x240, 4 + 0xD4 * 40, 'bytes')], n=300),
+]
