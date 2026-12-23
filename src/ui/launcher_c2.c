@@ -759,7 +759,7 @@ static inline void UI_SimulateVibration(UITable *table, byte *wasOn, int sample)
         *wasOn = FALSE;
     } else if (!*wasOn) {
         g_pForceFeedback->enabled = TRUE;
-        ForceFeedback_Start(1, g_pForceFeedback, 1, sample);
+        ForceFeedbackSystem_StartEffect(g_pForceFeedback, 1, 1, sample);
         *wasOn = TRUE;
     }
 }

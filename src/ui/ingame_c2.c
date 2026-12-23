@@ -96,7 +96,7 @@ void XUI_InGameStatsDisplayInit(void)
     WString value;
     char text[260];
     int row, column;
-    PlayerStats_Get(&stats);
+    UTIL_GetPlayerStats(&stats);
     table = UI_FindDialog("InGame_StatsDisplay")->passiveTable;
     WString_Init(&value);
     for (row = 0; row < 7; row++)

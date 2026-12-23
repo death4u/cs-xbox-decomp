@@ -19,7 +19,7 @@ def printf_(e):
 def _stats(e):
     printf_(e); d = screen(e, 'InGame_StatsDisplay', 'x', 0); e.wu(d + 0x384, table(e, 11, cells=3, choices=2)); link(e, d)
     v = [e.r.choice([0, 5, 12345678, -1, 77]) for _ in range(26)]; v[20:24] = [e.r.choice([0, 1, 30, 777, 0xFFFFFFFF]), e.r.choice([0, 3, 9]), e.r.randrange(30), e.r.choice([0, 3, 0x80000001])]
-    e.stub('PlayerStats_Get', fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<26I', *[x & 0xFFFFFFFF for x in v])))
+    e.stub('UTIL_GetPlayerStats', fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<26I', *[x & 0xFFFFFFFF for x in v])))
 def _score(e):
     d = screen(e, 'Scoreboard', 'x', 0); texts(e, d, 5); link(e, d); e.wu(0x552B7C, e.alloc(0xB00)); e.stub('ScorePanel_Simulate'); e.stub('UI_PopScreen'); e.stub('GetRoundTimeLeft', e.r.choice([0.0, 59.9, 125.2])); e.stub('CStopwatch_GetSeconds', e.r.choice([3.0, 10.0, 10.5]))
     e.wi(0x74A27C, B(e)); e.f(0x37772C, e.r.choice([0.0, 1.0, 1.0])); e.b(0x3A4026, B(e)); e.b(0x5BD9B8, B(e), B(e)); e.b(0x5D3508, B(e)); e.h(0x5548D0, *[ord(c) for c in 'Corruption'], 0)

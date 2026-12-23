@@ -14,7 +14,7 @@ GLOBAL(byte, g_bMapTitleChanged);               /* 3A4026 */
 GLOBAL(cvar_t, mp_dedicated_server);
 /* pairs: this game, all games */
 typedef union { struct { int values[18]; int m_x48[2]; unsigned shots[2], hits[2]; int m_x60[2]; }; int all[26]; } PlayerStats;
-void PlayerStats_Get(PlayerStats *stats);
+void UTIL_GetPlayerStats(PlayerStats *stats);
 GLOBAL(UIStopwatch, g_IntermissionTime);        /* 5D34E8: static in XUI_ScoreboardSimulate */
 GLOBAL(byte, g_bIntermissionTimeInit);          /* 5D3508 */
 GLOBAL(byte, g_bIntermissionShown);             /* 5BD9B9 */

@@ -78,7 +78,7 @@ void MapCycle_PickRandom(const char *notThis, char *name);
 int QueryPerformanceCounter(long long *count);
 int MultiByteToWideChar(int codePage, int flags, const char *text, int length, wchar16 *wide, int size);
 int WideCharToMultiByte(int codePage, int flags, const wchar16 *wide, int length, char *text, int size, const char *fallback, int *used);
-void ForceFeedback_Start(int effect, ForceFeedback *self, float strength, byte sample);
+void ForceFeedbackSystem_StartEffect(ForceFeedback *self, int type, float multiplier, int force);
 void IN_SetSensitivityLevel(byte level);
 void JoystickConfig_Load(int stickLayout, byte buttonLayout);
 int XOnlineTaskClose_2(void *task);              /* a second copy of XOnlineTaskClose in the library section of the statistics */

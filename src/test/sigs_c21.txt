@@ -1298,7 +1298,7 @@
 0C9B30 UI_ResetClock v c
 0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
 05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
-1A7C80 ForceFeedback_Start v r eax:i:effect s:p:self s:f:strength s:b:sample
+1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
 0F5EC0 LiveBrowse_Update v c
 0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
 0F74B0 LiveOptiMatch_LoadOptions v c
@@ -1373,7 +1373,7 @@
 # --- the menus over the game
 0CA550 UI_PopScreen v c
 0E8790 WString_Append p c edx:p:self ecx:p:text eax:i:length
-1B6490 PlayerStats_Get v c esi:p:stats
+1B6490 UTIL_GetPlayerStats v c esi:p:s
 1B92F0 ScorePanel_Simulate v c eax:p:panel
 0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
 0ECBA0 GameSession_SendLeaving v r s:p:self
@@ -1498,3 +1498,4 @@
 0E0410 LiveSkin_BeginRender i r s:p:surface
 0E0810 LiveSkin_EndRender i c
 22D3B4 wcscpy p c s:p:to s:p:from
+0ACFA0 Live_FindSignedInUser p c edx:p:online
