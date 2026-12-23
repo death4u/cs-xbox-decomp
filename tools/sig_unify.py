@@ -33,9 +33,13 @@ if ren:
             if t != s: open(f, 'w').write(t)
     for k, v in ren.items(): print('renamed', k, '->', v)
 for f in files:
-    out = []
+    out = []; have = set()
     for l in open(f):
         p = l.split('#')[0].split()
+        if len(p) > 3 and int(p[0], 16) not in tiny:      # a union merge can leave the same function twice
+            k = p[0].upper().zfill(6)
+            if k in have: continue
+            have.add(k)
         if len(p) > 3 and p[0].upper().zfill(6) in A and f in A[p[0].upper().zfill(6)] and A[p[0].upper().zfill(6)][f][1] == p[1]:
             q = A[p[0].upper().zfill(6)][f]
             if q != p: l = ' '.join(q) + '\n'
