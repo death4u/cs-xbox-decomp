@@ -247,6 +247,7 @@ Not D3D: ScreenTransform (087D20) / ScreenToWorld (087DD0) multiply by gWorldToS
 them).  The beam shapes R_DrawSegs 087EA0 (edi = source), R_DrawTorus 0884B0 (ebx), R_DrawDisk 0887D0 (esi, ecx = delta,
 eax = segments; no width / scale), R_DrawCylinder 088950 (esi; no scale), R_DrawBeamFollow 088B00 (edi = beam),
 R_DrawRing 088F70 (ecx, eax = delta) are not decompiled yet (they draw through TexCoord2f / Brightness / Vertex3fv).
+(w45: all six decompiled, see below.)
 R_DrawShadowQuad is the blob shadow the client's StudioDrawPlayer / hostage rendering draws (second chat's
 StudioModelRenderer_c2.c / GameStudioModelRenderer_c2.c call it).
 PORT: tracers and beams are few per frame; each Begin / End block is one small additive draw, so no batching is needed.
@@ -288,3 +289,20 @@ pixel shader 304F70, vertex shader 307AD0, DrawVerticesUP 308200, the colour as 
 (texture environment -> texture stage states), glDisable 070870 / glEnable 070C20, glPolygonMode 0713B0, glShadeModel 071840,
 glTexParameterf 071950, glTexImage2D 0728A0, glTexSubImage2D 072480, GL_LoadXboxTexture 0725E0, XGL_GetTexCoordScale 072F30,
 the context creation 0720E0 and the qgl setup 073290.
+
+Agent w45 (beam shapes R_DrawSegs, R_DrawTorus, R_DrawDisk, R_DrawCylinder, R_DrawBeamFollow, R_DrawRing; client studio:
+R_StudioCheckBBox, R_StudioBuildNormalTable, R_StudioGlowShell, R_StudioTransformVertex):
+
+Triangle API only (no qgl, no direct D3D), between the Begin / End of R_DrawBeam:
+
+| member | implementation | used by / for |
+|---|---|---|
+| Brightness | 093CB0 | R_DrawSegs: per vertex pair (1, or the fraction with FBEAM_SHADEIN / 1 - fraction with FBEAM_SHADEOUT); R_DrawDisk: 1; R_DrawCylinder: 0 at the bottom, 1 at the top; R_DrawBeamFollow: the remaining life of each trail point |
+| TexCoord2f | 093AB0 | every shape: s 0 / 1 across the beam, t scrolling by freq * speed (follow: t 0 / 1 per quad) |
+| Vertex3fv | 093AD0 | every shape: the two edge vertices (segment point +- width along the screen-space normal; disk: centre and rim) |
+| Color4ub | 093C20 | R_StudioGlowShell: the entity's rendercolor, alpha 255 |
+
+Not D3D: the beam shapes project points with ScreenTransform (087D20) to build the screen-space normal (one sqrt per
+segment), and R_DrawRing culls with PVSNode / R_CullBox (with the mins / maxs swapped, as GoldSrc).  R_DrawRing halves
+pbeam->delta in place.  PORT: each shape is one small TRI_QUADS / TRI_QUAD_STRIP draw of at most 2 x 1025 vertices.
+R_StudioGlowShell moves the chrome origin (g_chromeorigin 4C7138) for the glow-shell chrome texture coordinates.
