@@ -64,7 +64,7 @@ GLOBAL(w8_IFileSystem *, g_pFileSystem);
 GLOBAL(void *, g_pFileSystemXbox);
 GLOBAL(byte, g_FileSystemXbox);
 GLOBAL(const w8_IFileSystemVtbl, g_CFileSystem_vtbl);
-void *FUN_00110420(void *self);   /* 110420 (CFileSystem constructor, eax = this) */
+void *CFileSystem_Construct(void *self);   /* 110420 (CFileSystem constructor, eax = this) */
 
 /* host parameters (quakeparms_t) and the command line */
 typedef struct { char *basedir, *cachedir; int argc; char **argv; void *membase; int memsize; } quakeparms_t;
@@ -133,18 +133,18 @@ GLOBAL(byte, g_ProfileState[]);          /* 552F78 */
 GLOBAL(unsigned int, g_SystemTime[2]);   /* 6CDFE0 */
 
 /* original functions called from here, not decompiled yet (other ranges / not reached yet) */
-void FUN_00108340(void);
-void FUN_00110280(void);
-void FUN_000bf330(void);
+void Xbox_Startup108340(void);                                        /* 108340 */
+void Xbox_Startup110280(void);                                        /* 110280 */
+void FUN_000bf330(void);                                             /* 0BF330 (jmp 108470) */
 void Con_DPrintf(const char *fmt, ...);                               /* 1141E0 */
 void Lang_Init(void);                                                 /* 0BA550 */
 void Lang_SetGame(const char *game);                                  /* 0BABF0 (edx = game) */
 void LinkEntityTable_Init(void);                                      /* 0C2710 */
-void FUN_001066a0(void *snd);
+void SoundMgr_Init(void *snd);                                       /* 1066A0 (stdcall) */
 void Input_Init(void *state);                                         /* 0BD7E0 */
 void Profile_LoadCurrent(void);                                       /* 019820 */
 void Profile_LoadData(void *state);                                   /* 0191F0 (ebx = state) */
-void FUN_00105550(void *snd);                                         /* 105550 (ebx = snd) */
+void SoundMgr_105550(void *snd);                                         /* 105550 (ebx = snd) */
 void XboxUI_InitLauncher(void);                                       /* 0E4980 */
 void XboxUI_InitGame(void);                                           /* 0E8610 */
 int RunEngine(const char *basedir, const char *mapcmd, const char *cmdline, const char *launchcmd); /* 0AD8A0 (ecx = basedir) */

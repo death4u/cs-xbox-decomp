@@ -86,7 +86,7 @@ qboolean FileSystem_Create(void)
 {
     void *p = malloc(0x60);
     if (p) {
-        p = FUN_00110420(p);
+        p = CFileSystem_Construct(p);
         *(const void **)p = &g_CFileSystem_vtbl;
     }
     g_pFileSystem = p;
@@ -232,10 +232,10 @@ int CS_main(int argc, char **argv, char **envp)
     const char *cmd;
     int *ld, dev = 1;
     unsigned long long tsc;
-    FUN_00108340();
+    Xbox_Startup108340();
     g_pfn552CEC = (void *)FUN_000bf330;
     g_552CF0 = 0;
-    FUN_00110280();
+    Xbox_Startup110280();
     CInitTracker_Init(&g_InitTracker, "FileSystem_Init(basedir)", "FileSystem_Shutdown()", 0);
     { const char *s = "d:"; char *d = g_szBaseDir; while ((*d++ = *s++)) ; }
     host_parms.basedir = g_szBaseDir;
@@ -300,7 +300,7 @@ parse:
 started:
     StartupCvars_Register();
     LinkEntityTable_Init();
-    if (DirectSoundCreate(0, &g_pDirectSound, 0) >= 0) FUN_001066a0(g_SoundManager);
+    if (DirectSoundCreate(0, &g_pDirectSound, 0) >= 0) SoundMgr_Init(g_SoundManager);
     Input_Init(g_InputState);
     g_pfn552CFC = (void *)Con_DPrintf;
     g_552D00 = 0;
@@ -312,7 +312,7 @@ started:
     Profile_LoadData(g_ProfileState);
     if (g_bLauncherUI) XboxUI_InitLauncher();
     else {
-        FUN_00105550(g_SoundManager);
+        SoundMgr_105550(g_SoundManager);
         g_552344 = 1;
         XboxUI_InitGame();
     }

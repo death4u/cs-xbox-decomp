@@ -2,17 +2,17 @@
 #ifdef DECOMP_TEST
 #define Lang_SetGame w8o_Lang_SetGame
 #define Profile_LoadData w8o_Profile_LoadData
-#define FUN_00105550 w8o_FUN_00105550
+#define SoundMgr_105550 w8o_SoundMgr_105550
 #define RunEngine w8o_RunEngine
-#define FUN_00110420 w8o_FUN_00110420
+#define CFileSystem_Construct w8o_CFileSystem_Construct
 #define Input_Init w8o_Input_Init
-#define FUN_001066a0 w8o_FUN_001066a0
+#define SoundMgr_Init w8o_SoundMgr_Init
 #define Cvar_RegisterVariable w8o_Cvar_RegisterVariable
 #define Con_SafePrintf w8o_Con_SafePrintf
 #define Sys_Error w8o_Sys_Error
 #define Con_DPrintf w8o_Con_DPrintf
-#define FUN_00108340 w8o_FUN_00108340
-#define FUN_00110280 w8o_FUN_00110280
+#define Xbox_Startup108340 w8o_Xbox_Startup108340
+#define Xbox_Startup110280 w8o_Xbox_Startup110280
 #define FUN_000bf330 w8o_FUN_000bf330
 #define Lang_Init w8o_Lang_Init
 #define LinkEntityTable_Init w8o_LinkEntityTable_Init

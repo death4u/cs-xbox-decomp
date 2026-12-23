@@ -42,5 +42,5 @@ class W8Stubs(Stubs):
         """stub the original (args in its convention, callee pops retn) and w8's C `name` (cdecl, cargs)"""
         k = self.n
         self.add(addr, args, retn=retn, eax=eax, fn=fn, rid=k)
-        self.add(sym(name), cargs if cargs is not None else ['s%d' % i for i in range(len(args))], eax=eax, fn=fn, rid=k)
+        self.add(sym(name), cargs if cargs is not None else args if all(a.startswith('s') for a in args) else ['s%d' % i for i in range(len(args))], eax=eax, fn=fn, rid=k)
         return self

@@ -1,7 +1,7 @@
 """w8: the start-up chain (game main, file system set-up, init tracker, command line)"""
 import struct, zlib
 from difftest import SCRATCH
-from w3lib import wr, logout, fake, f2i, cstr
+from w3lib import wr, logout, fake, f2i, cstr, post, canon
 from w8util import W8Stubs
 S = SCRATCH + 0x10000           # strings
 HEAP = SCRATCH + 0x40000        # stub heap
@@ -131,3 +131,32 @@ def _relmap(r, u):
     st.add(0x22E0FF, ['s1', 's2', 's3'], fn=fread).add(0x22D75E, ['s0'])
     return []
 CASES.append(dict(orig=0x0BEF10, new='ReadReleaseMapFile', args=_relmap, ret='eax', out=[(HEAP, 0x100, 'bytes'), logout(6)], n=100))
+def _main(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    res, typ = r.choice([0, 0, 0, 0x490, 5]), r.choice([0, 0, 0, 1, 2, 3])
+    blk = bytearray(r.randrange(256) for _ in range(0xC00))
+    struct.pack_into('<I', blk, 0, r.choice([0x646C3031, 0x646C3031, 1, 2, 5, 6, 0]))
+    for o in (0x204, 0x204 + 0x204): struct.pack_into('<I', blk, o, r.choice([0, 0x646C3031, 1, 3, 9]))
+    def gli(uc, rg, esp):
+        a, b = struct.unpack('<II', uc.mem_read(esp + 4, 8))
+        if res == 0: uc.mem_write(a, struct.pack('<I', typ)); uc.mem_write(b, bytes(blk))
+        return res
+    cmd = r.choice([0, 0, '+map de_dust', '+connect 10.0.0.1', '+test +SXWADLOG', 'teampreference 2 +autoexportresources', '+test'])
+    cmdp = s.add(cmd) if cmd else 0
+    st.add(0x108340, []).add(0x110280, [])
+    st.own(0x0B10A0, ['s0', 's1$', 's2$', 's3'], 'CInitTracker_Init', retn=0x10)
+    st.own(0x046730, [], 'FileSystem_Create', eax=r.choice([0, 1])).own(0x03FA00, [], 'FileSystem_Init')
+    st.add(0x201372, ['s0$'], retn=4, eax=r.choice([0x800, 0x200])).add(0x20098D, ['s0'], retn=4)
+    st.own(0x0BF290, [], 'Xbe_GetFileTime').add(0x22D580, []).add(0x0BA550, []).add(0x0BABF0, ['edx$'])
+    st.add(0x201E35, ['s0', 's1'], retn=8, fn=gli).own(0x0BEF10, [], 'ReadReleaseMapFile', eax=cmdp)
+    st.own(0x0BF340, [], 'StartupCvars_Register').add(0x0C2710, [])
+    st.add(0x247A2D, ['s0', 's1', 's2'], retn=0xC, eax=r.choice([0, 0x80004005])).add(0x1066A0, ['s0'], retn=4).add(0x0BD7E0, ['s0'], retn=4)
+    st.add(0x019820, []).add(0x0191F0, ['ebx']).add(0x0E4980, []).add(0x105550, ['ebx']).add(0x0E8610, [])
+    st.add(0x0AD8A0, ['ecx$', 's0', 's1$', 's2$'], eax=r.randrange(5))
+    post(lambda u: canon(u, 0x552068))
+    return [0, 0, 0]
+MAIN_OUT = [logout(0x20), (0x5259E0, 0xC00, 'bytes'), (0x552060, 4, 'bytes'), (0x552068, 4, 'bytes'), (0x552080, 0xC, 'bytes'),
+            (0x552309, 1, 'bytes'), (0x552344, 1, 'bytes'), (0x5523B8, 8, 'bytes'), (0x371608, 4, 'bytes'), (0x551EFC, 4, 'bytes'),
+            (0x552748, 1, 'bytes'), (0x551854, 4, 'bytes'), (0x3852F8, 4, 'bytes'), (0x552CEC, 8, 'bytes'), (0x552CFC, 8, 'bytes'),
+            (0x438A28, 8, 'bytes'), (0x6CE0C0, 4, 'bytes')]
+CASES.append(dict(orig=0x0BF470, new='CS_main', args=_main, ret='eax', out=MAIN_OUT, n=300))

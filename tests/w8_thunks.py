@@ -10,11 +10,11 @@ from w3_thunks import thunk
 T = [
     ('Lang_SetGame', 0x0BABF0, ['edx'], False),
     ('Profile_LoadData', 0x0191F0, ['ebx'], False),
-    ('FUN_00105550', 0x105550, ['ebx'], False),
+    ('SoundMgr_105550', 0x105550, ['ebx'], False),
     ('RunEngine', 0x0AD8A0, ['ecx', 's', 's', 's'], False),
-    ('FUN_00110420', 0x110420, ['eax'], False),
+    ('CFileSystem_Construct', 0x110420, ['eax'], False),
     ('Input_Init', 0x0BD7E0, ['s'], True),
-    ('FUN_001066a0', 0x1066A0, ['s'], True),
+    ('SoundMgr_Init', 0x1066A0, ['s'], True),
     ('CInitTracker_Init', 0x0B10A0, ['s', 's', 's', 's'], True),
     ('CInitTracker_Shutdown', 0x0B1130, ['s', 's', 'ebx'], True),
     ('COM_CheckParm', 0x03F160, ['edi'], False),
@@ -22,7 +22,7 @@ T = [
 # plain cdecl originals
 C = [
     ('Cvar_RegisterVariable', 0x0422A0), ('Con_SafePrintf', 0x0AC190), ('Sys_Error', 0x0AC090), ('Con_DPrintf', 0x1141E0),
-    ('FUN_00108340', 0x108340), ('FUN_00110280', 0x110280), ('FUN_000bf330', 0x0BF330), ('Lang_Init', 0x0BA550),
+    ('Xbox_Startup108340', 0x108340), ('Xbox_Startup110280', 0x110280), ('FUN_000bf330', 0x0BF330), ('Lang_Init', 0x0BA550),
     ('LinkEntityTable_Init', 0x0C2710), ('Profile_LoadCurrent', 0x019820), ('XboxUI_InitLauncher', 0x0E4980),
     ('XboxUI_InitGame', 0x0E8610),
 ]
