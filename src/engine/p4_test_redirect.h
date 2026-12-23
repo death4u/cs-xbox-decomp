@@ -6,8 +6,18 @@
 #define Key_StringToKeynum p4o_Key_StringToKeynum
 #undef Cbuf_AddText
 #define Cbuf_AddText p4o_Cbuf_AddText
+#undef Q_atoi
+#define Q_atoi p4o_Q_atoi
 #undef Cbuf_Execute
 #define Cbuf_Execute p4o_Cbuf_Execute
 #undef Cmd_Argv
 #define Cmd_Argv p4o_Cmd_Argv
+#undef Cvar_FindVar
+#define Cvar_FindVar p4o_Cvar_FindVar
+#undef Cvar_DirectSet
+#define Cvar_DirectSet p4o_Cvar_DirectSet
+#undef CacheCopy_CheckDone
+#define CacheCopy_CheckDone p4o_CacheCopy_CheckDone
+#undef DirtyDisc_ShowScreen
+#define DirtyDisc_ShowScreen p4o_DirtyDisc_ShowScreen
 #endif

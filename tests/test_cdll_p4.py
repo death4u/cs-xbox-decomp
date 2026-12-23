@@ -19,3 +19,7 @@ CASES = [case('HUD_PlayerMoveInit', _pminit, n=20), case('HUD_PlayerMoveTexture'
     case('Initialize', _init, n=10), case('HUD_VidInit', _vid, n=5), case('HUD_Init', _hinit, n=5), case('HUD_Shutdown', _shut, n=5),
     case('HUD_Redraw', _redraw, n=10), case('HUD_UpdateClientData', _ucd, n=10), case('HUD_Reset', _vid, n=5), case('HUD_DirectorMessage', _dir, n=10),
     case('CAM_PitchUpDown', _key('KeyDown'), n=5), case('CAM_PitchUpUp', _key('KeyUp'), n=5), case('VectorMA', _ma, n=50)]
+def _rcon(e): e.randomize(0x4DF588, 0x3A0); return []
+CASES.append(case('SV_ResetRcon_f', _rcon, n=3))
+def _idle(e): e.stub('CacheCopy_CheckDone'); e.stub('DirtyDisc_ShowScreen'); e.b(0x552D68, e.r.choice([0, 0, 1, 2])); e.wu(0x5522E8, e.r.choice([0, 0x1234])); return []
+CASES.append(case('RunEngine_CacheIdle', _idle, n=20))

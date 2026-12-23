@@ -15,3 +15,4 @@
 18B970 HUD_DirectorMessage v c s:i:iSize s:p:pbuf
 18BFE0 CAM_PitchUpDown v c
 18BFF0 CAM_PitchUpUp v c
+0AD870 RunEngine_CacheIdle b c
