@@ -77,10 +77,33 @@ void R_DecalShoot_(texture_t *ptexture, int index, int entity, int modelIndex, f
 #define GL_BACK 0x405
 #endif
 
+/* gl_warp.c sky box (Quake 2) */
+GLOBAL(int, c_sky);                         /* 6CE0FC: sky polygons this frame */
+GLOBAL(float, skymins[2][6]);               /* 6CE100 */
+GLOBAL(float, skymaxs[2][6]);               /* 6CE140 */
+GLOBAL(float, skyclip[6][3]);               /* 377BD8 */
+GLOBAL(int, st_to_vec[6][3]);               /* 377C20 */
+GLOBAL(int, vec_to_st[6][3]);               /* 377C68 */
+GLOBAL(int, skytexorder[6]);                /* 377CB0: skytexnums index of each side */
+GLOBAL(int, skyaxis[6]);                    /* 377CC8: the side's axis (1..3, negative: the - side) */
+GLOBAL(int, bFogSkybox);                    /* 378CB0 (globals_c21.ld) */
+void GL_SelectTexture(int target);          /* 046970 (esi = target) */
+void Sys_Error(const char *fmt, ...);       /* 0AC090 */
+#ifndef GL_FOG
+#define GL_FOG 0x0B60
+#endif
+#define MAX_CLIP_VERTS 64
+
 #define STUDIO_RENDER 1
 #define STUDIO_EVENTS 2
 
 /* ---- this module ---- */
+void DrawSkyPolygon(int nump, float *vecs);  /* 058200 (edx = nump, eax = vecs) */
+void ClipSkyPolygon(int nump, float *vecs, int stage);   /* 0584A0 */
+void R_DrawSkyChain(msurface_t *s);         /* 058970 (ecx = s) */
+void R_ClearSkyBox(void);                   /* 058A40 */
+void MakeSkyVec(float s, float t, int axis);   /* 058B40 (ecx = axis) */
+void R_DrawSkyBox(void);                    /* 058D10 */
 void R_InitEmptyTexture(void);              /* 04F1C0 */
 void R_InitParticleTexture(void);           /* 04F250 */
 void R_TimeRefresh_f(void);                 /* 04FA70 */

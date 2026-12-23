@@ -5,6 +5,14 @@ w52_movevars_sky = 0x6A956C;
 glw_hinstOpenGL = 0x6A8E10;
 PROVIDE(asctime = 0x22D8C8);
 dottexture = 0x3775F0;
+c_sky = 0x6CE0FC;
+skymins = 0x6CE100;
+skymaxs = 0x6CE140;
+skyclip = 0x377BD8;
+st_to_vec = 0x377C20;
+vec_to_st = 0x377C68;
+skytexorder = 0x377CB0;
+skyaxis = 0x377CC8;
 /* qgl w52 { */
 qwglSwapBuffers = 0x4E50A4;
 qwglUseFontBitmapsA = 0x6A852C;
