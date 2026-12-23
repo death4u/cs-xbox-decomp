@@ -82,8 +82,8 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 0A2090 | SV_Init (2049 bytes) | not yet |
 | 05D7B0 | Host_Version | not yet |
 | 04F0C0 | R_InitTextures | not yet |
-| client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc, 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
+| client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc (done), 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
 | 03B9D0 | Cbuf_InsertText | not yet |
 | 0B6E40 | Host_ClearState_B6E40 | not yet |
 | 0C86F0 | X_AddBlockToListTail | done |
-| 05D710 | CheckGore | not yet |
+| 05D710 | CheckGore | done |

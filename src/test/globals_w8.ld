@@ -115,3 +115,4 @@ g_pfnCvarSetHook = 0x378554;
 /* cmd_w8.c */
 cmd_text = 0x748660;
 cmd_functions = 0x5518E4;
+gamename = 0x3720AC;

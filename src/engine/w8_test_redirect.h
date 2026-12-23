@@ -10,7 +10,6 @@
 #define GL_SetMode w8o_GL_SetMode
 #define Cbuf_AddText w8o_Cbuf_AddText
 #define Q_atof w8o_Q_atof
-#define Hunk_Alloc w8o_Hunk_Alloc
 #define Q_strncasecmp w8o_Q_strncasecmp
 #define Cbuf_InsertText w8o_Cbuf_InsertText
 #define Con_SafePrintf w8o_Con_SafePrintf
@@ -72,5 +71,4 @@
 #define Host_Init_101AE0 w8o_Host_Init_101AE0
 #define CL_Init w8o_CL_Init
 #define Host_ClearState_B6E40 w8o_Host_ClearState_B6E40
-#define CheckGore w8o_CheckGore
 #endif

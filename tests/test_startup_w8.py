@@ -240,7 +240,7 @@ def _addblock(r, u):
     u.mem_write(B, bytes(r.randrange(256) for _ in range(16)))
     return [B, XB + 8 * li if r.random() < 0.9 else OUT]
 CASES.append(dict(orig=0x0C86F0, new='X_AddBlockToListTail', args=_addblock, orig_regs={'esi': 0, 'edi': 1}, out=[(XB, 0x20, 'bytes'), (OUT + 0x100, 0x50, 'bytes'), logout(2)], n=100))
-OWN = {0x0C9220: 'Memory_Init', 0x03B900: 'Cbuf_Init', 0x03C560: 'Cmd_Init'}
+OWN = {0x0C9220: 'Memory_Init', 0x03B900: 'Cbuf_Init', 0x03C560: 'Cmd_Init', 0x05D710: 'CheckGore'}
 HI_VOID = [0x0C9220, 0x101DE0, 0x05BE30, 0x03B900, 0x03C560, 0x0B6710, 0x03E0D0, 0x05BA60, 0x0662B0, 0x040650, 0x0433B0, 0x06D530, 0x0461F0,
            0x0A2090, 0x05D7B0, 0x04F0C0, 0x0568E0, 0x0B54B0, 0x01C5D0, 0x046E30, 0x0559F0, 0x04F640, 0x101AE0, 0x02BA10, 0x0B6E40, 0x05D710]
 def _hostinit(r, u):
@@ -256,7 +256,8 @@ def _hostinit(r, u):
     PAL = OUT + 0x1000; u.mem_write(PAL, bytes(r.randrange(256) for _ in range(0x300)))
     st.own(0x0422A0, ['s0'], 'Cvar_RegisterVariable').add(0x041F90, ['s0', 's1$']).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue').own(0x03C760, ['s0$', 's1'], 'Cmd_AddCommand')
     st.add(0x03F540, ['s0$', 's1', 's2'], eax=0 if r.random() < 0.05 else PAL).add(0x0AC090, ['s0$'])
-    st.add(0x0C8EE0, ['eax'], fn=lambda uc, rg, esp: HEAP + (0x10000 if rg['eax'] == 0x9000 else 0))
+    hk = lambda uc, rg, esp: HEAP + (0x10000 if (rg['eax'] if rg is not None else 0) == 0x9000 else 0)
+    st.add(0x0C8EE0, ['eax'], fn=hk, rid=99); st.add(sym('Hunk_Alloc'), ['s0'], rid=99, fn=lambda uc, rg, esp: HEAP + (0x10000 if struct.unpack('<I', uc.mem_read(esp + 4, 4))[0] == 0x9000 else 0))
     st.add(0x074830, ['s0']).own(0x041F20, ['s0$'], 'Cvar_FindVar', eax=r.choice([0, 0x377770]))
     st.add(0x03B9D0, ['eax$']).add(0x22D86A, ['s0'], eax=r.choice([OUT + 0x540, 0]))
     st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
@@ -341,3 +342,11 @@ def _meminit(r, u):
     s = Strs(u); argv(r, u, s, ['-zone', '1024', 'x'])
     W8Stubs(u).own(0x03C760, ['s0$', 's1'], 'Cmd_AddCommand').add(0x0AC090, ['s0$']); return []
 CASES.append(dict(orig=0x0C9220, new='Memory_Init', args=_meminit, out=[logout(9)], n=50))
+def _hunkalloc(r, u):
+    st = W8Stubs(u); st.add(0x22D86A, ['s0'], eax=HEAP); u.mem_write(HEAP, b'\x33' * 0x60)
+    st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
+    return [r.randrange(0, 0x40)]
+CASES.append(dict(orig=0x0C8EE0, new='Hunk_Alloc', args=_hunkalloc, orig_regs={'eax': 0}, ret='eax', out=[(HEAP, 0x60, 'bytes'), logout(3)], n=60))
+def _gore(r, u):
+    W8Stubs(u).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue'); return []
+CASES.append(dict(orig=0x05D710, new='CheckGore', args=_gore, out=[logout(5)], n=2))

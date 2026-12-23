@@ -122,3 +122,28 @@ int Host_Init(quakeparms_t *parms)
     host_initialized = 1;
     return 1;
 }
+
+/* 0C8EE0: Hunk_Alloc (eax = size): zeroed memory in a block on the hunk list */
+void *Hunk_Alloc(int size)
+{
+    xblock_t *blk = malloc(size + sizeof(xblock_t));
+    byte *p;
+    unsigned int i;
+    if (blk) { blk->prev = 0; blk->next = 0; blk->size = size; blk->data = 0; }
+    p = (byte *)(blk + 1);
+    for (i = 0; i < ((unsigned int)size >> 2); i++) ((int *)p)[i] = 0;
+    for (i = 0; i < ((unsigned int)size & 3); i++) p[(size & ~3) + i] = 0;
+    X_AddBlockToListTail(blk, &g_xblocks[1]);
+    return blk + 1;
+}
+
+/* 05D710: CheckGore (the Xbox build always allows violence) */
+void CheckGore(void)
+{
+    char szSubKey[128];
+    sprintf(szSubKey, "Software\\Valve\\%s\\Settings", gamename);
+    Cvar_SetValue("violence_hblood", 1.0f);
+    Cvar_SetValue("violence_hgibs", 1.0f);
+    Cvar_SetValue("violence_ablood", 1.0f);
+    Cvar_SetValue("violence_agibs", 1.0f);
+}
