@@ -785,3 +785,14 @@ void *GetClassPtr_CBreakable(entvars_t *pev) { return GetClassPtr_Constructed(pe
 
 /* 165960: GetClassPtr_CPushable */
 void *GetClassPtr_CPushable(entvars_t *pev) { return GetClassPtr_Constructed(pev, 0x140, (void (*)(void *))CPushable_CPushable); }
+
+/* 1651D0: CBreakable_DamageDecal (agent p4) - glass cracks; bullet-proof glass; else CBaseEntity's (inlined) */
+int CBreakable_DamageDecal(CBreakable *self, int bitsDamageType)
+{
+    if (self->m_Material == 0)                                        /* matGlass */
+        return 25 + g_engfuncs.pfnRandomLong(0, 2);                   /* DECAL_GLASSBREAK1..3 */
+    if (self->m_Material == 7) return 35;                             /* matUnbreakableGlass: DECAL_BPROOF1 */
+    if (self->pev->rendermode == 4) return -1;                        /* kRenderTransAlpha */
+    if (self->pev->rendermode != 0) return 35;                        /* DECAL_BPROOF1 */
+    return g_engfuncs.pfnRandomLong(3, 4);                            /* DECAL_GUNSHOT4 or 5 */
+}

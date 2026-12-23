@@ -630,3 +630,38 @@ int InconsistentFile(const edict_t *player, const char *filename, char *disconne
     sprintf(disconnect_message, "Server is enforcing file consistency for %s\n", filename);   /* default behavior is to kick the player */
     return TRUE;   /* kick now with specified disconnect message */
 }
+
+GLOBAL(int, g_bClientDllCall);               /* 7D6D4C: running as the client's prediction: no messages */
+int FStrEq_(const char *a, const char *b);
+CBasePlayer *GetClassPtr_CBasePlayer(entvars_t *pev);
+
+/* 140C50: ClientUserInfoChanged (agent p4) - a new name: '%' become spaces; a dead player gets it at respawn (the
+ * info buffer keeps the old name meanwhile), then the game rules see the new info */
+void ClientUserInfoChanged(edict_t *pEntity, char *infobuffer)
+{
+    CBasePlayer *pPlayer = (CBasePlayer *)pEntity->pvPrivateData;
+    char *szBufferName, *p;
+    int iClientIndex;
+    char szName[32];
+    if (!pPlayer) return;
+    szBufferName = g_engfuncs.pfnInfoKeyValue(infobuffer, "name");
+    iClientIndex = g_engfuncs.pfnIndexOfEdict(pPlayer->pev->pContainingEntity);
+    if (pEntity->v.netname && STRING(pEntity->v.netname)[0] && !FStrEq_(szBufferName, STRING(pEntity->v.netname))) {
+        _snprintf(szName, sizeof(szName), "%s", szBufferName);
+        for (p = szName; *p; p++)
+            if (*p == '%') *p = ' ';
+        if (pPlayer->pev->deadflag) {
+            pPlayer->m_bHasChangedName = 1;
+            _snprintf(pPlayer->m_szNewName, sizeof(pPlayer->m_szNewName), "%s", szName);
+            if (!g_bClientDllCall) {
+                MESSAGE_BEGIN(MSG_ONE, gmsgTextMsg, NULL, pPlayer->pev->pContainingEntity);
+                WRITE_BYTE(3);   /* HUD_PRINTTALK */
+                WRITE_STRING("#Name_change_at_respawn");
+                MESSAGE_END();
+            }
+            g_engfuncs.pfnSetClientKeyValue(iClientIndex, infobuffer, "name", (char *)STRING(pEntity->v.netname));
+        } else
+            g_engfuncs.pfnSetClientKeyValue(iClientIndex, infobuffer, "name", szName);
+    }
+    V_CHalfLifeMultiplay_ClientUserInfoChanged(g_pGameRules, GetClassPtr_CBasePlayer(&pEntity->v), infobuffer);
+}

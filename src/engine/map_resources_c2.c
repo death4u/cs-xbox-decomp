@@ -44,7 +44,7 @@ void D3DDevice_Swap(int flags);
 int UTIL_FindEntityInMap(const char *name, float *origin, float *angles);
 int Draw_DecalIndexFromName(const char *name);              /* 043310 */
 int Draw_DecalIndex(int decal);                             /* 043110: its place in the .wad file */
-void Draw_CacheWadPreload(int count, void *wad, const int *list);   /* 043640 */
+void Draw_CacheWadPreload(void *wad, const int *list, int count);   /* 043640 (ecx = count): Draw_CacheGetList, same order */
 void DetailTexture_CreateDefault(void);                     /* 0136A0 (a grey one, once) */
 void DetailTexture_LoadMap(const char *mapname);            /* 013C60 (which textures of the map have details) */
 void Water_Init(void);                                      /* 0152D0 (the water with a pixel shader, once) */
@@ -112,7 +112,7 @@ void R_CacheDecals(void)
     if (!UTIL_FindEntityInMap("info_player_start", origin, angles) && !UTIL_FindEntityInMap("info_player_deathmatch", origin, angles) &&
         !UTIL_FindEntityInMap("info_player_coop", origin, angles)) return;
     for (i = 0; i < COUNT; i++) list[i] = Draw_DecalIndex(Draw_DecalIndexFromName(names[i]));
-    Draw_CacheWadPreload(COUNT, g_pDecalWad, list);
+    Draw_CacheWadPreload(g_pDecalWad, list, COUNT);
 }
 
 /* 0C3D00: LoadScreen_LoadPicture - "de_dust-1.xpr": the map may also be named without cs_ or de_ */

@@ -33,11 +33,12 @@ T = [
     ('Cvar_LowerBound', 0x042BA0, ['ecx', 'eax', 's', 's'], False),
     ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('Xbox_Startup110280', 0x110280, ['ebx'], False),   # FileSystem_SetLanguageFile (ebx = name) (p4)
 ]
 # plain cdecl originals
 C = [
     ('Cvar_RegisterVariable', 0x0422A0), ('Con_SafePrintf', 0x0AC190), ('Sys_Error', 0x0AC090), ('Con_DPrintf', 0x1141E0),
-    ('Xbox_Startup108340', 0x108340), ('Xbox_Startup110280', 0x110280), ('FUN_000bf330', 0x0BF330), ('Lang_Init', 0x0BA550),
+    ('Xbox_Startup108340', 0x108340), ('FUN_000bf330', 0x0BF330), ('Lang_Init', 0x0BA550),
     ('LinkEntityTable_Init', 0x0C2710), ('Profile_LoadCurrent', 0x019820), ('XboxUI_InitLauncher', 0x0E4980),
     ('XboxUI_InitGame', 0x0E8610),
     ('SZ_GetSpace', 0x03ECE0), ('Cvar_DirectSet', 0x041F90), ('Cbuf_Execute', 0x03BB50), ('Sys_FloatTime', 0x0AC240), ('Con_Printf', 0x040790),

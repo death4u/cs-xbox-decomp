@@ -303,8 +303,17 @@ def run(done, defname, named, defined, libc, game, out):
     for a, n in xapi.items(): byaddr[a].append(n)
     relocs, stats, review = classify(d, funcs, named_globals=[a for a in named.values() if XDATA_LO <= a < XDATA_HI])
     gen_stubs = {}   # symbol -> addr  (stubs generated in relocs.c)
+    def thunk_to(a):
+        """mov eax, [esp+4]; jmp X: the cdecl export of a function that takes its one argument in eax (LINK_ENTITY_TO_CLASS
+        exports jump to the register-convention GetClassPtr helper); its C takes the argument normally, so X's C serves"""
+        o = a - B
+        if d[o:o + 5] != b'\x8b\x44\x24\x04\xe9': return None
+        t = (a + 9 + struct.unpack_from('<i', d, o + 5)[0]) & 0xFFFFFFFF
+        n = defname.get(t) or (done.get(t) if done.get(t) in defined else None)
+        return n
     def resolve(a, gap=False):
         if a in defname: return defname[a]
+        if a not in done and thunk_to(a): return thunk_to(a)
         if a in done and done[a] in defined: return done[a]
         for n in byaddr.get(a, []):
             if n in defined or n in libc: return n
