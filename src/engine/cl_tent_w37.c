@@ -261,3 +261,48 @@ void R_Sprite_Trail(int type, float *start, float *end, int modelIndex, int coun
         F32(t, TE_FRAMEMAX) = (float)frames;
     }
 }
+
+/* 0353D0: R_TempSphereModel - count tumbling, flickering models (random bodies) flung out of pos in all
+ * directions at speed */
+void R_TempSphereModel(float *pos, float speed, float life, int count, int modelIndex)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i;
+
+    if (!modelIndex)
+        return;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    frames = w37_framecount(mod);
+    for (i = 0; i < count; i++) {
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        I32(t, TE_BODY) = RandomLong(0, frames - 1);
+        if (RandomLong(0, 255) < 10)
+            I32(t, TE_FLAGS) |= FTENT_SLOWGRAVITY;
+        else
+            I32(t, TE_FLAGS) |= FTENT_GRAVITY;
+        if (RandomLong(0, 255) < 220) {
+            I32(t, TE_FLAGS) |= FTENT_ROTATE;
+            F32(t, TE_AVEL) = RandomFloat(-256.0f, -255.0f);
+            F32(t, TE_AVEL + 4) = RandomFloat(-256.0f, -255.0f);
+            F32(t, TE_AVEL + 8) = RandomFloat(-256.0f, -255.0f);
+        }
+        if (RandomLong(0, 255) < 100)
+            I32(t, TE_FLAGS) |= FTENT_SMOKETRAIL;
+        I32(t, TE_FLAGS) |= FTENT_FLICKER | FTENT_COLLIDEWORLD;
+        I32(t, TE_RENDERMODE) = 0;
+        EF(t, TE_EFFECTS, short) = (byte)i & 31;
+        F32(t, TE_VEL) = (float)w37_randf(-1.0f, 1.0f);
+        F32(t, TE_VEL + 4) = (float)w37_randf(-1.0f, 1.0f);
+        F32(t, TE_VEL + 8) = (float)w37_randf(-1.0f, 1.0f);
+        VectorNormalize((float *)(t + TE_VEL));
+        F32(t, TE_VEL) = speed * F32(t, TE_VEL);
+        F32(t, TE_VEL + 4) = speed * F32(t, TE_VEL + 4);
+        F32(t, TE_VEL + 8) = speed * F32(t, TE_VEL + 8);
+        F32(t, TE_DIE) = (float)(life + cl_time);
+    }
+}

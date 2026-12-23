@@ -56,3 +56,10 @@ def strail(r, u):
 CASES += [
     dict(orig=0x035100, new='R_Sprite_Trail', args=_fresh(strail), out=OUT, n=300),
 ]
+def sphere(r, u):
+    s = base(r, u, r.choice([2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, f2i(r.uniform(-500, 500)), f2i(r.uniform(0, 5)), r.choice([0, 1, 2, 5, 40]), r.choice([0, 1, 5])]
+CASES += [
+    dict(orig=0x0353D0, new='R_TempSphereModel', args=_fresh(sphere), out=OUT, n=300),
+]

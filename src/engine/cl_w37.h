@@ -63,4 +63,13 @@ void R_Projectile(float *origin, float *velocity, int modelIndex, int life, int 
 #define kRenderFxNoDissipation_W37 14
 void R_Sprite_Trail(int type, float *start, float *end, int modelIndex, int count, float life, float size, float amp,
                     int renderamt, float speed);
+/* R_TempSphereModel */
+#define TE_EFFECTS 0x256                  /* short: entity.curstate.effects */
+#define TE_BODY 0x27A                     /* int: entity.curstate.body */
+#define TE_AVEL (TE_ENTITY + 0x58)        /* entity.baseline.angles: the angular velocity */
+#define FTENT_GRAVITY 0x2
+#define FTENT_ROTATE 0x4
+#define FTENT_SMOKETRAIL 0x10
+#define FTENT_FLICKER 0x40
+void R_TempSphereModel(float *pos, float speed, float life, int count, int modelIndex);
 #endif
