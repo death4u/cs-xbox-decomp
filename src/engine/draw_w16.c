@@ -2,10 +2,6 @@
  * (gl_draw.c: Draw_MiptexTexture), agent w16. */
 #include "model_w10.h"
 #include "w16_test_redirect.h"
-#ifdef DECOMP_TEST
-#undef GL_LoadTexture
-#define GL_LoadTexture w16o_GL_LoadTexture   /* the tests stub the original (gl_draw_w16.c decompiles it) */
-#endif
 void Sys_Error(const char *fmt, ...);           /* 0AC090 */
 int GL_LoadTexture(const char *identifier, int textureType, int width, int height, byte *data, int mipmap, int iType,
                    byte *pPal, int filter);                 /* 048880 */

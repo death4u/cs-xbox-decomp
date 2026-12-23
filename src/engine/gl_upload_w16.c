@@ -1,4 +1,5 @@
 /* gl_upload_w16.c - texture uploads of the Xbox engine (gl_draw.c: GL_Upload16), agent w16. */
+#define W16_DEFINES_GL_Upload16
 #include "model_w10.h"
 #include "w16_test_redirect.h"
 #define TEX_TYPE_NONE 0
@@ -67,3 +68,4 @@ void GL_Upload16(byte *data, int width, int height, int mipmap, int iType, int f
     GL_Upload32((byte *)trans, width, height, mipmap, iType, filter);
     free(trans);
 }
+

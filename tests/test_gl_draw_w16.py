@@ -78,3 +78,17 @@ def _up16(r, u):
     return [d, w, h, r.randrange(2), r.choice([0, 1, 2, 3, 4, 5]), r.randrange(3), r.choice([pal, pal, pal, 0])]
 from w10env import heap
 CASES += [dict(orig=0x048420, new='GL_Upload16', args=_up16, orig_regs={'esi': 6}, out=[(SCRATCH + 0x9000, 772, 'bytes'), (0x0C400000, 0x400, 'bytes'), logout(4)], n=500, run=run)]
+def _up32(r, u):
+    s = Stubs(u); heap(u); s.add(0x22C609, ['s0'])
+    w, h = r.choice([(8, 8), (4, 2), (16, 4), (1, 1)]); sw, sh = r.choice([(0, 0), (w, h), (w, h), (w * 2, h), (w // 2 or 1, h), (w, 0)])
+    def scaled(uc, regs, esp):
+        a, b = _st.unpack('<II', uc.mem_read(esp + 4, 8)); uc.mem_write(a, _st.pack('<i', sw)); uc.mem_write(b, _st.pack('<i', sh))
+    s.add(0x047990, ['eax', 'ebx'], fn=scaled); s.add(0x047FD0, ['s0', 's1', 's2', 's3'])
+    s.add(0x047AE0, ['s0', 's1', 's2', 's3', 's4', 's5']); s.add(0x047CB0, ['s0', 's1', 's2', 's3', 's4', 's5']); s.add(0x047E90, ['s0', 'ecx', 'eax'])
+    f = SCRATCH + 0xA0200; s.add(f, ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's8*16'], retn=36); s.add(f + 0x10, ['s0', 's1', 's2'], retn=12)
+    wr(u, 0x6A882C, 'II', f, 0); wr(u, 0x6A8F30, 'I', f + 0x10)
+    wr(u, 0x37777C, 'f', r.choice([0.0, 1.0])); wr(u, 0x3774F8, 'f', r.choice([0.0, 1.0])); wr(u, 0x3729B0, 'ii', r.randrange(3), r.randrange(3))
+    d = SCRATCH + 0x8000; u.mem_write(d, b''.join(_st.pack('<I', r.choice([0, 0x11223344, r.randrange(1 << 32)])) for _ in range(w * h)))
+    return [d, w, h, r.randrange(2), r.choice([0, 1, 2, 3, 4]), r.randrange(5)]
+CASES += [dict(orig=0x0480F0, new='GL_Upload32', args=_up32, out=[(0x55197C, 4, 'bytes'), (0x551978, 4, 'bytes'), (0x741F3C, 4, 'bytes'), (0x452808, 4, 'bytes'),
+          (0x0C400000, 0x400, 'bytes'), logout(24)], n=500, run=run)]

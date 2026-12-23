@@ -1,12 +1,9 @@
 /* gl_draw_w16.c - texture loading of the Xbox engine (gl_draw.c: GL_Bind, GL_LoadTexture), agent w16.
  * The qgl* pointers are the Xbox's GL layer over D3D; the decompiled renderer replaces them behind the same names.
  * gltexture_t as in gl_texture_w10.c (w10), which keeps it private: candidate for a shared header. */
+#define W16_DEFINES_GL_LoadTexture   /* the other w16 files call the original in tests */
 #include "model_w10.h"
 #include "w16_test_redirect.h"
-#ifdef DECOMP_TEST
-#undef GL_Upload16
-#define GL_Upload16 w16o_GL_Upload16   /* the tests stub the original (gl_upload_w16.c decompiles it) */
-#endif
 
 typedef struct { int id, refcount; void *palette; } paletteslot_t;     /* 0x0C */
 typedef struct {
