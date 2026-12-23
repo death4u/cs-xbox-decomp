@@ -117,3 +117,70 @@ void CL_ProcessFile(int successful_download, const char *filename)
     cls_netchan_tempbuffer = NULL;
     cls_netchan_tempbuffersize = 0;
 }
+
+/* 02B2B0: CL_BeginUpload_f - "upload !MD5<hash>": the server asks for our custom decal: send it from custom.hpk
+ * (a lump whose hash or data does not match is removed from the pak) */
+void CL_BeginUpload_f(void)
+{
+    const char *name;
+    byte hash[16];
+    resource_t custResource;
+    byte *buf = NULL;
+    int size = 0, i;
+    MD5Context_t ctx;
+
+    name = Cmd_Argv(1);
+    if (!name || !name[0]) {
+        Con_Printf("Upload without filename\n");
+        return;
+    }
+    if (cv_cl_allowupload.value == 0.0f) {
+        Con_Printf("Ingoring decal upload ( cl_allow_upload is 0 )\n");
+        return;
+    }
+    if (strlen(name) != 36 || Q_strncasecmp("!MD5", name, 4)) {
+        Con_Printf("Ingoring upload of non-customization\n");
+        return;
+    }
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    Q_memset(&custResource, 0, sizeof(custResource));
+    COM_HexConvert(name + 4, 32, hash);
+    if (!HPAK_ResourceForHash("custom.hpk", hash, &custResource)) {
+        Con_Printf("Ingoring customization upload, couldn't find decal locally\n");
+        return;
+    }
+    for (i = 16; i > 0; i--)
+        if (hash[i - 1] != custResource.rgucMD5_hash[i - 1])
+            break;
+    if (i) {
+        HPAK_RemoveLump("custom.hpk", &custResource);
+        return;
+    }
+    if (HPAK_GetDataPointer("custom.hpk", &custResource, &buf, &size)) {
+        Q_memset(&ctx, 0, sizeof(ctx));
+        MD5Init(&ctx);
+        MD5Update(&ctx, buf, size);
+        MD5Final(hash, &ctx);
+        for (i = 16; i > 0; i--)
+            if (custResource.rgucMD5_hash[i - 1] != hash[i - 1])
+                break;
+        if (i) {
+            Con_Printf("HPAK_AddLump called with bogus lump, md5 mismatch\n");
+            Con_Printf("Purported:  %s\n", MD5_Print(custResource.rgucMD5_hash));
+            Con_Printf("Actual   :  %s\n", MD5_Print(hash));
+            Con_Printf("Removing conflicting lump\n");
+            HPAK_RemoveLump("custom.hpk", &custResource);
+            return;
+        }
+    }
+    if (!buf || !size) {
+        Con_Printf("Ingoring customization upload, couldn't find decal locally\n");
+        return;
+    }
+    Netchan_CreateFileFragmentsFromBuffer(cls_netchan, name, buf, size);
+    Netchan_FragSend(cls_netchan);
+    free(buf);
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+}

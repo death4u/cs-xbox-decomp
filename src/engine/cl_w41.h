@@ -164,4 +164,14 @@ void CL_RegisterResources(sizebuf_t *msg); /* 02D350 (eax = msg) */
 void Netchan_CreateFragments_(void *chan, sizebuf_t *msg); /* 06A910 */
 void Netchan_FragSend(void *chan);        /* 06A880 (eax = chan) */
 void CL_ProcessFile(int successful_download, const char *filename);
+/* CL_BeginUpload_f */
+GLOBAL(cvar_t, cv_cl_allowupload);        /* 371B18 */
+GLOBAL(cvar_t, fs_startup_timings);       /* 371CD0 */
+char *Cmd_Argv(int i);                    /* 03C5E0 */
+double Sys_FloatTime(void);               /* 0AC240 */
+int HPAK_ResourceForHash(const char *pakname, byte *hash, resource_t *pResourceEntry); /* 05A5E0 */
+void HPAK_RemoveLump(const char *pakname, resource_t *pResource); /* 059D80 */
+int HPAK_GetDataPointer(const char *pakname, resource_t *p, byte **pbuffer, int *bufsize); /* 0590B0 */
+void Netchan_CreateFileFragmentsFromBuffer(void *chan, const char *filename, byte *pbuf, int size); /* 06AAC0 (eax = size) */
+void CL_BeginUpload_f(void);
 #endif

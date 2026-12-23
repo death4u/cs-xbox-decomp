@@ -25,10 +25,12 @@ T = [
     ("CL_AddToResourceList", 0x02D490, ["eax", "ecx"], False),
     ("CL_RegisterResources", 0x02D350, ["eax"], False),
     ("Netchan_FragSend", 0x06A880, ["eax"], False),
+    ("Netchan_CreateFileFragmentsFromBuffer", 0x06AAC0, ["s", "s", "s", "eax"], False),
 ]
 CDECL = ['MSG_ReadCoord', 'MSG_ReadAngle', 'MSG_ReadByte', 'MSG_ReadShort', 'Sys_Error', 'R_DefaultSprite', 'R_ParticleLine',
          'R_ParticleBox', 'CL_BloodEnabled', 'RandomLong', 'CL_ParseTextMessage', 'RandomFloat_x',
-         'Con_Printf', 'free', 'CL_Disconnect', 'CL_PrecacheResources', 'Netchan_CreateFragments_']
+         'Con_Printf', 'free', 'CL_Disconnect', 'CL_PrecacheResources', 'Netchan_CreateFragments_',
+         'Cmd_Argv', 'Sys_FloatTime', 'HPAK_ResourceForHash', 'HPAK_RemoveLump', 'HPAK_GetDataPointer']
 W27 = []
 OTHER = {'RandomFloat': 'w30o_', 'S_StartDynamicSound': 'w21o_'}
 if __name__ == '__main__':
