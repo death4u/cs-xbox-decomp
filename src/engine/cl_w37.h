@@ -94,4 +94,7 @@ byte *R_TempSprite(float *pos, float *dir, float scale, int modelIndex, int rend
 /* R_Sprite_Spray, R_Spray */
 void R_Sprite_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread);
 void R_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread, int rendermode);
+/* R_PlayerSprites */
+#define FTENT_PLYRATTACHMENT 0x8000
+void R_PlayerSprites(int client, int modelIndex, int count, int size);
 #endif

@@ -97,6 +97,15 @@ CASES += [
     dict(orig=0x035ED0, new='R_Sprite_Spray', args=_fresh(spray), out=TOUT, n=300),
     dict(orig=0x0361F0, new='R_Spray', args=_fresh(spray), out=TOUT, n=300),
 ]
+ENTS = SCRATCH + 0x20000
+def psprites(r, u):
+    base(r, u, r.choice([0, 2, 5, 12])); wr(u, 0x778A5C, 'i', r.choice([1, 16, 32])); wr(u, 0x551890, 'I', ENTS)
+    c = r.choice([-1, 0, 1, 2, 16, 17, 32, 33])
+    if 0 <= c <= 33: u.mem_write(ENTS + 0x74C * c + 0x6C0, F(*vec(r)))
+    return [c, r.choice([0, 1, 5]), r.choice([0, 1, 3, 8]), r.choice([0, 10, 50, 100, r.randrange(-50, 300)])]
+CASES += [
+    dict(orig=0x036530, new='R_PlayerSprites', args=_fresh(psprites), out=TOUT, n=300),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

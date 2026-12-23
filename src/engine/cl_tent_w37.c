@@ -604,3 +604,72 @@ void R_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int s
         I32(t, TE_FRAME) = 0;
     }
 }
+
+/* 036530: R_PlayerSprites - count sprites around player client: the first flies off, the others stay attached */
+void R_PlayerSprites(int client, int modelIndex, int count, int size)
+{
+    model_t *mod;
+    byte *ent, *t;
+    int last, i;
+    float lo, hi, frlo, pos[3], dir[3];
+    xreal fl, d0, d1;
+
+    frlo = (float)(1.0 - size * 0.01);
+    if (client < 1 || client > cl_maxclients) {
+        Con_Printf("Bad ent in R_PlayerSprites!\n");
+        return;
+    }
+    ent = cl_entities + client * ENT_SIZE_W35;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    last = ModelFrameCount(mod) - 1;
+    for (i = 0; i < count; i++) {
+        lo = -10.0f; hi = 10.0f;
+        fl = w37_ranf(&lo, &hi);
+        pos[0] = (float)(((xreal)hi - lo) * fl + F32(ent, ENT_ORIGIN_W35) + lo);
+        lo = -10.0f; hi = 10.0f;
+        fl = w37_ranf(&lo, &hi);
+        pos[1] = (float)(((xreal)hi - lo) * fl + lo + F32(ent, ENT_ORIGIN_W35 + 4));
+        lo = -20.0f; hi = 36.0f;
+        fl = w37_ranf(&lo, &hi);
+        pos[2] = (float)(((xreal)hi - lo) * fl + F32(ent, ENT_ORIGIN_W35 + 8) + lo);
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        F32(t, TE_TENTOFFSET) = F32(t, TE_ORIGIN) - F32(ent, ENT_ORIGIN_W35);
+        F32(t, TE_TENTOFFSET + 4) = F32(t, TE_ORIGIN + 4) - F32(ent, ENT_ORIGIN_W35 + 4);
+        F32(t, TE_TENTOFFSET + 8) = F32(t, TE_ORIGIN + 8) - F32(ent, ENT_ORIGIN_W35 + 8);
+        if (i == 0) {
+            dir[0] = pos[0] - F32(ent, ENT_ORIGIN_W35);
+            dir[1] = pos[1] - F32(ent, ENT_ORIGIN_W35 + 4);
+            dir[2] = pos[2] - F32(ent, ENT_ORIGIN_W35 + 8);
+            VectorNormalize(dir);
+            d0 = dir[0] * 60.0f;
+            d1 = dir[1] * 60.0f;
+            dir[2] = dir[2] * 60.0f;
+            F32(t, TE_VEL) = (float)d0;
+            F32(t, TE_VEL + 4) = (float)d1;
+            F32(t, TE_VEL + 8) = RandomFloat(20.0f, 60.0f);
+        } else {
+            I32(t, TE_FLAGS) |= FTENT_PLYRATTACHMENT;
+            EF(t, TE_CLIENTINDEX, short) = (short)client;
+        }
+        I32(t, TE_RENDERMODE) = 0;
+        EF(t, TE_RENDERAMT, byte) = 255;
+        EF(t, TE_BASERENDERAMT, byte) = 255;
+        I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        F32(t, TE_FRAMERATE) = RandomFloat(frlo, 1.0f);
+        if (last > 1) {
+            I32(t, TE_FLAGS) |= FTENT_SPRANIMATE;
+            F32(t, TE_FRAMERATE) = 20.0f;
+            F32(t, TE_DIE) = (float)(last * 0.05 + cl_time);
+        } else {
+            F32(t, TE_DIE) = (float)(cl_time + 0.35);
+        }
+        I32(t, TE_FRAME) = 0;
+        F32(t, TE_FRAMEMAX) = (float)last;
+    }
+}
