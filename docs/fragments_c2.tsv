@@ -122,3 +122,4 @@ address	function	name	reason	evidence
 018F80	018F80	FUN_00018f80	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (90 bytes); called from 018E20; no decompiled code or header refers to it
 018FE0	018FE0	FUN_00018fe0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (116 bytes); called from 018F20; no decompiled code or header refers to it
 019060	019060	FUN_00019060	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (131 bytes); called from 018F80; no decompiled code or header refers to it
+0190F0	0190F0	FUN_000190f0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 numpunct<char>::_Init (253 bytes: localeconv 22C71D, _Lockit, copies of the grouping and "false"/"true" at 3288A0/328898); called only from 019060 (recorded above); no decompiled code or header refers to it
