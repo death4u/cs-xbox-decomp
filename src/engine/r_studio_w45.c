@@ -72,3 +72,67 @@ int R_StudioCheckBBox(void)
     }
     return 1;
 }
+
+/* 08C3A0: R_StudioBuildNormalTable: for every vertex of the current submodel, the normal the first triangle command
+ * that uses it gives it (-1 when none). */
+void R_StudioBuildNormalTable(void)
+{
+    w45_mstudiomodel_t *psub = r_psubmodel;
+    w45_mstudiomesh_t *pmesh;
+    short *ptricmds;
+    int i, j;
+
+    for (i = 0; i < psub->numverts; i++)
+        g_normaltable[i] = -1;
+    for (j = 0; j < psub->nummesh; j++) {
+        pmesh = (w45_mstudiomesh_t *)((byte *)pstudiohdr + psub->meshindex) + j;
+        ptricmds = (short *)((byte *)pstudiohdr + pmesh->triindex);
+        while ((i = *ptricmds++) != 0) {
+            if (i < 0)
+                i = -i;
+            for (; i > 0; i--, ptricmds += 4)
+                if (g_normaltable[ptricmds[0]] < 0)
+                    g_normaltable[ptricmds[0]] = ptricmds[1];
+        }
+    }
+}
+
+/* 08C440: R_StudioGlowShell (eax = pstudioverts): kRenderFxGlowShell: the vertices pushed out along their normals by
+ * renderamt / 20 and transformed by their bones into pxformverts, the chrome ages reset, the chrome origin circling
+ * at r_glowshellfreq, the colour rendercolor. */
+void R_StudioGlowShell(const float (*pstudioverts)[3], float (*pxformverts)[3])
+{
+    byte *pvertbone = (byte *)pstudiohdr + r_psubmodel->vertinfoindex;
+    float (*pstudionorms)[3] = (float (*)[3])((byte *)pstudiohdr + r_psubmodel->normindex);
+    float scale, *n;
+    vec3_t tmp;
+    int i;
+    xreal t;
+
+    scale = (xreal)r_currententity->curstate.renderamt * 0.05;
+    for (i = 0; i < pstudiohdr->numbones; i++)
+        g_chromeage[i] = 0;
+    for (i = 0; i < r_psubmodel->numverts; i++) {
+        n = pstudionorms[g_normaltable[i]];
+        tmp[0] = (xreal)scale * n[0] + pstudioverts[i][0];
+        tmp[1] = (xreal)scale * n[1] + pstudioverts[i][1];
+        tmp[2] = (xreal)scale * n[2] + pstudioverts[i][2];
+        R_StudioTransformVertex(pvertbone[i], tmp, pxformverts[i]);
+    }
+    t = (xreal)r_glowshellfreq.value * cl_time;
+    g_chromeorigin[0] = R_cos(t) * 4000.0;
+    g_chromeorigin[1] = R_sin(t) * 4000.0;
+    g_chromeorigin[2] = R_cos(t * 0.33) * 4000.0;
+    W43_TRI->Color4ub(r_currententity->curstate.rendercolor[0], r_currententity->curstate.rendercolor[1],
+                      r_currententity->curstate.rendercolor[2], 255);
+}
+
+/* 08E720: R_StudioTransformVertex (eax = bone, ecx = in, edx = out): in by the bone's transform */
+void R_StudioTransformVertex(int bone, const float *in, float *out)
+{
+    float (*m)[4] = bonetransform[bone];
+
+    out[0] = (xreal)m[0][1] * in[1] + (xreal)m[0][0] * in[0] + (xreal)m[0][2] * in[2] + m[0][3];
+    out[1] = (xreal)m[1][1] * in[1] + (xreal)m[1][0] * in[0] + (xreal)m[1][2] * in[2] + m[1][3];
+    out[2] = (xreal)m[2][1] * in[1] + (xreal)m[2][0] * in[0] + (xreal)m[2][2] * in[2] + m[2][3];
+}

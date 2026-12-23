@@ -33,3 +33,39 @@ def _bbox(r, u):
     wr(u, 0x378AE8, 'f', r.choice([0.0, 1.0]))
     return []
 CASES = [dict(orig=0x08BF60, new='R_StudioCheckBBox', args=_bbox, ret='eax', out=[(ENT + 0x1FE, 0x10, 'bytes')], n=N)]
+SUB, TRI_, VERTS, OUT = SCRATCH + 0x30000, SCRATCH + 0x40000, SCRATCH + 0x50000, SCRATCH + 0x60000
+def submodel(r, u, nverts):
+    u.mem_write(HDR, rnd(r, 0xF4)); wr(u, 0x4C12D8, 'I', HDR); u.mem_write(SUB, rnd(r, 0x70)); wr(u, 0x4A0298, 'I', SUB)
+    wr(u, SUB + 0x50, 'i', nverts)
+def _normtab(r, u):
+    nv = r.randrange(0, 60); submodel(r, u, nv); nm = r.randrange(0, 4)
+    wr(u, SUB + 0x48, 'ii', nm, 0x1000); u.mem_write(0x4CAF58, rnd(r, 64 * 4))
+    off = 0x2000
+    for j in range(nm):
+        wr(u, HDR + 0x1000 + 0x14 * j, '5i', r.randrange(10), off, 0, 0, 0)
+        cmds = []
+        for k in range(r.randrange(0, 4)):
+            c = r.randrange(1, 6); cmds.append(c if r.random() < 0.5 else -c)
+            for _ in range(c): cmds += [r.randrange(max(nv, 1)), r.randrange(100), r.randrange(100), r.randrange(100)]
+        cmds.append(0); u.mem_write(HDR + off, struct.pack('<%dh' % len(cmds), *cmds)); off += 2 * len(cmds) + 2
+    return []
+CASES += [dict(orig=0x08C3A0, new='R_StudioBuildNormalTable', args=_normtab, out=[(0x4CAF58, 64 * 4, 'bytes')], n=N)]
+def _glow(r, u):
+    nv = r.randrange(0, 40); submodel(r, u, nv); nb = r.randrange(0, 20); wr(u, HDR + 0x8C, 'i', nb)
+    s = Stubs(u); s.add(0x093C20, ['s0', 's1', 's2', 's3'])
+    wr(u, SUB + 0x54, 'i', 0x1000); wr(u, SUB + 0x64, 'i', 0x2000)
+    u.mem_write(HDR + 0x1000, bytes(r.randrange(nb or 1) for _ in range(nv)))
+    wr(u, HDR + 0x2000, '%df' % (30 * 3), *[r.uniform(-1, 1) for _ in range(90)])
+    wr(u, 0x4CAF58, '%di' % max(nv, 1), *[r.randrange(30) for _ in range(max(nv, 1))])
+    wr(u, VERTS, '%df' % (3 * max(nv, 1)), *[r.uniform(-50, 50) for _ in range(3 * max(nv, 1))])
+    wr(u, 0x6A61E0, '%df' % (12 * 20), *[r.uniform(-2, 2) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12 * 20)])
+    u.mem_write(ENT, rnd(r, 0x74C)); wr(u, 0x6E7FA4, 'I', ENT); u.mem_write(0x4C7348, rnd(r, 0x80))
+    wr(u, 0x3773CC, 'f', r.uniform(0, 5)); wr(u, 0x74A290, 'd', r.uniform(0, 3000)); u.mem_write(OUT, rnd(r, 40 * 12))
+    return [VERTS, OUT]
+CASES += [dict(orig=0x08C440, new='R_StudioGlowShell', args=_glow, orig_regs={'eax': 0},
+               out=[(OUT, 40 * 12, 'bytes'), (0x4C7348, 0x80, 'bytes'), (0x4C7138, 12, 'bytes'), (0x4C12D8 + 0x10000 - 0x10000, 4, 'bytes'), (SCRATCH + 0xC000, 0x100, 'bytes')], n=N)]
+def _tv(r, u):
+    wr(u, 0x6A61E0, '%df' % (12 * 8), *[r.uniform(-2, 2) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12 * 8)])
+    wr(u, VERTS, '3f', *rv(r)); u.mem_write(OUT, rnd(r, 12))
+    return [r.randrange(8), VERTS, OUT]
+CASES += [dict(orig=0x08E720, new='R_StudioTransformVertex', args=_tv, orig_regs={'eax': 0, 'ecx': 1, 'edx': 2}, out=[(OUT, 12, 'bytes')], n=N)]
