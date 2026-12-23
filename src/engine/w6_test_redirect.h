@@ -37,4 +37,10 @@
 #define Cvar_RegisterVariable w6o_Cvar_RegisterVariable
 #define Mod_Extradata w6o_Mod_Extradata
 #define Cvar_DirectSet w6o_Cvar_DirectSet
+#define GetDispatch w6o_GetDispatch
+#define Log_Printf w6o_Log_Printf
+#define SV_ClearFrames w6o_SV_ClearFrames
+#define SV_RunCmd w6o_SV_RunCmd
+#define SV_SkipUpdates w6o_SV_SkipUpdates
+#define Sys_Error w6o_Sys_Error
 #endif
