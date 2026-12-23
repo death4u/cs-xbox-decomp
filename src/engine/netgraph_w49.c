@@ -62,8 +62,9 @@ void NetGraph_GetCmdInfo(netgraph_cmdinfo_t *cmdinfo)
 }
 
 /* 06DF50: NetGraph_GetServerFlow (esi = sumIn, edx = sumOut) - listen server: the two netchan flow rates (client_t
- * +0x253C / +0x2324) summed over the active real clients, and their averages (left at 0 with none) */
-void NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *avgOut)
+ * +0x253C / +0x2324) summed over the active real clients, and their averages (left at 0 with none); returns the
+ * client count */
+int NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *avgOut)
 {
     int i, count = 0;
     *sumIn = 0;
@@ -83,6 +84,7 @@ void NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *av
         *avgIn = f * *sumIn;
         *avgOut = f * *sumOut;
     }
+    return count;
 }
 
 /* 06E2D0: NetGraph_GetScreenPos (esi = rect {x, y, width, height}, ebx = x, edi = y) - the graph's corner by

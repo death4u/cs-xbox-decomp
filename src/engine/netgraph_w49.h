@@ -44,7 +44,7 @@ void NetGraph_DrawRect(const netgraph_rect_t *rect, const unsigned char *color, 
 void NetGraph_DrawString(int x, int y, int font, float r, float g, float b, const char *fmt, ...);
 void NetGraph_ColorForHeight(const netgraph_latency_t *packet, unsigned char *color, unsigned char *alpha, int *ping);
 void NetGraph_GetCmdInfo(netgraph_cmdinfo_t *cmdinfo);
-void NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *avgOut);
+int NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *avgOut);
 void NetGraph_GetScreenPos(const int *rect, int w, int *x, int *y);
 void NetGraph_DrawHatches(int x, int y, int maxbytes);
 int NetGraph_DrawDataSegment(netgraph_rect_t *fill, int bytes, unsigned char r, unsigned char g, unsigned char b, unsigned char a);
