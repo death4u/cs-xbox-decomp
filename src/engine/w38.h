@@ -113,6 +113,13 @@ typedef struct { char name[64]; byte pad[0x48]; int numleafs; w38_mleaf_t *leafs
 void CM_DecompressPVS(const byte *in, byte *decompressed, int byteCount);   /* 03CFA0 (ecx = in, edx = byteCount) */
 void CM_CalcPAS(w38_model_t *pModel);                      /* 03D040 */
 
+/* delta.c: the lists freed at shutdown (own minimal views of delta_w29.h's types) */
+typedef struct w38_delta_encoder_s { struct w38_delta_encoder_s *next; char *name; void *conditionalencode; } w38_delta_encoder_t;
+typedef struct { int dynamic, fieldCount; char conditionalencodename[32]; void *conditionalencode; void *pdd; } w38_delta_t;
+typedef struct w38_delta_registry_s { struct w38_delta_registry_s *next; char *name; w38_delta_t *pdesc; } w38_delta_registry_t;
+GLOBAL(w38_delta_encoder_t *, g_encoders);                 /* 551940 */
+GLOBAL(w38_delta_registry_t *, g_deltaregistry);           /* 551944 */
+
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */

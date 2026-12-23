@@ -12,7 +12,8 @@ G = [(0x551D94, 4), (0x551D7C, 4), (0x63B000, 4), (0x4251A8, 0x144), (0x5518E0, 
 def _shutdown(r, u):
     st = W8Stubs(u); printf_stub(st, u, 0x094090); FakeFS(st, u)
     st.add(0x22D431, ['s0$']); st.add(0x22C609, ['s0'])
-    for a in (0x05BFF0, 0x101EB0, 0x01CA40, 0x0A2780, 0x06D710, 0x0B5340, 0x0ACD30, 0x0290F0, 0x02B7D0, 0x044F60, 0x045770, 0x046000, 0x0596E0): st.add(a)
+    for a in (0x05BFF0, 0x101EB0, 0x01CA40, 0x0A2780, 0x06D710, 0x0B5340, 0x0ACD30, 0x0290F0, 0x02B7D0, 0x0596E0): st.add(a)
+    for a, nm in ((0x044F60, 'DELTA_ClearEncoders'), (0x045770, 'DELTA_ClearDefinitions'), (0x046000, 'DELTA_ClearRegistrations')): st.own(a, [], nm)
     st.add(0x03C990, ['ebx']); st.add(0x043050, ['esi']); st.add(0x0956E0, ['s0'])
     st.add(fake(1), ['s0']); st.add(fake(2)); st.add(fake(3))
     for a, n in G: u.mem_write(a, bytes(r.randrange(256) for _ in range(n)))

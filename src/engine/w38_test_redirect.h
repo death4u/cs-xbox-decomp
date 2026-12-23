@@ -3,6 +3,9 @@
 #undef CM_CalcPAS
 #undef COM_CreatePath
 #undef COM_FixSlashes
+#undef DELTA_ClearDefinitions
+#undef DELTA_ClearEncoders
+#undef DELTA_ClearRegistrations
 #undef HPAK_BadStamp_w38
 #undef HPAK_CreatePak
 #undef HPAK_Extract_f
@@ -69,12 +72,6 @@
 #define CL_ShutDownClientStatic w38o_CL_ShutDownClientStatic
 #undef CL_Shutdown
 #define CL_Shutdown w38o_CL_Shutdown
-#undef DELTA_ClearEncoders
-#define DELTA_ClearEncoders w38o_DELTA_ClearEncoders
-#undef DELTA_ClearDefinitions
-#define DELTA_ClearDefinitions w38o_DELTA_ClearDefinitions
-#undef DELTA_ClearRegistrations
-#define DELTA_ClearRegistrations w38o_DELTA_ClearRegistrations
 #undef Log_Printf
 #define Log_Printf w38o_Log_Printf
 #undef AngleVectors
