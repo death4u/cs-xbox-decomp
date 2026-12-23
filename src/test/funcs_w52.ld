@@ -20,3 +20,4 @@ w52o_V_InitLevel = 0x0B6770;
 w52o_GL_BuildLightmaps = 0x0529C0;
 w52o_R_LoadSkys = 0x057E50;
 w52o_GL_UnloadTextures = 0x0486F0;
+w52o_Mod_BuildSpriteFromFrames = 0x04E5D0;

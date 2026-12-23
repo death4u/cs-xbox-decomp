@@ -294,3 +294,33 @@ def _sprb(r, u):
     s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'], eax=r.randrange(5000)); qgl(s, u, ['glTexParameterf'])
     return [SMOD, 0x12340000, r.randrange(0, 4), r.randrange(0, 4)]
 CASES += [dict(orig=0x04E5D0, new='Mod_BuildSpriteFromFrames', args=_sprb, out=[(SMOD, 0x190, 'bytes'), (HB, 0x200, 'bytes'), logout(0x40)], n=N)]
+MNAME, FFS, FVT, PALB, BITB, CRC = SCRATCH + 0x8E000, SCRATCH + 0x8E200, SCRATCH + 0x8E210, SCRATCH + 0x8E400, SCRATCH + 0x8E800, SCRATCH + 0x8E1F0
+def _mapimg(r, u):
+    patch_heap(u); wr(u, 0x0C00FFFC, 'I', 0x0C400000)   # the two 3 MB buffers above every other scratch area
+    u.mem_write(MNAME, r.choice([b'overviews/de_dust.TGA', b'overviews/de_dust.bmp', b'Overviews/X.Bmp', b'a.pcx', b'tga', b'x' * 300]) + b'\0')
+    w = r.choice([128, 256, 100, 0]); h = r.choice([128, 256, 128, 64]); ok = r.choice([1, 1, 1, 0])
+    s = Stubs(u)
+    s.add(0x048E40, ['eax$', 's0'], eax=SMOD); u.mem_write(SMOD, rnd(r, 0x190))
+    px = bytes(r.choice([0, 0xFF, r.randrange(256)]) for _ in range(64))
+    def tga(uc, regs, esp):
+        buf, wp, hp = [struct.unpack('<I', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (0, 2, 3)]
+        uc.mem_write(wp, struct.pack('<i', w)); uc.mem_write(hp, struct.pack('<i', h))
+        if w > 0 and h > 0: uc.mem_write(buf, (px * (w * h * 4 // 64 + 1))[:w * h * 4])
+    s.add(0x057810, ['ecx$', 's1'], eax=ok, fn=tga)
+    k = s.n; s.add(FFS + 0x100, ['s0$', 's1$', 's2'], retn=12, eax=r.choice([0, 0x77, 0x77]))
+    wr(u, 0x438C28, 'I', FFS); wr(u, FFS, 'I', FVT); wr(u, FVT + 0x2C, 'I', FFS + 0x100)
+    u.mem_write(PALB, bytes(r.choice([0, 0xFF]) for _ in range(768)))
+    u.mem_write(BITB, bytes(r.randrange(256) for _ in range(256 * 256)))
+    def bmp(uc, regs, esp):
+        bp, wp, hp = [struct.unpack('<I', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (1, 2, 3)]
+        uc.mem_write(regs['eax'], struct.pack('<I', PALB)); uc.mem_write(bp, struct.pack('<I', BITB))
+        uc.mem_write(wp, struct.pack('<i', w)); uc.mem_write(hp, struct.pack('<i', h))
+    s.add(0x01BBC0, ['s0'], fn=bmp)
+    s.add(0x0AC090, ['s0$']); s.add(0x040790, ['s0$', 's1$'])
+    def spr(uc, regs, esp):
+        t, nx, ny = [struct.unpack('<i', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (1, 2, 3)]
+        n = max(nx * ny, 0) * 0x10000
+        uc.mem_write(CRC, struct.pack('<I', zlib.crc32(bytes(uc.mem_read(t, n))) if n else 0))
+    s.add(0x04E5D0, ['s0', 's2', 's3'], fn=spr)
+    return [MNAME]
+CASES += [dict(orig=0x04E810, new='Mod_LoadMapImage', args=_mapimg, ret='eax', out=[(SMOD + 0x40, 4, 'bytes'), (CRC, 4, 'bytes'), logout(0x10)], n=200)]

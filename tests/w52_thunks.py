@@ -17,6 +17,7 @@ T = [
     ('GL_Bind', 0x046900, ['ecx'], False),
     ('GL_SelectTexture', 0x046970, ['esi'], False),
     ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('LoadBMP8', 0x01BBC0, ['s', 'eax', 's', 's', 's'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w52.ld as w52o_NAME)
@@ -26,8 +27,9 @@ CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_Stud
          'R_TimeRefresh_f': 0x04FA70, 'R_InitParticleTexture': 0x04F250, 'R_InitEmptyTexture': 0x04F1C0, 'R_InitParticles': 0x082EB0,
          'Cmd_AddCommand': 0x03C760, 'Cvar_RegisterVariable': 0x0422A0, 'Cvar_SetValue': 0x0421F0,
          'R_ClearParticles': 0x0830F0, 'R_DecalInit': 0x053020, 'V_InitLevel': 0x0B6770, 'GL_BuildLightmaps': 0x0529C0,
-         'R_LoadSkys': 0x057E50, 'GL_UnloadTextures': 0x0486F0}
-FORCE = ['R_StudioProcessGait', 'R_TimeRefresh_f', 'R_InitParticleTexture', 'R_InitEmptyTexture']
+         'R_LoadSkys': 0x057E50, 'GL_UnloadTextures': 0x0486F0,
+         'Mod_BuildSpriteFromFrames': 0x04E5D0}
+FORCE = ['R_StudioProcessGait', 'Mod_BuildSpriteFromFrames', 'R_TimeRefresh_f', 'R_InitParticleTexture', 'R_InitEmptyTexture']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w52.c', 'w') as f:

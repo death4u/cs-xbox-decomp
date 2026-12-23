@@ -18,6 +18,8 @@
 #define GL_SelectTexture w52o_GL_SelectTexture
 #undef Hunk_Alloc
 #define Hunk_Alloc w52o_Hunk_Alloc
+#undef LoadBMP8
+#define LoadBMP8 w52o_LoadBMP8
 #undef X_AddBlockToListTail
 #define X_AddBlockToListTail w52o_X_AddBlockToListTail
 #undef Mod_Extradata
@@ -57,6 +59,10 @@
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait
+#endif
+#ifndef W52_DEFINES_Mod_BuildSpriteFromFrames
+#undef Mod_BuildSpriteFromFrames
+#define Mod_BuildSpriteFromFrames w52o_Mod_BuildSpriteFromFrames
 #endif
 #ifndef W52_DEFINES_R_TimeRefresh_f
 #undef R_TimeRefresh_f
