@@ -325,3 +325,107 @@ class CCareerTaskManager
   0x24 CareerCharacterVector m_available
   0x34 CareerMapSetVector m_mapSets
 virtual CBotManager 5 v ServerCommand s
+
+# func_break.cpp (the constructor's m_xBC, m_x128, m_x12C are not used by anything found so far)
+class CBreakable : CBaseDelay
+  0x9C int m_Material
+  0xA0 int m_Explosion
+  0xA4 int m_idShard
+  0xA8 float m_angle
+  0xAC string_t m_iszGibModel
+  0xB0 string_t m_iszSpawnObject
+  0xB4 float m_flHealth
+  0xBC vec3_t m_xBC
+  0xC8 vec3_t m_vecHitNormal
+  0xD4 vec3_t m_vecHitPos
+  0xE0 vec3_t m_vecHitDir
+  0xEC vec3_t m_vecGlassNormal
+  0xF8 vec3_t m_vecGlassCorner1
+  0x104 vec3_t m_vecGlassCorner2
+  0x110 vec3_t m_vecShatterOffset
+  0x11C int m_x11C
+  0x120 int m_iGlassId
+  0x124 unsigned short m_usCreateGlass
+  0x128 int m_x128
+  0x12C float m_x12C
+  0x130 unsigned char m_bAllowed
+  0x131 unsigned char m_bBroken
+class CPushable : CBreakable
+  0x134 int m_lastSound
+  0x138 float m_maxSpeed
+  0x13C float m_soundTime
+# buttons.cpp
+class CEnvGlobal : CBaseEntity
+  0x94 string_t m_globalstate
+  0x98 int m_triggermode
+  0x9C int m_initialstate
+class CMultiSource : CBaseEntity
+  0x94 EHANDLE m_rgEntities[32]
+  0x194 int m_rgTriggered[32]
+  0x214 int m_iTotal
+  0x218 string_t m_globalstate
+class CBaseButton : CBaseToggle
+  0x130 int m_fStayPushed
+  0x134 int m_fRotating
+  0x138 string_t m_strChangeTarget
+  0x13C locksound_t m_ls
+  0x160 unsigned char m_bLockedSound
+  0x161 unsigned char m_bLockedSentence
+  0x162 unsigned char m_bUnlockedSound
+  0x163 unsigned char m_bUnlockedSentence
+  0x164 int m_sounds
+class CRotButton : CBaseButton
+class CMomentaryRotButton : CBaseToggle
+  0x130 int m_lastUsed
+  0x134 int m_direction
+  0x138 float m_returnSpeed
+  0x13C vec3_t m_start
+  0x148 vec3_t m_end
+  0x154 int m_sounds
+class CEnvSpark : CBaseEntity
+  0x94 float m_flDelay
+# triggers.cpp (CBaseTrigger: the trigger classes add nothing; m_x234.. are set by the constructor only)
+class CFrictionModifier : CBaseEntity
+  0x94 float m_frictionFraction
+class CAutoTrigger : CBaseDelay
+  0x9C string_t m_globalstate
+  0xA0 int triggerType
+class CTriggerRelay : CBaseDelay
+  0x9C int triggerType
+class CMultiManager : CBaseToggle
+  0x130 int m_cTargets
+  0x134 int m_index
+  0x138 float m_startTime
+  0x13C string_t m_iTargetName[16]
+  0x17C float m_flTargetDelay[16]
+class CBaseTrigger : CBaseToggle
+  0x234 int m_x234
+  0x238 int m_x238
+  0x23C float m_x23C
+class CFireAndDie : CBaseDelay
+class CChangeLevel : CBaseTrigger
+  0x240 char m_szMapName[32]
+  0x260 char m_szLandmarkName[32]
+  0x280 string_t m_changeTarget
+  0x284 float m_changeTargetDelay
+class CTriggerChangeTarget : CBaseDelay
+  0x9C string_t m_iszNewTarget
+class CTriggerCamera : CBaseDelay
+  0x9C EHANDLE m_hPlayer
+  0xA4 EHANDLE m_hTarget
+  0xAC CBaseEntity *m_pentPath
+  0xB0 string_t m_sPath
+  0xB4 float m_flWait
+  0xB8 float m_flReturnTime
+  0xBC float m_flStopTime
+  0xC0 float m_moveDistance
+  0xC4 float m_targetSpeed
+  0xC8 float m_initialSpeed
+  0xCC float m_acceleration
+  0xD0 float m_deceleration
+  0xD4 int m_state
+class CRandomWeather : CBaseEntity
+  0x94 float m_flNextChange
+# hostage.cpp
+class CHostage : CBaseMonster
+  0x198 int m_bRescueMe
