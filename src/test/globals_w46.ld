@@ -1,0 +1,25 @@
+/* agent w46: the Xbox GL layer part 2, net graph, net_api, events, edicts */
+xgl_textures = 0x452DFC;
+xgl_texture2DEnabled1 = 0x4527F0;
+xgl_setFVFOnBegin = 0x378877;
+xgl_beginMode = 0x4527D8;
+xgl_beginCount = 0x45279C;
+xgl_pixelShader = 0x49EE0C;
+DynamicGamma_active = 0x5539F8;
+xgl_cullEnabled = 0x4527E0;
+xgl_cullFace = 0x4527D0;
+xgl_savedMaxZ = 0x4527DC;
+xgl_modelviewStack = 0x382070;
+xgl_projectionStack = 0x38207C;
+xgl_identityMatrix = 0x553120;
+xgl_vendorString = 0x3A3FE4;
+xgl_rotatePiInit = 0x5D14A0;
+xgl_rotatePi = 0x5D1498;
+xgl_vertexPointer = 0x452854;
+xgl_vertexStride = 0x452860;
+xgl_texCoordPointer = 0x45285C;
+xgl_texCoordStride = 0x452864;
+xgl_colorPointer = 0x452858;
+xgl_fogColor = 0x551EAC;
+xgl_prodigyHeadFix = 0x551E74;
+xgl_handTexture = 0x3A3FE0;
