@@ -168,3 +168,4 @@ def _status(r, u):
     argv(u, s, ['status'] + [r.choice(['log', 'LOG', 'x'])][:r.choice([0, 1, 1])])
     return []
 CASES.append(dict(orig=0x05E880, new='Host_Status_f', args=_status, out=[PBUF_OUT, logout(0x60)], n=150))
+CASES.append(dict(orig=0x05ED30, new='Host_Status_Formatted_f', args=_status, out=[PBUF_OUT, logout(0x60)], n=150))

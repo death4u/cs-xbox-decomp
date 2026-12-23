@@ -361,3 +361,68 @@ void Host_Status_f(void)
     }
     Host_Status_Printf(conprint, log, "%i users\n", nClients);
 }
+
+/* 05ED30: Host_Status_Formatted_f - "stat [log]": status as a table */
+void Host_Status_Formatted_f(void)
+{
+    w32_client_t *cl;
+    int j, nClients = 0, seconds, minutes, hours;
+    qboolean conprint = 1, log = 0;
+    w8_cvar_t *var;
+    char szfile[260];
+    char sztime[32];
+    const char *adr, *loss, *ping, *frags, *id, *userid, *name, *idx;
+    if (cmd_source == 1) {
+        if (!sv_active) {
+            Cmd_ForwardToServerInternal(&cls_netchan_message);
+            return;
+        }
+    } else
+        conprint = 0;
+    if (Cmd_Argc() == 2 && !Q_strncasecmp(Cmd_Argv(1), "log", 99999)) {
+        Q_snprintf(szfile, sizeof szfile, "%s", "status.log");
+        remove(szfile);
+        log = 1;
+    }
+    var = Cvar_FindVar("hostname");
+    Host_Status_Printf(conprint, log, "hostname:  %s\n", var ? var->string : cvar_null_string);
+    Host_Status_Printf(conprint, log, "version :  %i/%s %d %s\n", 46, gpszVersionString, build_number(),
+                       svs_isSecure ? "secure" : "insecure");
+    if (!noip)
+        Host_Status_Printf(conprint, log, "tcp/ip  :  %s\n", NET_AdrToString(net_local_adr));
+    Host_Status_Printf(conprint, log, "map     :  %s at: %d x, %d y, %d z\n", sv_name,
+                       Q_ftol(r_origin[0]), Q_ftol(r_origin[1]), Q_ftol(r_origin[2]));
+    SV_CountPlayers(&nClients);
+    Host_Status_Printf(conprint, log, "players :  %i active (%i max)\n\n", nClients, svs_maxclients);
+    Host_Status_Printf(conprint, log, "%-2.2s\t%-9.9s\t%-7.7s\t%-20.20s\t%-4.4s\t%-8.8s\t%-4.4s\t%-4.4s\t%-21.21s\n",
+                       "# ", "name    ", "userid   ", "uniqueid ", "frag", "time    ", "ping", "loss", "adr");
+    for (j = 0, cl = W32_CL(0); j < svs_maxclients; j++, cl++) {
+        if (!cl->active)
+            continue;
+        seconds = Q_ftol(realtime - cl->netchan.connect_time);
+        minutes = seconds / 60;
+        if (minutes) {
+            seconds -= minutes * 60;
+            hours = minutes / 60;
+            if (hours) {
+                minutes -= hours * 60;
+                Q_snprintf(sztime, sizeof sztime, "%-2i:%02i:%02i", hours, minutes, seconds);
+                goto timed;
+            }
+        }
+        Q_snprintf(sztime, sizeof sztime, "%02i:%02i", minutes, seconds);
+timed:
+        /* the va() buffers are filled in the original's order */
+        adr = conprint ? NET_AdrToString(cl->netchan.remote_address) : "";
+        loss = va("%-4i", Q_ftol(*(float *)((byte *)cl + 0x25A4)));
+        ping = va("%-4i", SV_CalcPing((w26_client_t *)cl));
+        frags = va("%-4i", Q_ftol(cl->edict->v.frags));
+        id = SV_GetClientIDString(cl);
+        userid = va("%-7i", cl->userid);
+        name = va("\"%s\"", cl->name);
+        idx = va("%-2i", j + 1);
+        Host_Status_Printf(conprint, log, "%-2.2s\t%-9.9s\t%-7.7s\t%-20.20s\t%-4.4s\t%-8.8s\t%-4.4s\t%-4.4s\t%-21.21s\n",
+                           idx, name, userid, id, frags, sztime, ping, loss, adr);
+    }
+    Host_Status_Printf(conprint, log, "%i users\n", nClients);
+}
