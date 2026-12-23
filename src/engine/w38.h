@@ -45,6 +45,43 @@ void HPAK_FlushHostQueue(void);                            /* 0596E0 */
 char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
 int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pResourceEntry);   /* 059490 (eax = pDir, edx = hash) */
 
+/* host.c: Host_Shutdown */
+GLOBAL(int, host_shutdown_isdown);                         /* 551D94 (Host_Shutdown's static isdown) */
+GLOBAL(int, draw_menu_inited);                             /* 551938 (Draw_Shutdown: the menu wad is loaded) */
+GLOBAL(w20_cachewad_t *, menu_wad);                        /* 551934 */
+typedef struct { int loaded; byte pad[0x2C]; } w38_wadlist_t;   /* wadlist_t (0x30) */
+GLOBAL(w38_wadlist_t, wads_w38[2]);                        /* 525610 (W_Shutdown's wads) */
+typedef void (*w38_authclearfn_t)(void *state);
+GLOBAL(w38_authclearfn_t, g_pfnAuthStateClear);            /* 5EF138 (the hook Auth_ClearState calls) */
+GLOBAL(byte, g_authState[0x38]);                           /* 5E13A0 */
+GLOBAL(int, g_5E13E0[0x700]);                              /* 5E13E0: 128 more 0x38-byte auth states */
+typedef void (*w38_voidfn_t)(void);
+GLOBAL(w38_voidfn_t, g_pfnShutdown5EF12C);                 /* 5EF12C (called on a dedicated server's shutdown) */
+GLOBAL(char *, wadpath);                                   /* 551980 */
+GLOBAL(char *, keybindings[256]);                          /* 6CABE0 */
+GLOBAL(double, cl_time);                                   /* 74A290 */
+GLOBAL(int, cls_state);                                    /* 7812E0 */
+GLOBAL(void *, g_moved_edict);                             /* 5EF7A8 */
+GLOBAL(void *, g_moved_from);                              /* 5EF7AC */
+int printf(const char *fmt, ...);
+void Host_WriteConfiguration(void);                        /* 05BFF0 */
+void Log_Printf(const char *fmt, ...);                     /* 094090 */
+void Voice_Deinit(void);                                   /* 101EB0 */
+void ClientDLL_Shutdown(void);                             /* 01CA40 */
+void Cmd_RemoveMallocedCommands(int flag);                 /* 03C990 (ebx = flag) */
+void SV_ClearFrames(void *frames);                         /* 0956E0 */
+void SV_Shutdown(void);                                    /* 0A2780 */
+void NET_Shutdown(void);                                   /* 06D710 */
+void S_Shutdown(void);                                     /* 0B5340 */
+void ReleaseEntityDlls(void);                              /* 0ACD30 */
+void CL_ShutDownClientStatic(void);                        /* 0290F0 */
+void Draw_FreeWad(w20_cachewad_t *wad);                    /* 043050 (esi = wad) */
+void CL_Shutdown(void);                                    /* 02B7D0 */
+void DELTA_ClearEncoders(void);                            /* 044F60 */
+void DELTA_ClearDefinitions(void);                         /* 045770 */
+void DELTA_ClearRegistrations(void);                       /* 046000 */
+void Host_Shutdown(void);                                  /* 05DDA0 */
+
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */

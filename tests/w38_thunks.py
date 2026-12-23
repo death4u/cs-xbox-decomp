@@ -13,10 +13,16 @@ T = [
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
     ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
+    ('Cmd_RemoveMallocedCommands', 0x03C990, ['ebx'], False),
+    ('Draw_FreeWad', 0x043050, ['esi'], False),
 ]
 # plain cdecl originals
 C = [
     ('HPAK_FlushHostQueue', 0x0596E0), ('Cmd_Argv', 0x03C5E0),
+    ('Host_WriteConfiguration', 0x05BFF0), ('Voice_Deinit', 0x101EB0), ('ClientDLL_Shutdown', 0x01CA40), ('SV_ClearFrames', 0x0956E0),
+    ('SV_Shutdown', 0x0A2780), ('NET_Shutdown', 0x06D710), ('S_Shutdown', 0x0B5340), ('ReleaseEntityDlls', 0x0ACD30),
+    ('CL_ShutDownClientStatic', 0x0290F0), ('CL_Shutdown', 0x02B7D0), ('DELTA_ClearEncoders', 0x044F60),
+    ('DELTA_ClearDefinitions', 0x045770), ('DELTA_ClearRegistrations', 0x046000), ('Log_Printf', 0x094090),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

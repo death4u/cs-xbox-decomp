@@ -14,6 +14,7 @@
 #undef HPAK_SameHash_w38
 #undef HPAK_TypeName_w38
 #undef HPAK_Validate_f
+#undef Host_Shutdown
 #undef MD5Init
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w38o_Mem_ZeroMalloc
@@ -25,8 +26,40 @@
 #define Q_atoi w38o_Q_atoi
 #undef Q_strncasecmp
 #define Q_strncasecmp w38o_Q_strncasecmp
+#undef Cmd_RemoveMallocedCommands
+#define Cmd_RemoveMallocedCommands w38o_Cmd_RemoveMallocedCommands
+#undef Draw_FreeWad
+#define Draw_FreeWad w38o_Draw_FreeWad
 #undef HPAK_FlushHostQueue
 #define HPAK_FlushHostQueue w38o_HPAK_FlushHostQueue
 #undef Cmd_Argv
 #define Cmd_Argv w38o_Cmd_Argv
+#undef Host_WriteConfiguration
+#define Host_WriteConfiguration w38o_Host_WriteConfiguration
+#undef Voice_Deinit
+#define Voice_Deinit w38o_Voice_Deinit
+#undef ClientDLL_Shutdown
+#define ClientDLL_Shutdown w38o_ClientDLL_Shutdown
+#undef SV_ClearFrames
+#define SV_ClearFrames w38o_SV_ClearFrames
+#undef SV_Shutdown
+#define SV_Shutdown w38o_SV_Shutdown
+#undef NET_Shutdown
+#define NET_Shutdown w38o_NET_Shutdown
+#undef S_Shutdown
+#define S_Shutdown w38o_S_Shutdown
+#undef ReleaseEntityDlls
+#define ReleaseEntityDlls w38o_ReleaseEntityDlls
+#undef CL_ShutDownClientStatic
+#define CL_ShutDownClientStatic w38o_CL_ShutDownClientStatic
+#undef CL_Shutdown
+#define CL_Shutdown w38o_CL_Shutdown
+#undef DELTA_ClearEncoders
+#define DELTA_ClearEncoders w38o_DELTA_ClearEncoders
+#undef DELTA_ClearDefinitions
+#define DELTA_ClearDefinitions w38o_DELTA_ClearDefinitions
+#undef DELTA_ClearRegistrations
+#define DELTA_ClearRegistrations w38o_DELTA_ClearRegistrations
+#undef Log_Printf
+#define Log_Printf w38o_Log_Printf
 #endif
