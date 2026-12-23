@@ -97,4 +97,13 @@ void R_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int s
 /* R_PlayerSprites */
 #define FTENT_PLYRATTACHMENT 0x8000
 void R_PlayerSprites(int client, int modelIndex, int count, int size);
+/* R_FireField: TEFIRE_FLAG_* */
+#define TEFIRE_FLAG_ALLFLOAT 0x01
+#define TEFIRE_FLAG_SOMEFLOAT 0x02
+#define TEFIRE_FLAG_LOOP 0x04
+#define TEFIRE_FLAG_ALPHA 0x08
+#define TEFIRE_FLAG_PLANAR 0x10
+#define TEFIRE_FLAG_ADDITIVE 0x20
+#define kRenderTransAdd_W37 5
+void R_FireField(float *org, int radius, int modelIndex, int count, int flags, float life);
 #endif

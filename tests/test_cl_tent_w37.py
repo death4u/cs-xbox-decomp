@@ -106,6 +106,13 @@ def psprites(r, u):
 CASES += [
     dict(orig=0x036530, new='R_PlayerSprites', args=_fresh(psprites), out=TOUT, n=300),
 ]
+def firefield(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.randrange(0, 300), r.choice([0, 1, 5]), r.choice([0, 1, 3, 8]), r.randrange(0x40), f2i(r.uniform(0, 5))]
+CASES += [
+    dict(orig=0x036880, new='R_FireField', args=_fresh(firefield), out=TOUT, n=400),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

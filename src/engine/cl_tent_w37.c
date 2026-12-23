@@ -673,3 +673,76 @@ void R_PlayerSprites(int client, int modelIndex, int count, int size)
         F32(t, TE_FRAMEMAX) = (float)last;
     }
 }
+
+/* 036880: R_FireField - count fire sprites in the square (cube unless planar) of radius around org */
+void R_FireField(float *org, int radius, int modelIndex, int count, int flags, float life)
+{
+    model_t *mod;
+    byte *t;
+    int last, i, planar;
+    float lo, hi, rad, nrad, pos[3], time;
+    xreal fl;
+
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    last = w37_framecount(mod) - 1;
+    if (count <= 0)
+        return;
+    rad = (float)radius;
+    nrad = (float)-radius;
+    planar = flags & TEFIRE_FLAG_PLANAR;
+    for (i = 0; i < count; i++) {
+        lo = nrad; hi = rad;
+        fl = w37_ranf(&lo, &hi);
+        pos[0] = (float)(((xreal)hi - lo) * fl + org[0] + lo);
+        lo = nrad; hi = rad;
+        fl = w37_ranf(&lo, &hi);
+        pos[1] = (float)(((xreal)hi - lo) * fl + lo + org[1]);
+        if (planar) {
+            pos[2] = org[2];
+        } else {
+            lo = nrad; hi = rad;
+            fl = w37_ranf(&lo, &hi);
+            pos[2] = (float)(((xreal)hi - lo) * fl + org[2] + lo);
+        }
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        if (flags & TEFIRE_FLAG_ALPHA) {
+            I32(t, TE_RENDERMODE) = kRenderTransAlpha_W37;
+            EF(t, TE_RENDERAMT, byte) = 128;
+            EF(t, TE_BASERENDERAMT, byte) = 128;
+            I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        } else if (flags & TEFIRE_FLAG_ADDITIVE) {
+            I32(t, TE_RENDERMODE) = kRenderTransAdd_W37;
+            EF(t, TE_RENDERAMT, byte) = 180;
+        } else {
+            I32(t, TE_RENDERMODE) = 0;
+            EF(t, TE_RENDERAMT, byte) = 255;
+            EF(t, TE_BASERENDERAMT, byte) = 255;
+            I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        }
+        F32(t, TE_FRAMERATE) = (float)w37_randf(0.75f, 1.25f);
+        time = (float)(w37_randf(-0.25f, 0.5f) + life);
+        F32(t, TE_DIE) = (float)(time + cl_time);
+        if (last > 1) {
+            I32(t, TE_FLAGS) |= FTENT_SPRANIMATE;
+            if (flags & TEFIRE_FLAG_LOOP) {
+                I32(t, TE_FLAGS) |= FTENT_SPRANIMATELOOP;
+                F32(t, TE_FRAMERATE) = 15.0f;
+            } else {
+                F32(t, TE_FRAMERATE) = (float)((xreal)last / time);
+            }
+        }
+        I32(t, TE_FRAME) = 0;
+        F32(t, TE_FRAMEMAX) = (float)last;
+        I32(t, TE_VEL) = 0;
+        I32(t, TE_VEL + 4) = 0;
+        I32(t, TE_VEL + 8) = 0;
+        if ((flags & TEFIRE_FLAG_ALLFLOAT) || ((flags & TEFIRE_FLAG_SOMEFLOAT) && !RandomLong(0, 1)))
+            F32(t, TE_VEL + 8) = (float)w37_randf(10.0f, 30.0f);   /* drift upward */
+    }
+}
