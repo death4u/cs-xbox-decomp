@@ -21,3 +21,4 @@ ex_extrapmax = 0x37194C;
 r_bmodelinterp = 0x37726C;
 g_interpSkipActive = 0x74A264;
 g_interpSkipEntity = 0x74A260;
+w11o_CL_CheckPredictionError = 0x0323B0;

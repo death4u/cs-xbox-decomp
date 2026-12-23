@@ -17,3 +17,5 @@ int w11_ParseDelta(unsigned char *from, unsigned char *to, void *fields)
 /* printf-like: the format and the first 4 stack words after it */
 void w11_printf(const char *fmt, unsigned a, unsigned b, unsigned c, unsigned d) { w11_put32('P'); w11_puts(fmt); }
 void w11_nxprintf(int *np, const char *fmt) { w11_put32('N'); w11_put(np, 20); w11_puts(fmt); }
+/* a hook with two pointer arguments, and the callback flag (7D6D4C) as it was during the call */
+void w11_hook2(unsigned a, unsigned b) { w11_put32('H'); w11_put32(a); w11_put32(b); w11_put32(*(unsigned *)0x7D6D4C); }

@@ -1,6 +1,7 @@
 import struct
 from difftest import SCRATCH
 from w11util import *
+from w4util import sym
 I = lambda *v: struct.pack('<%di' % len(v), *v)
 V = SCRATCH + 0x2000          # int slots for pointer arguments
 def rbytes(r, n): return bytes(r.randrange(256) for _ in range(n))
@@ -76,4 +77,26 @@ CASES += [
     dict(orig=0x023770, new='CL_InterpolateModel', args=interp, orig_regs={'eax': 0}, ret='eax', out=[(ENT, 0x720, 'bytes')], n=1000),
     dict(orig=0x023AF0, new='CL_ResetLatchedState', args=resetlatched, orig_regs={'ecx': 0, 'eax': 2}, out=[(ENT, 0x720, 'bytes')] + PRINTOUT, n=200),
     dict(orig=0x026740, new='CL_ResetPositions', args=resetpos, out=[(ENT, 0x720, 'bytes')], n=100),
+]
+FR = SCRATCH + 0x6000; ES = SCRATCH + 0xA000; ENTS = SCRATCH + 0x20000
+def processpacket(r, u):
+    clear_log(u)
+    n = r.randrange(9)
+    fr = bytearray(rbytes(r, 0x1B60)); fr[0x1B20:0x1B24] = I(n); fr[0x1B44:0x1B48] = I(ES)
+    u.mem_write(FR, bytes(fr))
+    es = bytearray(rbytes(r, 0xFB * n))
+    for i in range(n): es[0xFB * i + 0xA:0xFB * i + 0xC] = struct.pack('<h', r.randrange(-1, 40))
+    u.mem_write(ES, bytes(es))
+    u.mem_write(0x551890, I(ENTS)); e = bytearray(rbytes(r, 0x74C * 42))
+    for k in range(42): e[0x74C * k + 0x2FC:0x74C * k + 0x300] = I(r.randrange(32))
+    u.mem_write(ENTS - 0x74C, bytes(e))
+    u.mem_write(0x778A5C, I(r.choice([1, 16, 32]))); u.mem_write(0x771224, I(r.randrange(-1, 20)))
+    u.mem_write(0x74A060, I(r.randrange(1 << 30))); u.mem_write(0x74A064, I(r.randrange(16)))
+    u.mem_write(0x74A280, struct.pack('<d', r.uniform(0, 1000)))
+    for a in (0x7D6D0C, 0x7D6D10): u.mem_write(a, I(r.choice([0, sym('w11_hook2')])))
+    reglog(u, 0x023260, 0, 'esi'); reglog(u, 0x092430, 0, 'ebx,eax'); reglog(u, 0x0323B0, 0)
+    return [FR]
+CASES += [
+    dict(orig=0x023B70, new='CL_ProcessPacket', args=processpacket, out=[(ES, 0xFB * 8, 'bytes'), (ENTS - 0x74C, 0x74C * 42, 'bytes'),
+         (0x74A2A0, 0x1B60 * 16, 'bytes'), (0x7D6D4C, 4, 'bytes')] + LOGOUT + PRINTOUT, n=300),
 ]

@@ -10,9 +10,10 @@ T = [
     ('DELTA_LookupRegistration', 0x046070, ['ecx'], False),
     ('MSG_StartBitReading', 0x03E480, ['eax'], False),
     ('MSG_ReadBits', 0x03E560, ['eax'], False),
+    ('CL_ProcessEntityUpdate', 0x023260, ['esi'], False),
     ('R_ResetLatchedFull', 0x092430, ['ebx', 'eax'], False),
 ]
-CDECL = ['Host_EndGame', 'DELTA_ParseDelta', 'MSG_PeekBits', 'Con_NXPrintf']
+CDECL = ['CL_CheckPredictionError', 'Host_EndGame', 'DELTA_ParseDelta', 'MSG_PeekBits', 'Con_NXPrintf']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w11.c', 'w') as f:

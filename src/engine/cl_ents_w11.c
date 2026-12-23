@@ -231,3 +231,44 @@ void CL_ResetPositions(byte *ent)
     Q_memcpy(ent + ENT_PH + sizeof(position_history_t), &store, sizeof(position_history_t));
     Q_memcpy(ent + ENT_PH, &store, sizeof(position_history_t));
 }
+
+/* 023B70: CL_ProcessPacket - the entities of a new frame become the entities' current states; players' states go
+ * to the frame's playerstate (through the client dll's hooks) */
+void CL_ProcessPacket(byte *frame)
+{
+    packet_entities_t *pack = (packet_entities_t *)(frame + FRAME_PACKET_ENTITIES);
+    int i;
+    for (i = 0; i < pack->num_entities; i++) {
+        byte *state = pack->entities + i * ES_SIZE;
+        byte *ent, *ps;
+        short num;
+        EF(state, ES_MESSAGENUM, int) = cl_parsecount;
+        EF(state, ES_MSG_TIME, float) = cl_mtime0;
+        num = EF(state, ES_NUMBER, short);
+        ent = cl_entities + num * CL_ENTITY_SIZE;
+        EF(ent, ENT_ISPLAYER, int) = num >= 1 && num <= cl_maxclients;
+        if (EF(state, ES_NUMBER, short) - 1 == cl_playernum) {
+            g_inDemoStopCallback = 1;
+            if (cl_funcs_pTxferLocalOverrides)
+                cl_funcs_pTxferLocalOverrides(state, frame + FRAME_CLIENTDATA);
+            g_inDemoStopCallback = 0;
+        }
+        memcpy(ent + ENT_PREVSTATE, ent + ENT_CURSTATE, ES_SIZE);
+        memcpy(ent + ENT_CURSTATE, state, ES_SIZE);
+        CL_ProcessEntityUpdate(ent);
+        CL_ResetLatchedState(i, pack, ent);
+        if (EF(ent, ENT_ISPLAYER, int)) {
+            num = EF(state, ES_NUMBER, short);
+            ps = FRAME(cl_parsecountmod) + FRAME_PLAYERSTATE + (num - 1) * ES_SIZE;
+            EF(ps, ES_NUMBER, short) = num;
+            EF(ps, ES_MESSAGENUM, int) = cl_parsecount;
+            EF(ps, ES_MSG_TIME, float) = cl_mtime0;
+            g_inDemoStopCallback = 1;
+            if (cl_funcs_pProcessPlayerState)
+                cl_funcs_pProcessPlayerState(ps, state);
+            g_inDemoStopCallback = 0;
+            if (num - 1 == cl_playernum)
+                CL_CheckPredictionError();
+        }
+    }
+}

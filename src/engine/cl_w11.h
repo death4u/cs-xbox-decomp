@@ -6,6 +6,7 @@
 #include "cl_ents_w5.h"
 
 typedef int qboolean;
+void *memcpy(void *dst, const void *src, size_t n);
 typedef unsigned char byte;
 
 /* the bit reader (bf_read_t of GoldSrc, 42FFF8) */
@@ -33,8 +34,9 @@ typedef struct {
 #define FRAME_SIZE 0x1B60
 #define FRAME_INVALID 0x10                /* int */
 #define FRAME_PLAYERSTATE 0x18            /* entity_state_t[] */
-#define FRAME_CLIENTDATA 0x10E0           /* clientdata_t */
-#define FRAME_PACKET_ENTITIES 0x1B30      /* packet_entities_t */
+#define FRAME_TIME 0x10C8                 /* double */
+#define FRAME_CLIENTDATA 0x10D0           /* clientdata_t */
+#define FRAME_PACKET_ENTITIES 0x1B20      /* packet_entities_t */
 GLOBAL(byte, cl_frames[]);                /* 74A2A0 */
 GLOBAL(int, cl_validsequence);            /* 74A05C */
 GLOBAL(int, cl_parsecount);               /* 74A060 */
@@ -79,6 +81,11 @@ GLOBAL(int, g_interpSkipActive);          /* 74A264 */
 GLOBAL(int, g_interpSkipEntity);          /* 74A260: entity index not interpolated while g_interpSkipActive */
 GLOBAL(vec3_t, vec3_origin);              /* 551DFC */
 void R_ResetLatchedFull(byte *ent, int full); /* 092430 (ebx = ent, eax = full); w5's R_ResetLatched (092350) copies prevstate */
+#define ES_MESSAGENUM 0x1C                /* int */
+#define ENT_ISPLAYER 0x004
+void CL_ProcessEntityUpdate(void *ent);   /* 023260 (esi = ent), w5 */
+void CL_CheckPredictionError(void);       /* 0323B0 */
+void CL_ProcessPacket(byte *frame);
 void CL_ClearPacket(packet_entities_t *pack);
 int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t **ph0, position_history_t **ph1, int *ph0index);
 int CL_InterpolateModel(byte *ent);
