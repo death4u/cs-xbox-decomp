@@ -68,3 +68,66 @@ void R_AnimateLight(void)
         d_lightstylevalue[j] = k * 22;
     }
 }
+
+/* ---- dynamic lights (gl_rlight.c) ---- */
+typedef struct { vec3_t origin; float radius; byte color[4]; float die, decay, minlight; int key, dark; } dlight_t;   /* 0x28 */
+GLOBAL(float, v_blend[4]);                      /* 5E4320 */
+GLOBAL(int, r_dlightframecount);                /* 6E88AC */
+GLOBAL(model_t *, cl_worldmodel);               /* 778A68: cl.worldmodel */
+void AddLightBlend(float r, float g, float b, float a2);
+void R_MarkLights(dlight_t *light, int bit, mnode_t *node);
+
+/* 04B5B0: AddLightBlend: blends a colour into v_blend (the Xbox build blends red from the old green) */
+void AddLightBlend(float r, float g, float b, float a2)
+{
+    xreal a, t, it, g1;
+    a = (1.0f - (xreal)v_blend[3]) * a2 + v_blend[3];
+    v_blend[3] = a;
+    t = a2 / a;
+    it = 1.0f - t;
+    g1 = v_blend[1] * it;
+    v_blend[0] = (xreal)r * t + g1;
+    v_blend[1] = (xreal)g * t + g1;
+    v_blend[2] = it * v_blend[2] + (xreal)b * t;
+}
+
+/* 04B870: R_MarkLights: flags the world surfaces a dynamic light reaches (dlightbits are not cleared on a new frame
+ * here, unlike GoldSrc) */
+void R_MarkLights(dlight_t *light, int bit, mnode_t *node)
+{
+    mplane_t *splitplane;
+    msurface_t *surf;
+    mtexinfo_t *tex;
+    float dist;
+    int i, s, t, rad;
+    while (node->contents >= 0) {
+        splitplane = node->plane;
+        dist = (xreal)splitplane->normal[2] * light->origin[2] + (xreal)splitplane->normal[1] * light->origin[1]
+             + (xreal)splitplane->normal[0] * light->origin[0] - splitplane->dist;
+        if (dist > light->radius) {
+            node = node->children[0];
+            continue;
+        }
+        if (dist < -light->radius) {
+            node = node->children[1];
+            continue;
+        }
+        surf = cl_worldmodel->surfaces + node->firstsurface;
+        for (i = 0; i < node->numsurfaces; i++, surf++) {
+            xreal l = light->radius - (xreal)__builtin_fabsf(dist);
+            if (l < light->minlight) continue;
+            tex = surf->texinfo;
+            s = Q_ftol((xreal)tex->vecs[0][2] * light->origin[2] + (xreal)tex->vecs[0][1] * light->origin[1]
+                       + (xreal)light->origin[0] * tex->vecs[0][0] + tex->vecs[0][3] - (xreal)surf->texturemins[0]);
+            t = Q_ftol((xreal)tex->vecs[1][0] * light->origin[0] + (xreal)tex->vecs[1][2] * light->origin[2]
+                       + (xreal)tex->vecs[1][1] * light->origin[1] + tex->vecs[1][3] - (xreal)surf->texturemins[1]);
+            rad = Q_ftol(l - light->minlight);
+            if (s > -rad && t > -rad && s <= surf->extents[0] + rad && t <= surf->extents[1] + rad) {
+                if (surf->dlightframe != r_dlightframecount) surf->dlightframe = r_dlightframecount;
+                surf->dlightbits |= bit;
+            }
+        }
+        R_MarkLights(light, bit, node->children[0]);
+        node = node->children[1];
+    }
+}

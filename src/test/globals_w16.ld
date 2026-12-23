@@ -52,3 +52,5 @@ r_bonepos2 = 0x4A48D0;
 gfCustomBuild = 0x55192C;
 szCustName = 0x743FC0;
 w16o_GL_LoadTexture = 0x048880;
+v_blend = 0x5E4320;
+r_dlightframecount = 0x6E88AC;
