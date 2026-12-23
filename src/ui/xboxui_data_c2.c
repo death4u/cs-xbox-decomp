@@ -287,8 +287,8 @@ UIRow *UIRow_Construct(UIRow *self)
     return self;
 }
 
-/* 0DC2E0: UIRow_AddCell */
-void UIRow_AddCell(UIRow *self, const UICell *cell)
+/* 0DC2E0: UIRow_AppendCell */
+void UIRow_AppendCell(UIRow *self, const UICell *cell)
 {
     UICell copy;
     UICell_CopyConstruct(&copy, cell);
@@ -303,7 +303,7 @@ static inline UICell *UIRow_AddNewCell(UIRow *self, const float *foreground, con
     UICell cell;
     UICell_ConstructLabel(&cell, label, *(const UIColor *)foreground, *(const UIColor *)background, localize);
     cell.column = UIRow_CellCount(self);
-    UIRow_AddCell(self, &cell);
+    UIRow_AppendCell(self, &cell);
     {
         UICell *added = &self->cells.begin[cell.column];
         UICell_Destroy(&cell);

@@ -1,6 +1,8 @@
 /* xboxui_stl_c2.c - the std::vector instances of the menu tables (Visual C++ 7.1 library code, decompiled from default.xbe):
  * labels (std::wstring), values (std::string), cells and rows */
 #include "xboxui_parse_c2.h"
+typedef struct { WString title; WStringVector lines; } WStringList;
+WString *WString_FromText(WString *self, const WString *text);      /* through "%s" */
 #include "ui_c2.h"
 
 /* 0DA1F0: WString_Free */
@@ -208,3 +210,12 @@ void UIRow_Destroy(UIRow *self) { UICellVector_Destroy(&self->cells); }
 #define ASSIGN(dest, from) UIRow_Assign(dest, from)
 #define DESTROY(p) UIRow_Destroy(p)
 #include "stl_objvector_c2.inc"
+
+/* 0D99C0: WStringList_Append (a line for the statistics; returns the list, so that calls can be chained) */
+WStringList *WStringList_Append(WStringList *self, const WString *text)
+{
+    WString copy;
+    WStringVector_PushBack(&self->lines, WString_FromText(&copy, text));
+    WString_Free(&copy);
+    return self;
+}

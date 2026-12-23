@@ -98,8 +98,8 @@
 #define GetLaunchData w13o_GetLaunchData
 #undef GameSession_F2CF0
 #define GameSession_F2CF0 w13o_GameSession_F2CF0
-#undef ClientUI_Init
-#define ClientUI_Init w13o_ClientUI_Init
+#undef UI_CloseAll
+#define UI_CloseAll w13o_ClientUI_Init
 #undef Movie_Idle
 #define Movie_Idle w13o_Movie_Idle
 #undef RunEngine_CacheIdle

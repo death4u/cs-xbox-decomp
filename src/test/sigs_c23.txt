@@ -206,7 +206,7 @@
 0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
 0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
 0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
-0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
+0F0500 Xbox_GetConfigString p c edi:p:buffer eax:s:key
 0FBAC0 Xbox_StatsAvailable b c
 0FC690 Xbox_StatsStart v c
 # --- client.cpp
@@ -970,14 +970,14 @@
 1A7350 CHud_MsgFunc_HLTV i c s:p:self edx:i:iSize ecx:p:pbuf
 1A7480 HUD_IsDrawn i c
 1141E0 HUD_NullCommand v c
-0FC710 Xbox_StatsReport v c s:b:bFlush
+0FC710 Xbox_StatsFlush v c s:i:wait
 1B5B80 CreatePlayerStats p c
-1BAD90 CHudServers_Destruct v c edi:p:self
+1BAD90 CHudServers_Destruct v c esi:p:self
 1BAE40 ServersInit v c
 1CC390 CHud_MsgFunc_ResetHUD i c edi:p:self
 1CC5D0 CHud_MsgFunc_InitHUD v c s:p:self
-1CC410 MsgFunc_BombDrop_ i c eax:i:iSize ecx:p:pbuf
-1CC4A0 MsgFunc_HostagePos_ i c eax:i:iSize ecx:p:pbuf
+1CC410 MsgFunc_BombDrop_ v c eax:i:iSize ecx:p:pbuf
+1CC4A0 MsgFunc_HostagePos_ v c eax:i:iSize ecx:p:pbuf
 1CC570 MsgFunc_HostageK_ i c ecx:i:iSize eax:p:pbuf
 1CC730 CHud_MsgFunc_Concuss i c edx:p:self eax:i:iSize ecx:p:pbuf
 1CC7C0 MsgFunc_ReloadSound_ i c esi:i:iSize ecx:p:pbuf
@@ -1202,3 +1202,165 @@
 1ADC40 MsgFunc_Money i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC60 MsgFunc_BlinkAcct i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC80 MsgFunc_SrtBuyMenu i c s:s:pszName s:i:iSize s:p:pbuf
+1B6620 LoadConfig_f v c
+1B66D0 StringMap_Destruct v c eax:p:self
+1B6710 JoystickConfig_ReadCustomLayout v c s:s:filename
+1B6980 JoystickConfig_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1B69B0 JoystickConfig_FreeList v c esi:p:self
+1B69F0 JoystickConfig_ExecLayout v c ecx:s:name
+1B6DF0 StringMap_Construct p c esi:p:self
+1B6E20 StringMap_Index p r s:p:self ecx:p:key
+1B6F10 StringMap_Find p c esi:p:self ebx:o:result eax:p:key
+1B6F70 StringPair_Destruct v c esi:p:self
+1B6FC0 StringMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+1B71B0 StringMap_Insert p r s:p:self ebx:o:result s:p:value
+1B72B0 StringMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+1B7330 StringMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+1B74D0 StringMap_LowerBound p c eax:p:self edi:p:key
+1B7520 StringMap_Erase p r s:p:self s:o:result s:p:node
+1B7830 StringMap_RotateLeft v r s:p:self ecx:p:node
+1B7890 StringMap_RotateRight v r s:p:self ecx:p:node
+1B78F0 StringMap_BuyHead p c
+1B7930 StringMap_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+1B79D0 StringMap_EraseSubtree v r ecx:p:self s:p:node
+1B7A20 StringMap_Max p c eax:p:node
+1B7A40 StringMap_Min p c eax:p:node
+1B7A60 StringMap_Decrement v c edx:p:it
+1B7AC0 StringMap_Increment v c edx:p:it
+1B7B90 StringMap_DestroyValue v c eax:p:node
+1B7140 StrPair_Construct p r s:p:pair s:p:a s:p:b
+1B7B20 StrPair_Copy p r s:p:pair ecx:p:src
+0134B0 MStr_ConstructCStr p r ecx:p:s s:s:p
+1B7C60 MsgFunc_VoiceMask i c s:s:pszName s:i:iSize s:p:pbuf
+1B7C80 MsgFunc_ReqState i c s:s:pszName s:i:iSize s:p:pbuf
+1B7CD0 ShowBannedCallback v c s:p:id
+1B7D80 ShowBanned_f v c
+1B7DD0 CVoiceStatus_Construct p c esi:p:self
+1B7E80 CVoiceStatus_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1B7EB0 CVoiceStatus_Destruct v c ecx:p:self
+1B7FA0 CVoiceStatus_Init i r ecx:p:self s:p:pHelper s:p:pParentPanel
+1B82E0 CVoiceStatus_VidInit i r ecx:p:self
+1B8850 CVoiceStatus_UpdateServerState v r s:p:self s:b:bForce
+1B8B00 CVoiceStatus_UpdateBanButton v r s:p:self ecx:i:iClient
+1B8C80 CVoiceStatus_HandleVoiceMaskMsg v c ebx:p:self edx:i:iSize ecx:p:pbuf
+1B8E00 CVoiceStatus_FindVoiceLabel p c esi:p:self edx:i:clientindex
+1B8E30 CVoiceStatus_GetFreeVoiceLabel p c edx:p:self
+1B8E60 CVoiceStatus_RepositionLabels v r s:p:self
+1B90C0 CVoiceStatus_FreeBitmaps v c esi:p:self
+1B92A0 HACK_GetPlayerUniqueID b c eax:i:iPlayer ecx:o:playerID
+1DE2E0 CVoiceBanMgr_Construct v c eax:p:self
+1DE0C0 CVoiceBanMgr_Init b r s:p:self s:s:pGameDir
+1DE1B0 CVoiceBanMgr_Term v r s:p:self
+1DE1F0 CVoiceBanMgr_SaveState v r s:p:self ecx:s:pGameDir
+1DE320 CVoiceBanMgr_GetPlayerBan p r s:p:self s:p:playerID
+1DE2B0 CVoiceBanMgr_ForEachBannedPlayer v c eax:p:self ebx:p:callback
+238F80 strupr_ s c s:p:s
+1B91E0 ScorePanel_Construct p r esi:p:self s:i:x edx:i:y ecx:i:wide eax:i:tall
+1B9250 ScorePanel_Initialize v c eax:p:self
+1B92F0 ScorePanel_Update v c eax:p:self
+1B9370 ScorePanel_SortTeams v c esi:p:self
+1B9580 ScorePanel_SortPlayers v r s:p:self s:i:iTeam s:s:team
+1B96B0 ScorePanel_RebuildTeams v r s:p:self
+1B9820 ScorePanel_FillGrid v r s:p:self
+1B99C0 ScorePanel_MakeTeamRow b r ecx:i:row edx:p:out s:p:self
+1B9E00 ScorePanel_MakeSpectatorsRow b c ecx:p:out
+1BA000 ScorePanel_MakePlayerRow b r s:p:self s:p:out s:i:row
+1BA6A0 ScorePanel_DeathMsg v r edi:p:self ebx:i:killer s:i:victim s:i:survived
+1BA750 CBasePlayerWeapon_RetireWeaponClient v c ecx:p:self
+1BA910 ServerResponse_f v c s:p:response
+1BA930 CHudServers_ServerResponse v r s:p:self s:p:response
+1BAAB0 CompareServers i c edx:p:p1 edi:p:p2
+1BAB20 CHudServers_AddServer v r eax:p:self s:p:ppList ebx:p:p
+1BAC30 CHudServers_QueryThink v c esi:p:self
+1BACF0 CHudServers_ClearServerList v c ebx:p:ppList
+1BAD30 CHudServers_Construct p c eax:p:self
+1BAE90 CL_VGui_Startup v c
+1BAF80 CHud_UpdateClientData i c eax:p:self edi:p:cdata
+1BB990 TimedList_Add b r esi:p:self s:f:time
+1BBA20 EV_IsLocal i c ecx:i:idx
+1BBA70 EV_GetGunPosition v c edi:p:args s:o:pos ebx:v:origin
+1BBB10 EV_EjectBrass v c ecx:i:idx s:v:origin s:v:velocity s:f:rotation s:i:turn ebx:i:model edi:i:soundtype
+1BBBF0 EV_GetDefaultShellInfo v c s:p:args s:v:origin esi:p:velocity s:o:ShellVelocity s:o:ShellOrigin ebx:v:forward s:v:right edi:v:up s:f:forwardScale s:f:upScale s:f:rightScale s:b:bReverseDirection
+1BB030 CScheme_Construct p c ecx:p:self
+1BB050 CScheme_Destruct v c ecx:p:self
+1BB070 LoadFileByResolution p c ebx:s:filePrefix s:i:xRes edi:s:fileSuffix
+1BB140 ParseRGBAFromString v c esi:o:colorArray s:s:colorVector
+1BB190 CSchemeManager_Construct p r s:p:self s:i:xRes
+1BB8B0 CSchemeManager_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1BB900 CSchemeManager_Destruct v c ecx:p:self
+1BB950 CSchemeManager_getSchemeHandle i r edi:p:self s:s:schemeName
+1B03B0 CounterStrikeViewport_Construct p r s:p:self ecx:i:x edx:i:y s:i:wide s:i:tall
+1B09A0 CounterStrikeViewport_Initialize v c eax:p:self
+1AF0A0 SpectButton_Construct p r s:p:self edi:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+1AF0F0 SpectButton_paint v r ecx:p:self
+1AF140 CCommandMenu_Construct p r esi:p:self s:p:pParentMenu s:i:iDirection ebx:i:x edi:i:y ecx:i:wide s:i:tall
+1AF200 CMenuHandler_StringCommand_Construct p c esi:p:self eax:s:pszCommand
+1AF230 CMenuHandler_StringCommand_actionPerformed v r ecx:p:self s:p:panel
+1AF270 CMenuHandler_StringCommandWatch_actionPerformed v r ecx:p:self s:p:panel
+1AF330 InputSignal_ignoreMove v r ecx:p:self s:i:x s:i:y s:p:panel
+1AF340 CMenuHandler_PopupSubMenuInput_cursorEntered v r ecx:p:self s:p:panel
+1AF380 CMenuHandler_TextWindow_actionPerformed v r ecx:p:self s:p:panel
+1AF3C0 CMenuHandler_ToggleCvar_actionPerformed v r ecx:p:self s:p:panel
+1AF400 CMenuHandler_SpectateFollow_actionPerformed v r ecx:p:self s:p:panel
+1AF420 CHandler_CommandButtonHighlight_cursorEntered v r ecx:p:self s:p:panel
+1AF460 CHandler_CommandButtonHighlight_cursorExited v r ecx:p:self s:p:panel
+1AF490 ClassButton_Construct p r esi:p:self s:i:iPlayerClass edx:s:text s:i:x s:i:y s:i:wide ecx:i:tall eax:b:bNoHighlight
+1AF4C0 TeamButton_IsNotValid i r ecx:p:self
+1AF4F0 FeignButton_Construct p r esi:p:self s:i:iState ecx:s:text s:i:x edx:i:y s:i:wide eax:i:tall
+1AF520 FeignButton_IsNotValid i r ecx:p:self
+1AF550 SpectateButton_IsNotValid i r ecx:p:self
+1AF570 DisguiseButton_Construct p r esi:p:self s:i:iValidTeamNumsBits ecx:s:text s:i:x edx:i:y s:i:wide eax:i:tall
+1AF5A0 DisguiseButton_IsNotValid i r ecx:p:self
+1AF5E0 DetpackButton_Construct p r esi:p:self s:i:iState ecx:s:text s:i:x edx:i:y s:i:wide eax:i:tall
+1AF610 DetpackButton_IsNotValid i r ecx:p:self
+1AF640 BuildButton_Construct p r esi:p:self s:i:iState s:i:iData ecx:s:text s:i:x edx:i:y s:i:wide eax:i:tall
+1AF680 BuildButton_IsNotValid i r ecx:p:self
+1AF710 MapButton_IsNotValid i r ecx:p:self
+1AF780 TeamOnlyCommandButton_IsNotValid i r ecx:p:self
+1AF7A0 ToggleCommandButton_Construct p r esi:p:self s:s:cvarname ecx:s:text s:i:x edx:i:y s:i:wide s:i:tall s:b:flat
+1AF960 ToggleButton_cursorExited v r ecx:p:self s:p:panel
+1AF990 ToggleCommandButton_paint v r ecx:p:self
+1AFA00 SpectToggleButton_Construct p r esi:p:self s:s:cvarname ecx:s:text s:i:x edx:i:y s:i:wide s:i:tall s:b:flat
+1AFB00 ToggleButton_cursorEntered v r ecx:p:self s:p:panel
+1AFB50 ToggleButton_mousePressed v r ecx:p:self s:i:code s:p:panel
+1AFB70 SpectButton_paintBackground v r ecx:p:self
+1AFBC0 SpectToggleButton_paint v r ecx:p:self
+1AFC50 CMenuPanel_SetNextMenu v c ecx:p:self edx:p:pNextPanel
+1AFC80 CCommandMenu_AddButton v c edi:p:self eax:p:pButton
+1AFCE0 CCommandMenu_KeyInput b r eax:p:self s:i:keyNum
+1AFD70 CCommandMenu_ClearButtonsOfArmedState v c ecx:p:self
+1AFDC0 CCommandMenu_FindButtonWithSubmenu p c esi:p:self edi:p:pSubMenu
+1AFE00 CCommandMenu_RecalculateVisibles b r ecx:p:self s:i:iYOffset s:b:bHideAll
+1AFFD0 CCommandMenu_RecalculatePositions v r ecx:p:self s:i:iYOffset
+1B00A0 CCommandMenu_MakeVisible v c eax:p:self
+1B00D0 CounterStrikeViewport_CreateSubMenu p r s:p:self s:p:pButton ecx:p:pParentMenu s:i:iYOffset
+1B0390 CViewPortInputHandler_mousePressed v r ecx:p:self s:i:code s:p:panel
+1B0B90 CounterStrikeViewport_CreateCommandMenu i r s:p:self s:s:menuFile s:i:direction s:i:yOffset s:i:flatDesign s:f:flButtonSizeX s:f:flButtonSizeY s:i:xOffset
+1B1670 CounterStrikeViewport_CreateDisguiseSubmenu p r edx:p:self ecx:p:pButton s:p:pParentMenu s:s:commandText s:i:iYOffset
+1B1910 CounterStrikeViewport_CreateCustomButton p r ecx:p:self s:s:pButtonText s:s:pButtonName s:i:iYOffset
+1B3AA0 ShowFinalScoreBoard v c
+1B3B40 CounterStrikeViewport_SetCurrentCommandMenu v r ebx:p:self s:p:pNewMenu
+1B3BA0 CounterStrikeViewport_UpdateCommandMenu v c esi:p:self ebx:i:menuIndex
+1B3C00 CounterStrikeViewport_UpdatePlayerMenu v r s:p:self s:i:menuIndex
+1B4730 CounterStrikeViewport_CreateScoreBoard v c edi:p:self
+1B47C0 CounterStrikeViewport_CreateTextWindow p r ecx:p:self s:i:iTextToShow
+1B4CE0 CounterStrikeViewport_HideVGUIMenu v c edi:p:self
+1B4D40 CounterStrikeViewport_HideTopMenu v c edi:p:self
+1B4D90 CounterStrikeViewport_CreateSpectatorMenu v c esi:p:self
+1B4E70 CounterStrikeViewport_paintBackground v r ecx:p:self
+1B4F90 CounterStrikeViewport_SlotInput b c eax:p:self edx:i:iSlot
+0B4560 VGui_ViewportPaintBackground v c s:p:extents
+0CC9B0 UI_IsDialogOpen i c edi:s:name
+0CB810 UI_OpenGameMenu i c ecx:i:iMenu
+1DA920 SpectatorPanel_Update v c eax:p:self
+1D97E0 SpectatorPanel_Initialize v r s:p:self
+1DAB90 CommandButton_Construct p r s:p:self s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight
+1DAC00 CommandButton_ConstructForClass p r s:p:self s:i:iPlayerClass s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bFlat
+1DAC70 CommandButton_ConstructFlat p r s:p:self s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight s:b:bFlat
+1DACE0 CommandButton_Init v c esi:p:self
+1DAD60 CommandButton_RecalculateText v c esi:p:self
+1DAE30 CommandButton_paint v r ecx:p:self
+1DAFC0 CommandButton_cursorEntered v c ecx:p:self
+1DB0A0 CImageLabel_Construct p r edx:p:self s:s:pImageName ecx:i:x eax:i:y
+1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self

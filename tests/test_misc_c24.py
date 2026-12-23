@@ -19,7 +19,7 @@ def _data(e):
 def _read(e): e.stub('SaveGame_FindDirectory', flip(e) * 1, lambda e, a: e.u.mem_write(a[1], b'U:\\XYZ\\\0')); e.stub('SaveGame_LoadData', 0x99); return [e.cstr('Career')]
 def _pman(e): e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], e.alloc(12) if flip(e, 0.8) else 0); m = e.alloc(12); e.wu(m, V(e)); e.stub('CParticleMan_CParticleMan', m if flip(e, 0.9) else 0); e.wu(0x543290, e.fn('GetGravity', 'f', '', val=800.0)); e.f(0x562454, 1, 2, 3); return []
 def V(e): t = e.alloc(32); e.wu(t + 4, e.fn('pm_SetUp', 'v', 'p', conv='t')); e.wu(t + 12, e.fn('pm_SetVariables', 'v', 'ffff', conv='t')); e.wu(t + 24, e.fn('pm_AddClassSize', 'v', 'i', conv='t')); return t
-def _frame(e): e.wi(0x552CA8, flip(e) * 1); e.wu(0x552C70, e.r.choice([0, 0x5000])); e.stub('ServersThink_cl'); e.stub('CVoiceStatus_Frame'); e.stub('ForceFeedbackSystem_Think'); return [12.5]
+def _frame(e): e.wi(0x552CA8, flip(e) * 1); e.wu(0x552C70, e.r.choice([0, 0x5000])); e.stub('CHudServers_Think'); e.stub('CVoiceStatus_Frame'); e.stub('ForceFeedbackSystem_Think'); return [12.5]
 def _voice(e): e.wu(0x543178, e.fn('GetMaxClients', 'i', '', val=32)); e.f(0x562438, 9.0); e.stub('CVoiceStatus_UpdateSpeakerStatus'); return [e.r.choice([-1, 0, 5, 31, 32]), flip(e) * 1]
 def _yaw(e): a = uni(e, -30, 390); return [a, e.r.choice([a, a + uni(e, -2, 2), uni(e, -10, 370)])]
 CASES = [case('GetClassPtr_' + n, _factory, n=15) for n in 'CFuncWall CFuncWallToggle CFuncConveyor CFuncIllusionary CFuncMonsterClip CFuncRotating CPendulum CEnvGlobal CMultiSource CBaseButton CRotButton CMomentaryRotButton CEnvSpark CButtonTarget'.split()] + [

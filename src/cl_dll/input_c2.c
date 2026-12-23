@@ -19,7 +19,7 @@ GLOBAL(vec3_t, s_oldangles); GLOBAL(int, s_oldangles_init);                /* st
 GLOBAL(ProfileOptions, g_ProfileOptions);
 void CHudSpectator_HandleButtonsDown(CHudSpectator *self, int ButtonPressed);
 int CounterStrikeViewport_KeyInput(CounterStrikeViewport *self, int down, int keynum, const char *pszCurrentBinding);
-void ScorePanel_Open(void *self); void BuyMenu_ButtonUp(void);
+void ScorePanel_Open(ScorePanel *self); void BuyMenu_ButtonUp(void);
 void JoystickConfig_SetForwardAxis(void *self, const char *axis); void JoystickConfig_SetLookAxis(void *self, const char *axis); void JoystickConfig_SetSideAxis(void *self, const char *axis); void JoystickConfig_SetTurnAxis(void *self, const char *axis);
 void Cmd_ExecuteString(const char *text, int src);
 void CAM_Init(void); void V_InitView(void); void IN_Init(void); void IN_Move(float frametime, usercmd_t *cmd);

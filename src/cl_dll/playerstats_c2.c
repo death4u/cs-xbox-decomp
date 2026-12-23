@@ -3,7 +3,7 @@
 #define MAX_STAT_WEAPONS 32
 GLOBAL(void *, CPlayerStats_vtbl[]);         /* 361C40 */
 GLOBAL(CPlayerStats *, g_pPlayerStats);
-void Xbox_StartRoundEndFade(int iWinStatus, float flTime); void Xbox_StatsReport(int bFlush);
+void Xbox_StartRoundEndFade(int iWinStatus, float flTime); void Xbox_StatsFlush(int bFlush);
 void CPlayerStats_ResetRound(CPlayerStats *self); void CPlayerStats_ResetMatch(CPlayerStats *self);
 
 /* the value of one weapon, or of all of them (weapon < 0) */
@@ -99,7 +99,7 @@ void CPlayerStats_OnDeath(CPlayerStats *self, int iKiller, int unused, byte bSur
     if (bSurvived) {
         self->m_bSurvived = TRUE;
         Xbox_StartRoundEndFade(500, 5);
-        Xbox_StatsReport(FALSE);
+        Xbox_StatsFlush(FALSE);
         return;
     }
     self->m_iDeaths++;

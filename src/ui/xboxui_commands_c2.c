@@ -520,15 +520,15 @@ void XUICmd_DeletePlayerProfile(void)
 GLOBAL(byte, g_XOnline5616D0[]);                /* the Xbox Live task object */
 GLOBAL(int, g_bLiveAwareActive);                /* 561A98 */
 GLOBAL(int, g_iLiveAwareState);                 /* 561AA4: 1 = signed out */
-void LiveAware_Restart(void *self);
-void LiveAware_Start(void *self, int mode, int unused);
-void LiveAware_GetStatusText(WString *title, WString *message);
+void Live_ManageFriends(void *self);
+void Live_StartLogon(void *self, int mode, int unused);
+void Live_GetStatusText(WString *title, WString *message);
 
 /* 0D7520: LiveAware_f */
 void LiveAware_f(void)
 {
-    if (g_bLiveAwareActive) LiveAware_Restart(g_XOnline5616D0);
-    else LiveAware_Start(g_XOnline5616D0, 0, 0);
+    if (g_bLiveAwareActive) Live_ManageFriends(g_XOnline5616D0);
+    else Live_StartLogon(g_XOnline5616D0, 0, 0);
 }
 
 GLOBAL(byte, g_bNetworkCable);                  /* 5BD996 */
@@ -560,7 +560,7 @@ void InGame_Root_Simulate_f(void)
         if (!g_bNetworkCable || (!g_fOnlineGame && !g_fLinkGame && g_iGameMode == 4 && g_iLiveAwareState != 1)) row->flags |= UIROW_DISABLED;
         else row->flags &= ~UIROW_DISABLED;
     }
-    if (g_bNetworkCable) LiveAware_GetStatusText(&screen->title->text, &screen->message->text);
+    if (g_bNetworkCable) Live_GetStatusText(&screen->title->text, &screen->message->text);
     else {
         WString_Set(&screen->title->text, u" ");
         WString_Set(&screen->message->text, u" ");

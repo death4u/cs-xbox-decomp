@@ -1,4 +1,5 @@
 from hud23lib import *
+size(a1A78A0=13)
 FF = 'ForceFeedbackPlayback'
 def steps(e, n=None):
     n = e.r.randrange(4) if n is None else n; l = [e.alloc(12) for _ in range(n)]; t = 0.0
@@ -39,6 +40,6 @@ TXT = b'''1 rumble 50 0.0 ramp rumble 80 100 no hiss 20 50 ramp hiss 30 10 x rum
 def _le(e): s = fsys(e); k = e.r.choice([0, 1, 2, 3]); file(e, [TXT, TXT[:60], b'', b'2 rumble 10 5 ramp'][k], 0, B(e, .1)); return [s, e.cstr('f.dat')]
 def _init(e): s = fsys(e); e.wu(G['g_pForceFeedback'], s * B(e)); file(e, TXT); e.stub('ForceFeedbackSystem_LoadEffects') if B(e, .5) else 0; e.b(G['g_ProfileOptions'] + 4, e.r.choice([0, 1, 255])); return []
 CASES = [case('ForceFeedbackEffect_Delete', _eff, n=30), case('UTIL_LoadFile', _load, n=30), case('ForceFeedbackPlayback_ScalarDeletingDtor', _dtor, n=10), case('ForceFeedbackPlayback_GetLeftSpeed', _pdt), case('ForceFeedbackPlayback_GetRightSpeed', _pdt), case('ForceFeedbackPlayback_GetSpeed', _speed, n=400),
-         case('ForceFeedbackLibrary_ScalarDeletingDtor', _libd, n=10), case('ForceFeedbackLibrary_Destruct', _lib, n=20), case('ForceFeedbackPlayer_ScalarDeletingDtor', _pld, n=10), case('ForceFeedbackPlayer_StopAll', _pl, n=20), case('ForceFeedbackPlayer_Add', _add, n=100),
+         case('ForceFeedbackLibrary_ScalarDeletingDtor', _libd, n=10), case('ForceFeedbackLibrary_Destruct', _lib, n=20), case('ForceFeedbackPlayer_ScalarDeletingDtor', _pld, n=10), case('ForceFeedbackPlayer_StopAll', _pl, n=20), case('ForceFeedbackPlayer_Destruct', _pl, n=10), case('ForceFeedbackPlayer_Add', _add, n=100),
          case('ForceFeedbackPlayer_GetLeftSpeed', _gs, n=60), case('ForceFeedbackPlayer_GetRightSpeed', _gs, n=60), case('ForceFeedbackPlayer_RemoveFinished', _pl, n=60), case('ForceFeedbackSystem_ScalarDeletingDtor', _sysd, n=10), case('ForceFeedbackSystem_Destruct', _sys, n=10),
          case('ForceFeedbackSystem_SetMotors', _mot, n=60), case('ForceFeedbackSystem_Think', _sys, n=60), case('ForceFeedbackSystem_StartEffect', _start, n=80), case('ForceFeedbackSystem_LoadEffects', _le, n=40), case('ForceFeedback_Init', _init, n=20)]

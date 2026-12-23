@@ -23,12 +23,12 @@ def stats(e): o = obj(e, STATS, 0x530, 24); e.wu(G['g_pPlayerStats'], o); return
 def _msg(e):
     cl(e); viewport(e, .85); stats(e); e.b(G['g_bWasOnlineRanked'], B(e))
     for n in c2lib.SIGS:
-        if n.endswith('_') and n.startswith('MsgFunc_') or n.startswith('CHud_MsgFunc') or n.startswith('CounterStrikeViewport_MsgFunc') or n in ('Xbox_StartRoundEndFade', 'Xbox_StatsReport', 'Xbox_StatsStart'): e.stub(n, 7)
+        if n.endswith('_') and n.startswith('MsgFunc_') or n.startswith('CHud_MsgFunc') or n.startswith('CounterStrikeViewport_MsgFunc') or n in ('Xbox_StartRoundEndFade', 'Xbox_StatsFlush', 'Xbox_StatsStart'): e.stub(n, 7)
     for i in range(3): rbytes(e, XINFO + 16 * i, 16)
     return msg(e, e.r.choice([8, 8, 2, 1]), None if B(e, .7) else bytes(e.r.choice([0, 1, 200]) for _ in range(8)))
 def _menu(e):
     v = viewport(e, .85); t = e.r.uniform(5, 50); e.stub('CounterStrikeViewport_ShowCommandMenu'); e.stub('CounterStrikeViewport_HideCommandMenu')
-    if v: e.set(v, 'CounterStrikeViewport', m_StandardMenu=e.r.randrange(9), m_pCurrentCommandMenu=B(e, .7) * 0x5000, m_flMenuOpenTime=t + e.r.choice([0.0, -.2, -.4, -3.0]))
+    if v: e.set(v, 'CounterStrikeViewport', m_StandardMenu=e.r.randrange(9), m_iInitialized=B(e, .7) * 0x5000, m_flMenuOpenTime=t + e.r.choice([0.0, -.2, -.4, -3.0]))
     hud(e, m_flTime=t); return []
 ELEMS = 'm_Ammo m_Health m_SayText m_Spectator m_Geiger m_Train m_Battery m_Flash m_Message m_StatusBar m_DeathNotice m_AmmoSecondary m_TextMessage m_StatusIcons m_AccountBalance m_RoundTimer m_ProgressBar m_UseIcon m_Menu'.split()
 def chud(e):
@@ -46,7 +46,7 @@ def _hinit(e):
     e.b(G['g_ProfileOptions'] + 3, B(e)); return [h]
 def _hcon(e): h = e.alloc(0x1C00); e.randomize(h, 0x1C00 // 4); return [h]
 def _hdes(e):
-    heap(e); h = chud(e); hlist(e, h); tlist(e, G['g_Shells']); e.wu(h + 0xF4, *[e.alloc(16) * B(e) for _ in range(3)]); e.wu(G['g_serversThinkActive'], B(e) * e.alloc(16)); e.stub('CHudServers_Destruct'); return [h]
+    heap(e); h = chud(e); hlist(e, h); tlist(e, G['g_Shells']); e.wu(h + 0xF4, *[e.alloc(16) * B(e) for _ in range(3)]); e.wu(G['g_pServers'], B(e) * e.alloc(16)); e.stub('CHudServers_Destruct'); return [h]
 NAMES = ['number_%d' % i for i in range(3)] + ['a_very_long_sprite_name_x', 'a_very_long_sprite_name_y', 'bucket1', 'selection']
 def _idx(e):
     h = e.alloc(0x100); n = e.r.randrange(len(NAMES) + 1); a = e.alloc(24 * 8); [e.w(a + 24 * i, NAMES[i].encode()[:24]) for i in range(n)]; e.wi(h + 0x10, n); e.wu(h + 0xFC, a); return [h, e.cstr(e.r.choice(NAMES + ['nothing']))]

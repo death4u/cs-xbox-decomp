@@ -22,11 +22,12 @@ GLOBAL(int, giBadRead);
 GLOBAL(int, giSize);
 char *READ_STRING(void);
 /* a list of client side pieces that live for a fixed time (shells, smoke puffs) */
-typedef struct TimedItem { float time; int _x4; struct TimedItem *next; } TimedItem;
-typedef struct { int m_nCount, m_nMax; float m_flLife; void *m_xC; TimedItem *m_pHead, *m_pTail; } TimedList;
+typedef struct TimedItem { float time; struct TimedItem *next, *prev; } TimedItem;
+typedef struct { int m_nCount, m_nMax; float m_flLife; TimedItem *m_pFirst, *m_pCurrent, *m_pLast; } TimedList;
 GLOBAL(TimedList, g_Shells);                 /* 3A3E84 */
 GLOBAL(TimedList, g_SmokePuffs);             /* 3A3E9C */
 void TimedList_RemoveOld(TimedList *self, float time);
+byte TimedList_Add(TimedList *self, float time);
 /* what the menus show of the statistics; [0] the round, [1] the match */
 typedef struct {
     int favouriteWeapon[2], bestWeapon[2], kills[2], teamKills[2], suicides[2], deaths[2], headshots[2];

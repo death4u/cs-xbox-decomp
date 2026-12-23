@@ -205,7 +205,7 @@ void GameSession_F1770(int flag, void *session, int x);  /* 0F1770 (al = flag, e
 void GameSession_ReadCvars(void *session);            /* 0F07D0 (callee pops) */
 void GameSession_F0640(void *session);                /* 0F0640 (callee pops) */
 void GameSession_F04C0(void *session);                /* 0F04C0 (callee pops) */
-void ClientUI_Init(void);                             /* 0CA0B0 */
+void UI_CloseAll(void);                             /* 0CA0B0 */
 void ClientUI_Command(const char *cmd);               /* 0CA6F0 (edx = cmd) */
 byte *UI_FindDialog(const char *name);                /* 0D71E0 (edi = name) */
 byte Cache_NeedsCopy(byte *ready);                    /* 0C6670 (callee pops) */

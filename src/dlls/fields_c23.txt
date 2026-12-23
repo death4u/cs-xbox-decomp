@@ -583,11 +583,11 @@ class CHudSpectator
 class CHud
   0x18EC unsigned char m_bUseIconActive   # the icon of the thing the use button would do (Xbox)
   0x19A0 int m_iUseAction
-class CounterStrikeViewport
-  0xA5C void *m_pScoreBoard
+class CounterStrikeViewport : Panel
+  0xA5C ScorePanel *m_pScoreBoard
   0xA60 SpectatorPanel *m_pSpectatorPanel
 class CVoiceStatus
-  0x7C40 void *m_pHelper
+  0x7C40 IVoiceStatusHelper *m_pHelper
   0x7CAC unsigned char m_bInSquelchMode
 class ProfileOptions                 # controller options of the player profile
   0x0 unsigned char invertLook
@@ -794,7 +794,7 @@ class extra_player_info_t
   0x40 float showhealth
   0x44 int health
 class CounterStrikeViewport
-  0xC4 CCommandMenu *m_pCurrentCommandMenu
+  0xC4 int m_iInitialized
   0x194 float m_flMenuOpenTime
   0x83C int m_iRandomPC
   0xA24 int m_StandardMenu
@@ -839,6 +839,12 @@ class CHud
   0x1B4 int m_iHealthPlayer                  # m_Health: the player whose health is shown
 class SpectatorPanel : Panel
   0xF8 void *m_TopBanner
+  0xD8 CommandButton *m_BottomMainButton
+  0xE0 Label *m_BottomMainLabel
+  0xE4 Label *m_CurrentTime
+  0xE8 Label *m_ExtraInfo
+  0xF0 Label *m_TeamScores[2]                # T, CT
+  0x100 int _end[0]
 class CounterStrikeViewport
   0xA60 SpectatorPanel *m_pSpectatorPanel
 class WEAPON
@@ -900,3 +906,204 @@ class CMenuPanel : Panel
 virtual CMenuPanel 130 b SlotInput i
 class CHud
   0x16FC int m_fMenuDisplayed               # m_Menu.m_fMenuDisplayed
+class JoystickConfigItem
+  0x144 JoystickConfigItem *m_pNext
+class JoystickConfig
+  0x0 void **vtbl
+  0x4 int m_iMoveStick
+  0x8 int m_iLookStick
+  0xC JoystickConfigItem *m_pList
+  0x10 int m_iAxis[4]
+virtual JoystickConfig 0 p ScalarDeletingDtor i
+typedef struct { union Label *m_pLabel, *m_pBackground; union ImagePanel *m_pIcon; int m_clientindex; } CVoiceLabel;
+class CVoiceStatus
+  0x4 int m_pos[2]
+  0xC int m_type
+  0x10 int m_iFlags
+  0x14 void **vtblInputSignal                # the second base, CDefaultInputSignal
+  0x18 float m_LastUpdateServerState         # last time we called this function
+  0x1C int m_bServerModEnable                # what we've sent to the server about our "voice_modenable" cvar
+  0x20 Panel **m_pParentPanel
+  0x24 unsigned m_VoicePlayers               # who is currently talking; one bit per client
+  0x28 unsigned m_AudiblePlayers             # players in range
+  0x2C unsigned m_VoiceEnabledPlayers        # who has voice enabled on their client
+  0x30 unsigned m_ServerBannedPlayers        # who the server is currently banning for us
+  0x34 char m_VoiceHeadModels[17][0x74C]     # cl_entity_t: these aren't necessarily in the order of players
+  0x7C48 double m_BlinkTimer
+  0x7C50 Image *m_pScoreboardNeverSpoken
+  0x7C54 Image *m_pScoreboardNotSpeaking
+  0x7C58 Image *m_pScoreboardSpeaking
+  0x7C5C Image *m_pScoreboardSpeaking2
+  0x7C60 Image *m_pScoreboardSquelch
+  0x7C64 Image *m_pScoreboardBanned
+  0x7C68 Label *m_pBanButtons[17]
+  0x7CB0 int m_VoiceHeadModel                # voice head model (goes above players who are speaking)
+  0x7CB8 Image *m_pSpeakerLabelIcon          # icon next to speaker labels
+  0x7CBC Image *m_pLocalBitmap               # represents local client talking
+  0x7CC0 Image *m_pAckBitmap
+  0x7CC4 ImagePanel *m_pLocalLabel
+  0x7CC8 unsigned char m_bTalking            # set to true when the client thinks it's talking
+  0x7CC9 unsigned char m_bServerAcked        # set to true when the server knows the client is talking
+  0x7CCC char m_BanMgr[0x1800]               # tracks which users we have squelched and don't want to hear
+  0x94CC unsigned char m_bBanMgrInitialized
+  0x94D0 CVoiceLabel m_Labels[7]             # who is speaking
+  0x9540 char *m_pchGameDir
+  0x9544 float m_flTalkTime[17]              # Xbox: when each player was heard last
+  0x9588 struct cvar_s *m_pLinger            # voice_icon_linger: how long the icon stays
+  0x958C unsigned m_HeadIconPlayers          # who has an icon above the head
+  0x9590 int _end[0]
+class extra_player_info_t
+  0x48 int m_x48
+virtual IVoiceStatusHelper 1 v GetPlayerTextColor i o
+virtual IVoiceStatusHelper 3 i GetAckIconHeight
+virtual IVoiceStatusHelper 4 b CanShowSpeakerLabels
+typedef struct { char name[18]; short frags, deaths, ping, packetloss, ownteam, players; int already_drawn, scores_overriden, teamnumber; } team_info_t;
+typedef struct { unsigned char dead; vec3_t origin; int _x10; float radarflash; int radarflashon, radarflashes; char teamname[16]; } hostage_info_t;   # the hostages on the radar
+class ScorePanel : Panel
+  0xBC struct UITable_s *m_pTable            # the table of the screen "Scoreboard"
+  0xC0 Label m_TitleLabel
+  0x190 int m_iNumTeams
+  0x194 int m_iPlayerNum
+  0x19C int m_iRows
+  0x1A0 int m_iSortedRows[27]                # the number of the team or player
+  0x20C int m_iIsATeam[27]
+  0x278 unsigned char m_bHasBeenSorted[18]
+  0x28C int m_iLastKilledBy
+  0x290 int m_fLastKillTime
+  0x294 int _end[0]
+class extra_player_info_t
+  0x2C char teamname[16]
+  0x3C unsigned char dead
+typedef struct { char schemeName[32], fontName[48]; int fontSize, fontWeight; union Font *font; int ownFontPointer; unsigned char fgColor[4], bgColor[4], armedFgColor[4], armedBgColor[4], mousedownFgColor[4], mousedownBgColor[4], borderColor[4]; } CScheme;
+class CSchemeManager
+  0x0 void **vtbl
+  0x4 CScheme *m_pSchemeList
+  0x8 int m_iNumSchemes
+  0xC int m_xRes
+typedef struct request_s request_t;
+typedef struct server_s server_t;
+class CHudServers
+  0x0 char m_szToken[1024]
+  0x400 int m_nRequesting
+  0x404 int m_nDone
+  0x408 double m_dStarted
+  0x410 request_t *m_pServerList             # addresses that still have to be asked
+  0x414 request_t *m_pActiveList
+  0x418 server_t *m_pServers                 # those that have answered
+  0x41C int m_nServerCount
+  0x420 int m_nActiveQueries
+  0x424 int m_nQuerying
+  0x428 double m_fElapsed
+  0x430 request_t *m_pPingRequest
+  0x434 request_t *m_pRulesRequest
+  0x438 request_t *m_pPlayersRequest
+  0x440 int _end[0]
+class Button : Label
+  0xF0 int _end[0]
+class CommandButton : Button
+  0xF0 int m_iPlayerClass
+  0xF4 unsigned char m_bFlat
+  0xF8 CCommandMenu *m_pSubMenu
+  0xFC CCommandMenu *m_pParentMenu
+  0x100 Label *m_pSubLabel
+  0x104 char m_sMainText[32]
+  0x124 signed char m_cBoundKey
+  0x12C unsigned char m_bNoHighlight
+  0x130 int _end2[0]
+class SpectButton : CommandButton
+class ClassButton : CommandButton
+  0x130 int m_iClass
+class TeamButton : CommandButton
+  0x130 int m_iTeamNumber
+class FeignButton : CommandButton
+  0x130 int m_iFeignState
+class DisguiseButton : CommandButton
+  0x130 int m_iValidTeamsBits
+  0x134 int m_iThisTeam
+class DetpackButton : CommandButton
+  0x130 int m_iDetpackState
+class BuildButton : CommandButton
+  0x130 int m_iBuildState
+  0x134 int m_iBuildData
+class MapButton : CommandButton
+  0x130 char m_szMapName[256]
+class TeamOnlyCommandButton : CommandButton
+  0x130 int m_iTeamNum
+class CImageLabel : Label
+class ToggleCommandButton : CommandButton
+  0x130 void **vtblInputSignal
+  0x134 struct cvar_s *m_cvar
+  0x138 CImageLabel *pLabelOn
+  0x13C CImageLabel *pLabelOff
+class SpectToggleButton : CommandButton
+  0x130 void **vtblInputSignal
+  0x134 struct cvar_s *m_cvar
+  0x138 CImageLabel *pLabelOn
+class CCommandMenu : Panel
+  0xBC CCommandMenu *m_pParentMenu
+  0xC0 int m_iXOffset
+  0xC4 int m_iYOffset
+  0xC8 CommandButton *m_aButtons[100]
+  0x258 int m_iButtons
+  0x25C Button *m_pUnusedButton              # made, but never shown: it has no parent
+  0x260 int m_iDirection                     # 0: down
+  0x264 float m_flButtonSizeY
+  0x268 int m_iSpectCmdMenu
+class CMenuPanel : Panel
+  0xBC int m_iTransparency
+  0xC0 CMenuPanel *m_pNextMenu
+  0xC4 int m_iMenuID
+  0xC8 int m_iRemoveMe
+  0xCC int m_iIsActive
+  0xD0 float m_flOpenTime
+class CounterStrikeViewport
+  0xC8 CCommandMenu *m_pCommandMenus[50]
+  0x190 CCommandMenu *m_pCurrentCommandMenu
+  0x198 float m_flScoreBoardLastUpdated
+  0x19C float m_flSpectatorPanelLastUpdated
+  0x1A0 int m_iNumMenus
+  0x1A4 int m_iCurrentTeamNumber
+  0x1A8 int m_iCurrentPlayerClass
+  0x1AC int m_iUser1
+  0x1B0 int m_iUser2
+  0x1B4 int m_iUser3
+  0x1B8 CSchemeManager m_SchemeManager
+  0x1C8 int m_iGotAllMOTD
+  0x1CC char m_szMOTD[1536]
+  0x7CC CommandButton *m_pTeamButtons[6]
+  0x7E4 CommandButton *m_pDisguiseButtons[5]
+  0x814 int m_iAllowSpectators
+  0x818 int m_iValidClasses[5]
+  0x82C int m_iIsFeigning
+  0x830 int m_iIsSettingDetpack
+  0x834 int m_iNumberOfTeams
+  0x838 int m_iBuildState
+  0x840 char m_sTeamNames[5][64]
+  0x980 char m_sDetpackStrings[3][32]
+  0x9E0 char m_sMapName[64]
+  0xA28 int m_SpectatorOptionsMenu
+  0xA2C int m_SpectatorCameraMenu
+  0xA30 int m_PlayerMenu                     # the players to watch
+  0xA34 CMenuPanel *m_pTeamMenu
+  0xA38 CMenuPanel *m_pClassMenu
+  0xA3C CMenuPanel *m_pBuyMenus[8]
+class CHud
+  0x1700 int m_bitsValidSlots                # m_Menu
+  0x1704 float m_flShutoffTime
+  0x1708 int m_fWaitingForMore
+  0x188C float m_flRoundEnd                  # m_RoundTimer
+virtual Button 141 v setArmed b
+virtual Button 142 b isSelected
+virtual Button 143 v doClick
+virtual Button 144 v addActionSignal p
+virtual Button 146 b isArmed
+virtual Button 148 v setMouseClickEnabled i b
+virtual Button 150 v fireActionSignal
+virtual CommandButton 152 i IsNotValid
+virtual CommandButton 153 v setText_Main s
+virtual CImageLabel 139 i getImageTall
+virtual CImageLabel 140 i getImageWide
+virtual CMenuPanel 128 v Open
+virtual CMenuPanel 129 v Close
+virtual CMenuPanel 132 v Update
+virtual CMenuPanel 133 v Initialize

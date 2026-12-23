@@ -14,4 +14,4 @@ def _app(e): w = W(e); f = w if B(e, .1) else W(e); return [w, f, e.r.randrange(
 def _cat(e): return [e.alloc(28), W(e), W(e)]
 def _catt(e): return [e.alloc(28), wide(e, rtext(e)), W(e)]
 def _rng(e): w = W(e, '') if B(e, .7) else W(e); t = rtext(e); a = wide(e, t); return [w, a, a + 2 * len(t), 0]
-CASES = [H('WString_AssignText', _assign), H('WString_InsertAt', _ins), H('WString_EraseAt', _era), H('WString_InsertChars', _insn), H('WString_Append', _app), H('WString_Concat', _cat), H('WString_ConcatText', _catt), H('WString_ConstructRange', _rng)]
+CASES = [H('WString_AssignText', _assign), H('WString_InsertAt', _ins), H('WString_EraseAt', _era), H('WString_InsertChars', _insn), H('WString_AppendSub', _app), H('WString_Concat', _cat), H('WString_ConcatText', _catt), H('WString_ConstructRange', _rng)]

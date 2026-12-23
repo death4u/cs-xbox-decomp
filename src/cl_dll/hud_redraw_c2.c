@@ -12,7 +12,7 @@ GLOBAL(char, g_szMoneyNumber[]);             /* 5C4BD4 */
 GLOBAL(byte, g_bFontsLoaded);                /* 552049 */
 GLOBAL(char, g_FontMap[]);                   /* 553920 */
 typedef unsigned short wchar16;
-float HUD_GetFOV(void); void ScorePanel_Open(void *self); void DrawSniperScope(void);
+float HUD_GetFOV(void); void ScorePanel_Open(ScorePanel *self); void DrawSniperScope(void);
 void CounterStrikeViewport_HideCommandMenu(CounterStrikeViewport *self); void CounterStrikeViewport_HideScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_ShowScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self);
 int LoadSprite(const char *pszName);
 void Materials_LoadMap(void); void CEnvironment_CheckGrass(void *self);
@@ -35,7 +35,7 @@ client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, int iCou
     return NULL;
 }
 
-/* what the buy menu asks for; the slots count from 1.  1AE2D0: HUD_HasAmmoInSlot - the weapon at a position of a slot has at least so much ammunition */
+/* 1AE2D0: HUD_HasAmmoInSlot - what the buy menu asks for: the weapon at a position of a slot has at least so much ammunition; the slots count from 1 */
 byte HUD_HasAmmoInSlot(int iSlot, int iSlotPos, int iCount)
 {
     WEAPON *p = WeaponsResource_GetFirstPos(gWR, --iSlot);

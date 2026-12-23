@@ -951,3 +951,466 @@
 308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
 30A000 D3D_BlockOnTime v r s:i:time s:i:flags
 30A170 D3D_MakeRequestedSpace p r eax:i:requested s:i:minimum
+
+# --- round 2: the network session of the Xbox (0x0E8000-0x0F29C0)
+0F1CD0 HostVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F27B0 HostVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F27D0 HostVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F2880 HostVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F28F0 HostVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1B50 HostVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F18D0 HostVector_PushBack v c ecx:p:self eax:p:value
+0F1890 HostVector_IsEmpty b c ecx:p:self
+0F1FA0 NetPlayerVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F27F0 NetPlayerVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F2810 NetPlayerVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F28A0 NetPlayerVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F2920 NetPlayerVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1BC0 NetPlayerVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F1980 NetPlayerVector_PushBack v c ecx:p:self eax:p:value
+0F1960 NetPlayerVector_Count i c ecx:p:self
+0F2240 ConnectionVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F2830 ConnectionVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F2850 ConnectionVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F28C0 ConnectionVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F2950 ConnectionVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1C60 ConnectionVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F1A00 ConnectionVector_PushBack v c ecx:p:self eax:p:value
+0F1C30 ConnectionVector_Count i c ecx:p:self
+0F1A90 ConnectionVector_Erase p r eax:p:self s:p:result s:p:where
+0F2780 ConnectionRange_FindAddress p c eax:p:result s:p:first s:p:last s:i:address
+0F2540 ReservationVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+0F2980 ReservationVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+0F1AF0 ReservationVector_Erase p r edi:p:self s:p:result s:p:where
+0E88B0 NetMessage_BaseSize i r s:p:self
+0E8A20 NetMessage_VoiceSize i c ecx:p:self
+0E8AC0 NetReceiver_Construct p c esi:p:self
+0ED910 GameConnection_Construct p c edi:p:self
+0ED270 GameSession_Send i r ecx:p:to esi:p:message s:p:self s:i:reliable s:i:onlyAudible
+0EBDF0 GameSession_SendFindGame v c esi:p:self
+0EBEE0 GameSession_SendFoundGame v r ebx:p:to s:p:self
+0EC270 GameSession_SendJoin v r eax:p:self s:p:to
+0EC3A0 GameSession_SendReserve v r eax:p:self s:p:to
+0EC4D0 GameSession_SendJoinApproved v r ebx:p:self s:p:to s:i:playerId s:i:hostUserId
+0EC770 GameSession_SendJoinDenied v r s:p:self s:p:to s:i:reason
+0EC7C0 GameSession_SendPlayerJoined v r ebx:p:self s:p:player
+0E9FA0 NetGame_SendRoundStart v r s:p:self
+0EC830 NetGame_SendRoundEnd v c edi:p:self
+0EC8B0 GameSession_SendDeadTeamOnly v c edi:p:self
+0EC980 GameSession_SendPlayerLeft v r eax:p:self s:i:id s:i:kicked
+0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
+0ECBA0 GameSession_SendLeaving v r s:p:self
+0ECD40 GameSession_SendPlayerName v c edi:p:self eax:s:name
+0ECF10 GameSession_SendVoiceState v r ecx:p:self ebx:i:kind edi:p:player s:i:pad s:i:playerPad
+0ED0F0 GameSession_FlushVoice v c edi:p:self
+0ED160 GameSession_LocalChatDataReady i r s:p:self s:i:port s:i:size s:p:data
+0ED1C0 GameSession_CommunicatorStatusUpdate i r s:p:self s:i:port s:i:status
+0E8AE0 GameSession_VoiceMailDataReady i r s:p:self s:i:port s:i:duration s:i:size
+0E88A0 GameSession_VoiceMailStopped i r s:p:self s:i:port s:i:x s:i:y s:i:z
+0EF750 GameSession_UpdateVoices v c ecx:p:self
+0EFA50 GameSession_SetVoiceOutput v r eax:p:self s:i:speakers
+0E9120 GameSession_WaitForAddress p c
+0FC710 Xbox_StatsFlush v c s:i:wait
+05F830 Map_IndexFromName i c esi:s:name
+0ACFA0 Live_FindSignedInUser p c edx:p:online
+0E6370 XUI_SystemLinkEndSession v c
+# XNet, Winsock, XHV
+263056 socket_xb i r s:i:family s:i:type s:i:protocol
+263061 closesocket_xb i r s:i:s
+263077 ioctlsocket_xb i r s:i:s s:i:command s:o:argument
+263082 setsockopt_xb i r s:i:s s:i:level s:i:option s:p:value s:i:size
+26309C bind_xb i r s:i:s s:p:address s:i:size
+2630A7 connect_xb i r s:i:s s:p:address s:i:size
+2630B2 listen_xb i r s:i:s s:i:backlog
+2630BD accept_xb i r s:i:s s:o:address s:o:size
+2630F1 recv_xb i r s:i:s s:o:buffer s:i:size s:i:flags
+26310B recvfrom_xb i r s:i:s s:o:buffer s:i:size s:i:flags s:o:from s:o:fromSize
+26311A send_xb i r s:i:s s:p:buffer s:i:size s:i:flags
+263134 sendto_xb i r s:i:s s:p:buffer s:i:size s:i:flags s:p:to s:i:toSize
+263F75 htons_xb h r s:i:port
+2635CF WSAGetLastError_xb i r
+263451 WSAStartup_xb i r s:i:version s:o:data
+26343A XNetStartup i r s:p:params
+262FA5 XNetRandom i r s:o:buffer s:i:size
+262FB0 XNetCreateKey i r s:o:id s:o:key
+262FBB XNetRegisterKey i r s:p:id s:p:key
+262FC6 XNetUnregisterKey i r s:p:id
+262FD1 XNetXnAddrToInAddr i r s:p:from s:p:session s:o:address
+2631FC XNetInAddrToXnAddr i r s:i:address s:o:to s:o:session
+262FE8 XNetInAddrToString i r s:i:address s:o:text s:i:size
+26304B XNetGetTitleXnAddr i r s:o:address
+263213 XNetConnect i r s:i:address
+26321E XNetGetConnectStatus i r s:i:address
+20738C XNetGetEthernetLinkStatus i r
+0B9150 SockAddr_Set p r esi:p:self edx:p:address s:i:port
+0C80C0 Socket_Select i r eax:p:readable s:p:s s:p:writable s:p:failed
+20DC02 XHVEngineCreate i r s:p:params s:o:engine
+20D938 XHVEngine_EnableProcessingMode i r s:p:engine s:p:mode
+20D93D XHVEngine_SetCallbackInterface i r s:p:engine s:p:callbacks
+20D94C XHVEngine_RegisterLocalTalker i r s:p:engine s:i:port
+20DAD4 XHVEngine_UnregisterLocalTalker i r s:p:engine s:i:port
+20D951 XHVEngine_SetProcessingMode i r s:p:engine s:i:port s:p:mode
+20D956 XHVEngine_SetVoiceMask i r s:p:engine s:i:port s:p:mask
+20D95B XHVEngine_GetLocalTalkerStatus i r s:p:engine s:i:port s:o:status
+20D960 XHVEngine_RegisterRemoteTalker i r s:p:engine s:i:id0 s:i:id1 s:i:id2
+20D97C XHVEngine_UnregisterRemoteTalker i r s:p:engine s:i:id0 s:i:id1 s:i:id2
+20D998 XHVEngine_GetRemoteTalkers i r s:p:engine s:o:count s:o:players
+20D99D XHVEngine_SubmitIncomingVoice i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:p:data s:i:size
+20D9DD XHVEngine_SetPlaybackStreamVolumes i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:i:port s:p:volumes
+20DA01 XHVEngine_SetPlaybackMixBins i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:p:volumes
+20DA21 XHVEngine_SetPlaybackPriority i r s:p:engine s:i:id0 s:i:id1 s:i:id2 s:i:port s:i:priority
+20DACF XHVEngine_DoWork i r s:p:engine
+275A8C XOnlineMutelistGet i r s:i:user s:i:maxUsers s:p:event s:p:task s:p:users s:p:count
+275A9B XOnlineMutelistStartup i r s:p:event s:p:task
+275AA6 XOnlineMutelistAdd i r s:i:user s:i:id0 s:i:id1 s:i:id2
+275AC8 XOnlineMutelistRemove i r s:i:user s:i:id0 s:i:id1 s:i:id2
+20842F LiveEngine_SetPresence i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
+1FFCB5 lstrcpynW p r s:o:to s:o:from s:i:size
+1FFC7D lstrcpyW_xb i r s:p:to s:p:from
+2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
+0BF0E0 Sys_RelaunchGame v c s:p:launchData
+0E9F30 GameSession_ApplyMuteList v c eax:p:self
+0EA1C0 GameSession_SetPlayerMuted v r esi:p:self ecx:p:player eax:b:muted s:b:fromList
+0ED020 Live_SetOnlineStatus v r s:b:online
+0EEB40 GameSession_RegisterTalker v c ebx:p:self edi:p:player
+0EF690 GameSession_GetVoiceFlags i c edi:p:self eax:p:xuid
+0EF720 GameSession_FindPlayer p c ecx:p:self edx:p:xuid
+0EF980 GameSession_SetVoicePriorities i c esi:p:self
+0EFA90 GameSession_SetVoiceMask v c esi:p:self ecx:i:mask
+0EFAE0 GameSession_SetVoiceVolume v c esi:p:self eax:i:volume
+0EFBD0 GameSession_RemovePlayer i c ebx:p:self edx:i:id
+0FE4B0 RecentPlayers_Add v r esi:p:self s:p:player
+0FEDB0 LivePlayersList_Update v r s:p:list
+0F6EC0 Live_UpdateSlots v c eax:i:privateFilled ecx:i:publicFilled edi:i:publicOpen s:i:privateOpen
+0E8B30 Live_SignedInUserIndex b c edx:p:online
+0E8AF0 Live_SignedInXuid p c edx:p:online
+0ED510 GameSession_ReceiveBroadcast i c edi:p:self
+0ED5B0 GameSession_ReceiveDirect i c esi:p:self
+0ED690 NetReceiver_Receive i r esi:p:self s:i:socket
+0ED770 GameSession_ReceiveStreams i c ebx:p:self
+0ED920 GameSession_ReceiveJoinStream i c edi:p:self
+0ED9A0 GameSession_HandleBroadcast v c ecx:p:self edx:p:message
+0ED9D0 GameSession_HandleMessage v r ecx:p:message edx:p:from s:p:self
+0EDC70 GameSession_OnReserveAnswer v c eax:p:self ebx:p:answer
+0EDD80 GameSession_OnFindGame v r s:p:self s:p:find
+0EDE70 GameSession_OnFoundGame v c ecx:p:self ebx:p:found
+0EDFC0 GameSession_OnReserve v r s:p:self s:p:join s:p:from
+0EE2C0 GameSession_TakeSlot b r ecx:p:self edi:p:isPrivate s:i:slotType
+0EE3A0 GameSession_OnJoin v r s:p:self s:p:join s:p:from
+0EE820 GameSession_OnJoinApproved v r ecx:p:self s:p:approved s:p:from
+0EEC30 GameSession_OnJoinDenied v c eax:p:self
+0EEC50 GameSession_OnPlayerJoined v r s:p:self s:p:joined
+0EEE40 GameSession_OnVoiceState v r edi:p:self ecx:p:state s:p:from
+0EF130 GameSession_OnVoice v r s:p:self s:p:voice s:p:from
+0EF220 GameSession_OnPlayerLeft v c edi:p:self esi:p:left
+0EF2E0 GameSession_OnChangeMap v r ebx:p:change s:p:self
+0EF3C0 GameSession_OnHostQuit v c
+0EF3E0 GameSession_OnLeaving v c ecx:p:self edx:p:id
+0EF410 GameSession_OnMapVote v c esi:p:vote
+0EF500 GameSession_OnPlayerName v c esi:s:name
+0EF550 GameSession_OnPlayerState v c esi:p:self edi:p:state
+0C8290 CStopwatch_Stop v c esi:p:self
+0F0340 GameSession_CancelConnect v c edi:p:self
+0F0410 GameSession_CancelJoin v c edi:p:self
+0F1540 GameSession_ConnectSelected v r s:p:self
+0EFFD0 GameSession_LogError v r esi:p:self s:s:what s:i:error
+0EB690 GameSession_StartVoice v c ecx:p:self
+0F4470 Live_SetPresence v r ecx:p:joinable edx:p:online esi:p:playing edi:p:voice s:p:live s:i:user s:p:session
+0F6D50 Live_LeaveForNextMap v c
+0E92C0 SessionScreen_HostQuitting v c
+0E9500 SessionScreen_HostKicked v c
+0E9580 SessionScreen_HostChangeMap v c eax:b:changeMap
+07AD10 PF_GetPlayerEdictByUserID p c esi:i:userId
+01C150 CL_PlayerIndexFromUserID i c esi:i:userId
+05C5C0 SV_KickUserID v c ebx:i:userId
+05FA20 Map_NameFromIndex v c eax:o:name ecx:i:index
+0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
+0E8B60 BusyLoop_Tick v c
+0C2FE0 LoadScreen_Progress i c s:s:text s:i:step s:i:x
+0E8E00 ServerBrowser_Reset v c
+0F12F0 GameSession_StartBrowse v r s:p:self
+0E9000 Cmd_SystemLinkRefreshServerList v c
+0E90A0 Cmd_SystemLinkStopBrowseRequest v c
+0E9090 Cmd_SystemLinkSendBrowseRequest v c
+0E8DF0 Cmd_SystemLinkConnect v c
+0E90F0 Cmd_SystemLinkSetup v c
+0E9110 Cmd_HostRestart v c
+0E9170 NetCable_UpdateDialog v c
+0E9240 NetCable_Check v c esi:i:time
+0E9320 CL_OnDisconnect v c
+0E93A0 SessionScreen_HostFull v c
+0E9420 SessionScreen_NetworkNotFound v c
+0E9480 SessionScreen_LiveConnectionLost v c
+0E94E0 SessionScreen_LiveConnectionLostSurvivable v c
+0E9600 SessionScreen_HighLatency v c
+0E9660 CL_CheckLatencyTimeout v c s:f:latency
+0F1270 GameSession_PollAddress v c eax:p:self
+0F1770 GameSession_F1770 v r eax:b:live esi:p:self s:b:secure
+0CC9B0 UI_IsDialogOpen i c edi:s:name
+0DC2B0 UIRow_Construct p c eax:p:self
+0DC540 UIRow_AddText p r edx:p:self ecx:p:foreground s:p:text s:p:background
+0DD2F0 UIRowVector_PushBack v c esi:p:self ecx:p:row
+0DD4D0 UICellVector_Destroy v c ebx:p:self
+0DC6C0 UITable_Clear v c esi:p:self
+0BBA30 WString_ConstructText p c esi:p:self edi:p:text
+0BBA60 WString_Destroy v c ecx:p:self
+0C9C20 UI_LocalizeString p c esi:p:result eax:p:text
+0C9C70 WString_ToString p c esi:p:result s:p:text
+0F3840 Live_Frame v r ecx:p:online
+0F4CD0 Scr_F4CD0 v c
+0F79F0 Session_F79F0 v r ecx:p:leaderboard
+055E10 SCR_UpdateScreen v c s:i:x
+0C84D0 X_C84D0 v c
+0E96C0 GameSession_Construct p r s:p:self
+0E8CB0 GameSession_Destruct v r s:p:self
+0E9A50 GameSession_Init i r ecx:p:self
+0E9C00 GameSession_Frame i r ecx:p:self
+0F04C0 GameSession_F04C0 v r s:p:self
+0EA380 GameSession_SendChangedPlayers v r s:p:self
+0EA610 GameSession_SendDeadPlayers v c eax:p:self
+0EA4E0 GameSession_RunGame v c eax:p:self
+0EA690 GameSession_RunBrowse v r s:p:self
+0EAF40 GameSession_RunConnect v c ecx:p:self
+0EB490 GameSession_ConnectTo v r ebx:p:self ecx:p:from s:i:index
+0F0070 GameSession_JoinHost v r ecx:b:acceptOnly s:p:self s:i:h0 s:i:h1 s:i:h2 s:i:h3 s:i:h4 s:i:h5 s:i:h6 s:i:h7 s:i:h8 s:i:h9 s:i:h10 s:i:h11 s:i:h12 s:i:h13 s:i:h14 s:i:h15 s:i:h16 s:i:h17 s:i:h18 s:i:h19 s:i:h20 s:i:h21 s:i:h22 s:i:h23 s:i:h24 s:i:h25 s:i:h26 s:i:h27 s:i:h28 s:i:h29 s:i:h30 s:b:fromGame
+0EB610 GameSession_StartMuteList v c eax:p:self
+0EB820 GameSession_Close v c eax:p:self
+0EBA50 GameSession_OpenSockets i c ecx:p:self
+0EF8D0 GameSession_SetUserIdByAddress b c edx:i:userId eax:b:a s:b:b s:b:c s:b:d
+0EF930 GameSession_DropPlayer v c edx:i:userId s:i:kicked
+0EFE40 GameSession_FreeHosts v c esi:p:self
+0EFF40 GameSession_FreePlayers v c esi:p:self
+0F0560 Config_GetInt b c esi:p:value s:s:key s:i:x
+0F05D0 Config_GetFloat b c esi:p:value s:s:key s:i:x
+0F0640 GameSession_F0640 v r s:p:self
+0F07D0 GameSession_ReadCvars v r s:p:self
+0F5BB0 Live_HostMatch v c eax:p:setup
+0F4400 Live_Render v r ecx:p:online
+0F7130 MapTitle_IndexFromName i c s:s:name
+202064 lstrlenA_xb i r s:s:text
+1FF252 FlushFileBuffers_xb i r s:p:file
+
+# --- Xbox Live: UIX, signing in (0x0F29C0-0x0F48E0)
+0F29C0 XOnline_Destruct v c eax:p:self
+0F2A10 LiveDownload_Stop v c esi:p:self
+0F4770 XBApplication_Construct p c edx:p:self
+0F2AD0 Cmd_EnterLive v c
+0F2B60 Cmd_SilentLogon v c
+0F2B80 Cmd_DownloadContent v c
+0F2BB0 Cmd_LogoffLive v c
+0F2BD0 Cmd_ManageFriends v c
+0F2BE0 Cmd_LaunchCSWithLive v c
+0F2CA0 Cmd_LaunchLauncherWithLive v c
+0F2CF0 GameSession_F2CF0 b c
+0F2E50 Live_AddFriend v c edx:p:player
+0F2EA0 Cmd_PrintUserInfo v c
+0F2EE0 Cmd_AddFriend v c
+0F2FC0 LiveFont_SetHeight i r s:p:self s:i:height
+0F2FF0 LiveFont_SetColor i r s:p:self s:i:color
+0F3000 LiveFont_DrawText i r s:p:self s:p:text s:i:x s:i:y s:i:maxWidth
+0F3070 LiveFont_GetTextExtent i r s:p:self s:p:text s:p:width s:p:height
+0F30B0 Cmd_LiveUIXReboot v c
+0F30C0 Cmd_LiveUIXRebootCancel v c
+0F30F0 XOnline_Construct p r s:p:self
+0F3250 Live_Init i c ecx:p:self
+0F3500 Live_LogOff v r s:p:self
+0F3610 Live_Shutdown v c esi:p:self
+0F36B0 Live_GetStatusText v r eax:p:status s:p:name
+0F3820 Live_OpenMainScreen v c eax:p:self
+0F3B30 Live_SetFriendsLabel v r eax:p:text s:p:self
+0F3CE0 Live_HandleExit v r s:p:self
+0F4190 Live_StartLogon v r esi:p:self s:i:mode s:p:state
+0F42B0 Live_LaunchDownloader v r s:p:online
+0F4340 Live_ManageFriends v c eax:p:self
+0F4530 Live_UpdateHeadsets v r s:p:self
+0F7570 LiveMatch_ResetAll v c
+0F7640 LiveMatch_RegisterCommands v c
+0F6CC0 Live_JoinFriend v c eax:p:friend s:i:slotType
+0FE880 Live_UpdateFriends v r s:p:self s:b:force
+0FE380 RecentPlayers_Open v r esi:p:self ecx:s:gamertag s:i:x
+0BF010 GetLaunchData p c
+201F56 lstrcmpiA i r s:s:a s:s:b
+0B9180 CXBFont_Construct p r s:p:self
+0B92B0 XBFont_Destroy v r s:p:self
+0B9B20 Font_DrawText v r ecx:p:font s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
+0BA870 UI_LocalizeWide p c s:o:w0 s:o:w1 s:o:w2 s:o:w3 s:o:w4 s:o:w5 s:o:w6
+0BA690 UI_LocalizeText p c s:s:text
+0D74E0 UI_GetLanguageName p c esi:p:result
+0DC2D0 UIRow_Destroy v c eax:p:self
+0E1770 LiveDownload_Start v c edi:p:self
+0E17D0 LiveDownload_Continue i c eax:p:self
+0E16C0 Xbox_LaunchDownloader v r ecx:p:launchData edx:i:size s:i:pad
+106E30 SoundEngine_CreateUIXPlugin i r s:p:engine s:p:plugin
+306B20 D3DDevice_PersistDisplay v r
+307F90 D3DResource_AddRef i r s:p:resource
+0CA0B0 UI_CloseAll v c
+208817 UIXCreateLiveEngine i r s:s:file s:i:language s:p:engine
+208812 LiveEngine_Release i r s:p:engine
+207C38 LiveEngine_SetFontPlugin i r s:p:engine s:p:plugin
+207C3D LiveEngine_SetAudioPlugin i r s:p:engine s:p:plugin
+208425 LiveEngine_EnableFeature i r s:p:engine s:p:feature
+20842A LiveEngine_StartFeature i r s:p:engine s:p:feature s:p:params
+208B7B LiveEngine_SetProperty i r s:p:engine s:i:property s:i:value
+207C47 LiveEngine_SetInput i r s:p:engine s:i:port s:p:gamepad
+208420 LiveEngine_DoWork i r s:p:engine s:p:flags
+207C42 LiveEngine_Render i r s:p:engine s:p:surface
+207C51 LiveEngine_GetNotifications i r s:p:engine s:i:user s:i:x s:o:notifications
+207C56 LiveEngine_GetExitInfo i r s:p:engine s:o:info
+207C5B LiveEngine_Reboot i r s:p:engine s:i:x
+207C60 LiveEngine_LogOff i r s:p:engine
+207C4C LiveEngine_OpenFriends i r s:p:engine s:i:user s:o:task
+20991E XFriends_IsReady i r s:p:task
+20A4A6 XFriends_Close i r s:p:task
+275E94 XOnlineStartup i r s:p:params
+275876 XOnlineGetUsers i r s:o:users s:o:count
+275A81 XOnlineFriendsGetAcceptedGameInvite i r s:p:invite
+2759FC XOnlineFriendsRequest i r s:i:user s:i:id0 s:i:id1 s:i:id2
+27589B XOnlineGetServiceInfo i r s:i:service s:o:info
+2758B1 XOnlineGetLogonState i r s:o:state
+3193A7 XGetDevices_xb i r s:p:type
+3193C9 XGetDeviceChanges_xb i r s:p:type s:o:inserted s:o:removed
+319A26 XGetDeviceEnumerationStatus_xb i r
+
+# --- matchmaking over Live (0x0F48E0-0x0F7760, 0x0FC960-0x0FD220)
+0FC9D0 XLiveMatch_Construct p c esi:p:self
+0FCAB0 XLiveMatch_Destruct v c edi:p:self
+0FC960 XLiveMatch_SetUsersPresence v r esi:p:self s:i:state
+0FCB40 XLiveMatch_Process i r ecx:p:created s:p:self
+0FCE60 XLiveMatch_FindSession v r edi:p:self s:i:id0 s:i:id1
+0FCEB0 XLiveMatch_QueryRebootSession i r edi:p:self s:i:id0 s:i:id1
+0FCF30 XLiveMatch_QueryRebootGetResult p c esi:p:self
+0FCF60 XLiveMatch_QueryStandard i r edi:p:self s:i:f0 s:i:f1 s:i:f2 s:i:f3 s:i:f4 s:i:f5 s:i:f6 s:i:f7 s:i:f8 s:i:f9 s:i:f10 s:i:f11 s:i:f12 s:i:f13
+0FD030 XLiveMatch_GetProbe i r esi:p:upBps ebx:p:downBps ecx:p:dataSize edi:p:data s:p:self s:i:index
+0FD0C0 XLiveMatch_OnSessionCreated v r ecx:p:self
+0FD100 XLiveMatch_SessionCreate i r esi:p:self eax:p:qosData s:i:qosDataSize
+0FD170 Qos_Listen v c eax:i:enable s:i:id0 s:i:id1 s:i:bitsPerSecond
+0FD1E0 Bandwidth_Start i c
+0E0E10 LiveSession_Construct v c edx:p:self
+0E0960 LiveSession_Update i c eax:p:self
+0E0C00 LiveSession_Process i c eax:p:self
+0E08F0 LiveSession_Reset v c eax:p:self
+0E0DD0 LiveSession_SetQosData v r eax:p:self s:h:size s:p:data
+0E0D30 LiveSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
+0E0F60 LiveOldIdList_Remove v r ebx:p:id s:p:self
+0E0FC0 LiveSearch_Reset v c esi:p:self
+0E1020 LiveSearch_Start i r esi:p:self s:i:value0 s:i:value0h s:i:value1 s:i:value1h s:i:value2 s:i:value2h s:i:value3 s:i:value3h s:i:value4 s:i:value4h s:i:value5 s:i:value5h s:i:value6 s:i:value6h s:i:value7 s:i:value7h
+0E11E0 LiveSearch_Measure i c esi:p:self
+0E12A0 LiveSearch_Process i r s:p:self
+0E15C0 LiveLookup_Process i r s:p:self
+0E1540 LiveLookup_Start i r esi:p:self s:i:session0 s:i:session1
+263015 XNetQosListen i r s:p:session s:p:data s:i:size s:i:bitsPerSecond s:i:flags
+263040 XNetQosRelease i r s:p:qos
+263229 XNetQosServiceLookup i r s:i:flags s:p:event s:p:qos
+2758E8 XOnlineMatchSessionCreate i r s:i:publicFilled s:i:publicOpen s:i:privateFilled s:i:privateOpen s:i:attributeCount s:p:attributes s:p:event s:p:task
+275932 XOnlineMatchSessionFindFromID i r s:i:id0 s:i:id1 s:p:event s:p:task
+27595F XOnlineMatchSearchGetResults i r s:p:task s:o:results s:o:count
+275890 XOnlineGetLogonUsers p r
+
+# --- statistics of Live (0x0FD230-0x0FE046)
+0FD230 XLiveStats_Init v c eax:p:self
+0FD2B0 XLiveStats_CloseTasks v c eax:p:self
+0FD360 XLiveStats_Destruct v c eax:p:self
+0FD370 XLiveStats_Process i c esi:p:self
+0FD760 XLiveStats_ReadStart i r eax:i:count s:p:self s:p:users s:p:boards
+0FD920 XLiveStats_GetRecord i c eax:p:self edx:i:index ecx:p:record
+0FDA60 LiveStatSpec_CompareSorted i c s:p:a s:p:b
+0FDA90 XLiveStats_WriteStart i r eax:p:record ebx:i:slot s:p:self s:i:withRating
+0FDC80 XLiveStats_LeaderBoardEnumerate i r esi:p:self eax:i:pageSize s:i:board s:i:rank s:p:pivot
+0FDD30 XLiveStats_GetEnumeratedRecord i c edi:p:self ecx:i:index eax:p:record
+0FDEB0 XLiveStats_LeaderCountEnumerate i r ebx:p:self s:i:board
+0FDF30 XLiveStats_LeaderReset i r eax:p:user s:p:self s:i:slot s:i:board
+275B25 XOnlineStatRead i r s:i:specCount s:p:specs s:p:event s:p:task
+275B30 XOnlineStatReadGetResult i r s:p:task s:i:specCount s:p:specs s:p:size s:p:extra
+275B1A XOnlineStatWrite i r s:i:specCount s:p:specs s:p:event s:p:task
+275B3F XOnlineStatLeaderEnumerate i r s:p:pivot s:i:rank s:i:pageSize s:i:board s:i:statCount s:p:ids s:p:event s:p:task
+275B4E XOnlineStatLeaderEnumerateGetResults i r s:p:task s:i:userCount s:p:users s:i:statCount s:p:stats s:p:total s:p:returned s:p:size s:p:extra
+275B5D XOnlineStatReset i r s:i:id0 s:i:id1 s:i:id2 s:i:board s:p:event s:p:task
+0F4840 LiveBrowse_ClearRows v c eax:p:table
+0F48C0 LiveBrowse_AddRow v c edx:p:table ecx:p:row
+0F47F0 LiveQuickMatch_Start v c
+0F48E0 LiveBrowse_Start v c
+0F4BD0 LiveBrowse_Search v c eax:i:f0 ecx:i:f1 esi:i:f2 edi:i:f3 s:i:f4 s:i:f5 s:i:f6
+0F5890 LiveHost_Start v c
+0F5EC0 LiveBrowse_ShowDetails v c
+0F6550 LiveBrowse_Join v c s:b:fromList
+0F6690 LiveBrowse_Connect v c s:b:fromList s:b:rejoin
+0F6A70 LiveFriend_Connect v c
+0F6DE0 Live_ShowAcceptedInvite v c
+0F6E90 Cmd_LiveAcceptedGameInviteJoin v c
+0F6EB0 Cmd_LiveAcceptedGameInviteDecline v c
+0F7070 Map_TitleFromIndex p c eax:i:index esi:p:title
+0F4B90 Cmd_LiveQuickMatch v c
+0F4BA0 Cmd_LiveQuickMatchCancel v c
+0F71A0 Cmd_LiveOptiMatch v c
+0F71B0 Cmd_LiveOptiMatchHostSession v c
+0F73A0 Cmd_LiveOptiMatchPingSession v c
+0F73B0 Cmd_LiveOptiMatchJoinSession v c
+0F73D0 Cmd_LiveOptiMatchBrowseStop v c
+0F73F0 Cmd_LiveOptiMatchJoinCancel v c
+0F7440 Cmd_LiveOptiMatchJoinFailed v c
+0F7450 Cmd_LiveJoinFriendVerify v c
+0F7480 Cmd_LiveJoinFriendCancel v c
+0F74B0 LiveOptiMatch_LoadOptions v c
+20993C XFriends_HasChanged i r s:p:friends
+2098FA XFriends_Refresh i r s:p:friends
+05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
+0E2B20 UI_AddMaxPlayers v c s:p:command
+0F7720 Leaderboard_Init v c edx:p:self
+0F7780 Leaderboard_Construct p r s:p:self
+0F7810 Leaderboard_Destruct v c esi:p:self
+0F7840 Leaderboard_ClearRows v c eax:p:table edi:p:self
+0F78B0 Leaderboard_FindRank i c ecx:p:self ebx:i:rank
+0F7910 Leaderboard_FindMe i c ecx:p:self
+0FB000 Leaderboard_Think v c
+0FB1F0 Leaderboard_ReadStart v r esi:p:self s:b:bRanked
+0FB300 Leaderboard_ReportRound v r ecx:p:self s:b:bRanked s:i:event s:b:bWon s:i:bonus s:p:pbLeft
+0FBB30 Leaderboard_LoadOptions v c
+0FBBC0 Leaderboard_Request v c ecx:i:pageUp edx:i:pageDown s:i:reload s:i:findMe
+0FBF40 Leaderboard_ShowDetails v c
+0FBAC0 Xbox_StatsAvailable b c
+0FC690 Xbox_StatsStart v c
+0FC870 Xbox_StartRoundEndFade v c ebx:i:iWinStatus s:f:flTime
+20995A XFriends_GetCount i r s:p:friends
+20997B XFriends_Get i r s:p:friends s:i:index s:o:result
+0BA690 UI_LocalizeText p c s:s:text
+20098D GetSystemTimeAsFileTime v r s:p:time
+0E6260 UI_BackIfNotPaused v c
+0E52F0 UI_SendPlayerName v c
+0E6160 XUI_AllowInputPolling v c
+0E6280 XUI_BuyButtonDown v c
+0E7220 XUI_ChangeMapsOnEntry v c
+0E7C00 XUI_ChangeTeamsConfirmed v c
+0E60F0 XUI_InGameControllerOptionsSimulate v c
+0E6050 XUI_InGameLivePlayersListSimulate v c
+0E6480 XUI_InGameStatsDisplayInit v c
+0E5000 XUI_ScoreboardSimulate v c
+0E61F0 XUI_SetCurrentControllerOptions v c
+0E6170 XUI_SetCurrentOnlineOptions v c
+0E6FE0 XUI_SetNextMap v c
+0E7BA0 XUI_SetNextTeam v c
+0E6440 XUI_SystemLinkClientEndSession v c
+0E6430 XUI_SystemLinkHostEndSession v c
+0E5370 XUI_TeamSelectRootSimulate v c
+0E5770 XUI_TeamSelectRootSinglePlayerSimulate v c
+0E59E0 XUI_TeamSelectStartSimulate v c
+0E5DE0 XUI_TeamSelectStartSinglePlayerSimulate v c
+0E7C90 XUI_VoteMapOnEntry v c
+1141E0 XUI_InGameDoNothing v c
+0E8610 XboxUI_InitGame v c
+0F2A40 LiveBrowser_Construct p r s:p:self
+0FE0A0 RecentQueue_PushFront b c eax:p:self edx:i:index
+0FE100 RecentQueue_PopFront h c edx:p:self
+0FE150 RecentQueue_PopBack h c edx:p:self
+0FE1B0 RecentQueue_Remove b c eax:i:index edx:p:self
+0FE250 RecentPlayers_Construct p c esi:p:self
+0FE2D0 RecentPlayers_Destruct v c esi:p:self
+0FE300 RecentPlayers_Reset v c edx:p:self
+0FE680 LivePlayersList_Destruct v c eax:p:self
+0FE6C0 LivePlayersList_Construct p r s:p:self
+0FE860 LivePlayers_Column i c eax:i:column
+0FFAD0 LivePlayersList_PickSelected b c ebx:p:self
+0FFD10 PlayersList_Startup v c
+0FFE20 PlayersList_Shutdown v c
+0FFE50 PlayersList_Select v c
+0FFFD0 PlayerOptions_Show v c
+20D9C1 XHVEngine_IsTalking i r s:p:engine s:i:id0 s:i:id1 s:i:id2

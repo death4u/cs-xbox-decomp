@@ -36,7 +36,7 @@ C = [
     ('XCalculateSignatureBegin', 0x200046), ('XCalculateSignatureUpdate', 0x20005A), ('XCalculateSignatureEnd', 0x2000A8),
     ('FileSystem_Init', 0x03FA00), ('Host_RunFrame', 0x05D2E0),
      ('GetLaunchData', 0x0BF010),
-    ('GameSession_F2CF0', 0x0F2CF0), ('ClientUI_Init', 0x0CA0B0), ('Movie_Idle', 0x0C5E70), ('RunEngine_CacheIdle', 0x0AD870),
+    ('GameSession_F2CF0', 0x0F2CF0), ('UI_CloseAll', 0x0CA0B0), ('Movie_Idle', 0x0C5E70), ('RunEngine_CacheIdle', 0x0AD870),
     ('Xbox_PlayMapAmbience', 0x0BEE90), ('Sound_LevelStart_2F420', 0x02F420), ('Xbox_Reboot', 0x108470),
     ('Launcher_C2960', 0x0C2960), ('VideoMode_Create', 0x0AF8B0),
     ('XGetLanguage', 0x20179E), ('XGetGameRegion', 0x2017D8), ('XQueryDriveD', 0x2012E4), ('GetFileAttributesA', 0x200193),
