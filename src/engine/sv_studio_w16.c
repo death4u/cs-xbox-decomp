@@ -99,3 +99,45 @@ hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs
     return Mod_HullForStudio(sv_models[ent->v.modelindex], ent->v.frame, ent->v.sequence, angles, ent->v.origin, size,
                              controller, blending, pNumHulls, ent, bSkipShield);
 }
+
+typedef struct {
+    int version;
+    void (*SV_StudioSetupBones)(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
+                                const byte *pcontroller, const byte *pblending, int iBone, const edict_t *pEdict);
+} sv_blending_interface_t;
+GLOBAL(sv_blending_interface_t *, g_pSvBlendingAPI);    /* 378CAC */
+GLOBAL(float, bonetransform[128][3][4]);                /* 6A61E0 */
+void VectorTransform(const float *in1, const float in2[3][4], float *out);   /* 067780 (ecx, eax, edx) */
+void GetBonePosition(edict_t *pEdict, int iBone, float *rgflOrigin, float *rgflAngles);
+void GetAttachment(edict_t *pEdict, int iAttachment, float *rgflOrigin, float *rgflAngles);
+
+/* 08BD40: GetBonePosition (engine function for the game DLL; Mod_Extradata inlined): the world position of a bone */
+void GetBonePosition(edict_t *pEdict, int iBone, float *rgflOrigin, float *rgflAngles)
+{
+    pstudiohdr = Mod_Extradata(sv_models[pEdict->v.modelindex]);
+    g_pSvBlendingAPI->SV_StudioSetupBones(sv_models[pEdict->v.modelindex], pEdict->v.frame, pEdict->v.sequence,
+                                          pEdict->v.angles, pEdict->v.origin, pEdict->v.controller, pEdict->v.blending,
+                                          iBone, pEdict);
+    if (rgflOrigin) {
+        rgflOrigin[0] = bonetransform[iBone][0][3];
+        rgflOrigin[1] = bonetransform[iBone][1][3];
+        rgflOrigin[2] = bonetransform[iBone][2][3];
+    }
+}
+
+/* 08BE20: GetAttachment (engine function for the game DLL; Mod_Extradata inlined): the world position of an
+ * attachment, with the bones set up for the entity's angles with the pitch negated */
+void GetAttachment(edict_t *pEdict, int iAttachment, float *rgflOrigin, float *rgflAngles)
+{
+    vec3_t angles;
+    studiohdr_full_t *hdr = Mod_Extradata(sv_models[pEdict->v.modelindex]);
+    mstudioattachment_t *pattachment = (mstudioattachment_t *)((byte *)hdr + hdr->attachmentindex) + iAttachment;
+    pstudiohdr = hdr;
+    angles[0] = -pEdict->v.angles[0];
+    ((int *)angles)[1] = ((int *)pEdict->v.angles)[1];
+    ((int *)angles)[2] = ((int *)pEdict->v.angles)[2];
+    g_pSvBlendingAPI->SV_StudioSetupBones(sv_models[pEdict->v.modelindex], pEdict->v.frame, pEdict->v.sequence, angles,
+                                          pEdict->v.origin, pEdict->v.controller, pEdict->v.blending, pattachment->bone,
+                                          pEdict);
+    if (rgflOrigin) VectorTransform(pattachment->org, bonetransform[pattachment->bone], rgflOrigin);
+}

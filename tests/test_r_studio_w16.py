@@ -100,3 +100,18 @@ CASES += [
     dict(orig=0x08BAE0, new='SV_HullForStudioModel', args=_studiomodel, orig_regs={'edx': 1, 'ecx': 2, 'eax': 3}, ret='eax',
          out=HULLS + [(A + 0x120, 20, 'bytes'), (G_HDR, 4, 'bytes'), logout(4)], n=400, run=run),
 ]
+def _boneent(r, u):
+    s = Stubs(u); s.add(0x0C9080, ['s0'], eax=HDR)
+    fake = SCRATCH + 0xA0000; s.add(fake, ['s0', 's1', 's2', 's3*12', 's4*12', 's5*4', 's6*2', 's7', 's8'])
+    wr(u, API, 'iI', 1, fake); wr(u, G_API, 'I', API)
+    hdr(r, u, 1); wr(u, HDR + 0xD4, 'ii', 4, 0x800)
+    for i in range(4): wr(u, HDR + 0x800 + 0x58 * i + 0x24, 'i3f', r.randrange(8), *[r.uniform(-20, 20) for _ in range(3)])
+    u.mem_write(E, b'\0' * 0x318); mi = r.randrange(1, 4); wr(u, 0x620110 + 4 * mi, 'I', MOD); wr(u, E + 0x134, 'i', mi)
+    wr(u, E + 0x1A8, 'i', r.randrange(4)); wr(u, E + 0x1B0, 'f', r.uniform(0, 255)); wr(u, E + 0xD0, '3f', *[r.uniform(-89, 89) for _ in range(3)])
+    wr(u, E + 0x88, '3f', *[r.uniform(-1000, 1000) for _ in range(3)]); u.mem_write(E + 0x1BC, bytes(r.randrange(256) for _ in range(6)))
+    return [E, r.randrange(4), r.choice([0, A + 0x100]), A + 0x110]
+BOUT = [(A + 0x100, 12, 'bytes'), (G_HDR, 4, 'bytes'), logout(4)]
+CASES += [
+    dict(orig=0x08BD40, new='GetBonePosition', args=_boneent, out=BOUT, n=200, run=run),
+    dict(orig=0x08BE20, new='GetAttachment', args=_boneent, out=BOUT, n=200, run=run),
+]
