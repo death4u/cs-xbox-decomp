@@ -30,4 +30,13 @@ model_t *CL_GetModelByIndex(int index);   /* 02C200 (edi = index) */
 float RandomFloat(float flLow, float flHigh); /* 07AAF0 */
 
 void R_FizzEffect(byte *ent, int modelIndex, int density);
+/* RandomFloat, inlined by the original (07AAF0): the hook, then ran1 scaled into [lo, hi) on the x87 stack */
+typedef void (*w37_randhook_t)(float *, float *);
+GLOBAL(w37_randhook_t, g_pfnRandomFloatHook); /* 3785CC (an empty function) */
+int ran1(void);                           /* 07AA20 */
+int R_StudioBodyVariations(model_t *mod); /* 08B9E0 (eax = mod) */
+#define MOD_TYPE_W37 0x44
+#define MOD_CACHE_W37 0x184               /* cache.data: the msprite_t (numframes at +0xC) */
+void R_Bubbles(const float *mins, const float *maxs, float height, int modelIndex, int count, float speed);
+void R_BubbleTrail(const float *start, const float *end, float height, int modelIndex, int count, float speed);
 #endif

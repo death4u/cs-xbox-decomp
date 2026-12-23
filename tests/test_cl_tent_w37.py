@@ -29,3 +29,14 @@ def fizz(r, u):
 CASES = [
     dict(orig=0x034920, new='R_FizzEffect', args=_fresh(fizz), out=OUT, n=200),
 ]
+def models(r, u):
+    """TMOD: a sprite (frames in its cache), a studio model (R_StudioBodyVariations stubbed) or another type"""
+    wr(u, TMOD + 0x44, 'i', r.choice([0, 1, 1, 3, 3, 2])); wr(u, TMOD + 0x184, 'I', TMOD + 0x1C0); wr(u, TMOD + 0x1CC, 'i', r.choice([-1, 0, 1, 4]))
+def bubbles(r, u):
+    s = base(r, u, r.choice([2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    mn = vec(r); u.mem_write(SCRATCH + 0x100, F(*mn)); u.mem_write(SCRATCH + 0x10C, F(*[a + r.choice([0.0, r.uniform(0, 300)]) for a in mn]))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, f2i(r.uniform(-50, 500)), r.choice([0, 1, 5, 5]), r.choice([0, 1, 3, 6]), f2i(r.uniform(-100, 100))]
+CASES += [
+    dict(orig=0x034B20, new='R_Bubbles', args=_fresh(bubbles), out=OUT, n=200),
+    dict(orig=0x034D40, new='R_BubbleTrail', args=_fresh(bubbles), out=OUT, n=200),
+]

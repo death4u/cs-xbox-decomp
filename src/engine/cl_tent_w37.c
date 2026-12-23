@@ -53,3 +53,105 @@ void R_FizzEffect(byte *ent, int modelIndex, int density)
         F32(t, TE_SCALE) = (float)(1.0 / RandomFloat(2.0f, 5.0f));
     }
 }
+
+/* RandomFloat as the original inlines it: the result stays on the x87 stack */
+static xreal w37_randf(float lo, float hi)
+{
+    xreal fl;
+
+    g_pfnRandomFloatHook(&lo, &hi);
+    fl = ran1() * (xreal)(1.0 / 2147483647.0);
+    if (fl > (xreal)0.99999988)
+        fl = (float)0.99999988;
+    return ((xreal)hi - lo) * fl + lo;
+}
+
+/* ModelFrameCount as the effects inline it: sprite frames or studio body variations, at least 1 */
+static int w37_framecount(model_t *mod)
+{
+    int n = 1;
+
+    if (EF(mod, MOD_TYPE_W37, int) == 1) {
+        n = EF(EF(mod, MOD_CACHE_W37, byte *), 0xC, int);
+    } else if (EF(mod, MOD_TYPE_W37, int) == 3) {
+        n = R_StudioBodyVariations(mod);
+    } else {
+        return n;
+    }
+    if (n < 1)
+        n = 1;
+    return n;
+}
+
+/* the bubble's sideways drift, rise, life up to height above base and look (R_Bubbles, R_BubbleTrail) */
+static void w37_bubble(byte *t, const float *org, float base, float height, float speed, int frames)
+{
+    xreal a;
+    int z;
+
+    I32(t, TE_FLAGS) |= FTENT_SINEWAVE;
+    F32(t, TE_X) = org[0];
+    F32(t, TE_Y) = org[1];
+    a = RandomLong(-3, 3);
+    F32(t, TE_VEL) = (float)(R_cos_w33(a) * speed);
+    F32(t, TE_VEL + 4) = (float)(R_sin_w33(a) * speed);
+    z = RandomLong(80, 140);
+    F32(t, TE_VEL + 8) = (float)z;
+    F32(t, TE_DIE) = (float)((height - ((xreal)org[2] - base)) / (xreal)z + cl_time - 0.1);
+    F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+    I32(t, TE_RENDERMODE) = kRenderTransAlpha_W37;
+    EF(t, TE_RENDERAMT, byte) = 255;
+    F32(t, TE_SCALE) = (float)(1.0 / w37_randf(2.0f, 5.0f));
+}
+
+/* 034B20: R_Bubbles - count bubbles at random points of the box mins..maxs, rising up to height */
+void R_Bubbles(const float *mins, const float *maxs, float height, int modelIndex, int count, float speed)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i;
+    float org[3];
+
+    if (!modelIndex)
+        return;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    frames = w37_framecount(mod);
+    for (i = 0; i < count; i++) {
+        org[0] = (float)RandomLong(Q_ftol(mins[0]), Q_ftol(maxs[0]));
+        org[1] = (float)RandomLong(Q_ftol(mins[1]), Q_ftol(maxs[1]));
+        org[2] = (float)RandomLong(Q_ftol(mins[2]), Q_ftol(maxs[2]));
+        t = efx_CL_TempEntAlloc(org, mod);
+        if (!t)
+            return;
+        w37_bubble(t, org, mins[2], height, speed, frames);
+    }
+}
+
+/* 034D40: R_BubbleTrail - count bubbles at random points of the line start..end */
+void R_BubbleTrail(const float *start, const float *end, float height, int modelIndex, int count, float speed)
+{
+    model_t *mod;
+    byte *t;
+    int frames, i;
+    float org[3];
+    xreal dist;
+
+    if (!modelIndex)
+        return;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod)
+        return;
+    frames = w37_framecount(mod);
+    for (i = 0; i < count; i++) {
+        dist = w37_randf(0.0f, 1.0f);
+        org[0] = (float)(((xreal)end[0] - start[0]) * dist + start[0]);
+        org[1] = (float)(((xreal)end[1] - start[1]) * dist + start[1]);
+        org[2] = (float)(((xreal)end[2] - start[2]) * dist + start[2]);
+        t = efx_CL_TempEntAlloc(org, mod);
+        if (!t)
+            return;
+        w37_bubble(t, org, start[2], height, speed, frames);
+    }
+}
