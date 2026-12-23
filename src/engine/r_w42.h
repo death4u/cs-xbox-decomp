@@ -93,6 +93,18 @@ GLOBAL(int, xgl_activeTexture);             /* 45281C: the Xbox GL layer's activ
 GLOBAL(void *, xgl_boundTexture[4]);        /* 45280C: its texture per stage */
 GLOBAL(int, xgl_textureStagesValid);        /* 4527E4: 0 = the stages must be applied again */
 void Draw_FillRGBABlend(void *texture, int x, int y, int w, int h, int r, int g, int b, int a);
+typedef struct { int width, height, texnum; float sl, tl, sh, th; } w42_glpic_t;   /* qpic_t + glpic_t */
+typedef struct { int left, right, top, bottom; } w42_wrect_t;
+GLOBAL(w42_glpic_t *, draw_disc);           /* 551958 */
+GLOBAL(int, scissor_x);                     /* 551964 */
+GLOBAL(int, scissor_y);                     /* 551968 */
+GLOBAL(int, scissor_width);                 /* 55196C */
+GLOBAL(int, scissor_height);                /* 551970 */
+GLOBAL(int, scissor_enabled);               /* 551974 */
+void Draw_Pic(int x, int y, w42_glpic_t *pic);
+void Draw_EnableScissor(int x, int y, int width, int height);
+int IntersectWRect(const w42_wrect_t *r1, const w42_wrect_t *r2, w42_wrect_t *rOut);
+void Draw_BeginDisc(void);
 int sscanf(const char *s, const char *fmt, ...);
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
