@@ -77,3 +77,34 @@ CASES = [
     dict(orig=0x02C690, new='HookServerMsg', args=hook, ret='eax', out=LISTOUT, n=300),
 ]
 for _c in CASES: _c['args'] = _fresh(_c['args'])
+def sound(r, u):
+    patch_printf(u); stub(u, 0x100F10, 'w21_dynsound'); stub(u, 0x1011C0, 'w21_statsound')
+    u.mem_write(0x749D40, I(r.choice([900, 900, 10])))
+    flags = r.randrange(512) if r.random() < 0.5 else r.choice([0, 0x10, 0x1F, 0x17, 0x08, 0x14])
+    b = Bits().put(flags, 9)
+    if flags & 1: b.put(r.randrange(256), 8)
+    if flags & 2: b.put(r.randrange(256), 8)
+    b.put(r.choice([6, 6, r.randrange(8)]), 3).put(r.randrange(2048) if r.random() < 0.3 else r.randrange(20), 11)
+    num = r.choice([r.randrange(0x600), r.randrange(0x600, 0x10000), r.randrange(4)])
+    b.put(num, 16 if flags & 4 else 8)
+    data = b.bytes()[:-1] + bytes(r.randrange(256) for _ in range(12))
+    if r.random() < 0.1: data = data[:r.randrange(len(data))]
+    set_msg(u, data, bitreading=False); u.mem_write(0x748404, I(0))
+    for k in range(4): u.mem_write(SCRATCH + 0x400 + 16 * k, b'snd%d\0' % k)
+    for k in range(4): u.mem_write(0x772A2C + 4 * k, I(SCRATCH + 0x400 + 16 * k))
+    for k in range(0, 0x600, 7): u.mem_write(0x5DF780 + 4 * k, I(SCRATCH + 0x400 + 16 * (k % 4)) if r.random() < 0.8 else I(0))
+    return []
+def userinfo(r, u):
+    patch_printf(u, 0x040790, 0x05BC40); patch_log(u, 0x03D500, 2)
+    slot = r.choice([0, 1, 16, 5, 3])
+    kv = b''.join(b'\\' + k + b'\\' + v for k, v in r.sample([(b'name', r.choice([b'Bob', b'', b'x' * 40])), (b'model', b'gign'), (b'topcolor', b'12'),
+        (b'bottomcolor', b'-3'), (b'*hltv', b'1'), (b'*tracker', b'777'), (b'rate', b'9999')], r.randrange(8)))
+    data = bytes([slot]) + I(r.randrange(1 << 31)) + kv[:r.choice([len(kv)] * 3 + [300])] + b'\0' + bytes(r.randrange(256) for _ in range(16))
+    if r.random() < 0.15: data = data[:r.randrange(6, len(data))]
+    set_msg(u, data, bitreading=False)
+    return []
+from w4util import patch_log, CALLLOG
+CASES += [
+    dict(orig=0x02C7A0, new='CL_ParseStartSoundPacket', args=_fresh(sound), out=PRINTOUT + MSGOUT, n=400),
+    dict(orig=0x02CA00, new='CL_UpdateUserinfo', args=_fresh(userinfo), out=PRINTOUT + MSGOUT + CALLLOG + [(0x7791F0, 0x24C * 17, 'bytes')], n=300),
+]

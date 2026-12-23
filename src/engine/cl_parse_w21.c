@@ -147,3 +147,88 @@ pfnUserMsgHook HookServerMsg(const char *name, pfnUserMsgHook pfn)
     gClientUserMsgs = p;
     return 0;
 }
+
+/* 02C7A0: CL_ParseStartSoundPacket - svc_sound: flags, volume, attenuation, channel, entity, sound (or sentence),
+ * origin and pitch as bits; static sounds (channel 6) and dynamic ones started by name.  (The original leaves the
+ * origin components that are not sent uninitialised; they are 0 here.) */
+void CL_ParseStartSoundPacket(void)
+{
+    vec3_t pos = { 0, 0, 0 };
+    char name[64];
+    const char *sound;
+    int flags, channel, ent, sound_num, pitch, hx, hy, hz;
+    float volume, attenuation;
+    MSG_StartBitReadingInline(&net_message);
+    flags = MSG_ReadBits(9);
+    if (flags & SND_VOLUME)
+        volume = (float)((unsigned int)MSG_ReadBits(8) * (1.0 / 255.0));
+    else
+        volume = 1.0f;
+    if (flags & SND_ATTENUATION)
+        attenuation = (float)((unsigned int)MSG_ReadBits(8) * (1.0 / 64.0));
+    else
+        attenuation = 1.0f;
+    channel = MSG_ReadBits(3);
+    ent = MSG_ReadBits(11);
+    sound_num = MSG_ReadBits((flags & SND_LARGE_INDEX) ? 16 : 8);
+    hx = MSG_ReadOneBit();
+    hy = MSG_ReadOneBit();
+    hz = MSG_ReadOneBit();
+    if (hx)
+        pos[0] = MSG_ReadBitCoord();
+    if (hy)
+        pos[1] = MSG_ReadBitCoord();
+    if (hz)
+        pos[2] = MSG_ReadBitCoord();
+    pitch = (flags & SND_PITCH) ? MSG_ReadBits(8) : 100;
+    MSG_EndBitReadingInline(&net_message);
+    if (ent >= cl_max_edicts)
+        return;
+    if (flags & SND_SENTENCE) {
+        sound = name;
+        if (sound_num < 0x600) {
+            if (!g_sentenceNames[sound_num])
+                return;
+            Q_snprintf(name, sizeof(name), "!%s", g_sentenceNames[sound_num]);
+        } else {
+            Q_snprintf(name, sizeof(name), "!#%d", sound_num - 0x600);
+        }
+    } else {
+        sound = cl_sound_precache[sound_num];
+    }
+    if (channel == CHAN_STATIC)
+        S_StartStaticSound(ent, CHAN_STATIC, sound, pos, volume, attenuation, flags, pitch);
+    else
+        S_StartDynamicSound(ent, channel, sound, pos, volume, attenuation, pitch, 1);
+}
+
+/* 02CA00: CL_UpdateUserinfo - svc_updateuserinfo: a player's slot, userid, userinfo and cd key hash; name, model,
+ * colours, HLTV and tracker id taken from the userinfo; an empty player loses its customizations */
+void CL_UpdateUserinfo(void)
+{
+    player_info_t *player;
+    int slot;
+    slot = MSG_ReadByteInline();
+    if (slot != -1 && slot > 16)
+        Host_EndGame("CL_ParseServerMessage: svc_updateuserinfo > MAX_CLIENTS");
+    player = &cl_playerinfo[slot];
+    player->userid = MSG_ReadLong();
+    Q_strncpyInline(player->userinfo, MSG_ReadString(), 255);
+    player->userinfo[255] = 0;
+    if (msg_readcount + 16 > net_message.cursize) {
+        msg_badread = 1;
+    } else {
+        Q_memcpy(player->hashedcdkey, net_message.data + msg_readcount, 16);
+        msg_readcount += 16;
+    }
+    Q_strncpyInline(player->name, Info_ValueForKey(player->userinfo, "name"), 31);
+    player->name[31] = 0;
+    Q_strncpyInline(player->model, Info_ValueForKey(player->userinfo, "model"), 63);
+    player->model[63] = 0;
+    player->topcolor = Q_atoi(Info_ValueForKey(player->userinfo, "topcolor"));
+    player->bottomcolor = Q_atoi(Info_ValueForKey(player->userinfo, "bottomcolor"));
+    player->spectator = Q_atoi(Info_ValueForKey(player->userinfo, "*hltv"));
+    player->trackerID = Q_atoi(Info_ValueForKey(player->userinfo, "*tracker"));
+    if (!player->userinfo[0] || !player->name[0])
+        COM_ClearCustomizationList(&player->customdata, 1);
+}

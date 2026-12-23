@@ -3,11 +3,17 @@
 #undef CL_EntityNum
 #undef CL_GetModelByIndex
 #undef CL_ParseNewUserMsg
+#undef CL_ParseStartSoundPacket
+#undef CL_UpdateUserinfo
 #undef DispatchDirectUserMsg
 #undef DispatchUserMsg
 #undef HookServerMsg
 #undef MSG_ReadBuf
 #define MSG_ReadBuf w21o_MSG_ReadBuf
+#undef S_StartDynamicSound
+#define S_StartDynamicSound w21o_S_StartDynamicSound
+#undef S_StartStaticSound
+#define S_StartStaticSound w21o_S_StartStaticSound
 #undef Host_Error
 #define Host_Error w21o_Host_Error
 #undef MSG_ReadLong
@@ -16,4 +22,14 @@
 #define Sys_FloatTime w21o_Sys_FloatTime
 #undef malloc
 #define malloc w21o_malloc
+#undef Host_EndGame
+#define Host_EndGame w21o_Host_EndGame
+#undef MSG_ReadOneBit
+#define MSG_ReadOneBit w21o_MSG_ReadOneBit
+#undef MSG_ReadBitCoord
+#define MSG_ReadBitCoord w21o_MSG_ReadBitCoord
+#undef Info_ValueForKey
+#define Info_ValueForKey w21o_Info_ValueForKey
+#undef COM_ClearCustomizationList
+#define COM_ClearCustomizationList w21o_COM_ClearCustomizationList
 #endif

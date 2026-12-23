@@ -8,6 +8,8 @@
 int MSG_ReadLong(void);                   /* 03E9F0 */
 double Sys_FloatTime(void);               /* 0AC240 */
 void *memset(void *d, int c, size_t n);
+const char *Info_ValueForKey(const char *s, const char *key); /* 065290 */
+void COM_ClearCustomizationList(void *pHead, int bCleanDecals); /* 03D500 */
 
 /* the client's user messages (hlsdk UserMsg plus the client dll's hook), list at 5518AC */
 typedef void (*pfnUserMsgHook)(const char *name, int size, void *buf);
@@ -51,4 +53,50 @@ void CL_ParseNewUserMsg(void);
 void DispatchUserMsg(int iMsg);
 int DispatchDirectUserMsg(const char *name, int size, void *buf);
 pfnUserMsgHook HookServerMsg(const char *name, pfnUserMsgHook pfn);
+/* player_info_t (hlsdk, Xbox: 0x24C), cl.players[] at 7791F0 (cl_w15.h's cl_players is its customdata at +194) */
+typedef struct {
+    int userid;                           /* 000 */
+    char userinfo[256];                   /* 004 */
+    char name[32];                        /* 104 */
+    int spectator;                        /* 124 */
+    int ping, packet_loss;                /* 128 */
+    char model[64];                       /* 130 */
+    int topcolor, bottomcolor;            /* 170 */
+    int renderframe;                      /* 178 */
+    int gaitsequence;                     /* 17C */
+    float gaitframe, gaityaw;             /* 180 */
+    vec3_t prevgaitorigin;                /* 188 */
+    customization_t customdata;           /* 194 */
+    byte hashedcdkey[16];                 /* 238 */
+    int trackerID;                        /* 248 */
+} player_info_t;
+GLOBAL(player_info_t, cl_playerinfo[CL_MAXPLAYERS]); /* 7791F0 */
+void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
+void CL_UpdateUserinfo(void);
+/* bit reading */
+int MSG_ReadOneBit(void);                 /* 03E4D0 */
+float MSG_ReadBitCoord(void);             /* 03E6E0 (st0) */
+static inline void MSG_StartBitReadingInline(sizebuf_t *buf)
+{
+    bfread.nCurInputBit = 0;
+    bfread.nBytesRead = 0;
+    bfread.nBitFieldReadStartByte = msg_readcount;
+    bfread.pInByte = buf->data + msg_readcount;
+    bfread.pbuf = buf;
+    bfread.nMsgReadCount = msg_readcount + 1;
+    if (bfread.nMsgReadCount > buf->cursize)
+        msg_badread = 1;
+}
+/* sound */
+#define CHAN_STATIC 6
+#define SND_VOLUME 1
+#define SND_ATTENUATION 2
+#define SND_LARGE_INDEX 4
+#define SND_PITCH 8
+#define SND_SENTENCE 0x10
+GLOBAL(char *, g_sentenceNames[0x600]);   /* 5DF780: the sentences' names (sentences.txt) */
+void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
+void S_StartStaticSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int flags, int pitch); /* 1011C0 (ecx = name) */
+int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+void CL_ParseStartSoundPacket(void);
 #endif
