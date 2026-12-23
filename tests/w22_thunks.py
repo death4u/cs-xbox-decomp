@@ -7,6 +7,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('R_ConcatRotations', 0x0679E0, ['ecx', 'eax', 'edx'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w22.ld as w22o_NAME)
 CDECL = ['AddLightBlend', 'R_MarkLights']

@@ -56,6 +56,75 @@ typedef struct { byte r, g, b; } color24;
 #define RETAGG
 #endif
 
+/* ---- the client's entities (Xbox layout: entity_state_t packed, 0xFB bytes; as netstate_c2.h and cl_ents_w5.h) ---- */
+#pragma pack(push, 1)
+typedef struct {
+    int eflags;                      /* 00 */
+    byte entityType, sequence, solid, renderamt, movetype, owner;   /* 04 */
+    short number;                    /* 0A */
+    int modelindex;                  /* 0C */
+    short colormap, skin, effects, aiment;   /* 10 */
+    float msg_time; int messagenum;  /* 18 */
+    float frame, scale;              /* 20 */
+    int rendermode, renderfx;        /* 28 */
+    float animtime, framerate;       /* 30 */
+    int body;                        /* 38 */
+    float friction, gravity;         /* 3C */
+    vec3_t origin, angles;           /* 44 */
+    byte rendercolor[3], controller[4], blending[4];   /* 5C */
+    vec3_t velocity;                 /* 67 */
+    vec3_t mins, maxs;               /* 73 */
+    int spectator, usehull;          /* 8B */
+    int iStepLeft;                   /* 93 */
+    byte team, playerclass, gaitsequence, pad9A;   /* 97 */
+    short health, weaponmodel;       /* 9B */
+    short oldbuttons, onground;      /* 9F */
+    float flFallVelocity, fov;       /* A3 */
+    vec3_t basevelocity;             /* AB */
+    int iuser1, iuser2, iuser3, iuser4;   /* B7 */
+    float fuser1;                    /* C7 */
+    vec3_t vuser1;                   /* CB */
+    byte padD7[36];
+} entity_state_t;
+#pragma pack(pop)
+_Static_assert(sizeof(entity_state_t) == 0xFB, "entity_state_t");
+typedef struct { float animtime; vec3_t origin, angles; } position_history_t;   /* 0x1C */
+typedef struct { byte mouthopen, sndcount; int sndavg; } mouth_t;
+typedef struct {
+    float prevanimtime, sequencetime;   /* 688 */
+    byte prevseqblending[2];
+    vec3_t prevorigin, prevangles;   /* 694, 6A0 */
+    int prevsequence;
+    float prevframe;
+    byte prevcontroller[4], prevblending[2];
+} latched_t;                         /* 0x34 */
+#define HISTORY_MAX 32
+typedef struct cl_entity_s {
+    int index;
+    int player;                      /* 004 */
+    entity_state_t baseline;         /* 008 */
+    entity_state_t prevstate;        /* 103 */
+    entity_state_t curstate;         /* 1FE */
+    int current_position;            /* 2FC */
+    position_history_t ph[HISTORY_MAX];   /* 300 */
+    mouth_t mouth;                   /* 680 */
+    latched_t latched;               /* 688 */
+    float lastmove;                  /* 6BC */
+    vec3_t origin, angles;           /* 6C0, 6CC */
+    vec3_t attachment[4];            /* 6D8 */
+    int trivial_accept;              /* 708 */
+    model_t *model;                  /* 70C */
+    void *efrag;                     /* 710 */
+    mnode_t *topnode;                /* 714 */
+    float syncbase;                  /* 718 */
+    int visframe;                    /* 71C */
+    colorVec cvFloorColor;           /* 720 */
+    byte _x730[0x74C - 0x730];
+} cl_entity_t;
+CHECKOFF(cl_entity_t, curstate, 0x1FE); CHECKOFF(cl_entity_t, ph, 0x300); CHECKOFF(cl_entity_t, latched, 0x688);
+CHECKOFF(cl_entity_t, origin, 0x6C0); CHECKOFF(cl_entity_t, model, 0x70C); CHECKOFF(cl_entity_t, cvFloorColor, 0x720);
+_Static_assert(sizeof(cl_entity_t) == 0x74C, "cl_entity_t");
+
 /* ---- globals of the original ---- */
 GLOBAL(vec3_t, r_origin);                   /* 6E7FD0 */
 GLOBAL(vec3_t, vpn);                        /* 6E8890 */
@@ -66,6 +135,7 @@ GLOBAL(int, r_dlightframecount);            /* 6E88AC */
 GLOBAL(dlight_t, cl_dlights[MAX_DLIGHTS]);  /* 780DE0 */
 GLOBAL(double, cl_time);                    /* 74A290: cl.time */
 GLOBAL(float, gl_flashblend_value);         /* 37746C */
+GLOBAL(mplane_t, frustum[4]);               /* 6E8840 */
 GLOBAL(model_t *, cl_worldmodel);           /* 778A68: cl.worldmodel */
 GLOBAL(vec3_t, lightspot);                  /* 6E88B0: where R_LightPoint's ray hit the world */
 GLOBAL(mplane_t *, lightplane);             /* 6E88A8: the plane it hit */
@@ -75,6 +145,7 @@ GLOBAL(color24, r_refdef_ambientlight);            /* 6E7AA8: added to every lig
 /* ---- original functions called (declared with their address; tests call the originals: tests/w22_thunks.py) ---- */
 void AddLightBlend(float r, float g, float b, float a2);    /* 04B5B0 */
 void R_MarkLights(dlight_t *light, int bit, mnode_t *node); /* 04B870 */
+void R_ConcatRotations(float in1[3][3], float in2[3][3], float out[3][3]);   /* 0679E0 (ecx, eax, edx) */
 
 /* ---- this module ---- */
 void R_RenderDlight(dlight_t *light);
@@ -83,4 +154,8 @@ void R_PushDlights(void);
 RETAGG colorVec RecursiveLightPoint(mnode_t *node, const vec3_t start, const vec3_t end);
 RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end);
 RETAGG colorVec R_LightPoint(const vec3_t p);
+void PerpendicularVector(vec3_t dst, const vec3_t src);
+void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
+int R_CullBox(const vec3_t mins, const vec3_t maxs);
+void R_RotateForEntity(const vec3_t origin, cl_entity_t *e);
 #endif
