@@ -12,7 +12,7 @@ def surface(e, s, tx, flags=None, scale=100.0, line=0):
     e.wi(s + 8, f); e.wi(s + 0x2C, ti); e.wi(s + 0x24, p); e.wi(s + 0x38, r.randrange(3)); e.wi(p + 8, n); e.wi(p + 0x10, v)
     for i in range(n): e.f(v + 28 * i, *[7.0 if line and k == 1 else r.uniform(-scale, scale) for k in range(3)], r.uniform(-4, 4), r.uniform(-4, 4), r.uniform(0, 1), r.uniform(0, 1))
 def model(e, name=None, n=None):
-    m = e.alloc(MODEL); e.w(m, (name or '*%d' % e.r.randrange(99)).encode()); n = n if n is not None else e.r.choice([1, 2, 4, 6, 9, 30]); f = e.r.randrange(3); s = e.alloc(0x5C * (f + n)); e.wi(m + 0x70, f, n); e.wi(m + 0xB4, s); tx = textures(e); line = chance(e, .2)
+    m = e.alloc(MODEL); e.w(m, (name or '*%d' % e.r.randrange(99)).encode()); n = n if n is not None else e.r.choice([1, 2, 4, 6, 9, 30, 30, 110]); f = e.r.randrange(3); s = e.alloc(0x5C * (f + n)); e.wi(m + 0x70, f, n); e.wi(m + 0xB4, s); tx = textures(e); line = chance(e, .2)
     for i in range(n): surface(e, s + 0x5C * (f + i), tx, line=line)
     e.wi(0x6E7A04, e.r.choice([1000, 1000, 0x20400])); return m
 def batches(e, l=None): heapvec(e, BATCHES, l or [struct.pack('<4I', *[e.r.randrange(99) for j in range(4)]) for i in range(e.r.randrange(4))], 16, e.r.choice([0, 0, 40]))
@@ -23,7 +23,7 @@ def meshlist(e, m, own):
     for k in sorted({e.r.choice([m - 64, m - 128, m + 64, 5, 0xF0000000]) for i in range(e.r.randrange(5))} | ({m} if own else set())): l.append(struct.pack('<I', k) + (own if k == m else b'\0' * 0x4C))
     heapvec(e, MESHES, l, 0x50, e.r.choice([0, 0, 20]))
 def pad(e):
-    """the three bytes behind `complete` and the bounds before BrushMesh_Build fills them are copied uninitialized by the original"""
+    """the three padding bytes behind `complete` are copied uninitialized by the original"""
     p, q = e.ru(MESHES + 4), e.ru(MESHES + 8)
     while p and p < q: e.b(p + 0x4D, 0, 0, 0); p += 0x50
 def meshbytes(e, first, n):
@@ -61,7 +61,8 @@ def world(e, tex=(), lm=()):
     def mesh(a, k): heapvec(e, a, [bytes(e.r.randrange(256) for j in range(16)) for i in range(e.r.randrange(4))], 16, e.r.choice([0, 9])); heapvec(e, a + 16, [b'ab'] * e.r.randrange(5), 2, e.r.choice([0, 40]))
     def lights(a, k): Tree(e, a, 0x34, 0x31).fill(set(e.r.sample([999, 1000, 1001, 1002, 1003], e.r.randrange(4))), mesh)
     Tree(e, WORLD, 0x20, 0x1D).fill({e.r.randrange(90) for i in range(e.r.choice([0, 1, 4, 9]))} | set(tex), lights)
-def _add(e): s = worldsurf(e); t = e.ru(e.ru(s + 0x2C) + 0x24); world(e, [e.ru(t + 0x18)] if chance(e) else []); lim(e, -100.0, 100.0, 1100); e.f(0x552BCC, *[e.r.uniform(100, 130) for i in range(3)])
+def _add(e):
+    s = worldsurf(e); t = e.ru(e.ru(s + 0x2C) + 0x24); world(e, [e.ru(t + 0x18)] if chance(e) else []); lim(e, -100.0, 100.0, 1100); e.f(0x552BCC, *[e.r.uniform(100, 130) for i in range(3)])
     u = 0x2C * (3 + e.ru(0x45281C)); big = [float(e.ru(0x452E00 + u + 4 * k)) if e.ru(e.ru(0x452E24 + u) + 0x10) else 1.0 for k in (0, 1)]; e.f(0x552BE0, *big); return [s]     # as the first pass leaves them: the size of the lightmap texture
 def _clear(e): libc(e); surfs(e); return []
 def _dtor(e): libc(e); surfs(e); return [SURFS]
