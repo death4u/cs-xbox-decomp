@@ -74,4 +74,16 @@ int HPAK_GetDataPointer(const char *pakname, resource_t *p, byte **pbuffer, int 
 char *COM_BinPrintf(const byte *buf, int len); /* 03DEE0 (ebx = len) */
 void Netchan_CreateFragments_(void *chan, sizebuf_t *msg); /* 06A910 (Netchan_CreateFragments without its server flag) */
 void CL_BatchUploadRequest(void);
+/* CL_StartResourceDownloading: cls.dl */
+typedef struct { struct { int size; } info[8]; } resourceinfo_t;
+int COM_SizeofResourceList(resource_t *list, resourceinfo_t *ri); /* 03D9F0 (edi = list, ebx = ri) */
+GLOBAL(int, cls_dl_nTotalSize);           /* 785600 */
+GLOBAL(int, cls_dl_nTotalToTransfer);     /* 785604 */
+GLOBAL(int, cls_dl_nRemainingToTransfer); /* 785608 */
+GLOBAL(float, cls_dl_fLastStatusUpdate);  /* 78560C */
+GLOBAL(int, cls_dl_rgStats[24]);          /* 78559C: download statistics */
+GLOBAL(int, cls_dl_nCurStat);             /* 7855FC */
+extern double realtime;                   /* 6CE040 */
+GLOBAL(int, g_551F9C);                    /* 551F9C */
+void CL_StartResourceDownloading(int bCustom);
 #endif

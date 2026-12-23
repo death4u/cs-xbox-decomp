@@ -171,3 +171,29 @@ void CL_BatchUploadRequest(void)
     Netchan_CreateFragments_(cls_netchan, &msg);
     Netchan_FragSend(cls_netchan);
 }
+
+/* 02D800: CL_StartResourceDownloading - totals the missing resources and starts asking for them (Xbox: no message
+ * argument); a custom (logo) download keeps the connection state */
+void CL_StartResourceDownloading(int bCustom)
+{
+    resourceinfo_t ri;
+
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    cls_dl_nTotalSize = COM_SizeofResourceList(&cl_resourcesneeded, &ri);
+    cls_dl_nTotalToTransfer = 0;
+    if (!bCustom) {
+        cls_state = 4;   /* ca_uninitialized */
+        cls_dl_custom = 0;
+        g_551F9C = 0;
+    } else
+        cls_dl_custom = 1;
+    cls_dl_fLastStatusUpdate = (float)realtime;
+    cls_dl_doneregistering = 0;
+    cls_dl_nRemainingToTransfer = 0;
+    memset(cls_dl_rgStats, 0, sizeof(cls_dl_rgStats));
+    cls_dl_nCurStat = 0;
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    CL_BatchUploadRequest();
+}

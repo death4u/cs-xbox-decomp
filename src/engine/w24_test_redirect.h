@@ -3,6 +3,7 @@
 #undef CL_BatchUploadRequest
 #undef CL_RegisterResources
 #undef CL_SendConsistencyInfo
+#undef CL_StartResourceDownloading
 #undef MSG_WriteBits
 #define MSG_WriteBits w24o_MSG_WriteBits
 #undef MD5_Hash_File
@@ -19,6 +20,8 @@
 #define MSG_WriteString w24o_MSG_WriteString
 #undef COM_BinPrintf
 #define COM_BinPrintf w24o_COM_BinPrintf
+#undef COM_SizeofResourceList
+#define COM_SizeofResourceList w24o_COM_SizeofResourceList
 #undef SZ_GetSpace
 #define SZ_GetSpace w24o_SZ_GetSpace
 #undef Host_Error

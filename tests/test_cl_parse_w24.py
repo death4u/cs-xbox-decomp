@@ -65,3 +65,14 @@ def batch(r, u):
 CASES += [
     dict(orig=0x02D580, new='CL_BatchUploadRequest', args=_fresh(batch), out=PRINTOUT + TRACEOUT + [(RES, 0x1400, 'bytes'), (0x749D44, 0x110, 'bytes'), (0x781344, 0x14, 'bytes')] + HEAPOUT, n=400),
 ]
+def startdl(r, u):
+    clear_trace(u); fld1(u, 0x0AC240); stubc(u, 0x02D580, 'CL_BatchUploadRequest', 1)
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0]))); u.mem_write(0x6CE040, struct.pack('<d', r.uniform(0, 1e5)))
+    u.mem_write(0x78559C, bytes(r.randrange(256) for _ in range(0x80))); u.mem_write(0x551F9C, I(5)); u.mem_write(0x7812E0, I(3))
+    k = r.randrange(0, 9); nodes = [RES + 0x90 * i for i in range(k)]; ring = [0x749DCC] + nodes
+    for i, a in enumerate(nodes): u.mem_write(a + 0x40, I(r.randrange(6), r.randrange(3), r.randrange(10000)))
+    for i, a in enumerate(ring): u.mem_write(a + 0x80, I(ring[(i + 1) % len(ring)], ring[i - 1]))
+    return [r.choice([0, 1])]
+CASES += [
+    dict(orig=0x02D800, new='CL_StartResourceDownloading', args=_fresh(startdl), out=TRACEOUT + [(0x78559C, 0x80, 'bytes'), (0x551F9C, 4, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785590, 4, 'bytes')], n=200),
+]
