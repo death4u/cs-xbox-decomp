@@ -1,7 +1,7 @@
 """w14: the subsystem *_Init functions of Host_Init"""
 import struct
 from difftest import SCRATCH
-from w3lib import wr, logout, fake, sym
+from w3lib import wr, logout, fake, sym, post, canon
 from w8util import W8Stubs
 OUT = SCRATCH + 0x20000
 HEAP = SCRATCH + 0x40000
@@ -37,3 +37,32 @@ CASES.append(dict(orig=0x04F0C0, new='R_InitTextures', args=_rtex, out=[(HEAP, 0
 def _b6e40(r, u):
     u.mem_write(0x5E13A0, b'\x66' * 0x1C60); return []
 CASES.append(dict(orig=0x0B6E40, new='Host_ClearState_B6E40', args=_b6e40, out=[(0x5E1390, 0x1C80, 'bytes')], n=2))
+# ---- net_w14.c
+def _colors(r, u):
+    u.mem_write(0x440BB8, b'\x99' * 0x50); return []
+CASES.append(dict(orig=0x06D900, new='NetGraph_InitColors', args=_colors, out=[(0x440BB0, 0x58, 'bytes')], n=2))
+def _queues(r, u):
+    st = W8Stubs(u); wr(u, HEAP, 'I', HEAP + 0x10)
+    def m(uc, rg, esp):
+        n = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; p = struct.unpack('<I', uc.mem_read(HEAP, 4))[0]
+        uc.mem_write(HEAP, struct.pack('<I', p + ((n + 15) & ~15))); uc.mem_write(p, b'\x44' * n); return p
+    st.add(0x22D86A, ['s0'], fn=m)
+    wr(u, 0x551E14, 'ii', r.choice([0, 1]), 1)   # threaded with the thread already started: no thread calls
+    wr(u, 0x551E64, 'I', r.choice([0, 0x1234]))
+    return []
+CASES.append(dict(orig=0x06C950, new='NET_AllocateQueues', args=_queues, out=[(0x551E14, 8, 'bytes'), (0x551E64, 8, 'bytes'), (HEAP, 0x10000, 'bytes'), logout(3)], n=4))
+def _netinit(r, u):
+    st = reg(W8Stubs(u))
+    S = OUT + 0x800; V = OUT + 0x900; words = ['-netthread', '-netsleep', '-noip', '-port', '27016', '-clockwindow', '0.25', 'x']
+    n = r.randrange(1, 8); p = S
+    for i in range(n):
+        w = r.choice(words).encode() + b'\0'; u.mem_write(p, w); wr(u, V + 4 * i, 'I', p); p += len(w)
+    wr(u, V + 4 * n, 'I', S)
+    wr(u, 0x748528, 'i', n); wr(u, 0x7482E4, 'I', V)
+    st.own(0x06D900, [], 'NetGraph_InitColors').own(0x06C950, [], 'NET_AllocateQueues').own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue')
+    wr(u, 0x551E14, 'ii', 0, 0); wr(u, 0x378828, 'i', 1); wr(u, 0x551E1C, 'i', 0)
+    u.mem_write(0x448AC8, b'\x55' * 0x78); u.mem_write(0x6BA580, b'\x55' * 0x14); u.mem_write(0x6A95A0, b'\x55' * 0x14)
+    post(lambda u: canon(u, 0x6BA580, 0x6A95A0))
+    return []
+CASES.append(dict(orig=0x06D530, new='NET_Init', args=_netinit, out=[(0x551E14, 0xC, 'bytes'), (0x378828, 4, 'bytes'), (0x448AC8, 0x78, 'bytes'),
+                                                                     (0x6BA580, 0x14, 'bytes'), (0x6A95A0, 0x14, 'bytes'), logout(0x18)], n=200))

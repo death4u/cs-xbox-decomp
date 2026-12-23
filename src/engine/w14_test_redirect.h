@@ -13,6 +13,7 @@
 #undef Host_ClearState_B6E40
 #undef Host_InitLocal
 #undef Key_Init
+#undef NET_Init
 #undef Q_atof
 #undef Q_strncasecmp
 #undef R_InitTextures
@@ -45,4 +46,6 @@
 #define DELTA_DumpStats_f w14o_DELTA_DumpStats_f
 #define DELTA_ClearStats_f w14o_DELTA_ClearStats_f
 #define DELTA_AddDefinition w14o_DELTA_AddDefinition
+#define MaxPlayers_f w14o_MaxPlayers_f
+#define NET_ThreadMain w14o_NET_ThreadMain
 #endif

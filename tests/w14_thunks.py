@@ -40,6 +40,8 @@ C = [
     ('DELTA_AddDefinition', 0x0456A0),
     ('Host_InitLocal', 0x05BE30), ('V_Init', 0x0B6710), ('COM_Init', 0x03E0D0), ('HPAK_Init', 0x05BA60), ('Key_Init', 0x0662B0),
     ('Con_Init', 0x040650), ('DELTA_Init', 0x0461F0), ('R_InitTextures', 0x04F0C0), ('Host_ClearState_B6E40', 0x0B6E40),
+    ('MaxPlayers_f', 0x06D440), ('NET_ThreadMain', 0x06C5D0), ('NET_Init', 0x06D530), ('NetGraph_InitColors', 0x06D900),
+    ('NET_AllocateQueues', 0x06C950),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

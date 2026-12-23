@@ -161,4 +161,33 @@ typedef struct { char name[16]; unsigned int width, height; int pad[7]; unsigned
 GLOBAL(w14_texture_t *, r_notexture_mip);  /* 6E7FC0 */
 GLOBAL(int, g_5E13A0[14]);
 GLOBAL(int, g_5E13E0[0x700]);
+/* net_ws.c (net_w14.c).  The Xbox sockets (XNet / WinSock, 0x263xxx) are opened later by NET_Config, not here. */
+void NET_Init(void);                                       /* 06D530 */
+void NetGraph_InitColors(void);                            /* 06D900 */
+void NET_AllocateQueues(void);                             /* 06C950 */
+void MaxPlayers_f(void);                                   /* 06D440 */
+DWORD WINAPI NET_ThreadMain(void *arg);                    /* 06C5D0 */
+double atof(const char *s);
+GLOBAL(w8_cvar_t, maxhumanplayers);  GLOBAL(w8_cvar_t, net_address);     GLOBAL(w8_cvar_t, ipname);
+GLOBAL(w8_cvar_t, ip_hostport);      GLOBAL(w8_cvar_t, hostport);        GLOBAL(w8_cvar_t, defport);
+GLOBAL(w8_cvar_t, ip_clientport);    GLOBAL(w8_cvar_t, clientport);      GLOBAL(w8_cvar_t, clockwindow);
+GLOBAL(w8_cvar_t, fakelag);          GLOBAL(w8_cvar_t, fakebw);          GLOBAL(w8_cvar_t, fakeloss);
+GLOBAL(w8_cvar_t, net_graph);        GLOBAL(w8_cvar_t, net_graphwidth);  GLOBAL(w8_cvar_t, net_scale);
+GLOBAL(w8_cvar_t, net_graphpos);
+GLOBAL(int, g_netThreaded);          /* 551E14 (use_thread, named by w5) */
+GLOBAL(int, net_thread_initialized); /* 551E18 */
+GLOBAL(int, noip);                   /* 551E1C */
+GLOBAL(int, net_sleepforever);       /* 378828 */
+typedef struct net_messages_s { struct net_messages_s *next; int preallocated; byte *buffer; int pad[6]; } net_messages_t;
+GLOBAL(net_messages_t *, normalqueue); /* 551E64 */
+GLOBAL(HANDLE, hNetThread);          /* 551E68 */
+GLOBAL(DWORD, dwNetThreadId);        /* 6BA5B4 */
+GLOBAL(CRITICAL_SECTION, g_netCritSec); /* 6BA5C0 (named by w5) */
+typedef struct w14_packetlag_s { byte pad[0x20]; struct w14_packetlag_s *pPrev, *pNext; } w14_packetlag_t;
+GLOBAL(w14_packetlag_t, g_netLagData[3]); /* 448AC8 (named by w5) */
+GLOBAL(w8_sizebuf_t, net_message);   /* 6BA580 */
+GLOBAL(w8_sizebuf_t, in_message);    /* 6A95A0 */
+GLOBAL(byte, net_message_buffer[0x10000]); /* 6BA600 */
+GLOBAL(byte, in_message_buffer[0x10000]);  /* 6AA580 */
+GLOBAL(byte, netcolors[24][3]);      /* 440BB8 */
 #endif
