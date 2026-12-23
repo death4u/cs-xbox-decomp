@@ -14,10 +14,13 @@ T = [
     ('CL_QueueEvent', 0x031390, ['ebx', 's', 's', 's'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('S_StartStaticSound', 0x1011C0, ['s', 's', 'ecx', 's', 's', 's', 's', 's'], False),
+    ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Z_Malloc', 0x0C8E90, ['eax'], False),
+    ('Cache_Alloc', 0x0C9130, ['ebx', 'eax'], False),
 ]
 # plain cdecl originals
 C = [
-    ('Q_snprintf', 0x22CB64),
+    ('Q_snprintf', 0x22CB64), ('Hunk_TempAlloc', 0x0C8FA0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

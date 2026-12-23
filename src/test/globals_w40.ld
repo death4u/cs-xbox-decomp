@@ -2,3 +2,7 @@
 mungify_table = 0x3720E8;
 mungify_table2 = 0x3720F8;
 mungify_table3 = 0x372108;
+g_pfnCOM_LoadFileHook = 0x3785FC;
+loadcache = 0x747DA0;
+loadbuf = 0x748520;
+loadsize = 0x74852C;
