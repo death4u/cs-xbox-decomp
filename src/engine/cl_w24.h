@@ -14,6 +14,7 @@ char *va(const char *fmt, ...);           /* 03F300 */
 void Con_Printf(const char *fmt, ...);    /* 040790 */
 void free(void *p);                       /* 22C609 */
 char *strstr(const char *s, const char *sub);
+void *malloc(size_t n);
 void CL_RemoveFromResourceList(resource_t *p); /* 02D500 (esi = p) */
 void CL_AddToResourceList(resource_t *p, resource_t *list); /* 02D490 (eax = p, ecx = list) */
 
@@ -97,4 +98,16 @@ int MSG_ReadBits(int numbits);            /* 03E560 (eax = numbits) */
 model_t *Mod_FindName(const char *name, int trackCRC); /* 048E40 (eax = name) */
 void COM_UnMunge(byte *data, int len, int seq); /* 040140 (eax = len) */
 void CL_ParseConsistencyInfo(void);
+/* MSG_ReadBitString as the compiler inlines it: 8-bit characters up to a 0, into a static buffer */
+extern char msg_bitstringbuf[];           /* 425BF8 */
+static inline char *MSG_ReadBitStringInline(void)
+{
+    char *p = msg_bitstringbuf, c;
+    msg_bitstringbuf[0] = 0;
+    while ((c = (char)MSG_ReadBits(8)) != 0)
+        *p++ = c;
+    *p = 0;
+    return msg_bitstringbuf;
+}
+void CL_ParseResourceList(void);
 #endif

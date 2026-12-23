@@ -101,3 +101,24 @@ def consinfo(r, u):
 CASES += [
     dict(orig=0x02D960, new='CL_ParseConsistencyInfo', args=_fresh(consinfo), out=PRINTOUT + MSGOUT + [(0x749E54, 4, 'bytes'), (0x778A2C, 4, 'bytes'), (0x77322C, 0x2C * 8, 'bytes'), (0x77322C + 0x2C * 509, 0x2C * 3, 'bytes'), (0x438C38, 12 * 8, 'bytes'), (0x6E88E0, 0x188 * 8, 'bytes'), (0x551984, 4, 'bytes'), (RES, 0x90 * 9, 'bytes')], n=400),
 ]
+def reslist(r, u):
+    clear_trace(u); patch_printf(u, 0x040790, 0x0AC090); fld1(u, 0x0AC240); patch_heap(u)
+    stubc(u, 0x02D960, 'CL_ParseConsistencyInfo', 1); stubc(u, 0x02D800, 'CL_StartResourceDownloading', 2, logs=('s0',))
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0])))
+    k = r.randrange(0, 3); nodes = [RES + 0x90 * i for i in range(k)]; ring = [0x749DCC] + nodes
+    for i, a in enumerate(ring): u.mem_write(a + 0x80, I(ring[(i + 1) % len(ring)], ring[i - 1]))
+    if r.random() < 0.1: u.mem_write(0x749DCC + 0x80, I(0, 0))
+    b = Bits(); n = r.randrange(0, 5); b.put(n, 12)
+    for j in range(n):
+        b.put(r.randrange(16), 4)
+        nm = r.choice([b'abc', b'', b'models/player/x.mdl', b'y' * 70])
+        for c in nm: b.put(c, 8)
+        b.put(0, 8).put(r.randrange(4096), 12).put(r.randrange(1 << 24), 24).put(r.randrange(8), 3)
+        for q in range(48): b.put(r.randrange(256), 8)   # md5 and/or reserved (or the next resource)
+    data = b.bytes() + bytes(r.randrange(256) for _ in range(40)) + bytes(600)   # not truncated: past the end MSG_ReadBits returns 1 (an endless name)
+    set_msg(u, data, bitreading=False)
+    u.mem_write(0x748404, I(0))
+    return []
+CASES += [
+    dict(orig=0x02DC00, new='CL_ParseResourceList', args=_fresh(reslist), out=PRINTOUT + MSGOUT + TRACEOUT + HEAPOUT + [(0x749DCC, 0x88, 'bytes'), (0x425BF8, 0x100, 'bytes')], n=400),
+]

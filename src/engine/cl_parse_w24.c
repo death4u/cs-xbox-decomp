@@ -252,3 +252,38 @@ void CL_ParseConsistencyInfo(void)
     if (fs_startup_timings.value != 0.0f)
         Sys_FloatTime();
 }
+
+/* 02DC00: CL_ParseResourceList - svc_resourcelist: the resources the server uses (bit coded), then the consistency
+ * list; starts downloading what is missing */
+void CL_ParseResourceList(void)
+{
+    int i, total, k;
+    resource_t *p;
+
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    MSG_StartBitReadingInline(&net_message);
+    total = MSG_ReadBits(12);
+    for (i = 0; i < total; i++) {
+        p = malloc(sizeof(resource_t));
+        memset(p, 0, sizeof(resource_t));
+        p->type = MSG_ReadBits(4);
+        Q_strncpyInline(p->szFileName, MSG_ReadBitStringInline(), 63);
+        p->szFileName[63] = 0;
+        p->nIndex = MSG_ReadBits(12);
+        p->nDownloadSize = MSG_ReadBits(24);
+        p->ucFlags = MSG_ReadBits(3) & ~RES_WASMISSING;
+        if (p->ucFlags & RES_CUSTOM)
+            for (k = 0; k < 16; k++)
+                p->rgucMD5_hash[k] = MSG_ReadBits(8);
+        if (MSG_ReadBits(1))
+            for (k = 0; k < 32; k++)
+                p->rguc_reserved[k] = MSG_ReadBits(8);
+        CL_AddToResourceList(p, &cl_resourcesneeded);
+    }
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    CL_ParseConsistencyInfo();
+    MSG_EndBitReadingInline(&net_message);
+    CL_StartResourceDownloading(0);
+}

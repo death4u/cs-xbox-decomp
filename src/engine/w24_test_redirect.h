@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef CL_BatchUploadRequest
 #undef CL_ParseConsistencyInfo
+#undef CL_ParseResourceList
 #undef CL_RegisterResources
 #undef CL_SendConsistencyInfo
 #undef CL_StartResourceDownloading
@@ -57,4 +58,6 @@
 #define free w24o_free
 #undef strstr
 #define strstr w24o_strstr
+#undef malloc
+#define malloc w24o_malloc
 #endif

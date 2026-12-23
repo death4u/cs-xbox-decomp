@@ -25,3 +25,5 @@ cls_dl_rgStats = 0x78559C;
 cls_dl_nCurStat = 0x7855FC;
 w24o_CL_BatchUploadRequest = 0x02D580;
 w24o_strstr = 0x22BE70;
+w24o_malloc = 0x22D86A;
+msg_bitstringbuf = 0x425BF8;
