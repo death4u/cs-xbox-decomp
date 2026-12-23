@@ -522,3 +522,13 @@ class CBaseEntity
 virtual CBaseEntity 62 i FVisible p
 virtual CBaseMonster 72 i IRelationship p
 virtual CBaseMonster 80 i FInViewConeEntity p
+class CGrenade : CBaseMonster
+  0x194 CBasePlayer *m_pBombDefuser
+  0x1B8 float m_fNextDefuse
+  0x1C0 int m_iTeam
+  0x1C4 int m_iCurWave
+  0x1D0 int m_angle
+  0x1D7 unsigned char m_bDetonated
+  0x1D8 vec3_t m_vSmokeDetonate
+  0x1E4 BOOL m_fRegisteredSound
+virtual CGrenade 81 v BounceSound
