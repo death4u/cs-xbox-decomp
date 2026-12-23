@@ -44,7 +44,7 @@ void Host_God_f(void)
         Cmd_ForwardToServerInternal(&cls_netchan_message);
         return;
     }
-    if (gGlobalVariables_deathmatch != 0.0f || !r_allow_drawentities_cheat)
+    if (gGlobalVariables.deathmatch != 0.0f || !r_allow_drawentities_cheat)
         return;
     sv_player->v.flags ^= FL_GODMODE;
     if (!(sv_player->v.flags & FL_GODMODE))
@@ -60,7 +60,7 @@ void Host_Notarget_f(void)
         Cmd_ForwardToServerInternal(&cls_netchan_message);
         return;
     }
-    if (gGlobalVariables_deathmatch != 0.0f)
+    if (gGlobalVariables.deathmatch != 0.0f)
         return;
     sv_player->v.flags ^= FL_NOTARGET;
     if (!(sv_player->v.flags & FL_NOTARGET))
@@ -95,7 +95,7 @@ void Host_Noclip_f(void)
         Cmd_ForwardToServerInternal(&cls_netchan_message);
         return;
     }
-    if (gGlobalVariables_deathmatch != 0.0f || !r_allow_drawentities_cheat)
+    if (gGlobalVariables.deathmatch != 0.0f || !r_allow_drawentities_cheat)
         return;
     if (sv_player->v.movetype != MOVETYPE_NOCLIP) {
         noclip_anglehack = 1;
@@ -128,7 +128,7 @@ void Host_Fly_f(void)
         Cmd_ForwardToServerInternal(&cls_netchan_message);
         return;
     }
-    if (gGlobalVariables_deathmatch != 0.0f)
+    if (gGlobalVariables.deathmatch != 0.0f)
         return;
     if (sv_player->v.movetype != MOVETYPE_FLY) {
         sv_player->v.movetype = MOVETYPE_FLY;
@@ -137,4 +137,71 @@ void Host_Fly_f(void)
         sv_player->v.movetype = MOVETYPE_WALK;
         SV_ClientPrintf("flymode OFF\n");
     }
+}
+
+/* 063B20: Host_Kill_f */
+void Host_Kill_f(void)
+{
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (sv_player->v.health <= 0.0f) {
+        SV_ClientPrintf("Can't suicide -- already dead!\n");
+        return;
+    }
+    gGlobalVariables.time = (float)sv_time;
+    gEntityInterface.pfnClientKill(sv_player);
+}
+
+/* 063B80: Host_TogglePause_f (pause) */
+void Host_TogglePause_f(void)
+{
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (pausable.value == 0.0f) {
+        SV_ClientPrintf("Pause not allowed.\n");
+        return;
+    }
+    sv_paused ^= 1;
+    if (sv_paused)
+        SV_BroadcastPrintf("%s paused the game\n", pr_strings + sv_player->v.netname);
+    else
+        SV_BroadcastPrintf("%s unpaused the game\n", pr_strings + sv_player->v.netname);
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = 24;   /* svc_setpause */
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = (byte)sv_paused;
+}
+
+/* 063C30: Host_Pause_f (setpause) */
+void Host_Pause_f(void)
+{
+    if (!cl_levelname[0])
+        return;
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (pausable.value == 0.0f)
+        return;
+    sv_paused = 1;
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = 24;
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = (byte)sv_paused;
+}
+
+/* 063CA0: Host_Unpause_f (unpause) */
+void Host_Unpause_f(void)
+{
+    if (!cl_levelname[0])
+        return;
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (pausable.value == 0.0f)
+        return;
+    sv_paused = 0;
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = 24;
+    *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = (byte)sv_paused;
 }

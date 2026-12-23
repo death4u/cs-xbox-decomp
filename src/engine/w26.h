@@ -112,7 +112,42 @@ typedef struct w26_client_s {      /* client_t (0x5010 bytes; w18_client_t) */
 _Static_assert(sizeof(w26_client_t) == 0x5010 && __builtin_offsetof(w26_client_t, edict) == 0x4B9C, "w26 client");
 GLOBAL(w26_client_t *, host_client);                       /* 6CDFEC */
 GLOBAL(w26_edict_t *, sv_player);                          /* 5EF7A4 */
-GLOBAL(float, gGlobalVariables_deathmatch);                /* 63B014 gGlobalVariables.deathmatch */
+typedef struct {                   /* globalvars_t (the start) */
+    float time, frametime, force_retouch;
+    int mapname, startspot;
+    float deathmatch, coop, teamplay, serverflags, found_secrets;   /* +14 deathmatch */
+} w26_globalvars_t;
+GLOBAL(w26_globalvars_t, gGlobalVariables);                /* 63B000 */
+typedef struct {                   /* DLL_FUNCTIONS: the game DLL's exports */
+    void (*pfnGameInit)(void);
+    int (*pfnSpawn)(w26_edict_t *);
+    void (*pfnThink)(w26_edict_t *);
+    void (*pfnUse)(w26_edict_t *, w26_edict_t *);
+    void (*pfnTouch)(w26_edict_t *, w26_edict_t *);
+    void (*pfnBlocked)(w26_edict_t *, w26_edict_t *);
+    void (*pfnKeyValue)(w26_edict_t *, void *);
+    void (*pfnSave)(w26_edict_t *, void *);
+    int (*pfnRestore)(w26_edict_t *, void *, int);
+    void (*pfnSetAbsBox)(w26_edict_t *);
+    void *pfnSaveWriteFields, *pfnSaveReadFields, *pfnSaveGlobalState, *pfnRestoreGlobalState, *pfnResetGlobalState;
+    void *pfnClientConnect, *pfnClientDisconnect;
+    void (*pfnClientKill)(w26_edict_t *);                  /* +44 */
+    void *pfnClientPutInServer;
+    void (*pfnClientCommand)(w26_edict_t *);               /* +4C */
+    void (*pfnClientUserInfoChanged)(w26_edict_t *, char *);   /* +50 */
+    void *pfnServerActivate, *pfnServerDeactivate, *pfnPlayerPreThink, *pfnPlayerPostThink;
+    void (*pfnStartFrame)(void);   /* +64 */
+} w26_DLL_FUNCTIONS;
+GLOBAL(w26_DLL_FUNCTIONS, gEntityInterface);               /* 5EF1A0 */
+/* server_t sv (5EF7C0) */
+GLOBAL(int, sv_active);                                    /* 5EF7C0 */
+#define sv_paused g_bEngineBusy                            /* 5EF7C4 sv.paused (named g_bEngineBusy by c23) */
+GLOBAL(int, g_bEngineBusy);
+GLOBAL(double, sv_time);                                   /* 5EF7D0 */
+GLOBAL(w8_sizebuf_t, sv_reliable_datagram);                /* 62C3E4 */
+GLOBAL(char *, pr_strings);                                /* 3791EC */
+GLOBAL(char, cl_levelname[40]);                            /* 778A34 */
+GLOBAL(w8_cvar_t, pausable);                               /* 377E30 */
 GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
 GLOBAL(int, noclip_anglehack);                             /* 551D9C */
 GLOBAL(int, giStateInfo);                                  /* 551F98 */
