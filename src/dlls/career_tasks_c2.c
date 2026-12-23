@@ -20,9 +20,9 @@ extern __attribute__((stdcall)) void (*Profile_Mark)(void);              /* 3785
 extern void (*Profile_Index)(unsigned *index);                           /* 37855C */
 void Con_Printf(const char *format, ...);
 int Q_atoi(const char *string);
-CCareerMap *CCareerTaskManager_FindMap(CCareerTaskManager *self, const char *name, byte onlyUnlocked);
+CMapTaskInfo *CCareerTaskManager_FindMap(CCareerTaskManager *self, const char *mapName, int x);
 void CCareerTaskManager_AddTask(CCareerTaskManager *self, CCareerTask *task);
-void CCareerTaskManager_SetTaskCompleteness(CCareerTaskManager *self, const char *mapName, const char *taskName, byte isComplete);
+void CCareerTaskManager_SetTaskCompleteness(CCareerTaskManager *self, const char *mapName, const char *taskName, int complete);
 
 /* 14EF80: CCareerTask_Reset */
 void CCareerTask_Reset(CCareerTask *self)
@@ -35,11 +35,11 @@ void CCareerTask_Reset(CCareerTask *self)
 byte CCareerTask_IsForMap(const char *mapName, const CCareerTask *task)
 {
     if (!strcmp_(mapName, task->m_szMapName) || !strcmp_(task->m_szMapName, "any")) return TRUE;
-    const CCareerMap *info = CCareerTaskManager_FindMap(TheCareerTasks, mapName, 0);
-    if (info && !strcmp_(info->m_tier, task->m_szMapName)) return TRUE;
+    const CMapTaskInfo *info = CCareerTaskManager_FindMap(TheCareerTasks, mapName, 0);
+    if (info && !strcmp_(info->m_szName, task->m_szMapName)) return TRUE;
     if (gpGlobals) {
         info = CCareerTaskManager_FindMap(TheCareerTasks, STRING(gpGlobals->mapname), 0);
-        if (info && !strcmp_(info->m_tier, mapName)) return TRUE;
+        if (info && !strcmp_(info->m_szName, mapName)) return TRUE;
     }
     return FALSE;
 }

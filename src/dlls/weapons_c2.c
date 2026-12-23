@@ -418,7 +418,7 @@ void CBasePlayerWeapon_FireRemaining(CBasePlayerWeapon *self, int *shotsFired, f
     }
     info.pevAttacker = self->m_pPlayer->pev;
     info.shared_rand = self->m_pPlayer->random_seed;
-    CBaseEntity_FireBullets3(self->m_pPlayer, &info, 1);
+    FireBullets(1, self->m_pPlayer, &info);
     if (bIsGlock) self->m_pPlayer->ammo_9mm--;
     else self->m_pPlayer->ammo_556nato--;
 

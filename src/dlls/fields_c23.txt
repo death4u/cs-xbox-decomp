@@ -342,12 +342,12 @@ class CFuncVehicle
 typedef struct mapcycle_item_s { struct mapcycle_item_s *next; char mapname[32]; int minplayers, maxplayers; char rulebuffer[1024]; } mapcycle_item_t;
 typedef struct { mapcycle_item_t *items, *next_item; } mapcycle_t;
 
-class CHostageManager
-  0x0 void **vtbl
-  0x4 int m_hostageCount
-virtual CHostageManager 0 v OnRoundEnd
-
-virtual CHostageManager 1 v OnClientDisconnect p
+class CShotStats
+  0x4 CBasePlayer *m_pShooter
+  0x8 int m_iWeaponId
+# damage of the shot per client index
+  0xC int m_iDamage[18]
+virtual CShotStats 0 v OnRoundEnd
 virtual CBotManager 3 v ClientDisconnect p
 
 class CBasePlayer : CBaseMonster
@@ -427,6 +427,8 @@ class CCareerTask
   0x18 int m_iKills
   0x1C int m_iKillsNeeded
   0x20 unsigned char m_bDied
+class CMapTaskInfo
+  0xC char m_szName[12]
 class CCareerTaskManager
   0x8 CCareerTask **m_tasksBegin
   0xC CCareerTask **m_tasksEnd
@@ -450,3 +452,73 @@ class CBasePlayer
   0x410 edict_t *m_pentSndLast
   0x414 float m_flSndRoomtype
   0x418 float m_flSndRange
+class CBaseMonster : CBaseToggle
+  0x148 int m_MonsterState
+  0x14C int m_IdealMonsterState
+  0x150 int m_afConditions
+  0x154 int m_afMemory
+  0x15C EHANDLE m_hEnemy
+  0x16C float m_flFieldOfView
+  0x180 vec3_t m_vecEnemyLKP
+virtual CBaseMonster 65 i HasHumanGibs
+virtual CBaseMonster 66 i HasAlienGibs
+virtual CBaseMonster 67 v FadeMonster
+virtual CBaseMonster 68 v GibMonster
+virtual CBaseMonster 69 i GetDeathActivity
+virtual CBaseMonster 70 v BecomeDead
+virtual CBaseMonster 71 i ShouldFadeOnDeath
+virtual CBaseMonster 73 v PainSound
+class CGib : CBaseEntity
+  0x94 int m_bloodColor
+  0x98 int m_cBloodDecals
+  0x9C int m_material
+  0xA0 float m_lifeTime
+class CEnvExplosion : CBaseMonster
+  0x190 int m_iMagnitude
+  0x194 int m_spriteScale
+  0x198 string_t m_iszFireSprite
+  0x19C int m_iFireSprite
+  0x1A0 string_t m_iszSmokeSprite
+  0x1A4 int m_iSmokeSprite
+  0x1A8 int m_iExplosionFlags
+typedef struct { union CBaseEntity *pEntity; float amount; int type; } multidamage_c2_t
+# parameters of FireBullets; the function moves the start and shortens the distance as the bullet goes through walls
+typedef struct { vec3_t vecSrc, vecDirShooting; union entvars_t *pevAttacker; float flSpread, flDistance, flRangeModifier; int iPenetration, iBulletType, iDamage, shared_rand; vec3_t vecDir, vecSpread; } bulletinfo_t
+class CHalfLifeTraining : CHalfLifeMultiplay
+  0x0 void **vtbl
+  0x2C0 float FillAccountTime
+  0x2C4 float ServerRestartTime
+  0x2C8 int fInBuyArea
+  0x2CC int fVisitedBuyArea
+  0x2D0 unsigned char fVGUIMenus
+class CGrenade : CBaseMonster
+  0x1BC unsigned char m_bJustBlew
+class CBaseGrenCatch : CBaseEntity
+  0x94 int m_NeedGrenadeType
+  0x98 string_t sTriggerOnGrenade
+  0x9C string_t sDisableOnGrenade
+  0xA0 unsigned char m_fSmokeTouching
+  0xA1 unsigned char m_fFlashTouched
+class CFuncWeaponCheck : CBaseEntity
+  0x94 string_t sTriggerWithItems
+  0x98 string_t sTriggerNoItems
+  0x9C string_t sMaster
+  0xA0 string_t sItemName[32]
+  0x120 int iItemCount
+  0x124 int iAnyWeapon
+virtual CBaseAnimating 63 v HandleAnimEvent p
+typedef struct { int event; char *options; } MonsterEvent_t
+class CBotManager
+  0x4 int m_x04
+  0x8 int m_x08
+  0xC int m_x0C
+class CCSBotManager : CBotManager
+  0x4 EHANDLE m_looseBomb
+  0xC void *m_looseBombArea
+typedef struct { int m_id; union CBaseEntity *m_entity; vec3_t m_detonationPosition; float m_dieTimestamp; } ActiveGrenade
+virtual CBotManager 2 v MaintainBotQuota       # the name is a guess
+class CBaseEntity
+  0xC CBaseEntity *m_pLink
+virtual CBaseEntity 62 i FVisible p
+virtual CBaseMonster 72 i IRelationship p
+virtual CBaseMonster 80 i FInViewConeEntity p

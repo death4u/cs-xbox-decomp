@@ -31,7 +31,7 @@ def _brasslate(e): return [weapon(e, m_vShellOffset=vec(e, 20), m_vShellOffset2=
 def _kick(e): o = weapon(e, m_iShotsFired=e.r.choice([1, 1, 2, 5, 12]), m_iDirection=e.r.randrange(2)); return [o] + [e.r.uniform(0, 3) for _ in range(4)] + [e.r.uniform(1, 9), e.r.uniform(1, 9), e.r.choice([0, 1, 3, 7])]
 def burst(e, o):
     p = e.pl; ret_vec(e, p, 'CBasePlayer', 'GetGunPosition', vec(e)); e.stub('CBasePlayer_SetAnimation'); e.stub('PLAYBACK_EVENT_FULL')
-    e.stub('CBaseEntity_FireBullets3', fn=lambda e, a: e.u.mem_write(a[1] + 0x38, struct.pack('<3f', 0.01, 0.02, 0.03)))
+    e.stub('FireBullets', fn=lambda e, a: e.u.mem_write(a[2] + 0x38, struct.pack('<3f', 0.01, 0.02, 0.03)))
 def _burst(e):
     o = weapon(e, m_fBurstSpread=0.1, m_flBurstInterval=0.05, m_usFireGlock18=65000, m_usFireFamas=12); burst(e, o); a = e.alloc(8); e.wi(a, e.r.choice([0, 1, 2, 3])); e.f(a + 4, 5.0); return [o, a, a + 4, chance(e)]
 def _hassec(e): return _w(e, i=e.r.randrange(31))

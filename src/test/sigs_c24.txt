@@ -278,3 +278,89 @@
 180880 CNavAreaGrid_CountNavArea i c esi:p:self eax:p:area
 180980 CNavAreaGrid_AllocateCells v c esi:p:self eax:i:entryCount
 180A00 CNavAreaGrid_AddNavArea v c esi:p:self ebx:p:area
+# --- cs_bot_pathfind.cpp
+188040 Vector2D_IsLengthGreaterThan b r eax:v:self s:f:length
+188070 AngleDifference f c s:f:a s:f:b
+1880D0 AnglesAreEqual b c s:f:a s:f:b s:f:tolerance
+188100 IsWalkableTraceLineClear b c s:v:from s:v:to s:p:normal s:b:walkThroughDoors
+188300 CCSBot_ComputePathPositions b c eax:p:self
+188770 CCSBot_SetupLadderMovement v c eax:p:self
+1889A0 CCSBot_ComputeLadderEndpoint v c esi:p:self eax:b:isAscending
+188AE0 CCSBot_UpdateLadderMovement b r s:p:self
+189430 CCSBot_FindOurPositionOnPath i r s:p:self s:p:close s:b:local
+189720 CCSBot_IsStraightLinePathWalkable b c eax:p:self ecx:v:goal
+1898B0 CCSBot_FindPathPoint i r edi:p:self s:f:aheadRange s:p:point
+18A040 CCSBot_SetPathIndex v c edi:p:self ecx:i:newIndex
+18A0D0 CCSBot_IsNearJump b c eax:p:self
+18A120 CCSBot_IsFriendInTheWay b r ebx:p:self s:v:goalPos
+18A370 CCSBot_FeelerReflexAdjustment v c esi:p:self edi:p:goalPosition
+18A7A0 CCSBot_UpdatePathMovement i c ecx:p:self eax:b:allowSpeedChange
+18B100 CCSBot_BuildTrivialPath v c eax:p:self edi:v:goal
+18B470 CCSBot_GetPathDistanceRemaining f c edx:p:self
+18B500 CCSBot_DrawPath v c ebx:p:self
+11B6E0 CBasePlayer_IsOnLadder i r s:p:self
+1833A0 IdleState_OnEnter v r ecx:p:self s:p:me
+183460 IdleState_OnUpdate v r ecx:p:self s:p:me
+184390 HuntState_OnEnter v r ecx:p:self s:p:me
+184430 HuntState_OnUpdate v r ecx:p:self s:p:me
+183240 CBasePlayer_IsReloading b c eax:p:self
+183260 CBot_PushPostureContext v c eax:p:self
+1832B0 CBot_PopPostureContext v c eax:p:self
+183310 CCSBotManager_IsBombPlantTime b c ecx:p:self
+183330 CCSBot_SetGoalEntity v c ecx:p:self eax:p:entity
+183360 CCSBot_GetGoalEntity p c ecx:p:self
+183380 CCSBot_GetNoisePosition p c ecx:p:self
+1847F0 AttackState_OnEnter v r ecx:p:self s:p:me
+184AD0 CCSBot_StopAttacking v c eax:p:self
+184B20 AttackState_OnUpdate v r ecx:p:self s:p:me
+185420 AttackState_OnExit v r ecx:p:self s:p:me
+1854A0 BuyState_OnEnter v r ecx:p:self s:p:me
+185580 BuyState_OnUpdate v r ecx:p:self s:p:me
+185CB0 BuyState_OnExit v r ecx:p:self s:p:me
+185CD0 InvestigateNoiseState_AttendCurrentNoise v c ecx:p:self eax:p:me
+185D60 InvestigateNoiseState_OnEnter v r ecx:p:self s:p:me
+185D70 InvestigateNoiseState_OnUpdate v r ecx:p:self s:p:me
+185F20 InvestigateNoiseState_OnExit v r ecx:p:self s:p:me
+185F30 MoveToState_OnEnter v r ecx:p:self s:p:me
+185FE0 MoveToState_OnUpdate v r ecx:p:self s:p:me
+1865B0 MoveToState_OnExit v r ecx:p:self s:p:me
+1865E0 FetchBombState_OnEnter v r ecx:p:self s:p:me
+186600 FetchBombState_OnUpdate v r ecx:p:self s:p:me
+1866C0 PlantBombState_OnEnter v r ecx:p:self s:p:me
+1867B0 PlantBombState_OnUpdate v r ecx:p:self s:p:me
+186870 PlantBombState_OnExit v r ecx:p:self s:p:me
+1868B0 DefuseBombState_OnEnter v r ecx:p:self s:p:me
+1868E0 DefuseBombState_OnUpdate v r ecx:p:self s:p:me
+1869C0 DefuseBombState_OnExit v r ecx:p:self s:p:me
+186A10 HideState_OnEnter v r ecx:p:self s:p:me
+186AA0 HideState_OnUpdate v r ecx:p:self s:p:me
+187350 HideState_OnExit v r ecx:p:self s:p:me
+1873E0 EscapeFromBombState_OnEnter v r ecx:p:self s:p:me
+187440 EscapeFromBombState_OnUpdate v r ecx:p:self s:p:me
+1874E0 EscapeFromBombState_OnExit v r ecx:p:self s:p:me
+1874F0 FollowState_OnEnter v r ecx:p:self s:p:me
+187530 FollowState_OnUpdate v r ecx:p:self s:p:me
+1877E0 UseEntityState_OnUpdate v r ecx:p:self s:p:me
+1878F0 UseEntityState_OnExit v r ecx:p:self s:p:me
+187910 CCSBotManager_GetClosestZoneByTravel p r ebx:p:self s:p:startArea s:p:me s:i:route
+162D60 CCSBotManager_GetClosestZone p r s:p:self edx:v:pos
+162F10 BotZone_GetRandomPosition p c esi:p:self
+162FF0 BotZone_GetRandomArea p c esi:p:self
+16F0D0 CHostage_IsFollowingSomeone b c ecx:p:self
+187990 FindMinimumCostArea_FarAway p c s:p:costFunc
+187C60 drawProgressMeter v c ecx:s:title s:f:progress
+187CF0 CCSBot_StartAnalyzeAlphaProcess v c eax:p:self
+187D60 CCSBot_UpdateAnalyzeAlphaProcess v c edi:p:self
+187E40 CCSBot_StartAnalyzeBetaProcess v c eax:p:self
+187E90 CCSBot_UpdateAnalyzeBetaProcess v c ebx:p:self
+187F80 CCSBot_UpdateSaveProcess v r s:p:self
+17AF40 DestroyHidingSpots v c
+17AFF0 ApproachAreaAnalysisPrep v c
+17E1E0 CNavArea_ComputeHidingSpots v r s:p:self
+17E7C0 HidingSpot_ClassifySniperSpot v c s:p:spot
+17EDB0 CNavArea_ComputeSpotEncounters v r s:p:self
+17FE50 CNavArea_ComputeApproachAreas v r s:p:self
+1736C0 CCSBot_Update v r ecx:p:self
+163100 CCSBotManager_GetBombTimeLeft f c edx:p:self
+1617B0 CCSBotManager_IsOnOffense b c eax:p:self ecx:p:me
+17F5F0 CNavArea_DrawConnectedAreas v r s:p:self

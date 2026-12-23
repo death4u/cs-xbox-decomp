@@ -34,7 +34,7 @@ def manager(e, team=None, pool=None, progress=None, tasks=None):
         t = e.alloc(0x20); e.wu(t, e.vtable('CCareerTask'), r.choice([0, 1, 1]), e.cstr(r.choice(['kill', 'win', 'killall']))); e.w(t + 12, pad(r.choice(order[:3 * n] + TIERS[:n] + ['any']), 12)); l.append(struct.pack('<I', t))
     vector(e, l, 4, None, m + 4); e.tasks = l
     characters(e, team, None, m + 0x14); characters(e, pool, None, m + 0x24)
-    e.stub('Con_Printf'); return m
+    e.stub_addr(0x40790, 'AlertMessage', 'v', 'c', [('s', 's')]); return m
 def args(e, *a):
     """the arguments of the console command"""
     e.wi(0x4253E8, len(a)); e.wu(0x4251A8, *[e.cstr(str(x)) for x in a]); e.wu(0x4251A8 + 4 * len(a), 0)
@@ -155,7 +155,8 @@ def _load(e):
 def _install(e):
     libc(e); e.wi(0x551854, chance(e, 0.8)); e.stub('Cbuf_AddText'); e.stub_addr(0x3BB50, 'Cbuf_Execute', 'v', 'c', [])
     def add(e, a):
-        s = ['empty'] if a[1] == 0x1141E0 or not any(ad == a[1] or e.mc.sym.get(k) == a[1] for k, (ad, *_) in SIGS.items()) else [k for k, (ad, *_) in SIGS.items() if ad == a[1] or e.mc.sym.get(k) == a[1]]; e.log.append(('command', [('s', e.cs(a[0])), ('s', s[:1])]))
+        s = e.mc.orig_of.get(a[1], a[1] if a[1] < 0x240000 else 0x1141E0);      # showhonors is a static empty function in the C
+        e.log.append(('command', [('s', e.cs(a[0])), ('i', s)]))
     e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'o')], 0, add); return []
 # --- bots
 def _botdtor(e):

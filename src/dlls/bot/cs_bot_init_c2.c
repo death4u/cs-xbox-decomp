@@ -70,10 +70,10 @@ CCSBot *CCSBot_CCSBot(CCSBot *self)
     self->m_escapeFromBombState.vtbl = EscapeFromBombState_vtbl;
     self->m_followState.vtbl = FollowState_vtbl;
     self->m_useEntityState.vtbl = UseEntityState_vtbl;
-    InitTimer(&self->m_repathTimer);
+    InitTimer(&self->m_avoidFriendTimer);
     InitTimer(&self->m_politeTimer);
     InitTimer(&self->m_ignoreEnemiesTimer);
-    self->m_processMode = 0;
+    self->m_analyzeIter = NULL;
     self->m_diedLastRound = false;
     self->m_morale = MORALE_POSITIVE;
     CCSBot_ResetValues(self);
@@ -107,7 +107,7 @@ CCSBot *CCSBot_CCSBot(CCSBot *self)
 
     self->m_combatRange = g_engfuncs.pfnRandomFloat(325.0f, 425.0f);
     self->m_name[0] = '\0';
-    self->m_x27E8 = 0;
+    self->m_processMode = PROCESS_NORMAL;
     return self;
 }
 
@@ -125,7 +125,7 @@ void CCSBot_ResetValues(CCSBot *self)
     self->m_areaEnteredTimestamp = 0;
     self->m_currentArea = NULL;
     self->m_lastKnownArea = NULL;
-    self->m_repathTimer.m_timestamp = -1.0f;
+    self->m_avoidFriendTimer.m_timestamp = -1.0f;
     self->m_isFriendInTheWay = false;
     self->m_isWaitingBehindFriend = false;
 

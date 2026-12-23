@@ -246,7 +246,7 @@ class Env:
             e.log.append((name, rec))
             if len(e.log) > 20000: e.mc.err = 'more than 20000 calls'; u.emu_stop(); return
             # variadic engine functions: log what the format string asks for
-            if name in ('Con_Printf', 'AlertMessage', 'ClientCommand', 'EngineFprintf', 'ServerCommand') and len(args) and args[-1][1] == 's' and raw[-1]:
+            if name in ('AlertMessage', 'ClientCommand', 'EngineFprintf', 'ServerCommand') and len(args) and args[-1][1] == 's' and raw[-1]:
                 j = 0
                 for m in re.finditer(rb'%[-+0 #]*\d*(?:\.\d+)?([a-zA-Z%])', e.cs(raw[-1])):
                     c = m.group(1)

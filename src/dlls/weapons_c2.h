@@ -37,7 +37,7 @@ static inline int HasShield(CBasePlayer *player)
 }
 
 BulletInfo *BulletInfo_BulletInfo(BulletInfo *self, float srcx, float srcy, float srcz, float dirx, float diry, float dirz, float flSpread, float flDamage, float flBulletType);
-void CBaseEntity_FireBullets3(void *self, BulletInfo *info, int shots);
+void FireBullets(int shots, void *self, BulletInfo *info);
 void PLAYBACK_EVENT_FULL(int flags, edict_t *invoker, int eventindex, float delay, const float *origin, const float *angles,
                          float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
 void EjectBrass(const float *origin, const float *velocity, int entindex, const float *offset, const float *offset2, float rotation, int model, int soundtype, const float *velocity2);

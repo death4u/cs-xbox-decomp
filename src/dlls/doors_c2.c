@@ -23,7 +23,7 @@ void CBaseToggle_KeyValue(void *self, KeyValueData *pkvd);
 void CBaseToggle_LinearMove(void *self, float destx, float desty, float destz, float flSpeed);
 void CBaseToggle_AngularMove(void *self, float destx, float desty, float destz, float flSpeed);
 void CBaseToggle_AxisDir(entvars_t *pev);
-int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch, int ipick, BOOL freset);
+int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float volume, float attenuation, int flags, int pitch, int ipick, int freset);
 const char *ButtonSound(int sound);
 void *GetClassPtr_CBaseDoor(entvars_t *pev);
 void PlayLockSounds(entvars_t *pev, locksound_t *pls, int flocked, int fbutton);
