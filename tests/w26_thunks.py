@@ -28,6 +28,11 @@ T = [
     ('Info_SetValueForKey', 0x0659B0, ['s', 'eax', 's', 's'], False),
     ('Info_Print', 0x0659E0, ['ecx'], False),
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
+    ('COM_ParseLine', 0x03F0A0, ['eax'], False),
+    ('COM_FileExtension', 0x03EE80, ['eax'], False),
+    ('COM_SkipPath', 0x03EDF0, ['edx'], False),
+    ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),
+    ('COM_DefaultExtension', 0x03EF20, ['edx', 's'], False),
     ('Key_Message', 0x065B90, ['eax'], False),
     ('Key_StringToKeynum', 0x065C70, ['edi'], False),
     ('Key_KeynumToString', 0x065CD0, ['ecx'], False),
@@ -41,6 +46,7 @@ C = [
     ('SCR_BeginLoadingPlaque', 0x055CB0), ('CL_StopPlayback', 0x020C70), ('CL_AddVoiceToDatagram', 0x05D120), ('Voice_RecordStop', 0x102350),
     ('Host_NextDemo', 0x0644E0), ('build_number', 0x01BDE0), ('SV_CalcPing', 0x09C900),
     ('Info_ValueForKey', 0x065290), ('Info_RemoveKey', 0x065390), ('Info_SetValueForStarKey', 0x065760),
+    ('Cbuf_Execute', 0x03BB50), ('Cbuf_InsertTextLines', 0x03BA80), ('COM_LoadFileForMe', 0x03FD30),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),

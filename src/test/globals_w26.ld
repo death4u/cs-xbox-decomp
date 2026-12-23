@@ -16,3 +16,4 @@ message_type = 0x378498;
 keynames = 0x378138;
 key_tinystr = 0x43EB20;
 s_pInterfaceRegs = 0x551DE0;
+com_exten = 0x4339D0;

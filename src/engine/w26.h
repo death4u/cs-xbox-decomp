@@ -353,4 +353,42 @@ typedef struct w26_InterfaceReg_s {
 } w26_InterfaceReg;
 GLOBAL(w26_InterfaceReg *, s_pInterfaceRegs);              /* 551DE0 */
 void *CreateInterface(const char *pName, int *pReturnCode);   /* 065B10 */
+
+/* ---- cmd.c / common.c leftovers */
+GLOBAL(int, g_nZoneAllocs);                                /* 552318 */
+void Mem_DPrintf(int level, const char *fmt, ...);         /* 0C8690 (ecx = level) */
+void free(void *p);
+static inline void *Z_Malloc_w26(int size)   /* Z_Malloc, inlined: zeroed and counted */
+{
+    byte *p;
+    int i;
+    g_nZoneAllocs++;
+    Mem_DPrintf(2, "%s(%d): ZONE alloc (%d bytes) - now %d zone allocation(s)\n", size, g_nZoneAllocs);
+    p = malloc(size);
+    for (i = 0; i < (size >> 2); i++) ((int *)p)[i] = 0;
+    for (i = 0; i < (size & 3); i++) p[(size & ~3) + i] = 0;
+    return p;
+}
+static inline void Z_Free_w26(void *p)
+{
+    g_nZoneAllocs--;
+    Mem_DPrintf(2, "%s(%d): ZONE free (unknown block size) - now %d zone allocation(s) \n", g_nZoneAllocs);
+    free(p);
+}
+GLOBAL(int, com_argc);                                     /* 748528 */
+GLOBAL(char **, com_argv);                                 /* 7482E4 */
+GLOBAL(w8_sizebuf_t, cmd_text);                            /* 748660 */
+char *strncat(char *d, const char *s, w8_size_t n);
+char *strrchr(const char *s, int c);
+void Cbuf_Execute(void);                                   /* 03BB50 */
+void Cbuf_InsertTextLines(const char *text);               /* 03BA80 */
+char *COM_ParseLine(char *data);                           /* 03F0A0 (eax = data) */
+byte *COM_LoadFileForMe(const char *filename, int *pLength);   /* 03FD30 */
+void Cmd_StuffCmds_f(void);                                /* 03BCD0 */
+void Cmd_Exec_f(void);                                     /* 03BF60 */
+GLOBAL(char, com_exten[8]);                                /* 4339D0 (COM_FileExtension's result) */
+char *COM_SkipPath(char *pathname);                        /* 03EDF0 (edx = pathname) */
+void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
+const char *COM_FileExtension(const char *in);             /* 03EE80 (eax = in) */
+void COM_DefaultExtension(char *path, const char *extension);   /* 03EF20 (edx = path) */
 #endif
