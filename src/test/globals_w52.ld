@@ -1,0 +1,2 @@
+/* agent w52: globals of the original (engine player studio drawing, gl_draw / gl_rmain leftovers, QGL_Init) */
+r_gaitmovement = 0x4C2D28;

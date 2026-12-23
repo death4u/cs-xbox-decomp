@@ -20,7 +20,16 @@ GLOBAL(int, r_dointerp);                    /* 378AC4 (w26.h) */
 int strcmp(const char *a, const char *b);
 void R_StudioFxTransform(byte *ent, float transform[3][4]);  /* 03B2A0 (ecx = ent, eax = transform; cl_tent_w41.c) */
 GLOBAL(model_t *, r_model);                 /* 4D2F64: the model being drawn (m_pRenderModel) */
-typedef struct { byte _x0[0x17C]; int gaitsequence; float gaitframe; } w48_player_info_t;   /* player_info_t, 0x24C */
+typedef struct {                            /* player_info_t (cl_w21.h), 0x24C (w52: more fields) */
+    byte _x0[0x130];
+    char model[64];                         /* 130 */
+    int topcolor, bottomcolor;              /* 170 */
+    int renderframe;                        /* 178 */
+    int gaitsequence;                       /* 17C */
+    float gaitframe, gaityaw;               /* 180 */
+    vec3_t prevgaitorigin;                  /* 188 */
+    byte _x194[0x24C - 0x194];
+} w48_player_info_t;
 GLOBAL(w48_player_info_t *, r_playerinfo);  /* 4C2F30: m_pPlayerInfo (NULL but for players) */
 GLOBAL(matrix3x4_t, lighttransform[MAXSTUDIOBONES]);   /* 6A0820 */
 /* R_StudioSetupBones' static bone sets */
