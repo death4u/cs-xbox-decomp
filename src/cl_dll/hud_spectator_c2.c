@@ -21,7 +21,7 @@ GLOBAL(CVoiceStatus, g_ClientVoiceMgr);
 GLOBAL(int, g_iPlayerClass);                 /* 54873C */
 void V_GetChasePos(int target, float *cl_angles, float *origin, float *angles);
 void V_GetInEyePos(int target, float *origin, float *angles);
-void ScorePanel_Open(void *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_EnableInsetView(void *self); void CImageLabel_LoadImage(void *self, const char *pImageName);
+void ScorePanel_Open(ScorePanel *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_EnableInsetView(void *self); void CImageLabel_LoadImage(void *self, const char *pImageName);
 void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self); void CounterStrikeViewport_ShowVGUIMenu(CounterStrikeViewport *self, int iMenu); void CounterStrikeViewport_GetAllPlayersInfo(CounterStrikeViewport *self);
 void CounterStrikeViewport_ShowDuckMessage(const char *text);
 void SetLocalisedText(const char *msg, char *dst_buffer, int buffer_size); char *BufferedLocaliseText(const char *msg);
@@ -33,7 +33,8 @@ void CHudSpectator_SetModes(CHudSpectator *self, int iNewMainMode, int iNewInset
 void CHudSpectator_FindNextPlayer(CHudSpectator *self, byte bReverse);
 byte CHudSpectator_AddOverviewEntityToList(CHudSpectator *self, int sprite, cl_entity_t *ent, double killTime);
 
-/* the commands.  1A8020: SpectatorMode_f */
+/* the commands. */
+/* 1A8020: SpectatorMode_f */
 void SpectatorMode_f(void)
 {
     if (gEngfuncs.Cmd_Argc() <= 1) {

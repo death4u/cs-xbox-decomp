@@ -23,7 +23,8 @@ void CVoiceStatus_UpdateBanButton(CVoiceStatus *self, int iClient); void CVoiceS
 #define Label_setTextf(label, ...) ((void (*)(void *, const char *, ...))(*(void ***)(label))[128])(label, __VA_ARGS__)
 static inline int IsVoiceDebug(void) { return CVAR_GET_FLOAT_CL("voice_clientdebug") != 0; }
 
-/* the message handlers.  1B7C60: MsgFunc_VoiceMask */
+/* the message handlers. */
+/* 1B7C60: MsgFunc_VoiceMask */
 int MsgFunc_VoiceMask(const char *pszName, int iSize, void *pbuf)
 {
     if (g_pInternalVoiceStatus)

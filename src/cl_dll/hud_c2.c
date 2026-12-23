@@ -10,7 +10,7 @@ GLOBAL(cvar_t *, cl_lw);                     /* 552C60 */
 GLOBAL(cvar_t *, mat_writerrorfile); GLOBAL(cvar_t *, mat_autocreate); GLOBAL(cvar_t *, cl_righthand); GLOBAL(cvar_t *, cl_minmodels); GLOBAL(cvar_t *, cl_dynamiccrosshair); GLOBAL(cvar_t *, sensitivity);
 GLOBAL(float, g_lastFOV); GLOBAL(float, g_demozoom);
 GLOBAL(int, cam_thirdperson);
-GLOBAL(void *, g_serversThinkActive);        /* 552CA8: the CHudServers object */
+GLOBAL(CHudServers *, g_pServers);           /* 552CA8 */
 GLOBAL(CVoiceStatus, g_ClientVoiceMgr);
 GLOBAL(void *, g_VoiceStatusHelper[]);       /* 56D6D8: a CHLVoiceStatusHelper */
 GLOBAL(void *, IVoiceStatusHelper_vtbl[]); GLOBAL(void *, CHLVoiceStatusHelper_vtbl[]);
@@ -35,7 +35,7 @@ int CounterStrikeViewport_MsgFunc_Spectator(CounterStrikeViewport *self, int iSi
 CPlayerStats *CreatePlayerStats(void);
 void Xbox_StartRoundEndFade(int iWinStatus, float flTime); void Xbox_StatsFlush(int bFlush); void Xbox_StatsStart(void);
 void Cbuf_AddText(const char *text); void Cbuf_Execute(void);
-void CHudServers_Destruct(void *self); void ServersInit(void); void ClientDemo_WriteBuffer(int type, int size, byte *buffer);
+void CHudServers_Destruct(CHudServers *self); void ServersInit(void); void ClientDemo_WriteBuffer(int type, int size, byte *buffer);
 int CHud_GetSpriteIndex(CHud *self, const char *SpriteName);
 int HUD_IsGame(const char *game);
 void HUD_NullCommand(void);
@@ -50,16 +50,16 @@ void CL_ExecLightConfig(const char *mapname)
     Cbuf_Execute();
 }
 
-/* 1A5C00: TimedList_RemoveOld - drops the items at the head whose time is over */
+/* 1A5C00: TimedList_RemoveOld - drops the items at the end whose time is over (from the newest to the oldest) */
 void TimedList_RemoveOld(TimedList *self, float time)
 {
-    while (self->m_pHead && (xreal)self->m_pHead->time + self->m_flLife < time) {
-        TimedItem *item = self->m_pHead, *next = item->next;
+    while (self->m_pCurrent && (xreal)self->m_pCurrent->time + self->m_flLife < time) {
+        TimedItem *item = self->m_pCurrent, *next = item->prev;
         free(item);
-        self->m_pHead = self->m_pTail = next;
+        self->m_pCurrent = self->m_pLast = next;
         self->m_nCount--;
         if (!next)
-            self->m_xC = self->m_pTail = NULL;
+            self->m_pFirst = self->m_pLast = NULL;
     }
 }
 
@@ -116,7 +116,8 @@ void *CHLVoiceStatusHelper_ScalarDeletingDtor(IVoiceStatusHelper *self, int flag
 /* 1A5D70: GunSmoke_f - command gunsmoke */
 void GunSmoke_f(void) { gHUD.m_bGunSmoke = !gHUD.m_bGunSmoke; }
 
-/* the messages of the server.  1A5D80: MsgFunc_Logo */
+/* the messages of the server. */
+/* 1A5D80: MsgFunc_Logo */
 int MsgFunc_Logo(const char *pszName, int iSize, void *pbuf)
 {
     BEGIN_READ(pbuf, iSize);
@@ -253,7 +254,8 @@ int MsgFunc_ReportStats(const char *pszName, int iSize, void *pbuf)
     return 1;
 }
 
-/* the viewport's commands.  1A62F0: OpenCommandMenu_f */
+/* the viewport's commands. */
+/* 1A62F0: OpenCommandMenu_f */
 void OpenCommandMenu_f(void)
 {
     if (gViewPort) CounterStrikeViewport_ShowCommandMenu(gViewPort, gViewPort->m_StandardMenu);
@@ -262,7 +264,7 @@ void OpenCommandMenu_f(void)
 /* 1A6310: CloseCommandMenu_f - the key was tapped: the menu stays */
 void CloseCommandMenu_f(void)
 {
-    if (gViewPort && gViewPort->m_pCurrentCommandMenu && (xreal)gViewPort->m_flMenuOpenTime + 0.3 < gHUD.m_flTime)
+    if (gViewPort && gViewPort->m_iInitialized && (xreal)gViewPort->m_flMenuOpenTime + 0.3 < gHUD.m_flTime)
         CounterStrikeViewport_HideCommandMenu(gViewPort);
 }
 
@@ -449,17 +451,17 @@ void CHud_Construct(CHud *self)
 /* 1A6C80: CHud_Destruct - cleans up memory allocated for sprite rects */
 void CHud_Destruct(CHud *self)
 {
-    void *servers;
+    CHudServers *servers;
     if (self->m_rghSprites) free(self->m_rghSprites);
     if (self->m_rgrcRects) free(self->m_rgrcRects);
     if (self->m_rgszSpriteNames) free(self->m_rgszSpriteNames);
     CHud_FreeHudList(self);
     TimedList_RemoveOld(&g_Shells, 99999);
-    servers = g_serversThinkActive;
+    servers = g_pServers;
     if (servers) {
         CHudServers_Destruct(servers);
         free(servers);
-        g_serversThinkActive = NULL;
+        g_pServers = NULL;
     }
 }
 

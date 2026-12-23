@@ -140,6 +140,13 @@ void *ForceFeedbackPlayer_ScalarDeletingDtor(ForceFeedbackPlayer *self, int flag
     return self;
 }
 
+/* 1A78A0: ForceFeedbackPlayer_Destruct */
+void ForceFeedbackPlayer_Destruct(ForceFeedbackPlayer *self)
+{
+    self->vtbl = ForceFeedbackPlayer_vtbl;
+    ForceFeedbackPlayer_StopAll(self);
+}
+
 /* 1A78B0: ForceFeedbackPlayer_StopAll */
 void ForceFeedbackPlayer_StopAll(ForceFeedbackPlayer *self)
 {

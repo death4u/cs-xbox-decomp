@@ -138,7 +138,7 @@ void XUI_ScoreboardSimulate(void)
 {
     UIDialog *screen;
     wchar16 text[256];
-    ScorePanel_Simulate(*(void **)((char *)gViewPort + 0xA5C));
+    ScorePanel_Update(*(void **)((char *)gViewPort + 0xA5C));
     if (!(g_bIntermissionTimeInit & 1)) {
         g_bIntermissionTimeInit |= 1;
         CStopwatch_Construct(&g_IntermissionTime);
