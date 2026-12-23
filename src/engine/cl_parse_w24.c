@@ -197,3 +197,58 @@ void CL_StartResourceDownloading(int bCustom)
         Sys_FloatTime();
     CL_BatchUploadRequest();
 }
+
+/* 02D960: CL_ParseConsistencyInfo - the resources the server wants checked (indices into the needed list, delta
+ * coded); models in the list get their CRC tracked, the others stop being tracked */
+void CL_ParseConsistencyInfo(void)
+{
+    resource_t *pResource, *pPrev = 0;
+    int index, lastcheck = 0, skip, k;
+    byte nullbuffer[32];
+    consistency_t *pc;
+
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    memset(nullbuffer, 0, sizeof(nullbuffer));
+    pResource = cl_resourcesneeded.pNext;
+    cl_need_force_consistency_response = MSG_ReadBits(1) != 0;
+    if (!cl_need_force_consistency_response)
+        return;
+    while (MSG_ReadBits(1)) {
+        if (MSG_ReadBits(1))
+            index = MSG_ReadBits(5) + lastcheck;
+        else
+            index = MSG_ReadBits(10);
+        skip = index - lastcheck;
+        lastcheck = index;
+        for (; skip > 0; skip--) {
+            if (pResource != pPrev && strstr(pResource->szFileName, "models/"))
+                mod_known_info[MOD_KNOWN_INDEX(Mod_FindName(pResource->szFileName, 0))].shouldCRC = 0;
+            pResource = pResource->pNext;
+        }
+        pPrev = pResource;
+        if (strstr(pResource->szFileName, "models/"))
+            mod_known_info[MOD_KNOWN_INDEX(Mod_FindName(pResource->szFileName, 0))].shouldCRC = 1;
+        if (cl_num_consistency >= 512) {
+            Host_Error("Consistency:  server sent too many filenames\n");
+            return;
+        }
+        pc = &cl_consistency_list[cl_num_consistency++];
+        memset(pc, 0, sizeof(*pc));
+        pc->filename = pResource->szFileName;
+        pc->issound = pResource->type == 0;
+        pc->orig_index = index;
+        pc->value = 0;
+        if (pResource->type == 2) {   /* t_model: the bounds check type is in the munged reserved bytes */
+            for (k = 31; k >= 0; k--)
+                if (nullbuffer[k] != pResource->rguc_reserved[k])
+                    break;
+            if (k >= 0) {
+                COM_UnMunge(pResource->rguc_reserved, 32, cl_servercount);
+                pc->check_type = pResource->rguc_reserved[0];
+            }
+        }
+    }
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+}

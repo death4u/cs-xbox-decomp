@@ -13,6 +13,7 @@ double Sys_FloatTime(void);               /* 0AC240 */
 char *va(const char *fmt, ...);           /* 03F300 */
 void Con_Printf(const char *fmt, ...);    /* 040790 */
 void free(void *p);                       /* 22C609 */
+char *strstr(const char *s, const char *sub);
 void CL_RemoveFromResourceList(resource_t *p); /* 02D500 (esi = p) */
 void CL_AddToResourceList(resource_t *p, resource_t *list); /* 02D490 (eax = p, ecx = list) */
 
@@ -86,4 +87,14 @@ GLOBAL(int, cls_dl_nCurStat);             /* 7855FC */
 extern double realtime;                   /* 6CE040 */
 GLOBAL(int, g_551F9C);                    /* 551F9C */
 void CL_StartResourceDownloading(int bCustom);
+/* CL_ParseConsistencyInfo */
+typedef struct { int shouldCRC, firstCRCDone; unsigned initialCRC; } w24_mod_known_info_t; /* model_w10.h's mod_known_info_t */
+#define W24_SIZEOF_MODEL 0x188
+extern byte mod_known[];                  /* 6E88E0: model_t[] (model_w10.h) */
+extern w24_mod_known_info_t mod_known_info[]; /* 438C38 */
+#define MOD_KNOWN_INDEX(m) (((byte *)(m) - mod_known) / W24_SIZEOF_MODEL)
+int MSG_ReadBits(int numbits);            /* 03E560 (eax = numbits) */
+model_t *Mod_FindName(const char *name, int trackCRC); /* 048E40 (eax = name) */
+void COM_UnMunge(byte *data, int len, int seq); /* 040140 (eax = len) */
+void CL_ParseConsistencyInfo(void);
 #endif

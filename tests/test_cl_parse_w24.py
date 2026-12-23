@@ -76,3 +76,28 @@ def startdl(r, u):
 CASES += [
     dict(orig=0x02D800, new='CL_StartResourceDownloading', args=_fresh(startdl), out=TRACEOUT + [(0x78559C, 0x80, 'bytes'), (0x551F9C, 4, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785590, 4, 'bytes')], n=200),
 ]
+MNAMES = [b'models/a.mdl', b'models/b.mdl', b'sound/x.wav', b'maps/de_dust.bsp', b'xmodels/c.mdl', b'gfx.tga']
+def consinfo(r, u):
+    patch_printf(u, 0x040790, 0x05BD30, 0x0AC090); fld1(u, 0x0AC240)
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0]))); u.mem_write(0x74A058, I(r.randrange(1 << 31)))
+    u.mem_write(0x778A2C, I(r.choice([0, 3, 510, 512]))); u.mem_write(0x749E54, I(7))
+    nm = 3; u.mem_write(0x551984, I(nm))
+    for i in range(nm): u.mem_write(0x6E88E0 + 0x188 * i, MNAMES[i] + b'\0')
+    k = r.randrange(1, 9); nodes = [RES + 0x90 * i for i in range(k)]; ring = [0x749DCC] + nodes
+    u.mem_write(0x749DCC, bytes(0x80))
+    for i, a in enumerate(nodes):
+        u.mem_write(a, (r.choice(MNAMES) + bytes(64))[:63]); u.mem_write(a + 0x40, I(r.choice([0, 2, 2, 4])))
+        u.mem_write(a + 0x5E, bytes(32) if r.random() < 0.4 else bytes(32 - 1) + b'\x01' if r.random() < 0.2 else bytes(r.randrange(256) for _ in range(32)))
+    for i, a in enumerate(ring): u.mem_write(a + 0x80, I(ring[(i + 1) % len(ring)], ring[i - 1]))
+    b = Bits().put(r.choice([0, 1, 1, 1]), 1)
+    last = 0
+    for j in range(r.randrange(0, 6)):
+        b.put(1, 1)
+        if r.random() < 0.6: d = r.randrange(0, 4); b.put(1, 1).put(d, 5)
+        else: b.put(0, 1).put(r.randrange(0, 2 * k + 2), 10)
+    b.put(0, 1)
+    set_msg(u, b.bytes() + bytes(8), bitreading=True)
+    return []
+CASES += [
+    dict(orig=0x02D960, new='CL_ParseConsistencyInfo', args=_fresh(consinfo), out=PRINTOUT + MSGOUT + [(0x749E54, 4, 'bytes'), (0x778A2C, 4, 'bytes'), (0x77322C, 0x2C * 8, 'bytes'), (0x77322C + 0x2C * 509, 0x2C * 3, 'bytes'), (0x438C38, 12 * 8, 'bytes'), (0x6E88E0, 0x188 * 8, 'bytes'), (0x551984, 4, 'bytes'), (RES, 0x90 * 9, 'bytes')], n=400),
+]
