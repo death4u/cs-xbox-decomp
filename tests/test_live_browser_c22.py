@@ -72,7 +72,7 @@ def _hostcmd(e): _cmd(e); options(e, 10); return []
 def _load(e): options(e, 7); e.w(0x552FA9, bytes([1, 2, 3, 0xFF, 5, 6, 7])); e.b(0x552493, 1); return []
 def _reset(e): live(e); e.wu(0x552498, 0); e.w(0x558FA0, b'\1' * 56); return []
 def _register(e): e.stub_addr(0x3C760, 'Cmd_AddCommand', 'v', 'c', [('s', 's'), ('s', 'p')]); return []
-def _construct(e): a = e.alloc(0x2200); e.w(a, b'\xAA' * 0x21F0); quiet(e, 'MatchSession_InitAttributes'); return [a]
+def _construct(e): a = e.alloc(0x2200); e.w(a, b'\xAA' * 0x21F0); quiet(e, 'LiveSession_Construct'); return [a]
 CASES = [case('LiveBrowse_ClearRows', _clear, n=30), case('LiveBrowse_AddRow', _add, n=2), case('LiveQuickMatch_Start', _quick, n=2), case('LiveBrowse_Start', _browse, n=10), case('LiveBrowse_Search', _search, n=30), case('Scr_F4CD0', _frame, n=1200), case('LiveHost_Start', _host, n=60), case('Live_HostMatch', _reg, n=40), case('LiveBrowse_ShowDetails', _details, n=250),
     case('LiveBrowse_Join', _join), case('LiveBrowse_Connect', _connect, n=250), case('LiveFriend_Connect', _friend, n=60), case('Live_JoinFriend', _joinfriend, n=40), case('Live_LeaveForNextMap', _nextmap, n=10), case('Live_ShowAcceptedInvite', _invite, n=60), case('Live_UpdateSlots', _slots2), case('Map_TitleFromIndex', _title, n=40), case('MapTitle_IndexFromName', _index, n=30)] + \
     [case('Cmd_' + n, _cmd, n=20) for n in ('LiveQuickMatch', 'LiveQuickMatchCancel', 'LiveOptiMatch', 'LiveOptiMatchPingSession', 'LiveOptiMatchJoinSession', 'LiveOptiMatchBrowseStop', 'LiveOptiMatchJoinCancel', 'LiveOptiMatchJoinFailed', 'LiveJoinFriendVerify', 'LiveJoinFriendCancel', 'LiveAcceptedGameInviteJoin', 'LiveAcceptedGameInviteDecline')] + \

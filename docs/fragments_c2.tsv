@@ -1,5 +1,5 @@
 address	function	name	reason	evidence
-1000C7	0FFFD0	(no C yet)	middle of a menu function outside the game-DLL range	NOT COVERED: 0FFFD0 runs without a break into 1000C7 (1000C5 mov eax, ebx / 1000C7 mov ecx, edi) and ends with the ret at 1001B7; no call or jump goes to 1000C7. 0FFFD0 is below 0x100000, nobody has decompiled it; it belongs to the next agent of the menu code
+1000C7	0FFFD0	PlayerOptions_Show	second part of the function	0FFFD0 runs without a break into 1000C7 (1000C5 mov eax, ebx / 1000C7 mov ecx, edi) and ends with the ret at 1001B7; no call or jump goes to 1000C7. Decompiled as one function in src/ui/live_players_c2.c; test_live_players_c22.py covers all 0x1E5 bytes
 1086C0	108470	DirtyDisc_ShowScreen	second half	straight-line code (1086BB call 303D20 / 1086C0 push ebx); all instructions run in test_leftovers_c21.py except 108781 and 1087A9 (unsigned -> float correction for a texture size of 2^31, cannot happen); no caller of its own (103449 is the middle of another instruction)
 10B0E5	10B0C0	Panel_internalCursorExited	tail	jle after the test at 10B0E3; run by test_vgui_panel_c21.py except 10B0F8 (index check of the inlined Dar::operator[], cannot fail inside the loop; Dar_get has it)
 1219EA	1219E0	CBasePlayer_RemovePlayerItem	tail	push esi between cmp and je; 62 of 62 instructions run in test_player_inventory_c21.py
