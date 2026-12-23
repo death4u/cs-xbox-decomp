@@ -220,7 +220,7 @@ void XUI_SystemLinkClientEndSession(void)
 /* 0E6FE0: XUI_SetNextMap */
 void XUI_SetNextMap(void)
 {
-    if (Cmd_Argc() == 2) strcpy_(g_szChosenNextMap, Cmd_Argv(1));
+    if (Cmd_Argc() == 2) strcpy_(g_szNextMap, Cmd_Argv(1));
 }
 
 /* the map that is played cannot be chosen */

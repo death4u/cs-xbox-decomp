@@ -470,4 +470,4 @@ PROVIDE(LiveFontPlugin_vtbl = 0x33E868);
 PROVIDE(g_pGammaShader = 0x552050);
 PROVIDE(g_pGammaTable = 0x552054);
 PROVIDE(g_bGammaShader = 0x552058);
-PROVIDE(g_szChosenNextMap = 0x526EC0);
+PROVIDE(g_szNextMap = 0x526EC0);
