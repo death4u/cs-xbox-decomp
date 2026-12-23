@@ -216,3 +216,81 @@ def _cdecal(r, u):
     s = Stubs(u); s.add(0x053A70, ['s0', 's1', 'ebx', 'eax', 's2', 's3'])
     return [DT, r.randrange(-3, 40), r.randrange(0, 600), r.randrange(0, 600), DP, r.randrange(0, 4)]
 CASES += [dict(orig=0x053FE0, new='R_CustomDecalShoot', args=_cdecal, orig_regs={'ebx': 2, 'ecx': 4, 'eax': 5}, out=[logout(2)], n=50)]
+# ---- sky (gl_warp.c)
+SKYQ = ['glDisable', 'glEnable', 'glIsEnabled', 'glColor3f', 'glBegin', 'glTexCoord2f', 'glVertex3fv', 'glEnd']
+VB = SCRATCH + 0x88000
+SKYOUT = [(0x6CE0FC, 4, 'bytes'), (0x6CE100, 0x60, 'bytes')]
+def skyminmax(r, u):
+    wr(u, 0x551DFC, '3f', 0, 0, 0); wr(u, 0x6CE0FC, 'i', r.randrange(100))
+    for k in range(12): wr(u, 0x6CE100 + 4 * k, 'f', r.choice([9999.0, r.uniform(-1, 1)]))
+    for k in range(12): wr(u, 0x6CE140 + 4 * k, 'f', r.choice([-9999.0, r.uniform(-1, 1)]))
+def poly(r, u, n, at=VB):
+    c = [r.uniform(-1, 1) for _ in range(3)]; sc = r.choice([1.0, 100.0, 4000.0])
+    wr(u, at, '%df' % (3 * (n + 1)), *[(c[k % 3] + r.uniform(-0.6, 0.6)) * sc for k in range(3 * (n + 1))])
+def _dsp(r, u):
+    skyminmax(r, u); n = r.randrange(0, 13); poly(r, u, n); return [n, VB]
+CASES += [dict(orig=0x058200, new='DrawSkyPolygon', args=_dsp, orig_regs={'edx': 0, 'eax': 1}, out=SKYOUT, n=N)]
+def _csp(r, u):
+    skyminmax(r, u); n = r.randrange(1, 12); poly(r, u, n); return [n, VB, r.choice([0, 0, 2, 5, 6])]
+CASES += [dict(orig=0x0584A0, new='ClipSkyPolygon', args=_csp, out=SKYOUT + [(VB, 12 * 13, 'bytes')], n=N)]
+def _clr(r, u):
+    u.mem_write(0x6CE100, rnd(r, 0x60)); return []
+CASES += [dict(orig=0x058A40, new='R_ClearSkyBox', args=_clr, out=SKYOUT, n=5)]
+def skyenv(r, u):
+    s = Stubs(u); qgl(s, u, SKYQ, ret={'glIsEnabled': r.choice([0, 1, 0x101])}); s.add(0x046900, ['ecx']); s.add(0x046970, ['esi'])
+    wr(u, 0x6A9538, 'f', r.choice([4096.0, 16000.0, r.uniform(100, 9000)])); wr(u, 0x6E7FD0, '3f', *rv(r, 3000))
+    wr(u, 0x6E8890, '3f', *[r.uniform(-1, 1) for _ in range(3)])
+    wr(u, 0x551994, 'i', r.choice([0, 1])); wr(u, 0x3775E0, '4f', *[r.uniform(0, 2) for _ in range(4)])
+    wr(u, 0x377630, 'i', r.choice([0, 1])); wr(u, 0x378CB0, 'i', r.choice([0, 1])); wr(u, 0x377790, 'i', 0x835E)
+    return s
+def _msv(r, u):
+    skyenv(r, u); return [f2i(r.choice([r.uniform(-1.5, 1.5), -1.0, 1.0, 0.999])), f2i(r.choice([r.uniform(-1.5, 1.5), -1.0, 0.9999])), r.randrange(6)]
+CASES += [dict(orig=0x058B40, new='MakeSkyVec', args=_msv, orig_regs={'ecx': 2}, out=[logout(4)], n=N)]
+def _dsb(r, u):
+    skyenv(r, u); skyminmax(r, u); return []
+CASES += [dict(orig=0x058D10, new='R_DrawSkyBox', args=_dsb, out=[logout(0x60), (0x377630, 4, 'bytes')], n=N)]
+SURFS, POLYS = SCRATCH + 0x89000, SCRATCH + 0x8A000
+def _dsc(r, u):
+    skyenv(r, u); skyminmax(r, u)
+    wr(u, 0x372000, 'f', r.choice([0.0, 0.0, 1.0])); wr(u, 0x638198, 'i', r.choice([0, 1])); wr(u, 0x78578C, 'i', r.choice([0, 1]))
+    ns = r.randrange(0, 3); vp = POLYS + 0x800; o = struct.unpack('<3f', u.mem_read(0x6E7FD0, 12))
+    for i in range(ns):
+        sa = SURFS + 0x60 * i; u.mem_write(sa, rnd(r, 0x5C)); wr(u, sa + 0x28, 'I', SURFS + 0x60 * (i + 1) if i + 1 < ns else 0)
+        np_ = r.randrange(0, 3); wr(u, sa + 0x24, 'I', POLYS + 0x100 * (3 * i) if np_ else 0)
+        for k in range(np_):
+            pa = POLYS + 0x100 * (3 * i + k); n = r.randrange(3, 9)
+            wr(u, pa, 'IIiiI', POLYS + 0x100 * (3 * i + k + 1) if k + 1 < np_ else 0, 0, n, 0, vp)
+            c = [r.uniform(-1, 1) for _ in range(3)]
+            for v in range(n): wr(u, vp + 0x1C * v, '3f', *[o[q] + (c[q] + r.uniform(-0.3, 0.3)) * 3000 for q in range(3)])
+            vp += 0x1C * n
+    return [SURFS if ns else 0]
+CASES += [dict(orig=0x058970, new='R_DrawSkyChain', args=_dsc, orig_regs={'ecx': 0}, out=SKYOUT + [logout(0x60)], n=N)]
+def _rinit(r, u):
+    s = Stubs(u); s.add(0x03C760, ['s0$', 's1']); s.add(0x0422A0, ['s0']); s.add(0x0421F0, ['s0$', 's1'])
+    s.add(0x082EB0, []); s.add(0x04F250, []); s.add(0x04F1C0, [])
+    wr(u, 0x37778C, 'i', r.choice([0, 1])); wr(u, 0x3775DC, 'i', 7); wr(u, 0x377788, 'i', r.randrange(1000))
+    return []
+CASES += [dict(orig=0x04F640, new='R_Init', args=_rinit, out=[logout(0x60), (0x3775DC, 4, 'bytes'), (0x377788, 4, 'bytes'), (0x6E8780, 4, 'bytes')], n=10)]
+WM, LEAFS, TEXP, TEXS = SCRATCH + 0x8B000, SCRATCH + 0x8B400, SCRATCH + 0x8C000, SCRATCH + 0x8C400
+TNAMES = [b'sky', b'skybox', b'window02_1', b'window02_10', b'sk', b'{blue', b'SKY', b'window02_']
+def _newmap(r, u):
+    u.mem_write(0x6E7BA0, rnd(r, 1024)); u.mem_write(0x6E8020, rnd(r, 0x74C))
+    u.mem_write(WM, rnd(r, 0x190)); wr(u, 0x778A68, 'I', WM)
+    nl = r.randrange(0, 10); wr(u, WM + 0x88, 'iI', nl, LEAFS); u.mem_write(LEAFS, rnd(r, 0x3C * 10))
+    nt = r.randrange(0, 8); wr(u, WM + 0x170, 'iI', nt, TEXP)
+    for i in range(8):
+        wr(u, TEXP + 4 * i, 'I', r.choice([TEXS + 0x50 * i, TEXS + 0x50 * i, 0])); u.mem_write(TEXS + 0x50 * i, rnd(r, 0x48)); u.mem_write(TEXS + 0x50 * i, r.choice(TNAMES) + b'\0')
+    wr(u, 0x6E7FEC, 'I', 5); wr(u, 0x551890, 'I', CLENTS); u.mem_write(CLENTS, rnd(r, 0x74C)); wr(u, 0x3774D0, 'f', r.uniform(0, 5))
+    s = Stubs(u)
+    for a in (0x0830F0, 0x053020, 0x0B6770, 0x0529C0, 0x057E50, 0x0486F0): s.add(a, [])
+    return []
+CASES += [dict(orig=0x04F8D0, new='R_NewMap', args=_newmap, out=[(0x6E7BA0, 1024, 'bytes'), (0x6E8020, 0x74C, 'bytes'), (LEAFS, 0x3C * 10, 'bytes'), (TEXS, 0x50 * 8, 'bytes'), (0x6E77E4, 4, 'bytes'), (0x6E877C, 4, 'bytes'), (0x6E7FEC, 4, 'bytes'), (CLENTS, 0x74C, 'bytes'), logout(8)], n=N)]
+from w4util import patch_heap
+SMOD, HB = SCRATCH + 0x8D000, SCRATCH + 0x8D400
+def _sprb(r, u):
+    patch_heap(u); u.mem_write(SMOD, rnd(r, 0x190)); u.mem_write(SMOD, r.choice([b'sprites/fire.spr', b'x' * 63, b'a'])[:63] + b'\0')
+    u.mem_write(HB, rnd(r, 0x200)); wr(u, 0x3729B4, 'i', r.randrange(4))
+    s = Stubs(u); s.add(0x0C8EE0, ['eax'], eax=HB); s.add(0x0C86F0, ['esi', 'edi', 'esi*0x2C'])
+    s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'], eax=r.randrange(5000)); qgl(s, u, ['glTexParameterf'])
+    return [SMOD, 0x12340000, r.randrange(0, 4), r.randrange(0, 4)]
+CASES += [dict(orig=0x04E5D0, new='Mod_BuildSpriteFromFrames', args=_sprb, out=[(SMOD, 0x190, 'bytes'), (HB, 0x200, 'bytes'), logout(0x40)], n=N)]

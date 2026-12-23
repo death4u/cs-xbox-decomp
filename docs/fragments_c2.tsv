@@ -122,3 +122,5 @@ address	function	name	reason	evidence
 018F80	018F80	FUN_00018f80	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (90 bytes); called from 018E20; no decompiled code or header refers to it
 018FE0	018FE0	FUN_00018fe0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (116 bytes); called from 018F20; no decompiled code or header refers to it
 019060	019060	FUN_00019060	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (131 bytes); called from 018F80; no decompiled code or header refers to it
+08FDF1	08FDA0	R_StudioDynamicLightEngine	tail	08FDB6 jp 0x8fdf1 jumps past the r_fullbright early return into 08FDF1 (push ebx); one function ending at the ret at 0907B9; decompiled whole in src/engine/r_dlight_w52.c, test_r_studio_w52.py runs both parts (r_fullbright 0 / 1)
+0645C6	0645A0	Host_Startdemos_f	second part of the function	0645A8 jne 0x645c6 (cls.state != ca_dedicated) jumps into 0645C6 (push ebx), which runs to the ret of Host_Startdemos_f; no call goes to 0645C6. Decompiled whole in src/engine/host_cmd_w26.c; test_host_cmd_w26.py sets cls.state 0 / 1 / 5 so both parts run

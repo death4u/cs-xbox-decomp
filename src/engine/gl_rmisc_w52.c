@@ -1,4 +1,7 @@
 /* gl_rmisc_w52.c - gl_rmisc.c / gl_rmain.c leftovers (agent w52) */
+#define W52_DEFINES_R_TimeRefresh_f
+#define W52_DEFINES_R_InitParticleTexture
+#define W52_DEFINES_R_InitEmptyTexture
 #include "r_w52.h"
 
 /* 04F1C0: R_InitEmptyTexture: r_notexture_mip's GL texture "**empty**" from its own data, with a black palette whose

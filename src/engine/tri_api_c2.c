@@ -172,17 +172,17 @@ void tri_LightAtPoint(float *pos, float *value)
 
 GLOBAL(const DWORD *, g_vsDeclarations[2]); GLOBAL(const DWORD *, g_vsFunctions[2]);   /* 3791A4, 37919C */
 GLOBAL(const D3DPIXELSHADERDEF *, g_psDefinitions[3]);     /* 3791AC */
-GLOBAL(int, xgl_vertexShaders[2]); GLOBAL(int, xgl_vertexShader);     /* 4DF16C, 4DF174: handles; 3: none selected (1: the first) */
+GLOBAL(int, xgl_vertexShaders[2]); GLOBAL(int, water_vertexShaderSet);     /* 4DF16C, 4DF174 (w50 names the selection water_vertexShaderSet; the name xgl_pixelShader is the GL layer's 49EE0C): handles; 3: none selected (1: the first) */
 typedef struct { D3DPixelShader shader; D3DPIXELSHADERDEF def; } ownpixelshader_t;
-GLOBAL(ownpixelshader_t *, xgl_pixelShaders[3]); GLOBAL(int, xgl_pixelShader);     /* 4DF178, 4DF184: 4: none selected */
+GLOBAL(ownpixelshader_t *, xgl_pixelShaders[3]); GLOBAL(int, water_pixelShaderSet);     /* 4DF178, 4DF184: 4: none selected */
 /* 093F70: GL_CreateShaders: the shaders of the OpenGL emulation */
 void GL_CreateShaders(void)
 {
     int i;
-    xgl_vertexShader = 3;
+    water_vertexShaderSet = 3;
     for (i = 0; i < 2; i++)
         if (D3DDevice_CreateVertexShader(g_vsDeclarations[i], g_vsFunctions[i], &xgl_vertexShaders[i], 0) < 0) Sys_Error("Create vertex shader failed\n");
-    xgl_pixelShader = 4;
+    water_pixelShaderSet = 4;
     for (i = 0; i < 3; i++) {                /* D3DDevice_CreatePixelShader */
         ownpixelshader_t *own = XMemAlloc(sizeof(*own), XALLOC_D3D);
         if (!own) continue;

@@ -412,3 +412,19 @@ XGL_InitQGL; logging is a debugging aid).
 R_StudioDrawPlayerEngine, R_StudioProcessGait, R_StudioEstimateGait, R_StudioDynamicLightEngine: no qgl / D3D.
 R_StudioDynamicLightEngine samples the world light with R_LightVec 04BE50 (four extra samples 16 units around for the light
 direction) and SurfaceAtPoint 0770C0 (sky test along sv_skyvec); it writes the entity's cvFloorColor.
+
+Agent w52, second round (sky box src/engine/gl_sky_w52.c; R_Init / R_NewMap src/engine/gl_rinit_w52.c; the map-image sprite
+src/engine/gl_sprbuild_w52.c):
+
+| entry point | qgl pointer | used by / for |
+|---|---|---|
+| glDisable / glEnable / glIsEnabled | 6A862C / 6A89E8 / 6A8DC8 | R_DrawSkyBox: GL_TEXTURE_2D off with multitexture (GL_DisableMultitexture: GL_SelectTexture 046970 (gl_texture0)); GL_FOG off while drawing the box unless bFogSkybox (378CB0), back on after |
+| glColor3f | 6A8A84 | R_DrawSkyBox: the screen filter colour * brightness (filterMode 551994), else white |
+| glBegin / glTexCoord2f / glVertex3fv / glEnd | 6A8C6C / 6A8870 / 6A86C4 / 6A8990 | R_DrawSkyBox: one GL_QUADS quad per visible side (MakeSkyVec: corners r_farclip / sqrt 3 from the view, s t clamped half a texel inside 256) |
+| GL_Bind | 046900 | R_DrawSkyBox: skytexnums[skytexorder[i]] |
+| glTexParameterf | 6A8F30 | Mod_BuildSpriteFromFrames: WRAP_S / WRAP_T GL_CLAMP for every 128 x 128 frame texture |
+
+Not D3D: ClipSkyPolygon / DrawSkyPolygon only compute each side's s / t extent (skymins / skymaxs 6CE100 / 6CE140) on the CPU;
+R_DrawSkyChain skips everything with dev_overview where cheats are off and not spectating.  R_Init registers the renderer
+cvars and commands (timerefresh, envmap 04F330, pointfile 083220, gl_dump 04F060: the last three are not in the function list
+and are not decompiled) and makes the particle (04F250) and "**empty**" (04F1C0) textures.
