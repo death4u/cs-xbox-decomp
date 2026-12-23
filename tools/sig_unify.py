@@ -3,7 +3,7 @@
 (outside all ranges: the first file).  Pure renames are applied to the whole tree; type differences take the owner's line;
 a different argument order is only reported (calls must be changed by hand)."""
 import glob, re, collections, subprocess
-OWN = [(0x100000, 0x126000, "1"), (0x126000, 0x13A800, "2"), (0x13A800, 0x160000, "3"), (0x163300, 0x168000, "2"), (0x16A400, 0x172000, "2"), (0x18C000, 0x1A0000, "3"), (0x160000, 0x18C000, "4")]
+OWN = [(0x193C30, 0x1970D0, "2"), (0x1970D0, 0x19A560, "3"), (0x19A560, 0x19DE80, "4"), (0x19DE80, 0x1A0000, "1"), (0x100000, 0x126000, "1"), (0x126000, 0x13A800, "2"), (0x13A800, 0x160000, "3"), (0x163300, 0x168000, "2"), (0x16A400, 0x172000, "2"), (0x18C000, 0x193C30, "3"), (0x160000, 0x18C000, "4")]
 files = sorted(glob.glob('src/test/sigs_c2*.txt')); A = collections.defaultdict(dict); used = collections.defaultdict(set)
 for f in files:
     for l in open(f):
