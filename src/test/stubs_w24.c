@@ -22,3 +22,13 @@ int w24_bounds_c(const char *name, int ret, unsigned char *mins, unsigned char *
     return 1;
 }
 #endif
+#ifdef DECOMP_TEST
+/* Netchan_CreateFragments_ (06A910, cdecl chan, msg): the message's name, size and bytes */
+typedef struct { const char *name; int flags; unsigned char *data; int maxsize, cursize; } w24_sb_t;
+void w24_frag(void *chan, w24_sb_t *msg)
+{
+    w5_printf_log("F%x,%s,%x,%d,%d:", (unsigned)chan, msg->name, msg->flags, msg->maxsize, msg->cursize);
+    for (int i = 0; i < msg->cursize && i < 200; i++) w5_printf_log("%x.", msg->data[i]);
+    w5_printf_log("|");
+}
+#endif

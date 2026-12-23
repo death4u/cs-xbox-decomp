@@ -96,3 +96,78 @@ void CL_RegisterResources(sizebuf_t *msg)
     if (fs_startup_timings.value != 0.0f)
         Sys_FloatTime();
 }
+
+/* 02D580: CL_BatchUploadRequest - asks the server for every missing resource it may send (files by CL_CheckFile,
+ * custom decals by their MD5), moves the rest to the on-hand list, and registers the resources if nothing is asked */
+void CL_BatchUploadRequest(void)
+{
+    resource_t *p, *n;
+    sizebuf_t msg;
+    char szMD5[256];
+    byte data[65536];
+
+    memset(&msg, 0, sizeof(msg));
+    msg.buffername = "Client to Server Resource Batch";
+    msg.data = data;
+    msg.maxsize = sizeof(data);
+    msg.cursize = 0;
+    for (p = cl_resourcesneeded.pNext; p && p != &cl_resourcesneeded; p = n) {
+        n = p->pNext;
+        if (p->ucFlags & RES_WASMISSING) {
+            if (cls_state != ca_active || cl_download_ingame.value != 0.0f) {
+                switch (p->type) {
+                case 0:   /* t_sound */
+                    if (p->szFileName[0] == '*' || CL_CheckFile(&msg, va("sound/%s", p->szFileName)))
+                        CL_MoveToOnHandList(p);
+                    break;
+                case 1:   /* t_skin */
+                    CL_MoveToOnHandList(p);
+                    break;
+                case 2:   /* t_model */
+                    if (p->szFileName[0] == '*' || CL_CheckFile(&msg, p->szFileName))
+                        CL_MoveToOnHandList(p);
+                    break;
+                case 3:   /* t_decal: a player's logo, from custom.hpk or the server */
+                    if (HPAK_GetDataPointer("custom.hpk", p, 0, 0))
+                        CL_MoveToOnHandList(p);
+                    else if (!(p->ucFlags & RES_REQUESTED)) {
+                        Q_snprintf(szMD5, sizeof(szMD5), "!MD5%s", COM_BinPrintf(p->rgucMD5_hash, 16));
+                        *(byte *)SZ_GetSpace(&msg, 1) = clc_stringcmd;
+                        MSG_WriteString(&msg, va("dlfile %s", szMD5));
+                        p->ucFlags |= RES_REQUESTED;
+                    }
+                    break;
+                case 4:   /* t_generic */
+                    if (!CL_IsSafeFileToDownload(p->szFileName)) {
+                        CL_RemoveFromResourceList(p);
+                        Con_Printf("Invalid file type...skipping download of %s\n", p->szFileName);
+                        free(p);
+                        break;
+                    }
+                    /* fall through */
+                case 5:   /* t_eventscript */
+                    if (CL_CheckFile(&msg, p->szFileName))
+                        CL_MoveToOnHandList(p);
+                    break;
+                }
+                continue;
+            }
+            Con_Printf("Skipping in game download of %s\n", p->szFileName);
+        }
+        CL_RemoveFromResourceList(p);
+        CL_AddToResourceList(p, &cl_resourcesonhand);
+    }
+    if (cls_state == 1)
+        return;
+    if (!msg.cursize && CL_PrecacheResources())
+        CL_RegisterResources(&msg);
+    if (cls_td_unk[0])
+        return;
+    /* Netchan_CreateFragments(false, &cls.netchan, &msg), inlined */
+    if (cls_netchan_message.cursize > 0) {
+        Netchan_CreateFragments_(cls_netchan, &cls_netchan_message);
+        cls_netchan_message.cursize = 0;
+    }
+    Netchan_CreateFragments_(cls_netchan, &msg);
+    Netchan_FragSend(cls_netchan);
+}

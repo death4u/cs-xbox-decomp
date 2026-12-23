@@ -13,3 +13,7 @@ w24o_Unk_0C3B10 = 0x0C3B10;
 w24o_Unk_04F8D0 = 0x04F8D0;
 w24o_Unk_033A50 = 0x033A50;
 cl_551D9C = 0x551D9C;
+w24o_HPAK_GetDataPointer = 0x0590B0;
+w24o_Netchan_CreateFragments_ = 0x06A910;
+w24o_Con_Printf = 0x040790;
+w24o_free = 0x22C609;

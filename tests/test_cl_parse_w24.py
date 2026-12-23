@@ -42,3 +42,26 @@ def regres(r, u):
 CASES += [
     dict(orig=0x02D350, new='CL_RegisterResources', args=_fresh(regres), orig_regs={'eax': 0}, out=PRINTOUT + SBOUT + TRACEOUT + [(0x785610, 4, 'bytes'), (0x778A68, 4, 'bytes'), (SCRATCH + 0x170C, 4, 'bytes'), (0x551D9C, 4, 'bytes')], n=300),
 ]
+RES = SCRATCH + 0x2000
+RNAMES = [b'maps/de_dust.bsp', b'*1', b'../evil.cfg', b'sound/a.wav', b'models/x.mdl', b'x.dll', b'abc.txt', b'gfx/m.tga', b'']
+def batch(r, u):
+    clear_trace(u); patch_printf(u); patch_heap(u)
+    ret_imm(u, 0x03F500, r.choice([-1, -1, 0, 100]))
+    w18util.stub(u, 0x0590B0, 1, logs=('z0',), rets=[r.choice([0, 1]) for _ in range(8)])
+    stubc(u, 0x0282E0, 'CL_PrecacheResources', 2, rets=(r.choice([0, 1, 1]),))
+    stubc(u, 0x02D350, 'CL_RegisterResources', 3)
+    stub(u, 0x06A910, 'w24_frag'); patch_reglog(u, 0x06A880, 0, 'eax')
+    u.mem_write(0x7812E0, I(r.choice([5, 5, 3, 1]))); u.mem_write(0x371B10, F(r.choice([0.0, 1.0, 1.0]))); u.mem_write(0x371B4C, F(r.choice([0.0, 1.0])))
+    u.mem_write(0x785788, I(r.choice([0, 0, 1]))); u.mem_write(0x785458, I(0))
+    u.mem_write(0x781344, I(0x1234, 0, SCRATCH + 0x200, 0x40, r.choice([0, 0, 3]))); u.mem_write(SCRATCH + 0x200, b'abcdef')
+    for head, base, k in ((0x749D44, RES + 0x1000, r.randrange(0, 3)), (0x749DCC, RES, r.randrange(0, 9))):
+        nodes = [base + 0x90 * i for i in range(k)]; ring = [head] + nodes
+        for i, a in enumerate(nodes):
+            u.mem_write(a, (r.choice(RNAMES) + bytes(64))[:63]); u.mem_write(a + 0x40, I(r.randrange(7)))
+            u.mem_write(a + 0x4C, bytes([r.choice([2, 2, 2, 0, 10, 6])]) + bytes(r.randrange(256) for _ in range(16)))
+        for i, a in enumerate(ring): u.mem_write(a + 0x80, I(ring[(i + 1) % len(ring)], ring[i - 1]))
+    if r.random() < 0.1: u.mem_write(0x749DCC + 0x80, I(0))
+    return []
+CASES += [
+    dict(orig=0x02D580, new='CL_BatchUploadRequest', args=_fresh(batch), out=PRINTOUT + TRACEOUT + [(RES, 0x1400, 'bytes'), (0x749D44, 0x110, 'bytes'), (0x781344, 0x14, 'bytes')] + HEAPOUT, n=400),
+]

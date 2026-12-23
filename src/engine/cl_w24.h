@@ -11,6 +11,10 @@ int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
 void Sys_Error(const char *fmt, ...);     /* 0AC090 */
 double Sys_FloatTime(void);               /* 0AC240 */
 char *va(const char *fmt, ...);           /* 03F300 */
+void Con_Printf(const char *fmt, ...);    /* 040790 */
+void free(void *p);                       /* 22C609 */
+void CL_RemoveFromResourceList(resource_t *p); /* 02D500 (esi = p) */
+void CL_AddToResourceList(resource_t *p, resource_t *list); /* 02D490 (eax = p, ecx = list) */
 
 /* bit writing state (hlsdk bf_write, 4319C0; w14.h names the bytes bfwrite) */
 typedef struct {
@@ -64,4 +68,10 @@ GLOBAL(model_t *, cl_worldmodel);         /* 778A68 */
 void COM_Munge(byte *data, int len, int seq); /* 040240 (eax = len) */
 void MSG_WriteString(sizebuf_t *sb, const char *s); /* 03E030 (ecx = sb, esi = s) */
 void CL_RegisterResources(sizebuf_t *msg);
+/* CL_BatchUploadRequest */
+#define RES_REQUESTED 8
+int HPAK_GetDataPointer(const char *pakname, resource_t *p, byte **pbuffer, int *bufsize); /* 0590B0 */
+char *COM_BinPrintf(const byte *buf, int len); /* 03DEE0 (ebx = len) */
+void Netchan_CreateFragments_(void *chan, sizebuf_t *msg); /* 06A910 (Netchan_CreateFragments without its server flag) */
+void CL_BatchUploadRequest(void);
 #endif
