@@ -1450,3 +1450,74 @@
 03E030 MSG_WriteString v c ecx:p:sb esi:s:s
 03EF80 eng_COM_Parse p c eax:p:data
 041220 MD5Update v c s:p:ctx eax:p:data s:i:len
+0B3540 EngineSurface_Destruct v c eax:p:self
+0B3560 EngineSurface_DeletingDestruct p r ecx:p:self s:i:flags
+0B4740 EngineSurface_Construct p c eax:p:self
+0B3590 EngineSurface_drawSetColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B35B0 EngineSurface_drawSetTextColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B35E0 EngineSurface_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+0B3600 EngineSurface_drawGetTextPos v r ecx:p:self s:o:x s:o:y
+0B3620 EngineSurface_createNewTextureID i r ecx:p:self
+0B3630 staticGetTextureById p c esi:i:id
+0B3660 ScissorRect_TexturedRect b c eax:i:x0 ecx:i:y0 s:i:x1 s:i:y1 s:f:s0 s:f:t0 s:f:s1 s:f:t1 esi:p:outRect edi:p:outTexCoords
+0B3780 ScissorRect b c ecx:i:x0 edx:i:y0 esi:i:x1 s:i:y1 eax:p:outRect
+0B37E0 EngineSurface_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B38C0 EngineSurface_drawPolyLine v r ecx:p:self s:p:points s:i:count
+0B39B0 EngineSurface_drawLine v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B3A80 EngineSurface_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B3B20 EngineSurface_drawPrintChar v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall s:f:s0 s:f:t0 s:f:s1 s:f:t1
+0B3C50 EngineSurface_drawSetTextureRGBA v r ecx:p:self s:i:id s:p:rgba s:i:wide s:i:tall s:i:hardwareFilter
+0B3EA0 EngineSurface_drawSetTexture v r ecx:p:self s:i:id
+0B3F00 EngineSurface_drawFlushText v r ecx:p:self
+0B3FA0 EngineSurface_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B40F0 EngineSurface_pushMakeCurrent v r ecx:p:self s:p:insets s:p:absExtents s:p:clipRect s:b:translateToScreenSpace
+0B4220 EngineSurface_popMakeCurrent v r ecx:p:self
+0B4260 EngineSurface_drawSetTextureFile v r ecx:p:self s:i:id s:s:filename s:i:hardwareFilter s:b:forceReload
+0B4470 EngineSurface_drawUpdateRegionTextureRGBA v r ecx:p:self s:i:id s:i:x s:i:y s:p:rgba s:i:wide s:i:tall
+0B44B0 EngineSurface_drawGetTextureSize v r ecx:p:self s:i:id s:o:wide s:o:tall
+0B4510 EngineSurface_isTextureIDValid i r ecx:p:self s:i:id
+201849 IntersectRect_xb i r s:p:dest s:p:a s:p:b
+20195F GlobalAlloc_xb p r s:i:flags s:i:size
+201952 GlobalLock_xb p r s:p:handle
+201959 GlobalUnlock_xb i r s:p:handle
+201934 GlobalFree_xb p r s:p:handle
+057810 LoadTGA i c ecx:s:filename s:p:buffer s:i:bufferSize s:p:width s:p:height
+0B4750 EngineSurfaceWrap_Construct p r s:p:self s:p:embeddedPanel s:p:engineSurface
+0B4A10 EngineSurfaceWrap_Destruct v c esi:p:self
+0B4A40 EngineSurfaceWrap_setCursor v r ecx:p:self s:p:cursor
+0B4AC0 EngineSurfaceWrap_drawSetTextFont v r ecx:p:self s:p:font
+0B4E20 EngineSurfaceWrap_drawPrintText v r ecx:p:self s:p:text s:i:textLen
+0B4F60 EngineSurfaceWrap_lockCursor v r ecx:p:self
+0B4F70 EngineSurfaceWrap_unlockCursor v r ecx:p:self
+0B4F80 EngineSurfaceWrap_isWithin b r ecx:p:self s:i:x s:i:y
+0B4F90 EngineSurfaceWrap_pushMakeCurrent v r ecx:p:self s:p:panel s:b:useInsets
+0B5030 EngineSurfaceWrap_popMakeCurrent v r ecx:p:self s:p:panel
+0B5040 EngineSurfaceWrap_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5050 EngineSurfaceWrap_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5060 EngineSurfaceWrap_drawPolyLine v r ecx:p:self s:p:points s:i:count
+0B5070 EngineSurfaceWrap_drawLine v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B5080 EngineSurfaceWrap_drawSetTextureRGBA v r ecx:p:self s:i:id s:p:rgba s:i:wide s:i:tall
+0B50B0 EngineSurfaceWrap_drawSetTexture v r ecx:p:self s:i:id
+0B50C0 EngineSurfaceWrap_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+0B50D0 EngineSurfaceWrap_createNewTextureID i r ecx:p:self
+0B50E0 EngineSurfaceWrap_drawSetColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B50F0 EngineSurfaceWrap_drawSetTextColor v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+0B5100 EngineSurfaceWrap_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+0B5110 EngineSurfaceWrap_drawGetTextPos v r ecx:p:self s:o:x s:o:y
+0B5120 EngineSurfaceWrap_drawPrintChar v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall s:f:s0 s:f:t0 s:f:s1 s:f:t1
+0B5200 Dar_appendElement v r eax:p:self s:p:elem
+0B5340 VGui_Shutdown v c
+0B53A0 VGui_LoadBMP i c s:p:file s:p:rgba ebx:p:wide s:p:tall
+0B54B0 VGui_Startup v c
+0B55D0 VGui_GetPanel p c
+0B55E0 VGui_Paint v c s:i:paintAll
+065B10 Sys_CreateInterface p c s:s:name s:p:returnCode
+041F20 Cvar_FindVar p c s:s:name
+0422A0 Cvar_RegisterVariable v c s:p:var
+0B5E90 V_RenderView v c
+055850 SCR_CalcRefdef v c
+058F70 GL_Set2D v c
+040B20 Con_DrawConsole v c
+047940 SCR_DrawPause v c
+065130 SCR_DrawCrosshair v c
+0C2160 R_DrawPostEffects v c

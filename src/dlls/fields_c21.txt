@@ -774,8 +774,7 @@ virtual Font 1 v getCharRGBA i i i i i p
 virtual Font 2 v getCharABCwide i o o o
 virtual Font 3 v getTextSize s o o
 virtual Font 4 i getTall
-virtual Font 5 i getWide
-virtual Font 6 i getId
+virtual Font 5 i getId
 virtual Scheme 0 v setColor i i i i i
 virtual Scheme 1 v getColor i o o o o
 virtual Scheme 2 v setFont i p
