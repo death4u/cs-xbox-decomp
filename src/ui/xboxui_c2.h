@@ -109,12 +109,17 @@ typedef struct {
     WString text;
 } UIStatusBox;
 typedef struct {
-    char m_x0[0x50];
-    unsigned count;
+    int align;
+    UIRect rect;                                /* 04 */
+    float selectFG[4], nonSelectFG[4];          /* 14 */
+    int rowSpacing;                             /* 34 */
+    float textScale;
+    UIImageBox highlightImage;                  /* 3C: relative to the row */
+    unsigned count;                             /* 50 */
     wchar16 names[50][16];
-    unsigned selection, current;                /* current: the profile in use */
-    int m_x69C;
-    wchar16 selectedName[16];
+    unsigned selection, current;                /* 694; current: the profile in use */
+    unsigned firstVisible;
+    wchar16 selectedName[16];                   /* 6A0: the start of a UIProfile, which is read when it gets selected */
     char m_x6C0[0x7F4 - 0x6C0];
     int repeatTime;
     byte wasUp, wasDown;

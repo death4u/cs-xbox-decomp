@@ -663,7 +663,6 @@
 1DC0C0 Materials_LoadMap v c
 1DBDB0 Mat_Reload_f v c
 # --- environment.cpp (src/cl_dll/environment_c2.c)
-1BA790 VectorAngles v c ecx:v:forward edx:o:angles
 1CC8B0 CBaseParticle_Think v r ecx:p:self s:f:time
 1CC8D0 CBaseParticle_Draw v c ecx:p:self
 1CC8E0 CBaseParticle_Animate v r ecx:p:self s:f:time
@@ -1055,7 +1054,7 @@
 0C8F30 Hunk_HighAlloc p c eax:i:size
 0C8FA0 Hunk_TempAlloc p c s:i:size
 0C8FF0 Cache_Flush_f v c
-0C9130 Cache_Alloc v c ebx:p:user eax:i:size
+0C9130 Cache_Alloc p c ebx:p:user eax:i:size
 0C9170 Mem_ZeroMalloc p c eax:i:size
 0C91A0 Mem_Calloc p c s:i:count s:i:size
 # xbox_util_c2.c
@@ -1163,7 +1162,7 @@
 0C78A0 CXBPackedResource_Destroy v c esi:p:self
 072490 GL_AttachXboxTexture v c eax:p:resource s:p:tag
 072560 GL_DetachXboxTexture v c s:s:name
-0B1390 X_GpuMemAlloc v c s:p:memory s:s:file edx:i:line ecx:i:category ebx:i:size
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
 0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
 0C4AC0 ExportPrecacheList_Construct p r s:p:self
 0C51B0 ExportPrecacheList_Destruct v r s:p:self
@@ -1177,3 +1176,75 @@
 0C2690 GetDispatch p c s:s:name
 0C2980 ExportTable_Insert p r eax:p:self ebx:p:value s:p:result
 22C31D atexit i c s:o:function
+# xboxui_frame_c2.c
+0C9A90 UI_Floor f c s:f:x
+0C9B80 UI_UpdateClock v c
+0725E0 GL_LoadXboxTexture i c s:s:name s:i:a s:i:textureType s:i:texnum s:i:xprnum
+0C9E00 UIDelayedCommand_Construct p c ebx:p:self eax:s:command
+0CD760 UI_RunDelayedCommand v c
+0CA150 UI_LeaveMenus v c
+0CA3D0 UI_CheckTutorial v c
+0CA550 UI_PopScreen p c
+0CA5E0 UI_PopScreen_ p c
+0CA5F0 UI_ScaleToScreen v c eax:p:result ecx:p:point
+0CAB40 UI_OpenTeamMenu v c
+0CABB0 UI_CommandOfPiece v c
+0CAC40 UI_CommandOfNoPiece v c
+0CAC90 UI_HighlightPiece v c
+0CAF60 UI_BuyPrimaryAmmo v c
+0CAFA0 UI_BuySecondaryAmmo v c
+0CAFE0 UI_GetButtonLetter b c eax:i:button
+0CB0C0 UI_PassCodeEntered v c
+0CB130 UI_AddPassCodeButton v c ecx:i:button
+0CC350 UI_CanBuyAmmo b c esi:i:slot
+0CC440 UIPiece_IsGreyedOut b c esi:p:piece
+0CFB20 UIDialog_ResetProfileList v c edi:p:self
+107760 SoundSystem_Pause v r edi:p:self s:i:categories
+107860 SoundSystem_Resume v r ebx:p:self s:i:categories
+# xboxui_drawscreen_c2.c
+0CB840 UI_GetPieRect v c s:p:left s:p:top s:p:right s:p:bottom
+0CB910 UI_DrawPieSlice v c edi:p:size esi:p:center s:i:index s:b:picked
+0CC0A0 UIDialog_DrawPie v c s:p:self
+0CC4D0 UIDialog_DrawPiece v c ecx:p:self eax:i:index s:b:picked
+0CC580 UIDialog_DrawPieces v c edi:p:self
+0CC5D0 UIText_Draw v c eax:p:self
+0CC690 UIDialog_DrawHighlightTexts v c ecx:p:self eax:i:piece
+0CC700 UIDialog_DrawAimRate v c eax:p:self
+0CC790 UIDialog_DrawBackgroundImage v c ecx:p:self eax:i:index
+0CC7E0 UIDialog_DrawBackgroundImageGrey v c ecx:p:self eax:i:index
+0CC850 UIDialog_DrawBackgroundImages v c s:p:self
+0CC980 UIDialog_DrawBackgroundTexts v c ebx:p:self
+0CC9F0 UIDialog_Draw v c eax:p:self
+0CCA80 UITable_DrawCell v c esi:p:self ecx:p:cell s:p:row s:v:rect s:b:selected
+0CCD20 UITable_DrawRow v c s:p:dialog s:p:self s:p:row s:f:x s:f:y s:b:selected
+0CD030 UITable_Draw v c s:p:dialog s:p:self s:b:active
+0CD230 UIDialog_DrawTables v c edi:p:self
+0CD370 UI_DrawActiveScreen v c
+0CD470 UI_MoveStick v c
+0CD680 UI_CheckSelect v c
+0CD7D0 UI_RunFrame v c
+0CE030 UIDialog_DrawStatusBox v c s:p:self
+0CFB90 UIDialog_DrawProfileList v c s:p:self
+# xboxui_reader_c2.c, xboxui_profiles_c2.c
+0CDE70 UIStatusBox_Construct p c eax:p:self
+0CE150 UIProfileList_Construct p c edi:p:self
+0CE270 UIProfileList_FindUsable v c eax:p:self
+0CE370 UIProfileList_ReadNames v c eax:p:self ebx:p:dialog
+0CE400 WString_FromWide p c esi:p:self s:p:text
+0CE4C0 WStringList_Construct p r s:p:self ecx:p:title
+0CE520 WStringList_Format p r s:p:self s:p:result
+0CE6A0 UI_GetOnOffText p c s:b:choice
+0CE7A0 UI_GetAutoText p c s:b:choice
+0CE930 UI_GetLevelText p c s:b:choice
+0CEAE0 UI_GetDigitText p c s:b:digit
+0CEDB0 UI_GetVolumeText p c ebx:b:volume
+0CEE90 UI_GetOrderText p c s:b:choice
+0CEF90 UI_GetSoundtrackText p c ecx:p:result s:b:track
+0CF0A0 UI_GetAppearText p c s:b:choice
+0CF1A0 UI_GetHandsText p c s:b:choice
+0CF310 UIProfileList_ShowSelected v r edi:p:self s:p:dialog
+0CF7C0 WStringList_Destruct v c esi:p:self
+0CF820 UIProfileList_Select v r eax:p:self s:p:dialog s:p:name
+22D313 swprintf_xb i c s:o:to s:p:format ...
+0C8EE0 Hunk_Alloc p c eax:i:size
+0C8E90 Z_Malloc p c eax:i:size

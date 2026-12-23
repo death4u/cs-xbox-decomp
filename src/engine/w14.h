@@ -165,8 +165,8 @@ GLOBAL(byte, g_DeltaEntityState[]);  /* 3726E8 */
 GLOBAL(byte, g_DeltaEvent[]);        /* 372200 */
 typedef struct { char name[16]; unsigned int width, height; int pad[7]; unsigned int offsets[4]; int pad2; } w14_texture_t;
 GLOBAL(w14_texture_t *, r_notexture_mip);  /* 6E7FC0 */
-GLOBAL(int, g_5E13A0[14]);
-GLOBAL(int, g_5E13E0[0x700]);
+GLOBAL(int, auth_client[14]);
+GLOBAL(int, auth_clients[0x700]);
 /* net_ws.c (net_w14.c).  The Xbox sockets (XNet / WinSock, 0x263xxx) are opened later by NET_Config, not here. */
 void NET_Init(void);                                       /* 06D530 */
 void NetGraph_InitColors(void);                            /* 06D900 */

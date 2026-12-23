@@ -544,7 +544,6 @@ PROVIDE(net_sendempty = 0x3799CC);
 PROVIDE(sv_lastnum = 0x551F00);
 PROVIDE(decal_wad = 0x551930);
 PROVIDE(g_sv_instance_baselines = 0x4E04D8);
-PROVIDE(sv_voicecodec = 0x379CA0);
 PROVIDE(scr_centertime_off = 0x6CE280);
 PROVIDE(current_skill = 0x6CDFE8);
 PROVIDE(pr_null_string = 0x3791F0);

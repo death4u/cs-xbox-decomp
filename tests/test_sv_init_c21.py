@@ -54,7 +54,7 @@ def _spawn(e):
     for c in e.cl:
         if B(e, 0.15): e.wu(c + C['edict'], 0)
     e.wu(SVS + 0x10, 41); e.wu(SVS + 0x14, e.r.choice([0, 3])); e.wu(SVS + 0x2C + 8, e.r.choice([0, 5]))
-    for s in ('Log_Open', 'Log_PrintServerVars', 'NET_Config', 'Cvar_DirectSet', 'Cvar_SetValue', 'HPAK_CheckSize', 'Host_ClearMemory', 'SV_ClearFrames', 'SV_AllocClientFrames', 'SV_ReallocateDynamicData', 'XPR_LoadMapTextures', 'Sequence_PurgeEntries', 'Sequence_ParseFile', 'SV_UpdateSecurityModule', 'CM_CalcPAS', 'SV_InitBoxHull', 'SV_CreateAreaNode', 'SV_SetMoveVars', 'X_AddBlockToListTail'): e.stub(s)
+    for s in ('Log_Open', 'Log_PrintServerVars', 'NET_Config', 'Cvar_DirectSet', 'Cvar_SetValue', 'HPAK_CheckSize', 'Host_ClearMemory', 'SV_ClearFrames', 'SV_AllocClientFrames', 'SV_ReallocateDynamicData', 'XPR_LoadMapTextures', 'Sequence_PurgeEntries', 'Sequence_ParseFile', 'SV_InstallSecurityModules', 'CM_CalcPAS', 'SV_InitBoxHull', 'SV_CreateAreaNode', 'SV_SetMoveVars', 'X_AddBlockToListTail'): e.stub(s)
     cv = e.alloc(20); e.wu(cv, 0, e.cstr(e.r.choice(['', 'My Server']))); e.stub('Cvar_FindVar', e.r.choice([cv, cv, cv, 0])); e.wu(0x5EF1A0 + 0x40, e.fn('ClientDisconnect', 'v', 'p')); cvarf(e, 0x377E10, e.r.choice([0.0, 0.0, 1.0])); cvarf(e, 0x377DFC, 1.0); cvarf(e, 0x377DE8, e.r.choice([0.0, 1.0, 2.6, 5.0, -3.0]))
     S(e, SV + 0x30, e.r.choice(['', 'oldmap', 'o' * 63])); w = e.alloc(0x188); e.f(w + 0x54, 1, 2, 3, 4, 5, 6); e.wu(w + 0x78, e.r.choice([0, 1, 3, 9])); e.stub('Mod_FindName', 0x1000); ok = B(e, 0.9); st = {'k': 0}
     def lm(a): st['k'] += 1; return (w if ok else 0) if st['k'] == 1 else 0x2000 + st['k']

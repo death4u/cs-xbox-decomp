@@ -18,7 +18,7 @@ def _spawnf(e):
     sizebuf(e, SV + 0x3E400, 32768, SV + 0x3E400 + 20, e.r.choice([0, 5, 60])); rnd(e, SV + 0x3E400 + 20, 60); return []
 def _urate(e):
     r = e.alloc(8, 8); D(e, r, e.r.choice([0.0, 0.05, 0.01, 2.0, 1 / 60, e.r.uniform(0.001, 1)])); cvarf(e, 0x37963C, e.r.choice([60.0, 0.0, 0.0005, -1.0, 30.0, 0.001])); cvarf(e, 0x379650, e.r.choice([10.0, 0.0, 0.0005, 1.0, 3.0])); cv = e.alloc(20); e.stub('Cvar_FindVar', e.r.choice([0, cv, cv])); e.stub('Cvar_DirectSet'); return [r]
-def auth(e): e.stub('Auth_FindSession', e.r.choice([-1, 0, 3, 127])); e.stub('Auth_ClearState')
+def auth(e): e.stub('Auth_FindClient', e.r.choice([-1, 0, 3, 127])); e.stub('Auth_ClearState')
 def _reject(e): netmsg(e, b'old', e.r.choice([0, 9])); packets(e); auth(e); return [netadr(e), e.cstr(e.r.choice(['Server is full.\n', '', 'q' * 900]))]
 def _rejpw(e): netmsg(e, b'old', 9); packets(e); auth(e); return [netadr(e)]
 def _fragsize(e): clients(e, 1); c = e.cl[0]; e.wu(c, B(e, 0.9), B(e, 0.9), B(e, 0.9), B(e, 0.9)); S(e, c + C['userinfo'], e.r.choice(['', '\\cl_dlmax\\512', '\\cl_dlmax\\63', '\\cl_dlmax\\64', '\\cl_dlmax\\1024', '\\cl_dlmax\\1025', '\\cl_dlmax\\x'])); return [c]
@@ -31,7 +31,7 @@ def _iprest(e): syserror(e); e.stub('COM_CheckParm', B(e, 0.2)); e.wu(0x551FCC, 
 def banlog(e, p): e.stub('SV_FilterUser', int(e.r.random() < p), lambda e, a: e.log.append(('id', [('i', e.ru(a[0])), ('i', e.ru(a[0] + 8))])))
 def _cert(e):
     refuse(e); banlog(e, 0.4); r = e.r.choice([-1, 5, 5, 77])
-    e.stub('Auth_CheckCertificate', B(e, 0.8), lambda e, a: e.u.mem_write(a[2], struct.pack('<i', r))); return [netadr(e), e.r.choice([1, 2, 3, 1, 3]), e.cstr('raw'), e.r.choice([5, 5, -1, 77])]
+    e.stub('Auth_CheckTicket', B(e, 0.8), lambda e, a: e.u.mem_write(a[2], struct.pack('<i', r))); return [netadr(e), e.r.choice([1, 2, 3, 1, 3]), e.cstr('raw'), e.r.choice([5, 5, -1, 77])]
 def _key(e):
     refuse(e); banlog(e, 0.2); h = 'a' * 32; ch = e.r.choice
     s = '\\prot\\%s\\unique\\%s\\raw\\%s\\cdkey\\%s' % (ch(['1', '2', '3', '2', '0', '4']), ch(['-1', '-1', '1234', '77']), ch([h, h, h[:31], 'x']), ch([h, h, 'short'])); s = ch([s, s, s, s, s.replace('unique', 'u'), s.replace('raw', 'r'), s.replace('prot', 'p')])
@@ -102,7 +102,7 @@ def _rcon(e):
 def _cless(e):
     prints(e); c = e.r.choice(['ping', 'i', 'i\n', 'ix', 'l', 'lx', 'log hello there', 'log ', 'LOG xyz', 'log', 'j', 'jx', 's', 'K', 'Kx', '3', '5abc', 'getchallenge', 'challenge rcon', 'info', 'INFO', 'details', 'infostring', 'players', 'rules', 'connect 1', 'pstat', 'rcon 1', 'foo', 'pingx', 'pin', '', 'sx'])
     netmsg(e, b'\xff\xff\xff\xff' + c.encode()); s = e.cstr(c); a0 = c.split()[0] if c.split() else ''; a0 = c if c in ('i\n',) else a0; e.stub('MSG_ReadStringLine', s if B(e, 0.95) or c.lower().startswith('log') is False else 0); e.stub('MSG_ReadLong', -1); e.stub('MSG_ReadByte', 108); e.stub('MSG_ReadString', e.cstr('text')); e.stub('Cmd_TokenizeString'); args(e, a0) if B(e, 0.98) else args(e)
-    for f in ('SVC_Ping', 'SVC_HeartbeatChallenge', 'CL_Packet_N', 'Auth_ServerPacket', 'SVC_GetChallenge', 'SVC_ServiceChallenge', 'SVC_Info', 'SVC_InfoString', 'SVC_PlayerInfo', 'SVC_RuleInfo', 'SV_ConnectClient', 'SV_Rcon'): e.stub(f)
+    for f in ('SVC_Ping', 'SVC_HeartbeatChallenge', 'CL_Packet_N', 'Auth_HandleClientPacket', 'SVC_GetChallenge', 'SVC_ServiceChallenge', 'SVC_Info', 'SVC_InfoString', 'SVC_PlayerInfo', 'SVC_RuleInfo', 'SV_ConnectClient', 'SV_Rcon'): e.stub(f)
     e.stub('SVC_GameDllQuery', B(e)); e.stub('NET_AdrToString', e.cstr('adr')); cvarf(e, 0x3796A0, e.r.choice([0.0, 1.0, 1.0])); e.wu(0x43EB74, e.r.choice([0, e.fn('PstatHook', 'v', 'pi')])); return []
 def _crate(e): clients(e, 1); D(e, e.cl[0] + 0x48, e.r.choice([2500.0, 20000.0, 1000.0, 500.0, 30000.0])); cvarf(e, 0x379678, e.r.choice([0.0, 500.0, 5000.0, -1.0, 2500.0])); cvarf(e, 0x37968C, e.r.choice([0.0, 500.0, 25000.0, 5000.0, 20000.0, -1.0])); return [e.cl[0]]
 import hashlib

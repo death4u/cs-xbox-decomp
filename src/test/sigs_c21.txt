@@ -1300,7 +1300,6 @@
 05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
 1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
 0F5EC0 LiveBrowse_ShowDetails v c
-0F5EC0 LiveBrowse_ShowDetails v c
 0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
 0F74B0 LiveOptiMatch_LoadOptions v c
 0FBB30 Leaderboard_LoadOptions v c
@@ -1372,10 +1371,7 @@
 2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
 20A4A6 XOnlineTaskClose_2 i r s:p:task
 # --- the menus over the game
-0CA550 UI_PopScreen v c
-0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
-1B6490 UTIL_GetPlayerStats v c esi:p:s
-1B92F0 ScorePanel_Update v c eax:p:self
+0CA550 UI_PopScreen p c
 0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 1B6490 UTIL_GetPlayerStats v c esi:p:s
 1B92F0 ScorePanel_Update v c eax:p:self
@@ -1712,7 +1708,7 @@
 078FC0 PF_precache_generic_I v c s:s:s
 0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
 0A6470 SV_Physics v c
-0A73E0 SV_UpdateSecurityModule v c
+0A73E0 SV_InstallSecurityModules v c
 0A7760 SV_ClearResourceLists v c esi:p:cl
 0A7AE0 SV_MoveToOnHandList v c eax:p:pResource
 0A8710 SV_TransferConsistencyInfo i c
@@ -1721,9 +1717,9 @@
 0B0740 TrimSpace v c edx:s:source ebx:p:dest
 0B2890 CL_Packet_N v c
 0B68C0 Auth_IsAuthPacket i c eax:b:c
-0B68E0 Auth_CheckCertificate i c edx:p:certificate ecx:p:adr s:p:pUserid
-0B69F0 Auth_FindSession i c s:i:type s:p:adr
-0B6B90 Auth_ServerPacket v c s:b:c
+0B68E0 Auth_CheckTicket i c edx:p:ticket ecx:p:adr s:p:userid
+0B69F0 Auth_FindClient i c s:i:create s:p:adr
+0B6B90 Auth_HandleClientPacket v c s:b:c
 0B6ED0 Auth_ClearState v c ebx:p:p
 0B72C0 SV_InitBoxHull v c
 0C3E90 XPR_LoadMapTextures v c eax:s:mapname
