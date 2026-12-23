@@ -12,7 +12,7 @@ T = [
 ]
 CDECL = ['PM_PlayerTrace']
 W27 = []
-OTHER = {}
+OTHER = {'CL_GetModelByIndex': 'w5o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w33.c', 'w') as f:

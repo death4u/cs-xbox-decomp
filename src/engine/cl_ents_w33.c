@@ -154,3 +154,149 @@ void CL_LinkPlayers(void)
     }
     CL_PlayerFlashlight();
 }
+
+/* Q_strncpy(dst, src, 32) as the Xbox build inlines it (no terminator when src fills the buffer) */
+static void w33_copyname(char *d, const char *s)
+{
+    int count = 32;
+
+    while (*s) {
+        if (count-- == 0)
+            break;
+        *d++ = *s++;
+    }
+    if (count > 0)
+        *d = 0;
+}
+
+/* 0258C0: CL_AddStateToPhysEnt (esi = pe) - a physent for pmove from an entity state: bounds, solidity, the model to
+ * clip against (a brush model, or for SOLID_BBOX the studio model if it traces hitboxes) and the user fields */
+void CL_AddStateToPhysEnt(const byte *state, byte *pe)
+{
+    byte *mod;
+    int num = EF(state, ES_NUMBER, short);
+
+    EF(pe, PE_INFO, int) = num;
+    if (num >= 1 && num <= cl_maxclients)
+        EF(pe, PE_PLAYER, int) = num;
+    memcpy(pe + PE_ORIGIN, state + ES_ORIGIN, 12);
+    memcpy(pe + PE_ANGLES, state + ES_ANGLES, 12);
+    memcpy(pe + PE_MINS, state + ES_MINS, 12);
+    memcpy(pe + PE_MAXS, state + ES_MAXS, 12);
+    EF(pe, PE_FRAME, int) = EF(state, ES_FRAME_W33, int);
+    EF(pe, PE_SEQUENCE, int) = state[ES_SEQUENCE];
+    EF(pe, PE_RENDERMODE, int) = EF(state, ES_RENDERMODE, int);
+    EF(pe, PE_SKIN, int) = EF(state, ES_SKIN, short);
+    EF(pe, PE_SOLID, int) = state[ES_SOLID];
+    memcpy(pe + PE_CONTROLLER, state + ES_CONTROLLER, 4);
+    memcpy(pe + PE_BLENDING, state + ES_BLENDING, 2);
+    EF(pe, PE_MOVETYPE, int) = state[ES_MOVETYPE];
+    EF(pe, PE_TAKEDAMAGE, int) = 0;
+    EF(pe, PE_BLOODDECAL, int) = 0;
+    if (EF(pe, PE_SOLID, int) == SOLID_BSP_W33) {
+        mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+        EF(pe, PE_MODEL, byte *) = mod;
+        EF(pe, PE_STUDIOMODEL, byte *) = NULL;
+        w33_copyname((char *)pe + PE_NAME, (const char *)mod);
+        pe[PE_NAME + 31] = 0;
+    } else if (EF(pe, PE_SOLID, int) == SOLID_BBOX_W33) {
+        EF(pe, PE_MODEL, byte *) = NULL;
+        EF(pe, PE_STUDIOMODEL, byte *) = NULL;
+        mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+        w33_copyname((char *)pe + PE_NAME, (const char *)mod);
+        pe[PE_NAME + 31] = 0;
+        if (EF(mod, MOD_FLAGS, int) & MOD_STUDIO_TRACE_HITBOX)
+            EF(pe, PE_STUDIOMODEL, byte *) = mod;
+    } else {
+        mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+        if (EF(mod, MOD_TYPE, int) == MOD_STUDIO_W33) {
+            EF(pe, PE_MODEL, byte *) = NULL;
+            mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+            EF(pe, PE_STUDIOMODEL, byte *) = mod;
+        } else {
+            mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+            EF(pe, PE_MODEL, byte *) = mod;
+            EF(pe, PE_STUDIOMODEL, byte *) = NULL;
+        }
+        w33_copyname((char *)pe + PE_NAME, (const char *)mod);
+        pe[PE_NAME + 31] = 0;
+    }
+    memcpy(pe + PE_IUSER1, state + ES_IUSER1, 0x44);
+    memcpy(pe + PE_BLENDING, state + ES_BLENDING, 2);
+    memcpy(pe + PE_CONTROLLER, state + ES_CONTROLLER, 4);
+    EF(pe, PE_RENDERMODE, int) = EF(state, ES_RENDERMODE, int);
+    EF(pe, PE_SEQUENCE, int) = state[ES_SEQUENCE];
+    EF(pe, PE_TEAM, int) = state[ES_TEAM];
+    EF(pe, PE_CLASSNUMBER, int) = state[ES_PLAYERCLASS];
+}
+
+/* 025BF0: CL_SetSolidEntities - points pmove at the client's playermove_t and fills its lists from the current packet:
+ * the world, every entity with clipping hulls or a studio model (moveents), the solid ones (physents) and ladders
+ * (visents); not players, not the local player's own entities */
+void CL_SetSolidEntities(void)
+{
+    byte *pm = g_clmove, *pe0 = g_clmove + PM_PHYSENTS, *state, *mod, *pe;
+    packet_entities_t *pack;
+    int i;
+    xreal dx, dy, dz;
+
+    memset(pe0, 0, PHYSENT_SIZE);
+    memset(pm + PM_MOVEENTS, 0, PHYSENT_SIZE);
+    pmove = pm;
+    EF(pe0, PE_MODEL, model_t *) = cl_worldmodel;
+    if (cl_worldmodel) {
+        w33_copyname((char *)pe0 + PE_NAME, (const char *)cl_worldmodel);
+        pe0[PE_NAME + 31] = 0;
+    }
+    memcpy(pe0 + PE_ORIGIN, vec3_origin, 12);
+    EF(pe0, PE_TAKEDAMAGE, int) = 1;
+    EF(pm, PM_NUMPHYSENT, int) = 1;
+    EF(pm, PM_NUMMOVEENT, int) = 1;
+    EF(pe0, PE_INFO, int) = 0;
+    EF(pe0, PE_SOLID, int) = SOLID_BSP_W33;
+    EF(pe0, PE_MOVETYPE, int) = 0;
+    EF(pe0, PE_BLOODDECAL, int) = 0;
+    memcpy(pm + PM_MOVEENTS, pe0, PHYSENT_SIZE);
+    EF(pm, PM_NUMVISENT, int) = 0;
+
+    pack = (packet_entities_t *)(FRAME(cl_parsecountmod) + FRAME_PACKET_ENTITIES);
+    for (i = 0; i < pack->num_entities; i++) {
+        state = pack->entities + i * ES_SIZE;
+        if (EF(state, ES_NUMBER, short) >= 1 && EF(state, ES_NUMBER, short) <= cl_maxclients)
+            continue;   /* players: CL_SetSolidPlayers */
+        if (!EF(state, ES_MODELINDEX, int))
+            continue;
+        mod = (byte *)CL_GetModelByIndex(EF(state, ES_MODELINDEX, int));
+        if (!mod)
+            continue;
+        if (state[ES_OWNER] && state[ES_OWNER] - 1 == cl_playernum)
+            continue;   /* our own entities do not block us */
+        if (EF(mod, MOD_HULL1_CLIPNODES, int) || EF(mod, MOD_TYPE, int) == MOD_STUDIO_W33) {
+            pe = (byte *)pmove + PM_MOVEENTS + EF((byte *)pmove, PM_NUMMOVEENT, int)++ * PHYSENT_SIZE;
+            CL_AddStateToPhysEnt(state, pe);
+        }
+        if (state[ES_SOLID] == SOLID_TRIGGER_W33)
+            continue;
+        if (state[ES_SOLID] == 0 && EF(state, ES_SKIN, short) >= -1)
+            continue;   /* SOLID_NOT and not a liquid or ladder */
+        if (EV(state, ES_MINS)[2] == 0.0 && EV(state, ES_MAXS)[2] == 1.0)   /* a point entity */
+            continue;
+        dx = (xreal)EV(state, ES_MAXS)[0] - EV(state, ES_MINS)[0];
+        dy = (xreal)EV(state, ES_MAXS)[1] - EV(state, ES_MINS)[1];
+        dz = (xreal)EV(state, ES_MAXS)[2] - EV(state, ES_MINS)[2];
+        if (w33_sqrt(dx * dx + dy * dy + dz * dz) == 0.0)
+            continue;
+        if (!EF(mod, MOD_HULL1_CLIPNODES, int) && EF(mod, MOD_TYPE, int) != MOD_STUDIO_W33)
+            continue;
+        if (state[ES_SOLID] == 0 && EF(state, ES_SKIN, short) == CONTENTS_LADDER_W33) {
+            if (EF((byte *)pmove, PM_NUMVISENT, int) >= MAX_MOVEENTS_W33)
+                continue;
+            pe = (byte *)pmove + PM_VISENTS + EF((byte *)pmove, PM_NUMVISENT, int)++ * PHYSENT_SIZE;
+        } else {
+            if (EF((byte *)pmove, PM_NUMPHYSENT, int) >= MAX_PHYSENTS_W33)
+                continue;
+            pe = (byte *)pmove + PM_PHYSENTS + EF((byte *)pmove, PM_NUMPHYSENT, int)++ * PHYSENT_SIZE;
+        }
+        CL_AddStateToPhysEnt(state, pe);
+    }
+}

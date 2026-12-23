@@ -7,6 +7,7 @@
 
 /* redeclared after the redirect (the test build renames them) */
 void CL_ComputePlayerOrigin(byte *ent);   /* 026920 (eax = ent) */
+model_t *CL_GetModelByIndex(int index);  /* 02C200 (edi = index) */
 
 /* x87 helpers (the original's fptan on a double constant) */
 #ifdef XREAL_X87
@@ -54,4 +55,60 @@ GLOBAL(dlight_t *, cl_flashlight);            /* 7791EC: the local player's flas
 GLOBAL(byte, cl_viewent_effects);         /* 778C8A: cl.viewent.curstate.effects (low byte) */
 void CL_PlayerFlashlight(void);
 void CL_LinkPlayers(void);
+/* CL_SetSolidEntities: the client's playermove_t (g_clmove) and its entity lists */
+#ifdef XREAL_X87
+static inline xreal w33_sqrt(xreal x) { __asm__("fsqrt" : "+t"(x)); return x; }
+#else
+double sqrt(double);
+#define w33_sqrt(x) sqrt(x)
+#endif
+GLOBAL(byte, g_clmove[]);                 /* 78A6E0: playermove_t (0x4BA7C bytes) */
+#define PM_NUMVISENT 0x1F324
+#define PM_VISENTS 0x1F328
+#define PM_NUMMOVEENT 0x22828
+#define PM_MOVEENTS 0x2282C
+#define MAX_MOVEENTS_W33 64
+#define MAX_PHYSENTS_W33 600
+/* physent_t (0xD4) */
+#define PE_NAME 0x00                      /* char[32] */
+#define PE_PLAYER 0x20
+#define PE_MINS 0x38
+#define PE_MAXS 0x44
+#define PE_INFO 0x50
+#define PE_SOLID 0x60
+#define PE_SKIN 0x64
+#define PE_RENDERMODE 0x68
+#define PE_FRAME 0x6C
+#define PE_SEQUENCE 0x70
+#define PE_CONTROLLER 0x74                /* byte[4] */
+#define PE_BLENDING 0x78                  /* byte[2] */
+#define PE_MOVETYPE 0x7C
+#define PE_TAKEDAMAGE 0x80
+#define PE_BLOODDECAL 0x84
+#define PE_TEAM 0x88
+#define PE_CLASSNUMBER 0x8C
+#define PE_IUSER1 0x90                    /* iuser1..4, fuser1..4, vuser1..3: 0x44 bytes */
+/* entity_state_t (packed, 0xFB) fields used here */
+#define ES_SEQUENCE 0x05                  /* byte */
+#define ES_SOLID 0x06                     /* byte */
+#define ES_OWNER 0x09                     /* byte: owner + 1 */
+#define ES_SKIN 0x12                      /* short */
+#define ES_FRAME_W33 0x20                 /* float */
+#define ES_RENDERMODE 0x28
+#define ES_CONTROLLER 0x5F
+#define ES_BLENDING 0x63
+#define ES_MINS 0x73
+#define ES_MAXS 0x7F
+#define ES_TEAM 0x97                      /* byte */
+#define ES_PLAYERCLASS 0x98               /* byte */
+#define ES_IUSER1 0xB7
+#define SOLID_TRIGGER_W33 1
+#define SOLID_BBOX_W33 2
+#define SOLID_BSP_W33 4
+#define MOD_STUDIO_W33 3
+#define MOD_HULL1_CLIPNODES 0x100         /* model_t: nonzero for a model with clipping hulls */
+#define MOD_STUDIO_TRACE_HITBOX 0x200     /* model_t flags */
+#define CONTENTS_LADDER_W33 -16
+void CL_AddStateToPhysEnt(const byte *state, byte *pe);
+void CL_SetSolidEntities(void);
 #endif

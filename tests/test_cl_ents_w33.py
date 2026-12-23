@@ -58,3 +58,42 @@ def linkpl(r, u):
 CASES += [
     dict(orig=0x0254B0, new='CL_LinkPlayers', args=_fresh(linkpl), out=FOUT + [(ENTS, 0x74C * 18, 'bytes')], n=300),
 ]
+MODS = SCRATCH + 0x3000
+def mkmods(r, u):
+    for k in range(4):
+        m = MODS + 0x300 * k; name = bytes(r.choice(b'abcdefghij*/.') for _ in range(r.choice([0, 1, 5, 31, 32, 33, 40]))) + b'\0'
+        u.mem_write(m, rnd(r, 0x300)); u.mem_write(m, name)
+        u.mem_write(m + 0x44, I(r.choice([0, 1, 3, 3]))); u.mem_write(m + 0x50, I(r.choice([0, 0x200, r.randrange(1 << 16)])))
+        u.mem_write(m + 0x100, I(r.choice([0, 0, 7])))
+    st(u, 0x02C200, 30, logs=('edi',), rets=[MODS + 0x300 * r.randrange(4) for _ in range(64)])
+def mkstate(r, a):
+    s = bytearray(rnd(r, 0xFB)); s[0xA:0xC] = I(r.choice([-1, 0, 1, 3, 8, 9, 40]))[:2]
+    s[6] = r.choice([0, 1, 2, 3, 4, 4]); s[0x12:0x14] = I(r.choice([0, -1, -2, -16, 5]))[:2]
+    s[0xC:0x10] = I(r.choice([0, 1, 2, 3])); s[9] = r.choice([0, 0, 1, 2, 3])
+    if r.random() < 0.3: s[0x7B:0x7F] = F(0.0); s[0x87:0x8B] = F(r.choice([0.0, 1.0]))
+    if r.random() < 0.2: s[0x73:0x7F] = s[0x7F:0x8B]
+    return bytes(s)
+def addstate(r, u):
+    clear_trace(u); u.mem_write(0x778A5C, I(r.choice([1, 8, 16]))); mkmods(r, u)
+    u.mem_write(SCRATCH + 0x100, mkstate(r, 0)); u.mem_write(SCRATCH + 0x400, rnd(r, 0xD4))
+    return [SCRATCH + 0x100, SCRATCH + 0x400]
+CASES += [
+    dict(orig=0x0258C0, new='CL_AddStateToPhysEnt', args=_fresh(addstate), orig_regs={'esi': 1}, out=TRACEOUT + [(SCRATCH + 0x400, 0xD4, 'bytes')], n=400),
+]
+CLM = 0x78A6E0
+def solid(r, u):
+    clear_trace(u); u.mem_write(0x778A5C, I(r.choice([1, 8, 16]))); mkmods(r, u)
+    u.mem_write(0x771224, I(r.randrange(4))); u.mem_write(0x778A68, I(r.choice([0, MODS + 0x300])))
+    u.mem_write(0x552C34, I(0x1234)); u.mem_write(0x551DFC, F(*[r.uniform(-1, 1) for _ in range(3)]))
+    u.mem_write(0x74A064, I(m := r.randrange(4)))
+    n = r.choice([0, 1, 5, 20, 80]); pe = SCRATCH + 0x20000
+    u.mem_write(0x74A2A0 + 0x1B60 * m + 0x1B20, I(n)); u.mem_write(0x74A2A0 + 0x1B60 * m + 0x1B20 + 0x24, I(pe))
+    for i in range(n): u.mem_write(pe + 0xFB * i, mkstate(r, 0))
+    u.mem_write(CLM, rnd(r, 0x400))
+    u.mem_write(CLM + 0x240, I(r.choice([0, 598]))); u.mem_write(CLM + 0x1F324, I(r.choice([0, 62]))); u.mem_write(CLM + 0x22828, I(0))
+    if r.random() < 0.5:   # counts left over: the function resets them
+        pass
+    return []
+CASES += [
+    dict(orig=0x025BF0, new='CL_SetSolidEntities', args=_fresh(solid), out=TRACEOUT + [(0x552C34, 4, 'bytes'), (CLM, 0x2282C + 0xD4 * 40, 'bytes')], n=200),
+]
