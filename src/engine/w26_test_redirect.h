@@ -4,6 +4,8 @@
 #undef Cmd_CmdList_f
 #undef Cmd_Exec_f
 #undef Cmd_StuffCmds_f
+#undef Draw_CacheWadInitFromFile
+#undef Draw_FreeWad
 #undef Host_InitCommands
 #undef Info_SetValueForKey
 #undef Cmd_ForwardToServerInternal
@@ -28,6 +30,10 @@
 #define Cbuf_AddText w26o_Cbuf_AddText
 #undef COM_ParseLine
 #define COM_ParseLine w26o_COM_ParseLine
+#undef W_CleanupName
+#define W_CleanupName w26o_W_CleanupName
+#undef Cache_Free
+#define Cache_Free w26o_Cache_Free
 #undef Voice_RecordStart
 #define Voice_RecordStart w26o_Voice_RecordStart
 #undef Cmd_AddCommand

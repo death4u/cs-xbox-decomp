@@ -396,4 +396,10 @@ char *COM_SkipPath(char *pathname);                        /* 03EDF0 (edx = path
 void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
 const char *COM_FileExtension(const char *in);             /* 03EE80 (eax = in) */
 void COM_DefaultExtension(char *path, const char *extension);   /* 03EF20 (edx = path) */
+
+/* ---- draw.c: the wad caches (w20_cachewad_t: its numpaths (+20) is tempWad) */
+typedef struct { char name[64]; void *cache; } w26_cachepic_t;   /* 0x44 */
+void Draw_AllocateCacheSpace(w20_cachewad_t *wad, int cacheMax, int tempWad);   /* 042BF0 (ebx = wad, eax = cacheMax) */
+void W_CleanupName(const char *in, char *out);             /* 0B6860 (in on the stack, eax = out) */
+void Cache_Free(void *c);                                  /* 0C9020 (eax = c) */
 #endif
