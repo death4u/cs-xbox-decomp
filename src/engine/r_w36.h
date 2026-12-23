@@ -85,6 +85,18 @@ GLOBAL(void *, r_refdef_vrect_pnext);       /* 6E7A30: r_refdef.vrect.pnext */
 typedef struct { int x, y, width, height; void *pnext; } vrect5_t;   /* vrect_t with its pnext (r_w25.h's has 4 fields) */
 GLOBAL(vrect5_t, scr_vrect);                /* 6CE260 */
 void Cvar_SetValue(const char *name, float value);  /* 0421F0 */
+GLOBAL(cvar_t, scr_viewsize);              /* 377654 */
+GLOBAL(cvar_t, scr_showpause);              /* 377694 */
+GLOBAL(cvar_t, scr_conspeed);               /* 37766C */
+GLOBAL(cvar_t, scr_centertime);             /* 377680 */
+GLOBAL(cvar_t, scr_printspeed);             /* 3776A8 */
+GLOBAL(cvar_t, scr_graphheight);            /* 3776BC: graphheight */
+GLOBAL(cvar_t, scr_connectmsg);             /* 3776E4 */
+GLOBAL(cvar_t, scr_connectmsg1);            /* 3776F8 */
+GLOBAL(cvar_t, scr_connectmsg2);            /* 37770C */
+GLOBAL(int, scr_initialized);               /* 6CE40C */
+void Cvar_RegisterVariable(cvar_t *var);            /* 0422A0 */
+void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
 GLOBAL(int, key_dest_menu);                 /* 551DF0: the menu has the keys (w18) */
 
 unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
@@ -106,6 +118,8 @@ void SCR_CheckDrawCenterString(void);
 void SCR_CalcRefdef(void);
 void SCR_SizeUp_f(void);
 void SCR_SizeDown_f(void);
+void SCR_ScreenShot_f(void);                        /* 055A90 */
+void SCR_Init(void);
 int R_DecalClipInside(float *vert, int edge);
 void R_DecalClipIntersect(float *one, float *two, int edge, float *out);
 int R_DecalClipEdge(int edge, float *vert, int vertCount, float *out);

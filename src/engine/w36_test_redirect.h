@@ -24,6 +24,10 @@
 #define swprintf w36o_swprintf
 #undef Cvar_SetValue
 #define Cvar_SetValue w36o_Cvar_SetValue
+#undef Cvar_RegisterVariable
+#define Cvar_RegisterVariable w36o_Cvar_RegisterVariable
+#undef Cmd_AddCommand
+#define Cmd_AddCommand w36o_Cmd_AddCommand
 #ifndef W36_DEFINES_R_DecalClipInside
 #undef R_DecalClipInside
 #define R_DecalClipInside w36o_R_DecalClipInside
@@ -79,5 +83,17 @@
 #ifndef W36_DEFINES_SCR_DrawChatText
 #undef SCR_DrawChatText
 #define SCR_DrawChatText w36o_SCR_DrawChatText
+#endif
+#ifndef W36_DEFINES_SCR_SizeUp_f
+#undef SCR_SizeUp_f
+#define SCR_SizeUp_f w36o_SCR_SizeUp_f
+#endif
+#ifndef W36_DEFINES_SCR_SizeDown_f
+#undef SCR_SizeDown_f
+#define SCR_SizeDown_f w36o_SCR_SizeDown_f
+#endif
+#ifndef W36_DEFINES_SCR_ScreenShot_f
+#undef SCR_ScreenShot_f
+#define SCR_ScreenShot_f w36o_SCR_ScreenShot_f
 #endif
 #endif

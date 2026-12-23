@@ -1,4 +1,6 @@
 /* gl_screen2_w36.c - the screen, continued (GoldSrc gl_screen.c), agent w36 */
+#define W36_DEFINES_SCR_SizeUp_f
+#define W36_DEFINES_SCR_SizeDown_f
 #include "r_w36.h"
 
 /* 055790: SCR_CheckDrawCenterString: radio and chat texts for 5 s, then the centre text while its time lasts (or

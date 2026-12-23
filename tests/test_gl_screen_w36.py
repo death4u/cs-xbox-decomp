@@ -91,3 +91,6 @@ CASES += [dict(orig=0x055850, new='SCR_CalcRefdef', args=_calc,
                out=[(0x377660, 0xC, 'bytes'), (0x6CE240, 4, 'bytes'), (0x6CE2CC, 4, 'bytes'), (0x6CE284, 4, 'bytes'), (0x6E7A20, 0x14, 'bytes'), (0x6CE260, 0x14, 'bytes')], n=300),
           dict(orig=0x055970, new='SCR_SizeUp_f', args=_size, out=[(0x6CE2CC, 4, 'bytes'), logout(4)], n=100),
           dict(orig=0x0559B0, new='SCR_SizeDown_f', args=_size, out=[(0x6CE2CC, 4, 'bytes'), logout(4)], n=100)]
+def _init(r, u):
+    s = Stubs(u); s.add(0x0422A0, ['s0']); s.add(0x03C760, ['s0$', 's1']); return []
+CASES += [dict(orig=0x0559F0, new='SCR_Init', args=_init, out=[(0x6CE40C, 4, 'bytes'), logout(0x10)], n=5)]

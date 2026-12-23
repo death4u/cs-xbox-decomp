@@ -136,3 +136,21 @@ void SCR_DrawChatText(void)
         XFont_DrawText(text, 8, 320.0 - w * 0.5, 176.0f, 0, 0x58, 0x80, Q_ftol(alpha * 255.0f), 0x220, 1);
     XFont_SetScale(1, 1.0f);
 }
+
+/* 0559F0: SCR_Init */
+void SCR_Init(void)
+{
+    Cvar_RegisterVariable(&scr_viewsize);
+    Cvar_RegisterVariable(&scr_showpause);
+    Cvar_RegisterVariable(&scr_conspeed);
+    Cvar_RegisterVariable(&scr_centertime);
+    Cvar_RegisterVariable(&scr_printspeed);
+    Cvar_RegisterVariable(&scr_graphheight);
+    Cvar_RegisterVariable(&scr_connectmsg);
+    Cvar_RegisterVariable(&scr_connectmsg1);
+    Cvar_RegisterVariable(&scr_connectmsg2);
+    Cmd_AddCommand("screenshot", SCR_ScreenShot_f);
+    Cmd_AddCommand("sizeup", SCR_SizeUp_f);
+    Cmd_AddCommand("sizedown", SCR_SizeDown_f);
+    scr_initialized = 1;
+}
