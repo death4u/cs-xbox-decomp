@@ -718,3 +718,44 @@ void R_BloodStream(const float *org, float *ndir, int pcolor, int speed)
         }
     }
 }
+
+/* 085AB0: R_Blood: speed / 2 bursts of 8 blood drops around org along ndir (normalised in place), each burst slower */
+void R_Blood(const float *org, float *ndir, int pcolor, int speed)
+{
+    int i, j, count, pspeed;
+    particle_t *p;
+    vec3_t pos, vec;
+    xreal s;
+
+    pspeed = speed * 3;
+    VectorNormalize(ndir);
+    count = speed / 2;
+    for (i = 0; i < count; i++) {
+        W42_RANDADD(pos[0], org[0], -3.0f, 3.0f);
+        W42_RANDADD(pos[1], org[1], -3.0f, 3.0f);
+        W42_RANDADD(pos[2], org[2], -3.0f, 3.0f);
+        W42_RANDADD(vec[0], ndir[0], -0.06f, 0.06f);
+        W42_RANDADD(vec[1], ndir[1], -0.06f, 0.06f);
+        W42_RANDPLUS(vec[2], -0.06f, 0.06f, ndir[2]);
+        for (j = 0; j < 8; j++) {
+            p = free_particles;
+            if (!p)
+                return;
+            free_particles = p->next;
+            p->next = active_particles;
+            active_particles = p;
+            p->die = cl_time + 1.5;
+            p->color = RandomLong(0, 9) + pcolor;
+            p->packedColor = 0;
+            p->type = pt_vox_grav;
+            W42_RANDPLUS(p->org[0], -1.0f, 1.0f, pos[0]);
+            W42_RANDPLUS(p->org[1], -1.0f, 1.0f, pos[1]);
+            W42_RANDPLUS(p->org[2], -1.0f, 1.0f, pos[2]);
+            s = pspeed;
+            p->vel[0] = vec[0] * s;
+            p->vel[1] = vec[1] * s;
+            p->vel[2] = s * vec[2];
+        }
+        pspeed -= speed;
+    }
+}

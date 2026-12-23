@@ -150,3 +150,4 @@ def _bstream(r, u):
     vec(u, ORG, rv(r)); vec(u, DIR, rv(r, r.choice([1, 100])))
     return [ORG, DIR, r.randrange(256), r.choice([0, 4, 5, 37, 100, 300, r.randrange(-50, 1000)])]
 CASES += [dict(orig=0x085590, new='R_BloodStream', args=_bstream, out=OUT + [(DIR, 12, 'bytes')], n=150)]
+CASES += [dict(orig=0x085AB0, new='R_Blood', args=_bstream, out=OUT + [(DIR, 12, 'bytes')], n=150)]
