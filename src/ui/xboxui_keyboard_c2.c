@@ -754,3 +754,12 @@ void UI_DrawPassCode(void)
     int i;
     for (i = 1; i <= 4; i++, left += 50) UI_DrawPassCodeBox(g_iUIPassCodeLength == i, g_iUIPassCodeLength > i, left, 40);
 }
+
+/* 23FCF0: UINewPlayerName_Destroy (agent p4) - ~wstring() of g_UINewPlayerName, registered with atexit */
+void UINewPlayerName_Destroy(void)
+{
+    if (g_UINewPlayerName.reserve >= 8 && g_UINewPlayerName.pointer) free(g_UINewPlayerName.pointer);
+    g_UINewPlayerName.reserve = 7;
+    g_UINewPlayerName.size = 0;
+    g_UINewPlayerName.buffer[0] = 0;
+}

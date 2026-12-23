@@ -24,3 +24,11 @@ def _mouse(off, flag):
     return f
 CASES.append(dict(orig=0x0ACF30, new='ClientDLL_DeactivateMouse', args=_mouse(0x28, 0), out=[logout(4), (0x7D6D4C, 4, 'bytes')], n=30))
 CASES.append(dict(orig=0x0ACF50, new='ClientDLL_ClearStates', args=_mouse(0x30, 1), out=[logout(4), (0x7D6D4C, 4, 'bytes')], n=30))
+def _modp(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    n = r.choice([0, 1, 3]); wr(u, 0x551984, 'i', n)
+    for i in range(n): u.mem_write(0x6E88E0 + 0x188 * i, (r.choice([b'models/a.mdl', b'*1', b'sprites/x.spr']) + b'\0')); wr(u, 0x6E88E0 + 0x188 * i + 0x184, 'I', r.choice([0, 0x123456, 0xABCDEF01]))
+    return []
+CASES.append(dict(orig=0x04B480, new='Mod_Print', args=_modp, out=[logout(0x10), PBUF_OUT], n=20))
+def _dd(r, u): st = W8Stubs(u); st.add(0x108470, []); return []
+CASES.append(dict(orig=0x0BF330, new='FUN_000bf330', args=_dd, out=[logout(4)], n=3))

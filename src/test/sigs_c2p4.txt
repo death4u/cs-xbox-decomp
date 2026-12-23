@@ -51,3 +51,4 @@
 1651D0 CBreakable_DamageDecal i r ecx:p:self s:i:bitsDamageType
 13A850 CArmoury_KeyValue v r ecx:p:self s:p:pkvd
 15B6F0 CBaseMonster_BestVisibleEnemy p c ecx:p:self
+23FCF0 UINewPlayerName_Destroy v c

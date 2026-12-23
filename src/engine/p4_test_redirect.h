@@ -20,4 +20,6 @@
 #define CacheCopy_CheckDone p4o_CacheCopy_CheckDone
 #undef DirtyDisc_ShowScreen
 #define DirtyDisc_ShowScreen p4o_DirtyDisc_ShowScreen
+#undef Con_Printf
+#define Con_Printf p4o_Con_Printf
 #endif

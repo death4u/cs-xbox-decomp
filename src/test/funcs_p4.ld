@@ -5,3 +5,4 @@ p4o_Cvar_FindVar = 0x041F20;
 p4o_Cvar_DirectSet = 0x041F90;
 p4o_CacheCopy_CheckDone = 0x0C5E70;
 p4o_DirtyDisc_ShowScreen = 0x108470;
+p4o_Con_Printf = 0x040790;

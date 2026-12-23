@@ -42,3 +42,7 @@ def _cam(e):
     e.stub('CAM_ToThirdPerson'); e.stub('SmoothYaw', lambda a: (a[0] + a[1]) * 0.25)
     return []
 CASES.append(case('CAM_Think', _cam, n=600))
+def _npn(e):
+    big = flip(e); e.wu(0x5CFDC8 + 4, e.alloc(32) if big else 0x00410042); e.wu(0x5CFDC8 + 0x14, 5); e.wu(0x5CFDC8 + 0x18, e.r.choice([15, 31]) if big else 7)
+    e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')]); return []
+CASES.append(case('UINewPlayerName_Destroy', _npn, n=10))
