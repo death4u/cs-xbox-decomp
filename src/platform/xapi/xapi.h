@@ -118,6 +118,22 @@ typedef struct { uint8_t Signature[20]; } XCALCSIG_SIGNATURE;
 /* 200046 */ HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
 /* 20005A */ DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
 /* 2000A8 */ DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
+/* save game enumeration and deletion (agent w51) */
+typedef struct { DWORD lo, hi; } XFILETIME;
+typedef struct {
+    DWORD dwFileAttributes; XFILETIME ftCreationTime, ftLastAccessTime, ftLastWriteTime;
+    DWORD nFileSizeHigh, nFileSizeLow, dwReserved0, dwReserved1;
+    char cFileName[260], cAlternateFileName[14];
+} XWIN32_FIND_DATAA;                               /* 0x140 */
+typedef struct {
+    XWIN32_FIND_DATAA fd;
+    char szSaveGameDirectory[260];                 /* 140 */
+    WCHAR szSaveGameName[128];                     /* 244 */
+} XGAME_FIND_DATA;
+/* 1FF9C1 */ DWORD WINAPI XDeleteSaveGame(const char *root, const WCHAR *name);
+/* 1FFA91 */ HANDLE WINAPI XFindFirstSaveGame(const char *root, XGAME_FIND_DATA *data);
+/* 1FFB9B */ BOOL WINAPI XFindNextSaveGame(HANDLE h, XGAME_FIND_DATA *data);
+/* 1FFBE2 */ BOOL WINAPI XFindClose(HANDLE h);
 /* 1FEFB8 */ DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
 /* (agent w13) */
 /* 20179E */ DWORD WINAPI XGetLanguage(void);

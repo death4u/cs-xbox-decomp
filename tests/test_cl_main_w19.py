@@ -67,7 +67,7 @@ _snap = {}
 def _fresh(f):
     def g(r, u):
         if id(u) not in _snap:
-            _snap[id(u)] = (bytes(u.mem_read(0x10000, 0x36C000 - 0x10000)), bytes(u.mem_read(0x10000000, 0x200000)))
+            _snap[id(u)] = (bytes(u.mem_read(0x10000, 0x36C000 - 0x10000)), bytes(u.mem_read(0x10000000, __import__("w3lib").sym("_end") - 0x10000000)))  # the whole C image (code, rodata, data): it outgrew 2 MB
         a, b = _snap[id(u)]
         u.mem_write(0x10000, a); u.mem_write(0x10000000, b)
         w5util._tramp.clear()

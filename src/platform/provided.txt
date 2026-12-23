@@ -50,6 +50,10 @@ XCreateSaveGame
 XCalculateSignatureBegin
 XCalculateSignatureUpdate
 XCalculateSignatureEnd
+XDeleteSaveGame
+XFindFirstSaveGame
+XFindNextSaveGame
+XFindClose
 XGetLanguage
 XGetGameRegion
 XQueryDriveD
