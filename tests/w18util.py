@@ -38,3 +38,9 @@ def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
 def fld1(u, addr):
     """a st0-returning original -> fld1; ret (Sys_FloatTime)"""
     u.mem_write(addr, b'\xd9\xe8\xc3')
+def stubc(u, addr, name, id, logs=(), rets=(0,), pops=0, fpu=None):
+    """stub the original at addr and w18's C of it (symbol name), for callers whose C calls w18's own function"""
+    stub(u, addr, id, logs, rets, pops, fpu)
+    try: s = sym(name)
+    except KeyError: return
+    stub(u, s, id, logs, rets, 0, fpu)

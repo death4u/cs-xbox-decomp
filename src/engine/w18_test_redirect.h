@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef Host_FilterTime
 #undef Host_Speeds
+#undef SV_CheckCmdTimes
 #undef SV_Frame
 #undef SV_ReadPacketsIdle
 #undef Sys_FloatTime
@@ -14,8 +15,6 @@
 #define SV_SendBan w18o_SV_SendBan
 #undef SV_ConnectionlessPacket
 #define SV_ConnectionlessPacket w18o_SV_ConnectionlessPacket
-#undef SV_CheckCmdTimes
-#define SV_CheckCmdTimes w18o_SV_CheckCmdTimes
 #undef SV_ReadPackets
 #define SV_ReadPackets w18o_SV_ReadPackets
 #undef SV_Physics
