@@ -140,6 +140,8 @@ int DecalListAdd(decallist_t *pList, int count);
 int DecalDepthCompare(const void *a, const void *b);
 int DecalListCreate(decallist_t *pList);
 void R_DecalShoot_(texture_t *ptexture, int index, int entity, int modelIndex, float *position, int flags);
+void R_DecalShoot(int textureIndex, int entity, int modelIndex, float *position, int flags);
+void R_DecalShootScaled(int textureIndex, int entity, int modelIndex, float *position, int flags, float scale);
 void R_BlendLightmaps(void);
 void R_RenderBrushPolyTexSort(msurface_t *fa);
 void R_DrawWaterChain(msurface_t *s);

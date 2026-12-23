@@ -118,8 +118,8 @@ def _getpos(r, u):
     return [d, SCRATCH]
 CASES += [dict(orig=0x053770, new='R_DecalGetPosition', args=_getpos, orig_regs={'eax': 0, 'edi': 1}, ret='eax', out=[(SCRATCH, 12, 'bytes')], n=3000)]
 ENTS = SCRATCH + 0x8000; SMODEL = SCRATCH + 0x3000; STEX = SCRATCH + 0x3400; SPOS = SCRATCH + 0x3500
-def _shoot(r, u):
-    s = Stubs(u); s.add(0x02C200, ['edi'], eax=r.choice([0, SMODEL])); s.add(0x053230, ['s0', 's1']); s.add(0x07AAF0, ['s0', 's1'], st0=0.125)
+def _shoot(r, u, s=None):
+    s = s or Stubs(u); s.add(0x02C200, ['edi'], eax=r.choice([0, SMODEL])); s.add(0x053230, ['s0', 's1']); s.add(0x07AAF0, ['s0', 's1'], st0=0.125)
     ent = r.randrange(3)
     u.mem_write(ENTS, b'\0' * 0x74C * 3)
     for e in range(3):
@@ -137,4 +137,13 @@ def _shoot(r, u):
     vec(u, SPOS, *[rf(r, -500, 500) for _ in range(3)])
     return [r.choice([STEX, STEX, 0]), r.randrange(50), ent, r.choice([0, 0, 7]), SPOS, r.choice([0, 1, 4, 5, 0x24])]
 CASES += [dict(orig=0x053A70, new='R_DecalShoot_', args=_shoot, orig_regs={'ebx': 2, 'eax': 3},
+               out=[(0x43CD64, 0x14, 'bytes'), (0x43A904, 8, 'bytes'), (0x43DF10, 8, 'bytes'), logout(4)], n=3000)]
+def _shootidx(r, u):
+    s = Stubs(u); s.add(0x0431C0, ['ecx'], eax=STEX); s.add(0x053A70, ['s0', 's1', 'ebx', 'eax', 's2', 's3'])
+    return [r.randrange(100), r.randrange(5), r.randrange(5), SPOS, r.randrange(8)]
+def _scaled(r, u):
+    s = Stubs(u); s.add(0x0431C0, ['ecx'], eax=r.choice([STEX, STEX, 0])); a = _shoot(r, u, s)
+    return [a[1], a[2], a[3], a[4], a[5], f2i(r.choice([-1.0, 0.5, 2.0]))]
+CASES += [dict(orig=0x053D30, new='R_DecalShoot', args=_shootidx, out=[logout(4)], n=100),
+          dict(orig=0x053D60, new='R_DecalShootScaled', args=_scaled,
                out=[(0x43CD64, 0x14, 'bytes'), (0x43A904, 8, 'bytes'), (0x43DF10, 8, 'bytes'), logout(4)], n=3000)]
