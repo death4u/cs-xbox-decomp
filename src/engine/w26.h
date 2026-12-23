@@ -10,6 +10,113 @@
 void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
 void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
 
+/* ---- server-side types (w6's sv_game_w6.h / w18's sv_w18.h conflict with the w8/w14/w20 headers: these are the same
+ * layouts under w26_ names; they belong in one shared engine header) */
+#define W26_PADTO(cur, to) char _x##cur[(to) - (cur)]
+typedef struct w26_edict_s w26_edict_t;
+typedef struct w26_entvars_s {
+    int classname, globalname;
+    vec3_t origin, oldorigin, velocity, basevelocity, clbasevelocity, movedir;   /* +08 origin, +14 oldorigin */
+    vec3_t angles, avelocity, punchangle, v_angle;                              /* +50 angles, +74 v_angle */
+    vec3_t endpos, startpos;
+    float impacttime, starttime;
+    int fixangle;                   /* +A0 */
+    float idealpitch, pitch_speed, ideal_yaw, yaw_speed;
+    int modelindex;                 /* +B4 */
+    int model;                      /* +B8 */
+    int viewmodel, weaponmodel;
+    vec3_t absmin, absmax;          /* +C4, +D0 */
+    vec3_t mins, maxs, size;        /* +DC, +E8, +F4 */
+    float ltime, nextthink;
+    int movetype, solid;            /* +108, +10C */
+    int skin, body, effects;
+    float gravity, friction;
+    int light_level;
+    int sequence, gaitsequence;
+    float frame, animtime, framerate;
+    unsigned char controller[4], blending[2];
+    float scale;
+    int rendermode;
+    float renderamt;
+    vec3_t rendercolor;
+    int renderfx;
+    float health, frags;            /* +160, +164 */
+    int weapons;
+    float takedamage;
+    int deadflag;
+    vec3_t view_ofs;
+    int button, impulse;
+    w26_edict_t *chain, *dmg_inflictor, *enemy, *aiment, *owner, *groundentity;
+    int spawnflags, flags;          /* +1A0, +1A4 */
+    int colormap, team;
+    float max_health, teleport_time, armortype, armorvalue;
+    int waterlevel, watertype;
+    int target, targetname, netname, message;
+    float dmg_take, dmg_save, dmg, dmgtime;
+    int noise, noise1, noise2, noise3;
+    float speed, air_finished, pain_finished, radsuit_finished;
+    w26_edict_t *pContainingEntity;
+    int playerclass;
+    float maxspeed, fov;
+    int weaponanim, pushmsec;
+    int bInDuck, flTimeStepSound, flSwimTime, flDuckTime, iStepLeft;
+    float flFallVelocity;
+    int gamestate, oldbuttons, groupinfo;
+    int iuser1, iuser2, iuser3, iuser4;
+    float fuser1, fuser2, fuser3, fuser4;
+    vec3_t vuser1, vuser2, vuser3;  /* the Xbox entvars_t is 12 bytes shorter than the SDK's */
+    w26_edict_t *euser1, *euser2, *euser3, *euser4;
+} w26_entvars_t;
+struct w26_edict_s {
+    qboolean free;
+    int serialnumber;
+    void *area_prev, *area_next;
+    int headnode;
+    int num_leafs;
+    short leafnums[48];
+    float freetime;
+    void *pvPrivateData;
+    w26_entvars_t v;                /* +080 */
+};
+_Static_assert(__builtin_offsetof(w26_edict_t, v) == 0x80 && sizeof(w26_edict_t) == 0x318, "w26 edict");
+_Static_assert(__builtin_offsetof(w26_entvars_t, flags) == 0x1A4 && __builtin_offsetof(w26_entvars_t, movetype) == 0x108
+               && __builtin_offsetof(w26_entvars_t, groupinfo) == 0x240, "w26 entvars");
+#define FL_GODMODE 0x40
+#define FL_NOTARGET 0x80
+#define MOVETYPE_WALK 3
+#define MOVETYPE_FLY 5
+#define MOVETYPE_NOCLIP 8
+typedef struct w26_client_s {      /* client_t (0x5010 bytes; w18_client_t) */
+    qboolean active;                /* +000 */
+    qboolean spawned;               /* +004 */
+    qboolean fully_connected;       /* +008 */
+    qboolean connected;             /* +00C */
+    qboolean uploading;             /* +010 */
+    qboolean hasusrmsgs;            /* +014 */
+    W26_PADTO(0x018, 0x07C);
+    w8_sizebuf_t netchan_message;   /* +07C netchan.message */
+    W26_PADTO(0x090, 0x2548);
+    qboolean fakeclient;            /* +2548 */
+    W26_PADTO(0x254C, 0x4B9C);
+    w26_edict_t *edict;             /* +4B9C */
+    w26_edict_t *pViewEntity;       /* +4BA0 */
+    int userid;                     /* +4BA4 */
+    W26_PADTO(0x4BA8, 0x4BC8);
+    char userinfo[256];             /* +4BC8 */
+    qboolean sendinfo;              /* +4CC8 */
+    float sendinfo_time;            /* +4CCC */
+    W26_PADTO(0x4CD0, 0x4D10);
+    char name[32];                  /* +4D10 */
+    W26_PADTO(0x4D30, 0x5010);
+} w26_client_t;
+_Static_assert(sizeof(w26_client_t) == 0x5010 && __builtin_offsetof(w26_client_t, edict) == 0x4B9C, "w26 client");
+GLOBAL(w26_client_t *, host_client);                       /* 6CDFEC */
+GLOBAL(w26_edict_t *, sv_player);                          /* 5EF7A4 */
+GLOBAL(float, gGlobalVariables_deathmatch);                /* 63B014 gGlobalVariables.deathmatch */
+GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
+GLOBAL(int, noclip_anglehack);                             /* 551D9C */
+GLOBAL(int, giStateInfo);                                  /* 551F98 */
+
 /* ---- host_cmd.c: the console commands Host_InitCommands registers (Mod_Print is model.c's) */
 void Host_GetCertificate_f(void);                   /* 064B90 (getcertificate) */
 void Host_BGetMod_f(void);                          /* 064A50 (bgetmod) */
@@ -66,4 +173,17 @@ GLOBAL(w8_cvar_t, host_map);                               /* 378028 ("HostMap")
 GLOBAL(w8_cvar_t, voice_recordtofile);                     /* 377E50 */
 GLOBAL(w8_cvar_t, voice_inputfromfile);                    /* 377E64 */
 void Host_InitCommands(void);                              /* 064D80 */
+int vsnprintf(char *buf, w8_size_t n, const char *fmt, __builtin_va_list ap);
+void Host_ShutdownServer(int crash);                       /* 05C9D0 */
+void CL_Disconnect(void);                                  /* 028F20 */
+void SV_ClientPrintf(const char *fmt, ...);                /* 05C3E0 */
+qboolean Cmd_ForwardToServerInternal(w8_sizebuf_t *pBuf);  /* 03CB30 (ebx = pBuf) */
+void MSG_WriteString(w8_sizebuf_t *sb, const char *s);     /* 03E030 (ecx = sb, esi = s) */
+void *SZ_GetSpace(w8_sizebuf_t *buf, int length);          /* 03ECE0 */
+int Cmd_Argc(void);                                        /* 03C5D0 */
+char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
+char *Cmd_Args(void);                                      /* 03C610 */
+void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
+int SV_TestEntityPosition(w26_edict_t *ent);               /* 0B7E10 (eax = ent) */
+int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
 #endif

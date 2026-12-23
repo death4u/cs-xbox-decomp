@@ -1,0 +1,140 @@
+/* host_cmd_w26.c - host_cmd.c's console commands (agent w26) */
+#include "w26.h"
+
+/* 05C3E0: SV_ClientPrintf (to host_client, unless it is a bot) */
+void SV_ClientPrintf(const char *fmt, ...)
+{
+    char string[1024];
+    __builtin_va_list ap;
+    if (host_client->fakeclient)
+        return;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(string, sizeof string, fmt, ap);
+    __builtin_va_end(ap);
+    *(byte *)SZ_GetSpace(&host_client->netchan_message, 1) = 8;   /* svc_print */
+    MSG_WriteString(&host_client->netchan_message, string);
+}
+
+/* 05E740: Host_Quit_f (quit / exit) */
+void Host_Quit_f(void)
+{
+    if (Cmd_Argc() == 1) {
+        giActive = 3;   /* DLL_CLOSE */
+        if (cls_state)
+            CL_Disconnect();
+        Host_ShutdownServer(0);
+        giActive = 3;
+    } else {
+        giActive = 2;   /* DLL_RESTART */
+        giStateInfo = 4;
+    }
+}
+
+/* 05E7A0: Host_Quit_Restart_f (_restart) */
+void Host_Quit_Restart_f(void)
+{
+    giActive = 5;   /* DLL_STATE */
+    giStateInfo = 4;
+}
+
+/* 05F120: Host_God_f */
+void Host_God_f(void)
+{
+    if (cmd_source == 1) {   /* src_command */
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (gGlobalVariables_deathmatch != 0.0f || !r_allow_drawentities_cheat)
+        return;
+    sv_player->v.flags ^= FL_GODMODE;
+    if (!(sv_player->v.flags & FL_GODMODE))
+        SV_ClientPrintf("godmode OFF\n");
+    else
+        SV_ClientPrintf("godmode ON\n");
+}
+
+/* 05F190: Host_Notarget_f */
+void Host_Notarget_f(void)
+{
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (gGlobalVariables_deathmatch != 0.0f)
+        return;
+    sv_player->v.flags ^= FL_NOTARGET;
+    if (!(sv_player->v.flags & FL_NOTARGET))
+        SV_ClientPrintf("notarget OFF\n");
+    else
+        SV_ClientPrintf("notarget ON\n");
+}
+
+/* 05F200: FindPassableSpace (esi = pEdict, edi = direction: step along direction until the entity fits) */
+int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step)
+{
+    int i;
+    for (i = 0; i < 100; i++) {
+        pEdict->v.origin[0] = step * direction[0] + pEdict->v.origin[0];
+        pEdict->v.origin[1] = step * direction[1] + pEdict->v.origin[1];
+        pEdict->v.origin[2] = step * direction[2] + pEdict->v.origin[2];
+        if (!SV_TestEntityPosition(pEdict)) {
+            pEdict->v.oldorigin[0] = pEdict->v.origin[0];
+            pEdict->v.oldorigin[1] = pEdict->v.origin[1];
+            pEdict->v.oldorigin[2] = pEdict->v.origin[2];
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* 05F280: Host_Noclip_f */
+void Host_Noclip_f(void)
+{
+    vec3_t right, up, forward;
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (gGlobalVariables_deathmatch != 0.0f || !r_allow_drawentities_cheat)
+        return;
+    if (sv_player->v.movetype != MOVETYPE_NOCLIP) {
+        noclip_anglehack = 1;
+        sv_player->v.movetype = MOVETYPE_NOCLIP;
+        SV_ClientPrintf("noclip ON\n");
+        return;
+    }
+    noclip_anglehack = 0;
+    sv_player->v.movetype = MOVETYPE_WALK;
+    sv_player->v.oldorigin[0] = sv_player->v.origin[0];
+    sv_player->v.oldorigin[1] = sv_player->v.origin[1];
+    sv_player->v.oldorigin[2] = sv_player->v.origin[2];
+    SV_ClientPrintf("noclip OFF\n");
+    if (SV_TestEntityPosition(sv_player)) {
+        AngleVectors(sv_player->v.v_angle, forward, right, up);
+        if (!FindPassableSpace(sv_player, forward, 1.0f) && !FindPassableSpace(sv_player, right, 1.0f)
+            && !FindPassableSpace(sv_player, right, -1.0f) && !FindPassableSpace(sv_player, up, 1.0f)
+            && !FindPassableSpace(sv_player, up, -1.0f))
+            FindPassableSpace(sv_player, forward, -1.0f);
+        sv_player->v.origin[0] = sv_player->v.oldorigin[0];
+        sv_player->v.origin[1] = sv_player->v.oldorigin[1];
+        sv_player->v.origin[2] = sv_player->v.oldorigin[2];
+    }
+}
+
+/* 05F440: Host_Fly_f */
+void Host_Fly_f(void)
+{
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (gGlobalVariables_deathmatch != 0.0f)
+        return;
+    if (sv_player->v.movetype != MOVETYPE_FLY) {
+        sv_player->v.movetype = MOVETYPE_FLY;
+        SV_ClientPrintf("flymode ON\n");
+    } else {
+        sv_player->v.movetype = MOVETYPE_WALK;
+        SV_ClientPrintf("flymode OFF\n");
+    }
+}

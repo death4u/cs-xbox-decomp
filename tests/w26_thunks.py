@@ -11,10 +11,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('Cmd_ForwardToServerInternal', 0x03CB30, ['ebx'], False),
+    ('MSG_WriteString', 0x03E030, ['ecx', 'esi'], False),
+    ('SV_TestEntityPosition', 0x0B7E10, ['eax'], False),
+    ('FindPassableSpace', 0x05F200, ['esi', 'edi', 's'], False),
 ]
 # plain cdecl originals
 C = [
-    ('Cmd_AddCommand', 0x03C760), ('Cvar_RegisterVariable', 0x0422A0),
+    ('Cmd_AddCommand', 0x03C760), ('Cvar_RegisterVariable', 0x0422A0), ('SZ_GetSpace', 0x03ECE0), ('AngleVectors', 0x067330),
+    ('Host_ShutdownServer', 0x05C9D0), ('CL_Disconnect', 0x028F20), ('SV_ClientPrintf', 0x05C3E0),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),
