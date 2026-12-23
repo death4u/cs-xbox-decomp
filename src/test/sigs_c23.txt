@@ -322,7 +322,7 @@
 126950 CCareerTaskManager_FindMap p r s:p:self s:s:name s:b:onlyUnlocked
 1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
 126720 CCareerTaskManager_SetTaskCompleteness v r ebx:p:self s:s:mapName s:s:taskName s:b:isComplete
-040790 Con_Printf v c s:s:format
+040790 Con_Printf v c s:s:format ...
 03DC80 Q_atoi i c edx:s:string
 12A900 Bot_RegisterCvars v c
 # --- subs.cpp

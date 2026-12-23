@@ -4,6 +4,7 @@
 src/test/sigs_c2*.txt   one line per original function that the C calls or defines:
     ADDR NAME RET CONV ARG...      ARG = LOC:TYPE:name   LOC = eax ecx edx ebx esi edi ebp or s (next stack slot)
     RET: v void, i int, b al, h ax, f st0 float, p pointer, s string     CONV: c caller pops, r callee pops (ret N)
+    a line ending in `...` is a variadic cdecl function (Con_Printf): no thunk, the C calls the original directly
     TYPE: i int, h 16 bit, b 8 bit, f float, d double (2 slots), p pointer, s string, v const vec3 pointer, o output pointer (not logged)
   -> src/test/thunks_c2.c  weak cdecl C entry points NAME() that call the original; a real C definition replaces them.
 src/dlls/fields_c2*.txt
@@ -20,6 +21,7 @@ def lines(pat):
             l = l.split('#')[0].rstrip()
             if l.strip(): yield '%s:%d' % (os.path.basename(f), n), l
 def die(w, m): sys.exit('gen_c2: %s: %s' % (w, m))
+VARIADIC = set()
 def small():
     """functions of up to 16 bytes: the linker folded identical ones (empty methods, return 0 ...), so one address can be several functions"""
     try: return {int(l.split('\t')[0], 16) for l in open(ROOT + '/ghidra/export/functions.tsv').read().split('\n')[1:] if l and int(l.split('\t')[1]) <= 16}
@@ -30,6 +32,7 @@ def load_sigs():
         p = l.split()
         try:
             a, name, ret, conv = int(p[0], 16), p[1], p[2], p[3]
+            if p[-1] == '...': VARIADIC.add(name); p.pop()      # variadic: all on the stack, called directly, no thunk
             args = [tuple(x.split(':')) for x in p[4:]]
             assert ret in ('v', 'i', 'b', 'h', 'f', 'p', 's') and conv in ('c', 'r')
             for x in args: assert x[0] in ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp', 's') and x[1] in tuple('ihbfdpsvo') and len(x) in (2, 3)
@@ -74,6 +77,7 @@ def main():
         out.append('__asm__(')
         for name in sorted(S):
             a, ret, conv, args = S[name]
+            if name in VARIADIC: out += ['".weak %s\\n"' % name, '".set %s, 0x%X\\n"' % (name, a)]; continue
             pos = []; o = 0
             for l, t in args: pos.append(o); o += 2 if t == 'd' else 1
             st = [q for (l, t), k in zip(args, pos) if l == 's' for q in ((k, k + 1) if t == 'd' else (k,))]
