@@ -12,6 +12,7 @@ T = [
     ('HPAK_FindResource', 0x059490, ['eax', 'edx', 's'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
+    ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
 ]
 # plain cdecl originals
 C = [

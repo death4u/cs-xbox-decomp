@@ -131,3 +131,18 @@ def _validate(r, u):
     wr(u, 0x4251A8 + 4, 'I', s.add('custom'))
     return []
 CASES.append(dict(orig=0x05B0F0, new='HPAK_Validate_f', args=_validate, out=[HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _extract(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u); st.add(0x0596E0)
+    n = r.choice([1, 2, 4]); lumps = b''; ents = b''
+    for k in range(n):
+        d = rb(r, r.choice([0, 8, 40, 300])); off = 12 + len(lumps); lumps += d
+        res = bytearray(rb(r, 0x88)); res[0:32] = (r.choice(['logo', 'a/b.wav', '']) + '\0').encode().ljust(32, b'\0')
+        res[0x40:0x44] = struct.pack('<i', r.choice([0, 1, 2, 3, 4, 5, 9])); res[0x48:0x4C] = struct.pack('<i', r.choice([0, 1000, len(d)]))
+        ents += bytes(res) + struct.pack('<ii', off, r.choice([len(d)] * 5 + [0, 0x20000]))
+    f = r.choice([b'HPAK'] * 8 + [b'HPAX']) + struct.pack('<ii', r.choice([1] * 8 + [2]), 12 + len(lumps)) + lumps + struct.pack('<i', r.choice([n] * 8 + [0, 0x9000])) + ents
+    fs = FakeFS(st, u, files={'custom.hpk': f} if r.random() < 0.9 else {})
+    if r.random() < 0.2: fs.nowrite = True
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x4253E8, 'i', r.choice([3, 3, 3, 2]))
+    wr(u, 0x4251A8 + 4, 'II', s.add('custom'), s.add(r.choice(['all', 'ALL', '0', '1', '3', '-1', 'x'])))
+    return []
+CASES.append(dict(orig=0x05B580, new='HPAK_Extract_f', args=_extract, out=[WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x40)], n=300))

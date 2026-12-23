@@ -569,3 +569,91 @@ void HPAK_Validate_f(void)
     FS34_Close(fp);
     free(directory.p_rgEntries);
 }
+
+/* 05B580: HPAK_Extract_f - "hpkextract <hpk> [all | single index]": writes lumps to hpklmps\lmpNNNN.wad */
+void HPAK_Extract_f(void)
+{
+    char name[256], szFileName[256], type[32], szOutName[0x104];
+    w34_hpakheader_t header;
+    w34_hpakdir_t directory;
+    w34_hpakentry_t *entry;
+    w20_FileHandle_t fp, fpOut;
+    byte *pData;
+    int i, nIndex, nDataSize;
+
+    nIndex = -1;
+    if (cmd_source != 1)
+        return;
+    HPAK_FlushHostQueue();
+    if (Cmd_Argc_w38() != 3) {
+        Con_Printf("Usage:  hpkextract hpkname [all | single index]\n");
+        return;
+    }
+    if (Q_strncasecmp("all", Cmd_Argv_w38(2), 99999))
+        nIndex = Q_atoi(Cmd_Argv(2));
+    Q_snprintf(name, sizeof name, "%s", Cmd_Argv_w38(1));
+    COM_DefaultExtension(name, ".hpk");
+    if (nIndex == -1)
+        Con_Printf("Extracting all lumps from %s.\n", name);
+    else
+        Con_Printf("Extracting lump %i from %s\n", nIndex, name);
+    fp = FS34_Open(name, "rb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return;
+    }
+    FS34_Read(&header, sizeof header, fp);
+    if (HPAK_BadStamp_w38(header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", name);
+        FS34_Close(fp);
+        return;
+    }
+    if (header.version != 1) {
+        Con_Printf("hpkextract:  version mismatch\n");
+        FS34_Close(fp);
+        return;
+    }
+    FS34_Seek(fp, header.nDirectoryOffset, 0);
+    FS34_Read(&directory.nEntries, 4, fp);
+    if (directory.nEntries < 1 || directory.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", directory.nEntries);
+        FS34_Close(fp);
+        return;
+    }
+    Con_Printf("# of Entries:  %i\n", directory.nEntries);
+    Con_Printf("# Type Size FileName : MD5 Hash\n");
+    directory.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * directory.nEntries);
+    FS34_Read(directory.p_rgEntries, sizeof(w34_hpakentry_t) * directory.nEntries, fp);
+    for (i = 0; i < directory.nEntries; i++) {
+        entry = &directory.p_rgEntries[i];
+        if (nIndex != -1 && nIndex != i)
+            continue;
+        COM_FileBase(entry->resource.szFileName, szFileName);
+        HPAK_TypeName_w38(type, entry->resource.type);
+        Con_Printf("Extracting %i: %10s %.2fK %s\n", i + 1, type,
+                   (double)((xreal)entry->resource.nDownloadSize * (1.0f / 1024)), szFileName);
+        nDataSize = entry->nFileLength;
+        if (nDataSize < 1 || nDataSize >= 0x20000) {
+            Con_Printf("Unable to extract data, size invalid:  %s\n", nDataSize);   /* (sic: %s) */
+            continue;
+        }
+        pData = malloc(nDataSize + 1);
+        Q_memset(pData, 0, nDataSize);
+        FS34_Seek(fp, entry->nOffset, 0);
+        FS34_Read(pData, nDataSize, fp);
+        Q_snprintf(szOutName, sizeof szOutName, "hpklmps\\lmp%04i.wad", i);
+        COM_FixSlashes(szOutName);
+        COM_CreatePath(szOutName);
+        fpOut = FS34_Open(szOutName, "wb");
+        if (fpOut) {
+            FS34_Write(pData, nDataSize, fpOut);
+            FS34_Close(fpOut);
+        } else {
+            Con_Printf("Error creating lump file %s\n", szOutName);
+        }
+        if (pData)
+            free(pData);
+    }
+    FS34_Close(fp);
+    free(directory.p_rgEntries);
+}

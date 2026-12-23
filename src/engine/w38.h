@@ -36,6 +36,9 @@ static inline char *Cmd_Argv_w38(unsigned int arg)
 }
 void COM_FileBase(const char *in, char *out);              /* 03EED0 (edi = in, ebx = out) */
 int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax = n) */
+void COM_FixSlashes(char *pname);                          /* 03F430 (eax = pname) */
+void COM_CreatePath(char *path);                           /* 03F450 (edi = path) */
 static inline unsigned int Cmd_Argc_w38(void) { g_pfnCmdArgcHook(); return cmd_argc; }   /* Cmd_Argc, inlined */
 /* originals declared by earlier headers, again under w38's test redirect */
 void HPAK_FlushHostQueue(void);                            /* 0596E0 */
@@ -55,6 +58,7 @@ void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData,
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
 void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
 int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource);   /* 05A380 (ecx = index) */
+void HPAK_Extract_f(void);                                 /* 05B580 */
 void HPAK_Validate_f(void);                                /* 05B0F0 */
 void HPAK_Remove_f(void);                                  /* 05AFB0 */
 void HPAK_List_f(void);                                    /* 05A880 */
