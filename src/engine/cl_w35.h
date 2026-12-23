@@ -50,7 +50,7 @@ void CL_PM_PlaySoundNoPos(int channel, const char *sample, float volume, float a
 #define PM_FRAMETIME 0x10
 #define PM_ORIGIN 0x38
 #define PM_ONGROUND 0xE0
-#define PM_MOVEVARS 0x1F4
+#define PM_MAXSPEED 0x1F4
 #define PM_CMD 0x4190C                    /* usercmd_t */
 #define PM_PHYSINFO 0x4B8A4               /* char[256] */
 #define PM_RUNFUNCS 0x4BA64
@@ -62,7 +62,6 @@ void CL_PM_PlaySoundNoPos(int channel, const char *sample, float volume, float a
 typedef void (*w35_clientmovefn_t)(void *pmove, int server);
 GLOBAL(w35_clientmovefn_t, cl_funcs_pClientMove); /* 7D6CB8: the client dll's HUD_PlayerMove */
 GLOBAL(int, g_lastground);                /* 371FEC: the physent info of what the predicted player stands on */
-GLOBAL(void *, g_pmovevars);              /* 6A9508: the movevars_t pmove gets */
 void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfElapsed, unsigned int random_seed);
 /* CL_PredictMove */
 #define FRAME_SIZE_W35 0x1B60
@@ -90,4 +89,21 @@ GLOBAL(int, cl_waterlevel);               /* 74A268 */
 GLOBAL(int, g_predict_count);             /* 5518CC: commands predicted in the last CL_PredictMove */
 GLOBAL(float, g_lastorigin[3]);           /* 3AEEE8: cl.simorg after the last prediction (smoothing) */
 void CL_PredictMove(int repredicting);
+/* the overview (dev_overview) and the spectator's own state */
+typedef struct { float origin[3]; float z_min, z_max, zoom; int rotated; } w35_overview_t;
+GLOBAL(w35_overview_t, gDevOverview);     /* 7492A0 */
+GLOBAL(byte, cl_spec_playerstate[]);      /* 748740: local_state_t of the free spectator */
+#define MOVETYPE_NOCLIP_W35 8
+void CL_InitOverviewBounds(void);
+void CL_InitSpectator(void);
+/* CL_PredictSpectator, V_RefApplyOverview */
+GLOBAL(cvar_t, violence_hblood);          /* 3796C8 */
+GLOBAL(cvar_t, violence_ablood);          /* 3796DC */
+#define IN_ATTACK_W35 1
+#define IN_JUMP_W35 2
+#define IN_DUCK_W35 4
+#define IN_ATTACK2_W35 0x800
+void CL_PredictSpectator(void);
+void V_RefApplyOverview(void *refdef);
+int CL_BloodEnabled(void);
 #endif

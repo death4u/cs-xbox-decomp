@@ -132,7 +132,7 @@ void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfEla
     else
         EF(pm, PM_PHYSINFO, char) = 0;
     EF(pm, PM_PHYSINFO + 0xFF, char) = 0;
-    EF(pm, PM_MOVEVARS, void *) = g_pmovevars;
+    EF(pm, PM_MAXSPEED, int) = EF(&movevars, 8, int);   /* movevars.maxspeed */
     I32(pm, 0x1F8) = I32(f, 0x5C);        /* maxspeed */
     memcpy(pm + PM_CMD, cmd, UCMD_SIZE);
     for (i = 0; i < 17; i++) I32(pm, 0x1FC + 4 * i) = I32(f, 0x18C + 4 * i);   /* iuser1..vuser4 */
@@ -328,4 +328,118 @@ void CL_PredictMove(int repredicting)
 done:
     memcpy(g_lastorigin, cl_simorg, 12);
     CL_SetIdealPitch();
+}
+
+/* 033620: CL_InitOverviewBounds - the overview's center, height range and zoom from the world's vertexes */
+void CL_InitOverviewBounds(void)
+{
+    float mins[3] = { 32000, 32000, 32000 }, maxs[3] = { -32000, -32000, -32000 };
+    int i, n = EF(cl_worldmodel, 0x90, int);   /* numvertexes */
+    const float *v = EF(cl_worldmodel, 0x94, float *);
+    float dy;
+    xreal dx, a, b;
+
+    for (i = 0; i < n; i++, v += 3) {
+        if (v[0] > maxs[0]) maxs[0] = v[0];
+        if (v[1] > maxs[1]) maxs[1] = v[1];
+        if (v[2] > maxs[2]) maxs[2] = v[2];
+        if (v[0] < mins[0]) mins[0] = v[0];
+        if (v[1] < mins[1]) mins[1] = v[1];
+        if (v[2] < mins[2]) mins[2] = v[2];
+    }
+    gDevOverview.z_min = maxs[2] + 1.0f;
+    gDevOverview.z_max = mins[2] - 1.0f;
+    gDevOverview.origin[0] = (maxs[0] + mins[0]) * 0.5f;
+    gDevOverview.origin[1] = (maxs[1] + mins[1]) * 0.5f;
+    gDevOverview.origin[2] = (maxs[2] + mins[2]) * 0.5f;
+    dx = (xreal)maxs[0] - mins[0];
+    dy = maxs[1] - mins[1];
+    if (dx < dy) {
+        gDevOverview.rotated = 0;
+        a = 8192.0f / (dx * 1.3333f);
+        b = 8192.0f / (xreal)dy;
+    } else {
+        gDevOverview.rotated = 1;
+        a = 8192.0f / dx;
+        b = 8192.0f / ((xreal)dy * 1.3333f);
+    }
+    if (a < (float)b)
+        gDevOverview.zoom = (float)a;
+    else
+        gDevOverview.zoom = (float)b;
+}
+
+/* 033A50: CL_InitSpectator - clears the free spectator's state and the overview; a spectator gets a noclip player */
+void CL_InitSpectator(void)
+{
+    memset(cl_spec_playerstate, 0, LS_SIZE);
+    memset(&gDevOverview, 0, sizeof(gDevOverview));
+    CL_InitOverviewBounds();
+    if (cls_spectator) {
+        EF(cl_spec_playerstate, 0x0A, short) = (short)(cl_playernum + 1);   /* playerstate.number */
+        EF(cl_spec_playerstate, 0x3C, float) = 1.0f;     /* friction */
+        EF(cl_spec_playerstate, 0x8F, int) = 1;          /* usehull */
+        EF(cl_spec_playerstate, 0x08, byte) = MOVETYPE_NOCLIP_W35;
+        EF(cl_spec_playerstate, 0x40, float) = 1.0f;     /* gravity */
+        EF(cl_spec_playerstate, LS_CD + 0x5C, int) = EF(&movevars, 0x0C, int);   /* client.maxspeed = spectatormaxspeed */
+    }
+}
+
+/* 033B10: CL_PredictSpectator - the free spectator's movement: the last command on its own state */
+void CL_PredictSpectator(void)
+{
+    double time = realtime;
+
+    if (cls_state != ca_active || !cls_spectator)
+        return;
+    CL_SetUpPlayerPrediction(1);
+    CL_SetSolidPlayers(cl_playernum);
+    CL_RunUsercmd(cl_spec_playerstate, cl_spec_playerstate, cl_cmd, 1, &time, Q_ftol(time * 100.0));
+    memcpy(cl_simvel, cl_spec_playerstate + LS_CD + 0x0C, 12);
+    memcpy(cl_simorg, cl_spec_playerstate + 0x44, 12);
+    memcpy(cl_punchangle_w35, cl_spec_playerstate + LS_CD + 0x1C, 12);
+    memcpy(cl_viewheight, cl_spec_playerstate + LS_CD + 0x34, 12);
+}
+
+/* 033C10: V_RefApplyOverview (ecx = refdef) - dev_overview: the command moves and zooms the overview, the view
+ * looks straight down on it */
+void V_RefApplyOverview(void *refdef)
+{
+    int buttons;
+
+    gDevOverview.origin[0] -= EF(cl_cmd, 0x14, float) * 0.0078125f;   /* sidemove */
+    gDevOverview.origin[1] -= EF(cl_cmd, 0x10, float) * 0.0078125f;   /* forwardmove */
+    if (EF(cl_cmd, 0x18, float) > 0.0f)  /* upmove */
+        gDevOverview.z_min += 1.0f;
+    if (EF(cl_cmd, 0x18, float) < 0.0f)
+        gDevOverview.z_min -= 1.0f;
+    buttons = EF(cl_cmd, 0x1E, int);
+    if (buttons & IN_DUCK_W35)
+        gDevOverview.z_max -= 1.0f;
+    if (buttons & IN_JUMP_W35)
+        gDevOverview.z_max += 1.0f;
+    if (buttons & IN_ATTACK_W35)
+        gDevOverview.zoom += 0.01f;
+    if (buttons & IN_ATTACK2_W35)
+        gDevOverview.zoom -= 0.01f;
+    EF(refdef, 0x8C, int) = 0;
+    EF(refdef, 0x70, float) = gDevOverview.origin[0];   /* vieworg */
+    EF(refdef, 0x74, float) = gDevOverview.origin[1];
+    EF(refdef, 0x78, float) = 16000.0f;
+    EF(refdef, 0x7C, float) = 90.0f;      /* viewangles */
+    EF(refdef, 0x80, float) = gDevOverview.rotated ? 90.0f : 0.0f;
+    EF(refdef, 0x84, float) = 0;
+    if (dev_overview.value < 2.0f)
+        Con_Printf(" Overview: Zoom %.2f, Map Origin (%.2f, %.2f, %.2f), Z Min %.2f, Z Max %.2f, Rotated %i\n",
+                   (double)gDevOverview.zoom, (double)gDevOverview.origin[0], (double)gDevOverview.origin[1],
+                   (double)gDevOverview.origin[2], (double)gDevOverview.z_min, (double)gDevOverview.z_max,
+                   gDevOverview.rotated);
+}
+
+/* 033DA0: CL_BloodEnabled - violence_hblood or violence_ablood */
+int CL_BloodEnabled(void)
+{
+    if (violence_hblood.value != 0 || violence_ablood.value != 0)
+        return 1;
+    return 0;
 }

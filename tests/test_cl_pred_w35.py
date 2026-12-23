@@ -91,3 +91,32 @@ PREDOUT = PRINTOUT + [(0x74A120, 0x150, 'bytes'), (0x74A070, 4, 'bytes'), (0x551
 CASES += [
     dict(orig=0x032EB0, new='CL_PredictMove', args=_fresh(predict), out=PREDOUT, n=600),
 ]
+def ovb(r, u):
+    m = SCRATCH + 0x100; n = r.choice([0, 1, 3, 4, 5, 9, 40]); u.mem_write(0x778A68, I(m)); u.mem_write(m + 0x90, I(n)); u.mem_write(m + 0x94, I(SCRATCH + 0x1000))
+    sx, sy = r.uniform(10, 4000), r.uniform(10, 4000)
+    u.mem_write(SCRATCH + 0x1000, F(*[x for _ in range(n) for x in (r.uniform(-sx, sx), r.uniform(-sy, sy), r.uniform(-4000, 4000))]))
+    u.mem_write(0x7492A0, rnd(r, 0x1C)); u.mem_write(0x78578C, I(r.choice([0, 1]))); u.mem_write(0x771224, I(r.randrange(32)))
+    u.mem_write(0x748740, rnd(r, 0xB4C))
+    return []
+OVOUT = [(0x7492A0, 0x1C, 'bytes'), (0x748740, 0xB4C, 'bytes')]
+def specmove(r, u):
+    patch_printf(u); stub(u, 0x032560, 'w35_runusercmd'); patch_reglog(u, 0x025EC0, 1); patch_reglog(u, 0x026000, 1)
+    u.mem_write(0x7812E0, I(r.choice([5, 5, 4]))); u.mem_write(0x78578C, I(r.choice([0, 1, 1]))); u.mem_write(0x6CE040, D(r.uniform(0, 1e5)))
+    u.mem_write(0x748740, rnd(r, 0xB4C)); u.mem_write(0x771224, I(r.randrange(32)))
+    return []
+def refov(r, u):
+    patch_printf(u); u.mem_write(SCRATCH + 0x200, rnd(r, 0x100))
+    u.mem_write(0x7492A0, F(*[r.uniform(-4000, 4000) for _ in range(5)] + [r.uniform(0, 2)]) + I(r.choice([0, 1])))
+    u.mem_write(0x74A0FC, F(*[r.choice([0.0, r.uniform(-400, 400)]) for _ in range(3)])); u.mem_write(0x74A10A, I(r.randrange(1 << 16)))
+    u.mem_write(0x372000, F(r.choice([0.0, 1.0, 2.0, 3.0])))
+    return [SCRATCH + 0x200]
+def blood(r, u):
+    u.mem_write(0x3796D4, F(r.choice([0.0, 1.0, -0.0]))); u.mem_write(0x3796E8, F(r.choice([0.0, 1.0, -0.0])))
+    return []
+CASES += [
+    dict(orig=0x033620, new='CL_InitOverviewBounds', args=_fresh(ovb), out=OVOUT, n=300),
+    dict(orig=0x033A50, new='CL_InitSpectator', args=_fresh(ovb), out=OVOUT, n=100),
+    dict(orig=0x033B10, new='CL_PredictSpectator', args=_fresh(specmove), out=PRINTOUT + [(0x74A120, 0x150, 'bytes')], n=100),
+    dict(orig=0x033C10, new='V_RefApplyOverview', args=_fresh(refov), orig_regs={'ecx': 0}, out=PRINTOUT + [(0x7492A0, 0x1C, 'bytes'), (SCRATCH + 0x200, 0x100, 'bytes')], n=300),
+    dict(orig=0x033DA0, new='CL_BloodEnabled', args=_fresh(blood), ret='eax', n=50),
+]
