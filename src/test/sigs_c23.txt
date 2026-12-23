@@ -1358,8 +1358,8 @@
 1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
 1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self
 # round 3: engine 0B0000-0BFFFF
-0AFCB0 CleanupName v c eax:s:in s:o:out
-0AFD10 lump_sorter_by_name i c s:p:lump1 s:p:lump2
+0AFCB0 CleanupName v c eax:s:in s:p:out
+0AFD10 lump_sorter i c s:p:lump1 s:p:lump2
 0408A0 eng_Con_SafePrintf v c s:s:format s:s:arg
 0B00C0 TEX_CleanupWadInfo v c
 0B0130 TEX_LoadLump i c ecx:s:name s:p:dest
@@ -1377,7 +1377,7 @@
 200AF2 WaitForSingleObject_xb i r s:p:handle s:i:milliseconds
 0B0630 memfgets p c s:p:pMemFile s:i:fileSize s:p:pFilePos s:p:pBuffer s:i:bufferSize
 0B06C0 ParseFloats i c ecx:p:pText edx:p:pFloat eax:i:count
-0B0740 TrimSpace v c edx:p:source ebx:p:dest
+0B0740 TrimSpace v c edx:s:source ebx:p:dest
 0B07C0 IsToken i c edx:p:pText ecx:p:pTokenName
 0B07F0 ParseDirective i c esi:p:pText
 0B0A30 TextMessageParse v c s:p:pMemFile s:i:fileSize

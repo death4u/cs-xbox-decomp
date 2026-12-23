@@ -25,5 +25,5 @@ GLOBAL(char, tex_miptex[MAX_MAP_TEXTURES][64]);      /* 5E6CA0: names */
 void eng_Q_strncpy(char *dest, const char *src, int count);                       /* 03DB40 */
 int FindMiptex(const char *name);
 void CleanupName(const char *in, char *out);                                  /* 0AFCB0: upper case, padded to 16 bytes */
-int lump_sorter_by_name(const texlumpinfo_t *lump1, const texlumpinfo_t *lump2);   /* 0AFD10 */
+int lump_sorter(const texlumpinfo_t *lump1, const texlumpinfo_t *lump2);   /* 0AFD10 */
 #endif

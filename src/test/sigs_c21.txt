@@ -1717,11 +1717,7 @@
 0B0740 TrimSpace v c edx:s:source ebx:p:dest
 0B2890 CL_Packet_N v c
 0B68C0 Auth_IsAuthPacket i c eax:b:c
-0B68E0 Auth_CheckCertificate i c edx:p:certificate ecx:p:adr s:p:pUserid
-0B69F0 Auth_FindSession i c s:i:type s:p:adr
-0B6B90 Auth_ServerPacket v c s:b:c
-0B2890 CL_Packet_N v c
-0B68C0 Auth_IsAuthPacket i c eax:b:c
+0B68E0 Auth_CheckTicket i c edx:p:ticket ecx:p:adr s:p:userid
 0B69F0 Auth_FindClient i c s:i:create s:p:adr
 0B6B90 Auth_HandleClientPacket v c s:b:c
 0B6ED0 Auth_ClearState v c ebx:p:p

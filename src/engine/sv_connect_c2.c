@@ -25,12 +25,12 @@ GLOBAL(int, g_bSecureServer);               /* 636DC8 */
 typedef struct { int inuse; netadr_t adr; byte _x18[0x20]; } auth_session_t;
 _Static_assert(sizeof(auth_session_t) == 0x38, "auth_session_t");
 GLOBAL(auth_session_t, g_authSessions[128]);    /* 5E13E0 */
-int Auth_FindSession(int type, const netadr_t *adr);        /* 0B69F0: -1: none */
+int Auth_FindClient(int type, const netadr_t *adr);        /* 0B69F0: -1: none */
 void Auth_ClearState(void *p);              /* 0B6ED0 (ebx) */
 void Auth_Init(void);                       /* 03FF60 */
 int Auth_IsAuthPacket(char c);              /* 0B68C0 (al) */
-void Auth_ServerPacket(int c);              /* 0B6B90 */
-int Auth_CheckCertificate(const void *certificate, const netadr_t *adr, int *pUserid);  /* 0B68E0 (edx, ecx) */
+void Auth_HandleClientPacket(int c);              /* 0B6B90 */
+int Auth_CheckTicket(const void *certificate, const netadr_t *adr, int *pUserid);  /* 0B68E0 (edx, ecx) */
 void CL_Packet_N(void);                     /* 0B2890 */
 int SV_CompareUserID(const USERID_t *id1, const USERID_t *id2);     /* 0A29B0 (ecx, edx) */
 void SV_ClearResourceLists(client_t *cl);   /* 0A7760 (esi) */
@@ -171,7 +171,7 @@ static inline void SV_SendReject(const netadr_t *adr, char type, const char *tex
 }
 static inline void SV_ForgetAuthSession(const netadr_t *adr)
 {
-    int i = Auth_FindSession(0, adr);
+    int i = Auth_FindClient(0, adr);
     if (i != -1) Auth_ClearState(&g_authSessions[i]);
 }
 
@@ -275,7 +275,7 @@ int SV_FinishCertificateCheck(const netadr_t *adr, int nAuthProtocol, const char
 {
     int nReturnedId = -1;
     if (nAuthProtocol == 2) return 1;
-    if (!Auth_CheckCertificate(szRawCertificate, adr, &nReturnedId)) {
+    if (!Auth_CheckTicket(szRawCertificate, adr, &nReturnedId)) {
         SV_RejectConnection(adr, "Invalid authentication information.\n");
         return 0;
     }
@@ -1026,7 +1026,7 @@ void SV_ConnectionlessPacket(void)
             const char *s = args + strlen_("log ");
             if (s && *s) Con_Printf("%s\n", s);
         }
-    } else if (Auth_IsAuthPacket(c[0])) Auth_ServerPacket(c[0]);
+    } else if (Auth_IsAuthPacket(c[0])) Auth_HandleClientPacket(c[0]);
     else if (!Q_strcmp(c, "getchallenge")) SVC_GetChallenge();
     else if (!Q_strcasecmp("challenge", c)) SVC_ServiceChallenge();
     else if (!Q_strcasecmp("info", c)) SVC_Info(0);

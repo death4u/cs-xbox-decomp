@@ -23,7 +23,7 @@ int TEX_LoadLump(const char *name, byte *dest)
 {
     texlumpinfo_t key, *found;
     CleanupName(name, key.lump.name);
-    found = bsearch(&key, lumpinfo, nTexLumps, sizeof(texlumpinfo_t), lump_sorter_by_name);
+    found = bsearch(&key, lumpinfo, nTexLumps, sizeof(texlumpinfo_t), lump_sorter);
     if (!found) {
         eng_Con_SafePrintf("WARNING: texture lump \"%s\" not found\n", name);
         return 0;
