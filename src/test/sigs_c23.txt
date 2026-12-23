@@ -1560,3 +1560,28 @@
 0B9880 CXBFont_Begin i c edi:p:self
 0BA330 CXBFont_End i c eax:p:self
 307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:o:handle s:i:usage
+0BA4D0 LangMap_Destruct v c eax:p:self
+0BA510 LanguageMap_Destruct v c eax:p:self
+0BAAA0 Lang_Clear v c
+0BAD30 Lang_LoadFile i c s:p:w0 s:p:w1 s:p:w2 s:p:w3 s:p:w4 s:p:w5 s:p:w6
+0BB470 Lang_ReadUnicodeFile i c s:p:text s:s:filename
+0BB570 Lang_ReadAsciiFile i c s:p:text edx:s:filename
+0BB7B0 UI_LocalizeSaveName p c ebx:s:text
+0BB7F0 LangMap_At p r s:p:self ecx:p:key
+0BB8B0 LangMap_Insert p r s:p:self ebx:o:result s:p:value
+0BB9B0 LangMap_Find p c esi:p:self ebx:o:result eax:p:key
+0BBAC0 MStr_Find i r s:p:self s:p:text eax:i:position s:i:count
+0BBB90 LangMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+0BBD10 LangMap_EraseSubtree v r ecx:p:self s:p:node
+0BBDB0 LanguageMap_Min p c eax:p:node
+0BBDD0 WStr_EraseRange p r eax:p:self s:o:result s:p:first s:p:last
+0BBE30 WStr_Find i r edx:p:self s:p:text eax:i:position ebx:i:count
+0BBF10 WString_Tidy v r s:p:self eax:b:built ebx:i:newSize
+0BBF70 LangMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BBFF0 LangMap_LowerBound p c eax:p:self edi:p:key
+0BC040 LanguageMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0BC3F0 LanguageMap_Erase p r s:p:self s:o:result s:p:node
+0BC780 LanguageMap_EraseSubtree v r ecx:p:self s:p:node
+0BC890 LanguageMap_DestroyValue v c esi:p:node
+0C9540 LangMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C9760 LangMap_Erase p r s:p:self s:o:result s:p:node
