@@ -563,3 +563,17 @@ class extra_player_info_t
   0x28 short playerclass
   0x2A short teamnumber
   0x48 int _size
+class CHud
+  0x174 int m_iHealth                 # m_Health.m_iHealth
+class CBasePlayerWeapon : CBasePlayerItem
+  0xF4 float m_fMaxSpeed
+class CShieldGun : CBasePlayerWeapon
+  0x168 float m_fShieldSpeed
+class WEAPON
+  0x90 int iSlot
+  0x94 int iSlotPos
+  0xA0 int iId
+virtual CBasePlayerItem 68 i CanDeployClient
+virtual CBasePlayerItem 71 i DeployClient
+virtual CBasePlayerItem 79 v ItemPostFrameClient
+virtual IParticleMan 2 v Update

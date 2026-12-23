@@ -10,7 +10,7 @@ COM_ParseFile p so|COM_FreeFile v p|- v|- v|- v|- v|- v|- v|IsSpectateOnly i'''.
 EFX = {2: 'R_Blood v vvii', 3: 'R_BloodSprite v viiif', 4: 'R_BloodStream v vvii', 7: 'R_BubbleTrail v vvfiif', 8: 'R_BulletImpactParticles v v', 10: 'R_Explosion v viffi', 19: 'R_MuzzleFlash v vi', 27: 'R_RicochetSound v v', 30: 'R_RocketTrail v vvi', 33: 'R_SparkEffect v viii', 48: 'R_TempModel p vvvfii', 49: 'R_DefaultSprite p vif',
        50: 'R_TempSprite p vvfiiiffi', 51: 'Draw_DecalIndex i i', 52: 'Draw_DecalIndexFromName i s', 53: 'R_DecalShoot v iiivi', 60: 'R_BeamKill v i', 64: 'CL_AllocDlight p i', 65: 'CL_AllocElight p i', 66: 'CL_TempEntAlloc p vp', 67: 'CL_TempEntAllocNoModel p v', 68: 'CL_TempEntAllocHigh p vp', 69: 'CL_TentEntAllocCustom p vpip'}
 EVT = dict(enumerate('- v|EV_PlaySound v ivisffii|EV_StopSound v iis|EV_FindModelIndex i s|EV_IsLocal i i|EV_LocalPlayerDucking i|EV_LocalPlayerViewheight v o|EV_LocalPlayerBounds v ioo|EV_IndexFromTrace i p|EV_GetPhysent p i|EV_SetUpPlayerPrediction v ii|EV_PushPMStates v|EV_PopPMStates v|EV_SetSolidPlayers v i|EV_SetTraceHull v i|EV_PlayerTrace v vviio|EV_WeaponAnimation v ii|EV_PrecacheEvent h is|EV_PlaybackEvent v iphfvvffiiii|EV_TraceTexture s ivv|EV_StopAllSounds v ii|EV_KillEvents v is'.split('|')))
-TRI = dict(enumerate('- v|RenderMode v i|Begin v i|End v|Color4f v ffff|Color4ub v bbbb|TexCoord2f v ff|Vertex3fv v v|Vertex3f v fff|Brightness v f|CullFace v i|SpriteTexture i pi|WorldToScreen i vo|Fog v vffi|ScreenToWorld v vo'.split('|')))
+TRI = dict(enumerate('- v|RenderMode v i|Begin v i|End v|Color4f v ffff|Color4ub v bbbb|TexCoord2f v ff|Vertex3fv v v|Vertex3f v fff|Brightness v f|CullFace v i|SpriteTexture i pi|WorldToScreen i vo|Fog v vffi|ScreenToWorld v vo|- v|- v|- v|- v|FogParams v fi'.split('|')))
 def _put(e, a, tab, slot):
     """fake functions at a[slot]; remembers their addresses for clset()"""
     for i, l in tab.items():
@@ -30,7 +30,7 @@ def cl(e):
     _put(e, G_CL, dict(enumerate(CLF)), 0)
     x = e.alloc(0x130); e.wu(G_EFX, x); _put(e, x, EFX, 0x180)
     x = e.alloc(0x60); e.wu(G_EVT, x); _put(e, x, EVT, 0x180 + 80)
-    x = e.alloc(0x40); e.wu(G_TRI, x); _put(e, x, TRI, 0x180 + 110); return e
+    x = e.alloc(0x60); e.wu(G_TRI, x); _put(e, x, TRI, 0x180 + 110); return e
 def clset(e, name, ret=0, fn=None):
     """result / side effect of one client engine function"""
     f, r, at = e.clf[name]; e.mc.act[f] = e._mk('cl.' + name, r, [('s', t) for t in at], 'c', fn, ret)

@@ -1,9 +1,8 @@
 #ifndef CL_DLL_C2_H
 #define CL_DLL_C2_H
 /* cl_dll_c2.h: common header of the client DLL part of the Xbox build (0x18C000-0x1A0000): engine interfaces and entities */
-#include "cbase_c2.h"
+#include "weapons_c2.h"
 #include "netstate_c2.h"
-typedef struct cvar_s { const char *name, *string; int flags; float value; struct cvar_s *next; } cvar_t;
 typedef struct { int down[2]; int state; } kbutton_t;       /* key numbers holding the button down; bit 0 down, 1 impulse down, 2 impulse up */
 typedef struct { byte mouthopen, sndcount; int sndavg; } mouth_t;
 typedef struct { float animtime; vec3_t origin, angles; } position_history_t;
@@ -137,6 +136,8 @@ typedef struct triangleapi_s {
     int (*WorldToScreen)(float *world, float *screen);
     void (*Fog)(float *flFogColor, float flStart, float flEnd, int bOn);
     void (*ScreenToWorld)(float *screen, float *world);
+    void *GetMatrix, *BoxInPVS, *LightAtPoint, *Color4fRendermode;
+    void (*FogParams)(float flDensity, int iFogSkybox);
 } triangleapi_t;
 /* the engine functions of the client (the members after pNetAPI are not known to be used here) */
 typedef struct cl_enginefuncs_s {
@@ -230,6 +231,10 @@ typedef struct cl_enginefuncs_s {
     void *rest[31];
 } cl_enginefunc_t;
 _Static_assert(__builtin_offsetof(cl_enginefunc_t, pfnRegisterVariable) == 0x38 && __builtin_offsetof(cl_enginefunc_t, GetMaxClients) == 0x90 && __builtin_offsetof(cl_enginefunc_t, pEfxAPI) == 0x14C && __builtin_offsetof(cl_enginefunc_t, IsSpectateOnly) == 0x160 && __builtin_offsetof(efx_api_t, CL_AllocDlight) == 0x100, "cl_enginefunc_t");
+typedef struct { short lerp_msec; byte msec; vec3_t viewangles; float forwardmove, sidemove, upmove; byte lightlevel; unsigned short buttons; byte impulse, weaponselect; int impact_index; vec3_t impact_position; } usercmd_t;
+_Static_assert(__builtin_offsetof(usercmd_t, buttons) == 0x1E && __builtin_offsetof(usercmd_t, weaponselect) == 0x21, "usercmd_t");
+typedef struct { entity_state_t playerstate; byte _pad; clientdata_t client; weapon_data_t weapondata[32]; } local_state_t;
+_Static_assert(__builtin_offsetof(local_state_t, client) == 0xFC && __builtin_offsetof(local_state_t, weapondata) == 0x2CC, "local_state_t");
 GLOBAL(cl_enginefunc_t, gEngfuncs);          /* 5430E8 */
 GLOBAL(globalvars_t *, g_pClientGlobals);    /* 552B94 */
 GLOBAL(int, g_iUser1);                       /* 548748: observer mode of the local player */
@@ -242,7 +247,5 @@ long double sinl(long double); long double cosl(long double); long double sqrtl(
 /* input.cpp */
 void KeyDown(kbutton_t *b); void KeyUp(kbutton_t *b);
 float CL_KeyState(kbutton_t *key);
-#define VectorCopy(a, b) ((b)[0] = (a)[0], (b)[1] = (a)[1], (b)[2] = (a)[2])
-#define VectorClear(a) ((a)[0] = (a)[1] = (a)[2] = 0)
 #define DotProduct(a, b) ((a)[0] * (b)[0] + (a)[1] * (b)[1] + (a)[2] * (b)[2])
 #endif

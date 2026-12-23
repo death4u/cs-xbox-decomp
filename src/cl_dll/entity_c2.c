@@ -10,7 +10,6 @@ void CVoiceStatus_CreateEntities(void *self);
 float VectorNormalize(float *v); float Length(const float *v);
 void VectorMA(const float *veca, float scale, const float *vecb, float *vecc);
 long atol(const char *s);
-enum { OBS_NONE, OBS_CHASE_LOCKED, OBS_CHASE_FREE, OBS_ROAMING, OBS_IN_EYE };
 #define INSET_IN_EYE 2
 
 /* 18C4F0: CL_IsThirdPerson */

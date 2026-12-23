@@ -61,7 +61,7 @@ int CBasePlayerWeapon_AddSecondaryAmmo(CBasePlayerWeapon *self, int iCount, cons
 void CBasePlayerWeapon_ReloadSound(CBasePlayerWeapon *self);
 int ClientSide_DefaultDeploy(CBasePlayerWeapon *self, const char *szViewModel, int iAnim, int skiplocal);
 int ClientSide_DefaultReload(CBasePlayerWeapon *self, int iClipSize, int iAnim, float fDelay);
-void ClientSide_RetireWeapon(CBasePlayer *player, CBasePlayerWeapon *weapon);
+int ClientSide_RetireWeapon(CBasePlayer *player, CBasePlayerWeapon *weapon);
 void CBasePlayerAmmo_Spawn(CBaseEntity *self);
 void CBasePlayerAmmo_DefaultTouch(CBaseEntity *self, CBaseEntity *other);
 void CBasePlayerAmmo_Materialize(CBaseEntity *self);

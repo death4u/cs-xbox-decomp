@@ -64,5 +64,4 @@ enum { t_sound, t_skin, t_model, t_decal };
 enum { ENTITY_NORMAL = 1, ENTITY_BEAM = 2 };
 enum { EFLAG_SLERP = 1 };
 enum { GROUP_OP_AND, GROUP_OP_NAND };
-enum { FL_SKIPLOCALHOST = 1 << 8, FL_DUCKING = 1 << 14, FL_CUSTOMENTITY = 1 << 29 };
 #endif

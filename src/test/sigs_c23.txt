@@ -673,3 +673,34 @@
 1BA870 VectorNormalize f c ecx:p:v
 1BA770 Length f c eax:v:v
 067800 VectorMA v c edx:v:veca s:f:scale ecx:v:vecb eax:p:vecc
+18D450 CBaseEntity_Return2 i r ecx:p:self
+18D460 CBaseEntity_ReturnTRUE i r ecx:p:self
+18D470 CSMG_GetMaxSpeed f r ecx:p:self
+18D480 CAK47_GetMaxSpeed f r ecx:p:self
+18D490 CAUG_GetMaxSpeed f r ecx:p:self
+18D4A0 CC4_iItemSlot i r ecx:p:self
+18D4B0 CHEGrenade_iItemSlot i r ecx:p:self
+18D4C0 CKnife_iItemSlot i r ecx:p:self
+18D4D0 CM249_GetMaxSpeed f r ecx:p:self
+18D4E0 CM3_GetMaxSpeed f r ecx:p:self
+18D4F0 CP90_GetMaxSpeed f r ecx:p:self
+18D500 CWeapon_GetMaxSpeed f r ecx:p:self
+18D510 CShield_GetMaxSpeed f r ecx:p:self
+18D520 ClientAlertMessage v c s:i:atype s:s:szFmt ...
+18D550 HUD_PrepEntity v c ebx:p:pEntity eax:p:pWeaponOwner
+18D5E0 CBaseEntity_KilledClient v r ecx:p:self s:p:pevAttacker s:i:iGib
+18D700 CBasePlayerWeapon_HolsterClient v r ecx:p:self s:i:skiplocal
+18D720 ClientSide_FireBullets3 p r edi:o:result eax:p:pevAttacker esi:i:shared_rand s:f:srcX s:f:srcY s:f:srcZ s:f:dirX s:f:dirY s:f:dirZ s:f:vecSpread
+18D840 CBasePlayerWeapon_SendWeaponAnimClient v r ecx:p:self s:i:iAnim s:i:skiplocal
+18D880 CBasePlayerWeapon_FireRemainingClient v r s:p:self s:p:shotsFired s:p:shootTime s:i:bIsGlock
+18DB10 CBasePlayerWeapon_ItemPostFrameClient v r ecx:p:self
+18DF30 CBasePlayer_ClientKilled v r ecx:p:self s:p:pevAttacker s:i:iGib
+18DF50 CBasePlayer_ClientSpawn v r ecx:p:self
+18E160 HUD_InitClientWeapons v c
+18E430 HUD_WeaponsPostThink v c eax:p:from s:p:to s:p:cmd s:d:time s:i:random_seed
+18F330 HUD_PostRunCmd v c s:p:from s:p:to s:p:cmd s:i:runfuncs s:d:time s:i:random_seed
+1AB0B0 WeaponsResource_GetNextActivePos p c edx:i:iSlot ecx:i:iSlotPos
+1A7550 stub_PrecacheModel i c s:s:s
+1A7560 stub_NameForFunction s c s:i:function
+1141E0 CBaseEntity_SUB_DoNothing v c
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2

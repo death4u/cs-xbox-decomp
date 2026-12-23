@@ -1,6 +1,7 @@
 /* client_engine_c2.c - the parts of client.cpp the engine calls: frame functions, precaching, network state (decompiled from default.xbe; ReGameDLL client.cpp) */
 #include "gamerules_c2.h"
 #include "netstate_c2.h"
+enum { FL_SKIPLOCALHOST = 1 << 8, FL_DUCKING = 1 << 14, FL_CUSTOMENTITY = 1 << 29 };
 
 GLOBAL(int, g_ulFrameCount);                 /* 5425C0 */
 GLOBAL(int, g_bServerActive);                /* 552ABC */
