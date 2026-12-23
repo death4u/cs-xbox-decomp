@@ -12,6 +12,8 @@
 #define FS_Open w52o_FS_Open
 #undef FS_Close
 #define FS_Close w52o_FS_Close
+#undef GL_Bind
+#define GL_Bind w52o_GL_Bind
 #undef Mod_Extradata
 #define Mod_Extradata w52o_Mod_Extradata
 #undef Host_IsSinglePlayerGame

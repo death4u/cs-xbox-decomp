@@ -52,10 +52,26 @@ RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end);   /* 04BE50 (e
 #define EF_INVLIGHT 0x10
 #define kRenderFxLightMultiplier 21
 
+/* gl_draw.c sprites */
+#ifndef GL_SCISSOR_TEST
+#define GL_SCISSOR_TEST 0x0C11
+#endif
+#ifndef GL_TEXTURE_ENV_MODE
+#define GL_TEXTURE_ENV_MODE 0x2200
+#endif
+void GL_Bind(int texnum);                   /* 046900 (ecx = texnum) */
+GLOBAL(float, gl_spriteblend_value);        /* 3774F8: gl_spriteblend.value */
+
 #define STUDIO_RENDER 1
 #define STUDIO_EVENTS 2
 
 /* ---- this module ---- */
+void AdjustSubRect(mspriteframe_t *pFrame, float *pfLeft, float *pfRight, float *pfTop, float *pfBottom, int *pw, int *ph,
+                   const w42_wrect_t *prcSubRect);           /* 0473A0 (edi = pFrame, ebx = ph, eax = prcSubRect) */
+void Draw_SpriteFrame(mspriteframe_t *pFrame, const w42_wrect_t *prcSubRect, int x, int y);   /* 047470 (ecx, eax) */
+void Draw_SpriteFrameHoles(mspriteframe_t *pFrame, int x, int y, const w42_wrect_t *prcSubRect);   /* 047600 */
+void Draw_SpriteFrameGeneric(mspriteframe_t *pFrame, int width, int height, int x, int y, const w42_wrect_t *prcSubRect,
+                             int src, int dst);              /* 047670 (esi, eax, ecx) */
 void R_StudioEstimateGait(entity_state_t *pplayer);           /* 08F310 (edx = pplayer) */
 void R_StudioProcessGait(entity_state_t *pplayer);            /* 08F570 */
 int R_StudioWeaponHasAttachments(entity_state_t *pplayer);    /* 08F800 (eax = pplayer) */

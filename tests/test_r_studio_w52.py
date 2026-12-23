@@ -152,3 +152,30 @@ def _qlog(r, u):
     s.add(0x046870, ['s0$', 'edx$'], eax=0x9ABC0000); s.add(0x046890, ['edx']); s.add(0x0468A0, ['s0', 's1$', 's2$'])
     return []
 CASES += [dict(orig=0x081140, new='GLimp_EnableLogging', args=_qlog, out=QRANGES + [logout(8)], n=20)]
+from w22env import qgl
+FRM, PRC, FL = SCRATCH + 0x85000, SCRATCH + 0x85040, SCRATCH + 0x85080
+def frame(r, u):
+    wr(u, FRM, '2i4fi', r.choice([1, 16, 64, 100, 256]), r.choice([1, 8, 64, 100, 256]), 0, 0, 0, 0, r.randrange(1000))
+    wr(u, PRC, '4i', *[r.choice([-5, 0, 3, 10, 50, 64, 200, 300]) for _ in range(4)])
+def _adj(r, u):
+    frame(r, u); u.mem_write(FL, rnd(r, 0x18)); wr(u, FL + 0x10, '2i', r.choice([0, 16, 64, 100]), r.choice([0, 8, 64, 100]))
+    return [FRM, FL, FL + 4, FL + 8, FL + 12, FL + 0x10, FL + 0x14, r.choice([PRC, PRC, 0])]
+CASES += [dict(orig=0x0473A0, new='AdjustSubRect', args=_adj, orig_regs={'edi': 0, 'ebx': 6, 'eax': 7}, out=[(FL, 0x18, 'bytes')], n=N)]
+SQL = ['glEnable', 'glDisable', 'glScissor', 'glDepthMask', 'glTexEnvf', 'glBegin', 'glTexCoord2f', 'glVertex2f', 'glEnd', 'glBlendFunc']
+def sprstubs(r, u):
+    s = Stubs(u); qgl(s, u, SQL); s.add(0x046900, ['ecx'])
+    wr(u, 0x551964, '5i', *[r.randrange(-10, 600) for _ in range(4)], r.choice([0, 1]))
+    wr(u, 0x3774F8, 'f', r.choice([0.0, 1.0]))
+    return s
+def _spr(r, u):
+    frame(r, u); sprstubs(r, u)
+    return [FRM, r.choice([PRC, PRC, 0]), r.randrange(-50, 700), r.randrange(-50, 500)]
+CASES += [dict(orig=0x047470, new='Draw_SpriteFrame', args=_spr, orig_regs={'ecx': 0, 'eax': 1}, out=[logout(0x20)], n=N)]
+def _sprh(r, u):
+    frame(r, u); sprstubs(r, u)
+    return [FRM, r.randrange(-50, 700), r.randrange(-50, 500), r.choice([PRC, PRC, 0])]
+CASES += [dict(orig=0x047600, new='Draw_SpriteFrameHoles', args=_sprh, out=[logout(0x20)], n=N)]
+def _sprg(r, u):
+    frame(r, u); sprstubs(r, u)
+    return [FRM, r.choice([1, 16, 64]), r.choice([1, 16, 64]), r.randrange(-50, 700), r.randrange(-50, 500), r.choice([PRC, PRC, 0]), r.choice([1, 0x302]), r.choice([1, 0x303])]
+CASES += [dict(orig=0x047670, new='Draw_SpriteFrameGeneric', args=_sprg, orig_regs={'esi': 0, 'eax': 1, 'ecx': 2}, out=[logout(0x20), (FRM, 8, 'bytes')], n=N)]

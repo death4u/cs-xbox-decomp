@@ -14,6 +14,7 @@ T = [
     ('GetEntityDispatch', 0x0BEF00, ['eax'], False),
     ('FS_Open', 0x046870, ['s', 'edx'], False),
     ('FS_Close', 0x046890, ['edx'], False),
+    ('GL_Bind', 0x046900, ['ecx'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w52.ld as w52o_NAME)
 CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570,
