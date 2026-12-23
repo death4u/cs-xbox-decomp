@@ -24,3 +24,6 @@ w33o_CL_ComputeClientInterpAmount = 0x02AB50;
 w33o_Netchan_Transmit = 0x0698D0;
 w33o_CL_SetSolidEntities = 0x025BF0;
 w33o_CL_SetSolidPlayers = 0x026000;
+g_pmstates_pushed = 0x5518DC;
+g_saved_numphysent = 0x3AEEF4;
+g_saved_nummoveent = 0x3AEEF8;

@@ -6,6 +6,10 @@
 #define CL_SetSolidPlayers w33o_CL_SetSolidPlayers
 void CL_SetSolidEntities(void);
 void CL_SetSolidPlayers(int playernum);
+#define CL_PushPMStates w33o_CL_PushPMStates
+#define CL_PopPMStates w33o_CL_PopPMStates
+void CL_PushPMStates(void);
+void CL_PopPMStates(void);
 #endif
 
 /* 02AC80: CL_Move - builds this frame's usercmd (the client dll's CL_CreateMove, with the other entities solid for

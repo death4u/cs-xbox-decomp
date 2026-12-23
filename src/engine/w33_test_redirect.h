@@ -2,13 +2,18 @@
 #ifdef DECOMP_TEST
 #undef CL_AddStateToPhysEnt
 #undef CL_EmitEntities
+#undef CL_IsDevOverviewMode
+#undef CL_IsSpectateOnly
 #undef CL_LinkPlayers
 #undef CL_Move
 #undef CL_MoveAiments
 #undef CL_PlayerFlashlight
+#undef CL_PopPMStates
+#undef CL_PushPMStates
 #undef CL_SetSolidEntities
 #undef CL_SetSolidPlayers
 #undef CL_SetUpPlayerPrediction
+#undef InterpolateVector
 #undef w33_copyname
 #undef COM_BlockSequenceCRCByte
 #define COM_BlockSequenceCRCByte w33o_COM_BlockSequenceCRCByte
@@ -26,10 +31,6 @@
 #define CL_FireEvents w33o_CL_FireEvents
 #undef R_MarkLeaves
 #define R_MarkLeaves w33o_R_MarkLeaves
-#undef CL_PushPMStates
-#define CL_PushPMStates w33o_CL_PushPMStates
-#undef CL_PopPMStates
-#define CL_PopPMStates w33o_CL_PopPMStates
 #undef CL_PredictMove
 #define CL_PredictMove w33o_CL_PredictMove
 #undef CL_AddVoiceToDatagram

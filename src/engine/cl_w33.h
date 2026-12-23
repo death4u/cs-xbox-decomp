@@ -189,4 +189,13 @@ GLOBAL(float, cls_netchan_last_received); /* 781304 */
 #define cls_lastoutgoingcommand cls_demoplayframe /* 78524C (w15's name) */
 #define cl_delta_sequence cl_771220       /* 771220 */
 void CL_Move(void);
+/* cl_pred.c */
+GLOBAL(int, g_pmstates_pushed);           /* 5518DC: CL_PushPMStates' stack depth */
+GLOBAL(int, g_saved_numphysent);          /* 3AEEF4 */
+GLOBAL(int, g_saved_nummoveent);          /* 3AEEF8 */
+GLOBAL(int, g_638198);                    /* 638198: a cheat flag (r_allow_drawentities_cheat) */
+GLOBAL(cvar_t, dev_overview);             /* 371FF4 */
+int CL_IsSpectateOnly(void);
+int CL_IsDevOverviewMode(void);
+void InterpolateVector(float frac, const float *src, const float *dest, float *output);
 #endif
