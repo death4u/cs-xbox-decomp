@@ -108,3 +108,39 @@ CASES += [
     dict(orig=0x02C7A0, new='CL_ParseStartSoundPacket', args=_fresh(sound), out=PRINTOUT + MSGOUT, n=400),
     dict(orig=0x02CA00, new='CL_UpdateUserinfo', args=_fresh(userinfo), out=PRINTOUT + MSGOUT + CALLLOG + [(0x7791F0, 0x24C * 17, 'bytes')], n=300),
 ]
+SB = SCRATCH + 0x500
+FNAMES = [b'maps/de_dust.bsp', b'../evil.cfg', b'server.cfg', b'sound/a.wav', b'models/x.mdl', b'a:b.txt', b'a\\b.txt', b'abc', b'a.b.c', b'x.dll', b'x.DLL', b'f.exe', b'g.vbs', b'h.com', b'i.bat', b'j.lst', b'k.cfg', b'l.bmp', b'gfx/m.tga', b'n.wavx', b'.wad', b'', b'x' * 300 + b'.wav']
+def checkfile(r, u):
+    patch_printf(u)
+    u.mem_write(SB, I(0, 0, SCRATCH + 0x600, 0x400, r.choice([0, 5, 0x3F0])))
+    u.mem_write(0x371B10, F(r.choice([0.0, 1.0, 1.0]))); u.mem_write(0x371B4C, F(r.choice([0.0, 1.0])))
+    u.mem_write(0x7812E0, I(r.choice([5, 3, 4]))); u.mem_write(0x785788, I(r.choice([0, 0, 1]))); u.mem_write(0x785458, I(r.choice([0, 0, 1])))
+    ret_imm(u, 0x03F500, r.choice([-1, -1, 0, 100]))
+    u.mem_write(SCRATCH + 0x200, r.choice(FNAMES) + b'\0')
+    return [SB, SCRATCH + 0x200]
+def safefile(r, u):
+    u.mem_write(SCRATCH + 0x200, r.choice(FNAMES) + b'\0')
+    return [r.choice([SCRATCH + 0x200] * 9 + [0])]
+def crcs(r, u):
+    u.mem_write(0x0AC240, b'\xd9\xe8\xc3'); u.mem_write(0x371CDC, F(r.choice([0.0, 1.0])))
+    u.mem_write(0x37A5B8, I(r.randrange(-3, 3))); u.mem_write(0x5EF7C0, I(r.randrange(2)))
+    return []
+RES = SCRATCH + 0x2000
+def bspmodels(r, u):
+    patch_printf(u)
+    n = r.randrange(0, 8); nodes = [RES + 0x90 * k for k in range(n)]; ring = [0x749D44] + nodes
+    for k, a in enumerate(nodes):
+        nm = r.choice([b'*1', b'*12', b'models/a.mdl', b'*3']) + b'\0'
+        u.mem_write(a, nm); u.mem_write(a + 0x40, I(r.choice([2, 2, 1]), r.randrange(512))); u.mem_write(a + 0x4C, bytes([r.randrange(4)]))
+    for k, a in enumerate(ring):
+        u.mem_write(a + 0x80, I(ring[(k + 1) % len(ring)], ring[k - 1]))
+    patch_reglog(u, 0x048E40, 1, 'eax'); stub(u, 0x03DF70, 'w21_explain_log'); patch_reglog(u, 0x028F20, 0)
+    patch_reglog(u, 0x048F30, 2, 'eax', ret=r.choice([0, 0x5555, 0x5555]))
+    u.mem_write(SCRATCH + 0x200, r.choice(FNAMES[:5] + [b'MAPS/x.bsp', b'maps/x.bs']) + b'\0')
+    return [r.choice([SCRATCH + 0x200] * 9 + [0])]
+CASES += [
+    dict(orig=0x02CBE0, new='CL_CheckFile', args=_fresh(checkfile), orig_regs={'edi': 0, 'ecx': 1}, ret='eax', out=PRINTOUT + [(SB, 0x14, 'bytes'), (SCRATCH + 0x600, 0x400, 'bytes')], n=300),
+    dict(orig=0x02CD20, new='CL_IsSafeFileToDownload', args=_fresh(safefile), orig_regs={'edi': 0}, ret='eax', n=300),
+    dict(orig=0x02CE20, new='CL_CheckCRCs', args=_fresh(crcs), ret='eax', out=[(0x526AE8, 256, 'bytes'), (0x37A5B8, 4, 'bytes'), (0x77F7C0, 4, 'bytes')], n=50),
+    dict(orig=0x02CED0, new='CL_PrecacheBSPModels', args=_fresh(bspmodels), orig_regs={'eax': 0}, out=PRINTOUT + [(0x772228, 0x800, 'bytes')], n=300),
+]

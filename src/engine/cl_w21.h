@@ -99,4 +99,18 @@ void S_StartDynamicSound(int entnum, int entchannel, const char *name, const flo
 void S_StartStaticSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int flags, int pitch); /* 1011C0 (ecx = name) */
 int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
 void CL_ParseStartSoundPacket(void);
+/* resources / downloads */
+char *strstr(const char *s, const char *sub);
+char *strchr(const char *s, int c);
+char *strrchr(const char *s, int c);
+int COM_FileSize(const char *filename);   /* 03F500: -1 if missing */
+GLOBAL(cvar_t, cl_allowdownload);         /* 371B04 */
+GLOBAL(cvar_t, cl_download_ingame);       /* 371B40 */
+#define clc_stringcmd 3
+#define ca_active 5
+int CL_CheckFile(sizebuf_t *msg, const char *filename);
+int CL_IsSafeFileToDownload(const char *filename);
+GLOBAL(int, cl_77F7C0);                   /* 77F7C0: -1 when CL_CheckCRCs runs without a local server */
+int CL_CheckCRCs(void);
+void CL_PrecacheBSPModels(const char *pfilename);
 #endif

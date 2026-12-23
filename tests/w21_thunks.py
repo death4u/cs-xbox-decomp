@@ -11,7 +11,7 @@ T = [
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('S_StartStaticSound', 0x1011C0, ['s', 's', 'ecx', 's', 's', 's', 's', 's'], False),
 ]
-CDECL = ['Host_Error', 'MSG_ReadLong', 'Sys_FloatTime', 'malloc', 'Host_EndGame', 'MSG_ReadOneBit', 'MSG_ReadBitCoord', 'Info_ValueForKey', 'COM_ClearCustomizationList']
+CDECL = ['Host_Error', 'MSG_ReadLong', 'Sys_FloatTime', 'malloc', 'Host_EndGame', 'MSG_ReadOneBit', 'MSG_ReadBitCoord', 'Info_ValueForKey', 'COM_ClearCustomizationList', 'COM_FileSize', 'strstr', 'strchr', 'strrchr']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w21.c', 'w') as f:

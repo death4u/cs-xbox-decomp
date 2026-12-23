@@ -16,3 +16,12 @@ void w21_statsound_c(const char *name, int ret, int ent, int chan, const float *
     w5_printf_log("S%d,%d,%s,%x,%x,%x,%x,%x,%d,%d|", ent, chan, name ? name : "(null)", fbits(o[0]), fbits(o[1]), fbits(o[2]), fbits(vol), fbits(att), flags, pitch);
 }
 #endif
+#ifdef DECOMP_TEST
+/* COM_ExplainDisconnection (03DF70) -> the transcript */
+void w21_explain_log(int print, const char *fmt, unsigned a, unsigned b, unsigned c)
+{
+    w5_printf_log("X%d:", print);
+    w5_printf_log(fmt, a, b, c);
+    w5_printf_log("|");
+}
+#endif

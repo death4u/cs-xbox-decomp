@@ -232,3 +232,95 @@ void CL_UpdateUserinfo(void)
     if (!player->userinfo[0] || !player->name[0])
         COM_ClearCustomizationList(&player->customdata, 1);
 }
+
+/* 02CBE0: CL_CheckFile - whether the file is there or need not be (paths with "..", server.cfg, downloads off,
+ * playing back); otherwise asks the server for it ("dlfile") and returns 0 */
+int CL_CheckFile(sizebuf_t *msg, const char *filename)
+{
+    char name[260];
+    Q_strncpyInline(name, filename, 259);
+    name[259] = 0;
+    if (strstr(name, ".."))
+        return 1;
+    if (strstr(name, "server.cfg"))
+        return 1;
+    if (cl_allowdownload.value == 0.0f)
+        return 1;
+    if (cls_state == ca_active && cl_download_ingame.value == 0.0f)
+        return 1;
+    if (COM_FileSize(name) != -1)
+        return 1;
+    if (cls_td_unk[0] || cls_demoplayback) {
+        Con_Printf("Warning! File %s missing during demo playback.\n", name);
+        return 1;
+    }
+    MSG_WriteByteInline(msg, clc_stringcmd);
+    MSG_WriteString(msg, va("dlfile %s", name));
+    return 0;
+}
+
+/* 02CD20: CL_IsSafeFileToDownload - no path separators or "..", exactly one '.' and a 3-letter extension that is not
+ * an executable or a config */
+int CL_IsSafeFileToDownload(const char *filename)
+{
+    const char *first, *last;
+    if (!filename)
+        return 0;
+    if (strstr(filename, "\\") || strstr(filename, ":") || strstr(filename, ".."))
+        return 0;
+    first = strchr(filename, '.');
+    last = strrchr(filename, '.');
+    if (first != last || !first)
+        return 0;
+    if (Q_strlenInline(first) != 4)
+        return 0;
+    if (strstr(filename, ".cfg") || strstr(filename, ".lst") || strstr(filename, ".exe") || strstr(filename, ".vbs")
+        || strstr(filename, ".com") || strstr(filename, ".bat"))
+        return 0;
+    return strstr(filename, ".dll") == 0;
+}
+
+/* 02CE20: CL_CheckCRCs - the Xbox keeps only the progress text and the (unused) client dll name (timed when
+ * fs_startup_timings is set) */
+int CL_CheckCRCs(void)
+{
+    char szDllName[64];
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    if (g_37A5B8 < 0)
+        g_37A5B8 = 0;
+    sprintf(g_progressText, "PROGRESS BAR: changed status text to %s\n", "#GameUI_CheckCRCs");
+    if (!sv_active)
+        cl_77F7C0 = -1;
+    Q_snprintf(szDllName, sizeof(szDllName), "cl_dlls\\client.dll");
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    return 1;
+}
+
+/* 02CED0: CL_PrecacheBSPModels - for a map ("maps/....bsp"), loads its brush models ("*n") from the resources on
+ * hand; a missing one that is fatal disconnects */
+void CL_PrecacheBSPModels(const char *pfilename)
+{
+    resource_t *p, *n;
+    if (!pfilename)
+        return;
+    if (Q_strncasecmp("maps/", pfilename, Q_strlenInline("maps/")))
+        return;
+    if (!strstr(pfilename, ".bsp"))
+        return;
+    for (p = cl_resourcesonhand.pNext; p != &cl_resourcesonhand; p = n) {
+        n = p->pNext;
+        if (p->type != 2 || p->szFileName[0] != '*')
+            continue;
+        cl_model_precache[p->nIndex] = Mod_LoadModel(Mod_FindName(p->szFileName, 0), 0, 0);
+        if (!cl_model_precache[p->nIndex]) {
+            Con_Printf("Model %s not found\n", p->szFileName);
+            if (p->ucFlags & RES_FATALIFMISSING) {
+                COM_ExplainDisconnection(1, "Cannot continue without model %s, disconnecting.", p->szFileName);
+                CL_Disconnect();
+                return;
+            }
+        }
+    }
+}
