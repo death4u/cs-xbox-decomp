@@ -132,7 +132,9 @@ clamped to -0x7FFF..0x1FFF.
   Profile bytes 0x22 / 0x24 / 0x26 / 0x23 = categories 0 / 1 / 2 / 3.
 - Deafness (104370, 104450, 1045B0): after a close explosion or flash bang the hearing value h falls to 0 within a second
   and comes back over sound_deaftime (31) * strength seconds; while h <= 1 every 3D sound goes through a low-pass at
-  8000 - (1 - h) * 7772 Hz, the ambience category is scaled by h and the "tinnitus_ring" cue gets the XACT variable TinnitusVolume = h (its
-  curve in the bank's variable table is not read: the platform plays the ring at gain 1 - h).
+  8000 - (1 - h) * 7772 Hz, the ambience category is scaled by h and the "tinnitus_ring" cue gets the XACT variable TinnitusVolume = h.
+  The bank's variable table (header offset 0x14: name, then s16 volume at 0 and (u16 x * 65535, s16 mB) points) maps
+  it to the ring's volume: HDTinnitus.xsb 0 -> -2099, 0.184 -> -2361, 0.41 -> -4145, 1 -> -6400 mB (snd_game.c uses
+  these points; it does not parse variable tables).
 - 3D cues are played on DirectSound 3D buffers placed at the sound's origin (positions in game units); the listener is
   set from the view (forward at 0x304, up with z negated at 0x310 of the sound manager).
