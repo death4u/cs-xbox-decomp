@@ -28,10 +28,10 @@
 #define Cbuf_Execute w8o_Cbuf_Execute
 #define Sys_FloatTime w8o_Sys_FloatTime
 #define Con_Printf w8o_Con_Printf
-#define Sys_ConsolePrintf_ACFE0 w8o_Sys_ConsolePrintf_ACFE0
-#define Launcher_AD0E0 w8o_Launcher_AD0E0
-#define Launcher_AD130 w8o_Launcher_AD130
-#define Sys_FSWarning_AD420 w8o_Sys_FSWarning_AD420
+#define Sys_VID_FlipScreen w8o_Sys_VID_FlipScreen
+#define Sys_GetSurfaceCacheSize w8o_Sys_GetSurfaceCacheSize
+#define Legacy_Sys_Printf w8o_Legacy_Sys_Printf
+#define Sys_FSWarning w8o_Sys_FSWarning
 #define Host_Init_101DE0 w8o_Host_Init_101DE0
 #define Host_InitLocal w8o_Host_InitLocal
 #define Cvar_CvarList_f w8o_Cvar_CvarList_f

@@ -209,10 +209,10 @@ GLOBAL(double, pfreq);                    /* 5EF100 */
 GLOBAL(int, g_5EF268);
 GLOBAL(double, curtime);                  /* 551FA0 */
 GLOBAL(double, startimeoffset);           /* 551FA8 */
-void Sys_ConsolePrintf_ACFE0(void);                                   /* 0ACFE0 */
-void Launcher_AD0E0(void);                                            /* 0AD0E0 */
-void Launcher_AD130(void);                                            /* 0AD130 */
-void Sys_FSWarning_AD420(const char *fmt, ...);                       /* 0AD420 */
+void Sys_VID_FlipScreen(void);                                   /* 0ACFE0 */
+int Sys_GetSurfaceCacheSize(int width, int height);                                          /* 0AD0E0 */
+void Legacy_Sys_Printf(const char *fmt, ...);                                            /* 0AD130 */
+void Sys_FSWarning(const char *fmt, ...);                       /* 0AD420 */
 int GL_SetMode(int vid, int *pmaindc, int *pbaseRC, const char *driver, const char *cmdline); /* 056A70 (eax, ebx, edi, esi, s0) */
 int Host_Init(quakeparms_t *parms);                                   /* 05D9E0 (eax = parms) */
 void Cvar_DirectSet(w8_cvar_t *var, const char *value);              /* 041F90 */

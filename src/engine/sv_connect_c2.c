@@ -1,5 +1,5 @@
 /* sv_connect_c2.c - connections (GoldSrc sv_main.c): the client commands new / sendres / spawn, connectionless packets (challenge,
- * connect, info queries, rcon), bans, received packets and timeouts.  098200-09C900. */
+ * connect, info queries, rcon), user bans and uploaded sprays.  098200-09C4D0. */
 #include "server_c2.h"
 #define PROTOCOL_VERSION 46
 GLOBAL(int, cls_state);                     /* 7812E0 */
@@ -13,7 +13,6 @@ GLOBAL(cvar_t, sv_contact);                 /* 379628 */
 GLOBAL(cvar_t, sv_lan);                     /* 3797B8 */
 GLOBAL(cvar_t, sv_password);                /* 3797A4 */
 GLOBAL(cvar_t, sv_proxies);                 /* 3797E0 */
-GLOBAL(cvar_t, sv_timeout);                 /* 379768 */
 GLOBAL(cvar_t, sv_logrelay);                /* 3796A0 */
 GLOBAL(cvar_t, sv_visiblemaxplayers);       /* 37995C */
 GLOBAL(cvar_t, rcon_password);              /* 379600 */
@@ -33,7 +32,6 @@ int Auth_IsAuthPacket(char c);              /* 0B68C0 (al) */
 void Auth_ServerPacket(int c);              /* 0B6B90 */
 int Auth_CheckCertificate(const void *certificate, const netadr_t *adr, int *pUserid);  /* 0B68E0 (edx, ecx) */
 void CL_Packet_N(void);                     /* 0B2890 */
-void SV_ExecuteClientMessage(client_t *cl); /* 0ABEC0 (esi) */
 int SV_CompareUserID(const USERID_t *id1, const USERID_t *id2);     /* 0A29B0 (ecx, edx) */
 void SV_ClearResourceLists(client_t *cl);   /* 0A7760 (esi) */
 void SV_MoveToOnHandList(resource_t *pResource);            /* 0A7AE0 (eax) */
@@ -43,7 +41,6 @@ void COM_UnMunge2(byte *data, int len, int seq);            /* 040330 (eax = len
 void HPAK_AddToQueue(const char *pakname, resource_t *pResource, void *pData, void *fpSource);      /* 059500 (eax) */
 int Host_IsServerLan(void);                 /* 05CF10 */
 byte GameSession_SetUserIdByAddress(int userId, byte a, byte b, byte c, byte d);    /* 0EF8D0 */
-int IsIdleKickExempt(const char *playerName);               /* 0EFD80 */
 void *GameSession_WaitForAddress(void);     /* 0E9120: the console's XNADDR */
 int RandomLong(int low, int high);          /* 07AB40 */
 
@@ -217,10 +214,6 @@ typedef struct { USERID_t userid; int _x18[2]; float banEndTime, banTime; } user
 _Static_assert(sizeof(userfilter_t) == 0x28, "userfilter_t");
 GLOBAL(userfilter_t, userfilters[]);        /* 639C00 */
 GLOBAL(int, numuserfilters);                /* 551F38 */
-typedef struct { unsigned int mask, compare; float banEndTime, banTime; } ipfilter_t;
-GLOBAL(ipfilter_t, ipfilters[]);            /* 6391C0 */
-GLOBAL(int, numipfilters);                  /* 6391A0 */
-
 /* 098B90: SV_FilterUser: whether a player is banned (sv_filterban 0: the list holds those who may play) */
 int SV_FilterUser(USERID_t *userid)
 {
@@ -1119,80 +1112,3 @@ void SV_ProcessFile(client_t *cl, const char *filename)
     if (!COM_CreateCustomization(&cl->customdata, resource, -1, FCUST_ALL, 0, 0)) Con_Printf("Error parsing custom decal from %s\n", cl->name);
 }
 
-/* 09C4D0: SV_FilterPacket: whether net_from is banned */
-int SV_FilterPacket(void)
-{
-    unsigned int ip = *(unsigned int *)net_from.ip;
-    int i, j;
-    for (i = numipfilters - 1; i >= 0; i--) {
-        ipfilter_t *f = &ipfilters[i];
-        if (f->compare == 0xFFFFFFFF || f->banEndTime == 0.0f || f->banEndTime > realtime) {
-            if ((ip & f->mask) == f->compare) return Q_ftol(sv_filterban.value);
-        } else {
-            for (j = i + 1; j < numipfilters; j++) ipfilters[j - 1] = ipfilters[j];
-            numipfilters--;
-        }
-    }
-    return sv_filterban.value == 0.0f;
-}
-
-/* 09C590: SV_SendBan */
-void SV_SendBan(void)
-{
-    char szMessage[64];
-    _snprintf(szMessage, sizeof(szMessage), "You have been banned from this server.\n");
-    SV_SendReject(&net_from, 'l', szMessage);
-}
-
-/* 09C680: SV_ReadPackets */
-void SV_ReadPackets(void)
-{
-    client_t *cl;
-    int i, stream;
-    while (NET_GetPacket(NS_SERVER)) {
-        if (SV_FilterPacket()) {
-            SV_SendBan();
-            continue;
-        }
-        if (*(int *)net_message.data == -1) {
-            SV_ConnectionlessPacket();
-            continue;
-        }
-        for (i = 0, cl = svs.clients; i < svs.maxclients; i++, cl++) {
-            if (!CLIENT_IN_USE(cl) || !NET_CompareAdr_inl(&net_from, &cl->netchan.remote_address)) continue;
-            if (Netchan_Process(&cl->netchan)) {
-                if (svs.maxclients == 1) cl->send_message = 1;
-                if (!cl->active || !cl->spawned || !cl->fully_connected) cl->send_message = 1;
-                SV_ExecuteClientMessage(cl);
-                gGlobalVariables.frametime = host_frametime;
-            }
-            for (stream = 0; stream < MAX_STREAMS; stream++)        /* Netchan_IncomingReady */
-                if (cl->netchan.incomingready[stream]) break;
-            if (stream < MAX_STREAMS) {
-                if (Netchan_CopyNormalFragments(&cl->netchan)) {
-                    MSG_BeginReading_inl();
-                    SV_ExecuteClientMessage(cl);
-                }
-                if (Netchan_CopyFileFragments(&cl->netchan)) {
-                    host_client = cl;
-                    SV_ProcessFile(cl, cl->netchan.incomingfilename);
-                }
-            }
-        }
-    }
-}
-
-/* 09C860: SV_CheckTimeouts */
-void SV_CheckTimeouts(void)
-{
-    float droptime = realtime - sv_timeout.value;
-    client_t *cl;
-    int i;
-    for (i = 0, cl = svs.clients; i < svs.maxclients; i++, cl++) {
-        if (cl->fakeclient || IsIdleKickExempt(cl->name)) continue;
-        if (CLIENT_IN_USE(cl) && cl->netchan.last_received < droptime) {
-            SV_BroadcastPrintf("%s timed out\n", cl->name);
-            SV_DropClient(cl, 0, "Timed out");
-        }
-    }
-}

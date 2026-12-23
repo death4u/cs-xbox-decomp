@@ -140,7 +140,11 @@ void FS_FPrintf(FileHandle_t f, const char *fmt, ...); /* 0468A0 */
 void Host_ShutdownServer(int crash);      /* 05C9D0 */
 void Q_memcpy(void *dest, const void *src, int count) W5O(Q_memcpy); /* 03DAA0 (eax, ecx, edx) */
 void TextMessage_SetDemoMessage(const char *text, float fadein, float fadeout, float holdtime) W5O(TextMessage_SetDemoMessage); /* 0B0E00 (edx = text) */
+#ifdef W19_DEFINES_CL_HudMessage   /* cl_main_w19.c defines it (its own symbol in the test image) */
+void CL_HudMessage(const char *name);
+#else
 void CL_HudMessage(const char *name) W5O(CL_HudMessage); /* 02B710 (ecx = name) */
+#endif
 int Q_strncasecmp(const char *s1, const char *s2, int n) W5O(Q_strncasecmp); /* 03DC30 (ecx, edx, eax) */
 typedef struct model_s model_t;
 model_t *Mod_FindName(const char *name, int trackCRC) W5O(Mod_FindName); /* 048E40 (eax = name) */
