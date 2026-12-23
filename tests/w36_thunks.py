@@ -19,7 +19,7 @@ T = [
     ('R_DecalMPoly', 0x054C80, ['ecx', 's', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w36.ld as w36o_NAME)
-CDECL = []
+CDECL = ['GetTickCount']
 FORCE = ['R_DecalClipInside', 'R_DecalClipIntersect', 'R_DecalClipEdge', 'R_DecalVertsLight', 'R_DecalVertsClip', 'R_DecalVertsNoclip',
          'R_DecalPoly', 'R_DecalMPoly']
 if __name__ == '__main__':

@@ -12,6 +12,10 @@
 GLOBAL(float, g_DecalClipVerts[MAX_DECALCLIPVERT][VERTEXSIZE]);    /* 43A910 */
 GLOBAL(float, g_DecalClipVerts2[MAX_DECALCLIPVERT][VERTEXSIZE]);   /* 43D3C0 */
 
+#define D3DRS_POLYGONOFFSETZOFFSET 77
+#define D3DRS_POLYGONOFFSETZSLOPESCALE 78
+#define D3DRS_SOLIDOFFSETENABLE 81
+unsigned long GetTickCount(void);                   /* 200487 (XAPI) */
 void *memcpy(void *d, const void *s, unsigned n);
 
 /* ---- this module ---- */

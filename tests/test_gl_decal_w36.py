@@ -63,3 +63,59 @@ CASES = [
     dict(orig=0x054BA0, new='R_DecalVertsNoclip', args=_noclip, orig_regs={'ecx': 0, 'ebx': 1}, ret='eax',
          out=[(CV, 0x1C * 32, 'f32'), (CV2, 0x1C * 32, 'f32'), (CACHE, 0x74 * 256, 'f32'), (POOL, 0x1C * 300, 'bytes')], n=1000),
 ]
+from w22env import qgl
+MTEX = SCRATCH + 0xA7000; SEL = SCRATCH + 0xA7010; DEV = SCRATCH + 0x6000
+DQGL = ['glTexEnvf', 'glBegin', 'glEnd', 'glTexCoord2f', 'glVertex3fv', 'glEnable', 'glDisable', 'glAlphaFunc', 'glBlendFunc', 'glDepthMask']
+def gl(r, u, s):
+    qgl(s, u, DQGL); s.add(0x046900, ['ecx']); s.add(0x046970, ['esi']); s.add(0x304F70, ['eax'])
+    s.add(MTEX, ['s0', 's1', 's2'], retn=12); wr(u, 0x6A8B30, 'I', MTEX); s.add(SEL, ['s0'], retn=4); wr(u, 0x5519AC, 'I', SEL)
+    s.add(0x3042E0, ['ecx', 'edx'])
+    wr(u, 0x316FE8, 'I', DEV); wr(u, 0x378878, 'i', 5)
+    wr(u, 0x377630, 'i', r.choice([0, 1])); wr(u, 0x37778C, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x377790, 'ii', 0x835E, 0x835F)
+    wr(u, 0x3729B8, 'i', r.choice([0x835E, 0x835F])); wr(u, 0x372A24, 'i', r.randrange(50)); wr(u, 0x372A28, 'ii', 7, 9)
+    wr(u, 0x6E7A04, 'i', r.randrange(100, 200))
+    # XGL_GetTexCoordScale's tables: the active texture's slot, its description (linear: its size)
+    wr(u, 0x45281C, 'i', 1); wr(u, 0x452810, 'i', 2); wr(u, 0x452E24 + 0x2C * 2, 'I', DEV + 0x100)
+    wr(u, DEV + 0x110, 'i', r.choice([0, 1])); wr(u, 0x452E00 + 0x2C * 2, 'II', r.choice([128, 256, 0x80000000]), r.choice([64, 128]))
+def _poly(r, u):
+    s = Stubs(u); gl(r, u, s); n = r.randrange(0, 9); verts(r, u, V, n); wr(u, DTEX + 0x18, 'i', r.randrange(1000))
+    return [V, DTEX, n]
+def _mpoly(r, u):
+    s = Stubs(u); gl(r, u, s); n = r.randrange(0, 9); verts(r, u, V, n); wr(u, DTEX + 0x18, 'i', r.randrange(1000))
+    wr(u, SURF + 0x38, 'i', r.randrange(64)); return [V, DTEX, SURF, n]
+GOUT = [(0x377630, 4, 'bytes'), (0x378878, 4, 'bytes'), (0x3729B8, 4, 'bytes'), (0x372A24, 12, 'bytes'), (DEV + 0x920, 0x10, 'bytes'), logout(0x60)]
+CASES += [
+    dict(orig=0x054C20, new='R_DecalPoly', args=_poly, orig_regs={'edx': 0, 'ecx': 2}, out=GOUT, n=300),
+    dict(orig=0x054C80, new='R_DecalMPoly', args=_mpoly, orig_regs={'ecx': 0}, out=GOUT, n=600),
+]
+SURFS = SCRATCH + 0x20000; POLYS = SCRATCH + 0x21000; PVS = SCRATCH + 0x22000; TEXIS = SCRATCH + 0x24000
+DTEXS = [SCRATCH + 0x25000 + 0x40 * i for i in range(4)]
+def texfn(uc, regs, esp): return DTEXS[(regs['ecx'] & 0xFFFF) % 4]
+def _draw(r, u):
+    s = Stubs(u); gl(r, u, s); s.add(0x0431C0, ['ecx'], fn=texfn); s.add(0x200487, [])
+    for i in range(300):
+        a = POOL + 0x1C * i; u.mem_write(a, b'\0' * 0x1C)
+    for k, d in enumerate(DTEXS): wr(u, d + 0x10, 'III', r.choice([16, 32, 64]), r.choice([16, 32, 64]), 100 + k)
+    ns = r.choice([0, 1, 3, 6]); wr(u, 0x43CD60, 'i', ns)
+    for i in range(256): wr(u, CACHE + 0x74 * i, 'i', -1)
+    di = 0
+    for k in range(6):
+        sf = SURFS + 0x5C * k; ti = TEXIS + 0x2C * k; pt = TEXIS + 0x400 + 0x48 * k; pl = POLYS + 0x20 * k; pv = PVS + 0x200 * k
+        wr(u, 0x43D740 + 4 * k, 'I', sf)
+        wr(u, sf + 0x14, 'hh', r.randrange(-200, 200), r.randrange(-200, 200)); wr(u, sf + 0x1C, 'ii', r.randrange(128), r.randrange(128))
+        wr(u, sf + 0x24, 'I', pl); wr(u, sf + 0x2C, 'I', ti); wr(u, sf + 0x38, 'i', r.randrange(64))
+        wr(u, ti, '8f', 1.0, 0.0, 0.0, rf(r, -50, 50), 0.0, 1.0, 0.0, rf(r, -50, 50)); wr(u, ti + 0x24, 'I', pt)
+        wr(u, pt + 0x10, 'II', r.choice([64, 128]), r.choice([64, 128]))
+        n = r.choice([3, 4, 4, 6]); wr(u, pl, 'IIiiI', 0, 0, n, 0, pv)
+        for j in range(n): wr(u, pv + 0x1C * j, '7f', rf(r, -500, 500), rf(r, -500, 500), rf(r, -500, 500), r.uniform(-0.5, 1.5), r.uniform(-0.5, 1.5), 0.0, 0.0)
+        head = 0
+        for j in range(r.choice([0, 1, 2, 4])):
+            d = POOL + 0x1C * di; di += 7
+            wr(u, d, 'II3fhhh', head, sf, r.uniform(-0.3, 0.8), r.uniform(-0.3, 0.8), r.choice([1.0, 0.5, 2.0]), r.randrange(8),
+               r.choice([0, 0x20, 0x40, 0x60, 0x28]), 0); head = d
+        wr(u, sf + 0x58, 'I', head)
+    wr(u, 0x4529B0, '3i', *[r.choice([0, 1]) for _ in range(3)]); wr(u, 0x551E80, 'I', r.choice([0, 0xFFFFFFFF, 0x20000]))
+    return [r.choice([0, 1])]
+CASES += [dict(orig=0x054E60, new='R_DrawDecals', args=_draw,
+               out=GOUT + [(0x43CD60, 4, 'bytes'), (POOL, 0x1C * 300, 'bytes'), (CACHE, 0x74 * 256, 'bytes'), (0x4529A0, 0x14, 'bytes'),
+                           (0x551E80, 4, 'bytes'), (0x31712C, 0x14, 'bytes'), logout(0x200)], n=1000)]
