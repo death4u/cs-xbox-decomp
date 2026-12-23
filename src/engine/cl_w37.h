@@ -79,4 +79,16 @@ void R_TempSphereModel(float *pos, float speed, float life, int count, int model
 #define BREAK_TRANS_W37 0x20
 #define kRenderTransTexture_W37 2
 void R_BreakModel(float *pos, float *size, float *dir, float random, float life, int count, int modelIndex, char flags);
+/* R_TempModel, R_SparkShower, R_TempSprite */
+typedef byte *(*w37_tentallocnmfn_t)(const float *org);
+GLOBAL(w37_tentallocnmfn_t, efx_CL_TempEntAllocNoModel); /* 371554: CL_TempEntAllocNoModel (03A9C0) */
+#define TE_BOUNCE_SHELL_W37 1
+#define TE_BOUNCE_SHOTSHELL_W37 2
+#define BOUNCE_SHELL_W37 0x20
+#define BOUNCE_SHOTSHELL_W37 0x80
+#define FTENT_SPARKSHOWER 0x20000
+byte *R_TempModel(float *pos, float *dir, float *angles, float life, int modelIndex, int soundtype);
+void R_SparkShower(float *pos);
+byte *R_TempSprite(float *pos, float *dir, float scale, int modelIndex, int rendermode, int renderfx, float a, float life,
+                   int flags);
 #endif

@@ -72,3 +72,20 @@ def brk(r, u):
 CASES += [
     dict(orig=0x035690, new='R_BreakModel', args=_fresh(brk), out=OUT, n=300),
 ]
+def tmodel(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    for k in range(3): u.mem_write(SCRATCH + 0x100 + 12 * k, F(*vec(r)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, SCRATCH + 0x118, f2i(r.uniform(0, 5)), r.choice([0, 1, 5]), r.choice([0, 1, 2, 3, -1])]
+def sshower(r, u):
+    base(r, u, r.choice([0, 2, 5, 12])); u.mem_write(SCRATCH + 0x100, F(*vec(r))); return [SCRATCH + 0x100]
+def tsprite(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    for k in range(2): u.mem_write(SCRATCH + 0x100 + 12 * k, F(*vec(r)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, f2i(r.uniform(0, 3)), r.choice([0, 1, 5]), r.randrange(6), r.randrange(20), f2i(r.choice([0.0, 1.0, 0.5, r.uniform(0, 1)])),
+            f2i(r.choice([0.0, 0.0, -0.0, r.uniform(0, 5)])), r.choice([0, 0x8000, r.randrange(1 << 20)])]
+TOUT = OUT + PRINTOUT
+CASES += [
+    dict(orig=0x035AC0, new='R_TempModel', args=_fresh(tmodel), out=TOUT, ret='eax', n=300),
+    dict(orig=0x035CA0, new='R_SparkShower', args=_fresh(sshower), out=TOUT, n=60),
+    dict(orig=0x035D60, new='R_TempSprite', args=_fresh(tsprite), out=TOUT, ret='eax', n=300),
+]

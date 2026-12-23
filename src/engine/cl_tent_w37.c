@@ -370,3 +370,116 @@ void R_BreakModel(float *pos, float *size, float *dir, float random, float life,
         F32(t, TE_DIE) = (float)(w37_randf(0.0f, 1.0f) + life + cl_time);
     }
 }
+
+/* 035AC0: R_TempModel - a model thrown from pos with velocity dir, turned to angles, falling; a bouncing shell
+ * (soundtype) tumbles and sounds like one */
+byte *R_TempModel(float *pos, float *dir, float *angles, float life, int modelIndex, int soundtype)
+{
+    model_t *mod;
+    byte *t;
+    int frames;
+
+    if (!modelIndex)
+        return NULL;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return NULL;
+    }
+    frames = w37_framecount(mod);
+    t = efx_CL_TempEntAlloc(pos, mod);
+    if (!t)
+        return NULL;
+    memcpy(t + TE_ANGLES, angles, 12);
+    F32(t, TE_FRAMEMAX) = (float)frames;
+    I32(t, TE_FLAGS) |= FTENT_COLLIDEWORLD | FTENT_GRAVITY;
+    switch (soundtype) {
+    case 0:
+        I32(t, TE_HITSOUND) = 0;
+        break;
+    case TE_BOUNCE_SHELL_W37:
+        I32(t, TE_HITSOUND) = BOUNCE_SHELL_W37;
+        F32(t, TE_AVEL) = RandomFloat(-512.0f, 511.0f);
+        F32(t, TE_AVEL + 4) = RandomFloat(-256.0f, 255.0f);
+        F32(t, TE_AVEL + 8) = RandomFloat(-256.0f, 255.0f);
+        I32(t, TE_FLAGS) |= FTENT_ROTATE;
+        break;
+    case TE_BOUNCE_SHOTSHELL_W37:
+        I32(t, TE_HITSOUND) = BOUNCE_SHOTSHELL_W37;
+        F32(t, TE_AVEL) = RandomFloat(-512.0f, 511.0f);
+        F32(t, TE_AVEL + 4) = RandomFloat(-256.0f, 255.0f);
+        F32(t, TE_AVEL + 8) = RandomFloat(-256.0f, 255.0f);
+        I32(t, TE_FLAGS) |= FTENT_ROTATE | FTENT_SLOWGRAVITY;
+        break;
+    }
+    memcpy(t + TE_VEL, dir, 12);
+    F32(t, TE_DIE) = (float)(life + cl_time);
+    if (EF(mod, MOD_TYPE_W37, int) == 1)
+        F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+    else
+        I32(t, TE_BODY) = RandomLong(0, frames - 1);
+    return t;
+}
+
+/* 035CA0: R_SparkShower - a model-less temp entity that showers sparks for half a second */
+void R_SparkShower(float *pos)
+{
+    byte *t = efx_CL_TempEntAllocNoModel(pos);
+
+    if (!t)
+        return;
+    F32(t, TE_VEL) = RandomFloat(-300.0f, 300.0f);
+    F32(t, TE_VEL + 4) = RandomFloat(-300.0f, 300.0f);
+    F32(t, TE_VEL + 8) = RandomFloat(-200.0f, 200.0f);
+    F32(t, TE_AVEL) = 0;
+    F32(t, TE_AVEL + 4) = 0;
+    F32(t, TE_AVEL + 8) = 0;
+    I32(t, TE_FLAGS) |= FTENT_SLOWGRAVITY | FTENT_COLLIDEWORLD | FTENT_SPARKSHOWER;
+    F32(t, TE_DIE) = (float)(cl_time + 0.5);
+    F32(t, TE_FRAMERATE) = RandomFloat(0.5f, 1.5f);
+    F32(t, TE_SCALE) = (float)cl_time;     /* the time of the last spark */
+}
+
+/* 035D60: R_TempSprite - an animated sprite (10 fps) moving with dir; it lives life seconds, or its frames at
+ * 10 fps plus one */
+byte *R_TempSprite(float *pos, float *dir, float scale, int modelIndex, int rendermode, int renderfx, float a, float life,
+                   int flags)
+{
+    model_t *mod;
+    byte *t;
+    int frames, amt;
+
+    if (!modelIndex)
+        return NULL;
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return NULL;
+    }
+    frames = w37_framecount(mod);
+    t = efx_CL_TempEntAlloc(pos, mod);
+    if (!t)
+        return NULL;
+    F32(t, TE_FRAMERATE) = 10.0f;
+    F32(t, TE_FRAMEMAX) = (float)frames;
+    I32(t, TE_RENDERMODE) = rendermode;
+    I32(t, TE_RENDERFX) = renderfx;
+    amt = Q_ftol(a * 255.0f);
+    EF(t, TE_RENDERAMT, byte) = (byte)amt;
+    EF(t, TE_BASERENDERAMT, byte) = (byte)amt;
+    EF(t, TE_RENDERCOLOR, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 1, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 2, byte) = 255;
+    I32(t, TE_FLAGS) |= flags;
+    F32(t, TE_SCALE) = scale;
+    memcpy(t + TE_VEL, dir, 12);
+    memcpy(t + TE_ORIGIN, pos, 12);
+    if (life == 0.0f) {
+        I32(t, TE_FRAME) = 0;
+        F32(t, TE_DIE) = (float)(frames * 0.1 + cl_time + 1.0);
+    } else {
+        I32(t, TE_FRAME) = 0;
+        F32(t, TE_DIE) = (float)(life + cl_time);
+    }
+    return t;
+}
