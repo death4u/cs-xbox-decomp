@@ -217,7 +217,7 @@ GLOBAL(extra_baselines_t, g_sv_instance_baselines);     /* 4E04D8 */
 GLOBAL(int, sv_playermodel);                /* 636DD8 */
 GLOBAL(vec3_t, player_mins[4]);             /* 378890 */
 GLOBAL(vec3_t, player_maxs[4]);             /* 3788C0 */
-GLOBAL(char *, sv_voicecodec);              /* 379CA0: the string of the cvar sv_voicecodec */
+GLOBAL(cvar_t, sv_voicecodec);             /* 379C9C */
 #define FL_CUSTOMENTITY (1 << 29)
 
 /* 09F450: SV_CreateBaseline: the state of every entity at the start of the level goes into the signon message */
@@ -257,7 +257,7 @@ void SV_CreateBaseline(void)
     for (i = 0; i < sv.instance_baselines->number; i++) DELTA_WriteDelta_inl(&nullstate, &sv.instance_baselines->baseline[i], 1, g_pentitydelta, 0);
     MSG_EndBitWriting_inl();
     MSG_WriteByte(&sv.signon, svc_voiceinit);
-    MSG_WriteString(&sv.signon, svs.maxclients > 1 ? sv_voicecodec : "");
+    MSG_WriteString(&sv.signon, svs.maxclients > 1 ? sv_voicecodec.string : "");
 }
 
 /* 09F900: SV_BroadcastCommand: a console command for every client */
