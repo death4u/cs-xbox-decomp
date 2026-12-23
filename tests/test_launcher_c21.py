@@ -45,8 +45,8 @@ def texts(e, d, n):
 def images(e, d, n):
     e.wi(d + 0xE4, n)
     for i in range(n): b, m = e.alloc(0x14), e.alloc(0x18); e.wu(b, m); e.wu(m + 0x14, e.alloc(64)); e.f(m + 0x10, 0.5); e.wu(d + 0xE8 + 4 * i, b)
-def _main(e): movie(e); d = screen(e, FRONT + 'MainScreen', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('LiveAware_GetStatusText')
-def _live(e): cr(e); d = screen(e, FRONT + 'Live', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('LiveAware_GetStatusText')
+def _main(e): movie(e); d = screen(e, FRONT + 'MainScreen', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('Live_GetStatusText')
+def _live(e): cr(e); d = screen(e, FRONT + 'Live', tab=0); texts(e, d, 2); link(e, *((d,) if B(e, .7) else ())); e.stub('Live_GetStatusText')
 P = [0, 1, 2, 3, 4, 4]
 def _accept(n, k): return lambda e: menus(e, **{n: settings(e, *[P] * 10)}) and []
 def _opts(e): menus(e, SinglePlayerMatchOptions=settings(e, R(12), P, [0, 0, 1, 2], P))
@@ -84,7 +84,7 @@ def _browse(e):
         a = g + 0x7C * i; e.h(a + 0x44, *[ord(c) for c in e.r.choice(MAPS)], 0); e.b(a + 0x6C, 1, 2, 3, B(e), B(e), B(e), e.r.choice([255, 7, 30])); e.wi(a + 0x74, e.r.choice([-1, 0, 59, 60, 301])); e.b(a + 0x78, e.r.randrange(6), B(e))
     e.wu(0x554234, *((g, g + 0x7C * k) if B(e, .95) else (0, 0)))
 def _lbrowse(e):
-    n = e.r.randrange(5); t = table(e, n, cells=2, choices=1, text=lambda e: e.r.choice(['....', 'x', 'A long session name'])); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, LiveBrowseSessions=t); images(e, l[0], 5); e.stub('LiveBrowse_Update')
+    n = e.r.randrange(5); t = table(e, n, cells=2, choices=1, text=lambda e: e.r.choice(['....', 'x', 'A long session name'])); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, LiveBrowseSessions=t); images(e, l[0], 5); e.stub('LiveBrowse_ShowDetails')
 def _players(n):
     def f(e): t = table(e, e.r.randrange(5)); e.wi(0x37A81C, e.r.choice([20, 100, 200])); l = menus(e, **{n: t}); images(e, l[0], 5)
     return f

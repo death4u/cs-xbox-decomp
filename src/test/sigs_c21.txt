@@ -1205,9 +1205,9 @@
 0CD6F0 UI_DelayCommand v c edi:s:command
 0CE220 UIProfileList_LoadSelected b c eax:p:self edx:p:profile
 0CE300 UIProfileList_DeleteSelected b c esi:p:self
-0F4340 LiveAware_Restart v c eax:p:self
-0F4190 LiveAware_Start v r esi:p:self s:i:mode s:i:unused
-0F36B0 LiveAware_GetStatusText v r eax:p:title s:p:message
+0F4340 Live_ManageFriends v c eax:p:self
+0F4190 Live_StartLogon v r esi:p:self s:i:mode s:p:state
+0F36B0 Live_GetStatusText v r eax:p:status s:p:name
 104B60 SoundSystem_ShowSoundtracks v r s:p:self
 106D30 SoundSystem_SetVolume v r ecx:p:self s:i:category s:b:volume
 0191F0 Profile_LoadData i c ebx:p:profile
@@ -1299,7 +1299,7 @@
 0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
 05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
 1A7C80 ForceFeedbackSystem_StartEffect v r s:p:self eax:i:type s:f:multiplier s:b:force
-0F5EC0 LiveBrowse_Update v c
+0F5EC0 LiveBrowse_ShowDetails v c
 0F4BD0 LiveBrowse_Search v c eax:i:maxPlayers ecx:i:minPlayers esi:i:choice2 edi:i:choice3 s:i:preset s:i:choice5 s:i:choice6
 0F74B0 LiveOptiMatch_LoadOptions v c
 0FBB30 Leaderboard_LoadOptions v c
@@ -1372,7 +1372,7 @@
 20A4A6 XOnlineTaskClose_2 i r s:p:task
 # --- the menus over the game
 0CA550 UI_PopScreen v c
-0E8790 WString_Append p c edx:p:self ecx:p:text eax:i:length
+0E8790 WString_AppendText p c edx:p:self ecx:p:text eax:i:length
 1B6490 UTIL_GetPlayerStats v c esi:p:s
 1B92F0 ScorePanel_Simulate v c eax:p:panel
 0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit

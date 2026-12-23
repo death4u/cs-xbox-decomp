@@ -206,7 +206,7 @@
 0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
 0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
 0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
-0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
+0F0500 Xbox_GetConfigString p c edi:p:buffer eax:s:key
 0FBAC0 Xbox_StatsAvailable b c
 0FC690 Xbox_StatsStart v c
 # --- client.cpp
@@ -970,12 +970,12 @@
 1A7350 CHud_MsgFunc_HLTV i c s:p:self edx:i:iSize ecx:p:pbuf
 1A7480 HUD_IsDrawn i c
 1141E0 HUD_NullCommand v c
-0FC710 Xbox_StatsReport v c s:b:bFlush
+0FC710 Xbox_StatsFlush v c s:i:wait
 1B5B80 CreatePlayerStats p c
 1BAD90 CHudServers_Destruct v c edi:p:self
 1BAE40 ServersInit v c
 1CC390 CHud_MsgFunc_ResetHUD i c edi:p:self
-1CC5D0 CHud_MsgFunc_InitHUD i c s:p:self
+1CC5D0 CHud_MsgFunc_InitHUD v c s:p:self
 1CC410 MsgFunc_BombDrop_ i c eax:i:iSize ecx:p:pbuf
 1CC4A0 MsgFunc_HostagePos_ i c eax:i:iSize ecx:p:pbuf
 1CC570 MsgFunc_HostageK_ i c ecx:i:iSize eax:p:pbuf
@@ -1202,3 +1202,56 @@
 1ADC40 MsgFunc_Money i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC60 MsgFunc_BlinkAcct i c s:s:pszName s:i:iSize s:p:pbuf
 1ADC80 MsgFunc_SrtBuyMenu i c s:s:pszName s:i:iSize s:p:pbuf
+1B6620 LoadConfig_f v c
+1B66D0 StringMap_Destruct v c eax:p:self
+1B6710 JoystickConfig_ReadCustomLayout v c s:s:filename
+1B6980 JoystickConfig_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1B69B0 JoystickConfig_FreeList v c esi:p:self
+1B69F0 JoystickConfig_ExecLayout v c ecx:s:name
+1B6DF0 StringMap_Construct p c esi:p:self
+1B6E20 StringMap_Index p r s:p:self ecx:p:key
+1B6F10 StringMap_Find p c esi:p:self ebx:o:result eax:p:key
+1B6F70 StringPair_Destruct v c esi:p:self
+1B6FC0 StringMap_InsertHint p r ecx:p:self esi:o:result s:p:hint eax:p:value
+1B71B0 StringMap_Insert p r s:p:self ebx:o:result s:p:value
+1B72B0 StringMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+1B7330 StringMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+1B74D0 StringMap_LowerBound p c eax:p:self edi:p:key
+1B7520 StringMap_Erase p r s:p:self s:o:result s:p:node
+1B7830 StringMap_RotateLeft v r s:p:self ecx:p:node
+1B7890 StringMap_RotateRight v r s:p:self ecx:p:node
+1B78F0 StringMap_BuyHead p c
+1B7930 StringMap_BuyNode p r s:p:left s:p:parent s:p:right s:p:value s:b:color
+1B79D0 StringMap_EraseSubtree v r ecx:p:self s:p:node
+1B7A20 StringMap_Max p c eax:p:node
+1B7A40 StringMap_Min p c eax:p:node
+1B7A60 StringMap_Decrement v c edx:p:it
+1B7AC0 StringMap_Increment v c edx:p:it
+1B7B90 StringMap_DestroyValue v c eax:p:node
+1B7140 StrPair_Construct p r s:p:pair s:p:a s:p:b
+1B7B20 StrPair_Copy p r s:p:pair ecx:p:src
+0134B0 MStr_ConstructCStr p r ecx:p:s s:s:p
+1B7C60 MsgFunc_VoiceMask i c s:s:pszName s:i:iSize s:p:pbuf
+1B7C80 MsgFunc_ReqState i c s:s:pszName s:i:iSize s:p:pbuf
+1B7CD0 ShowBannedCallback v c s:p:id
+1B7D80 ShowBanned_f v c
+1B7DD0 CVoiceStatus_Construct p c esi:p:self
+1B7E80 CVoiceStatus_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1B7EB0 CVoiceStatus_Destruct v c ecx:p:self
+1B7FA0 CVoiceStatus_Init i r ecx:p:self s:p:pHelper s:p:pParentPanel
+1B82E0 CVoiceStatus_VidInit i r ecx:p:self
+1B8850 CVoiceStatus_UpdateServerState v r s:p:self s:b:bForce
+1B8B00 CVoiceStatus_UpdateBanButton v r s:p:self ecx:i:iClient
+1B8C80 CVoiceStatus_HandleVoiceMaskMsg v c ebx:p:self edx:i:iSize ecx:p:pbuf
+1B8E00 CVoiceStatus_FindVoiceLabel p c esi:p:self edx:i:clientindex
+1B8E30 CVoiceStatus_GetFreeVoiceLabel p c edx:p:self
+1B8E60 CVoiceStatus_RepositionLabels v r s:p:self
+1B90C0 CVoiceStatus_FreeBitmaps v c esi:p:self
+1B92A0 HACK_GetPlayerUniqueID b c eax:i:iPlayer ecx:o:playerID
+1DE2E0 CVoiceBanMgr_Construct v c eax:p:self
+1DE0C0 CVoiceBanMgr_Init b r s:p:self s:s:pGameDir
+1DE1B0 CVoiceBanMgr_Term v r s:p:self
+1DE1F0 CVoiceBanMgr_SaveState v r s:p:self ecx:s:pGameDir
+1DE320 CVoiceBanMgr_GetPlayerBan p r s:p:self s:p:playerID
+1DE2B0 CVoiceBanMgr_ForEachBannedPlayer v c eax:p:self ebx:p:callback
+238F80 strupr_ s c s:p:s

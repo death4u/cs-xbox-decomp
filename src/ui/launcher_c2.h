@@ -78,19 +78,19 @@ void MapCycle_PickRandom(const char *notThis, char *name);
 int QueryPerformanceCounter(long long *count);
 int MultiByteToWideChar(int codePage, int flags, const char *text, int length, wchar16 *wide, int size);
 int WideCharToMultiByte(int codePage, int flags, const wchar16 *wide, int length, char *text, int size, const char *fallback, int *used);
-void ForceFeedbackSystem_StartEffect(ForceFeedback *self, int type, float multiplier, int force);
+void ForceFeedbackSystem_StartEffect(ForceFeedback *self, int effect, float strength, byte sample);
 void IN_SetSensitivityLevel(byte level);
 void JoystickConfig_Load(int stickLayout, byte buttonLayout);
 int XOnlineTaskClose_2(void *task);              /* a second copy of XOnlineTaskClose in the library section of the statistics */
 const char *Live_FindSignedInUser(void *online);
 /* the network session and Xbox Live, 0E8000-0FFFFF */
-void LiveAware_GetStatusText(WString *title, WString *message);
+void Live_GetStatusText(WString *title, WString *message);
 void NetGame_ChangeMap(void *session, int isNewMap, const char *map);
 void GameSession_SendPlayerName(void *session, const char *name);
 void GameSession_SetVoiceMask(void *session, int mask);
 void GameSession_SetVoiceOutput(void *session, int speakers);
 void Live_SetOnlineStatus(byte online);
-void LiveBrowse_Update(void);
+void LiveBrowse_ShowDetails(void);
 void LiveBrowse_Search(int maxPlayers, int minPlayers, int choice2, int choice3, int preset, int choice5, int choice6);
 void LiveOptiMatch_LoadOptions(void);
 void Leaderboard_LoadOptions(void);

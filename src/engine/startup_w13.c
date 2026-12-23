@@ -327,7 +327,7 @@ int RunEngine(const char *basedir, const char *instance, const char *cmdline, co
     if (g_552495) g_554214 = 11;
     GameSession_F04C0(g_GameSession);
     if (fromLive) {
-        ClientUI_Init();
+        UI_CloseAll();
         ClientUI_Command("open SuperLauncher_Live");
         goto loop;
     }
@@ -355,12 +355,12 @@ int RunEngine(const char *basedir, const char *instance, const char *cmdline, co
             SoundMgr_LoadBank(g_SoundManager, "HDWeapons", 0);
             SoundMgr_LoadBank(g_SoundManager, "HDCounterStrike", 0);
             SoundMgr_LoadStreamBank(g_SoundManager, "HDStreaming", 0);
-            ClientUI_Init();
+            UI_CloseAll();
             ClientUI_Command("open SuperLauncher_Root");
             MStr_Destroy(&cachetree);
             goto loop;
         }
-        ClientUI_Init();
+        UI_CloseAll();
         ClientUI_Command("open SuperLauncher_MainScreen");
         switch (ld[1]) {
         case 2: ClientUI_Command("open SuperLauncher_Training"); break;

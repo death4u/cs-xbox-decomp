@@ -22,7 +22,7 @@ GLOBAL(byte, g_bIntermissionSecond);            /* 5BD9B8 */
 GLOBAL(UIStopwatch, g_BuyMenuButtonTime);       /* 552E68 */
 GLOBAL(UIDialog *, g_pClosedBuyMenu);           /* 552348 */
 GLOBAL(void *, gViewPort);                      /* 552B7C */
-GLOBAL(char, g_szNextMap[]); GLOBAL(char, g_szNextTeam[]);          /* 526EC0, 526DC0 */
+GLOBAL(char, g_szChosenNextMap[]); GLOBAL(char, g_szNextTeam[]);          /* 526EC0, 526DC0 */
 GLOBAL(int, g_LaunchSetting0); GLOBAL(int, g_LaunchSetting1);
 void CStopwatch_Construct(UIStopwatch *self);
 void CStopwatch_Start(UIStopwatch *self);
@@ -30,7 +30,7 @@ float CStopwatch_GetSeconds(UIStopwatch *self);
 void ScorePanel_Simulate(void *panel);
 float GetRoundTimeLeft(void);
 void UI_PopScreen(void);
-WString *WString_Append(WString *self, const wchar16 *text, unsigned length);
+WString *WString_AppendText(WString *self, const wchar16 *text, unsigned length);
 int swprintf(wchar16 *, const wchar16 *, ...);
 void GameSession_SendHostQuit(void *session, byte quit);
 void GameSession_SendLeaving(void *session);

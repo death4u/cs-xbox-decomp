@@ -169,12 +169,12 @@ void XUI_ScoreboardSimulate(void)
     screen->backgroundText[4]->align = 1;
     if (g_bMapTitleChanged) {
         g_bMapTitleChanged = FALSE;
-        WString_Append(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
+        WString_AppendText(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
     }
     if (g_bIntermissionShown) {
         UI_PopScreen();
         g_bIntermissionShown = FALSE;
-        WString_Append(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
+        WString_AppendText(&screen->backgroundText[3]->text, g_wszMapTitle, wcslen(g_wszMapTitle));
     }
     {
         int seconds = (int)GetRoundTimeLeft();
@@ -220,7 +220,7 @@ void XUI_SystemLinkClientEndSession(void)
 /* 0E6FE0: XUI_SetNextMap */
 void XUI_SetNextMap(void)
 {
-    if (Cmd_Argc() == 2) strcpy_(g_szNextMap, Cmd_Argv(1));
+    if (Cmd_Argc() == 2) strcpy_(g_szChosenNextMap, Cmd_Argv(1));
 }
 
 /* the map that is played cannot be chosen */

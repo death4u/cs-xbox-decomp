@@ -112,7 +112,7 @@ void XUI_PrintProfileName(void)
 void XUI_MainMenuSimulate(void)
 {
     UIDialog *screen = UI_FindDialog("SuperLauncher_MainScreen");
-    if (screen) LiveAware_GetStatusText(&screen->title->text, &screen->message->text);
+    if (screen) Live_GetStatusText(&screen->title->text, &screen->message->text);
     AttractMovie_Simulate();
 }
 
@@ -511,7 +511,7 @@ unsigned LanGameVector_Size(const LanGameVector *self) { return self->begin ? se
 void XUI_LiveMainScreenSimulate(void)
 {
     UIDialog *screen = UI_FindDialog("SuperLauncher_Live");
-    if (screen) LiveAware_GetStatusText(&screen->title->text, &screen->message->text);
+    if (screen) Live_GetStatusText(&screen->title->text, &screen->message->text);
 }
 
 /* 0E3960: XUI_LiveServerOptionsInit (the upstream bandwidth limits the number of players) */
@@ -615,7 +615,7 @@ void XUI_LiveBrowseServersSimulate(void)
     if (!UITable_RowCount(table)) return;
     UIDialog_ShowImage(screen, 2, wcscmp(WString_Text(&UITable_Setting(table, table->selection)->labels.begin[0]), u"....") != 0);
     UIDialog_ShowArrows(screen, 3);
-    LiveBrowse_Update();
+    LiveBrowse_ShowDetails();
 }
 
 /* 0E41E0: XUI_LiveOptiMatchOptionsAccept */
