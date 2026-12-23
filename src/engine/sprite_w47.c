@@ -1,5 +1,13 @@
 /* sprite_w47.c - agent w47: the client sprite / effect helpers at 03B3A0-03B8E7 (r_sprite.c, r_efx.c) */
 #include "w47.h"
+#ifdef XREAL_X87
+static inline xreal w47_fsin(xreal x) { xreal r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
+static inline xreal w47_fcos(xreal x) { xreal r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
+#else
+double sin(double), cos(double);
+#define w47_fsin(x) sin(x)
+#define w47_fcos(x) cos(x)
+#endif
 
 /* 03B3A0: R_GetSpriteFrame (esi = psprite, eax = frame): a single frame (groups give NULL) */
 void *R_GetSpriteFrame(w47_msprite_t *psprite, int frame)
@@ -98,4 +106,73 @@ byte *CL_TentEntAllocCustom(float *origin, void *model, int high, void *callback
         *(float *)(pTemp + 4) = cl_time;
     }
     return pTemp;
+}
+
+/* 03B3F0: R_GetSpriteAxes (ecx = e, edi = forward, edx = right, esi = up): the quad axes of a sprite of this type
+ * (a rolled SPR_VP_PARALLEL becomes SPR_VP_PARALLEL_ORIENTED; the near-vertical upright cases leave the axes alone) */
+void R_GetSpriteAxes(byte *e, int type, float *forward, float *right, float *up)
+{
+    vec3_t tvec;
+    xreal angle, sr, cr;
+    int i;
+    if (*(float *)(e + W47_ENT_ANGLES + 8) != 0.0f && type == 2)
+        type = 4;
+    else if ((unsigned)type > 4) {
+        Sys_Error("R_DrawSprite: Bad sprite type %d", type);
+        return;
+    }
+    switch (type) {
+    case 0:   /* SPR_VP_PARALLEL_UPRIGHT */
+        if (vpn[2] > 0.999848 || vpn[2] < -0.999848)
+            return;
+        up[0] = 0;
+        up[1] = 0;
+        up[2] = 1;
+        right[0] = vpn[1];
+        right[1] = -vpn[0];
+        right[2] = 0;
+        VectorNormalize(right);
+        forward[0] = -right[1];
+        forward[1] = right[0];
+        forward[2] = 0;
+        break;
+    case 1:   /* SPR_FACING_UPRIGHT */
+        tvec[0] = -modelorg[0];
+        tvec[1] = -modelorg[1];
+        tvec[2] = -modelorg[2];
+        VectorNormalize(tvec);
+        if (tvec[2] > 0.999848 || tvec[2] < -0.999848)
+            return;
+        up[0] = 0;
+        up[1] = 0;
+        up[2] = 1;
+        right[0] = tvec[1];
+        right[1] = -tvec[0];
+        right[2] = 0;
+        VectorNormalize(right);
+        forward[0] = -right[1];
+        forward[1] = right[0];
+        forward[2] = 0;
+        break;
+    case 2:   /* SPR_VP_PARALLEL */
+        for (i = 0; i < 3; i++) {
+            up[i] = vup[i];
+            right[i] = vright[i];
+            forward[i] = vpn[i];
+        }
+        break;
+    case 3:   /* SPR_ORIENTED */
+        AngleVectors((float *)(e + W47_ENT_ANGLES), forward, right, up);
+        break;
+    case 4:   /* SPR_VP_PARALLEL_ORIENTED: rolled by the current entity's roll (sic: r_currententity, not e) */
+        angle = *(float *)(r_currententity + W47_ENT_ANGLES + 8) * (double)(M_PI / 180);
+        sr = w47_fsin(angle);
+        cr = w47_fcos(angle);
+        for (i = 0; i < 3; i++) {
+            forward[i] = vpn[i];
+            right[i] = vright[i] * cr + vup[i] * sr;
+            up[i] = vup[i] * cr - vright[i] * sr;
+        }
+        break;
+    }
 }

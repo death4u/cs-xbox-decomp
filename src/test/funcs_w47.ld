@@ -12,6 +12,7 @@ w47o_Cvar_RegisterVariable = 0x0422A0;
 w47o_GL_ResetPaletteSlots = 0x0487B0;
 w47o_Draw_UpdateConColor = 0x046F40;
 w47o_HPAK_GetDataPointer = 0x0590B0;
+w47o_AngleVectors = 0x067330;
 w47o__open = 0x23743F;
 w47o__write = 0x233D08;
 w47o__close = 0x233E34;
