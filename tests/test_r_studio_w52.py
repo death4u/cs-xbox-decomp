@@ -271,3 +271,17 @@ def _rinit(r, u):
     wr(u, 0x37778C, 'i', r.choice([0, 1])); wr(u, 0x3775DC, 'i', 7); wr(u, 0x377788, 'i', r.randrange(1000))
     return []
 CASES += [dict(orig=0x04F640, new='R_Init', args=_rinit, out=[logout(0x60), (0x3775DC, 4, 'bytes'), (0x377788, 4, 'bytes'), (0x6E8780, 4, 'bytes')], n=10)]
+WM, LEAFS, TEXP, TEXS = SCRATCH + 0x8B000, SCRATCH + 0x8B400, SCRATCH + 0x8C000, SCRATCH + 0x8C400
+TNAMES = [b'sky', b'skybox', b'window02_1', b'window02_10', b'sk', b'{blue', b'SKY', b'window02_']
+def _newmap(r, u):
+    u.mem_write(0x6E7BA0, rnd(r, 1024)); u.mem_write(0x6E8020, rnd(r, 0x74C))
+    u.mem_write(WM, rnd(r, 0x190)); wr(u, 0x778A68, 'I', WM)
+    nl = r.randrange(0, 10); wr(u, WM + 0x88, 'iI', nl, LEAFS); u.mem_write(LEAFS, rnd(r, 0x3C * 10))
+    nt = r.randrange(0, 8); wr(u, WM + 0x170, 'iI', nt, TEXP)
+    for i in range(8):
+        wr(u, TEXP + 4 * i, 'I', r.choice([TEXS + 0x50 * i, TEXS + 0x50 * i, 0])); u.mem_write(TEXS + 0x50 * i, rnd(r, 0x48)); u.mem_write(TEXS + 0x50 * i, r.choice(TNAMES) + b'\0')
+    wr(u, 0x6E7FEC, 'I', 5); wr(u, 0x551890, 'I', CLENTS); u.mem_write(CLENTS, rnd(r, 0x74C)); wr(u, 0x3774D0, 'f', r.uniform(0, 5))
+    s = Stubs(u)
+    for a in (0x0830F0, 0x053020, 0x0B6770, 0x0529C0, 0x057E50, 0x0486F0): s.add(a, [])
+    return []
+CASES += [dict(orig=0x04F8D0, new='R_NewMap', args=_newmap, out=[(0x6E7BA0, 1024, 'bytes'), (0x6E8020, 0x74C, 'bytes'), (LEAFS, 0x3C * 10, 'bytes'), (TEXS, 0x50 * 8, 'bytes'), (0x6E77E4, 4, 'bytes'), (0x6E877C, 4, 'bytes'), (0x6E7FEC, 4, 'bytes'), (CLENTS, 0x74C, 'bytes'), logout(8)], n=N)]

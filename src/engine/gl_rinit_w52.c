@@ -124,3 +124,51 @@ void R_Init(void)
     playertextures = xpr_numtextures;
     xpr_numtextures += 16;
 }
+
+void Q_memset(void *dest, int fill, int count);   /* 03DA50 (edx = dest, eax = fill, ecx = count) */
+int Q_strncmp(const char *s1, const char *s2, int count);   /* 03DC00 (eax, edx, ecx) */
+void R_ClearParticles(void);                /* 0830F0 */
+void R_DecalInit(void);                     /* 053020 */
+void V_InitLevel(void);                     /* 0B6770 */
+void GL_BuildLightmaps(void);               /* 0529C0 */
+void R_LoadSkys(void);                      /* 057E50 */
+void GL_UnloadTextures(void);               /* 0486F0 */
+GLOBAL(int, d_lightstylevalue[256]);        /* 6E7BA0 */
+GLOBAL(cl_entity_t, r_worldentity);         /* 6E8020 */
+GLOBAL(int, r_skytexturenum);               /* 6E77E4 */
+GLOBAL(int, mirrortexturenum);              /* 6E877C */
+GLOBAL(cvar_t, gl_wateramp);                /* 3774C4 */
+
+/* 04F8D0: R_NewMap: normal light styles, the world entity, no efrags, the particles, decals, view, lightmaps; the sky
+ * and mirror (window02_1) textures found; the sky loaded; the world's wave height (gl_wateramp) in its scale; the
+ * previous map's textures unloaded */
+void R_NewMap(void)
+{
+    int i;
+
+    for (i = 0; i < 256; i++)
+        d_lightstylevalue[i] = 264;             /* normal light value */
+    Q_memset(&r_worldentity, 0, sizeof(r_worldentity));
+    r_worldentity.model = cl_worldmodel;
+    for (i = 0; i < cl_worldmodel->numleafs; i++)   /* clear out efrags in case the level hasn't been reloaded */
+        cl_worldmodel->leafs[i].efrags = 0;
+    r_viewleaf = 0;
+    R_ClearParticles();
+    R_DecalInit();
+    V_InitLevel();
+    GL_BuildLightmaps();
+    r_skytexturenum = -1;
+    mirrortexturenum = -1;
+    for (i = 0; i < cl_worldmodel->numtextures; i++) {
+        if (!cl_worldmodel->textures[i])
+            continue;
+        if (!Q_strncmp("sky", cl_worldmodel->textures[i]->name, 3))
+            r_skytexturenum = i;
+        if (!Q_strncmp("window02_1", cl_worldmodel->textures[i]->name, 10))
+            mirrortexturenum = i;
+        cl_worldmodel->textures[i]->texturechain = 0;
+    }
+    R_LoadSkys();
+    cl_entities[0].curstate.scale = gl_wateramp.value;
+    GL_UnloadTextures();
+}

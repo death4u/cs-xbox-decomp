@@ -30,6 +30,7 @@ gl_spriteblend = 0x3774EC;
 gl_polyoffset = 0x377500;
 gl_reporttjunctions = 0x3774B0;
 playertextures = 0x6E8780;
+r_worldentity = 0x6E8020;
 /* qgl w52 { */
 qwglSwapBuffers = 0x4E50A4;
 qwglUseFontBitmapsA = 0x6A852C;

@@ -38,6 +38,18 @@
 #define Cvar_RegisterVariable w52o_Cvar_RegisterVariable
 #undef Cvar_SetValue
 #define Cvar_SetValue w52o_Cvar_SetValue
+#undef R_ClearParticles
+#define R_ClearParticles w52o_R_ClearParticles
+#undef R_DecalInit
+#define R_DecalInit w52o_R_DecalInit
+#undef V_InitLevel
+#define V_InitLevel w52o_V_InitLevel
+#undef GL_BuildLightmaps
+#define GL_BuildLightmaps w52o_GL_BuildLightmaps
+#undef R_LoadSkys
+#define R_LoadSkys w52o_R_LoadSkys
+#undef GL_UnloadTextures
+#define GL_UnloadTextures w52o_GL_UnloadTextures
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait
