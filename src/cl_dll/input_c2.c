@@ -5,7 +5,7 @@ enum { IN_CANCEL = 1 << 6, IN_LEFT = 1 << 7, IN_RIGHT = 1 << 8, IN_ALT1 = 1 << 1
 GLOBAL(kbutton_t, in_break); GLOBAL(kbutton_t, in_klook); GLOBAL(kbutton_t, in_jlook); GLOBAL(kbutton_t, in_mlook); GLOBAL(kbutton_t, in_up); GLOBAL(kbutton_t, in_down); GLOBAL(kbutton_t, in_left); GLOBAL(kbutton_t, in_right); GLOBAL(kbutton_t, in_forward); GLOBAL(kbutton_t, in_back); GLOBAL(kbutton_t, in_lookup); GLOBAL(kbutton_t, in_lookdown); GLOBAL(kbutton_t, in_moveleft); GLOBAL(kbutton_t, in_moveright); GLOBAL(kbutton_t, in_speed); GLOBAL(kbutton_t, in_strafe); GLOBAL(kbutton_t, in_attack2); GLOBAL(kbutton_t, in_use); GLOBAL(kbutton_t, in_jump); GLOBAL(kbutton_t, in_duck); GLOBAL(kbutton_t, in_fastlook); GLOBAL(kbutton_t, in_reload); GLOBAL(kbutton_t, in_alt1); GLOBAL(kbutton_t, in_graph); GLOBAL(kbutton_t, in_attack); GLOBAL(kbutton_t, in_score); GLOBAL(kbutton_t, in_buymenu);
 GLOBAL(cvar_t *, lookstrafe); GLOBAL(cvar_t *, lookspring); GLOBAL(cvar_t *, cl_anglespeedkey); GLOBAL(cvar_t *, cl_yawspeed); GLOBAL(cvar_t *, cl_pitchspeed); GLOBAL(cvar_t *, cl_upspeed); GLOBAL(cvar_t *, cl_forwardspeed); GLOBAL(cvar_t *, cl_backspeed); GLOBAL(cvar_t *, cl_sidespeed); GLOBAL(cvar_t *, cl_movespeedkey); GLOBAL(cvar_t *, cl_pitchup); GLOBAL(cvar_t *, cl_pitchdown); GLOBAL(cvar_t *, cl_vsmoothing); GLOBAL(cvar_t *, m_pitch); GLOBAL(cvar_t *, m_yaw); GLOBAL(cvar_t *, m_forward); GLOBAL(cvar_t *, m_side);
 GLOBAL(cvar_t *, in_joystick);               /* 5437E4 */
-GLOBAL(cvar_t *, aim_enable);                /* 543A0C (name guessed): switched by the profile option */
+GLOBAL(cvar_t *, joypitchinvert);           /* 543A0C: set from the profile option */
 GLOBAL(int, in_impulse); GLOBAL(int, in_cancel); GLOBAL(int, g_weaponselect);
 GLOBAL(kblist_t *, g_kbkeys);                /* 552BB4 */
 GLOBAL(CounterStrikeViewport *, gViewPort);  /* 552B7C */
@@ -600,7 +600,7 @@ void InitInput(void)
     JoystickConfig_Init();
     JoystickConfig_Load(g_ProfileOptions.stickLayout, g_ProfileOptions.buttonLayout);
     IN_SetSensitivityLevel(g_ProfileOptions.sensitivity);
-    aim_enable->value = g_ProfileOptions.aimAssist ? 1.0f : 0.0f;
+    joypitchinvert->value = g_ProfileOptions.invertLook ? 1.0f : 0.0f;
 }
 
 /* 190CA0: ShutdownInput */

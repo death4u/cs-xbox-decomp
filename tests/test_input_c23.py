@@ -33,7 +33,7 @@ def _bits(e): keys(e); use(e); e.wi(G['in_cancel'], B(e)); e.wi(0x562544, c_(e, 
 def _cm(e):
     cl(e); _bits(e); cvars(e); clset(e, 'GetViewAngles', fn=lambda e, a: e.u.mem_write(a[0], struct.pack('<3f', *[e.rs.uniform(-80, 80) for i in range(3)]))); clset(e, 'GetClientMaxspeed', c_(e, 0.0, 250.0, 100.0, 1000.0)); e.f(G['s_oldangles'], 1, 2, 3); e.wi(G['s_oldangles_init'], c_(e, 0, 1)); e.wi(G['in_impulse'], 100); e.wi(G['g_weaponselect'], 5); e.b(0x575394, B(e, .3))
     m = e.alloc(0x34); rbytes(e, m, 0x34); e.f(m + 0x10, e.r.choice([0.0, 5.0, -5.0]), 1.0, 2.0); e.stub('IN_Move'); return [e.r.choice([.016, .1]), m, B(e, .8)]
-def _ii(e): cl(e); clset(e, 'RegisterVariable', lambda a: sum(e.cs(a[0]))); libc(e); [e.stub(n) for n in 'CAM_Init IN_Init V_Init ForceFeedback_Init JoystickConfig_Init JoystickConfig_Load IN_SetSensitivityLevel'.split()]; e.wi(G['g_kbkeys'], 0x99); e.wi(G['aim_enable'], cvarp(e, .5)); rbytes(e, 0x552FA3, 0x26); e.b(0x552FA3, c_(e, 0, 1, 2)); return []
+def _ii(e): cl(e); clset(e, 'RegisterVariable', lambda a: sum(e.cs(a[0]))); libc(e); [e.stub(n) for n in 'CAM_Init IN_Init V_Init ForceFeedback_Init JoystickConfig_Init JoystickConfig_Load IN_SetSensitivityLevel'.split()]; e.wi(G['g_kbkeys'], 0x99); e.wi(G['joypitchinvert'], cvarp(e, .5)); rbytes(e, 0x552FA3, 0x26); e.b(0x552FA3, c_(e, 0, 1, 2)); return []
 def _si(e):
     def d(): o = e.alloc(4); e.wi(o, e.vtable('Deletable', 4)); return o * B(e, .7)
     e.wi(G['g_pJoystickConfig'], d()); e.wi(G['g_pForceFeedback'], d()); e.wi(G['g_bShutdownHook'], B(e)); e.wi(G['g_pfnShutdownHook'], e.fn('hook') * B(e)); e.stub('KB_Shutdown'); return []
