@@ -8,7 +8,7 @@
 int SV_PointContents(const float *p);
 trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush);
 extern float vec3_origin[3];
-extern int g_groupmask;
+extern int sv_groupmask;
 
 GLOBAL(cvar_t, sv_stepsize);                    /* 379A20 */
 GLOBAL(int, c_yes);                             /* 5EF7B0 */
@@ -29,7 +29,7 @@ int SV_CheckBottom(edict_t *ent)
         for (y = 0; y <= 1; y++) {
             start[0] = x ? maxs[0] : mins[0];
             start[1] = y ? maxs[1] : mins[1];
-            g_groupmask = ent->v.groupinfo;
+            sv_groupmask = ent->v.groupinfo;
             if (SV_PointContents(start) != CONTENTS_SOLID) goto realcheck;
         }
     c_yes++;
@@ -131,7 +131,7 @@ int SV_movestep(edict_t *ent, const float *move, int relink)
             }
             trace = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, neworg, MOVE_NORMAL, ent, monsterClip);
             if (trace.fraction == 1.0f) {
-                g_groupmask = ent->v.groupinfo;
+                sv_groupmask = ent->v.groupinfo;
                 if ((ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY) return 0;
                 ent->v.origin[0] = trace.endpos[0]; ent->v.origin[1] = trace.endpos[1]; ent->v.origin[2] = trace.endpos[2];
                 if (relink) SV_LinkEdict(ent, 1);

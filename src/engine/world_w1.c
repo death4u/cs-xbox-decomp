@@ -18,7 +18,7 @@ GLOBAL(edict_t *, sv_edicts);                   /* 62B420: sv.edicts */
 GLOBAL(double, sv_time);                        /* 5EF7D0: sv.time */
 GLOBAL(globalvars_t, gGlobalVariables);        /* 63B000 */
 GLOBAL(char *, pr_strings);                     /* 3791EC */
-GLOBAL(int, g_groupop);                         /* 551ECC */
+GLOBAL(int, sv_groupop);                         /* 551ECC */
 GLOBAL(int, sv_touchlinks_busy);                /* 55203C */
 GLOBAL(areanode_t, sv_areanodes[32]);           /* 5E0F80 */
 GLOBAL(int, sv_numareanodes);                   /* 5E1380 */
@@ -112,8 +112,8 @@ void SV_TouchLinks(edict_t *ent, areanode_t *node)
             edict_t *touch = EDICT_FROM_AREA(l);
             if (touch == ent) continue;
             if (touch->v.groupinfo && ent->v.groupinfo) {
-                if (g_groupop == 0) { if (!(touch->v.groupinfo & ent->v.groupinfo)) continue; }
-                else if (g_groupop == 1 && (touch->v.groupinfo & ent->v.groupinfo)) continue;
+                if (sv_groupop == 0) { if (!(touch->v.groupinfo & ent->v.groupinfo)) continue; }
+                else if (sv_groupop == 1 && (touch->v.groupinfo & ent->v.groupinfo)) continue;
             }
             if (touch->v.solid != SOLID_TRIGGER) continue;
             if (ent->v.absmin[0] > touch->v.absmax[0] || ent->v.absmin[1] > touch->v.absmax[1] ||
@@ -200,7 +200,7 @@ void SV_LinkEdict(edict_t *ent, int touch_triggers)
     }
 }
 
-GLOBAL(int, g_groupmask);                       /* 551EC8 */
+GLOBAL(int, sv_groupmask);                       /* 551EC8 */
 extern float vec3_origin[3];
 
 /* 0B7C00: SV_LinkContents: contents of the SOLID_NOT brush entities (func_water...) at pos, -1 when none */
@@ -213,8 +213,8 @@ int SV_LinkContents(areanode_t *node, const float *pos)
             edict_t *touch = EDICT_FROM_AREA(l);
             if (touch->v.solid != SOLID_NOT) continue;
             if (touch->v.groupinfo) {
-                if (g_groupop == 0) { if (!(touch->v.groupinfo & g_groupmask)) continue; }
-                else if (g_groupop == 1 && (touch->v.groupinfo & g_groupmask)) continue;
+                if (sv_groupop == 0) { if (!(touch->v.groupinfo & sv_groupmask)) continue; }
+                else if (sv_groupop == 1 && (touch->v.groupinfo & sv_groupmask)) continue;
             }
             model_t *mod = sv_models[touch->v.modelindex];
             if (!mod || mod->type != mod_brush) continue;
@@ -347,8 +347,8 @@ void SV_ClipToLinks(areanode_t *node, moveclip_t *clip)
             next = l->next;
             edict_t *touch = EDICT_FROM_AREA(l);
             if (touch->v.groupinfo && clip->passedict && clip->passedict->v.groupinfo) {
-                if (g_groupop == 0) { if (!(touch->v.groupinfo & clip->passedict->v.groupinfo)) continue; }
-                else if (g_groupop == 1 && (touch->v.groupinfo & clip->passedict->v.groupinfo)) continue;
+                if (sv_groupop == 0) { if (!(touch->v.groupinfo & clip->passedict->v.groupinfo)) continue; }
+                else if (sv_groupop == 1 && (touch->v.groupinfo & clip->passedict->v.groupinfo)) continue;
             }
             if (touch->v.solid == SOLID_NOT || touch == clip->passedict) continue;
             if (touch->v.solid == SOLID_TRIGGER) Sys_Error("Trigger in clipping list");

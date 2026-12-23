@@ -629,7 +629,7 @@ void PM_AirMove(void)
 }
 
 #define CONTENTS_TRANSLUCENT -15
-GLOBAL(float, current_table[6][3]);   /* 3809D8: push directions of CONTENTS_CURRENT_0 .. _DOWN */
+GLOBAL(float, pm_current_table[6][3]);   /* 3809D8: push directions of CONTENTS_CURRENT_0 .. _DOWN */
 
 /* 1A3130: PM_CheckWater: water level 0..3 (feet, waist, eyes); currents push the base velocity */
 int PM_CheckWater(void)
@@ -656,7 +656,7 @@ int PM_CheckWater(void)
         }
         if (truecont <= -9 && truecont >= -14) {
             xreal scale = (xreal)pmove->waterlevel * 50.0;
-            float *dir = current_table[-9 - truecont];
+            float *dir = pm_current_table[-9 - truecont];
             pmove->basevelocity[0] = (float)(scale * dir[0] + pmove->basevelocity[0]);
             pmove->basevelocity[1] = (float)(scale * dir[1] + pmove->basevelocity[1]);
             pmove->basevelocity[2] = (float)(scale * dir[2] + pmove->basevelocity[2]);

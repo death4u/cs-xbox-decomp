@@ -6,7 +6,7 @@ mod_known = 0x6E88E0;
 mod_numknown = 0x551984;
 mod_known_info = 0x438C38;
 wadpath = 0x551980;
-com_token = 0x747DC0;
+eng_com_token = 0x747DC0;
 r_notexture_mip = 0x6E7FC0;
 /* w10: original functions (cdecl) the w10 C calls in tests (tests/w10_thunks.py redirects to these names) */
 w10o_Sys_Error = 0x0AC090;

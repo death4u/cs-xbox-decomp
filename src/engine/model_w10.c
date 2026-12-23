@@ -175,11 +175,11 @@ void Mod_LoadEntities(lump_t *l)
     if (!loadmodel->entities) return;
     data = COM_Parse(loadmodel->entities);
     if (!*data) return;
-    while (com_token[0] != '}') {
-        if (!strcmp(com_token, "wad")) {
+    while (eng_com_token[0] != '}') {
+        if (!strcmp(eng_com_token, "wad")) {
             COM_Parse(data);
             if (wadpath) free(wadpath);
-            wadpath = CopyString(com_token);
+            wadpath = CopyString(eng_com_token);
             return;
         }
         data = COM_Parse(data);

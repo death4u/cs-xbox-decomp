@@ -49,7 +49,7 @@ int SV_RunThink(edict_t *ent)
     return !ent->free;
 }
 
-extern int g_groupop;
+extern int sv_groupop;
 void SV_SetGlobalTrace(trace_t *trace);
 
 /* 0A3C40: SV_Impact (edi = e1, esi = e2, ebx = trace): two entities have touched, so run their touch functions */
@@ -58,8 +58,8 @@ void SV_Impact(edict_t *e1, edict_t *e2, trace_t *ptrace)
     gGlobalVariables.time = (float)sv_time;
     if ((e1->v.flags | e2->v.flags) & FL_KILLME) return;
     if (e1->v.groupinfo && e2->v.groupinfo) {
-        if (g_groupop == 0) { if (!(e1->v.groupinfo & e2->v.groupinfo)) return; }
-        else if (g_groupop == 1 && (e1->v.groupinfo & e2->v.groupinfo)) return;
+        if (sv_groupop == 0) { if (!(e1->v.groupinfo & e2->v.groupinfo)) return; }
+        else if (sv_groupop == 1 && (e1->v.groupinfo & e2->v.groupinfo)) return;
     }
     if (e1->v.solid != SOLID_NOT) {
         SV_SetGlobalTrace(ptrace);
@@ -450,7 +450,7 @@ think:
 }
 
 int SV_PointContents(const float *p);
-extern int g_groupmask;
+extern int sv_groupmask;
 #define CONTENTS_WATER -3
 #define CONTENTS_CURRENT_0 -9
 #define CONTENTS_CURRENT_DOWN -14
@@ -466,7 +466,7 @@ int SV_CheckWater(edict_t *ent)
     point[2] = ent->v.absmin[2] + 1.0f;
     ent->v.waterlevel = 0;
     ent->v.watertype = CONTENTS_EMPTY;
-    g_groupmask = ent->v.groupinfo;
+    sv_groupmask = ent->v.groupinfo;
     cont = SV_PointContents(point);
     if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
         int truecont = cont;
@@ -475,11 +475,11 @@ int SV_CheckWater(edict_t *ent)
         if (ent->v.absmin[2] == ent->v.absmax[2]) ent->v.waterlevel = 3;   /* a point entity */
         else {
             point[2] = (float)(((xreal)ent->v.absmin[2] + ent->v.absmax[2]) * 0.5);
-            g_groupmask = ent->v.groupinfo;
+            sv_groupmask = ent->v.groupinfo;
             cont = SV_PointContents(point);
             if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
                 ent->v.waterlevel = 2;
-                g_groupmask = ent->v.groupinfo;
+                sv_groupmask = ent->v.groupinfo;
                 point[0] = point[0] + ent->v.view_ofs[0];
                 point[1] = point[1] + ent->v.view_ofs[1];
                 point[2] = point[2] + ent->v.view_ofs[2];
@@ -522,7 +522,7 @@ xreal SV_Submerged(edict_t *ent)
         return SV_RecursiveWaterLevel(center, 0.0f, start, 0) - start;
     case 3:
         point[0] = center[0]; point[1] = center[1]; point[2] = ent->v.absmax[2];
-        g_groupmask = ent->v.groupinfo;
+        sv_groupmask = ent->v.groupinfo;
         if (SV_PointContents(point) == CONTENTS_WATER) return (xreal)ent->v.maxs[2] - ent->v.mins[2];
         /* fall through */
     case 2:
@@ -564,7 +564,7 @@ void SV_CheckWaterTransition(edict_t *ent)
 {
     float point[3];
     int cont;
-    g_groupmask = ent->v.groupinfo;
+    sv_groupmask = ent->v.groupinfo;
     point[0] = (float)(((xreal)ent->v.absmax[0] + ent->v.absmin[0]) * 0.5);
     point[1] = (float)(((xreal)ent->v.absmax[1] + ent->v.absmin[1]) * 0.5);
     point[2] = ent->v.absmin[2] + 1.0f;
@@ -585,12 +585,12 @@ void SV_CheckWaterTransition(edict_t *ent)
             ent->v.waterlevel = 3;
             return;
         }
-        g_groupmask = ent->v.groupinfo;
+        sv_groupmask = ent->v.groupinfo;
         point[2] = (float)(((xreal)ent->v.absmin[2] + ent->v.absmax[2]) * 0.5);
         cont = SV_PointContents(point);
         if (cont <= CONTENTS_WATER && cont > CONTENTS_TRANSLUCENT) {
             ent->v.waterlevel = 2;
-            g_groupmask = ent->v.groupinfo;
+            sv_groupmask = ent->v.groupinfo;
             point[0] = point[0] + ent->v.view_ofs[0];
             point[1] = point[1] + ent->v.view_ofs[1];
             point[2] = point[2] + ent->v.view_ofs[2];
@@ -837,7 +837,7 @@ moving:
             for (y = 0; y <= 1; y++) {
                 point[0] = x ? maxs[0] : mins[0];
                 point[1] = y ? maxs[1] : mins[1];
-                g_groupmask = ent->v.groupinfo;
+                sv_groupmask = ent->v.groupinfo;
                 if (SV_PointContents(point) == CONTENTS_SOLID) {
                     ent->v.flags |= FL_ONGROUND;
                     break;

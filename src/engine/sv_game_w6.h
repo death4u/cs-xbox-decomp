@@ -301,8 +301,8 @@ GLOBAL(qboolean, sv_active);                /* 5EF7C0 sv.active */
 GLOBAL(int, isDedicated);                   /* 5EF670 */
 GLOBAL(char, szAuthID[5][64]);              /* 49EF38 GetPlayerAuthId's rotating buffers */
 GLOBAL(int, szAuthID_count);                /* 3789C4 */
-GLOBAL(int, g_groupmask);                   /* 551EC8 */
-GLOBAL(int, g_groupop);                     /* 551ECC */
+GLOBAL(int, sv_groupmask);                   /* 551EC8 */
+GLOBAL(int, sv_groupop);                     /* 551ECC */
 GLOBAL(byte *, sv_instance_baselines);      /* 62B428: int number; string_t classname[64]; entity_state_t (251 bytes) baseline[] at +104 */
 GLOBAL(int, idum);                          /* 551EC0 ran1 state */
 GLOBAL(int, ran1_iy);                       /* 551EC4 */

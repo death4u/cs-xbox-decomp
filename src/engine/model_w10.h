@@ -237,7 +237,7 @@ GLOBAL(model_t, mod_known[MAX_KNOWN_MODELS]);   /* 6E88E0 */
 GLOBAL(int, mod_numknown);                  /* 551984 */
 GLOBAL(mod_known_info_t, mod_known_info[MAX_KNOWN_MODELS]);   /* 438C38 */
 GLOBAL(char *, wadpath);                    /* 551980 */
-GLOBAL(char, com_token[1024]);              /* 747DC0 */
+GLOBAL(char, eng_com_token[1024]);              /* 747DC0 */
 GLOBAL(texture_t *, r_notexture_mip);       /* 6E7FC0 */
 GLOBAL(IFileSystem *, g_pFileSystem);       /* 438C28 */
 

@@ -1464,8 +1464,8 @@ int PF_CanSkipPlayer(const edict_t *player)
 /* 07B140: PF_SetGroupMask (pfnSetGroupMask) */
 void PF_SetGroupMask(int mask, int op)
 {
-    g_groupmask = mask;
-    g_groupop = op;
+    sv_groupmask = mask;
+    sv_groupop = op;
 }
 
 /* 07B160: PF_CreateInstancedBaseline (pfnCreateInstancedBaseline): the new number of instanced baselines, 0 when
