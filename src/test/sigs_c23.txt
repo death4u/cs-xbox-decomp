@@ -115,8 +115,8 @@
 126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
 139440 CWeaponBox_Kill v r ecx:p:self
 16FC80 CHostage_RePosition v c esi:p:self
-1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
-102DB0 CVoiceGameMgr_Init v c esi:p:self ecx:p:pHelper eax:i:maxClients
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:h:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+102DB0 CVoiceGameMgr_Init b c esi:p:self ecx:p:pHelper eax:i:maxClients
 # Xbox parts outside the game DLL (names are descriptive)
 014EA0 Xbox_IsSinglePlayer i c
 014ED0 Xbox_IsTraining i c
@@ -134,3 +134,698 @@
 14E150 InstallGameRules p c
 14E210 GetRoundTimeLeft f c
 157940 CHalfLifeTraining_CHalfLifeTraining p r s:p:self
+# --- multiplay_gamerules.cpp, second half
+1474A0 CHalfLifeMultiplay_ResetAllMapVotes v c
+147550 CHalfLifeMultiplay_ResetAllPlayers v c
+147620 CHalfLifeMultiplay_Think v r ecx:p:self
+148630 CHalfLifeMultiplay_IsCoOp i r ecx:p:self
+148640 CHalfLifeMultiplay_FShouldSwitchWeapon i r ecx:p:self s:p:pPlayer s:p:pWeapon
+1486D0 CHalfLifeMultiplay_GetNextBestWeapon i r ecx:p:self s:p:pPlayer s:p:pCurrentWeapon
+148780 CHalfLifeMultiplay_ClientCommand_DeadOrAlive i r ecx:p:self s:p:pPlayer s:s:pcmd
+1487A0 CHalfLifeMultiplay_ClientConnected i r ecx:p:self s:p:pEntity s:s:pszName s:s:pszAddress s:p:szRejectReason
+148820 CHalfLifeMultiplay_UpdateGameMode v r ecx:p:self s:p:pPlayer
+148860 CHalfLifeMultiplay_InitHUD v r ecx:p:self s:p:pl
+148BD0 CHalfLifeMultiplay_ClientDisconnected v r ecx:p:self s:p:pClient
+148DE0 CHalfLifeMultiplay_FlPlayerFallDamage f r ecx:p:self s:p:pPlayer
+148E10 CHalfLifeMultiplay_FPlayerCanTakeDamage i r ecx:p:self s:p:pPlayer s:p:pAttacker
+148E60 CHalfLifeMultiplay_PlayerThink v r ecx:p:self s:p:pPlayer
+148F50 CHalfLifeMultiplay_PlayerSpawn v r ecx:p:self s:p:pPlayer
+149000 CHalfLifeMultiplay_FPlayerCanRespawn i r ecx:p:self s:p:pPlayer
+1490E0 CHalfLifeMultiplay_FlPlayerSpawnTime f r ecx:p:self s:p:pPlayer
+1490F0 CHalfLifeMultiplay_AllowAutoTargetCrosshair i r ecx:p:self
+149130 CHalfLifeMultiplay_PlayerKilled v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+149740 CHalfLifeMultiplay_DeathNotice v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+149B40 CHalfLifeMultiplay_FlWeaponRespawnTime f r ecx:p:self s:p:pWeapon
+149B50 CHalfLifeMultiplay_FlWeaponTryRespawn f r ecx:p:self s:p:pWeapon
+149BB0 CHalfLifeMultiplay_VecWeaponRespawnSpot p r ecx:p:self s:o:result s:p:pWeapon
+149BE0 CHalfLifeMultiplay_WeaponShouldRespawn i r ecx:p:self s:p:pWeapon
+149C00 CHalfLifeMultiplay_CanHavePlayerItem i r ecx:p:self s:p:pPlayer s:p:pItem
+149C10 CHalfLifeMultiplay_CanHaveItem i r ecx:p:self s:p:pPlayer s:p:pItem
+149C20 CHalfLifeMultiplay_ItemShouldRespawn i r ecx:p:self s:p:pItem
+149C40 CHalfLifeMultiplay_FlItemRespawnTime f r ecx:p:self s:p:pItem
+149C50 CHalfLifeMultiplay_IsAllowedToSpawn i r ecx:p:self s:p:pEntity
+149C60 CHalfLifeMultiplay_AmmoShouldRespawn i r ecx:p:self s:p:pAmmo
+149C80 CHalfLifeMultiplay_FlHealthChargerRechargeTime f r ecx:p:self
+149C90 CHalfLifeMultiplay_FlHEVChargerRechargeTime f r ecx:p:self
+149CA0 CHalfLifeMultiplay_DeadPlayerWeapons i r ecx:p:self s:p:pPlayer
+149CB0 CHalfLifeMultiplay_DeadPlayerAmmo i r ecx:p:self s:p:pPlayer
+149CC0 CHalfLifeMultiplay_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+149D10 CHalfLifeMultiplay_PlayerRelationship i r ecx:p:self s:p:pPlayer s:p:pTarget
+149D70 CHalfLifeMultiplay_FAllowFlashlight i r ecx:p:self
+149DB0 CHalfLifeMultiplay_FAllowMonsters i r ecx:p:self
+149DE0 CHalfLifeMultiplay_GoToIntermission v r ecx:p:self
+149ED0 DestroyMapCycle v c edi:p:cycle
+149F10 COM_Parse p c eax:p:data
+149FF0 ReloadMapCycleFile i c ebx:p:cycle
+14A070 CountPlayers i c
+14A0D0 ExtractCommandString v c ecx:s:s s:p:szCommand
+14A210 GetMapCount i c
+14A270 CHalfLifeMultiplay_DisplayMaps v r s:p:self s:p:pPlayer s:i:iVote
+14A420 CHalfLifeMultiplay_ProcessMapVote v r s:p:self s:p:pPlayer s:i:iVote
+14A690 CHalfLifeMultiplay_ChangeLevel v r ecx:p:self
+14A910 CHalfLifeMultiplay_SendMOTDToClient v r s:p:client
+14AA60 CHalfLifeMultiplay_ClientUserInfoChanged v r ecx:p:self s:p:pPlayer s:s:infobuffer
+14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value
+14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
+15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
+13AD60 ShowVGUIMenu v c eax:p:pPlayer esi:i:bitsValidSlots s:i:menuType s:s:oldMenu
+102E30 CVoiceGameMgr_ClientConnected v c eax:p:pEdict
+102F40 CVoiceGameMgr_ClientCommand b r s:p:self eax:p:pPlayer ecx:s:pcmd
+1030E0 CVoiceGameMgr_UpdateMasks v c ebx:p:self
+118D00 CBasePlayer_GiveDefaultItems v c eax:p:self
+118DB0 CBasePlayer_RemoveAllItems v r eax:p:self s:i:removeSuit
+11B780 CBasePlayer_SyncRoundTimer v r s:p:self s:b:bStart
+11FD50 CBasePlayer_SetScoreboardAttributes v c eax:p:self ecx:p:destination
+124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
+125660 CBasePlayer_SetPrefsFromUserinfo v r ebx:p:self s:p:infobuffer
+1606C0 UTIL_HumansInGame i c s:b:ignoreSpectators
+0E4E00 Training_OnHostagesNotRescuedInTime v c
+0E4F60 Training_OnTargetSaved v c
+0E7040 Xbox_LoadMap v c s:s:map
+0ECA00 NetGame_ChangeMap v r s:p:self s:i:x ebx:s:map
+0ECCE0 NetGame_SendMapVote v r s:p:self s:i:iVote s:i:iOldVote
+0ECDA0 GameSession_SendPlayerState v r edi:p:self s:i:userId s:i:team s:i:deadflag
+0EF610 GameSession_SetPlayer v c esi:p:self edi:i:userId ebx:p:player
+0F0500 Xbox_GetConfigString v c edi:p:buffer eax:s:key
+0FBAC0 Xbox_StatsAvailable b c
+0FC690 Xbox_StatsStart v c
+# --- client.cpp
+13A8E0 GetClassPtr_CWeaponBox p c eax:p:pev
+13A930 GetClassPtr_CArmoury p c eax:p:pev
+13A980 CMD_ARGC_ i c
+13A9B0 CMD_ARGV_ s c eax:i:i
+13A9D0 TeamChangeUpdate v c ecx:p:player eax:i:iTeamId
+13AAB0 BlinkAccount v c eax:p:player s:i:numBlinks
+13AAE0 ClientConnect i c s:p:pEntity s:s:pszName s:s:pszAddress s:p:szRejectReason
+13AB00 ClientDisconnect v c s:p:pEntity
+13AC10 respawn v c esi:p:pev s:i:fCopyCorpse
+13AC70 ClientKill v c s:p:pEntity
+13AD10 ShowMenu v c eax:p:pPlayer s:i:bitsValidSlots s:i:nDisplayTime s:i:fNeedMore s:s:pszText
+13ADD0 ListPlayers v c s:p:current
+13B0E0 ProcessKickVote v c s:p:pVotingPlayer s:p:pKickPlayer
+13B360 SelectDefaultTeam i c
+13B420 CheckStartMoney v c
+13B470 ClientPutInServer v c s:p:pEntity
+13B910 Host_Say v c s:p:pEntity s:i:teamonly
+13BE50 DropSecondary v c ecx:p:pPlayer
+13BE70 DropPrimary v c ecx:p:pPlayer
+13BE90 CanBuyMoreWeapons b c esi:p:pPlayer
+13BEF0 BuyPistol v c eax:p:pPlayer s:i:iSlot
+13C2B0 BuyShotgun v c eax:p:pPlayer s:i:iSlot
+13C4E0 BuySubMachineGun v c eax:p:pPlayer s:i:iSlot
+13C9B0 BuyRifle v c eax:p:pPlayer s:i:iSlot
+13CFA0 BuyMachineGun v c eax:p:pPlayer s:i:iSlot
+13D0F0 BuyItem v c s:p:pPlayer s:i:iSlot
+13D8E0 HandleMenu_ChooseAppearance v c ecx:p:pPlayer eax:i:slot
+13DB30 HandleMenu_ChooseTeam i c eax:p:pPlayer s:i:slot
+13E310 Radio1 v c ecx:p:pPlayer eax:i:slot
+13E3F0 Radio2 v c ecx:p:pPlayer eax:i:slot
+13E4D0 Radio3 v c ecx:p:pPlayer eax:i:slot
+150AA0 CSoundEnt_SoundPointerForIndex p c eax:i:iIndex
+15A180 CopyToBodyQue v c eax:p:pev
+11D6F0 CBasePlayer_CanPlayerBuy b c edi:p:self ebx:b:display
+124830 CBasePlayer_HasShieldFn b r s:p:self
+11C670 CBasePlayer_CanBuyMoreWeapons b c ecx:p:self
+11C6D0 CBasePlayer_CountWeaponPurchase v c eax:p:self
+11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posx s:f:posy s:f:posz s:f:angx s:f:angy s:f:angz
+121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
+18E0D0 SET_MODEL_ v c ecx:p:ed s:s:name
+160860 UTIL_KickBotFromTeam b c s:i:team
+102EC0 CVoiceGameMgr_PlayerHasBlockedPlayer b r s:p:self eax:p:pReceiver edi:p:pSender
+0EC910 GameSession_PlayerSpawned v c eax:p:self edi:i:userId
+13E600 HandleRadioAliasCommands i c eax:p:pPlayer s:s:pszCommand
+13EF80 BuyGunAmmo b c eax:p:pPlayer s:p:weapon s:b:bBlinkMoney
+13F180 BuyAmmo b c eax:p:pPlayer s:i:nSlot s:b:bBlinkMoney
+13F1F0 EntityFromUserID p c edi:i:userID
+13F2C0 CountPlayersInServer i c
+13F2F0 ClientCommand v c s:p:pEntity
+11B870 MenuPrint v r edi:p:player s:s:msg
+1200F0 CBasePlayer_SelectItem v r s:p:self edx:s:pstr
+120210 CBasePlayer_SelectLastItem v c eax:p:self
+120A90 CBasePlayer_ForceClientDllUpdate v c ecx:p:self
+15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
+140DD0 ServerDeactivate v c
+140E10 ServerActivate v c s:p:pEdictList s:i:edictCount s:i:clientMax
+140EC0 PlayerPreThink v c s:p:pEntity
+140EE0 PlayerPostThink v c s:p:pEntity
+140F00 ParmsChangeLevel v c
+140F30 StartFrame v c
+140FB0 ClientPrecache v c
+1421E0 GetGameDescription s c
+142200 PlayerCustomization v c s:p:pEntity s:p:pCust
+142280 SpectatorConnect v c s:p:pEntity
+1422C0 SpectatorThink v c s:p:pEntity
+1422E0 SetupVisibility v c s:p:pViewEntity s:p:pClient s:p:pvs s:p:pas
+142440 ResetPlayerPVS v c eax:p:client edx:i:clientnum
+142480 CheckPlayerPVSLeafChanged b c edx:p:client eax:i:clientnum
+1424E0 CheckEntityRecentlyInPVS b c eax:i:clientnum ecx:i:entitynum s:f:currenttime
+142520 AddToFullPack i c s:p:state s:i:e s:p:ent s:p:host s:i:hostflags s:i:player s:p:pSet
+142950 CreateBaseline v c s:i:player s:i:eindex s:p:baseline s:p:entity s:i:playermodelindex s:f:minx s:f:miny s:f:minz s:f:maxx s:f:maxy s:f:maxz
+142AF0 Entity_FieldInit v c esi:p:pFields
+142B60 Entity_Encode v c s:p:pFields s:p:from s:p:to
+142C40 Player_Encode v c s:p:pFields s:p:from s:p:to
+142D50 Custom_Entity_FieldInit v c esi:p:pFields
+142DF0 Custom_Encode v c s:p:pFields s:p:from s:p:to
+142ED0 RegisterEncoders v c
+142F10 GetWeaponData i c s:p:player s:p:info
+1431F0 UpdateClientData v c s:p:ent s:i:sendweapons s:p:cd
+143570 CmdStart v c s:p:player s:p:cmd s:i:random_seed
+1435D0 CmdEnd v c s:p:player
+143690 InconsistentFile i c s:p:player s:s:filename s:o:disconnect_message
+1436D0 CMultiplayGameMgrHelper_scalar_delete p r ecx:p:self s:i:flags
+1437A0 CMapInfo_KeyValue v r ecx:p:self s:p:pkvd
+1438D0 IVoiceGameMgrHelper_ctor p c eax:p:self
+1438E0 IVoiceGameMgrHelper_dtor p c eax:p:self
+1438F0 IVoiceGameMgrHelper_scalar_delete p r ecx:p:self s:i:flags
+14AA80 GetClassPtr_CMapInfo p c eax:p:pev
+15C210 CMapInfo_Spawn v r ecx:p:self
+0AC090 Sys_Error v c s:s:format
+16C710 CChangeLevel_ChangeList i c s:p:pLevelList s:i:maxList
+16A1A0 CLocalNav_Think v c
+158E50 CBotManager_StartFrame v c ebx:p:self
+1231D0 CBasePlayer_SetCustomDecalFrames v c ecx:p:self eax:i:nFrames
+16F080 CBaseSpectator_SpectatorThink v c eax:p:self
+01D4D0 CLIENT_PrecacheEvent i c s:i:type s:s:psz
+# --- game.cpp, career_tasks.cpp
+14E260 GameDLLInit v c
+14EF80 CCareerTask_Reset v r ecx:p:self
+14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
+14F0B0 CEventTask_CEventTask p r eax:p:self edx:s:taskName ecx:s:mapName s:i:event
+14F0F0 CEventTask_OnEvent v r ecx:p:self s:s:mapName s:i:event
+14F120 CRoundTask_CRoundTask p r eax:p:self edx:s:taskName ecx:s:mapName s:i:killsNeeded
+14F160 CRoundTask_OnEvent v r ecx:p:self s:s:mapName s:i:event
+14F1E0 AddTask_f v c
+14F540 SetTask_f v c
+14F620 CareerTasks_OnBombDefused v c
+14F640 CareerTasks_OnHostageRescued v c
+14F660 CareerTasks_HandleEnemyKill v c eax:i:bKilledByHuman s:i:bWasBlind s:s:weaponName
+126950 CCareerTaskManager_FindMap p r s:p:self s:s:name s:b:onlyUnlocked
+1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
+126720 CCareerTaskManager_SetTaskCompleteness v r ebx:p:self s:s:mapName s:s:taskName s:b:isComplete
+040790 Con_Printf v c s:s:format ...
+03DC80 Q_atoi i c edx:s:string
+12A900 Bot_RegisterCvars v c
+# --- subs.cpp
+14F960 CHintMessageQueue_Update v r ecx:p:self s:p:client
+14FA70 CPointEntity_Spawn v r ecx:p:self
+14FA80 CNullEntity_Spawn v r ecx:p:self
+14FAC0 CBaseDMStart_KeyValue v r ecx:p:self s:p:pkvd
+14FB10 CBaseDMStart_IsTriggered i r ecx:p:self s:p:pActivator
+14FB30 CBaseEntity_UpdateOnRemove v c edx:p:self
+14FBF0 CBaseDelay_Save i r ecx:p:self s:p:save
+14FC50 CBaseDelay_Restore i r ecx:p:self s:p:restore
+14FC80 CBaseDelay_KeyValue v r ecx:p:self s:p:pkvd
+14FD00 CBaseEntity_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+14FDF0 CBaseDelay_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+14FFC0 SetMovedir v c eax:p:pev
+1500D0 CBaseDelay_DelayThink v r ecx:p:self
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
+150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
+150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
+150270 CBaseToggle_LinearMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+150370 CBaseToggle_LinearMoveDone v r ecx:p:self
+1503E0 CBaseToggle_AngularMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+1504E0 CBaseToggle_AngularMoveDone v r ecx:p:self
+150540 CBaseToggle_AxisDir v c ecx:p:pev
+1505C0 GetClassPtr_CNullEntity p c eax:p:pev
+150610 GetClassPtr_CBaseDMStart p c eax:p:pev
+150660 GetClassPtr_CBaseDelay p c eax:p:pev
+1506B0 ObjectCaps_DontSave i r ecx:p:self
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+12A210 CBaseEntity_Restore i r ecx:p:self s:p:restore
+15A310 CGlobalState_Find p c edx:p:self eax:i:globalname
+14FAA0 info_null v c s:p:pev
+14FAB0 info_player_deathmatch v c s:p:pev
+14FDE0 DelayedUse v c s:p:pev
+# --- soundent.cpp, sound.cpp
+1506C0 soundent v c s:p:pev
+1506D0 CSoundEnt_Spawn v r ecx:p:self
+150700 CSoundEnt_Think v r ecx:p:self
+150840 CSoundEnt_FreeSound v c esi:i:iSound edx:i:iPrevious
+1508A0 CSoundEnt_IAllocSound i c ecx:p:self
+1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:vecOrigin s:i:iVolume s:f:flDuration
+150960 CSoundEnt_Initialize v r s:p:self
+150AF0 GetClassPtr_CSoundEnt p c eax:p:pev
+150B40 ambient_generic v c s:p:pev
+150B50 CAmbientGeneric_Save i r ecx:p:self s:p:save
+150BB0 CAmbientGeneric_Restore i r ecx:p:self s:p:restore
+150BE0 CAmbientGeneric_Spawn v r ecx:p:self
+150CF0 CAmbientGeneric_Restart v r ecx:p:self
+150E70 CAmbientGeneric_Precache v r ecx:p:self
+150F50 CAmbientGeneric_RampThink v r ecx:p:self
+151350 CAmbientGeneric_InitModulationParms v c ebx:p:self
+1515A0 CAmbientGeneric_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1517F0 CAmbientGeneric_KeyValue v r ecx:p:self s:p:pkvd
+151CE0 env_sound v c s:p:pev
+151CF0 CEnvSound_Save i r ecx:p:self s:p:save
+151D50 CEnvSound_Restore i r ecx:p:self s:p:restore
+151D80 CEnvSound_KeyValue v r ecx:p:self s:p:pkvd
+151DF0 FEnvSoundInRange i c eax:p:pev edi:p:pevTarget s:p:pflRange
+151F40 CEnvSound_Think v r ecx:p:self
+1520E0 CEnvSound_Spawn v r ecx:p:self
+152110 USENTENCEG_InitLRU v c esi:p:plru ecx:i:count
+152180 USENTENCEG_PickSequential i c ecx:i:isentenceg edx:o:szfound s:i:ipick s:i:freset
+152410 SENTENCEG_PlayRndI i c s:p:entity ecx:i:isentenceg s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch
+152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch s:i:ipick s:i:freset
+1525B0 SENTENCEG_Init v c
+152A00 EMIT_SOUND_SUIT v c s:p:entity esi:s:sample
+152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg
+152AE0 memfgets p c eax:p:pMemFile ecx:i:fileSize s:p:filePos s:p:pBuffer s:i:bufferSize
+152B80 TEXTURETYPE_Init v c
+152DD0 TEXTURETYPE_PlaySound f c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz s:i:iBulletType
+1532C0 speaker v c s:p:pev
+1532D0 CSpeaker_Save i r ecx:p:self s:p:save
+153330 CSpeaker_Restore i r ecx:p:self s:p:restore
+153360 CSpeaker_Spawn v r ecx:p:self
+153420 CSpeaker_Precache v r ecx:p:self
+153460 CSpeaker_SpeakerThink v r ecx:p:self
+153640 CSpeaker_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1536C0 CSpeaker_KeyValue v r ecx:p:self s:p:pkvd
+153710 GetClassPtr_CAmbientGeneric p c eax:p:pev
+153760 GetClassPtr_CEnvSound p c eax:p:pev
+1537B0 GetClassPtr_CSpeaker p c eax:p:pev
+# --- combat.cpp
+153800 CShotStats_BeginShot v r ecx:p:self s:p:pShooter s:p:pWeapon
+153890 CShotStats_AddHit v r ecx:p:self s:p:pVictim s:i:damage
+1538E0 CShotStats_EndShot v r ecx:p:self
+1539F0 CShotStats_RemovePlayer v r ecx:p:self s:p:pPlayer
+153A30 CGib_LimitVelocity v c eax:p:self
+153AC0 CGib_SpawnHeadGib v c edi:p:pevVictim
+153DD0 CGib_SpawnRandomGibs v c edi:p:pevVictim eax:i:cGibs s:i:human
+154130 CBaseMonster_HasHumanGibs i r ecx:p:self
+154160 CBaseMonster_HasAlienGibs i r ecx:p:self
+154190 CBaseMonster_FadeMonster v r ecx:p:self
+154210 CBaseMonster_GibMonster v r ecx:p:self
+154310 CBaseMonster_GetDeathActivity i r ecx:p:self
+1545C0 CBaseMonster_BecomeDead v r ecx:p:self
+154600 CBaseMonster_CallGibMonster v c esi:p:self
+1546E0 CBaseMonster_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+154820 CBaseEntity_SUB_StartFadeOut v r ecx:p:self
+154890 CBaseEntity_SUB_FadeOut v r ecx:p:self
+154900 CGib_WaitTillLand v r ecx:p:self
+1549D0 CGib_BounceGibTouch v r ecx:p:self s:p:pOther
+154B80 CGib_Spawn v r esi:p:self s:s:szGibModel
+154C90 CBaseMonster_TakeHealth i r ecx:p:self s:f:flHealth s:i:bitsDamageType
+154CE0 CBaseMonster_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+155020 CBaseMonster_DeadTakeDamage i r eax:p:self edi:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+155170 RadiusFlash v c s:f:srcx s:f:srcy s:f:srcz s:p:pevInflictor s:f:flDamage
+155510 RadiusDamage v c s:f:srcx s:f:srcy s:f:srcz s:p:pevInflictor eax:p:pevAttacker s:f:flDamage s:f:flRadius s:i:iClassIgnore s:i:bitsDamageType
+155680 RadiusDamage2 v c s:f:srcx s:f:srcy s:f:srcz edi:p:pevInflictor s:p:pevAttacker s:f:flDamage s:f:flRadius s:i:iClassIgnore s:i:bitsDamageType
+1559A0 CBaseMonster_RadiusDamage v r ebx:p:self s:p:pevInflictor esi:p:pevAttacker s:f:flDamage edx:i:iClassIgnore ecx:i:bitsDamageType
+155A50 CBaseMonster_FInViewConeEntity i r ecx:p:self s:p:pEntity
+155B80 CBaseMonster_FInViewCone i r ecx:p:self s:v:pOrigin
+155CA0 CBaseEntity_FVisible i r ecx:p:self s:p:pEntity
+155DA0 CBaseEntity_FVisibleVec i r ecx:p:self s:v:vecOrigin
+155E20 CBaseEntity_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+155F10 CBaseMonster_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+156040 GetShotDirection p r edi:p:pShooter ebx:o:result esi:o:vecSpread s:f:dirx s:f:diry s:f:dirz s:f:flSpread
+156310 FireBullets v r eax:i:cShots s:p:pShooter s:p:info
+156BA0 CBaseEntity_TraceBleed v r ecx:p:self s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+156DB0 CBaseMonster_BloodSplat v r esi:v:vecSrc edi:v:vecDir eax:i:HitLocation s:i:iVelocity
+130560 GetClassPtr_CGib p c eax:p:pev
+163990 CBreakable_MaterialSoundRandom v c s:p:pEdict edx:i:soundMaterial s:f:volume
+# --- explode.cpp
+156E30 spark_shower v c s:p:pev
+156E40 CShower_Spawn v r ecx:p:self
+156FC0 CShower_Think v r ecx:p:self
+157090 CShower_Touch v r ecx:p:self s:p:pOther
+157140 CEnvExplosion_Save i r ecx:p:self s:p:save
+157170 CEnvExplosion_Restore i r ecx:p:self s:p:restore
+1571C0 env_explosion v c s:p:pev
+1571D0 CEnvExplosion_KeyValue v r ecx:p:self s:p:pkvd
+1572E0 CEnvExplosion_Spawn v r ecx:p:self
+157350 CEnvExplosion_Precache v r ecx:p:self
+1573E0 CEnvExplosion_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1576D0 CEnvExplosion_Smoke v r ecx:p:self
+157780 ExplosionCreate v c ebx:v:center edi:v:angles s:p:pOwner s:i:magnitude s:i:doDamage s:f:flScale
+157870 GetClassPtr_CShower p c eax:p:pev
+1578C0 GetClassPtr_CEnvExplosion p c eax:p:pev
+# --- training_gamerules.cpp
+1579A0 CHalfLifeMultiplay_DestroyVoiceGameMgr v c eax:p:self
+1579B0 CHalfLifeTraining_HostageDied v c
+157A00 CHalfLifeTraining_GetPlayerSpawnSpot p r ecx:p:self s:p:pPlayer
+157B50 CHalfLifeTraining_PlayerThink v r ecx:p:self s:p:pPlayer
+157F30 CHalfLifeTraining_PlayerSpawn v r ecx:p:self s:p:pPlayer
+158020 CHalfLifeTraining_ItemShouldRespawn i r ecx:p:self s:p:pItem
+158030 CHalfLifeTraining_PlayerKilled v r ecx:p:self s:p:pVictim s:p:pKiller s:p:pInflictor
+158060 CHalfLifeTraining_CheckWinConditions v r ecx:p:self
+158400 CBaseGrenCatch_Save i r ecx:p:self s:p:save
+158460 CBaseGrenCatch_Restore i r ecx:p:self s:p:restore
+158490 func_grencatch v c s:p:pev
+1584A0 CBaseGrenCatch_Spawn v r ecx:p:self
+158510 CBaseGrenCatch_Touch v r ecx:p:self s:p:pOther
+158550 CBaseGrenCatch_Think v r ecx:p:self
+158880 CBaseGrenCatch_KeyValue v r ecx:p:self s:p:pkvd
+158960 CFuncWeaponCheck_Spawn v r ecx:p:self
+1589C0 CFuncWeaponCheck_Save i r ecx:p:self s:p:save
+158A20 CFuncWeaponCheck_Restore i r ecx:p:self s:p:restore
+158A50 func_weaponcheck v c s:p:pev
+158A60 CFuncWeaponCheck_Touch v r ecx:p:self s:p:pOther
+158BC0 CFuncWeaponCheck_KeyValue v r ecx:p:self s:p:pkvd
+158D30 GetClassPtr_CBaseGrenCatch p c eax:p:pev
+158D80 GetClassPtr_CFuncWeaponCheck p c eax:p:pev
+# --- bot_manager.cpp
+158DD0 Vector_NormalizeInPlace f c ecx:p:self
+158E30 CBotManager_RestartRound v r ecx:p:self
+158E50 CBotManager_StartFrame v c ebx:p:self
+159240 CBotManager_GetNavMapFilename p c
+159270 CBotManager_OnEvent v r ecx:p:self s:i:event s:p:pEntity s:p:pOther
+159380 CCSBotManager_SetLooseBomb v c esi:p:self ecx:p:bomb
+1593C0 CCSBotManager_GetLooseBomb p c esi:p:self
+159430 CBotManager_AddGrenade v r s:p:self s:i:type eax:p:grenade
+1594B0 CBotManager_RemoveGrenade v c eax:p:self esi:p:grenade
+1594F0 CBotManager_DestroyAllGrenades v c esi:p:self
+159550 CBotManager_IsLineBlockedBySmoke b r s:p:self ebx:v:from edi:v:to
+1598D0 StdList_BuyHead p c
+1598F0 StdList_BuyNode p r s:p:next s:p:prev s:p:value
+159920 StdList_IncreaseSize v c edx:p:self ecx:i:count
+# --- animating.cpp
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
+159B30 CBaseAnimating_LookupActivity i r eax:p:self s:i:activity
+159B60 CBaseAnimating_LookupSequence i r eax:p:self s:s:label
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+159C30 CBaseAnimating_DispatchAnimEvents v c esi:p:self
+159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
+159DC0 CBaseEntity_SUB_CallUseToggle v r ecx:p:self
+131750 LookupSequence i c esi:p:pmodel s:s:label
+1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
+131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
+1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue
+# --- world.cpp
+159DD0 infodecal v c s:p:pev
+159DE0 CDecal_Spawn v r ecx:p:self
+159E50 CDecal_TriggerDecal v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+159FA0 CDecal_StaticDecal v r ecx:p:self
+15A090 CDecal_KeyValue v r ecx:p:self s:p:pkvd
+15A100 bodyque v c s:p:pev
+15A110 InitBodyQue v c
+15A2C0 ClearBodyQue v c
+15A370 CGlobalState_DumpGlobals v r s:p:self
+15A3C0 CGlobalState_EntityAdd v r ebx:p:self s:i:globalname s:i:mapName s:i:state
+15A430 CGlobalState_Save i r edi:p:self s:p:save
+15A4A0 CGlobalState_Restore i r ecx:p:self s:p:restore
+15A580 CGlobalState_EntityUpdate v r edx:p:self eax:i:globalname s:i:mapname
+15A5B0 SaveGlobalState v c s:p:pSaveData
+15A5E0 RestoreGlobalState v c s:p:pSaveData
+15A610 ResetGlobalState v c
+15A660 worldspawn v c s:p:pev
+15A670 CWorld_Spawn v r ecx:p:self
+15A780 CWorld_Precache v r ecx:p:self
+15ABD0 CWorld_KeyValue v r ecx:p:self s:p:pkvd
+15AE60 GetClassPtr_CDecal p c eax:p:pev
+15AEB0 GetClassPtr_CCorpse p c eax:p:pev
+15AF00 GetClassPtr_CWorld p c eax:p:pev
+136B90 W_Precache v c
+140FB0 ClientPrecache v c
+# --- buying on the Xbox
+15AF50 BuyErrorMessage v c s:p:pPlayer s:s:fmt ...
+15AFE0 DropWeaponOfSlot v c ecx:p:pPlayer eax:i:slot
+15B030 BuyArmor v c eax:p:pPlayer s:p:item
+15B240 BuyListItem v c eax:p:pPlayer s:p:item
+15B360 XboxUIServer_BuyItemCode v c eax:p:player esi:i:code
+15B3D0 IsBuyItemAllowed b c esi:p:item s:i:team
+# --- monsters.cpp, observer.cpp
+15B420 CBaseMonster_ChangeYaw f r ecx:p:self s:i:speed
+15B430 CBaseMonster_MonsterInitDead v r ecx:p:self
+15B500 CBaseMonster_KeyValue v r ecx:p:self s:p:pkvd
+15B510 CBaseMonster_IRelationship i r ecx:p:self s:p:pTarget
+15B540 CBaseMonster_Look v r ecx:p:self s:i:iDistance
+15B7F0 GetForceCamera i c
+15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
+15BAB0 CBasePlayer_Observer_HandleButtons v c eax:p:self
+15BB50 CBasePlayer_Observer_CheckTarget v c eax:p:self
+15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
+15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
+# --- ggrenade.cpp
+15C200 weapon_effectspoint v c s:p:pev
+15C240 grenade v c s:p:pev
+15C250 CGrenade_Explode v r s:p:self s:p:pTrace s:i:bitsDamageType
+15C4E0 CGrenade_Explode2 v r s:p:self s:p:pTrace s:i:bitsDamageType
+15C850 CGrenade_Explode3 v r s:p:self s:p:pTrace s:i:bitsDamageType
+15CB50 CGrenade_Smoke2 v r ecx:p:self
+15CB90 CGrenade_Smoke v r ecx:p:self
+15CC40 CGrenade_SG_Smoke v r ecx:p:self
+15CE20 CGrenade_Killed v r ecx:p:self s:p:pevAttacker s:i:iGib
+15CE30 CGrenade_Detonate v r ecx:p:self
+15CEF0 CGrenade_SG_Detonate v r ecx:p:self
+15D1F0 CGrenade_Detonate2 v r ecx:p:self
+15D2B0 CGrenade_Detonate3 v r ecx:p:self
+15D370 CGrenade_BounceTouch v r ecx:p:self s:p:pOther
+15D580 CGrenade_BounceSound v r ecx:p:self
+15D660 CGrenade_TumbleThink v r ecx:p:self
+15D7C0 CGrenade_SG_TumbleThink v r ecx:p:self
+15D960 CGrenade_Spawn v r ecx:p:self
+15DA30 CGrenade_ShootTimed2 p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:iTeam s:i:usEvent
+15DB90 CGrenade_ShootTimed p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time
+15DD10 CGrenade_CanBeUsedBy b r ecx:p:self s:p:pActivator
+15DD40 CGrenade_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15DFC0 CGrenade_ShootSatchelCharge p c eax:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:angX s:f:angY s:f:angZ
+15E200 CGrenade_ShootSmokeGrenade p c edi:p:pevOwner s:f:startX s:f:startY s:f:startZ s:f:velX s:f:velY s:f:velZ s:f:time s:i:usEvent
+15E3B0 CGrenade_C4Think v r ecx:p:self
+15E900 CGrenade_Save i r ecx:p:self s:p:save
+15E930 CGrenade_Restore i r ecx:p:self s:p:restore
+15E980 GetClassPtr_CWeaponEffectsPoint p c eax:p:pev
+# --- bmodels.cpp
+15E9D0 VecBModelOrigin p c ecx:p:pev eax:o:result
+15EA30 func_wall v c s:p:pev
+15EA40 CFuncWall_Spawn v r ecx:p:self
+15EAC0 CFuncWall_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15EB10 func_wall_toggle v c s:p:pev
+15EB20 CFuncWallToggle_Spawn v r ecx:p:self
+15EB70 CFuncWallToggle_TurnOff v c ecx:p:self
+15EBB0 CFuncWallToggle_TurnOn v c eax:p:self
+15EBF0 CFuncWallToggle_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15EC40 func_conveyor v c s:p:pev
+15EC50 CFuncConveyor_Spawn v r ecx:p:self
+15ECD0 CFuncConveyor_UpdateSpeed v r esi:p:self s:f:speed
+15ED40 CFuncConveyor_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15ED70 func_illusionary v c s:p:pev
+15ED80 CFuncIllusionary_KeyValue v r ecx:p:self s:p:pkvd
+15EDE0 CFuncIllusionary_Spawn v r ecx:p:self
+15EE40 func_monsterclip v c s:p:pev
+15EE50 CFuncMonsterClip_Spawn v r ecx:p:self
+15EEA0 CFuncRotating_Save i r ecx:p:self s:p:save
+15EF00 CFuncRotating_Restore i r ecx:p:self s:p:restore
+15EF30 func_rotating v c s:p:pev
+15EF40 CFuncRotating_KeyValue v r ecx:p:self s:p:pkvd
+15F0A0 CFuncRotating_Spawn v r ecx:p:self
+15F2F0 CFuncRotating_Precache v r ecx:p:self
+15F4F0 CFuncRotating_HurtTouch v r ecx:p:self s:p:pOther
+15F5F0 CFuncRotating_RampPitchVol v c eax:p:self
+15F6E0 CFuncRotating_SpinUp v r ecx:p:self
+15F880 CFuncRotating_SpinDown v r ecx:p:self
+15FA50 CFuncRotating_Rotate v r ecx:p:self
+15FA70 CFuncRotating_RotatingUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15FBC0 CFuncRotating_Blocked v r ecx:p:self s:p:pOther
+15FBE0 func_pendulum v c s:p:pev
+15FBF0 CPendulum_Save i r ecx:p:self s:p:save
+15FC50 CPendulum_Restore i r ecx:p:self s:p:restore
+15FC80 CPendulum_KeyValue v r ecx:p:self s:p:pkvd
+15FD10 CPendulum_Spawn v r ecx:p:self
+15FED0 CPendulum_PendulumUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+15FFE0 CPendulum_Stop v r ecx:p:self
+160040 CPendulum_Swing v r ecx:p:self
+160320 CPendulum_RopeTouch v r ecx:p:self s:p:pOther
+1603A0 GetClassPtr_CFuncWall p c eax:p:pev
+1603F0 GetClassPtr_CFuncWallToggle p c eax:p:pev
+160440 GetClassPtr_CFuncConveyor p c eax:p:pev
+160490 GetClassPtr_CFuncIllusionary p c eax:p:pev
+1604E0 GetClassPtr_CFuncMonsterClip p c eax:p:pev
+160530 GetClassPtr_CFuncRotating p c eax:p:pev
+160580 GetClassPtr_CPendulum p c eax:p:pev
+143830 info_map_parameters v c s:p:pev
+1436F0 CHalfLifeMultiplay_GetGameDescription s r ecx:p:self
+# client DLL
+18BFE0 CAM_PitchUpDown v c
+18BFF0 CAM_PitchUpUp v c
+18C000 CAM_PitchDownDown v c
+18C010 CAM_PitchDownUp v c
+18C020 CAM_YawLeftDown v c
+18C030 CAM_YawLeftUp v c
+18C040 CAM_YawRightDown v c
+18C050 CAM_YawRightUp v c
+18C060 CAM_InDown v c
+18C070 CAM_InUp v c
+18C080 CAM_OutDown v c
+18C090 CAM_OutUp v c
+18C0A0 CAM_ToThirdPerson v c
+18C100 CAM_ToFirstPerson v c
+18C120 CAM_ToggleSnapto v c
+18C150 CAM_Init v c
+18C3B0 CAM_StartMouseMove v c
+18C440 CAM_EndMouseMove v c
+18C450 CAM_StartDistance v c
+18C4D0 CAM_EndDistance v c
+18C4F0 CL_IsThirdPerson i c
+18C520 CL_CameraOffset v c s:o:ofs
+18C540 HUD_AddEntity i c s:i:type s:p:ent s:s:modelname
+18C5A0 HUD_TxferLocalOverrides v c s:p:state s:p:client
+18C5E0 HUD_ProcessPlayerState v c s:p:dst s:p:src
+18C780 HUD_TxferPredictionData v c s:p:ps s:p:pps s:p:pcd s:p:ppcd s:p:wd s:p:pwd
+18C8F0 HUD_CreateEntities v c
+18C900 HUD_StudioEvent v c s:p:event s:p:entity
+18CA50 HUD_TempEntUpdate v c s:d:frametime s:d:client_time s:d:cl_gravity s:p:ppTempEntFree s:p:ppTempEntActive s:p:Callback_AddVisibleEntity s:p:Callback_TempEntPlaySound
+18F820 KeyDown v c esi:p:b
+18F880 KeyUp v c esi:p:b
+1AA680 CHudSpectator_AddOverviewEntity i r ebx:p:self ecx:i:type s:p:ent s:s:modelname
+1B83B0 CVoiceStatus_CreateEntities v r s:p:self
+1BA870 VectorNormalize f c ecx:p:v
+1BA770 Length f c eax:v:v
+067800 VectorMA v c edx:v:veca s:f:scale ecx:v:vecb eax:p:vecc
+18D450 CBaseEntity_Return2 i r ecx:p:self
+18D460 CBaseEntity_ReturnTRUE i r ecx:p:self
+18D470 CSMG_GetMaxSpeed f r ecx:p:self
+18D480 CAK47_GetMaxSpeed f r ecx:p:self
+18D490 CAUG_GetMaxSpeed f r ecx:p:self
+18D4A0 CC4_iItemSlot i r ecx:p:self
+18D4B0 CHEGrenade_iItemSlot i r ecx:p:self
+18D4C0 CKnife_iItemSlot i r ecx:p:self
+18D4D0 CM249_GetMaxSpeed f r ecx:p:self
+18D4E0 CM3_GetMaxSpeed f r ecx:p:self
+18D4F0 CP90_GetMaxSpeed f r ecx:p:self
+18D500 CWeapon_GetMaxSpeed f r ecx:p:self
+18D510 CShield_GetMaxSpeed f r ecx:p:self
+18D520 ClientAlertMessage v c s:i:atype s:s:szFmt ...
+18D550 HUD_PrepEntity v c ebx:p:pEntity eax:p:pWeaponOwner
+18D5E0 CBaseEntity_KilledClient v r ecx:p:self s:p:pevAttacker s:i:iGib
+18D700 CBasePlayerWeapon_HolsterClient v r ecx:p:self s:i:skiplocal
+18D720 ClientSide_FireBullets3 p r edi:o:result eax:p:pevAttacker esi:i:shared_rand s:f:srcX s:f:srcY s:f:srcZ s:f:dirX s:f:dirY s:f:dirZ s:f:vecSpread
+18D840 CBasePlayerWeapon_SendWeaponAnimClient v r ecx:p:self s:i:iAnim s:i:skiplocal
+18D880 CBasePlayerWeapon_FireRemainingClient v r s:p:self s:p:shotsFired s:p:shootTime s:i:bIsGlock
+18DB10 CBasePlayerWeapon_ItemPostFrameClient v r ecx:p:self
+18DF30 CBasePlayer_ClientKilled v r ecx:p:self s:p:pevAttacker s:i:iGib
+18DF50 CBasePlayer_ClientSpawn v r ecx:p:self
+18E160 HUD_InitClientWeapons v c
+18E430 HUD_WeaponsPostThink v c eax:p:from s:p:to s:p:cmd s:d:time s:i:random_seed
+18F330 HUD_PostRunCmd v c s:p:from s:p:to s:p:cmd s:i:runfuncs s:d:time s:i:random_seed
+1AB0B0 WeaponsResource_GetNextActivePos p c edx:i:iSlot ecx:i:iSlotPos
+1A7550 stub_PrecacheModel i c s:s:s
+1A7560 stub_NameForFunction s c s:i:function
+1141E0 CBaseEntity_SUB_DoNothing v r ecx:p:self
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:h:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+18F920 IN_BreakDown v c
+18F930 IN_BreakUp v c
+18F940 IN_KLookDown v c
+18F950 IN_KLookUp v c
+18F960 IN_JLookDown v c
+18F970 IN_JLookUp v c
+18F980 IN_MLookDown v c
+18FE70 IN_MLookUp v c
+18F990 IN_UpDown v c
+18F9A0 IN_UpUp v c
+18F9B0 IN_DownDown v c
+18F9C0 IN_DownUp v c
+18F9D0 IN_LeftDown v c
+18F9E0 IN_LeftUp v c
+18F9F0 IN_RightDown v c
+18FA00 IN_RightUp v c
+18FA10 IN_ForwardDown v c
+18FA30 IN_ForwardUp v c
+18FA60 IN_BackDown v c
+18FA80 IN_BackUp v c
+18FAB0 IN_LookupDown v c
+18FAC0 IN_LookupUp v c
+18FAD0 IN_LookdownDown v c
+18FAE0 IN_LookdownUp v c
+18FAF0 IN_MoveleftDown v c
+18FB10 IN_MoveleftUp v c
+18FB40 IN_MoverightDown v c
+18FB60 IN_MoverightUp v c
+18FB90 IN_SpeedDown v c
+18FBA0 IN_SpeedUp v c
+18FBB0 IN_StrafeDown v c
+18FBC0 IN_StrafeUp v c
+18FBD0 IN_Attack2Down v c
+18FBF0 IN_Attack2Up v c
+18FC00 IN_UseDown v c
+18FC20 IN_UseUp v c
+18FC30 IN_JumpDown v c
+18FC50 IN_JumpUp v c
+18FC60 IN_DuckDown v c
+18FC80 IN_DuckUp v c
+18FCA0 IN_FastLookDown v c
+18FC90 IN_FastLookUp v c
+18FD20 IN_ReloadDown v c
+18FD30 IN_ReloadUp v c
+18FD40 IN_Alt1Down v c
+18FD50 IN_Alt1Up v c
+18FD60 IN_GraphDown v c
+18FD70 IN_GraphUp v c
+18FD80 IN_AttackDown v c
+18FDA0 IN_AttackUp v c
+18FDE0 IN_ScoreDown v c
+18FE20 IN_ScoreUp v c
+18FCD0 IN_BuyMenuDown v c
+18FCB0 IN_BuyMenuUp v c
+18F600 UTIL_ReplaceKeyBindings i c ecx:s:pszText s:p:ppszResult
+18F750 KB_Find p c s:s:name
+18F790 KB_Add v c edi:s:name s:p:pkb
+18F7F0 KB_Shutdown v c
+18F8F0 HUD_Key_Event i c s:i:down s:i:keynum s:s:pszCurrentBinding
+18FDC0 IN_Impulse v c
+18FE80 IN_SetForwardAxis v c
+18FEC0 IN_SetLookAxis v c
+18FF00 IN_SetSideAxis v c
+18FF40 IN_SetTurnAxis v c
+18FF80 CL_KeyState f c esi:p:key
+18FFF0 CL_AdjustAngles v c s:f:frametime edi:p:viewangles
+190150 CL_CreateMove v c s:f:frametime s:p:cmd s:i:active
+190400 CL_UseButtons i c
+190550 CL_ButtonBits i c s:i:bResetState
+190690 InitInput v c
+190CA0 ShutdownInput v c
+19E160 IN_Move v c s:f:frametime edi:p:cmd
+19E660 IN_Init v c
+19DE80 IN_SetSensitivityLevel v c eax:b:level
+1A0F50 V_Init v c
+1A7F70 ForceFeedback_Init v c
+1B6670 JoystickConfig_Init v c
+1B6850 JoystickConfig_Load v c s:i:stickLayout ebx:b:buttonLayout
+1B6B30 JoystickConfig_SetForwardAxis v c edi:p:self esi:s:axis
+1B6BA0 JoystickConfig_SetLookAxis v c edi:p:self esi:s:axis
+1B6C10 JoystickConfig_SetSideAxis v c edi:p:self esi:s:axis
+1B6C80 JoystickConfig_SetTurnAxis v c edi:p:self esi:s:axis
+1A9330 CHudSpectator_HandleButtonsDown v c esi:p:self ebx:i:ButtonPressed
+1B4FB0 CounterStrikeViewport_KeyInput i r s:p:self s:i:down s:i:keynum eax:s:pszCurrentBinding
+1BA710 ScorePanel_Open v c eax:p:self
+0E62C0 BuyMenu_ButtonUp v c
+03CA10 Cmd_ExecuteString v c s:s:text eax:i:src
+200E2C QueryPerformanceCounter i r s:o:count
+190CF0 XGBuffer_Release i c esi:p:self
+190D20 CStudioModelRenderer_dtor p c eax:p:self
+190D30 CGameStudioModelRenderer_ctor p c eax:p:self
+190D50 CGameStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1CF590 CStudioModelRenderer_ctor p c eax:p:self
+202F3A XMemFree i r s:p:memory s:i:attributes
+18F570 RenderFog v c
+18F5D0 HUD_DrawNormalTriangles v c
+18F5E0 HUD_DrawTransparentTriangles v c
+1AA5F0 CHudSpectator_DrawOverview v c eax:p:self
+1CD830 CEnvironment_Update v c eax:p:self
+190D80 CGameStudioModelRenderer_StudioSetupBones v r ecx:p:self
+191CE0 CGameStudioModelRenderer_StudioEstimateGait v r ecx:p:self s:p:pplayer
+191F70 CGameStudioModelRenderer_StudioPlayerBlend v r ecx:p:self s:p:pseqdesc s:p:pBlend s:p:pPitch
+192000 CGameStudioModelRenderer_CalculatePitchBlend v r ecx:p:self s:p:pplayer
+192080 CGameStudioModelRenderer_CalculateYawBlend v r ecx:p:self s:p:pplayer
+192200 CGameStudioModelRenderer_StudioProcessGait v r ecx:p:self s:p:pplayer
+192300 CGameStudioModelRenderer_SavePlayerState v r s:p:pplayer
+1923F0 ClientGetSequenceInfo v c ecx:p:pstudiohdr eax:p:pev esi:p:pflFrameRate edx:p:pflGroundSpeed
+192490 StudioFrameAdvance f c esi:p:st s:f:framerate s:f:flInterval
+192590 CGameStudioModelRenderer_SetupClientAnimation v r s:p:pplayer
+192820 CGameStudioModelRenderer_RestorePlayerState v r s:p:pplayer
+1929D0 CGameStudioModelRenderer_StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+192A40 WeaponHasAttachments b c eax:p:pplayer
+192A70 CGameStudioModelRenderer__StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+193390 cl_entity_Copy p c esi:p:dst edi:p:src
+193630 entity_state_Copy v c eax:p:dst ecx:p:src
+1938F0 CGameStudioModelRenderer_CachePlayerBoneIndices v c ebx:p:self
+1939F0 CGameStudioModelRenderer_GetPlayerBoneWorldPosition b r eax:p:self s:i:whichBone esi:o:pos
+193A50 CGameStudioModelRenderer_StudioFxTransform v r ecx:p:self s:p:ent s:p:transform
+193BC0 R_StudioDrawPlayer i c s:i:flags s:p:pplayer
+193BE0 R_StudioDrawModel i c s:i:flags
+193BF0 HUD_GetStudioModelInterface i c s:i:version s:p:ppinterface s:p:pstudio
+1D0760 CStudioModelRenderer_StudioSetupBones v r ecx:p:self
+1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
+1CF510 CStudioModelRenderer_Init v r ecx:p:self
+089600 R_DrawShadowQuad v c s:v:p1 s:v:p2 s:v:p3 s:v:p4 eax:h:modelindex

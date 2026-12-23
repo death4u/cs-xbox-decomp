@@ -148,7 +148,7 @@ virtual CBasePlayer 82 v Duck
 virtual CBasePlayerItem 77 v ItemPreFrame
 virtual CBasePlayerItem 78 v ItemPostFrame
 class CBasePlayer : CBaseMonster
-  0x198 int random_seed
+  0x198 int m_x198
   0x430 int m_fKnownItem
   0x5B0 int m_fWeapon
   0x5CC int m_iUpdateTime
@@ -257,3 +257,628 @@ virtual CBaseMonster 76 v MonsterInitDead
 class CBasePlayer : CBaseMonster
   0x8AC int m_iAutoWepSwitch
   0x8B0 unsigned char m_bVGUIMenus
+
+class IFileSystem
+  0x0 void **vtbl
+virtual IFileSystem 12 v Close p
+virtual IFileSystem 13 v Seek p i i
+virtual IFileSystem 14 i Tell p
+virtual IFileSystem 15 i Size p
+virtual IFileSystem 16 i GetFileTime s
+virtual IFileSystem 20 i EndOfFile p
+virtual IFileSystem 21 i Read p i p
+virtual IFileSystem 31 p GetLocalPath s p i
+virtual IFileSystem 34 b GetCurrentDirectory p i
+virtual IFileSystem 52 p FS_fopen s s
+virtual IFileSystem 53 v FS_fclose p
+virtual IFileSystem 54 v FS_fseek p i i
+virtual IFileSystem 55 i FS_ftell p
+virtual IFileSystem 56 i FS_feof p
+virtual IFileSystem 57 i FS_fread p i i p
+virtual IFileSystem 58 i FS_fwrite p i i p
+virtual IFileSystem 59 i FS_vfprintf p s p
+virtual IFileSystem 60 i FS_ferror p
+virtual IFileSystem 61 i FS_fflush p
+virtual IFileSystem 62 p FS_fgets p i p
+virtual IFileSystem 63 i FS_stat s p
+virtual IFileSystem 64 i FS_FindFirstFile s p
+virtual IFileSystem 65 b FS_FindNextFile i p
+virtual IFileSystem 66 b FS_FindClose i
+virtual IFileSystem 67 b IsFileCacheEnabled
+
+# --- voice chat of the engine (src/cl_dll/voice_c2.h)
+class IVoiceRecord
+virtual IVoiceRecord 1 v Release
+virtual IVoiceRecord 2 b RecordStart
+virtual IVoiceRecord 3 v RecordStop
+virtual IVoiceRecord 4 v Idle
+virtual IVoiceRecord 5 i GetRecordedData o i
+class IVoiceCodec
+virtual IVoiceCodec 2 v Release
+virtual IVoiceCodec 3 i Compress o i o i b
+virtual IVoiceCodec 4 i Decompress o i o i
+virtual IVoiceCodec 5 v ResetState
+class IMixerControls
+virtual IMixerControls 1 v Release
+virtual IMixerControls 2 v GetValue_Float i o
+virtual IMixerControls 3 v SetValue_Float i f
+class IVoiceGameMgrHelper
+virtual IVoiceGameMgrHelper 1 b CanPlayerHearPlayer p p
+virtual IFileSystem 11 p Open s s s
+virtual IFileSystem 22 i Write p i p
+class CNetPlayer
+  0x34 int m_xuid[2]
+
+# --- VGUI, Valve's GUI library (names and layouts from hlsdk/utils/vgui/include)
+class Dar
+  0x0 int _count
+  0x4 int _capacity
+  0x8 void **_data
+class DarChar
+  0x0 int _count
+  0x4 int _capacity
+  0x8 char *_data
+class Color
+  0x0 void **vtbl
+  0x4 unsigned char _color[4]
+  0x8 int _schemeColor
+class Panel
+  0x0 void **vtbl
+  0x4 int _pos[2]
+  0xC int _size[2]
+  0x14 int _loc[2]
+  0x1C int _minimumSize[2]
+  0x24 int _preferredSize[2]
+  0x2C Dar _childDar
+  0x38 Panel *_parent
+  0x3C SurfaceBase *_surfaceBase
+  0x40 Dar _inputSignalDar
+  0x4C Dar _repaintSignalDar
+  0x58 int _clipRect[4]
+  0x68 Cursor *_cursor
+  0x6C int _schemeCursor
+  0x70 unsigned char _visible
+  0x74 Layout *_layout
+  0x78 unsigned char _needsLayout
+  0x7C FocusNavGroup *_focusNavGroup
+  0x80 Dar _focusChangeSignalDar
+  0x8C unsigned char _autoFocusNavEnabled
+  0x90 Border *_border
+  0x94 unsigned char _needsRepaint
+  0x95 unsigned char _enabled
+  0x98 BuildGroup *_buildGroup
+  0x9C Color _fgColor
+  0xA8 Color _bgColor
+  0xB4 LayoutInfo *_layoutInfo
+  0xB8 unsigned char _paintBorderEnabled
+  0xB9 unsigned char _paintBackgroundEnabled
+  0xBA unsigned char _paintEnabled
+class ImagePanel : Panel
+  0xBC Image *_image
+class Label : Panel
+  0xBC unsigned char _textEnabled
+  0xBD unsigned char _imageEnabled
+  0xBE unsigned char _contentFitted
+  0xC0 int _textAlignment
+  0xC4 int _contentAlignment
+  0xC8 TextImage *_textImage
+  0xCC Image *_image
+class TextEntry : Panel
+  0xBC void **inputSignal_vtbl
+  0xC0 DarChar _lineDar
+  0xCC int _cursorPos
+  0xD0 unsigned char _cursorBlink
+  0xD1 unsigned char _hideText
+  0xD4 int _cursorNextBlinkTime
+  0xD8 int _cursorBlinkRate
+  0xDC int _select[2]
+  0xE4 Dar _actionSignalDar
+  0xF0 Font *_font
+class Image
+  0x0 void **vtbl
+  0x4 int _pos[2]
+  0xC int _size[2]
+  0x14 Panel *_panel
+  0x18 Color _color
+class Bitmap : Image
+  0x24 int _id
+  0x28 unsigned char _uploaded
+  0x2C unsigned char *_rgba
+class BitmapTGA : Bitmap
+class TextImage : Image
+  0x24 char *_text
+  0x28 int _textBufferLen
+  0x2C int _schemeFont
+  0x30 Font *_font
+  0x34 int _textColor[4]
+  0x44 int _textSchemeColor
+class Border : Image
+  0x24 int _inset[4]
+  0x34 Panel *_borderPanel
+class SurfaceBase
+  0x0 void **vtbl
+  0x4 unsigned char _needsSwap
+  0x8 App *_app
+  0xC Panel *_embeddedPanel
+  0x10 Dar _modeInfoDar
+  0x1C ImagePanel *_emulatedCursor
+  0x20 Cursor *_currentCursor
+class Font
+  0x0 void **vtbl
+  0x4 char *_name
+  0x8 BaseFontPlat *_plat
+  0xC int _id
+class Scheme
+  0x0 void **vtbl
+  0x4 int _color[9][4]
+  0x94 Font *_font[5]
+  0xA8 Cursor *_cursor[14]
+class Cursor
+  0x0 void **vtbl
+  0x4 int _hotspot[2]
+  0xC Bitmap *_bitmap
+  0x10 int _dc
+class InputStream
+  0x0 void **vtbl
+class FileInputStream : InputStream
+  0x4 void *_fp
+class BaseFontPlat
+  0x0 void **vtbl
+virtual BaseFontPlat 0 p DeletingDestructor i
+virtual BaseFontPlat 1 b equals s i i f i b b b b
+virtual BaseFontPlat 2 v getCharRGBA i i i i i p
+virtual BaseFontPlat 3 v getCharABCwide i o o o
+virtual BaseFontPlat 4 i getTall
+virtual BaseFontPlat 5 v drawSetTextFont p
+class FontPlat : BaseFontPlat
+  0x10 int tmHeight
+  0x14 int tmAscent
+  0x18 int tmDescent
+  0x24 int tmAveCharWidth
+  0x28 int tmMaxCharWidth
+  0x48 int _charABC[256][3]
+  0xC48 int _bufSize[2]
+  0x1054 int m_x1054
+  0x1058 int m_x1058
+  0x105C void *_buf
+  0x1064 char *_name
+  0x1068 int _wide
+  0x106C int _tall
+  0x1070 float _rotation
+  0x1074 int _weight
+  0x1078 unsigned char _italic
+  0x1079 unsigned char _underline
+  0x107A unsigned char _strikeout
+  0x107B unsigned char _symbol
+class VFontData
+  0x0 int m_CharWidths[256]
+  0x400 int m_PixelsWide
+  0x404 int m_PixelsTall
+  0x408 unsigned char *m_pBits
+class FontPlat_Bitmap : BaseFontPlat
+  0x4 VFontData m_FontData
+  0x410 char *m_pName
+class FileImage
+  0x0 int m_Width
+  0x4 int m_Height
+  0x8 unsigned char *m_pData
+class FileImageStream
+virtual FileImageStream 0 v Read p i
+virtual FileImageStream 1 b ErrorStatus
+class FileImageStream_Memory : FileImageStream
+  0x0 void **vtbl
+  0x4 unsigned char *m_pData
+  0x8 int m_DataLen
+  0xC int m_CurPos
+  0x10 unsigned char m_bError
+class TreeFolder : Panel
+  0xBC unsigned char _opened
+virtual TreeFolder 127 v init s
+virtual TreeFolder 128 v setOpenedTraverse b
+virtual TreeFolder 129 v setOpened b
+virtual TreeFolder 130 b isOpened
+class DefaultCursorBitmap : Bitmap
+  0x30 int _hotspot[2]
+virtual DefaultCursorBitmap 25 v getHotspot o o
+class Layout
+class BuildGroup
+class FocusNavGroup
+class InputSignal
+class RepaintSignal
+class FocusChangeSignal
+class LayoutInfo
+class ActionSignal
+class TickSignal
+class ChangeSignal
+class App
+  0x0 void **vtbl
+  0x4 unsigned char _running
+  0x5 unsigned char _externalMain
+  0x8 Dar _surfaceBaseDar
+  0x14 Panel *_keyFocus
+  0x18 Panel *_oldMouseFocus
+  0x1C Panel *_mouseFocus
+  0x20 Panel *_mouseCapture
+  0x24 Panel *_wantedKeyFocus
+  0x28 unsigned char _mousePressed[3]
+  0x2B unsigned char _mouseDoublePressed[3]
+  0x2E unsigned char _mouseDown[3]
+  0x31 unsigned char _mouseReleased[3]
+  0x34 unsigned char _keyPressed[103]
+  0x9B unsigned char _keyTyped[103]
+  0x102 unsigned char _keyDown[103]
+  0x169 unsigned char _keyReleased[103]
+  0x1D0 Dar _tickSignalDar
+  0x1DC Scheme *_scheme
+  0x1E0 unsigned char _buildMode
+  0x1E1 unsigned char _wantedBuildMode
+  0x1E4 Panel *_mouseArenaPanel
+  0x1E8 Cursor *_cursor[14]
+  0x220 Cursor *_cursorOveride
+  0x224 int _nextTickMillis
+  0x228 int _minimumTickMillisInterval
+virtual Panel 0 v setPos i i
+virtual Panel 1 v getPos o o
+virtual Panel 2 v setSize i i
+virtual Panel 3 v getSize o o
+virtual Panel 4 v setBounds i i i i
+virtual Panel 5 v getBounds o o o o
+virtual Panel 6 i getWide
+virtual Panel 7 i getTall
+virtual Panel 8 p getParent
+virtual Panel 9 v setVisible b
+virtual Panel 10 b isVisible
+virtual Panel 11 b isVisibleUp
+virtual Panel 12 v repaint
+virtual Panel 13 v repaintAll
+virtual Panel 14 v getAbsExtents o o o o
+virtual Panel 15 v getClipRect o o o o
+virtual Panel 16 v setParent p
+virtual Panel 17 v addChild p
+virtual Panel 18 v insertChildAt p i
+virtual Panel 19 v removeChild p
+virtual Panel 20 b wasMousePressed i
+virtual Panel 21 b wasMouseDoublePressed i
+virtual Panel 22 b isMouseDown i
+virtual Panel 23 b wasMouseReleased i
+virtual Panel 24 b wasKeyPressed i
+virtual Panel 25 b isKeyDown i
+virtual Panel 26 b wasKeyTyped i
+virtual Panel 27 b wasKeyReleased i
+virtual Panel 28 v addInputSignal p
+virtual Panel 29 v removeInputSignal p
+virtual Panel 30 v addRepaintSignal p
+virtual Panel 31 v removeRepaintSignal p
+virtual Panel 32 b isWithin i i
+virtual Panel 33 p isWithinTraverse i i
+virtual Panel 34 v localToScreen o o
+virtual Panel 35 v screenToLocal o o
+virtual Panel 36 v setCursor_Scheme i
+virtual Panel 37 v setCursor p
+virtual Panel 38 p getCursor
+virtual Panel 39 v setMinimumSize i i
+virtual Panel 40 v getMinimumSize o o
+virtual Panel 41 v requestFocus
+virtual Panel 42 b hasFocus
+virtual Panel 43 i getChildCount
+virtual Panel 44 p getChild i
+virtual Panel 45 v setLayout p
+virtual Panel 46 v invalidateLayout b
+virtual Panel 47 v setFocusNavGroup p
+virtual Panel 48 v requestFocusPrev
+virtual Panel 49 v requestFocusNext
+virtual Panel 50 v addFocusChangeSignal p
+virtual Panel 51 b isAutoFocusNavEnabled
+virtual Panel 52 v setAutoFocusNavEnabled b
+virtual Panel 53 v setBorder p
+virtual Panel 54 v setPaintBorderEnabled b
+virtual Panel 55 v setPaintBackgroundEnabled b
+virtual Panel 56 v setPaintEnabled b
+virtual Panel 57 v getInset o o o o
+virtual Panel 58 v getPaintSize o o
+virtual Panel 59 v setPreferredSize i i
+virtual Panel 60 v getPreferredSize o o
+virtual Panel 61 p getSurfaceBase
+virtual Panel 62 b isEnabled
+virtual Panel 63 v setEnabled b
+virtual Panel 64 v setBuildGroup p s
+virtual Panel 65 b isBuildGroupEnabled
+virtual Panel 66 v removeAllChildren
+virtual Panel 67 v repaintParent
+virtual Panel 68 p createPropertyPanel
+virtual Panel 69 v getPersistanceText p i
+virtual Panel 70 v applyPersistanceText s
+virtual Panel 71 v setFgColor_Color i i i
+virtual Panel 72 v setFgColor_RGBA i i i i
+virtual Panel 73 v setFgColor_Scheme i
+virtual Panel 74 v setBgColor_Color i i i
+virtual Panel 75 v setBgColor_RGBA i i i i
+virtual Panel 76 v setBgColor_Scheme i
+virtual Panel 77 v getFgColor_Color o
+virtual Panel 78 v getFgColor_RGBA o o o o
+virtual Panel 79 v getBgColor_Color o
+virtual Panel 80 v getBgColor_RGBA o o o o
+virtual Panel 81 v setAsMouseCapture b
+virtual Panel 82 v setAsMouseArena b
+virtual Panel 83 p getApp
+virtual Panel 84 v getVirtualSize o o
+virtual Panel 85 v setLayoutInfo p
+virtual Panel 86 p getLayoutInfo
+virtual Panel 87 b isCursorNone
+virtual Panel 88 v solveTraverse
+virtual Panel 89 v paintTraverse_Repaint b
+virtual Panel 90 v paintTraverse
+virtual Panel 91 v setSurfaceBaseTraverse p
+virtual Panel 92 v performLayout
+virtual Panel 93 v internalPerformLayout
+virtual Panel 94 v drawSetColor_RGBA i i i i
+virtual Panel 95 v drawSetColor_Scheme i
+virtual Panel 96 v drawFilledRect i i i i
+virtual Panel 97 v drawOutlinedRect i i i i
+virtual Panel 98 v drawSetTextFont_Font p
+virtual Panel 99 v drawSetTextFont_Scheme i
+virtual Panel 100 v drawSetTextColor_RGBA i i i i
+virtual Panel 101 v drawSetTextColor_Scheme i
+virtual Panel 102 v drawSetTextPos i i
+virtual Panel 103 v drawPrintText_At i i o i
+virtual Panel 104 v drawPrintText o i
+virtual Panel 105 v drawPrintChar_At i i b
+virtual Panel 106 v drawPrintChar b
+virtual Panel 107 v drawSetTextureRGBA i s i i
+virtual Panel 108 v drawSetTexture i
+virtual Panel 109 v drawTexturedRect i i i i
+virtual Panel 110 v solve
+virtual Panel 111 v paintBackground
+virtual Panel 112 v paint
+virtual Panel 113 v paintBuildOverlay
+virtual Panel 114 v internalCursorMoved i i
+virtual Panel 115 v internalCursorEntered
+virtual Panel 116 v internalCursorExited
+virtual Panel 117 v internalMousePressed i
+virtual Panel 118 v internalMouseDoublePressed i
+virtual Panel 119 v internalMouseReleased i
+virtual Panel 120 v internalMouseWheeled i
+virtual Panel 121 v internalKeyPressed i
+virtual Panel 122 v internalKeyTyped i
+virtual Panel 123 v internalKeyReleased i
+virtual Panel 124 v internalKeyFocusTicked
+virtual Panel 125 v internalFocusChanged b
+virtual Panel 126 v internalSetCursor
+virtual Image 0 v setPos i i
+virtual Image 1 v getPos o o
+virtual Image 2 v getSize o o
+virtual Image 3 v setColor i i i
+virtual Image 4 v getColor o
+virtual Image 5 v setSize i i
+virtual Image 6 v drawSetColor_RGBA i i i i
+virtual Image 7 v drawSetColor_Scheme i
+virtual Image 8 v drawFilledRect i i i i
+virtual Image 9 v drawOutlinedRect i i i i
+virtual Image 10 v drawSetTextFont_Font p
+virtual Image 11 v drawSetTextFont_Scheme i
+virtual Image 12 v drawSetTextColor_RGBA i i i i
+virtual Image 13 v drawSetTextColor_Scheme i
+virtual Image 14 v drawSetTextPos i i
+virtual Image 15 v drawPrintText_At i i o i
+virtual Image 16 v drawPrintText o i
+virtual Image 17 v drawPrintChar_At i i b
+virtual Image 18 v drawPrintChar b
+virtual Image 19 v drawSetTextureRGBA i s i i
+virtual Image 20 v drawSetTexture i
+virtual Image 21 v drawTexturedRect i i i i
+virtual Image 22 v paint p
+virtual Image 23 v doPaint p
+virtual Bitmap 24 v setRGBA i i b b b b
+virtual ImagePanel 127 v setImage p
+virtual Label 127 v setImage p
+virtual Label 129 v setText_Len i s
+virtual Label 130 v setFont_Font p
+virtual Label 131 v setFont_Scheme i
+virtual Label 132 v getTextSize o o
+virtual Label 133 v getContentSize o o
+virtual Label 134 v setTextAlignment i
+virtual Label 135 v setContentAlignment i
+virtual Label 136 v setContentFitted b
+virtual Label 137 v computeAlignment o o o o o o o o o o o o
+virtual Label 138 v recomputeMinimumSize
+virtual TextEntry 127 v setText s i
+virtual TextEntry 128 v getText i p i
+virtual TextEntry 129 v resetCursorBlink
+virtual TextEntry 130 v doGotoLeft
+virtual TextEntry 131 v doGotoRight
+virtual TextEntry 132 v doGotoFirstOfLine
+virtual TextEntry 133 v doGotoEndOfLine
+virtual TextEntry 134 v doInsertChar b
+virtual TextEntry 135 v doBackspace
+virtual TextEntry 136 v doDelete
+virtual TextEntry 137 v doSelectNone
+virtual TextEntry 138 v doCopySelected
+virtual TextEntry 139 v doPaste
+virtual TextEntry 140 v doPasteSelected
+virtual TextEntry 141 v doDeleteSelected
+virtual TextEntry 142 v addActionSignal p
+virtual TextEntry 143 v setFont p
+virtual TextEntry 144 v setTextHidden b
+virtual TextEntry 145 v setCharAt b i
+virtual TextEntry 146 v fireActionSignal
+virtual TextEntry 147 b getSelectedRange o o
+virtual TextEntry 148 b getSelectedPixelRange o o
+virtual TextEntry 149 i cursorToPixelSpace i
+virtual TextEntry 150 v selectCheck
+virtual TextEntry 151 v cursorMoved i i p
+virtual TextEntry 152 v cursorEntered p
+virtual TextEntry 153 v cursorExited p
+virtual TextEntry 154 v mousePressed i p
+virtual TextEntry 155 v mouseDoublePressed i p
+virtual TextEntry 156 v mouseReleased i p
+virtual TextEntry 157 v mouseWheeled i p
+virtual TextEntry 158 v keyPressed i p
+virtual TextEntry 159 v keyTyped i p
+virtual TextEntry 160 v keyReleased i p
+virtual TextEntry 161 v keyFocusTicked p
+virtual BitmapTGA 25 b loadTGA p b
+virtual TextImage 24 v init i s
+virtual TextImage 25 v getTextSize o o
+virtual TextImage 26 v getTextSizeWrapped o o
+virtual TextImage 27 p getFont
+virtual TextImage 28 v setText s
+virtual TextImage 29 v setText_Len i s
+virtual TextImage 30 v setFont_Font p
+virtual TextImage 31 v setFont_Scheme i
+virtual Border 24 v setInset i i i i
+virtual Border 25 v getInset o o o o
+virtual InputStream 0 v seekStart o
+virtual InputStream 1 v seekRelative i o
+virtual InputStream 2 v seekEnd o
+virtual InputStream 3 i getAvailable o
+virtual InputStream 4 v readUChars p i o
+virtual InputStream 5 b readUChar o
+virtual InputStream 6 v close o
+virtual FileInputStream 7 v closeQuietly
+virtual SurfaceBase 0 p getPanel
+virtual SurfaceBase 1 v requestSwap
+virtual SurfaceBase 2 v resetModeInfo
+virtual SurfaceBase 3 i getModeInfoCount
+virtual SurfaceBase 4 b getModeInfo i o o o
+virtual SurfaceBase 5 p getApp
+virtual SurfaceBase 6 v setEmulatedCursorVisible b
+virtual SurfaceBase 7 v setEmulatedCursorPos i i
+virtual SurfaceBase 8 v setTitle s
+virtual SurfaceBase 9 b setFullscreenMode i i i
+virtual SurfaceBase 10 v setWindowedMode
+virtual SurfaceBase 11 v setAsTopMost b
+virtual SurfaceBase 12 v createPopup p
+virtual SurfaceBase 13 b hasFocus
+virtual SurfaceBase 14 b isWithin i i
+virtual SurfaceBase 15 i createNewTextureID
+virtual SurfaceBase 16 v addModeInfo i i i
+virtual SurfaceBase 17 v drawSetColor i i i i
+virtual SurfaceBase 18 v drawFilledRect i i i i
+virtual SurfaceBase 19 v drawOutlinedRect i i i i
+virtual SurfaceBase 20 v drawSetTextFont p
+virtual SurfaceBase 21 v drawSetTextColor i i i i
+virtual SurfaceBase 22 v drawSetTextPos i i
+virtual SurfaceBase 23 v drawPrintText o i
+virtual SurfaceBase 24 v drawSetTextureRGBA i s i i
+virtual SurfaceBase 25 v drawSetTexture i
+virtual SurfaceBase 26 v drawTexturedRect i i i i
+virtual SurfaceBase 27 v invalidate p
+virtual SurfaceBase 28 v enableMouseCapture b
+virtual SurfaceBase 29 v setCursor p
+virtual SurfaceBase 30 v swapBuffers
+virtual SurfaceBase 31 v pushMakeCurrent p b
+virtual SurfaceBase 32 v popMakeCurrent p
+virtual SurfaceBase 33 v applyChanges
+virtual Font 0 v init s p i i i f i b b b b
+virtual Font 1 v getCharRGBA i i i i i p
+virtual Font 2 v getCharABCwide i o o o
+virtual Font 3 v getTextSize s o o
+virtual Font 4 i getTall
+virtual Font 5 i getWide
+virtual Font 6 i getId
+virtual Scheme 0 v setColor i i i i i
+virtual Scheme 1 v getColor i o o o o
+virtual Scheme 2 v setFont i p
+virtual Scheme 3 p getFont i
+virtual Scheme 4 v setCursor i p
+virtual Scheme 5 p getCursor i
+virtual Color 0 v init
+virtual Color 1 v setColor_Scheme i
+virtual Color 2 v setColor_RGBA i i i i
+virtual Color 3 v getColor_Scheme o
+virtual Color 4 v getColor_RGBA o o o o
+virtual Cursor 0 v getHotspot o o
+virtual Cursor 1 v privateInit p i i
+virtual Cursor 2 p getBitmap
+virtual Cursor 3 i getDefaultCursor
+virtual Layout 0 v performLayout p
+virtual BuildGroup 0 v setEnabled b
+virtual BuildGroup 1 b isEnabled
+virtual BuildGroup 2 v addCurrentPanelChangeSignal p
+virtual BuildGroup 3 p getCurrentPanel
+virtual BuildGroup 4 v copyPropertiesToClipboard
+virtual BuildGroup 5 v applySnap p
+virtual BuildGroup 6 v fireCurrentPanelChangeSignal
+virtual BuildGroup 7 v panelAdded p s
+virtual BuildGroup 8 v cursorMoved i i p
+virtual BuildGroup 9 v mousePressed i p
+virtual BuildGroup 10 v mouseReleased i p
+virtual BuildGroup 11 v mouseDoublePressed i p
+virtual BuildGroup 12 v keyTyped i p
+virtual BuildGroup 13 p getCursor p
+virtual FocusNavGroup 0 v addPanel p
+virtual FocusNavGroup 1 v requestFocusPrev
+virtual FocusNavGroup 2 v requestFocusNext
+virtual FocusNavGroup 3 v setCurrentPanel p
+virtual InputSignal 0 v cursorMoved i i p
+virtual InputSignal 1 v cursorEntered p
+virtual InputSignal 2 v cursorExited p
+virtual InputSignal 3 v mousePressed i p
+virtual InputSignal 4 v mouseDoublePressed i p
+virtual InputSignal 5 v mouseReleased i p
+virtual InputSignal 6 v mouseWheeled i p
+virtual InputSignal 7 v keyPressed i p
+virtual InputSignal 8 v keyTyped i p
+virtual InputSignal 9 v keyReleased i p
+virtual InputSignal 10 v keyFocusTicked p
+virtual RepaintSignal 0 v panelRepainted p
+virtual FocusChangeSignal 0 v focusChanged b p
+virtual LayoutInfo 0 p getThis
+virtual App 0 v start
+virtual App 1 v stop
+virtual App 2 v externalTick
+virtual App 3 b wasMousePressed i p
+virtual App 4 b wasMouseDoublePressed i p
+virtual App 5 b isMouseDown i p
+virtual App 6 b wasMouseReleased i p
+virtual App 7 b wasKeyPressed i p
+virtual App 8 b isKeyDown i p
+virtual App 9 b wasKeyTyped i p
+virtual App 10 b wasKeyReleased i p
+virtual App 11 v addTickSignal p
+virtual App 12 v setCursorPos i i
+virtual App 13 v getCursorPos o o
+virtual App 14 v setMouseCapture p
+virtual App 15 v setMouseArena p
+virtual App 16 v setMouseArena_Rect i i i i b
+virtual App 17 v requestFocus p
+virtual App 18 p getFocus
+virtual App 19 v repaintAll
+virtual App 20 v setScheme p
+virtual App 21 p getScheme
+virtual App 22 v enableBuildMode
+virtual App 23 i getTimeMillis
+virtual App 24 b getKeyCodeChar i b
+virtual App 25 v getKeyCodeText i p i
+virtual App 26 i getClipboardTextCount
+virtual App 27 v setClipboardText s i
+virtual App 28 i getClipboardText i p i
+virtual App 29 v reset
+virtual App 30 v internalSetMouseArena i i i i b
+virtual App 31 b setRegistryString s s
+virtual App 32 b getRegistryString s p i
+virtual App 33 b setRegistryInteger s i
+virtual App 34 b getRegistryInteger s o
+virtual App 35 v setCursorOveride p
+virtual App 36 p getCursorOveride
+virtual App 37 v setMinimumTickMillisInterval i
+virtual App 38 v main i p
+virtual App 39 v run
+virtual App 40 v internalCursorMoved i i p
+virtual App 41 v internalMousePressed i p
+virtual App 42 v internalMouseDoublePressed i p
+virtual App 43 v internalMouseReleased i p
+virtual App 44 v internalMouseWheeled i p
+virtual App 45 v internalKeyPressed i p
+virtual App 46 v internalKeyTyped i p
+virtual App 47 v internalKeyReleased i p
+virtual App 48 v init
+virtual App 49 v updateMouseFocus i i p
+virtual App 50 v setMouseFocus p
+virtual App 51 v surfaceBaseCreated p
+virtual App 52 v surfaceBaseDeleted p
+virtual App 53 v platTick
+virtual App 54 v internalTick
+virtual ActionSignal 0 v actionPerformed p
+virtual TickSignal 0 v ticked
+virtual ChangeSignal 0 v valueChanged p

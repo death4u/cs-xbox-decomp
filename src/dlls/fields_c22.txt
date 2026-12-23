@@ -148,3 +148,318 @@ class CLightning : CBeam
 class CBubbling : CBaseEntity
   0x9C int m_bubbleModel
 class CBeam : CBaseEntity
+class CLaser : CBeam
+  0x94 void *m_pSprite
+  0x98 string_t m_iszSpriteName
+  0x9C vec3_t m_firePosition
+class CGlow : CBaseEntity
+  0x94 float m_lastTime
+  0x98 float m_maxFrame
+class CSprite : CBaseEntity
+  0x94 float m_lastTime
+  0x98 float m_maxFrame
+class CGibShooter : CBaseDelay
+  0x9C int m_iGibs
+  0xA0 int m_iGibCapacity
+  0xA4 int m_iGibMaterial
+  0xA8 int m_iGibModelIndex
+  0xAC float m_flGibVelocity
+  0xB0 float m_flVariance
+  0xB4 float m_flGibLife
+class CBombGlow : CSprite
+  0x9C float m_flLastBeep
+  0xA0 float m_tmBeepPeriod
+  0xA4 unsigned char m_bSetModel
+virtual CGibShooter 63 p CreateGib
+class CGib : CBaseEntity
+  0x94 int m_bloodColor
+  0x98 int m_cBloodDecals
+  0x9C int m_material
+  0xA0 float m_lifeTime
+class CTestEffect : CBaseDelay
+  0xA0 int m_iBeam
+  0xA4 void *m_pBeam[24]
+  0x104 float m_flBeamTime[24]
+  0x164 float m_flStartTime
+class CEnvFunnel : CBaseDelay
+  0x9C int m_iSprite
+class CCycler : CBaseMonster
+  0x190 int m_animate
+class CCyclerSprite : CBaseEntity
+  0x94 int m_animate
+  0x98 float m_lastTime
+  0x9C float m_maxFrame
+# h_cycler.cpp
+class CWreckage : CBaseMonster
+  0x190 int m_flStartTime
+class CWeaponCycler : CBasePlayerWeapon
+  0x160 string_t m_iszModel
+  0x164 int m_iModel
+class CBasePlayer : CBaseMonster
+  0x158 float m_flNextAttack
+virtual CBaseMonster 64 f ChangeYaw i
+virtual CBasePlayerWeapon 89 i ExtractAmmo p
+virtual CBasePlayerWeapon 96 v SendWeaponAnim i i
+virtual CBasePlayerWeapon 99 v PrimaryAttack
+# animation.cpp
+class CBasePlayer : CBaseMonster
+  0x888 int m_iGaitsequence
+  0x8A0 float m_flPitch
+  0x8A4 float m_flYaw
+class CBot : CBasePlayer
+# weapons.cpp
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+class CBasePlayer : CBaseMonster
+  0x190 int random_seed
+  0x1CC int m_iLastZoom
+  0x1D0 unsigned char m_bResumeZoom
+  0x1D4 float m_flEjectBrass
+  0x39C unsigned char m_bCanShoot
+  0x5B0 int m_fWeapon
+  0x618 void *m_pClientActiveItem
+class CBasePlayerWeapon : CBasePlayerItem
+  0xBC int m_iPlayEmptySound
+  0xC0 int m_fFireOnEmpty
+  0xDC int m_iClientClip
+  0xE0 int m_iClientWeaponState
+  0xE4 int m_fInReload
+  0xE8 int m_fInSpecialReload
+  0xF0 int m_iShellId
+  0xF8 vec3_t m_vShellOffset
+  0x104 vec3_t m_vShellOffset2
+  0x110 unsigned char m_bDelayFire
+  0x114 int m_iDirection
+  0x118 unsigned char m_bSecondarySilencerOn
+  0x11C float m_flAccuracy
+  0x120 float m_flLastFire
+  0x124 int m_iShotsFired
+  0x128 vec3_t m_vVecAiming
+  0x134 string_t model_name
+  0x138 float m_flGlock18Shoot
+  0x13C int m_iGlock18ShotsFired
+  0x140 float m_flFamasShoot
+  0x144 int m_iFamasShotsFired
+  0x148 float m_fBurstSpread
+  0x14C int m_iWeaponState
+  0x150 float m_flNextReload
+  0x154 float m_flDecreaseShotsFired
+  0x158 float m_flBurstInterval
+  0x15C unsigned short m_usFireGlock18
+  0x15E unsigned short m_usFireFamas
+virtual CBasePlayer 85 p GetGunPosition o
+virtual CBasePlayerItem 64 i AddToPlayer p
+virtual CBasePlayerItem 65 i AddDuplicate p
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 70 i Deploy
+virtual CBasePlayerItem 75 v HolsterClient i
+virtual CBasePlayerItem 78 v ItemPostFrame
+virtual CBasePlayerItem 81 v Kill
+virtual CBasePlayerItem 82 v AttachToPlayer p
+virtual CBasePlayerItem 84 i SecondaryAmmoIndex
+virtual CBasePlayerItem 85 i UpdateClientData p
+virtual CBasePlayerItem 86 p GetWeaponPtr
+virtual CBasePlayerItem 87 f GetMaxSpeed
+virtual CBasePlayerWeapon 90 i ExtractClipAmmo p
+virtual CBasePlayerWeapon 91 i AddWeapon
+virtual CBasePlayerWeapon 92 i PlayEmptySound
+virtual CBasePlayerWeapon 94 v ResetEmptySound
+virtual CBasePlayerWeapon 97 v SendWeaponAnimClient i i
+virtual CBasePlayerWeapon 98 i IsUseable
+virtual CBasePlayerWeapon 101 v SecondaryAttack
+virtual CBasePlayerWeapon 102 v Reload
+virtual CBasePlayerWeapon 103 v WeaponIdle
+virtual CBasePlayerWeapon 104 v RetireWeapon
+virtual CBasePlayerWeapon 106 i ShouldWeaponIdle
+virtual CBasePlayerWeapon 107 i UseDecrement
+class CBotManager
+  0x4 int m_x4
+  0x8 int m_x8
+  0xC int m_xC
+virtual CBasePlayerAmmo 63 i AddAmmo p
+class CBasePlayerAmmo : CBaseEntity
+class CArmoury : CBaseEntity
+  0x94 int m_iItem
+  0x98 int m_iCount
+  0x9C int m_iInitialCount
+  0xA0 unsigned char m_bAlreadyCounted
+class CBasePlayer : CBaseMonster
+  0x72C int m_iWeaponSlot
+class CLight : CBaseEntity
+  0x94 int m_iStyle
+  0x98 string_t m_iszPattern
+class CBaseDoor : CBaseToggle
+  0x130 unsigned char m_bHealthValue
+  0x131 unsigned char m_bMoveSnd
+  0x132 unsigned char m_bStopSnd
+  0x158 unsigned char m_bLockedSound
+  0x159 unsigned char m_bLockedSentence
+  0x15A unsigned char m_bUnlockedSound
+  0x15B unsigned char m_bUnlockedSentence
+class CMomentaryDoor : CBaseToggle
+  0x130 unsigned char m_bMoveSnd
+# lights.cpp, doors.cpp
+typedef struct { string_t sLockedSound, sLockedSentence, sUnlockedSound, sUnlockedSentence; int iLockedSentence, iUnlockedSentence; float flwaitSound, flwaitSentence; unsigned char bEOFLocked, bEOFUnlocked; } locksound_t;
+class CLight : CBaseEntity
+  0x9C int m_iStartedOff
+class CBaseDoor : CBaseToggle
+  0x134 locksound_t m_ls
+  0x15C float m_lastBlockedTimestamp
+class CRotDoor : CBaseDoor
+
+# career_tasks.cpp
+typedef struct { char m_name[12]; char m_tier[5]; unsigned char m_isDefeated; int m_difficulty; int m_numBots; } CCareerMap;
+typedef struct { char m_name[32]; char m_weapon[16]; int m_points, m_skill, m_aggression, m_teamwork; } CCareerCharacter;
+typedef struct { int allocator; CCareerMap *begin, *end, *capacity; } CareerMapVector;
+typedef struct { int allocator; CareerMapVector *begin, *end, *capacity; } CareerMapSetVector;
+typedef struct { int allocator; CCareerCharacter *begin, *end, *capacity; } CareerCharacterVector;
+typedef struct { int allocator; union CCareerTask **begin, **end, **capacity; } CareerTaskVector;
+virtual CCareerTask 0 v OnEvent s i
+virtual CCareerTask 1 v Reset
+class CCareerTaskManager
+  0x0 int m_reputation
+  0x4 CareerTaskVector m_tasks
+  0x14 CareerCharacterVector m_team
+  0x24 CareerCharacterVector m_available
+  0x34 CareerMapSetVector m_mapSets
+virtual CBotManager 5 v ServerCommand s
+
+# func_break.cpp (the constructor's m_xBC, m_x128, m_x12C are not used by anything found so far)
+class CBreakable : CBaseDelay
+  0x9C int m_Material
+  0xA0 int m_Explosion
+  0xA4 int m_idShard
+  0xA8 float m_angle
+  0xAC string_t m_iszGibModel
+  0xB0 string_t m_iszSpawnObject
+  0xB4 float m_flHealth
+  0xBC vec3_t m_xBC
+  0xC8 vec3_t m_vecHitNormal
+  0xD4 vec3_t m_vecHitPos
+  0xE0 vec3_t m_vecHitDir
+  0xEC vec3_t m_vecGlassNormal
+  0xF8 vec3_t m_vecGlassCorner1
+  0x104 vec3_t m_vecGlassCorner2
+  0x110 vec3_t m_vecShatterOffset
+  0x11C int m_x11C
+  0x120 int m_iGlassId
+  0x124 unsigned short m_usCreateGlass
+  0x128 int m_x128
+  0x12C float m_x12C
+  0x130 unsigned char m_bAllowed
+  0x131 unsigned char m_bBroken
+class CPushable : CBreakable
+  0x134 int m_lastSound
+  0x138 float m_maxSpeed
+  0x13C float m_soundTime
+# buttons.cpp
+class CEnvGlobal : CBaseEntity
+  0x94 string_t m_globalstate
+  0x98 int m_triggermode
+  0x9C int m_initialstate
+class CMultiSource : CBaseEntity
+  0x94 EHANDLE m_rgEntities[32]
+  0x194 int m_rgTriggered[32]
+  0x214 int m_iTotal
+  0x218 string_t m_globalstate
+class CBaseButton : CBaseToggle
+  0x130 int m_fStayPushed
+  0x134 int m_fRotating
+  0x138 string_t m_strChangeTarget
+  0x13C locksound_t m_ls
+  0x160 unsigned char m_bLockedSound
+  0x161 unsigned char m_bLockedSentence
+  0x162 unsigned char m_bUnlockedSound
+  0x163 unsigned char m_bUnlockedSentence
+  0x164 int m_sounds
+class CRotButton : CBaseButton
+class CMomentaryRotButton : CBaseToggle
+  0x130 int m_lastUsed
+  0x134 int m_direction
+  0x138 float m_returnSpeed
+  0x13C vec3_t m_start
+  0x148 vec3_t m_end
+  0x154 int m_sounds
+class CEnvSpark : CBaseEntity
+  0x94 float m_flDelay
+# triggers.cpp (CBaseTrigger: the trigger classes add nothing; m_x234.. are set by the constructor only)
+class CFrictionModifier : CBaseEntity
+  0x94 float m_frictionFraction
+class CAutoTrigger : CBaseDelay
+  0x9C string_t m_globalstate
+  0xA0 int triggerType
+class CTriggerRelay : CBaseDelay
+  0x9C int triggerType
+class CMultiManager : CBaseToggle
+  0x130 int m_cTargets
+  0x134 int m_index
+  0x138 float m_startTime
+  0x13C string_t m_iTargetName[16]
+  0x17C float m_flTargetDelay[16]
+class CBaseTrigger : CBaseToggle
+  0x234 int m_x234
+  0x238 int m_x238
+  0x23C float m_x23C
+class CFireAndDie : CBaseDelay
+class CChangeLevel : CBaseTrigger
+  0x240 char m_szMapName[32]
+  0x260 char m_szLandmarkName[32]
+  0x280 string_t m_changeTarget
+  0x284 float m_changeTargetDelay
+class CTriggerChangeTarget : CBaseDelay
+  0x9C string_t m_iszNewTarget
+class CTriggerCamera : CBaseDelay
+  0x9C EHANDLE m_hPlayer
+  0xA4 EHANDLE m_hTarget
+  0xAC CBaseEntity *m_pentPath
+  0xB0 string_t m_sPath
+  0xB4 float m_flWait
+  0xB8 float m_flReturnTime
+  0xBC float m_flStopTime
+  0xC0 float m_moveDistance
+  0xC4 float m_targetSpeed
+  0xC8 float m_initialSpeed
+  0xCC float m_acceleration
+  0xD0 float m_deceleration
+  0xD4 int m_state
+class CRandomWeather : CBaseEntity
+  0x94 float m_flNextChange
+# hostage.cpp
+class CHostage : CBaseMonster
+  0x138 int m_LastHitGroup
+  0x164 EHANDLE m_hTargetEnt
+  0x190 int m_hostageActivity             # CHostage::m_Activity, which hides CBaseMonster::m_Activity
+  0x194 int m_bTouched
+  0x198 int m_bRescueMe
+  0x19C float m_flFlinchTime
+  0x1A0 float m_flNextChange
+  0x1B0 float m_flNextRadarTime
+  0x1B4 int m_State
+  0x1B8 vec3_t m_vStart
+  0x1C4 vec3_t m_vStartAngles
+  0x1D0 vec3_t m_vPathToFollow[20]
+  0x2C8 CLocalNav *m_LocalNav
+  0x2CC int nTargetNode
+  0x2D0 vec3_t vecNodes[100]
+  0x780 EHANDLE m_hStoppedTargetEnt
+  0x788 float m_flNextFullThink
+  0x78C float m_flPathCheckInterval
+  0x790 float m_flLastPathCheck
+  0x794 int m_nPathNodes
+  0x798 int m_fHasPath
+  0x79C float m_flPathAcquired
+  0x7A0 vec3_t m_vOldPos
+  0x7AC int m_iHostageIndex
+  0x7B0 int m_bStuck
+  0x7B4 float m_flStuckTime
+class CFuncVehicle : CBaseDelay
+  0x160 CBaseEntity *m_pDriver
+class CBasePlayer : CBaseMonster
+  0x394 int m_iHostagesKilled
+class CHalfLifeMultiplay
+  0x28 float m_flRestartRoundTime
+  0x48 int m_iAccountCT
+  0x64 int m_iHostagesRescued
+  0x79 unsigned char m_bMapHasRescueZone

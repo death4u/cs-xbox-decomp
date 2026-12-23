@@ -278,3 +278,212 @@
 180880 CNavAreaGrid_CountNavArea i c esi:p:self eax:p:area
 180980 CNavAreaGrid_AllocateCells v c esi:p:self eax:i:entryCount
 180A00 CNavAreaGrid_AddNavArea v c esi:p:self ebx:p:area
+# --- cs_bot_pathfind.cpp
+188040 Vector2D_IsLengthGreaterThan b r eax:v:self s:f:length
+188070 AngleDifference f c s:f:a s:f:b
+1880D0 AnglesAreEqual b c s:f:a s:f:b s:f:tolerance
+188100 IsWalkableTraceLineClear b c s:v:from s:v:to s:p:normal s:b:walkThroughDoors
+188300 CCSBot_ComputePathPositions b c eax:p:self
+188770 CCSBot_SetupLadderMovement v c eax:p:self
+1889A0 CCSBot_ComputeLadderEndpoint v c esi:p:self eax:b:isAscending
+188AE0 CCSBot_UpdateLadderMovement b r s:p:self
+189430 CCSBot_FindOurPositionOnPath i r s:p:self s:p:close s:b:local
+189720 CCSBot_IsStraightLinePathWalkable b c eax:p:self ecx:v:goal
+1898B0 CCSBot_FindPathPoint i r edi:p:self s:f:aheadRange s:p:point
+18A040 CCSBot_SetPathIndex v c edi:p:self ecx:i:newIndex
+18A0D0 CCSBot_IsNearJump b c eax:p:self
+18A120 CCSBot_IsFriendInTheWay b r ebx:p:self s:v:goalPos
+18A370 CCSBot_FeelerReflexAdjustment v c esi:p:self edi:p:goalPosition
+18A7A0 CCSBot_UpdatePathMovement i c ecx:p:self eax:b:allowSpeedChange
+18B100 CCSBot_BuildTrivialPath v c eax:p:self edi:v:goal
+18B470 CCSBot_GetPathDistanceRemaining f c edx:p:self
+18B500 CCSBot_DrawPath v c ebx:p:self
+11B6E0 CBasePlayer_IsOnLadder i r s:p:self
+1833A0 IdleState_OnEnter v r ecx:p:self s:p:me
+183460 IdleState_OnUpdate v r ecx:p:self s:p:me
+184390 HuntState_OnEnter v r ecx:p:self s:p:me
+184430 HuntState_OnUpdate v r ecx:p:self s:p:me
+183240 CBasePlayer_IsReloading b c eax:p:self
+183260 CBot_PushPostureContext v c eax:p:self
+1832B0 CBot_PopPostureContext v c eax:p:self
+183310 CCSBotManager_IsBombPlantTime b c ecx:p:self
+183330 CCSBot_SetGoalEntity v c ecx:p:self eax:p:entity
+183360 CCSBot_GetGoalEntity p c ecx:p:self
+183380 CCSBot_GetNoisePosition p c ecx:p:self
+1847F0 AttackState_OnEnter v r ecx:p:self s:p:me
+184AD0 CCSBot_StopAttacking v c eax:p:self
+184B20 AttackState_OnUpdate v r ecx:p:self s:p:me
+185420 AttackState_OnExit v r ecx:p:self s:p:me
+1854A0 BuyState_OnEnter v r ecx:p:self s:p:me
+185580 BuyState_OnUpdate v r ecx:p:self s:p:me
+185CB0 BuyState_OnExit v r ecx:p:self s:p:me
+185CD0 InvestigateNoiseState_AttendCurrentNoise v c ecx:p:self eax:p:me
+185D60 InvestigateNoiseState_OnEnter v r ecx:p:self s:p:me
+185D70 InvestigateNoiseState_OnUpdate v r ecx:p:self s:p:me
+185F20 InvestigateNoiseState_OnExit v r ecx:p:self s:p:me
+185F30 MoveToState_OnEnter v r ecx:p:self s:p:me
+185FE0 MoveToState_OnUpdate v r ecx:p:self s:p:me
+1865B0 MoveToState_OnExit v r ecx:p:self s:p:me
+1865E0 FetchBombState_OnEnter v r ecx:p:self s:p:me
+186600 FetchBombState_OnUpdate v r ecx:p:self s:p:me
+1866C0 PlantBombState_OnEnter v r ecx:p:self s:p:me
+1867B0 PlantBombState_OnUpdate v r ecx:p:self s:p:me
+186870 PlantBombState_OnExit v r ecx:p:self s:p:me
+1868B0 DefuseBombState_OnEnter v r ecx:p:self s:p:me
+1868E0 DefuseBombState_OnUpdate v r ecx:p:self s:p:me
+1869C0 DefuseBombState_OnExit v r ecx:p:self s:p:me
+186A10 HideState_OnEnter v r ecx:p:self s:p:me
+186AA0 HideState_OnUpdate v r ecx:p:self s:p:me
+187350 HideState_OnExit v r ecx:p:self s:p:me
+1873E0 EscapeFromBombState_OnEnter v r ecx:p:self s:p:me
+187440 EscapeFromBombState_OnUpdate v r ecx:p:self s:p:me
+1874E0 EscapeFromBombState_OnExit v r ecx:p:self s:p:me
+1874F0 FollowState_OnEnter v r ecx:p:self s:p:me
+187530 FollowState_OnUpdate v r ecx:p:self s:p:me
+1877E0 UseEntityState_OnUpdate v r ecx:p:self s:p:me
+1878F0 UseEntityState_OnExit v r ecx:p:self s:p:me
+187910 CCSBotManager_GetClosestZoneByTravel p r ebx:p:self s:p:startArea s:p:me s:i:route
+162D60 CCSBotManager_GetClosestZone p r s:p:self edx:v:pos
+162F10 BotZone_GetRandomPosition p c esi:p:self
+162FF0 BotZone_GetRandomArea p c esi:p:self
+16F0D0 CHostage_IsFollowingSomeone b c ecx:p:self
+187990 FindMinimumCostArea_FarAway p c s:p:costFunc
+187C60 drawProgressMeter v c ecx:s:title s:f:progress
+187CF0 CCSBot_StartAnalyzeAlphaProcess v c eax:p:self
+187D60 CCSBot_UpdateAnalyzeAlphaProcess v c edi:p:self
+187E40 CCSBot_StartAnalyzeBetaProcess v c eax:p:self
+187E90 CCSBot_UpdateAnalyzeBetaProcess v c ebx:p:self
+187F80 CCSBot_UpdateSaveProcess v r s:p:self
+17AF40 ApproachAreaAnalysisPrep v c
+17AFF0 DestroyHidingSpots v c
+17E1E0 CNavArea_ComputeHidingSpots v r s:p:self
+17E7C0 HidingSpot_ClassifySniperSpot v c s:p:spot
+17EDB0 CNavArea_ComputeSpotEncounters v r s:p:self
+17FE50 CNavArea_ComputeApproachAreas v r s:p:self
+1736C0 CCSBot_Update v r ecx:p:self
+163100 CCSBotManager_GetBombTimeLeft f c edx:p:self
+1617B0 CCSBotManager_IsOnOffense b c eax:p:self ecx:p:me
+17F5F0 CNavArea_DrawConnectedAreas v r s:p:self
+17B090 HidingSpot_Construct p c esi:p:self
+17B130 HidingSpot_ConstructAt p r esi:p:self eax:v:pos s:b:flags
+17EA60 CNavArea_AddSpotEncounters v r s:p:self s:p:from s:i:fromDir ecx:p:to s:i:toDir
+17D980 CNavArea_Draw v r eax:p:self s:b:red s:b:green ebx:b:blue edi:i:duration
+17BB90 SpotEncounter_Destroy v c esi:p:self
+1812A0 SpotEncounterVector_Clear v c ebx:p:self
+180F20 SpotEncounterVector_Reserve v r ecx:p:self s:i:count
+181060 SpotEncounterVector_PushBack v r eax:p:self ecx:p:value
+17AEC0 SteamFile_Close v c esi:p:self
+17AEE0 GetBspFilename s c
+17B1B0 CNavArea_Construct p r s:p:self
+17B270 CNavArea_Destruct v r s:p:self
+17B420 CNavArea_Load v r ecx:p:self edi:p:file s:i:version
+17BBC0 CNavArea_PostLoad i r s:p:self
+17BF50 DestroyLadders v c
+17BFB0 DestroyNavigationMap v c
+17C060 LoadNavigationMap i c ecx:s:filename
+17C420 FindFirstAreaInDirection p c eax:v:start s:i:dir s:f:range s:f:beneathLimit s:p:traceIgnore s:o:closePos
+17C5B0 BuildLadders v c
+180E10 LadderList_Destroy v c ecx:p:self
+180E40 SpotVector_Reserve v c ecx:p:self edx:i:count
+1810E0 NavAreaVector_Resize v r edi:p:self s:i:count
+1812F0 PtrVector_Resize v r ecx:p:self eax:i:count s:p:value
+181E00 CNavArea_CopyConstruct p r s:p:self s:p:from
+182000 LadderList_CopyConstruct p r ecx:p:self s:p:from
+1820C0 PtrVector_CopyConstruct p r s:p:self ecx:p:from
+182170 SpotVector_CopyConstruct p r s:p:self ecx:p:from
+182220 SpotEncounterVector_CopyConstruct p r s:p:self ecx:p:from
+1825A0 CNavArea_Assign p c esi:p:self edi:p:from
+1827D0 PtrVector_Assign p c ecx:p:self eax:p:from
+182910 SpotVector_Assign p c ecx:p:self eax:p:from
+182A60 SpotEncounterVector_Assign p r s:p:self s:p:from
+182C00 NavAreaVector_Erase v r s:p:self s:p:result s:p:pos
+161700 CCSBotManager_RestartRound v r ecx:p:self
+1617F0 CCSBotManager_ServerActivate v r ecx:p:self
+161830 CCSBotManager_AddServerCommand v r ecx:p:self s:s:cmd
+161850 CCSBotManager_AddServerCommands v r ecx:p:self
+1619C0 CCSBotManager_StartFrame v r ecx:p:self
+161A30 CCSBotManager_ClientDisconnect v r ecx:p:self s:p:pEntity
+161A60 PrintAllEntities v c
+161AC0 CCSBotManager_ServerCommand v r ecx:p:self s:s:pcmd
+162220 CCSBotManager_ClientCommand i r ecx:p:self s:p:pPlayer s:s:pcmd
+162280 UTIL_IsNameTaken b c s:s:name
+162390 GetRandomBotName s c eax:i:skill
+1624E0 BotAddCommand b c s:i:team
+162580 MaintainBotQuota v c
+162770 MonitorBotCVars v c
+162B90 AddBot b c eax:i:team s:s:name
+163010 CCSBotManager_OnEvent v r ecx:p:self s:i:event s:p:entity s:p:other
+163120 CCSBotManager_IsImportantPlayer b r ecx:p:self s:p:player
+163190 CCSBotManager_GetPlayerPriority i r ecx:p:self s:p:player
+163230 CCSBotManager_ResetRadioMessageTimestamps v c edx:p:self
+163270 CreateBot p c s:s:name
+1632F0 GetClassPtr_CCSBot p c ecx:p:pev
+181110 PtrVector_Buy b c esi:p:self eax:i:count
+181150 Ptr_FillN p c edi:p:dest esi:i:count edx:p:value
+182E00 Ptr_UninitFill v c eax:p:dest ecx:i:count edx:p:value s:i:unused
+182FF0 Ptr_UninitCopy p c ecx:p:first edx:p:last eax:p:dest s:i:unused
+1831A0 Ptr_UninitCopy2 p c s:p:first s:p:last eax:p:dest
+1819B0 PtrVector_EraseRange p r ebx:p:self eax:p:result s:p:first s:p:last
+181170 SpotVector_Buy b c esi:p:self eax:i:count
+182EB0 SpotOrder_Copy p c ecx:p:first edx:p:last eax:p:dest
+182ED0 SpotOrder_UninitCopy p c s:p:first s:p:last eax:p:dest s:i:unused
+181DB0 SpotEncounter_CopyConstruct p c esi:p:self eax:p:from
+1811B0 SpotEncounterVector_Size i c ecx:p:self
+181240 SpotEncounterVector_Buy b c esi:p:self eax:i:count
+181280 SpotEncounter_DestroyRange v c eax:p:first edi:p:last
+1824D0 SpotEncounter_Fill v c eax:p:first s:p:last edi:p:value
+182CA0 SpotEncounter_UninitFill v c s:p:dest s:i:count s:i:unused ecx:p:value
+182F00 SpotEncounter_UninitCopy p c ecx:p:first s:p:last s:p:dest s:i:unused
+1830B0 SpotEncounter_UninitCopy2 p c s:p:first s:p:last s:p:dest
+1831D0 SpotEncounter_Copy p c ecx:p:first ebx:p:last eax:p:dest
+182D90 SpotEncounter_CopyBackward p c ebx:p:first ecx:p:last eax:p:destEnd
+1816C0 SpotEncounterVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+1811D0 SpotEncounterVector_Insert p r edi:p:self s:p:result s:p:pos s:p:value
+181440 NavAreaVector_Size i c ecx:p:self
+181A60 CNavArea_DestroyRange v c eax:p:first edi:p:last
+181470 NavAreaVector_Destroy v c ebx:p:self
+182540 CNavArea_Fill v c ecx:p:first ebx:p:last eax:p:value
+182570 CNavArea_CopyBackward p c ebx:p:first eax:p:last ecx:p:destEnd
+182E20 CNavArea_UninitFill v c s:p:dest ecx:i:count s:p:value s:i:unused
+183010 CNavArea_UninitCopy p c ecx:p:first s:p:last s:p:dest s:i:unused
+1819F0 NavAreaVector_EraseRange p r s:p:self s:p:result s:p:first s:p:last
+181A80 NavAreaVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+161200 SaveGame_FindDirectory b c s:s:name s:o:directory
+161300 SaveGame_LoadData p c s:s:directory
+1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:o:path s:i:pathSize
+1FFA91 XFindFirstSaveGame p r s:s:root s:o:data
+1FFB9B XFindNextSaveGame i r s:p:find s:o:data
+1FFBE2 XFindClose i r s:p:find
+200046 XCalculateSignatureBegin p r s:i:flags
+20005A XCalculateSignatureUpdate i r s:p:signature s:p:data s:i:size
+2000A8 XCalculateSignatureEnd i r s:p:signature s:o:result
+1FE8E5 CreateFileA p r s:s:name s:i:access s:i:share s:p:security s:i:creation s:i:flags s:p:templateFile
+1FEE5E WriteFile_xb i r s:p:file s:o:data s:i:size s:o:written s:p:overlapped
+1FED71 ReadFile i r s:p:file s:p:buffer s:i:size s:p:read s:p:overlapped
+1FF2B7 GetFileSize i r s:p:file s:p:high
+1FEF34 SetEndOfFile_xb i r s:p:file
+1FED52 CopyFile_xb i r s:s:from s:s:to s:i:failIfExists
+22E4B4 wcscmp_xb i c s:p:a s:o:b
+160030 CPendulum_Blocked v r ecx:p:self s:p:pOther
+160220 CPendulum_Touch v r ecx:p:self s:p:pOther
+168080 GetClassPtr_CEnvGlobal p c eax:p:pev
+1680D0 GetClassPtr_CMultiSource p c eax:p:pev
+168120 GetClassPtr_CBaseButton p c eax:p:pev
+168170 GetClassPtr_CRotButton p c eax:p:pev
+1681C0 GetClassPtr_CMomentaryRotButton p c eax:p:pev
+168210 GetClassPtr_CEnvSpark p c eax:p:pev
+168260 GetClassPtr_CButtonTarget p c eax:p:pev
+168020 CButtonTarget_ObjectCaps i r ecx:p:self
+168040 CButtonTarget_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+168E50 CHostage_BloodColor i r ecx:p:self
+18B690 HUD_GetHullBounds i c s:i:hullnumber s:p:mins s:p:maxs
+18B6B0 HUD_ConnectionlessPacket i c s:p:net_from s:p:args s:p:response_buffer s:p:response_buffer_size
+18B710 CL_LoadParticleMan v c
+18B8A0 HUD_Frame v c s:d:time
+18B8F0 HUD_VoiceStatus v c s:i:entindex s:i:bTalking
+18B990 SmoothYaw f c s:f:from s:f:to
+1F9290 CParticleMan_CParticleMan p c esi:p:memory
+1BABA0 ServersThink_cl v r s:d:time
+1B8310 CVoiceStatus_Frame v r ebx:p:self s:d:time
+1A7B80 Viewport_Frame v c eax:p:self
+1B85F0 CVoiceStatus_UpdateSpeakerStatus v r ecx:p:self s:i:entindex s:i:bTalking

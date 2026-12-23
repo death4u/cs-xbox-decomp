@@ -112,8 +112,8 @@ void CBasePlayer_StudioProcessGait(CBasePlayer *self)
     if (frame < 0) self->m_flGaitframe = frame + pseqdesc->numframes;
 }
 
-/* 125550: CopyToBodyQue: every client keeps the corpse itself */
-void CopyToBodyQue(CBasePlayer *self)
+/* 125550: SendClientCorpse: every client keeps the corpse itself */
+void SendClientCorpse(CBasePlayer *self)
 {
     entvars_t *pev = self->pev;
     const char *mdl = g_engfuncs.pfnInfoKeyValue(g_engfuncs.pfnGetInfoKeyBuffer(ENT(pev)), "model");

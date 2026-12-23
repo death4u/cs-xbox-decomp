@@ -5,6 +5,8 @@ typedef struct { char mapName[32]; char landmarkName[32]; union edict_t *pentLan
 typedef struct { unsigned short duration, holdTime; short fadeFlags; unsigned char r, g, b, a; } ScreenFade;
 typedef struct { const char *name; int index; } DLL_DECALLIST;
 
+typedef struct { int preset, pitchrun, pitchstart, spinup, spindown, volrun, volstart, fadein, fadeout, lfotype, lforate, lfomodpitch, lfomodvol, cspinup, cspincount, pitch, spinupsav, spindownsav, pitchfrac, vol, fadeinsav, fadeoutsav, volfrac, lfofrac, lfomult; } dynpitchvol_t
+typedef struct { char szgroupname[16]; int count; unsigned char rgblru[32]; } SENTENCEG
 class SAVERESTOREDATA
   0x0 char *pBaseData
   0x4 char *pCurrentData
@@ -191,10 +193,10 @@ class CHalfLifeMultiplay
   0x2B0 int m_iEndIntermissionButtonHit
   0x2B4 float m_tmNextPeriodicThink
   0x2B8 unsigned char m_bGameStarted
-  0x2BC float m_x2BC
+  0x2BC float m_flMatchOverTime
 
 class CBasePlayer : CBaseMonster
-  0x198 int m_x198
+  0x198 int m_iLastTeamChangeRound
   0x1DC unsigned char m_bNotKilled
   0x1E0 int m_iTeam
   0x1E4 int m_iAccount
@@ -208,7 +210,7 @@ class CBasePlayer : CBaseMonster
   0x340 const char *m_pszHints[8]
   0x374 unsigned char m_bEscaped
   0x375 unsigned char m_bIsVIP
-  0x5E8 int m_iHostagesKilled
+  0x5E8 int m_iNumSpawns
   0x8B1 unsigned char m_bShowHints
 
 class CBotManager
@@ -306,3 +308,314 @@ class skilldata_t
 class CMapInfo : CBaseEntity
   0x94 int m_iBuyingStatus
   0x98 float m_flBombRadius
+
+class CBaseEntity
+  0x84 unsigned char m_bHasDisconnected
+
+class CBasePlayer : CBaseMonster
+  0x1A0 EHANDLE m_hObserverTarget
+  0x1F8 unsigned char m_bJustConnected
+  0x214 int m_iTeamKills
+  0x388 int m_iCurrentKickVote
+  0x390 unsigned char m_bJustKilledTeammate
+  0x398 int m_iMapVote
+  0x39C unsigned char m_bCanShoot
+  0x3A8 unsigned char m_bHeadshotKilled
+  0x5EC CBaseEntity *m_pObserverCorpse
+  0x724 int m_iDeaths
+  0x854 float m_flNextDecalTime
+  0x8AC int m_iAutoWepSwitch
+  0x8B0 unsigned char m_bVGUIMenus
+virtual CBasePlayer 74 v ResetMaxSpeed
+
+class CBasePlayerWeapon : CBasePlayerItem
+  0x14C int m_iWeaponState
+virtual CBasePlayerItem 67 i CanDeploy
+virtual CBasePlayerItem 72 i IsWeapon
+virtual CBasePlayerItem 73 i CanHolster
+virtual CBasePlayerItem 86 p GetWeaponPtr
+
+class CFuncVehicle
+  0x160 CBaseEntity *m_pDriver
+
+# map cycle (multiplay_gamerules.cpp)
+typedef struct mapcycle_item_s { struct mapcycle_item_s *next; char mapname[32]; int minplayers, maxplayers; char rulebuffer[1024]; } mapcycle_item_t;
+typedef struct { mapcycle_item_t *items, *next_item; } mapcycle_t;
+
+class CShotStats
+  0x4 CBasePlayer *m_pShooter
+  0x8 int m_iWeaponId
+# damage of the shot per client index
+  0xC int m_iDamage[18]
+virtual CShotStats 0 v OnRoundEnd
+virtual CBotManager 3 v ClientDisconnect p
+
+class CBasePlayer : CBaseMonster
+  0x18C int m_iSkin
+  0x1F4 float m_flLastTalk
+  0x1F9 unsigned char m_bContextHelp
+  0x200 CBaseEntity *m_pIntroCamera
+  0x204 float m_fIntroCamTime
+  0x218 int m_iIgnoreGlobalChat
+  0x21C unsigned char m_bHasNightVision
+  0x314 float m_flRadioTime
+  0x318 int m_iRadioMessages
+  0x394 int m_iMapVoteUnused
+  0x43C float m_fNextSuicideTime
+  0x5A8 int m_fGameHUDInitialized
+  0x5BC float m_fDeadTime
+  0x728 int m_iWeaponsLeftToBuy
+  0x850 int m_iGameStatsId
+
+class CBasePlayer : CBaseMonster
+  0x20C unsigned char m_bMissionBriefing
+  0x21D unsigned char m_bNightVisionOn
+  0x31C unsigned char m_bIgnoreRadio
+  0x38C float m_flNextVoteTime
+  0x3AC int m_iTimeCheckAllowed
+  0x72C int m_iLastAmmoSlotBought
+virtual CBasePlayerItem 83 i PrimaryAmmoIndex
+class CNetPlayer
+  0x44 int m_iUserId
+  0x48 unsigned char m_teamAndFlags
+  0x5C int m_x5C
+
+class edict_t
+  0x10 int headnode
+  0x14 int num_leafs
+  0x18 short leafnums[48]
+class CBaseEntity
+  0x2C int ammo_buckshot
+  0x34 int ammo_9mm
+  0x3C int ammo_556nato
+  0x44 int ammo_556natobox
+  0x4C int ammo_762nato
+  0x54 int ammo_45acp
+  0x5C int ammo_50ae
+  0x64 int ammo_338mag
+  0x6C int ammo_57mm
+  0x74 int ammo_357sig
+  0x78 float m_flStartThrow
+  0x7C float m_flReleaseThrow
+  0x80 int m_iSwing
+class CBasePlayer : CBaseMonster
+  0x158 float m_flNextAttack
+  0x190 int random_seed
+  0x3D1 unsigned char m_bIsDefusing
+class CBasePlayerWeapon : CBasePlayerItem
+  0xE4 int m_fInReload
+  0xE8 int m_fInSpecialReload
+  0x120 float m_flLastFire
+  0x124 int m_iShotsFired
+  0x150 float m_flNextReload
+virtual CBasePlayerItem 66 i GetItemInfo p
+virtual CBasePlayerItem 107 i UseDecrement
+
+virtual CBotManager 0 v ServerActivate
+virtual CBotManager 1 v ServerDeactivate
+virtual CBasePlayer 83 v PreThink
+virtual CBasePlayer 84 v PostThink
+
+class CCareerTask
+  0x0 void **vtbl
+  0x4 unsigned char m_bComplete
+  0x5 unsigned char m_bJustCompleted
+  0x8 const char *m_pszName
+  0xC char m_szMapName[12]
+# CEventTask: the event; CRoundTask: kills in this round
+  0x18 int m_event
+  0x18 int m_iKills
+  0x1C int m_iKillsNeeded
+  0x20 unsigned char m_bDied
+class CMapTaskInfo
+  0xC char m_szName[12]
+class CCareerTaskManager
+  0x8 CCareerTask **m_tasksBegin
+  0xC CCareerTask **m_tasksEnd
+class CSoundEnt : CBaseEntity
+  0x94 int m_iFreeSound
+  0x98 int m_iActiveSound
+  0x9C int m_cLastActiveSounds
+  0xA0 BOOL m_fShowReport
+  0xA4 CSound m_SoundPool[64]
+class CAmbientGeneric : CBaseEntity
+  0x94 float m_flAttenuation
+  0x98 dynpitchvol_t m_dpv
+  0xFC BOOL m_fActive
+  0x100 BOOL m_fLooping
+class CEnvSound : CBaseEntity
+  0x94 float m_flRadius
+  0x98 float m_flRoomtype
+class CSpeaker : CBaseEntity
+  0x94 int m_preset
+class CBasePlayer
+  0x410 edict_t *m_pentSndLast
+  0x414 float m_flSndRoomtype
+  0x418 float m_flSndRange
+class CBaseMonster : CBaseToggle
+  0x148 int m_MonsterState
+  0x14C int m_IdealMonsterState
+  0x150 int m_afConditions
+  0x154 int m_afMemory
+  0x15C EHANDLE m_hEnemy
+  0x16C float m_flFieldOfView
+  0x180 vec3_t m_vecEnemyLKP
+virtual CBaseMonster 65 i HasHumanGibs
+virtual CBaseMonster 66 i HasAlienGibs
+virtual CBaseMonster 67 v FadeMonster
+virtual CBaseMonster 68 v GibMonster
+virtual CBaseMonster 69 i GetDeathActivity
+virtual CBaseMonster 70 v BecomeDead
+virtual CBaseMonster 71 i ShouldFadeOnDeath
+virtual CBaseMonster 73 v PainSound
+class CGib : CBaseEntity
+  0x94 int m_bloodColor
+  0x98 int m_cBloodDecals
+  0x9C int m_material
+  0xA0 float m_lifeTime
+class CEnvExplosion : CBaseMonster
+  0x190 int m_iMagnitude
+  0x194 int m_spriteScale
+  0x198 string_t m_iszFireSprite
+  0x19C int m_iFireSprite
+  0x1A0 string_t m_iszSmokeSprite
+  0x1A4 int m_iSmokeSprite
+  0x1A8 int m_iExplosionFlags
+typedef struct { union CBaseEntity *pEntity; float amount; int type; } multidamage_c2_t
+# parameters of FireBullets; the function moves the start and shortens the distance as the bullet goes through walls
+typedef struct { vec3_t vecSrc, vecDirShooting; union entvars_t *pevAttacker; float flSpread, flDistance, flRangeModifier; int iPenetration, iBulletType, iDamage, shared_rand; vec3_t vecDir, vecSpread; } bulletinfo_t
+class CHalfLifeTraining : CHalfLifeMultiplay
+  0x0 void **vtbl
+  0x2C0 float FillAccountTime
+  0x2C4 float ServerRestartTime
+  0x2C8 int fInBuyArea
+  0x2CC int fVisitedBuyArea
+  0x2D0 unsigned char fVGUIMenus
+class CGrenade : CBaseMonster
+  0x1BC unsigned char m_bJustBlew
+class CBaseGrenCatch : CBaseEntity
+  0x94 int m_NeedGrenadeType
+  0x98 string_t sTriggerOnGrenade
+  0x9C string_t sDisableOnGrenade
+  0xA0 unsigned char m_fSmokeTouching
+  0xA1 unsigned char m_fFlashTouched
+class CFuncWeaponCheck : CBaseEntity
+  0x94 string_t sTriggerWithItems
+  0x98 string_t sTriggerNoItems
+  0x9C string_t sMaster
+  0xA0 string_t sItemName[32]
+  0x120 int iItemCount
+  0x124 int iAnyWeapon
+virtual CBaseAnimating 63 v HandleAnimEvent p
+typedef struct { int event; char *options; } MonsterEvent_t
+class CBotManager
+  0x4 int m_x04
+  0x8 int m_x08
+  0xC int m_x0C
+class CCSBotManager : CBotManager
+  0x4 EHANDLE m_looseBomb
+  0xC void *m_looseBombArea
+typedef struct { int m_id; union CBaseEntity *m_entity; vec3_t m_detonationPosition; float m_dieTimestamp; } ActiveGrenade
+virtual CBotManager 2 v MaintainBotQuota       # the name is a guess
+class CBaseEntity
+  0xC CBaseEntity *m_pLink
+virtual CBaseEntity 62 i FVisible p
+virtual CBaseMonster 72 i IRelationship p
+virtual CBaseMonster 80 i FInViewConeEntity p
+class CGrenade : CBaseMonster
+  0x194 CBasePlayer *m_pBombDefuser
+  0x1B8 float m_fNextDefuse
+  0x1C0 int m_iTeam
+  0x1C4 int m_iCurWave
+  0x1D0 int m_angle
+  0x1D7 unsigned char m_bDetonated
+  0x1D8 vec3_t m_vSmokeDetonate
+  0x1E4 BOOL m_fRegisteredSound
+virtual CGrenade 81 v BounceSound
+# bmodels.cpp
+class CFuncRotating : CBaseEntity
+  0x94 float m_flFanFriction
+  0x98 float m_flAttenuation
+  0x9C float m_flVolume
+  0xA0 float m_pitch
+  0xA4 int m_sounds
+class CPendulum : CBaseEntity
+  0x94 float m_accel
+  0x98 float m_distance
+  0x9C float m_time
+  0xA0 float m_damp
+  0xA4 float m_maxSpeed
+  0xA8 float m_dampSpeed
+  0xAC vec3_t m_center
+  0xB8 vec3_t m_start
+# client DLL (src/cl_dll).  CHud: gHUD at 5623D0
+class ParticleManApi
+virtual ParticleManApi 3 v SetVariables f f f f
+class CHudSpectator
+  0xF10 struct cvar_s *m_pip
+class CHud
+  0x18 float m_flMouseSensitivity
+  0x84 vec3_t m_vecAngles
+  0x2A0 CHudSpectator m_Spectator
+class extra_player_info_t
+  0x0 short frags
+  0x2 short deaths
+  0x28 short playerclass
+  0x2A short teamnumber
+  0x48 int _size
+class CHud
+  0x174 int m_iHealth                 # m_Health.m_iHealth
+class CBasePlayerWeapon : CBasePlayerItem
+  0xF4 float m_fMaxSpeed
+class CShieldGun : CBasePlayerWeapon
+  0x168 float m_fShieldSpeed
+class WEAPON
+  0x90 int iSlot
+  0x94 int iSlotPos
+  0xA0 int iId
+virtual CBasePlayerItem 68 i CanDeployClient
+virtual CBasePlayerItem 71 i DeployClient
+virtual CBasePlayerItem 79 v ItemPostFrameClient
+virtual ParticleManApi 2 v Update
+class CHudSpectator
+  0x1038 float m_zoomDelta
+  0x103C float m_moveDelta
+class CHud
+  0x18EC unsigned char m_bUseIconActive   # the icon of the thing the use button would do (Xbox)
+  0x19A0 int m_iUseAction
+class CounterStrikeViewport
+  0xA5C void *m_pScoreBoard
+  0xA60 void *m_pSpectatorPanel
+class CVoiceStatus
+  0x7C40 void *m_pHelper
+  0x7CAC unsigned char m_bInSquelchMode
+class ProfileOptions                 # controller options of the player profile
+  0x0 unsigned char invertLook
+  0x1 unsigned char sensitivity
+  0x24 unsigned char stickLayout
+  0x25 unsigned char buttonLayout
+class Panel
+virtual Panel 9 v setVisible b
+virtual Panel 10 b isVisible
+class IVoiceStatusHelper
+virtual IVoiceStatusHelper 2 v UpdateCursorState
+class Deletable
+virtual Deletable 0 p ScalarDeletingDtor i
+class CStudioModelRenderer
+virtual CStudioModelRenderer 4 p StudioGetAnim p p
+virtual CStudioModelRenderer 5 v StudioSetUpTransform i
+virtual CStudioModelRenderer 6 v StudioSetupBones
+virtual CStudioModelRenderer 7 v StudioCalcAttachments
+virtual CStudioModelRenderer 8 v StudioSaveBones
+virtual CStudioModelRenderer 9 v StudioMergeBones p
+virtual CStudioModelRenderer 11 f StudioEstimateFrame p
+virtual CStudioModelRenderer 12 v StudioFxTransform p p
+virtual CStudioModelRenderer 13 v StudioSlerpBones p p p p f
+virtual CStudioModelRenderer 18 v StudioCalcRotations p p p p f
+virtual CStudioModelRenderer 19 v StudioRenderModel
+virtual CStudioModelRenderer 23 v StudioPlayerBlend p o p
+virtual CStudioModelRenderer 24 v StudioEstimateGait p
+virtual CStudioModelRenderer 25 v StudioProcessGait p
+virtual CStudioModelRenderer 26 i _StudioDrawPlayer i p
+virtual CStudioModelRenderer 27 v CalculateYawBlend p
+virtual CStudioModelRenderer 28 v CalculatePitchBlend p

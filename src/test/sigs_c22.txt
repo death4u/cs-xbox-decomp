@@ -142,3 +142,744 @@
 12D220 CLightning_RandomArea v c eax:p:self
 12D5B0 CLightning_RandomPoint v c eax:p:self esi:v:src
 12D720 CLightning_BeamUpdateVars v c eax:p:self
+1302E0 GetClassPtr_CBubbling p c eax:p:pev
+12BB50 env_bubbles v c s:p:pev
+130330 GetClassPtr_CBeam p c eax:p:pev
+12BF70 beam v c s:p:pev
+130380 GetClassPtr_CLightning p c eax:p:pev
+12C4E0 env_lightning v c s:p:pev
+1303D0 GetClassPtr_CLaser p c eax:p:pev
+12D9D0 env_laser v c s:p:pev
+130420 GetClassPtr_CGlow p c eax:p:pev
+12E020 env_glow v c s:p:pev
+130470 GetClassPtr_CBombGlow p c eax:p:pev
+12E240 env_bombglow v c s:p:pev
+1304C0 GetClassPtr_CSprite p c eax:p:pev
+12E410 env_sprite v c s:p:pev
+130510 GetClassPtr_CGibShooter p c eax:p:pev
+12E950 gibshooter v c s:p:pev
+130560 GetClassPtr_CGib p c eax:p:pev
+1305B0 GetClassPtr_CEnvShooter p c eax:p:pev
+12EF30 env_shooter v c s:p:pev
+130600 GetClassPtr_CTestEffect p c eax:p:pev
+12F170 test_effect v c s:p:pev
+130650 GetClassPtr_CBlood p c eax:p:pev
+12F4A0 env_blood v c s:p:pev
+1306A0 GetClassPtr_CShake p c eax:p:pev
+12F860 env_shake v c s:p:pev
+1306F0 GetClassPtr_CFade p c eax:p:pev
+12F9F0 env_fade v c s:p:pev
+130740 GetClassPtr_CMessage p c eax:p:pev
+12FBA0 env_message v c s:p:pev
+130790 GetClassPtr_CEnvFunnel p c eax:p:pev
+12FE80 env_funnel v c s:p:pev
+1307E0 GetClassPtr_CEnvBeverage p c eax:p:pev
+12FF80 env_beverage v c s:p:pev
+130830 GetClassPtr_CItemSoda p c eax:p:pev
+130090 item_sodacan v c s:p:pev
+130290 GetClassPtr_CPointEntity p c eax:p:pev
+12D9E0 CLaser_Save i r ecx:p:self s:p:save
+12DA40 CLaser_Restore i r ecx:p:self s:p:restore
+12E030 CGlow_Save i r ecx:p:self s:p:save
+12E090 CGlow_Restore i r ecx:p:self s:p:restore
+12E420 CSprite_Save i r ecx:p:self s:p:save
+12E480 CSprite_Restore i r ecx:p:self s:p:restore
+12E8D0 CGibShooter_Save i r ecx:p:self s:p:save
+12E900 CGibShooter_Restore i r ecx:p:self s:p:restore
+14FFC0 SetMovedir v c eax:p:pev
+14FC80 CBaseDelay_KeyValue v r ecx:p:self s:p:pkvd
+14FBF0 CBaseDelay_Save i r ecx:p:self s:p:save
+14FC50 CBaseDelay_Restore i r ecx:p:self s:p:restore
+163940 CBreakable_MaterialSoundPrecache v c edx:i:precacheMaterial
+154B80 CGib_Spawn v r esi:p:self s:s:szGibModel
+14AFC0 UTIL_ScreenShake v c s:v:center s:f:amplitude s:f:frequency s:f:duration s:f:radius
+14B270 UTIL_ScreenFadeAll v c s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B2F0 UTIL_ScreenFade v c s:p:pEntity s:v:color s:f:fadeTime s:f:fadeHold ecx:i:alpha eax:i:flags
+14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
+14B3B0 UTIL_ShowMessageAll v c ebx:s:pString
+14B530 UTIL_BloodStream v c esi:v:origin ebx:v:direction eax:i:color s:i:amount
+14B740 UTIL_RandomBloodVector p c esi:o:result
+14B790 UTIL_BloodDecalTrace v c ecx:p:pTrace eax:i:bloodColor
+12DDF0 CLaser_TurnOff v c eax:p:self
+12DE30 CLaser_TurnOn v c esi:p:self
+12DEC0 CLaser_FireAtPoint v c ecx:p:self eax:p:tr
+12E6A0 CSprite_SpriteCreate p c eax:s:spriteName edi:v:origin s:i:animate
+12E760 CSprite_Animate v r ecx:p:self s:f:frames
+12E7F0 CSprite_TurnOn v c ecx:p:self
+12F590 CBlood_BloodPosition p c ebx:p:self eax:p:activator edi:o:result
+12DA70 CLaser_Spawn v r ecx:p:self
+12DBB0 CLaser_Precache v r ecx:p:self
+12DC10 CLaser_KeyValue v r ecx:p:self s:p:pkvd
+12DE70 CLaser_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12DF80 CLaser_StrikeThink v r ecx:p:self
+12E0C0 CGlow_Spawn v r ecx:p:self
+12E1D0 CGlow_Think v r ecx:p:self
+12E250 CBombGlow_Spawn v r ecx:p:self
+12E300 CBombGlow_Think v r ecx:p:self
+12E4B0 CSprite_Spawn v r ecx:p:self
+12E5A0 CSprite_Restart v r ecx:p:self
+12E600 CSprite_Precache v r ecx:p:self
+12E720 CSprite_AnimateThink v r ecx:p:self
+12E870 CSprite_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12E960 CGibShooter_Precache v r ecx:p:self
+12E9B0 CGibShooter_KeyValue v r ecx:p:self s:p:pkvd
+12EAA0 CGibShooter_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12EAC0 CGibShooter_Spawn v r ecx:p:self
+12EB50 CGibShooter_CreateGib p r ecx:p:self
+12EBE0 CGibShooter_ShootThink v r ecx:p:self
+12EF40 CEnvShooter_KeyValue v r ecx:p:self s:p:pkvd
+12F040 CEnvShooter_Precache v r ecx:p:self
+12F090 CEnvShooter_CreateGib p r ecx:p:self
+12F180 CTestEffect_Spawn v r ecx:p:self
+12F190 CTestEffect_Precache v r ecx:p:self
+12F1B0 CTestEffect_TestThink v r ecx:p:self
+12F470 CTestEffect_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12F4B0 CBlood_Spawn v r ecx:p:self
+12F4E0 CBlood_KeyValue v r ecx:p:self s:p:pkvd
+12F680 CBlood_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12F870 CShake_Spawn v r ecx:p:self
+12F8B0 CShake_KeyValue v r ecx:p:self s:p:pkvd
+12F9C0 CShake_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12FA00 CFade_Spawn v r ecx:p:self
+12FA30 CFade_KeyValue v r ecx:p:self s:p:pkvd
+12FAC0 CFade_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12FBB0 CMessage_Spawn v r ecx:p:self
+12FC40 CMessage_Precache v r ecx:p:self
+12FC70 CMessage_KeyValue v r ecx:p:self s:p:pkvd
+12FD30 CMessage_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12FE50 CEnvFunnel_Precache v r ecx:p:self
+12FE90 CEnvFunnel_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12FF20 CEnvFunnel_Spawn v r ecx:p:self
+12FF50 CEnvBeverage_Precache v r ecx:p:self
+12FF90 CEnvBeverage_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+130040 CEnvBeverage_Spawn v r ecx:p:self
+1300A0 CItemSoda_Spawn v r ecx:p:self
+130160 CItemSoda_CanThink v r ecx:p:self
+130200 CItemSoda_CanTouch v r ecx:p:self s:p:other
+131550 GetClassPtr_CCycler p c eax:p:pev
+130980 cycler v c s:p:pev
+1315A0 GetClassPtr_CCyclerProbe p c eax:p:pev
+130990 cycler_prdroid v c s:p:pev
+1315F0 GetClassPtr_CCyclerSprite p c eax:p:pev
+130D40 cycler_sprite v c s:p:pev
+131640 GetClassPtr_CWeaponCycler p c eax:p:pev
+130FF0 cycler_weapon v c s:p:pev
+131690 GetClassPtr_CWreckage p c eax:p:pev
+1312D0 cycler_wreckage v c s:p:pev
+131250 CWreckage_Save i r ecx:p:self s:p:save
+131280 CWreckage_Restore i r ecx:p:self s:p:restore
+1308B0 CCycler_Save i r ecx:p:self s:p:save
+1308E0 CCycler_Restore i r ecx:p:self s:p:restore
+130D50 CCyclerSprite_Save i r ecx:p:self s:p:save
+130DB0 CCyclerSprite_Restore i r ecx:p:self s:p:restore
+# h_cycler.cpp
+159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
+159B90 CBaseAnimating_ResetSequenceInfo v c edi:p:self
+159D50 CBaseAnimating_InitBoneControllers v c esi:p:self
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
+150160 CBaseToggle_Restore i r ecx:p:self s:p:restore
+1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
+1375F0 CBasePlayerItem_DefaultTouch v r ecx:p:self s:p:other
+130A10 CCycler_GenericCyclerSpawn v r edi:p:self esi:s:modelName s:f:minx s:f:miny s:f:minz s:f:maxx s:f:maxy s:f:maxz
+130AC0 CCycler_InitCycler v c ecx:p:self
+130FA0 CCyclerSprite_Animate v r ecx:p:self s:f:frames
+131150 CWeaponCycler_Holster v r ecx:p:self s:i:skiplocal
+130890 CBasePlayerWeapon_AddWeapon i r ecx:p:self
+130880 CBasePlayerItem_GetMaxSpeed f r ecx:p:self
+130930 CCycler_Spawn v r ecx:p:self
+1309A0 CCyclerProbe_Spawn v r ecx:p:self
+130BA0 CCycler_Think v r ecx:p:self
+130C40 CCycler_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+130C80 CCycler_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
+130D30 CCyclerSprite_ObjectCaps i r ecx:p:self
+130DE0 CCyclerSprite_Spawn v r ecx:p:self
+130ED0 CCyclerSprite_Think v r ecx:p:self
+130F30 CCyclerSprite_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+130F70 CCyclerSprite_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:damage s:i:bitsDamageType
+1308A0 CBasePlayerWeapon_Slot100 v r ecx:p:self
+131000 CWeaponCycler_Spawn v r ecx:p:self
+131100 CWeaponCycler_Deploy i r ecx:p:self
+131170 CWeaponCycler_PrimaryAttack v r ecx:p:self
+1311A0 CWeaponCycler_SecondaryAttack v r ecx:p:self
+1312E0 CWreckage_Spawn v r ecx:p:self
+1313A0 CWreckage_Precache v r ecx:p:self
+1313D0 CWreckage_Think v r ecx:p:self
+# animation.cpp
+067540 AngleMatrix v c ecx:v:angles eax:o:matrix
+08ACD0 StudioCalcBonePosition v c s:i:frame s:f:s eax:p:bone s:p:anim s:p:adj s:p:pos
+1316E0 LookupActivity i c edi:p:pmodel s:i:activity
+131750 LookupSequence i c esi:p:pmodel s:s:label
+131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
+1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue
+131B20 Server_GetBlendingInterface i c s:i:version s:p:ppinterface s:p:pstudio s:p:rotationmatrix s:p:bonetransform
+131B80 AngleQuaternion v c ecx:v:angles eax:o:quaternion
+131C30 QuaternionSlerp v c edi:p:p esi:p:q s:f:t ebx:o:qt
+08A840 QuaternionMatrix v c eax:p:quaternion ecx:o:matrix
+131E60 QuaternionMatrixZXY v c eax:p:quaternion ecx:o:matrix
+131F40 StudioGetAnim p c s:p:subModel ebx:p:seqdesc
+131FD0 StudioCalcBoneAdj v c s:f:dadt s:p:adj ebx:p:pcontroller1 s:p:pcontroller2 s:i:mouthopen
+1321E0 StudioCalcBoneQuaterion v c s:i:frame s:f:s s:p:bone s:p:anim s:p:adj s:p:q
+132380 StudioSlerpBones v c s:p:q1 edx:p:pos1 s:p:q2 ecx:p:pos2 s:f:s
+1324B0 StudioCalcRotations v c s:p:bones s:p:chain s:i:chainlength s:p:adj s:p:pos s:p:q s:p:anim s:f:f s:f:s
+132540 ConcatTransforms v c s:p:in1 ecx:p:in2 edx:p:out
+132680 SV_StudioSetupBones v c s:p:model s:f:frame s:i:sequence s:v:angles s:v:origin s:p:pcontroller s:p:pblending s:i:iBone s:p:ed
+# weapons.cpp
+1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
+14FDF0 CBaseDelay_SUB_UseTargets v r ecx:p:self s:p:pActivator s:i:useType s:f:value
+121C30 CBasePlayer_GetAmmoIndex i c edi:s:psz
+124240 CBasePlayer_HasPlayerItem i r s:p:self eax:p:pCheckItem
+1248D0 CBasePlayer_TabulateAmmo v c esi:p:self
+124860 CBasePlayer_SwitchWeapon i c eax:p:self edi:p:pWeapon
+156310 FireBullets v r eax:i:cShots s:p:pShooter s:p:info
+18DF70 UTIL_MakeVectors v c ecx:v:angles
+18E0F0 PLAYBACK_EVENT_FULL v c s:i:flags s:p:invoker s:i:eventindex s:f:delay ebx:v:origin edi:v:angles s:f:fparam1 s:f:fparam2 esi:i:iparam1 edx:i:iparam2 s:i:bparam1 s:i:bparam2
+18D5F0 ClientSide_DefaultReload i r esi:p:self s:i:iClipSize s:i:iAnim s:f:fDelay
+18D690 ClientSide_DefaultDeploy i r esi:p:self s:s:szViewModel s:i:iAnim s:i:skiplocal
+18F410 ClientSide_RetireWeapon i c s:p:player s:p:weapon
+14BC10 UTIL_PrecacheOther v c eax:s:szClassname
+136740 BulletInfo_BulletInfo p r esi:p:self s:f:srcx s:f:srcy s:f:srcz s:f:dirx s:f:diry s:f:dirz s:f:flSpread s:f:flDamage s:f:flBulletType
+1367F0 MaxAmmoCarry i c edx:i:iszName
+136900 AddMultiDamage v c eax:p:pevInflictor esi:p:pEntity s:f:flDamage ecx:i:bitsDamageType
+136960 EjectBrass v c eax:v:origin edi:v:velocity s:i:entindex s:v:offset s:v:offset2 s:f:rotation s:i:model s:i:soundtype ebx:v:velocity2
+136A60 AddAmmoNameToAmmoRegistry v c edi:s:szAmmoname
+136AB0 UTIL_PrecacheOtherWeapon v c eax:s:szClassname
+136B90 W_Precache v c
+137150 CBasePlayerItem_Save i r ecx:p:self s:p:save
+137220 CBasePlayerItem_SetObjectCollisionBox v r ecx:p:self
+1372B0 CBasePlayerItem_FallInit v c esi:p:self
+137370 CBasePlayerItem_FallThink v r ecx:p:self
+137410 CBasePlayerItem_Materialize v r s:p:self
+1374F0 CBasePlayerItem_AttemptToMaterialize v r ecx:p:self
+137530 CBasePlayerItem_Respawn p r ecx:p:self
+1385E0 CBasePlayerItem_Drop v r ecx:p:self
+138610 CBasePlayerItem_AttachToPlayer v r ecx:p:self s:p:player
+137720 CBasePlayerWeapon_EjectBrassLate v c esi:p:self
+137C30 CBasePlayerWeapon_KickBack v r esi:p:self s:f:up_base s:f:lateral_base s:f:up_modifier s:f:lateral_modifier s:f:up_max s:f:lateral_max s:i:direction_change
+137D40 CBasePlayerWeapon_FireRemaining v r s:p:self s:p:shotsFired s:p:shootTime eax:i:bIsGlock
+1380A0 CBasePlayerWeapon_HasSecondaryAttack b c eax:p:self
+138100 CBasePlayerWeapon_ItemPostFrame v r ecx:p:self
+138690 CBasePlayerWeapon_AddDuplicate i r ecx:p:self s:p:pOriginal
+1386B0 CBasePlayerWeapon_AddToPlayer i r ecx:p:self s:p:player
+138770 CBasePlayerWeapon_UpdateClientData i r ecx:p:self s:p:player
+138870 CBasePlayerWeapon_SendWeaponAnim v r ecx:p:self s:i:iAnim s:i:skiplocal
+138910 CBasePlayerWeapon_AddPrimaryAmmo i r s:p:self eax:i:iCount s:s:szName edx:i:iMaxClip ecx:i:iMaxCarry
+1389C0 CBasePlayerWeapon_AddSecondaryAmmo i r eax:p:self s:i:iCount s:s:szName edx:i:iMaxCarry
+138A20 CBasePlayerWeapon_IsUseable i r ecx:p:self
+138A70 CBasePlayerWeapon_DefaultDeploy i r edi:p:self eax:s:szViewModel s:s:szWeaponModel s:i:iAnim s:s:szAnimExt s:i:skiplocal
+138B90 CBasePlayerWeapon_ReloadSound v r s:p:self
+138D60 CBasePlayerWeapon_DefaultReload i r ecx:p:self eax:i:iClipSize ebx:i:iAnim s:f:fDelay
+138E00 CBasePlayerWeapon_PlayEmptySound i r ecx:p:self
+138E90 CBasePlayerWeapon_ResetEmptySound v r ecx:p:self
+138EA0 CBasePlayerWeapon_PrimaryAmmoIndex i r ecx:p:self
+138EB0 CBasePlayerWeapon_SecondaryAmmoIndex i r ecx:p:self
+138EC0 CBasePlayerWeapon_Holster v r ecx:p:self s:i:skiplocal
+1391A0 CBasePlayerWeapon_ExtractAmmo i r ecx:p:self s:p:pWeapon
+139210 CBasePlayerWeapon_ExtractClipAmmo i r ecx:p:self s:p:pWeapon
+139250 CBasePlayerWeapon_RetireWeapon v r ecx:p:self
+1371A0 CBasePlayerWeapon_Save i r ecx:p:self s:p:save
+1371D0 CBasePlayerWeapon_Restore i r ecx:p:self s:p:restore
+1339F0 GetClassPtr_C9MMAmmo p c eax:p:pev
+133310 ammo_9mm v c s:p:pev
+133A40 GetClassPtr_CBuckShotAmmo p c eax:p:pev
+133430 ammo_buckshot v c s:p:pev
+133A90 GetClassPtr_C556NatoAmmo p c eax:p:pev
+1334E0 ammo_556nato v c s:p:pev
+133AE0 GetClassPtr_C556NatoBoxAmmo p c eax:p:pev
+133590 ammo_556natobox v c s:p:pev
+133B30 GetClassPtr_C762NatoAmmo p c eax:p:pev
+133640 ammo_762nato v c s:p:pev
+133B80 GetClassPtr_C45ACPAmmo p c eax:p:pev
+1336F0 ammo_45acp v c s:p:pev
+133BD0 GetClassPtr_C50AEAmmo p c eax:p:pev
+1337A0 ammo_50ae v c s:p:pev
+133C20 GetClassPtr_C338MagnumAmmo p c eax:p:pev
+133850 ammo_338magnum v c s:p:pev
+133C70 GetClassPtr_C57MMAmmo p c eax:p:pev
+133900 ammo_57mm v c s:p:pev
+133CC0 GetClassPtr_C357SIGAmmo p c eax:p:pev
+1339E0 ammo_357sig v c s:p:pev
+1392B0 CWeaponBox_Save i r ecx:p:self s:p:save
+139310 CWeaponBox_Restore i r ecx:p:self s:p:restore
+# ammo.cpp
+133270 C9MMAmmo_AddAmmo i r ecx:p:self s:p:other
+133390 CBuckShotAmmo_AddAmmo i r ecx:p:self s:p:other
+133440 C556NatoAmmo_AddAmmo i r ecx:p:self s:p:other
+1334F0 C556NatoBoxAmmo_AddAmmo i r ecx:p:self s:p:other
+1335A0 C762NatoAmmo_AddAmmo i r ecx:p:self s:p:other
+133650 C45ACPAmmo_AddAmmo i r ecx:p:self s:p:other
+133700 C50AEAmmo_AddAmmo i r ecx:p:self s:p:other
+1337B0 C338MagnumAmmo_AddAmmo i r ecx:p:self s:p:other
+133860 C57MMAmmo_AddAmmo i r ecx:p:self s:p:other
+133940 C357SIGAmmo_AddAmmo i r ecx:p:self s:p:other
+133230 CBasePlayerAmmo_SpawnClip v r ecx:p:self
+133910 CBasePlayerAmmo_PrecacheClip v r ecx:p:self
+133320 CBuckShotAmmo_Spawn v r ecx:p:self
+133360 CBuckShotAmmo_Precache v r ecx:p:self
+# weapons.cpp: ammo base class, weaponbox, armoury_entity
+121C00 CBasePlayer_AmmoInventory i r s:p:self eax:i:iAmmoIndex
+138F30 CBasePlayerAmmo_Spawn v c ecx:p:self
+139000 CBasePlayerAmmo_Respawn p r ecx:p:self
+139080 CBasePlayerAmmo_Materialize v r ecx:p:self
+1390F0 CBasePlayerAmmo_DefaultTouch v r ecx:p:self s:p:other
+1376C0 CWeaponBox_ObjectCaps i r ecx:p:self
+1376D0 CWeaponBox_PickupDot f r ecx:p:self
+1376E0 CWeaponBox_PickupRadius f r ecx:p:self
+1376F0 CWeaponBox_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+139340 CWeaponBox_Precache v r ecx:p:self
+139360 CWeaponBox_KeyValue v r ecx:p:self s:p:pkvd
+1393D0 CWeaponBox_Spawn v r ecx:p:self
+139440 CWeaponBox_Kill v r ecx:p:self
+1394C0 CWeaponBox_Touch v r ecx:p:self s:p:other
+1394D0 CWeaponBox_PickUp p r s:p:self s:p:player s:i:bUse
+139B40 CWeaponBox_PackWeapon i c edi:p:self esi:p:pWeapon
+139C20 CWeaponBox_PackAmmo i r s:p:self esi:i:iszName edi:i:iCount
+139C70 CWeaponBox_GiveAmmo i r s:p:self s:i:iCount eax:s:szName s:i:iMax s:o:pIndex
+139D40 CWeaponBox_HasWeapon i r s:p:self eax:p:check
+139DD0 CWeaponBox_SetObjectCollisionBox v r ecx:p:self
+139E60 CArmoury_Spawn v r ecx:p:self
+13A140 CArmoury_Restart v r ecx:p:self
+13A280 CArmoury_Precache v r ecx:p:self
+13A500 CArmoury_ArmouryTouch v r ecx:p:self s:p:other
+1392A0 weaponbox v c s:p:pev
+13A8E0 GetClassPtr_CWeaponBox p c eax:p:pev
+133D20 CLight_Save i r ecx:p:self s:p:save
+133D80 CLight_Restore i r ecx:p:self s:p:restore
+1342B0 GetClassPtr_CLight p c eax:p:pev
+133D10 light v c s:p:pev
+134300 GetClassPtr_CEnvLight p c eax:p:pev
+134010 light_environment v c s:p:pev
+1343C0 CBaseDoor_Save i r ecx:p:self s:p:save
+1343F0 CBaseDoor_Restore i r ecx:p:self s:p:restore
+136020 CMomentaryDoor_Save i r ecx:p:self s:p:save
+136050 CMomentaryDoor_Restore i r ecx:p:self s:p:restore
+136650 GetClassPtr_CBaseDoor p c eax:p:pev
+134880 func_door v c s:p:pev
+1366A0 GetClassPtr_CRotDoor p c eax:p:pev
+135C00 func_door_rotating v c s:p:pev
+1366F0 GetClassPtr_CMomentaryDoor p c eax:p:pev
+136010 momentary_door v c s:p:pev
+# lights.cpp, doors.cpp
+14B4C0 UTIL_IsMasterTriggered i c eax:i:sMaster s:p:pActivator
+14FD40 FireTargets v c edi:s:targetName s:p:pActivator s:p:pCaller s:i:useType s:f:value
+150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
+150270 CBaseToggle_LinearMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+1503E0 CBaseToggle_AngularMove v r ecx:p:self s:f:destx s:f:desty s:f:destz s:f:flSpeed
+150540 CBaseToggle_AxisDir v c ecx:p:pev
+152520 SENTENCEG_PlaySequentialSz i c s:p:entity s:s:szgroupname s:f:volume s:f:attenuation ebx:i:flags edi:i:pitch s:i:ipick s:i:freset
+166930 ButtonSound s c eax:i:sound
+134350 FClassnameIs_edict i c eax:p:pent ecx:s:name
+134440 PlayLockSounds v c s:p:pev s:p:pls s:i:flocked eax:i:fbutton
+135140 CBaseDoor_DoorTouch v r ecx:p:self s:p:pOther
+135240 CBaseDoor_DoorActivate i c esi:p:self
+135330 CBaseDoor_DoorGoUp v r s:p:self
+1359D0 CBaseDoor_Blocked v r ecx:p:self s:p:pOther
+133DB0 CLight_KeyValue v r ecx:p:self s:p:pkvd
+133E60 CLight_Spawn v r ecx:p:self
+133EE0 CLight_Restart v r ecx:p:self
+133F60 CLight_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+134020 CEnvLight_KeyValue v r ecx:p:self s:p:pkvd
+1341D0 CEnvLight_Spawn v r ecx:p:self
+1343B0 CBaseDoor_ObjectCaps i r ecx:p:self
+134670 CBaseDoor_KeyValue v r ecx:p:self s:p:pkvd
+134890 CBaseDoor_Spawn v r ecx:p:self
+134AA0 CBaseDoor_Restart v r ecx:p:self
+134AE0 CBaseDoor_SetToggleState v r ecx:p:self s:i:state
+134B20 CBaseDoor_Precache v r ecx:p:self
+1351E0 CBaseDoor_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+135650 CBaseDoor_DoorHitTop v r ecx:p:self
+1357A0 CBaseDoor_DoorGoDown v r ecx:p:self
+1358C0 CBaseDoor_DoorHitBottom v r ecx:p:self
+135C10 CRotDoor_Restart v r ecx:p:self
+135D60 CRotDoor_Spawn v r ecx:p:self
+135FA0 CRotDoor_SetToggleState v r ecx:p:self s:i:state
+1360A0 CMomentaryDoor_Spawn v r ecx:p:self
+136270 CMomentaryDoor_Precache v r ecx:p:self
+136460 CMomentaryDoor_KeyValue v r ecx:p:self s:p:pkvd
+1364E0 CMomentaryDoor_Use v r ecx:p:self s:p:activator s:p:caller s:i:useType s:f:value
+12A8A0 CBotManager_dCBotManager v c eax:p:self
+12A8D0 Bot_ServerCommand v c
+3C5E0 Engine_CmdArgv s c s:i:index
+3DC80 Q_atoi i c edx:s:str
+3B970 Cbuf_AddText v c edi:s:text
+41F90 Cvar_DirectSet v c s:p:var s:s:value
+0BB6A0 UI_Localize p c ebx:s:text
+160F80 SaveGame_WriteFile i c s:p:name s:p:data s:i:size
+161570 SaveGame_ReadFile p c s:s:name
+1814C0 PtrVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
+14EF90 CCareerTask_IsForMap b r eax:s:mapName s:p:task
+14F1E0 AddTask_f v c
+14F540 SetTask_f v c
+126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
+126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last
+1260F0 ScoredItemSort_InsertionSort v c s:p:first s:p:last
+126180 ScoredItemSort_Median v c s:p:first s:p:mid s:p:last
+126260 ScoredItemSort_Median3 v c s:p:first s:p:mid s:p:last
+1263A0 ScoredItemSort_Rotate v c s:p:first s:p:mid s:p:last
+1262D0 ScoredItemSort_AdjustHeap v c s:p:first eax:i:hole edi:i:bottom s:i s:i
+126340 ScoredItemSort_PushHeap v c s:p:first eax:i:hole ebx:i:top s:i s:i
+128F00 CareerCharacterSort_SortHeap v c s:p:first s:p:last
+129220 CareerCharacterSort_MakeHeap v c s:p:first s:p:last
+128F70 CareerCharacterSort_InsertionSort v c s:p:first s:p:last
+129190 CareerCharacterSort_Median v c s:p:first s:p:mid s:p:last
+129280 CareerCharacterSort_Median3 v c s:p:first s:p:mid s:p:last
+1294F0 CareerCharacterSort_Rotate v c s:p:first s:p:mid s:p:last
+129350 CareerCharacterSort_AdjustHeap v c s:p:first eax:i:hole s:i:bottom s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+129440 CareerCharacterSort_PushHeap v c s:p:first eax:i:hole s:i:top s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i s:i
+1289B0 CareerCharacterSort_Partition p c s:o:result s:p:first s:p:last
+1287B0 CareerCharacterSort_Sort v c s:p:first s:p:last s:i:ideal
+1264D0 CareerCharacter_Less b c eax:p:a ecx:p:b
+128350 CareerCharacterVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+128610 CareerCharacterVector_Fill v c eax:p:first edx:p:last ebx:p:value
+128630 CareerCharacterVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+128930 CareerCharacterVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+129160 CareerCharacterVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+127E00 CareerMapVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+128580 CareerMapVector_Fill v c eax:p:first edx:p:last ebx:p:value
+1285A0 CareerMapVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+128880 CareerMapVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+1290A0 CareerMapVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+127CF0 CareerCharacterVector_PushBack v c esi:p:self edx:p:value
+127D50 CareerCharacterVector_Erase p r eax:p:self s:o:result s:p:pos
+129070 CareerMapVector_UninitializedCopyConst p c s:p:first s:p:last eax:p:dest
+128990 CareerMapVector_Copy p c edx:p:first ebx:p:last eax:p:dest
+127D90 CareerMapVector_Insert p r edi:p:self s:o:result s:p:pos s:p:value
+127C20 CareerMapVector_PushBack v c ecx:p:self eax:p:value
+127B60 CareerMapVector_CopyConstruct p r ecx:p:source s:p:self
+128650 CareerMapVector_Assign p r eax:p:self s:p:source
+1285C0 CareerMapSetVector_Fill v c eax:p:first edi:p:last ebx:p:value
+1285E0 CareerMapSetVector_CopyBackward p c ebx:p:first eax:p:last ecx:p:destEnd
+1288A0 CareerMapSetVector_UninitializedFillN v c s:p:dest ecx:i:count s:p:value
+1290D0 CareerMapSetVector_UninitializedCopy p c ecx:p:first s:p:last s:p:dest
+128950 CareerMapSetVector_DestroyRange v c eax:p:first ebx:p:last
+127CB0 CareerMapSetVector_Destroy v c esi:p:self
+1280B0 CareerMapSetVector_InsertN v r s:p:self s:p:pos s:i:count ecx:p:value
+126480 BufPrintf p c esi:p:buffer edi:p:remaining s:s:format s:i s:i s:i
+126530 CCareerTaskManager_CCareerTaskManager p r s:p:self
+1265A0 CCareerTaskManager_dCCareerTaskManager v c edi:p:self
+126660 CCareerTaskManager_Reset v c esi:p:self
+1266C0 CCareerTaskManager_AddTask v r eax:p:self s:p:task
+126720 CCareerTaskManager_SetTaskCompleteness v r ebx:p:self s:s:mapName s:s:taskName s:b:isComplete
+126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
+1267D0 CCareerTaskManager_PrintTasks v c edi:p:self
+126820 CCareerTaskManager_PrintMapSets v r s:p:self
+1268E0 CCareerTaskManager_SaveMaps p r s:p:self eax:p:buffer ecx:p:remaining
+126950 CCareerTaskManager_FindMap p r s:p:self s:s:name s:b:onlyUnlocked
+126B50 CCareerTaskManager_Save b r eax:p:self s:s:name
+126C60 CCareerTaskManager_FireAll v r s:p:self
+126D40 Career_ListRoster_f v c
+126DA0 Career_ListPool_f v c
+126E00 Career_ClearRoster_f v c
+126E10 Career_Reputation_f v c
+126E50 Career_Fire_f v c
+126FC0 Career_Hire_f v c
+127150 Career_ShowTasks_f v c
+127160 Career_StartMatch_f v c
+1273A0 Career_ShowMaps_f v c
+1273B0 Career_AddCharacter_f v c
+1275D0 Career_SetReputation_f v c
+127630 Career_AddMapSet_f v c
+127880 Career_DefeatMap_f v c
+1278F0 Career_SaveCareer_f v c
+127960 Career_LoadCareer_f v c
+127A10 InstallCareerTaskManager v c
+# func_break.cpp
+14B9F0 UTIL_Ricochet v c esi:v:position s:f:scale
+14AC40 UTIL_EntitiesInBox i c s:o:pList s:i:listMax s:v:mins s:v:maxs s:i:flagMask
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+155E20 CBaseEntity_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+163390 CBreakable_KeyValue v r ecx:p:self s:p:pkvd
+163560 func_breakable v c s:p:pev
+163570 CBreakable_Save i r ecx:p:self s:p:save
+1635D0 CBreakable_Restore i r ecx:p:self s:p:restore
+163600 CBreakable_CBreakable v c eax:p:self
+163650 CBreakable_Spawn v r ecx:p:self
+1637B0 CBreakable_Restart v r ecx:p:self
+1638C0 CBreakable_MaterialSoundList p c edx:i:precacheMaterial ecx:p:soundCount
+163990 CBreakable_MaterialSoundRandom v c s:p:pEdict edx:i:soundMaterial s:f:volume
+1639F0 CBreakable_Precache v r ecx:p:self
+163C40 CBreakable_DamageSound v c eax:p:self
+163DE0 CBreakable_BreakTouch v r ecx:p:self s:p:pOther
+163FC0 CBreakable_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+164070 CBreakable_TraceAttack v r ecx:p:self s:p:pevAttacker s:f:flDamage s:f:dirx s:f:diry s:f:dirz s:p:ptr s:i:bitsDamageType
+1641C0 CBreakable_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+1643B0 CBreakable_ShatterGlass v c eax:p:self
+164630 CBreakable_CreateGlass v r eax:p:self s:f:dirx s:f:diry s:f:dirz
+164B40 CBreakable_Die v r ecx:p:self
+165230 ObjectCaps_ContinuousUse i r ecx:p:self
+165240 CPushable_Save i r ecx:p:self s:p:save
+165270 CPushable_Restore i r ecx:p:self s:p:restore
+1652C0 func_pushable v c s:p:pev
+1652D0 CPushable_Spawn v r ecx:p:self
+165400 CPushable_Precache v r ecx:p:self
+165450 CPushable_KeyValue v r ecx:p:self s:p:pkvd
+165650 CPushable_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1656C0 CPushable_Touch v r ecx:p:self s:p:pOther
+165700 CPushable_Move v r eax:p:self ecx:p:pOther s:i:push
+1658F0 CPushable_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+165910 GetClassPtr_CBreakable p c eax:p:pev
+165960 GetClassPtr_CPushable p c eax:p:pev
+1659B0 CPushable_CPushable v c eax:p:self
+# buttons.cpp
+1141E0 CBaseEntity_SUB_DoNothing v r ecx:p:self
+165A00 CMultiSource_ObjectCaps i r ecx:p:self
+165A10 CBaseButton_ObjectCaps i r ecx:p:self
+165A40 CEnvGlobal_Save i r ecx:p:self s:p:save
+165AA0 CEnvGlobal_Restore i r ecx:p:self s:p:restore
+165AD0 env_global v c s:p:pev
+165AE0 CEnvGlobal_KeyValue v r ecx:p:self s:p:pkvd
+165B80 CEnvGlobal_Spawn v r ecx:p:self
+165BF0 CEnvGlobal_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+165C90 CMultiSource_Save i r ecx:p:self s:p:save
+165CF0 CMultiSource_Restore i r ecx:p:self s:p:restore
+165D20 multisource v c s:p:pev
+165D30 CMultiSource_KeyValue v r ecx:p:self s:p:pkvd
+165DF0 CMultiSource_Spawn v r ecx:p:self
+165E30 CMultiSource_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+165F30 CMultiSource_IsTriggered i r ecx:p:self s:p:pActivator
+165FA0 CMultiSource_Register v r ecx:p:self
+1660F0 CBaseButton_Save i r ecx:p:self s:p:save
+166120 CBaseButton_Restore i r ecx:p:self s:p:restore
+166170 CBaseButton_Precache v r ecx:p:self
+166410 CBaseButton_KeyValue v r ecx:p:self s:p:pkvd
+166570 CBaseButton_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+166690 func_button v c s:p:pev
+1666A0 CBaseButton_Spawn v r ecx:p:self
+166A20 DoSpark v c ecx:p:pev eax:v:location
+166BB0 CBaseButton_ButtonSpark v r ecx:p:self
+166BF0 CBaseButton_ButtonUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+166CA0 CBaseButton_ButtonResponseToTouch i c ecx:p:self
+166D00 CBaseButton_ButtonTouch v r ecx:p:self s:p:pOther
+166E10 CBaseButton_ButtonActivate v r s:p:self
+166F40 CBaseButton_TriggerAndWait v r ecx:p:self
+167010 CBaseButton_ButtonReturn v r ecx:p:self
+1670B0 CBaseButton_ButtonBackHome v r ecx:p:self
+1671F0 func_rot_button v c s:p:pev
+167200 CRotButton_Spawn v r ecx:p:self
+167410 CMomentaryRotButton_ObjectCaps i r ecx:p:self
+167430 CMomentaryRotButton_Save i r ecx:p:self s:p:save
+167460 CMomentaryRotButton_Restore i r ecx:p:self s:p:restore
+1674B0 momentary_rot_button v c s:p:pev
+1674C0 CMomentaryRotButton_Spawn v r ecx:p:self
+1676B0 CMomentaryRotButton_KeyValue v r ecx:p:self s:p:pkvd
+167730 CMomentaryRotButton_PlaySound v c eax:p:self
+167770 CMomentaryRotButton_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+1677E0 CMomentaryRotButton_UpdateAllButtons v r s:p:self s:f:value s:i:start
+167870 CMomentaryRotButton_UpdateSelf v r esi:p:self s:f:value
+1679D0 CMomentaryRotButton_UpdateTarget v r edi:p:self s:f:value
+167A40 CMomentaryRotButton_Off v r ecx:p:self
+167AC0 CMomentaryRotButton_Return v r ecx:p:self
+167B30 CMomentaryRotButton_UpdateSelfReturn v r ecx:p:self s:f:value
+167BF0 CEnvSpark_Save i r ecx:p:self s:p:save
+167C50 CEnvSpark_Restore i r ecx:p:self s:p:restore
+167C80 env_spark v c s:p:pev
+167C90 CEnvSpark_Spawn v r ecx:p:self
+167D10 CEnvSpark_Precache v r ecx:p:self
+167DA0 CEnvSpark_KeyValue v r ecx:p:self s:p:pkvd
+167E60 CEnvSpark_SparkThink v r ecx:p:self
+167EA0 CEnvSpark_SparkStart v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+167EE0 CEnvSpark_SparkStop v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+167F00 button_target v c s:p:pev
+167F10 CButtonTarget_Spawn v r ecx:p:self
+167F80 CButtonTarget_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+168080 GetClassPtr_CEnvGlobal p c eax:p:pev
+1680D0 GetClassPtr_CMultiSource p c eax:p:pev
+168120 GetClassPtr_CBaseButton p c eax:p:pev
+168170 GetClassPtr_CRotButton p c eax:p:pev
+1681C0 GetClassPtr_CMomentaryRotButton p c eax:p:pev
+168210 GetClassPtr_CEnvSpark p c eax:p:pev
+168260 GetClassPtr_CButtonTarget p c eax:p:pev
+# triggers.cpp
+14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
+14BCC0 UTIL_StripToken v c ecx:s:pKey edi:o:pDest
+16A460 func_friction v c s:p:pev
+16E340 GetClassPtr_CFrictionModifier p c eax:p:pev
+16A5F0 trigger_auto v c s:p:pev
+16E390 GetClassPtr_CAutoTrigger p c eax:p:pev
+16A7D0 trigger_relay v c s:p:pev
+16E3E0 GetClassPtr_CTriggerRelay p c eax:p:pev
+16A930 multi_manager v c s:p:pev
+16E430 GetClassPtr_CMultiManager p c eax:p:pev
+16AE70 env_render v c s:p:pev
+16E480 GetClassPtr_CRenderFxManager p c eax:p:pev
+16AF60 trigger v c s:p:pev
+16E4D0 GetClassPtr_CBaseTrigger p c eax:p:pev
+16B0F0 trigger_hurt v c s:p:pev
+16E540 GetClassPtr_CTriggerHurt p c eax:p:pev
+16B100 trigger_monsterjump v c s:p:pev
+16E5B0 GetClassPtr_CTriggerMonsterJump p c eax:p:pev
+16B250 trigger_cdaudio v c s:p:pev
+16E620 GetClassPtr_CTriggerCDAudio p c eax:p:pev
+16B3A0 target_cdaudio v c s:p:pev
+16E690 GetClassPtr_CTargetCDAudio p c eax:p:pev
+16BAE0 trigger_multiple v c s:p:pev
+16E6E0 GetClassPtr_CTriggerMultiple p c eax:p:pev
+16BB30 trigger_once v c s:p:pev
+16E750 GetClassPtr_CTriggerOnce p c eax:p:pev
+16BEF0 trigger_counter v c s:p:pev
+16E7C0 GetClassPtr_CTriggerCounter p c eax:p:pev
+16BF30 trigger_transition v c s:p:pev
+16E830 GetClassPtr_CTriggerVolume p c eax:p:pev
+16BFB0 fireanddie v c s:p:pev
+16E880 GetClassPtr_CFireAndDie p c eax:p:pev
+16C040 trigger_changelevel v c s:p:pev
+16E8D0 GetClassPtr_CChangeLevel p c eax:p:pev
+16C9B0 func_ladder v c s:p:pev
+16E940 GetClassPtr_CLadder p c eax:p:pev
+16CAA0 trigger_push v c s:p:pev
+16E9B0 GetClassPtr_CTriggerPush p c eax:p:pev
+16CE60 trigger_teleport v c s:p:pev
+16EA20 GetClassPtr_CTriggerTeleport p c eax:p:pev
+16CEA0 func_buyzone v c s:p:pev
+16EA90 GetClassPtr_CBuyZone p c eax:p:pev
+16CF40 func_bomb_target v c s:p:pev
+16EB00 GetClassPtr_CBombTarget p c eax:p:pev
+16CFC0 func_hostage_rescue v c s:p:pev
+16EB70 GetClassPtr_CHostageRescue p c eax:p:pev
+16D040 func_escapezone v c s:p:pev
+16EBE0 GetClassPtr_CEscapeZone p c eax:p:pev
+16D1D0 func_vip_safetyzone v c s:p:pev
+16EC50 GetClassPtr_CVIP_SafetyZone p c eax:p:pev
+16D290 trigger_autosave v c s:p:pev
+16ECC0 GetClassPtr_CTriggerSave p c eax:p:pev
+16D340 trigger_endsection v c s:p:pev
+16ED30 GetClassPtr_CTriggerEndSection p c eax:p:pev
+16D4C0 trigger_gravity v c s:p:pev
+16EDA0 GetClassPtr_CTriggerGravity p c eax:p:pev
+16D520 trigger_changetarget v c s:p:pev
+16EE10 GetClassPtr_CTriggerChangeTarget p c eax:p:pev
+16D670 trigger_camera v c s:p:pev
+16EE60 GetClassPtr_CTriggerCamera p c eax:p:pev
+16E150 env_rain v c s:p:pev
+16EEB0 GetClassPtr_CWeather p c eax:p:pev
+16E160 env_randomweather v c s:p:pev
+16EF20 GetClassPtr_CRandomWeather p c eax:p:pev
+16CE90 info_target v c s:p:pev
+16A470 CFrictionModifier_Save i r ecx:p:self s:p:save
+16A4D0 CFrictionModifier_Restore i r ecx:p:self s:p:restore
+16A600 CAutoTrigger_Save i r ecx:p:self s:p:save
+16A630 CAutoTrigger_Restore i r ecx:p:self s:p:restore
+16A7E0 CTriggerRelay_Save i r ecx:p:self s:p:save
+16A810 CTriggerRelay_Restore i r ecx:p:self s:p:restore
+16A940 CMultiManager_Save i r ecx:p:self s:p:save
+16A970 CMultiManager_Restore i r ecx:p:self s:p:restore
+16C050 CChangeLevel_Save i r ecx:p:self s:p:save
+16C080 CChangeLevel_Restore i r ecx:p:self s:p:restore
+16D530 CTriggerChangeTarget_Save i r ecx:p:self s:p:save
+16D560 CTriggerChangeTarget_Restore i r ecx:p:self s:p:restore
+16D680 CTriggerCamera_Save i r ecx:p:self s:p:save
+16D6B0 CTriggerCamera_Restore i r ecx:p:self s:p:restore
+16A500 CFrictionModifier_Spawn v r ecx:p:self
+16A560 CFrictionModifier_ChangeFriction v r ecx:p:self s:p:pOther
+16A590 CFrictionModifier_KeyValue v r ecx:p:self s:p:pkvd
+16A680 CAutoTrigger_KeyValue v r ecx:p:self s:p:pkvd
+16A740 CAutoTrigger_Precache v r ecx:p:self
+16A760 CAutoTrigger_Think v r ecx:p:self
+16A860 CTriggerRelay_KeyValue v r ecx:p:self s:p:pkvd
+16A8E0 CTriggerRelay_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16A9C0 CMultiManager_KeyValue v r ecx:p:self s:p:pkvd
+16AA80 CMultiManager_Spawn v r ecx:p:self
+16AB00 CMultiManager_Restart v r ecx:p:self
+16ABD0 CMultiManager_HasTarget i r ecx:p:self s:i:targetname
+16AC60 CMultiManager_ManagerThink v r ecx:p:self
+16AD70 CMultiManager_Clone p c ebx:p:self
+16ADE0 CMultiManager_ManagerUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16AE80 CRenderFxManager_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16AF70 CBaseTrigger_InitTrigger v c eax:p:trigger
+16B030 CBaseTrigger_KeyValue v r ecx:p:self s:p:pkvd
+16B110 CTriggerMonsterJump_Spawn v r ecx:p:self
+16B180 CTriggerMonsterJump_Think v r ecx:p:self
+16B1C0 CTriggerMonsterJump_Touch v r ecx:p:self s:p:pOther
+16B300 PlayCDTrack v c esi:i:iTrack
+16B260 CTriggerCDAudio_Touch v r ecx:p:self s:p:pOther
+16B2B0 CTriggerCDAudio_Spawn v r ecx:p:self
+16B2C0 CTriggerCDAudio_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B3B0 CTargetCDAudio_KeyValue v r ecx:p:self s:p:pkvd
+16B400 CTargetCDAudio_Spawn v r ecx:p:self
+16B510 CTargetCDAudio_Play v c edi:p:self
+16B450 CTargetCDAudio_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B490 CTargetCDAudio_Think v r ecx:p:self
+16B550 CTriggerHurt_Spawn v r ecx:p:self
+16B5F0 CTriggerHurt_RadiationThink v r ecx:p:self
+16B8A0 CBaseTrigger_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B900 CBaseTrigger_HurtTouch v r ecx:p:self s:p:pOther
+16BAF0 CTriggerMultiple_Spawn v r ecx:p:self
+16BB40 CTriggerOnce_Spawn v r ecx:p:self
+16BB60 CBaseTrigger_MultiTouch v r ecx:p:self s:p:pOther
+16BBC0 CBaseTrigger_ActivateMultiTrigger v r s:p:self s:p:pActivator
+16BD70 CBaseTrigger_MultiWaitOver v r ecx:p:self
+16BD80 CBaseTrigger_CounterUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16BF00 CTriggerCounter_Spawn v r ecx:p:self
+16BF40 CTriggerVolume_Spawn v r ecx:p:self
+16BFA0 CFireAndDie_ObjectCaps i r ecx:p:self
+16BFC0 CFireAndDie_Spawn v r ecx:p:self
+16BFE0 CFireAndDie_Precache v r ecx:p:self
+16C000 CFireAndDie_Think v r ecx:p:self
+16C0D0 CChangeLevel_KeyValue v r ecx:p:self s:p:pkvd
+16C230 CChangeLevel_Spawn v r ecx:p:self
+16C2C0 CChangeLevel_FindLandmark p c s:s:pLandmarkName
+16C340 CChangeLevel_UseChangeLevel v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16C350 CChangeLevel_ChangeLevelNow v r ecx:p:self s:p:pActivator
+16C520 CChangeLevel_TouchChangeLevel v r ecx:p:self s:p:pOther
+16C560 CChangeLevel_AddTransitionToList i c s:p:pLevelList s:i:listCount s:s:pMapName s:s:pLandmarkName s:p:pentLandmark
+16C650 CChangeLevel_InTransitionVolume i c s:p:pEntity s:s:pVolumeName
+16C9C0 CLadder_KeyValue v r ecx:p:self s:p:pkvd
+16C9D0 CLadder_Precache v r ecx:p:self
+16CA40 CLadder_Spawn v r ecx:p:self
+16CAB0 CTriggerPush_Spawn v r ecx:p:self
+16CB60 CTriggerPush_Touch v r ecx:p:self s:p:pOther
+16CCC0 CBaseTrigger_TeleportTouch v r ecx:p:self s:p:pOther
+16CE70 CTriggerTeleport_Spawn v r ecx:p:self
+16CEB0 CBuyZone_Spawn v r ecx:p:self
+16CF00 CBuyZone_BuyTouch v r ecx:p:self s:p:pOther
+16CF50 CBombTarget_Spawn v r ecx:p:self
+16CF70 CBombTarget_BombTargetTouch v r ecx:p:self s:p:pOther
+16CFB0 CBombTarget_BombTargetUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16CFD0 CHostageRescue_Spawn v r ecx:p:self
+16CFF0 CHostageRescue_HostageRescueTouch v r ecx:p:self s:p:pOther
+16D050 CEscapeZone_Spawn v r ecx:p:self
+16D070 CEscapeZone_EscapeTouch v r ecx:p:self s:p:p
+16D1E0 CVIP_SafetyZone_Spawn v r ecx:p:self
+16D200 CVIP_SafetyZone_VIP_SafetyTouch v r ecx:p:self s:p:pEscapee
+16D2A0 CTriggerSave_Spawn v r ecx:p:self
+16D2E0 CTriggerSave_SaveTouch v r ecx:p:self s:p:pOther
+16D350 CTriggerEndSection_EndSectionUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16D3C0 CTriggerEndSection_Spawn v r ecx:p:self
+16D410 CTriggerEndSection_EndSectionTouch v r ecx:p:self s:p:pOther
+16D470 CTriggerEndSection_KeyValue v r ecx:p:self s:p:pkvd
+16D4D0 CTriggerGravity_Spawn v r ecx:p:self
+16D4F0 CTriggerGravity_GravityTouch v r ecx:p:self s:p:pOther
+16D5B0 CTriggerChangeTarget_KeyValue v r ecx:p:self s:p:pkvd
+16D600 CTriggerChangeTarget_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16D700 CTriggerCamera_Spawn v r ecx:p:self
+16D780 CTriggerCamera_KeyValue v r ecx:p:self s:p:pkvd
+16D860 CTriggerCamera_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16DBB0 CTriggerCamera_FollowTarget v r ecx:p:self
+16DF00 CTriggerCamera_Move v c eax:p:self
+16E170 CRandomWeather_Spawn v r ecx:p:self
+16E1E0 CRandomWeather_ChangeThink v r ecx:p:self
+# spectator.cpp, hostage.cpp
+16EF70 CBaseSpectator_SpectatorImpulseCommand v c ebx:p:self
+16F100 hostage_entity v c s:p:pev
+16F110 CHostage_Spawn v r ecx:p:self
+16F510 CHostage_Precache v r ecx:p:self
+16F600 CHostage_SetActivity v c esi:p:self ebx:i:act
+16F670 CHostage_IdleThink v r ecx:p:self
+16FC00 CHostage_Remove v r ecx:p:self
+16FEC0 CHostage_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+170130 CHostage_GetModifiedDamage f r eax:i:nHitGroup s:f:flDamage
+1701A0 CHostage_PlayPainSound v c eax:p:self
+1702E0 CHostage_SetFlinchActivity v c eax:p:self
+1703D0 CHostage_SetDeathActivity v c eax:p:self
+1704A0 CHostage_AnnounceDeath v r s:p:self esi:p:pAttacker
+170630 CHostage_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+170830 CHostage_PlayFollowRescueSound v c eax:p:self
+170930 CHostage_GiveCTTouchBonus v c eax:p:self ecx:p:pPlayer
+1709A0 CHostage_ObjectCaps i r ecx:p:self
+1709B0 CHostage_Touch v r ecx:p:self s:p:pOther
+170B10 CHostage_DoFollow v c eax:p:self
+170E30 CHostage_PointAt v c esi:p:self ecx:v:vecLoc
+170E90 CHostage_MoveToward v c ecx:p:self eax:v:vecLoc
+1712E0 CHostage_SendHostagePositionMsg v c edi:p:self
+171420 CHostage_SendHostageEventMsg v c edi:p:self
+171530 CHostage_Wiggle v c eax:p:self

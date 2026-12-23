@@ -14,3 +14,6 @@ float CBaseToggle_GetDelay(CBaseToggle *self) { return self->m_flWait; }
 
 /* 1169D0: CBasePlayer_IsSneaking */
 int CBasePlayer_IsSneaking(CBasePlayer *self) { return self->m_tSneaking <= gpGlobals->time; }
+
+/* CBaseEntity_SUB_DoNothing: an empty function, folded with others at 1141E0 */
+void CBaseEntity_SUB_DoNothing(void *self) { }

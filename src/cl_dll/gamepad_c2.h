@@ -1,0 +1,13 @@
+#ifndef GAMEPAD_C2_H
+#define GAMEPAD_C2_H
+/* gamepad_c2.h - the state of the four controllers: XBGAMEPAD of the XDK samples with additions of the game; only the fields used so far */
+typedef struct {
+    unsigned short wButtons;
+    char m_x2[0x12];
+    float fX1, fY1, fX2, fY2;          /* the thumb sticks, -1..1 */
+    char m_x24[0xE0 - 0x24];
+} gamepad_t;
+_Static_assert(sizeof(gamepad_t) == 0xE0, "gamepad_t");
+GLOBAL(gamepad_t, g_Gamepads[4]);            /* 384F78 */
+GLOBAL(int, g_iActiveGamepad);               /* 3852F8 */
+#endif

@@ -115,17 +115,15 @@ class entvars_t
   0x24C int iuser3
   0x250 int iuser4
   0x254 float fuser1
-  0x258 float fuser2
-  0x25C float fuser3
-  0x260 float fuser4
-  0x264 vec3_t vuser1
-  0x270 vec3_t vuser2
-  0x27C vec3_t vuser3
-  0x288 vec3_t vuser4
-  0x294 edict_t *euser1
-  0x298 edict_t *euser2
-  0x29C edict_t *euser3
-  0x2A0 edict_t *euser4
+# no fuser2-4: the Xbox structure ends at 0x298 (sizeof edict_t 0x318; AddToFullPack, CreateBaseline and UpdateClientData copy these)
+  0x258 vec3_t vuser1
+  0x264 vec3_t vuser2
+  0x270 vec3_t vuser3
+  0x27C vec3_t vuser4
+  0x288 edict_t *euser1
+  0x28C edict_t *euser2
+  0x290 edict_t *euser3
+  0x294 edict_t *euser4
 
 class edict_t
   0x7C void *pvPrivateData
@@ -251,7 +249,7 @@ class CBasePlayer : CBaseMonster
   0x1FC int m_iJoiningState
 
 class CBasePlayerItem : CBaseAnimating
-  0xB0 void *m_pPlayer
+  0xB0 CBasePlayer *m_pPlayer
   0xB4 void *m_pNext
   0xB8 int m_iId
 
@@ -285,7 +283,7 @@ class CGrenade : CBaseMonster
   0x1CC int m_SGSmoke
   0x1BC unsigned char m_bJustBlew
   0x1D6 unsigned char m_bLightSmoke
-  0x1D4 int m_usEvent
+  0x1D4 unsigned short m_usEvent
 
 class CHalfLifeMultiplay
   0x0 void **vtbl
@@ -347,3 +345,6 @@ virtual CBaseEntity 57 p EyePosition o
 virtual CBaseEntity 58 p EarPosition o
 virtual CBaseEntity 59 p BodyTarget o v
 virtual CBaseEntity 60 i Illumination
+# random_seed is at 0x190 (every weapon reads it there)
+class CBasePlayer : CBaseMonster
+  0x190 int random_seed

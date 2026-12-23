@@ -122,7 +122,7 @@
 11C6F0 CBasePlayer_StartDeathCam v c edx:p:self
 11C780 CBasePlayer_StartObserver v r eax:p:self s:f:posX s:f:posY s:f:posZ s:f:viewX s:f:viewY s:f:viewZ
 1202A0 CBasePlayer_HasWeapons i c ecx:p:self
-125550 CopyToBodyQue v c esi:p:self
+125550 SendClientCorpse v c esi:p:self
 13AC10 respawn v c esi:p:pevDead s:i:fCopyCorpse
 13B420 CheckStartMoney v c
 159A00 CBaseAnimating_StudioFrameAdvance f r esi:p:self s:f:flInterval
@@ -183,7 +183,7 @@
 14B810 UTIL_DecalTrace v c edi:p:trace eax:i:decalNumber
 14B910 UTIL_PlayerDecalTrace v c edx:p:trace s:i:playernum ecx:i:decalNumber eax:i:bIsCustom
 14FBA0 CBaseEntity_SUB_Remove v r ecx:p:self
-150110 CBaseMonster_Save i r ecx:p:self s:p:save
+150110 CBaseToggle_Save i r ecx:p:self s:p:save
 1599B0 CBaseAnimating_Restore i r ecx:p:self s:p:restore
 1508F0 CSoundEnt_InsertSound v c s:i:iType esi:v:origin s:i:iVolume s:f:duration
 18DED0 ClientSide_SelectLastItem v c esi:p:player
@@ -251,3 +251,676 @@
 124F90 CInfoIntermission_Think v c ecx:p:self
 150190 CBaseToggle_KeyValue v r ecx:p:self s:p:pkvd
 131750 LookupSequence i c esi:p:pmodel s:s:label
+115AE0 CUtlSymbol_Initialize v c
+115B70 CUtlSymbol_Construct p r esi:p:self s:s:pStr
+115BA0 CUtlSymbolTable_SymLess b c s:p:a s:p:b
+115C20 CUtlSymbolTable_SymLessi b c s:p:a s:p:b
+115C70 CUtlSymbolTable_Construct p r esi:p:self eax:i:initSize ecx:b:caseInsensitive s:i:growSize
+115CE0 CUtlSymbolTable_Destruct v c edi:p:self
+115D10 CUtlSymbolTable_AddString p r ebx:p:self s:p:result eax:s:string
+115DC0 SymbolTree_Find h r edi:p:self s:p:search
+115E40 SymbolTree_InsertNode h c edi:p:self eax:p:insert
+115EC0 SymbolTree_Links p r s:p:self eax:h:i
+115F20 SymbolTree_InsertAt h r eax:p:self ebx:h:parent s:b:leftchild
+115FC0 SymbolTree_NewNode h c esi:p:self
+116050 SymbolTree_InsertRebalance v r eax:p:self s:h:elem
+116210 SymbolTree_RotateLeft v c esi:p:self edi:h:elem
+1162F0 SymbolTree_RotateRight v c esi:p:self ebx:h:elem
+113460 StringPool_InsertMultiple i c ecx:p:self eax:i:num
+113A40 StringPool_GrowVector v c esi:p:self edi:i:num
+1139F0 CUtlVector_PurgeBytes v c esi:p:self
+114110 CPackFileEntry_Construct v c eax:p:self
+113AB0 PackFileTree_Links p r s:p:self eax:i:i
+113D30 PackFileTree_NewNode i c esi:p:self
+113F70 PackFileTree_RotateLeft v c esi:p:self edi:i:elem
+114040 PackFileTree_RotateRight v c esi:p:self ebx:i:elem
+113DC0 PackFileTree_InsertRebalance v r eax:p:self s:i:elem
+113B00 PackFileTree_InsertAt i r ecx:p:self eax:i:parent s:b:leftchild
+113820 PackFileTree_InsertNode i c edi:p:self ebx:p:insert
+1134D0 PackFileTree_Find i r edi:p:self s:p:entry
+113890 CPackFileEntry_CopyConstruct v c eax:p:self ecx:p:from
+1134A0 PackFileTree_Insert i c ecx:p:self eax:p:entry
+114880 CPackFileEntry_Less b c s:p:a s:p:b
+1139B0 CUtlMemory_PurgeFn v c esi:p:self
+113290 COpenedFile_CopyConstruct v c edi:p:self esi:p:from
+1132E0 COpenedFile_SetName v c edi:p:self esi:s:name
+113BE0 COpenedFile_CopyConstructAt v c eax:p:self esi:p:from
+113B70 OpenedFileVector_GrowVector v c esi:p:self edi:i:num
+113570 OpenedFileVector_AddToTail i r eax:p:self s:p:file
+1135C0 OpenedFileVector_FindAndRemove v r edi:p:self s:p:file
+1138B0 OpenedFileVector_Destruct v c esi:p:self
+113630 FileVector_Find i r ecx:p:self s:p:file
+113660 FileVector_FindAndRemove v c esi:p:self ecx:p:file
+113320 CSearchPath_Construct p r s:p:self
+113CF0 CSearchPath_ConstructAt v c s:p:self
+1133D0 CSearchPath_Destruct v r s:p:self
+113C80 SearchPathVector_GrowVector v c esi:p:self edi:i:num
+113780 SearchPathVector_AddToTail i c eax:p:self
+1137D0 SearchPathVector_RemoveAll v c edi:p:self
+113720 SearchPathVector_Destruct v r s:p:self
+113C60 FindData_Construct v c eax:p:self
+1139E0 FindData_Destruct v c eax:p:self
+113BF0 FindDataVector_GrowVector v c esi:p:self edi:i:num
+113900 FindDataVector_InsertBefore i c eax:p:self ebx:i:elem
+1136E0 FindDataVector_FastRemove v c ebx:p:self eax:i:elem
+113960 FindDataVector_Destruct v c edi:p:self
+115AC0 CCacheEntry_Construct v c eax:p:self
+114D60 CCacheEntry_Destruct v c eax:p:self
+115610 CacheTree_Links p r s:p:self eax:i:i
+115860 CacheTree_NewNode i c esi:p:self
+115660 CacheTree_RotateLeft v c esi:p:self edi:i:elem
+115720 CacheTree_RotateRight v c esi:p:self ebx:i:elem
+115920 CacheTree_InsertRebalance v r eax:p:self s:i:elem
+1157F0 CacheTree_InsertAt i r eax:p:self ebx:i:parent s:b:leftchild
+115480 CacheTree_InsertNode i c edi:p:self eax:p:entry
+114EA0 CacheTree_Find i r edi:p:self s:p:entry
+1151B0 CacheTree_RemoveRebalance v r eax:p:self s:i:elem
+114F10 CacheTree_RemoveAt v c esi:p:self ebx:i:elem
+115140 CacheTree_RemoveAll v c edi:p:self
+114E70 CacheTree_Purge v c esi:p:self
+1154F0 CUtlLinkedList_AllocInternal i r esi:p:self s:b:multilist
+1155A0 CUtlLinkedList_Unlink v c ecx:p:self edx:i:elem
+114DA0 CUtlLinkedList_AddToHead i r eax:p:self s:p:src
+114E20 CUtlLinkedList_RemoveAll v c edx:p:self
+114D70 CUtlLinkedList_Destruct v c esi:p:self
+114440 CFileCache_Construct p r s:p:self
+1145C0 CFileCache_Destruct v r s:p:self
+114590 CFileCache_DeletingDestructor p r ecx:p:self s:i:flags
+114680 CFileCache_FindEntry i r s:p:self s:s:fullPath
+1147E0 CFileCache_Seek v r ecx:p:self eax:i:entry edx:i:pos s:i:whence
+114820 CFileCache_Read i r edx:p:self ecx:i:entry s:p:output eax:i:size
+1148A0 CFileCache_LoadFile v r ecx:p:self s:s:name
+1149B0 CFileCache_LoadPreloadList v r ecx:p:self s:s:listName
+114AD0 CFileCache_RemoveUsed v c ecx:p:self
+114B40 CFileCache_RemoveAll v c ecx:p:self
+114BD0 CFileCache_Pause v c ecx:p:self
+114BE0 CFileCache_Resume v c ecx:p:self
+114BF0 CFileCache_Enable v r ecx:p:self s:b:enable
+114C10 CFileCache_IsLoaded b r ecx:p:self s:s:name s:b:relative
+114D30 CFileCache_ReleaseFile v r ecx:p:self s:p:file
+2009BD CreateEvent_xb p r s:p:security s:i:manualReset s:i:initialState s:p:name
+200A1E SetEvent_xb i r s:p:event
+1FF2F2 CloseHandle_xb i r s:p:handle
+200D7F CreateThread_xb p r s:p:security s:i:stackSize s:p:start s:p:parameter s:i:flags s:p:threadId
+110030 LogCacheTree v c ecx:s:fullPath s:s:name
+110280 FileSystem_SetLanguageFile v c ebx:s:name
+110420 CBaseFileSystem_Construct p c eax:p:self
+110480 CBaseFileSystem_DeletingDestructor p r ecx:p:self s:i:flags
+1104B0 CBaseFileSystem_Destruct v r s:p:self
+110580 CBaseFileSystem_CreateDirHierarchy v r ecx:p:self s:s:relativePath s:s:pathID
+1106B0 CBaseFileSystem_PrintOpenedFiles v c ecx:p:self
+1106C0 CBaseFileSystem_GetCurrentDirectory b r ecx:p:self s:p:pDirectory s:i:maxlen
+110730 CBaseFileSystem_AddSearchPath v r ecx:p:self s:s:pPath s:s:pathID
+110840 CBaseFileSystem_RemoveSearchPath b r ecx:p:self s:s:pPath
+110900 CBaseFileSystem_GetWritePath p c ecx:p:self eax:s:pathID
+110960 CBaseFileSystem_IsDirectory b r ecx:p:self s:s:pFileName
+110AD0 CBaseFileSystem_FindFile p r eax:p:path s:p:self s:s:pFileName s:s:pOptions
+110DD0 CBaseFileSystem_FileExists b r ecx:p:self s:s:pFileName
+110E50 CBaseFileSystem_SizeByName i r ecx:p:self s:s:pFileName
+110F00 CBaseFileSystem_Open p r ecx:p:self s:s:pFileName s:s:pOptions s:s:pathID
+1113A0 CBaseFileSystem_Close v r ecx:p:self s:p:file
+111470 CBaseFileSystem_Seek v r ecx:p:self s:p:file s:i:pos s:i:whence
+1115E0 CBaseFileSystem_Tell i r ecx:p:self s:p:file
+111680 CBaseFileSystem_Size i r ecx:p:self s:p:file
+1116F0 CBaseFileSystem_EndOfFile b r ecx:p:self s:p:file
+1117D0 CBaseFileSystem_Read i r ecx:p:self s:p:pOutput s:i:size s:p:file
+1118B0 CBaseFileSystem_Write i r ecx:p:self s:p:pInput s:i:size s:p:file
+111910 CBaseFileSystem_FPrintf i c s:p:self s:p:file s:s:pFormat s:i s:i
+111970 CBaseFileSystem_GetReadBuffer p r ecx:p:self s:p:file s:p:outBufferSize s:b:failIfNotInCache
+1119E0 CBaseFileSystem_IsOk b r ecx:p:self s:p:file
+111A50 CBaseFileSystem_Flush v r ecx:p:self s:p:file
+111AB0 CBaseFileSystem_ReadLine p r ecx:p:self s:p:pOutput s:i:maxChars s:p:file
+111B00 CBaseFileSystem_RemoveFile v r ecx:p:self s:s:pRelativePath s:s:pathID
+111C10 CBaseFileSystem_GetLocalPath p r ecx:p:self s:s:pFileName s:p:pLocalPath s:i:localPathBufferSize
+111EE0 CBaseFileSystem_Trace_FOpen p c ebx:p:self edx:s:filename ecx:s:options
+111F90 CBaseFileSystem_Trace_FClose v r s:p:self s:p:fp
+112090 CBaseFileSystem_PrintOpenedFilesFn v c eax:p:self
+1120E0 CBaseFileSystem_Prepare b r ecx:p:self s:p:packfile s:i:offsetOfPack
+1122E0 CBaseFileSystem_AddPackFiles v r s:p:self s:s:pPath
+112600 IsWildcardMatch i c eax:s:name s:s:wildcard
+1126F0 CBaseFileSystem_SearchPakFile p r ebx:p:self ecx:i:pathIndex eax:b:first s:s:pattern
+1127A0 CBaseFileSystem_FindFirst p r ecx:p:self s:s:pWildCard s:p:pHandle
+112A40 CBaseFileSystem_FindNextFileHelper b r s:p:self s:p:find
+112CB0 CBaseFileSystem_FindNext p r ecx:p:self s:i:handle
+112CF0 CBaseFileSystem_FindIsDirectory b r ecx:p:self s:i:handle
+112D10 CBaseFileSystem_FindClose v r ecx:p:self s:i:handle
+112D90 InitBreakSets v c
+112E00 CBaseFileSystem_ParseFile p r ecx:p:self s:p:data s:p:pToken s:p:pWasQuoted
+112EF0 CBaseFileSystem_GetFileTime i r ecx:p:self s:s:pFileName
+112F50 CBaseFileSystem_FileTimeToString v r ecx:p:self s:p:pString s:i:maxCharsIncludingTerminator s:i:fileTime
+112F80 CBaseFileSystem_SetWarningFunc v r ecx:p:self s:p:pfnWarning
+112F90 CBaseFileSystem_SetWarningLevel v r ecx:p:self s:i:level
+112FA0 CBaseFileSystem_Warning v c esi:p:self s:i:level s:s:fmt s:i s:i s:i
+113020 CBaseFileSystem_FullPathToRelativePath b r ecx:p:self s:s:pFullpath s:p:pRelative
+113200 CBaseFileSystem_RemoveAllSearchPaths v c ecx:p:self
+113240 AppendSlash v c ecx:p:path
+114120 CFileSystem_Stdio_Construct p c eax:p:self
+114130 CFileSystem_Stdio_DeletingDestructor p r ecx:p:self s:i:flags
+114160 CFileSystem_Stdio_Destruct v r s:p:self
+1141E0 CFileSystem_Stdio_Mount v c ecx:p:self
+1141F0 CFileSystem_Stdio_FS_fopen p r ecx:p:self s:s:filename s:s:options
+114210 CFileSystem_Stdio_FS_fclose v r ecx:p:self s:p:fp
+114220 CFileSystem_Stdio_FS_fseek v r ecx:p:self s:p:fp s:i:pos s:i:seekType
+114240 CFileSystem_Stdio_FS_ftell i r ecx:p:self s:p:fp
+114250 CFileSystem_Stdio_FS_feof i r ecx:p:self s:p:fp
+114260 CFileSystem_Stdio_FS_fread i r ecx:p:self s:p:dest s:i:size s:i:count s:p:fp
+114280 CFileSystem_Stdio_FS_fwrite i r ecx:p:self s:p:src s:i:size s:i:count s:p:fp
+1142A0 CFileSystem_Stdio_FS_vfprintf i r ecx:p:self s:p:fp s:s:fmt s:p:list
+1142C0 CFileSystem_Stdio_FS_ferror i r ecx:p:self s:p:fp
+1142D0 CFileSystem_Stdio_FS_fflush i r ecx:p:self s:p:fp
+1142E0 CFileSystem_Stdio_FS_fgets p r ecx:p:self s:p:dest s:i:destSize s:p:fp
+114300 CFileSystem_Stdio_FS_stat i r ecx:p:self s:s:path s:p:buf
+114320 CFileSystem_Stdio_FS_FindFirstFile i r ecx:p:self s:s:findname s:p:dat
+114330 CFileSystem_Stdio_FS_FindNextFile b r ecx:p:self s:i:handle s:p:dat
+114350 CFileSystem_Stdio_FS_FindClose b r ecx:p:self s:i:handle
+114370 CFileSystem_Stdio_IsFileCacheEnabled b r ecx:p:self
+114380 CFileSystem_Stdio_IsFileImmediatelyAvailable b r ecx:p:self s:s:pFileName
+114390 CFileSystem_Stdio_HintResourceNeed i r ecx:p:self s:s:hintlist s:i:forgetEverything
+1143A0 CFileSystem_Stdio_ReleaseReadBuffer v r ecx:p:self s:p:file s:p:readBuffer
+1143B0 CFileSystem_Stdio_SetVBuf i r ecx:p:self s:p:stream s:p:buffer s:i:mode s:i:size
+1143F0 CFileSystem_Stdio_GetInterfaceVersion v r ecx:p:self s:p:p s:i:maxlen
+114410 GetFileSystem_Stdio p c
+114430 GetFileCache p c
+0B1290 PointerVector_GrowVector v c esi:p:self edi:i:num
+0C9F50 stristr_ p c eax:s:string ebx:s:find
+03F430 COM_FixSlashes v c eax:p:path
+10FFD0 LogCacheTree_Begin v c eax:s:name
+1FC4F0 CLangArchive_FileExists b r edi:p:self s:s:name
+1FC5D0 CLangArchive_FindFile i r edi:p:self s:s:name
+1FC6B0 CLangArchive_OpenFile b r edi:p:self s:s:name
+1FC970 CLangArchive_Read i r esi:p:self s:p:output s:i:size
+1FCAB0 CLangArchive_Seek i r ecx:p:self s:i:position
+1FCC40 CLangFile_Close v c eax:p:self
+1FC020 CLangArchive_Destruct v r s:p:self
+1FCBB0 CLangFile_Construct p r esi:p:self s:s:name
+200193 GetFileAttributes_xb i r s:s:name
+201FFF lstrcpyn_xb p r s:p:to s:s:from s:i:count
+20179E GetLanguage_xb i c
+201BB4 FindFirstFile_xb i r s:s:wildcard s:p:data
+201CC1 FindNextFile_xb i r s:i:handle s:p:data
+114420 CAutoLock_Destruct v c eax:p:self
+113540 OpenedFileVector_DestructFull v c eax:p:self
+1136B0 FindDataVector_DestructFull v c eax:p:self
+125DA0 SpotPair_Fill v c eax:p:first edx:p:last ecx:p:value
+125DC0 SpotPair_CopyBackward v c edx:p:first ecx:p:last eax:p:destEnd
+125840 SpotVector_InsertN v r edx:p:self ecx:i:count s:p:where s:p:value
+1257E0 SpotVector_PushBack v c esi:p:self edx:p:value
+125EB0 SpotPair_Partition v c s:p:result s:p:first s:p:last
+125DE0 SpotPair_SortRange v c s:p:first s:p:last s:i:ideal
+125BF0 SpotPair_Sort v c s:p:first s:p:last
+126160 ScoredItem_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+182C80 SpotPair_UninitializedFill v c eax:p:dest ecx:i:count edx:p:value s:i:unused
+126180 ScoredItemSort_Median v c s:p:first s:p:mid s:p:last
+1260F0 ScoredItemSort_InsertionSort v c s:p:first s:p:last
+126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last
+1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
+125A60 SpotVector_ThrowTooLong v c
+# --- sound, voice, Live menus (0x100000-0x103820)
+1001C0 PlayerOptions_ToggleMute v c
+1001F0 PlayerOptions_FriendRequest v c
+1002D0 PlayerOptions_CancelRequest v c
+1003D0 PlayerOptions_SwitchTeam v c
+100470 PlayerOptions_KickPlayer v c
+100510 LiveTask_Close v c esi:p:self
+100530 Feedback_Startup v c
+1005C0 Feedback_GreatSession v c
+100680 Feedback_GoodAttitude v c
+100740 Feedback_BadName v c
+100750 Feedback_Cursing v c
+100810 Feedback_Screaming v c
+1008D0 Feedback_Cheating v c
+1008E0 Feedback_Threats v c
+1009A0 Feedback_Pick v c s:i:type eax:i:confirmDialog
+100AD0 Feedback_Send v c
+100C20 FeedbackTask_Think v c esi:p:self
+0D71E0 UI_FindDialog p c edi:s:name
+0BB6A0 UI_Localize p c ebx:s:text
+0BC290 WString_Assign p r ecx:p:self eax:p:text s:i:length
+0BC180 WString_AssignSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0FE050 GameSession_IsMuted b c ecx:p:self eax:p:player
+0E9FE0 GameSession_SetMuted v r ecx:p:self s:p:player eax:b:muted
+275860 XOnlineTaskContinue i r s:p:task
+27586B XOnlineTaskClose i r s:p:task
+275AEA XOnlineFeedbackSend i r s:i:user s:i:id0 s:i:id1 s:i:id2 s:i:type s:p:params s:p:event s:o:task
+209A07 XFriends_Request i r s:p:friends s:i:id0 s:i:id1 s:i:id2
+2099A7 XFriends_Find i r s:p:friends s:i:id0 s:i:id1 s:i:id2 s:o:result
+2099DF XFriends_Remove i r s:p:friends s:p:entry
+20161B MultiByteToWideChar i r s:i:codePage s:i:flags s:s:text s:i:length s:o:wide s:i:size
+100CF0 S_FindName p c s:s:name s:p:pfInCache
+100EE0 S_PrecacheSound p c ecx:s:name
+100F10 S_StartDynamicSound v c s:i:entnum s:i:entchannel s:s:name ecx:v:origin s:f:volume s:f:attenuation s:i:pitch s:i:positional
+1011C0 S_StartStaticSound v c s:i:entnum s:i:entchannel ecx:s:name s:v:origin s:f:volume s:f:attenuation s:i:flags s:i:pitch
+1013A0 SND_InitMouth v c eax:i:entnum ecx:i:entchannel
+1013E0 VOX_ParseString v c edx:p:psz
+101580 VOX_GetDirectory p c s:o:szpath eax:s:psz
+101610 VOX_ParseWordParams i c s:s:psz s:o:pvoxword s:i:fFirst
+101850 VOX_GetFreeSentence i c
+1018B0 VOX_MakeSingleWordSentence v c ebx:p:channel s:i:pitch
+101930 VOX_LoadSound p c edx:s:sentence s:p:channel s:i:positional
+101AE0 VOX_ReadSentenceFile v c
+101C20 VOX_Shutdown v c
+101C60 VOX_LookupString p c eax:s:name s:p:sentenceIndex
+01AE50 SequenceGetSentenceByIndex p c eax:i:index
+03FD30 COM_LoadFileForMe p c s:s:filename s:o:length
+0C9080 Cache_Check p c s:p:c
+0C9020 Cache_Free v c eax:p:c
+0C5B30 S_Play3D v c s:s:name s:v:origin s:f:volume
+0C5A00 S_Play2D v c s:s:name s:i:unused
+0C5D50 S_StopByName v c s:s:name
+0BEEE0 S_StartChannel p c eax:p:channel s:s:name
+03DA50 Q_memset v c edx:p:dest eax:i:value ecx:i:count
+03DAA0 Q_memcpy v c eax:p:dest ecx:p:src edx:i:count
+07AB40 RandomLong i c s:i:low s:i:high
+0AC240 Sys_FloatTime f c
+0422A0 Cvar_RegisterVariable v c s:p:variable
+101D40 CVoiceChannel_Init v c eax:p:self ecx:i:nEntity
+101DE0 Voice_RegisterCvars v c
+101E70 Voice_EndAllChannels v c
+101EB0 Voice_Deinit v c
+101F40 Voice_LocalPlayerTalkingAck v c
+101F70 Voice_UpdateVoiceTweakMode v c
+101FD0 Voice_Idle v c s:f:frametime
+102250 Voice_RecordStart i c s:s:pUncompressedFile s:s:pDecompressedFile eax:s:pMicInputFile
+102350 Voice_RecordStop i c
+102440 Voice_GetCompressedData i c s:o:pchDest s:i:nCount s:i:bFinal
+102620 Voice_AssignChannel i c edi:i:nEntity
+1026A0 Voice_GetChannel i c edx:i:nEntity
+1026C0 UpsampleIntoBuffer f c edi:p:pSrc eax:i:nSrcSamples ebx:p:pBuffer s:d:startFraction s:d:rate
+102760 Voice_AddIncomingData i c s:i:nChannel s:o:pchData s:i:nCount
+1029F0 VoiceTweak_StartVoiceTweakMode i c
+102A80 VoiceTweak_EndVoiceTweakMode v c
+102AB0 VoiceTweak_SetControlFloat v c s:i:iControl s:f:value
+102B00 VoiceTweak_GetControlFloat f c s:i:iControl
+102B70 CAutoGain_ProcessSamples v c esi:p:self ecx:p:pSamples eax:i:nSamples
+01DD60 CCircularBuffer_Write v r s:p:self ecx:p:pData s:i:nBytes
+102CA0 CBitVecAccessor_Set v c eax:p:self ecx:i:value
+102D00 VoiceServerDebug v c s:s:pFmt
+102D80 CVoiceGameMgr_DeletingDestructor p r ecx:p:self s:i:flags
+102DA0 CVoiceGameMgr_Destruct v c ecx:p:self
+103370 VoiceSE_Idle v c s:f:frametime
+103430 VoiceSE_StartChannel v c eax:i:iChannel
+1034A0 ReadWaveFile b c edx:s:pFilename s:p:pData edi:p:nDataBytes s:p:wBitsPerSample s:p:nChannels s:p:nSamplesPerSec
+1035B0 WriteWaveFile b c edx:s:pFilename s:p:pData s:i:nBytes s:i:wBitsPerSample ebx:i:nChannels s:i:nSamplesPerSec
+1037D0 Vector_NotEqual i c ecx:v:a edx:v:b
+# --- VGUI (108990-110030); names from the headers of the HLSDK
+108A90 SurfaceBase_requestSwap v r ecx:p:self
+108AA0 SurfaceBase_getModeInfo b r ecx:p:self s:i:mode s:o:wide s:o:tall s:o:bpp
+108AF0 SurfaceBase_addModeInfo v r ecx:p:self s:i:wide s:i:tall s:i:bpp
+108BA0 SurfaceBase_setEmulatedCursorVisible v r ecx:p:self s:b:state
+108BB0 SurfaceBase_setEmulatedCursorPos v r ecx:p:self s:i:x s:i:y
+108C50 FileInputStream_seekStart v r ecx:p:self s:o:success
+108C80 FileInputStream_seekRelative v r ecx:p:self s:i:count s:o:success
+108CB0 FileInputStream_seekEnd v r ecx:p:self s:o:success
+108CE0 FileInputStream_getAvailable i r ecx:p:self s:o:success
+108D00 FileInputStream_readUChar b r ecx:p:self s:o:success
+108D40 FileInputStream_readUChars v r ecx:p:self s:p:buf s:i:count s:o:success
+108D80 FileInputStream_close_Checked v r ecx:p:self s:o:success
+108DB0 FileInputStream_closeQuietly v r ecx:p:self
+108E10 BitmapTGA_loadTGA b r ecx:p:self s:p:is s:b:invertAlpha
+10A5C0 Panel_setSize v r ecx:p:self s:i:wide s:i:tall
+10A5F0 Panel_setBounds v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall
+10A620 Panel_getBounds v r ecx:p:self s:o:x s:o:y s:o:wide s:o:tall
+10A650 Panel_getParent p r ecx:p:self
+10A660 Panel_setVisible v r ecx:p:self s:b:state
+10A670 Panel_isVisible b r ecx:p:self
+10A680 Panel_isVisibleUp b r ecx:p:self
+10A6A0 Panel_repaint v r ecx:p:self
+10A6F0 Panel_repaintAll v r ecx:p:self
+10A700 Panel_solveTraverse v r ecx:p:self
+10A760 Panel_solve v r ecx:p:self
+10A810 Panel_paintTraverse v r ecx:p:self
+10A830 Panel_paintTraverse_Repaint v r ecx:p:self s:b:repaint
+10A990 Panel_paintBackground v r ecx:p:self
+10AA10 Panel_paintBuildOverlay v r ecx:p:self
+10AAA0 Panel_drawSetColor_Scheme v r ecx:p:self s:i:sc
+10AAE0 Panel_drawSetColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10AAF0 Panel_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AB00 Panel_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AB10 Panel_drawSetTextFont_Scheme v r ecx:p:self s:i:sf
+10AB40 Panel_drawSetTextFont_Font v r ecx:p:self s:p:font
+10AB50 Panel_drawSetTextColor_Scheme v r ecx:p:self s:i:sc
+10AB90 Panel_drawSetTextColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10ABA0 Panel_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+10ABB0 Panel_drawPrintText v r ecx:p:self s:s:str s:i:strlen
+10ABC0 Panel_drawPrintText_At v r ecx:p:self s:i:x s:i:y s:s:str s:i:strlen
+10ABF0 Panel_drawPrintChar v r ecx:p:self s:b:ch
+10AC10 Panel_drawPrintChar_At v r ecx:p:self s:i:x s:i:y s:b:ch
+10AC40 Panel_drawSetTextureRGBA v r ecx:p:self s:i:id s:s:rgba s:i:wide s:i:tall
+10AC60 Panel_drawSetTexture v r ecx:p:self s:i:id
+10AC70 Panel_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AC80 Panel_getAbsExtents v r ecx:p:self s:o:x0 s:o:y0 s:o:x1 s:o:y1
+10ACC0 Panel_setParent v r ecx:p:self s:p:newParent
+10AD00 Panel_addChild v r ecx:p:self s:p:child
+10AD60 Panel_insertChildAt v r ecx:p:self s:p:child s:i:index
+10ADC0 Panel_removeChild v r ecx:p:self s:p:child
+10ADE0 Panel_setSurfaceBaseTraverse v r ecx:p:self s:p:surfaceBase
+10AE20 Panel_wasMousePressed b r ecx:p:self s:i:code
+10AE40 Panel_wasMouseDoublePressed b r ecx:p:self s:i:code
+10AE60 Panel_isMouseDown b r ecx:p:self s:i:code
+10AE80 Panel_wasMouseReleased b r ecx:p:self s:i:code
+10AEA0 Panel_wasKeyPressed b r ecx:p:self s:i:code
+10AEC0 Panel_isKeyDown b r ecx:p:self s:i:code
+10AEE0 Panel_wasKeyTyped b r ecx:p:self s:i:code
+10AF00 Panel_wasKeyReleased b r ecx:p:self s:i:code
+10AF20 Panel_addInputSignal v r ecx:p:self s:p:s
+10AF60 Panel_removeInputSignal v r ecx:p:self s:p:s
+10AF80 Panel_addRepaintSignal v r ecx:p:self s:p:s
+10AFC0 Panel_removeRepaintSignal v r ecx:p:self s:p:s
+10AFE0 Panel_internalCursorMoved v r ecx:p:self s:i:x s:i:y
+10B070 Panel_internalCursorEntered v r ecx:p:self
+10B0C0 Panel_internalCursorExited v r ecx:p:self
+10B110 Panel_internalMousePressed v r ecx:p:self s:i:code
+10B180 Panel_internalMouseDoublePressed v r ecx:p:self s:i:code
+10B1F0 Panel_internalMouseReleased v r ecx:p:self s:i:code
+10B260 Panel_internalMouseWheeled v r ecx:p:self s:i:delta
+10B2B0 Panel_internalKeyPressed v r ecx:p:self s:i:code
+10B300 Panel_internalKeyTyped v r ecx:p:self s:i:code
+10B3A0 Panel_internalKeyReleased v r ecx:p:self s:i:code
+10B3F0 Panel_internalKeyFocusTicked v r ecx:p:self
+10B440 Panel_internalSetCursor v r ecx:p:self
+10B480 Panel_isWithin b r ecx:p:self s:i:x s:i:y
+10B4C0 Panel_isWithinTraverse p r ecx:p:self s:i:x s:i:y
+10B530 Panel_localToScreen v r ecx:p:self s:o:x s:o:y
+10B550 Panel_screenToLocal v r ecx:p:self s:o:x s:o:y
+10B570 Panel_setCursor v r ecx:p:self s:p:cursor
+10B590 Panel_setCursor_Scheme v r ecx:p:self s:i:scu
+10B5B0 Panel_getCursor p r ecx:p:self
+10B610 Panel_setMinimumSize v r ecx:p:self s:i:wide s:i:tall
+10B630 Panel_requestFocus v r ecx:p:self
+10B650 Panel_hasFocus b r ecx:p:self
+10B670 Panel_getClipRect v r ecx:p:self s:o:x0 s:o:y0 s:o:x1 s:o:y1
+10B6A0 Panel_getChildCount i r ecx:p:self
+10B6B0 Panel_getChild p r ecx:p:self s:i:index
+10B6D0 Panel_setLayout v r ecx:p:self s:p:layout
+10B6F0 Panel_invalidateLayout v r ecx:p:self s:b:layoutNow
+10B710 Panel_internalPerformLayout v r ecx:p:self
+10B740 Panel_setFocusNavGroup v r ecx:p:self s:p:focusNavGroup
+10B760 Panel_requestFocusPrev v r ecx:p:self
+10B770 Panel_requestFocusNext v r ecx:p:self
+10B780 Panel_addFocusChangeSignal v r ecx:p:self s:p:s
+10B7D0 Panel_internalFocusChanged v r ecx:p:self s:b:lost
+10B830 Panel_isAutoFocusNavEnabled b r ecx:p:self
+10B840 Panel_setAutoFocusNavEnabled v r ecx:p:self s:b:state
+10B850 Panel_setBorder v r ecx:p:self s:p:border
+10B860 Panel_getMinimumSize v r ecx:p:self s:o:wide s:o:tall
+10B880 Panel_setPaintBorderEnabled v r ecx:p:self s:b:state
+10B890 Panel_setPaintBackgroundEnabled v r ecx:p:self s:b:state
+10B8A0 Panel_setPaintEnabled v r ecx:p:self s:b:state
+10B8B0 Panel_getInset v r ecx:p:self s:o:left s:o:top s:o:right s:o:bottom
+10B8F0 Panel_getPaintSize v r ecx:p:self s:o:wide s:o:tall
+10B970 Panel_setPreferredSize v r ecx:p:self s:i:wide s:i:tall
+10B990 Panel_getPreferredSize v r ecx:p:self s:o:wide s:o:tall
+10B9B0 Panel_getSurfaceBase p r ecx:p:self
+10B9C0 Panel_getTall i r ecx:p:self
+10B9D0 Panel_isEnabled b r ecx:p:self
+10B9E0 Panel_setEnabled v r ecx:p:self s:b:state
+10B9F0 Panel_setBuildGroup v r ecx:p:self s:p:buildGroup s:s:panelPersistanceName
+10BA10 Panel_isBuildGroupEnabled b r ecx:p:self
+10BA30 Panel_removeAllChildren v r ecx:p:self
+10BA40 Panel_repaintParent v r ecx:p:self
+10BA50 Panel_createPropertyPanel p r ecx:p:self
+10BC60 Panel_getPersistanceText v r ecx:p:self s:p:buf s:i:bufLen
+10BCB0 Panel_setFgColor_Scheme v r ecx:p:self s:i:sc
+10BCC0 Panel_setBgColor_Scheme v r ecx:p:self s:i:sc
+10BCD0 Panel_setFgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BCE0 Panel_setBgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BCF0 Panel_getFgColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10BD00 Panel_getBgColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10BD10 Panel_setAsMouseCapture v r ecx:p:self s:b:state
+10BD50 Panel_setAsMouseArena v r ecx:p:self s:b:state
+10BD70 Panel_getApp p r ecx:p:self
+10BD80 Panel_setBgColor_Color v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10BDC0 Panel_setFgColor_Color v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10BE00 Panel_getBgColor_Color v r ecx:p:self s:o:color
+10BE40 Panel_getFgColor_Color v r ecx:p:self s:o:color
+10BE80 Panel_getVirtualSize v r ecx:p:self s:o:wide s:o:tall
+10BE90 Panel_setLayoutInfo v r ecx:p:self s:p:layoutInfo
+10BEA0 Panel_getLayoutInfo p r ecx:p:self
+10BEB0 Panel_isCursorNone b r ecx:p:self
+10BED0 ImagePanel_setImage v r ecx:p:self s:p:image
+10BF10 ImagePanel_paintBackground v r ecx:p:self
+10BF40 Panel_setPos v r ecx:p:self s:i:x s:i:y
+10BF60 Panel_getPos v r ecx:p:self s:o:x s:o:y
+10BF80 Panel_getSize v r ecx:p:self s:o:wide s:o:tall
+10BFA0 Image_drawSetColor_Scheme v r ecx:p:self s:i:sc
+10BFB0 Image_drawSetColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BFC0 Image_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C000 Image_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C040 Image_drawSetTextFont_Scheme v r ecx:p:self s:i:sf
+10C050 Image_drawSetTextFont_Font v r ecx:p:self s:p:font
+10C060 Image_drawSetTextColor_Scheme v r ecx:p:self s:i:sc
+10C070 Image_drawSetTextColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10C080 Image_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+10C0B0 Image_drawPrintText v r ecx:p:self s:s:str s:i:strlen
+10C0C0 Image_drawPrintText_At v r ecx:p:self s:i:x s:i:y s:s:str s:i:strlen
+10C0F0 Image_drawPrintChar v r ecx:p:self s:b:ch
+10C100 Image_drawPrintChar_At v r ecx:p:self s:i:x s:i:y s:b:ch
+10C130 Image_drawSetTextureRGBA v r ecx:p:self s:i:id s:s:rgba s:i:wide s:i:tall
+10C140 Image_drawSetTexture v r ecx:p:self s:i:id
+10C150 Image_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C160 Image_doPaint v r ecx:p:self s:p:panel
+10C180 Image_setColor v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10C1B0 Image_getColor v r ecx:p:self s:o:color
+10C1E0 Bitmap_setSize v r ecx:p:self s:i:wide s:i:tall
+10C220 Bitmap_setRGBA v r ecx:p:self s:i:x s:i:y s:b:r s:b:g s:b:b s:b:a
+10C2C0 Bitmap_paint v r ecx:p:self s:p:panel
+10C990 Panel_applyPersistanceText v r ecx:p:self s:s:buf
+10CC00 Font_init v r ecx:p:self s:s:name s:p:pFileData s:i:fileDataLen s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10CE00 Font_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10CE10 Font_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10CE20 Font_getTall i r ecx:p:self
+10CE30 Font_getTextSize v r ecx:p:self s:s:text s:o:wide s:o:tall
+10D2D0 Scheme_setColor v r ecx:p:self s:i:sc s:i:r s:i:g s:i:b s:i:a
+10D300 Scheme_getColor v r ecx:p:self s:i:sc s:o:r s:o:g s:o:b s:o:a
+10D330 Scheme_setFont v r ecx:p:self s:i:sf s:p:font
+10D350 Scheme_getFont p r ecx:p:self s:i:sf
+10D360 Scheme_setCursor v r ecx:p:self s:i:sc s:p:cursor
+10D380 Scheme_getCursor p r ecx:p:self s:i:sc
+10DB40 Label_getTextSize v r ecx:p:self s:o:wide s:o:tall
+10DB50 Label_getContentSize v r ecx:p:self s:o:wide s:o:tall
+10DBC0 Label_setFont_Scheme v r ecx:p:self s:i:schemeFont
+10DBF0 Label_setImage v r ecx:p:self s:p:image
+10DC10 Label_setText_Len v r ecx:p:self s:i:textBufferLen s:s:text
+10DC40 Label_setText v c s:p:self s:s:format
+10DCC0 Label_computeAlignment v r ecx:p:self s:o:tx0 s:o:ty0 s:o:tx1 s:o:ty1 s:o:ix0 s:o:iy0 s:o:ix1 s:o:iy1 s:o:minX s:o:minY s:o:maxX s:o:maxY
+10E020 Label_paint v r ecx:p:self
+10E100 Label_setTextAlignment v r ecx:p:self s:i:alignment
+10E120 Label_setContentAlignment v r ecx:p:self s:i:alignment
+10E140 Label_createPropertyPanel p r ecx:p:self
+10E260 Label_recomputeMinimumSize v r ecx:p:self
+10E2B0 Label_setFont_Font v r ecx:p:self s:p:font
+10E2E0 Label_setFgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10E370 Label_setFgColor_Scheme v r ecx:p:self s:i:sc
+10E3C0 Label_setContentFitted v r ecx:p:self s:b:state
+10E3E0 Color_init v r ecx:p:self
+10E400 Color_setColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10E430 Color_setColor_Scheme v r ecx:p:self s:i:sc
+10E440 Color_getColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10E4B0 Color_getColor_Scheme v r ecx:p:self s:o:sc
+10EB90 TextEntry_setText v r ecx:p:self s:s:text s:i:textLen
+10EC10 TextEntry_setCharAt v r ecx:p:self s:b:ch s:i:index
+10EC40 TextEntry_resetCursorBlink v r ecx:p:self
+10EC70 TextEntry_setTextHidden v r ecx:p:self s:b:bHideText
+10EC90 TextEntry_cursorToPixelSpace i r ecx:p:self s:i:cursorPos
+10ED60 TextEntry_paintBackground v r ecx:p:self
+10F1B0 TextEntry_selectCheck v r ecx:p:self
+10F1F0 TextEntry_doGotoLeft v r ecx:p:self
+10F220 TextEntry_doGotoRight v r ecx:p:self
+10F260 TextEntry_doGotoFirstOfLine v r ecx:p:self
+10F290 TextEntry_doGotoEndOfLine v r ecx:p:self
+10F2C0 TextEntry_doInsertChar v r ecx:p:self s:b:ch
+10F370 TextEntry_doBackspace v r ecx:p:self
+10F410 TextEntry_doDelete v r ecx:p:self
+10F4A0 TextEntry_doSelectNone v r ecx:p:self
+10F4B0 TextEntry_getSelectedRange b r ecx:p:self s:o:cx0 s:o:cx1
+10F4F0 TextEntry_getSelectedPixelRange b r ecx:p:self s:o:cx0 s:o:cx1
+10F540 TextEntry_doCopySelected v r ecx:p:self
+10F5E0 TextEntry_doPaste v r ecx:p:self
+10F650 TextEntry_doPasteSelected v r ecx:p:self
+10F670 TextEntry_getText v r ecx:p:self s:i:offset s:p:buf s:i:bufLen
+10F6D0 TextEntry_addActionSignal v r ecx:p:self s:p:s
+10F720 TextEntry_fireActionSignal v r ecx:p:self
+10F760 TextEntry_setFont v r ecx:p:self s:p:font
+10F770 TextImage_init v r ecx:p:self s:i:textBufferLen s:s:text
+10F850 TextImage_setText_Len v r ecx:p:self s:i:textBufferLen s:s:text
+10F8F0 TextImage_setText v r ecx:p:self s:s:text
+10F920 TextImage_setFont_Scheme v r ecx:p:self s:i:schemeFont
+10F930 TextImage_setFont_Font v r ecx:p:self s:p:font
+10F940 TextImage_getFont p r ecx:p:self
+10F970 Image_setSize v r ecx:p:self s:i:wide s:i:tall
+10F990 TextImage_paint v r ecx:p:self s:p:panel
+10FC70 TextImage_getTextSizeWrapped v r ecx:p:self s:o:wide s:o:tall
+10FEF0 TextImage_getTextSize v r ecx:p:self s:o:wide s:o:tall
+0B52B0 Dar_ensureCapacity v c ebx:p:self eax:i:wantedCapacity
+0B5260 Dar_insertElementAt v c eax:p:self edi:p:elem esi:i:index
+0B51B0 Dar_removeElement v c ecx:p:self edi:p:elem
+0B5220 Dar_putElement v c eax:p:self esi:p:elem
+0B5130 DarChar_ensureCapacity v c ebx:p:self eax:i:wantedCapacity
+10A440 Panel_init v r esi:p:self eax:i:x ecx:i:y edx:i:wide s:i:tall
+10A4E0 Panel_Construct p r eax:p:self s:i:x s:i:y s:i:wide s:i:tall
+1094A0 App_getCursorPos v r ecx:p:self s:o:x s:o:y
+109A70 App_start v r ecx:p:self
+109AD0 App_stop v r ecx:p:self
+109A20 App_externalTick v r ecx:p:self
+109D90 App_wasMousePressed b r ecx:p:self s:i:code s:p:panel
+109DA0 App_wasMouseDoublePressed b r ecx:p:self s:i:code s:p:panel
+109DB0 App_isMouseDown b r ecx:p:self s:i:code s:p:panel
+109DC0 App_wasMouseReleased b r ecx:p:self s:i:code s:p:panel
+109DD0 App_wasKeyPressed b r ecx:p:self s:i:code s:p:panel
+109DF0 App_isKeyDown b r ecx:p:self s:i:code s:p:panel
+109E10 App_wasKeyTyped b r ecx:p:self s:i:code s:p:panel
+109E30 App_wasKeyReleased b r ecx:p:self s:i:code s:p:panel
+109E50 App_addTickSignal v r ecx:p:self s:p:s
+10A170 App_setMouseCapture v r ecx:p:self s:p:panel
+10A390 App_setMouseArena v r ecx:p:self s:p:panel
+10A3A0 App_setMouseArena_Rect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1 s:b:enabled
+10A1B0 App_requestFocus v r ecx:p:self s:p:panel
+10A1C0 App_getFocus p r ecx:p:self
+10A1D0 App_repaintAll v r ecx:p:self
+10A240 App_setScheme v r ecx:p:self s:p:scheme
+10A260 App_getScheme p r ecx:p:self
+10A270 App_enableBuildMode v r ecx:p:self
+109500 App_getTimeMillis i r ecx:p:self
+10A280 App_getKeyCodeChar b r ecx:p:self s:i:code s:b:shifted
+10A2B0 App_getKeyCodeText v r ecx:p:self s:i:code s:p:buf s:i:buflen
+109510 App_getClipboardText i r ecx:p:self s:i:offset s:p:buf s:i:bufLen
+10A2F0 App_reset v r ecx:p:self
+109520 App_setRegistryString b r ecx:p:self s:s:key s:s:value
+10A3D0 App_setCursorOveride v r ecx:p:self s:p:cursor
+10A3E0 App_getCursorOveride p r ecx:p:self
+10A3F0 App_setMinimumTickMillisInterval v r ecx:p:self s:i:interval
+109A30 App_run v r ecx:p:self
+109BA0 App_internalCursorMoved v r ecx:p:self s:i:x s:i:y s:p:surfaceBase
+109C10 App_internalMousePressed v r ecx:p:self s:i:code s:p:surfaceBase
+109C40 App_internalMouseDoublePressed v r ecx:p:self s:i:code s:p:surfaceBase
+109C70 App_internalMouseReleased v r ecx:p:self s:i:code s:p:surfaceBase
+109CA0 App_internalMouseWheeled v r ecx:p:self s:i:delta s:p:surfaceBase
+109CD0 App_internalKeyPressed v r ecx:p:self s:i:code s:p:surfaceBase
+109D10 App_internalKeyTyped v r ecx:p:self s:i:code s:p:surfaceBase
+109D50 App_internalKeyReleased v r ecx:p:self s:i:code s:p:surfaceBase
+109530 App_init v r ecx:p:self
+109B40 App_updateMouseFocus v r ecx:p:self s:i:x s:i:y s:p:surfaceBase
+10A400 App_setMouseFocus v r ecx:p:self s:p:newMouseFocus
+109AE0 App_surfaceBaseCreated v r ecx:p:self s:p:surfaceBase
+109B20 App_surfaceBaseDeleted v r ecx:p:self s:p:surfaceBase
+109EA0 App_internalTick v r ecx:p:self
+200487 GetTickCount i r
+10CEC0 Scheme_Construct p c esi:p:self
+10C3F0 DataInputStream_seekStart v r ecx:p:base s:o:success
+10C410 DataInputStream_seekRelative v r ecx:p:base s:i:count s:o:success
+10C430 DataInputStream_seekEnd v r ecx:p:base s:o:success
+10C450 DataInputStream_getAvailable i r ecx:p:base s:o:success
+10C470 DataInputStream_readUChars v r ecx:p:base s:p:buf s:i:count s:o:success
+10C490 DataInputStream_close v r ecx:p:base s:o:success
+10C520 DataInputStream_readUChar b r ecx:p:base s:o:success
+10C6B0 DataInputStream_seekStart_adjustor v r ecx:p:base s:o:success
+10C6C0 DataInputStream_seekRelative_adjustor v r ecx:p:base s:i:count s:o:success
+10C6D0 DataInputStream_seekEnd_adjustor v r ecx:p:base s:o:success
+10C6E0 DataInputStream_getAvailable_adjustor i r ecx:p:base s:o:success
+10C6F0 DataInputStream_readUChars_adjustor v r ecx:p:base s:p:buf s:i:count s:o:success
+10C700 DataInputStream_readUChar_adjustor b r ecx:p:base s:o:success
+10C710 DataInputStream_close_adjustor v r ecx:p:base s:o:success
+10C4B0 DataInputStream_closeQuietly v r ecx:p:self
+10C4D0 DataInputStream_readBool b r ecx:p:self s:o:success
+10C500 DataInputStream_readChar b r ecx:p:self s:o:success
+10C540 DataInputStream_readShort h r ecx:p:self s:o:success
+10C570 DataInputStream_readInt i r ecx:p:self s:o:success
+10C5A0 DataInputStream_readFloat f r ecx:p:self s:o:success
+10C5D0 DataInputStream_readDouble f r ecx:p:self s:o:success
+10C610 DataInputStream_readLine v r ecx:p:self s:o:buf s:i:bufLen s:o:success
+108990 SurfaceBase_Construct p r esi:p:self s:p:embeddedPanel
+108A70 SurfaceBase_Destruct v c eax:p:self
+108DC0 BitmapTGA_Construct p c eax:p:self
+10C720 BaseFontPlat_DeletingDestructor p r ecx:p:self s:i:flags
+10C740 FontPlat_Construct p r s:p:self eax:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10C850 FontPlat_DeletingDestructor p r ecx:p:self s:i:flags
+10C880 FontPlat_Destruct v c esi:p:self
+10C8A0 FontPlat_equals b r ecx:p:self s:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10C940 FontPlat_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10C950 FontPlat_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10C9A0 FontPlat_Bitmap_DeletingDestructor p r ecx:p:self s:i:flags
+10C9D0 FontPlat_Bitmap_Destruct v c ecx:p:self
+10CA10 FontPlat_Bitmap_Create p c s:s:name s:p:pStream
+10CAB0 FontPlat_Bitmap_equals b r ecx:p:self s:s:name s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10CAC0 FontPlat_Bitmap_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10CBB0 FontPlat_Bitmap_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10CBF0 FontPlat_Bitmap_getTall i r ecx:p:self
+10E4C0 Color_index i r ecx:p:self s:i:index
+10E4F0 FileImage_Term v c esi:p:self
+10E520 LoadVFontDataFrom32BitTGA b c ecx:p:fp esi:p:pData
+10E6C0 FileImageStream_Memory_Read v r ecx:p:self s:p:pData s:i:len
+10E700 FileImageStream_Memory_ErrorStatus b r ecx:p:self
+10E710 Load32BitTGA b c edi:p:fp s:p:pImage
+10E870 DefaultCursorBitmap_Construct p c esi:p:self eax:i:dc
+10E960 DefaultCursorBitmap_getHotspot v r ecx:p:self s:o:x s:o:y
+10E980 Cursor_Construct p r edi:p:self s:i:dc
+10EA10 Cursor_privateInit v r ecx:p:self s:p:bitmap s:i:hotspotX s:i:hotspotY
+10EA30 TextEntryFocusSignal_focusChanged v r ecx:p:self s:b:lost s:p:panel
+10D390 TreeFolderLayout_performLayout v r ecx:p:self s:p:panel
+10D4E0 TreeFolderMouseSignal_mousePressed v r ecx:p:self s:i:code s:p:panel
+10D510 TreeFolder_init v r ecx:p:self s:s:name
+10D600 TreeFolder_setOpened v r ecx:p:self s:b:state
+10D670 TreeFolder_isOpened b r ecx:p:self
+10D680 TreeFolder_paintBackground v r ecx:p:self
+10D860 TreeFolder_setOpenedTraverse v r ecx:p:self s:b:state
+10D8D0 LabelTextPanel_Construct p r ebx:p:self s:p:label
+10DA20 LabelTextPanel_actionPerformed v r ecx:p:self s:p:panel
+10DA80 Label_init v r edi:p:self s:i:textBufferLen s:s:text s:b:textFitted
+10EA50 TextEntry_Construct p r esi:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+10EF70 TextEntry_mousePressed v r ecx:p:signal s:i:code s:p:panel
+10EFA0 TextEntry_keyTyped v r ecx:p:signal s:i:code s:p:panel
+10F160 TextEntry_keyFocusTicked v r ecx:p:signal s:p:panel
+10F7C0 TextImage_Construct p r esi:p:self s:s:text
+10FF30 FlowLayout_performLayout v r ecx:p:self s:p:panel
+10FFB0 CFileHandle_Construct p c eax:p:self
+22F8A7 RTDynamicCast p c s:p:object s:i:vfDelta s:p:srcType s:p:targetType s:i:isReference
+1079B0 PtrVector_PushBack v c ecx:p:self eax:p:value
+1814C0 PtrVector_InsertN v r s:p:self s:p:pos ecx:i:count eax:p:value
+107A00 SoundtrackVector_Size i c ecx:p:self
+107A20 SoundtrackVector_PushBack v c ecx:p:self eax:p:value
+107AA0 SoundtrackVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+107B10 SoundtrackVector_InsertN v r s:p:self s:p:where s:i:count edx:p:value
+107DA0 Soundtrack_Fill v c eax:p:first edx:p:last ebx:p:value
+107DC0 Soundtrack_CopyBackward v c ebx:p:first edx:p:last eax:p:destEnd
+107DE0 Soundtrack_UninitializedFill v c eax:p:dest ecx:i:count ebx:p:value s:i:unused
+107E00 Soundtrack_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest s:i:unused
+107E30 SwizzleLevel v c ebx:p:desc s:p:locked
+107EA0 XBUtil_CreateNormalizationCubeMap i c s:p:ppCubeMap ebx:i:size
+108230 LoadFileToMemory i c ecx:s:name s:p:ppData s:p:pSize
+108340 DirtyDisc_LoadTexture v c
+2D0C85 XGBytesPerPixelFromFormat i r s:i:format
+2D0D01 XGSwizzleRect v r s:p:pSource s:i:pitch s:p:pRect s:p:pDest s:i:width s:i:height s:p:pPoint s:i:bytesPerPixel
+202E9A XMemAlloc p r s:i:size s:i:attributes
+202F3A XMemFree i r s:p:memory s:i:attributes
+202BA3 XFreeSection v r s:s:name
+1FE8E5 CreateFileA p r s:s:name s:i:access s:i:share s:p:security s:i:creation s:i:flags s:p:templateFile
+1FF2B7 GetFileSize i r s:p:file s:p:high
+1FED71 ReadFile i r s:p:file s:p:buffer s:i:size s:p:read s:p:overlapped
+2019E9 GetOverlappedResult i r s:p:file s:p:overlapped s:o:bytes s:i:wait
+20197C GetLastError i r
+30D310 D3D_EncodeFormat i r edx:i:width eax:i:height s:i:depth s:i:levels s:i:format s:i:pitch s:i:isCube s:i:isVolume s:o:formatWord s:o:sizeWord
+30D040 D3D_GetLevelInfo v r s:p:resource s:i:face s:i:level s:o:bits s:o:a s:o:b s:o:formatWord s:o:sizeWord
+30A620 D3D_CreateLevelSurface p r eax:p:bits edi:p:parent s:i:formatWord s:i:sizeWord
+30A3E0 D3D_BlockOnResource v c eax:p:resource
+307FD0 D3DResource_Release i r s:p:resource
+307E80 D3D_DestroyResource v c edi:p:resource
