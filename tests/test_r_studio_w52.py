@@ -294,3 +294,65 @@ def _sprb(r, u):
     s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'], eax=r.randrange(5000)); qgl(s, u, ['glTexParameterf'])
     return [SMOD, 0x12340000, r.randrange(0, 4), r.randrange(0, 4)]
 CASES += [dict(orig=0x04E5D0, new='Mod_BuildSpriteFromFrames', args=_sprb, out=[(SMOD, 0x190, 'bytes'), (HB, 0x200, 'bytes'), logout(0x40)], n=N)]
+MNAME, FFS, FVT, PALB, BITB, CRC = SCRATCH + 0x8E000, SCRATCH + 0x8E200, SCRATCH + 0x8E210, SCRATCH + 0x8E400, SCRATCH + 0x8E800, SCRATCH + 0x8E1F0
+def _mapimg(r, u):
+    patch_heap(u); wr(u, 0x0C00FFFC, 'I', 0x0C400000)   # the two 3 MB buffers above every other scratch area
+    u.mem_write(MNAME, r.choice([b'overviews/de_dust.TGA', b'overviews/de_dust.bmp', b'Overviews/X.Bmp', b'a.pcx', b'tga', b'x' * 300]) + b'\0')
+    w = r.choice([128, 256, 100, 0]); h = r.choice([128, 256, 128, 64]); ok = r.choice([1, 1, 1, 0])
+    s = Stubs(u)
+    s.add(0x048E40, ['eax$', 's0'], eax=SMOD); u.mem_write(SMOD, rnd(r, 0x190))
+    px = bytes(r.choice([0, 0xFF, r.randrange(256)]) for _ in range(64))
+    def tga(uc, regs, esp):
+        buf, wp, hp = [struct.unpack('<I', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (0, 2, 3)]
+        uc.mem_write(wp, struct.pack('<i', w)); uc.mem_write(hp, struct.pack('<i', h))
+        if w > 0 and h > 0: uc.mem_write(buf, (px * (w * h * 4 // 64 + 1))[:w * h * 4])
+    s.add(0x057810, ['ecx$', 's1'], eax=ok, fn=tga)
+    k = s.n; s.add(FFS + 0x100, ['s0$', 's1$', 's2'], retn=12, eax=r.choice([0, 0x77, 0x77]))
+    wr(u, 0x438C28, 'I', FFS); wr(u, FFS, 'I', FVT); wr(u, FVT + 0x2C, 'I', FFS + 0x100)
+    u.mem_write(PALB, bytes(r.choice([0, 0xFF]) for _ in range(768)))
+    u.mem_write(BITB, bytes(r.randrange(256) for _ in range(256 * 256)))
+    def bmp(uc, regs, esp):
+        bp, wp, hp = [struct.unpack('<I', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (1, 2, 3)]
+        uc.mem_write(regs['eax'], struct.pack('<I', PALB)); uc.mem_write(bp, struct.pack('<I', BITB))
+        uc.mem_write(wp, struct.pack('<i', w)); uc.mem_write(hp, struct.pack('<i', h))
+    s.add(0x01BBC0, ['s0'], fn=bmp)
+    s.add(0x0AC090, ['s0$']); s.add(0x040790, ['s0$', 's1$'])
+    def spr(uc, regs, esp):
+        t, nx, ny = [struct.unpack('<i', uc.mem_read(esp + 4 + 4 * k, 4))[0] for k in (1, 2, 3)]
+        n = max(nx * ny, 0) * 0x10000
+        uc.mem_write(CRC, struct.pack('<I', zlib.crc32(bytes(uc.mem_read(t, n))) if n else 0))
+    s.add(0x04E5D0, ['s0', 's2', 's3'], fn=spr)
+    return [MNAME]
+CASES += [dict(orig=0x04E810, new='Mod_LoadMapImage', args=_mapimg, ret='eax', out=[(SMOD + 0x40, 4, 'bytes'), (CRC, 4, 'bytes'), logout(0x10)], n=200)]
+AMDL, AHDR, VIEWENT = SCRATCH + 0x8F000, SCRATCH + 0x8F200, 0x778A78
+def _alias(r, u):
+    entity(r, u); o = struct.unpack('<3f', u.mem_read(ENT + 0x6C0, 12))
+    u.mem_write(AMDL, rnd(r, 0x190)); u.mem_write(AMDL, r.choice([b'progs/flame2.mdl', b'progs/flame.mdl', b'progs/player.mdl', b'models/x.mdl', b'progs/flame']) + b'\0')
+    wr(u, AMDL + 0x54, '6f', *[r.uniform(-40, 0) for _ in range(3)], *[r.uniform(0, 40) for _ in range(3)])
+    wr(u, ENT + 0x70C, 'I', r.choice([AMDL, AMDL, AMDL, 0]))
+    for i in range(4):   # frustum planes: mostly passing
+        n = [r.uniform(-1, 1) for _ in range(3)]; d = sum(a * b for a, b in zip(n, o)) - r.choice([500.0, 500.0, 500.0, -500.0])
+        wr(u, 0x6E8840 + 0x14 * i, '4fBBBB', *n, d, 3, (n[0] < 0) | (n[1] < 0) << 1 | (n[2] < 0) << 2, 0, 0)
+    e = r.choice([ENT, VIEWENT]); u.mem_write(VIEWENT, bytes(u.mem_read(ENT, 0x74C)))
+    wr(u, 0x6E889C, 'f', r.choice([0.0, 10.0, 50.0, 127.0, 200.0])); wr(u, 0x6E7FBC, 'f', r.uniform(0, 200))
+    wr(u, 0x6E7FD0, '3f', *rv(r, 3000))
+    t = struct.unpack('<d', u.mem_read(CLTIME, 8))[0]
+    for i in range(32):
+        a = 0x780DE0 + 0x28 * i
+        wr(u, a, '3f', *[x + r.uniform(-300, 300) for x in o]); wr(u, a + 0xC, 'f', r.choice([0.0, r.uniform(0, 400)])); wr(u, a + 0x14, 'f', t + r.choice([-1.0, 1.0]))
+    u.mem_write(AHDR, rnd(r, 0x200)); nf = r.randrange(1, 4); wr(u, AHDR + 0x44, 'i', nf)
+    for k in range(nf): wr(u, AHDR + 0xE4 + 0x28 * k, 'iif', r.randrange(10), r.choice([1, 2, 5]), r.uniform(0.05, 1))
+    for k in range(4): wr(u, AHDR + 0x64 + 4 * k, 'I', r.randrange(1 << 18))
+    wr(u, ENT + 0x210, 'h', r.randrange(4)); wr(u, ENT + 0x21E, 'f', r.choice([0.0, 1.5, 2.0, 7.0, -1.0]))
+    wr(u, 0x372954, 'f', r.choice([0.0, 1.0])); wr(u, 0x377458, 'f', r.choice([0.0, 1.0])); wr(u, 0x372A20, 'i', r.choice([0, 1, -1]))
+    s = Stubs(u)
+    qgl(s, u, ['glPushMatrix', 'glPopMatrix', 'glTranslatef', 'glScalef', 'glBindTexture', 'glShadeModel', 'glTexEnvf', 'glHint'])
+    if r.random() < 0.7: k = s.n; s.add(SCRATCH + 0x8F800, ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24); wr(u, 0x6A88D8, 'I', SCRATCH + 0x8F800)
+    else: wr(u, 0x6A88D8, 'I', 0)
+    s.add(0x04C350, ['eax', 'ecx']); s.add(0x04CB00, ['eax', 'ecx'])
+    s.add(0x0C9080, ['s0'], eax=r.choice([AHDR, 0])); wr(u, AMDL + 0x184, 'I', r.choice([AHDR, 0]))
+    s.add(0x048F30, ['eax', 's0', 's1']); s.add(0x0AC090, ['s0$'])
+    return [e]
+CASES += [dict(orig=0x04CBD0, new='R_DrawAliasModel', args=_alias,
+               out=[(0x6E889C, 4, 'bytes'), (0x6E7FBC, 4, 'bytes'), (0x6E7FB0, 12, 'bytes'), (0x3771C8, 4, 'bytes'), (0x6E8770, 12, 'bytes'), (0x6E8000, 12, 'bytes'),
+                    (0x6E7AD0, 4, 'bytes'), (0x372A24, 4, 'bytes'), (0x372A20, 4, 'bytes'), logout(0x20)], n=N)]

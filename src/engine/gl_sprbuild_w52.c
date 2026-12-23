@@ -1,7 +1,8 @@
 /* gl_sprbuild_w52.c - a sprite model made from a sheet of 128 x 128 RGBA frames (agent w52) */
+#define W52_DEFINES_Mod_BuildSpriteFromFrames
 #include "r_w52.h"
 
-GLOBAL(memlist_t, g_HunkList552324);       /* 552324 (globals_w32.ld): g_xblocks[1], the hunk block list */
+GLOBAL(byte, g_HunkList552324[8]);         /* 552324 (w32.h, globals_w32.ld): g_xblocks[1], the hunk block list (a memlist_t) */
 void *Hunk_Alloc(int size);                 /* 0C8EE0 (eax = size) */
 void X_AddBlockToListTail(memblock_t *block, memlist_t *list);   /* 0C86F0 (esi = block, edi = list) */
 void *malloc(unsigned int size);
@@ -57,7 +58,7 @@ void Mod_BuildSpriteFromFrames(model_t *mod, byte *data, int nx, int ny)
         pspriteframe = (mspriteframe_t *)(blk + 1);
         for (j = 0; j < 7; j++)
             ((int *)pspriteframe)[j] = 0;
-        X_AddBlockToListTail(blk, &g_HunkList552324);
+        X_AddBlockToListTail(blk, (memlist_t *)g_HunkList552324);
         for (j = 0; j < 7; j++)
             ((int *)pspriteframe)[j] = 0;
         psprite->frames[i].frameptr = pspriteframe;
