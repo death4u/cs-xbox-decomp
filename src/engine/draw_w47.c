@@ -214,3 +214,138 @@ int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernu
     }
     return bret;
 }
+
+/* 043640: Draw_CacheGetList (ecx = count): loads count pictures of a wad (indices[]) with the wad file opened once
+ * (the Xbox loading screen precaches the decals with it) */
+void Draw_CacheGetList(w20_cachewad_t *wad, const int *indices, int count)
+{
+    char name[16], clean[16];
+    w20_FileHandle_t f;
+    w34_cachepic_t *pic;
+    w34_lumpinfo_t *pLump;
+    int n, index, i;
+    f = FS34_Open(wad->name, "rb");
+    if (!f)
+        return;
+    for (n = count; n > 0; n--) {
+        index = *indices++;
+        if (index >= wad->cacheCount)
+            Sys_Error("Cache wad indexed before load %s: %d", wad->name, index);
+        pic = (w34_cachepic_t *)wad->cache + index;
+        if (!wad->numpaths && Cache_Check(&pic->cache))
+            continue;
+        COM_FileBase(pic->name, name);
+        W_CleanupName(name, clean);
+        for (i = 0, pLump = (w34_lumpinfo_t *)wad->lumps; i < wad->lumpCount; i++, pLump++)
+            if (!strcmp(clean, pLump->name))
+                break;
+        if (i >= wad->lumpCount)
+            continue;
+        if (Draw_CacheReload(wad, pLump, f, pic, pic->name) && !pic->cache.data)
+            Sys_Error("Draw_CacheGet: failed to load %s", pic->name);
+    }
+    FS34_Close(f);
+}
+
+/* 0438C0: Draw_CustomCacheGet (ecx = index): a picture of a player's logo wad, loaded from the raw wad if needed
+ * (rawsize is unused) */
+void *Draw_CustomCacheGet(w20_cachewad_t *wad, void *raw, int rawsize, int index)
+{
+    char name[16], clean[16];
+    w34_cachepic_t *pic;
+    void *dat;
+    if (index >= wad->cacheCount)
+        Sys_Error("Cache wad indexed before load %s: %d", wad->name, index);
+    pic = (w34_cachepic_t *)wad->cache + index;
+    dat = Cache_Check(&pic->cache);
+    if (dat)
+        return dat;
+    COM_FileBase(pic->name, name);
+    W_CleanupName(name, clean);
+    if (!Draw_CacheLoadFromCustom(clean, wad, raw, pic))
+        return 0;
+    if (!pic->cache.data)
+        Sys_Error("Draw_CacheGet: failed to load %s", pic->name);
+    return pic->cache.data;
+}
+
+/* 043A60: Draw_ValidateCustomLogo (ebx = wad): the decal's miptex (after the 0x20 bytes of texture_t extra) must be
+ * 1..256 square-ish mips laid out back to back with a palette of at most 256 colours inside the lump */
+int Draw_ValidateCustomLogo(w20_cachewad_t *wad, byte *data, w34_lumpinfo_t *lump)
+{
+    struct { char name[16]; unsigned width, height; int offsets[4]; } tex;   /* miptex_t */
+    int pix, pixels, paletteSize, i;
+    if (wad->cacheExtra != 0x20) {
+        Con_Printf("Draw_ValidateCustomLogo: Bad cached wad %s\n", wad->name);
+        return 0;
+    }
+    memcpy(&tex, data + 0x20, sizeof(tex));
+    pix = tex.width * tex.height;
+    pixels = (pix >> 6) + (pix >> 4) + ((pix >> 2) + pix);
+    paletteSize = *(unsigned short *)(data + 0x20 + sizeof(tex) + pixels);
+    if (tex.width < 1 || tex.height < 1 || tex.width > 256 || tex.height > 256)
+        goto bad;
+    for (i = 0; i < 3; i++) {
+        if (tex.offsets[i] + pix != tex.offsets[i + 1])
+            goto bad;
+        pix >>= 2;
+    }
+    if (paletteSize > 256 || paletteSize < 0) {
+        Con_Printf("Draw_ValidateCustomLogo: Bad cached wad palette size %i on %s\n", paletteSize, wad->name);
+        return 0;
+    }
+    if ((unsigned)(tex.offsets[0] + paletteSize * 3 + pixels + 2) > (unsigned)lump->disksize)
+        goto bad;
+    return 1;
+bad:
+    Con_Printf("Draw_ValidateCustomLogo: Bad cached wad %s\n", wad->name);
+    return 0;
+}
+
+/* 043BA0: Draw_CacheLoadFromCustom - copies lump "XXX<n>" (n from the name, else lump 0) of a raw logo wad into the
+ * picture's cache block, validates it and builds the texture as "T<playernum><n>" (szCustName, gfCustomBuild) */
+int Draw_CacheLoadFromCustom(const char *clean, w20_cachewad_t *wad, void *raw, w34_cachepic_t *pic)
+{
+    w34_lumpinfo_t *pLump;
+    xblock_t *blk;
+    void **pcache;
+    byte *buf;
+    int idx = 0, len, size;
+    for (len = 0; clean[len]; len++)
+        ;
+    if (len >= 5) {
+        idx = Q_atoi(clean + 3);
+        if (idx < 0 || idx >= wad->lumpCount)
+            return 0;
+    }
+    pLump = (w34_lumpinfo_t *)wad->lumps + idx;
+    size = pLump->size + wad->cacheExtra + 1;
+    pcache = &pic->cache.data;
+    Cache_MakeRoom(size);
+    blk = malloc(size + sizeof(xblock_t));
+    if (blk) {
+        blk->prev = NULL;
+        blk->next = NULL;
+        blk->size = size;
+        blk->data = NULL;
+    }
+    X_AddBlockToListTail(blk, &g_xblocks[2]);
+    blk->data = pcache;
+    buf = (byte *)(blk + 1);
+    *pcache = buf;
+    if (!buf)
+        Sys_Error("Draw_CacheGet: not enough space for %s in %s", clean, wad->name);
+    buf[pLump->size + wad->cacheExtra] = 0;
+    Q_memcpy(buf + wad->cacheExtra, (byte *)raw + pLump->filepos, pLump->size);
+    if (!Draw_ValidateCustomLogo(wad, buf, pLump))
+        return 0;
+    gfCustomBuild = 1;
+    szCustName[0] = 'T';
+    szCustName[1] = 0;
+    Q_memcpy(szCustName + 1, clean, 5);
+    szCustName[6] = 0;
+    if (wad->pfnCacheCallback)
+        wad->pfnCacheCallback(wad, buf);
+    gfCustomBuild = 0;
+    return 1;
+}

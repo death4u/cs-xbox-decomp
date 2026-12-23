@@ -18,12 +18,15 @@ T = [
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('Draw_CacheIndex', 0x043CF0, ['eax', 's'], False),
     ('Draw_CacheGet', 0x043790, ['s', 'ecx'], False),
-    ('Draw_CustomCacheGet', 0x0438C0, ['s', 's', 's', 'ecx'], False),
     ('Draw_FreeWad', 0x043050, ['esi'], False),
+    ('Draw_CacheReload', 0x043970, ['s', 'ebx', 's', 's', 's'], False),
+    ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
+    ('Q_atoi', 0x03DC80, ['edx'], False),
+    ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
 ]
 # plain cdecl originals
 C = [
-    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0),
+    ('Con_SafePrintf', 0x0AC190), ('SV_FlushRedirect', 0x09B570), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0), ('Cache_Check', 0x0C9080), ('Cache_MakeRoom', 0x0C89E0),
     ('_open', 0x23743F), ('_write', 0x233D08), ('_close', 0x233E34),
 ]
 if __name__ == '__main__':

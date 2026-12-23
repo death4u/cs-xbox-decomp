@@ -74,6 +74,17 @@ void *Draw_CacheGet(w20_cachewad_t *wad, int index);          /* 043790 (ecx = i
 void *Draw_CustomCacheGet(w20_cachewad_t *wad, void *raw, int rawsize, int index);   /* 0438C0 (ecx = index) */
 void Draw_FreeWad(w20_cachewad_t *wad);                       /* 043050 (esi = wad) */
 void Draw_MiptexTexture(w20_cachewad_t *wad, byte *data);     /* 048BD0 */
+int Draw_CacheReload(w20_cachewad_t *wad, w34_lumpinfo_t *pLump, w20_FileHandle_t hFile, w34_cachepic_t *pic, const char *name);
+                                                              /* 043970 (ebx = pLump) */
+void COM_FileBase(const char *in, char *out);                 /* 03EED0 (edi = in, ebx = out) */
+int Q_atoi(const char *str);                                  /* 03DC80 (edx) */
+void X_AddBlockToListTail(xblock_t *block, xblocklist_t *list);   /* 0C86F0 (esi, edi) */
+void *Cache_Check(void *c);                                   /* 0C9080 */
+void Cache_MakeRoom(int size);                                /* 0C89E0 */
+GLOBAL(int, gfCustomBuild);                 /* 55192C: building a player's custom decal */
+GLOBAL(char, szCustName[16]);               /* 743FC0 */
+int Draw_ValidateCustomLogo(w20_cachewad_t *wad, byte *data, w34_lumpinfo_t *lump);
+int Draw_CacheLoadFromCustom(const char *clean, w20_cachewad_t *wad, void *raw, w34_cachepic_t *pic);
 int Draw_CustomCacheWadInit(int cacheMax, w20_cachewad_t *wad, void *raw, int nFileSize);
 int Draw_CacheByIndex(w20_cachewad_t *wad, int nIndex, int playernum);
 int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernum);

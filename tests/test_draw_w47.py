@@ -62,7 +62,7 @@ def _dindex(r, u):
 CASES.append(dict(orig=0x043110, new='Draw_DecalIndex', args=_dindex, ret='eax', out=[PBUF_OUT, logout(4)], n=150))
 def _dtex(r, u):
     st = W8Stubs(u); printf_stub(st, u, 0x0AC090); wr(u, 0x551930, 'I', WAD)
-    st.add(0x043790, ['s0', 'ecx'], eax=0x1234).add(0x0438C0, ['s0', 's1', 's2', 'ecx'], eax=r.choice([0, 0x5678]))
+    st.add(0x043790, ['s0', 'ecx'], eax=0x1234).own(0x0438C0, ['s0', 's1', 's2', 'ecx'], 'Draw_CustomCacheGet', ['s0', 's1', 's2', 's3'], eax=r.choice([0, 0x5678]))
     for p in range(17):
         base = 0x7791F0 + 0x24C * p
         u.mem_write(base + 0x104, ('player%d' % p).encode() + b'\0')
@@ -98,7 +98,63 @@ CASES.append(dict(orig=0x0435E0, new='CustomDecal_Init', args=_cdinit, orig_regs
 def _validate(r, u):
     st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap(st, u); printf_stub(st, u, 0x0AC090)
     st.add(0x0C91D0, ['eax$'], eax=SCRATCH + 0x5800)
-    st.add(0x0438C0, ['s0', 's1', 's2', 'ecx'], eax=r.choice([0, 0x5678])).add(0x043050, ['esi'])
+    st.own(0x0438C0, ['s0', 's1', 's2', 'ecx'], 'Draw_CustomCacheGet', ['s0', 's1', 's2', 's3'], eax=r.choice([0, 0x5678])).add(0x043050, ['esi'])
     raw, size = rawwad(r, u)
     return [raw, size]
 CASES.append(dict(orig=0x043560, new='CustomDecal_Validate', args=_validate, orig_regs={'ebx': 1}, ret='eax', out=[HEAP_OUT(0x400), PBUF_OUT, logout(10)], n=200))
+# --- 043640 / 0438C0 / 043A60 / 043BA0 ---
+LUMPS = SCRATCH + 0x5600
+DATA = SCRATCH + 0x8000
+def logowad(r, u, extra=0x20, nlumps=3):
+    cachewad(r, u, count=r.choice([2, 4]), cmax=4)
+    wr(u, WAD + 0x10, 'Ii', LUMPS, nlumps); wr(u, WAD + 0x18, 'i', extra)
+    for i in range(nlumps):
+        u.mem_write(LUMPS + 0x20 * i, struct.pack('<iiibbbb', 12 + 0x10 * i, 0x30, r.choice([0x30, 0x200]), 0x43, 0, 0, 0) + r.choice([b'00101', b'logo', b'00100']).ljust(16, b'\0'))
+def miptex(r, a, valid=True):
+    w, h = (r.choice([16, 32, 8]), r.choice([16, 8])) if valid or r.random() < 0.5 else (r.choice([0, 300, 16]), r.choice([0, 257, 16]))
+    pix = w * h; offs = [40, 40 + pix, 40 + pix + pix // 4, 40 + pix + pix // 4 + pix // 16]
+    if not valid and r.random() < 0.5: offs[r.randrange(4)] += 4
+    pixels = pix + pix // 4 + pix // 16 + pix // 64
+    pal = r.choice([256, 256, 300, 16]) if not valid else 256
+    data = struct.pack('<16sII4i', b'logo', w, h, *offs) + b'\x11' * min(pixels, 0x5000) + struct.pack('<H', pal)
+    return data, offs[0] + pal * 3 + pixels + 2
+def _validate_logo(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x040790); logowad(r, u, extra=r.choice([0x20, 0x20, 0x20, 0]))
+    data, need = miptex(r, DATA, r.random() < 0.5)
+    u.mem_write(DATA, b'\0' * 0x20 + data)
+    lump = SCRATCH + 0x5700; wr(u, lump, 'iii', 12, r.choice([need, need, need - 1, need + 100]), 0)
+    return [WAD, DATA, lump]
+CASES.append(dict(orig=0x043A60, new='Draw_ValidateCustomLogo', args=_validate_logo, orig_regs={'ebx': 0}, ret='eax', out=[PBUF_OUT], n=200))
+PIC = CACHE + 0x44
+def _loadcustom(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x0AC090); Heap(st, u); logowad(r, u)
+    u.mem_write(0x55231C, b'\0' * 32); u.mem_write(0x743FC0, b'\xAA' * 16); wr(u, 0x55192C, 'i', 7)
+    u.mem_write(RAW, bytes(r.randrange(256) for _ in range(0x60)))
+    st.add(0x0C89E0, ['s0'])
+    st.own(0x043A60, ['ebx', 's0', 's1'], 'Draw_ValidateCustomLogo', ['s0', 's1', 's2'], eax=r.choice([0, 1, 1]))
+    def cb(uc, rg, esp): uc.mem_write(SCRATCH + 0x5F00, bytes(uc.mem_read(0x55192C, 4) + uc.mem_read(0x743FC0, 8)))
+    st.add(fake(5), ['s0', 's1'], fn=cb); wr(u, WAD + 0x1C, 'I', r.choice([0, fake(5)]))
+    return [s.add(r.choice(['00101', '00102', '01200', '0010', 'abc', '00199', '001-1'])), WAD, RAW, PIC]
+CASES.append(dict(orig=0x043BA0, new='Draw_CacheLoadFromCustom', args=_loadcustom, ret='eax',
+                  out=[(PIC, 0x44, 'bytes'), (0x743FC0, 16, 'bytes'), (0x55192C, 4, 'bytes'), (0x55231C, 32, 'bytes'), (SCRATCH + 0x5F00, 12, 'bytes'), HEAP_OUT(0x200), PBUF_OUT, logout(8)], n=150))
+def _customget(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x0AC090); logowad(r, u)
+    st.add(0x0C9080, ['s0'], eax=r.choice([0, 0, 0x4444]))
+    def ld(uc, rg, esp):
+        if r.random() < 0.7: wr(uc, struct.unpack('<I', uc.mem_read(esp + 16, 4))[0] + 0x40, 'I', 0x7777)
+    ok = r.choice([0, 1, 1])
+    st.own(0x043BA0, ['s0$', 's1', 's2', 's3'], 'Draw_CacheLoadFromCustom', fn=lambda uc, rg, esp: (ld(uc, rg, esp), ok)[1])
+    return [WAD, RAW, 0x60, r.choice([0, 1, 3, 4, 5])]
+CASES.append(dict(orig=0x0438C0, new='Draw_CustomCacheGet', args=_customget, orig_regs={'ecx': 3}, ret='eax', out=CACHE_OUT + [PBUF_OUT, logout(6)], n=150))
+def _getlist(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x0AC090); logowad(r, u)
+    FakeFS(st, u, files={'pldecal.wad': b'x' * 0x100} if r.random() < 0.8 else {})
+    wr(u, WAD + 0x20, 'i', r.choice([0, 0, 1]))
+    st.add(0x0C9080, ['s0'], eax=r.choice([0, 0, 0x4444]))
+    def ld(uc, rg, esp):
+        if r.random() < 0.7: wr(uc, struct.unpack('<I', uc.mem_read(esp + 12, 4))[0] + 0x40, 'I', 0x7777)
+    st.add(0x043970, ['s0', 'ebx', 's1', 's2', 's3'], fn=lambda uc, rg, esp: (ld(uc, rg, esp), r.choice([0, 1, 1]))[1])
+    idx = SCRATCH + 0x5800; n = r.choice([0, 1, 3, 5])
+    wr(u, idx, '%di' % n, *[r.choice([0, 1, 2, 3, 5]) for _ in range(n)]) if n else None
+    return [WAD, idx, n]
+CASES.append(dict(orig=0x043640, new='Draw_CacheGetList', args=_getlist, orig_regs={'ecx': 2}, out=CACHE_OUT + [PBUF_OUT, logout(0x20)], n=150))
