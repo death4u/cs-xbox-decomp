@@ -33,7 +33,11 @@ void AngleVectorsTranspose(const float *angles, float *forward, float *right, fl
 #endif
 const char *Info_ValueForKey(const char *s, const char *key);
 void PM_Particle(float *origin, int color, float life, int zpos, int zvel);
+#ifdef DECOMP_TEST
+void Con_NPrintf(int idx, char *fmt, ...) __asm__("w2o_Con_NPrintf");   /* likewise (w47 decompiled it) */
+#else
 void Con_NPrintf(int idx, char *fmt, ...);
+#endif
 void Con_DPrintf(char *fmt, ...);
 void Con_Printf(char *fmt, ...);
 double Sys_FloatTime(void);
