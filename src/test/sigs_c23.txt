@@ -1364,3 +1364,61 @@
 1DB0A0 CImageLabel_Construct p r edx:p:self s:s:pImageName ecx:i:x eax:i:y
 1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
 1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self
+# round 3: engine 0B0000-0BFFFF
+0AFCB0 CleanupName v c eax:s:in s:o:out
+0AFD10 lump_sorter_by_name i c s:p:lump1 s:p:lump2
+0408A0 eng_Con_SafePrintf v c s:s:format s:s:arg
+0B00C0 TEX_CleanupWadInfo v c
+0B0130 TEX_LoadLump i c ecx:s:name s:p:dest
+0B01F0 FindMiptex i c s:s:name
+0B02F0 TEX_AddAnimatingTextures v c
+0B0420 IThread_DeletingDestruct p r ecx:p:self s:i:flags
+0B0440 CThread_Construct p c eax:p:self
+0B0460 CThread_DeletingDestruct p r ecx:p:self s:i:flags
+0B0490 CThread_Destruct v c ecx:p:self
+0B04A0 CThread_ThreadProc i r s:p:self
+0B0520 CThread_Shutdown b r ecx:p:self
+0B0560 CThread_Init b r ecx:p:self
+0B05B0 CThread_AddThreadItem b r ecx:p:self s:p:function s:p:data s:p:context
+200A3E ResetEvent_xb i r s:p:event
+200AF2 WaitForSingleObject_xb i r s:p:handle s:i:milliseconds
+0B0630 memfgets p c s:p:pMemFile s:i:fileSize s:p:pFilePos s:p:pBuffer s:i:bufferSize
+0B06C0 ParseFloats i c ecx:p:pText edx:p:pFloat eax:i:count
+0B0740 TrimSpace v c edx:p:source ebx:p:dest
+0B07C0 IsToken i c edx:p:pText ecx:p:pTokenName
+0B07F0 ParseDirective i c esi:p:pText
+0B0A30 TextMessageParse v c s:p:pMemFile s:i:fileSize
+0B0E00 SetDemoMessage v c edx:p:pszText s:f:fFadeInTime s:f:fFadeOutTime s:f:fHoldTime
+0B0E40 TextMessageGet p c s:p:pName
+0B0F40 TextMessageDrawCharacter i c s:i:x s:i:y s:i:number s:i:r s:i:g s:i:b
+046A40 Draw_MessageCharacterAdd i c s:i:x s:i:y eax:i:num s:i:r s:i:g s:i:b
+0B0FA0 CInitTracker_Construct p c esi:p:self
+0B0FD0 InitVec_DefaultConstruct p r ecx:p:self
+0B0FE0 CInitTracker_Destruct v r s:p:self
+0B1200 InitVec_Construct p c esi:p:self eax:i:initSize ecx:i:growSize
+0B1230 InitVec_Destruct v r ecx:p:self
+0B1300 GpuMemSlot_Construct p r ecx:p:self
+0B1330 GpuMemSlot_Destruct v r ecx:p:self
+0B1370 GpuMemCategory_Destruct v r ecx:p:self
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
+0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
+0B1600 X_GpuMemSlotCompare i c s:p:a s:p:b
+0B1620 X_GpuMemReportCategory v c eax:i:category
+0B1710 X_GpuMemReport_f v c
+0B17C0 X_GpuMemTextureAlloc v c eax:p:texture s:p:file s:i:line
+0B1850 X_GpuMemTextureLevelAlloc v c eax:p:texture ecx:i:level s:p:file s:i:line
+0B18B0 X_GpuMemTextureFree v c eax:p:texture
+0B1930 GpuMemMap_At p c ecx:p:self eax:p:memory
+0B19A0 GpuMemMap_Find p c ecx:p:self eax:p:result ebx:p:memory
+0B1A00 GpuMemMap_InsertHint p r ecx:p:self esi:p:result s:p:hint eax:p:value
+0B1B30 GpuMemMap_EraseRange p r esi:p:self s:p:result s:p:first s:p:last
+0B1BB0 GpuMemMap_Insert p r eax:p:self s:p:result ebx:p:value
+0B1C70 GpuMemMap_EraseSubtree v r ecx:p:self s:p:node
+0B1CB0 GpuMemMap_RotateLeft v r s:p:self ecx:p:node
+0B1D10 GpuMemMap_BuyNode p r s:p:left s:p:parent s:p:right esi:p:value s:b:color
+0B1D50 GpuMemMap_Decrement v c edx:p:it
+0C55E0 GpuMemMap_InsertAt p r edi:p:self s:p:result s:b:addLeft s:p:where s:p:value
+0C52E0 GpuMemMap_Erase p r s:p:self s:p:result s:p:node
+0C5900 GpuMemMap_Increment v c edx:p:it
+0BD040 GpuMemMap_BuyHead p c
+03DB40 Q_strncpy v c edx:o:dest ecx:s:src eax:i:count
