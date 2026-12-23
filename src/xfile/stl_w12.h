@@ -55,4 +55,24 @@ msvc_string *MStr_Concat(msvc_string *out, const msvc_string *a, const msvc_stri
 mapsi_pair *MapSI_PairCopy(mapsi_pair *dst, const mapsi_pair *src);                             /* 014D90 */
 void **VecPtr_Copy(void **first, void **last, void **dest);                                     /* 014DC0 */
 void MapSI_DestroyVal(mapsi_node *n);                                                           /* 014DF0 */
+/* map<int, string> (node 0x30) */
+typedef struct mapis_node_s {
+    struct mapis_node_s *left, *parent, *right;   /* 00 */
+    int key;                                      /* 0C */
+    msvc_string val;                              /* 10 */
+    char color, isnil;                            /* 2C */
+} mapis_node;
+typedef struct { int key; msvc_string val; } mapis_pair;
+msvc_string *MStr_AppendPtr(msvc_string *s, const char *p, unsigned n);                         /* 018560 */
+msvc_string *MStr_InsertCh(msvc_string *s, unsigned pos, unsigned n, int ch);                   /* 018730 */
+mapis_node *MapIS_BuyNode(const mapis_pair *val, mapis_node *l, mapis_node *p, mapis_node *r, char color); /* 0AEAA0 */
+void MapSI_Inc(mapsi_node **it);                                                                /* 0AEB50 */
+mapsi_node *MapSI_Max(mapsi_node *n);                                                           /* 0AEBB0 */
+msvc_string *MStr_ConcatCS(msvc_string *out, const char *a, const msvc_string *b);              /* 0AEBD0 */
+msvc_string *MStr_ConcatSC(msvc_string *out, const msvc_string *a, const char *b);              /* 0AF920 */
+msvc_string *MStr_ConstructSub(msvc_string *s, const msvc_string *src, unsigned pos, unsigned n); /* 0BB7C0 */
+mapsi_pair *MapSI_PairConstructV(mapsi_pair *p, const msvc_string *key, int val);              /* 0C92C0 */
+msvc_string *VecStr_Ucopy2(msvc_string *first, msvc_string *last, msvc_string *dest);           /* 0DE810 */
+msvc_string *StrPair_Construct(msvc_string pair[2], const msvc_string *a, const msvc_string *b); /* 1B7140 */
+msvc_string *StrPair_Copy(msvc_string pair[2], const msvc_string src[2]);                       /* 1B7B20 */
 #endif

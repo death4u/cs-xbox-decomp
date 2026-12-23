@@ -144,3 +144,49 @@ CASES += [
     dict(orig=0x014DC0, new='VecPtr_Copy', args=_vcopy, orig_regs={'ecx': 0, 'eax': 1}, ret='eax', out=OUT, n=100),
     dict(orig=0x014DF0, new='MapSI_DestroyVal', args=_dval, orig_regs={'esi': 0}, out=TOUT, n=50),
 ]
+def _sptr(c, a, s):
+    res = struct.unpack('<I', c.u.mem_read(a + 0x18, 4))[0]
+    return struct.unpack('<I', c.u.mem_read(a + 4, 4))[0] if res >= 16 else a + 4
+def _appptr(r, u):
+    c = setup(r, u); s = mstr(c, OBJ)
+    if s and r.random() < 0.3:
+        p = _sptr(c, OBJ, s) + r.randrange(len(s)); return [OBJ, p, r.randrange(len(s) + 3)]
+    b = rstr(r, 50); u.mem_write(VAL, b + b'\0'); return [OBJ, VAL, len(b)]
+def _insch(r, u):
+    c = setup(r, u); s = mstr(c, OBJ); return [OBJ, r.randrange(len(s) + 1), r.choice([0, 1, 3, 16, r.randrange(40)]), r.randrange(1 << 32)]
+def _isnode(r, u):
+    c = setup(r, u); wr(u, A, 'I', r.randrange(1 << 32)); mstr(c, A + 4)
+    return [A, r.randrange(1 << 32), r.randrange(1 << 32), r.randrange(1 << 32), r.choice([0, 1])]
+def _inc(r, u):
+    c = setup(r, u); head, ns = rtree(r, u, c, k=r.randrange(1, 25)); wr(u, IT, 'I', r.choice(ns + [head])); return [IT]
+def _max(r, u):
+    c = setup(r, u); head, ns = rtree(r, u, c, k=r.randrange(1, 25)); return [r.choice(ns)]
+def _ccs(r, u):
+    c = setup(r, u); mstr(c, A); b = rstr(r, 40).replace(b'\0', b'q'); u.mem_write(VAL, b + b'\0'); return [OBJ, VAL, A]
+def _csc(r, u):
+    c = setup(r, u); mstr(c, A); b = rstr(r, 40).replace(b'\0', b'q'); u.mem_write(VAL, b + b'\0'); return [OBJ, A, VAL]
+def _csub(r, u):
+    c = setup(r, u); s = mstr(c, A); return [OBJ, A, r.randrange(len(s) + 1), r.choice([0, 1, 0xFFFFFFFF, r.randrange(len(s) + 2)])]
+def _pcv(r, u): c = setup(r, u); mstr(c, A); return [OBJ, A, r.randrange(1 << 32)]
+ARR2 = S + 0x50000
+def _ucopy2(r, u):
+    c = setup(r, u); k = r.randrange(8)
+    for i in range(k): mstr(c, ARR2 + 0x1C * i)
+    u.mem_write(ARR2 + 0x1C * 10, rnd(r, 0x1C * 10)); return [ARR2, ARR2 + 0x1C * k, ARR2 + 0x1C * 10]
+def _spc(r, u): c = setup(r, u); mstr(c, A); mstr(c, B); return [OBJ, A, r.choice([A, B])]
+def _spcopy(r, u): c = setup(r, u); mstr(c, A); mstr(c, A + 0x1C); return [OBJ, A]
+UOUT = TOUT + [(ARR2, 0x1C * 20, 'bytes')]
+CASES += [
+    dict(orig=0x018560, new='MStr_AppendPtr', args=_appptr, orig_regs={'edx': 0, 'ecx': 1, 'eax': 2}, ret='eax', out=TOUT, n=300),
+    dict(orig=0x018730, new='MStr_InsertCh', args=_insch, orig_regs={'esi': 0, 'eax': 1}, ret='eax', out=TOUT, n=300),
+    dict(orig=0x0AEAA0, new='MapIS_BuyNode', args=_isnode, orig_regs={'ecx': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x0AEB50, new='MapSI_Inc', args=_inc, orig_regs={'edx': 0}, out=TOUT, n=200),
+    dict(orig=0x0AEBB0, new='MapSI_Max', args=_max, orig_regs={'eax': 0}, ret='eax', n=100),
+    dict(orig=0x0AEBD0, new='MStr_ConcatCS', args=_ccs, orig_regs={'esi': 0, 'ecx': 1}, ret='eax', out=TOUT, n=200),
+    dict(orig=0x0AF920, new='MStr_ConcatSC', args=_csc, orig_regs={'esi': 0, 'edi': 2}, ret='eax', out=TOUT, n=200),
+    dict(orig=0x0BB7C0, new='MStr_ConstructSub', args=_csub, orig_regs={'esi': 0, 'edx': 1, 'ecx': 2}, ret='eax', out=TOUT, n=200),
+    dict(orig=0x0C92C0, new='MapSI_PairConstructV', args=_pcv, orig_regs={'esi': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x0DE810, new='VecStr_Ucopy2', args=_ucopy2, ret='eax', out=UOUT, n=100),
+    dict(orig=0x1B7140, new='StrPair_Construct', args=_spc, ret='eax', out=TOUT, n=100),
+    dict(orig=0x1B7B20, new='StrPair_Copy', args=_spcopy, orig_regs={'ecx': 1}, ret='eax', out=TOUT, n=100),
+]
