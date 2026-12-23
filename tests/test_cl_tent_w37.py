@@ -89,3 +89,14 @@ CASES += [
     dict(orig=0x035CA0, new='R_SparkShower', args=_fresh(sshower), out=TOUT, n=60),
     dict(orig=0x035D60, new='R_TempSprite', args=_fresh(tsprite), out=TOUT, ret='eax', n=300),
 ]
+def spray(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3]))
+    for k in range(2): u.mem_write(SCRATCH + 0x100 + 12 * k, F(*vec(r)))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, r.choice([0, 1, 5]), r.choice([0, 1, 3, 8]), r.randrange(-50, 1000), r.choice([0, 50, 66, 67, 100, r.randrange(-100, 300)]), r.randrange(6)]
+CASES += [
+    dict(orig=0x035ED0, new='R_Sprite_Spray', args=_fresh(spray), out=TOUT, n=300),
+    dict(orig=0x0361F0, new='R_Spray', args=_fresh(spray), out=TOUT, n=300),
+]
+# --- end of cases ---
+import os
+if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

@@ -91,4 +91,7 @@ byte *R_TempModel(float *pos, float *dir, float *angles, float life, int modelIn
 void R_SparkShower(float *pos);
 byte *R_TempSprite(float *pos, float *dir, float scale, int modelIndex, int rendermode, int renderfx, float a, float life,
                    int flags);
+/* R_Sprite_Spray, R_Spray */
+void R_Sprite_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread);
+void R_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread, int rendermode);
 #endif

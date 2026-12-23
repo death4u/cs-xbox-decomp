@@ -66,6 +66,18 @@ static xreal w37_randf(float lo, float hi)
     return ((xreal)hi - lo) * fl + lo;
 }
 
+/* the inlined RandomFloat's first half: the hook may change lo and hi; ran1 in [0, 1) */
+static xreal w37_ranf(float *lo, float *hi)
+{
+    xreal fl;
+
+    g_pfnRandomFloatHook(lo, hi);
+    fl = ran1() * (xreal)(1.0 / 2147483647.0);
+    if (fl > (xreal)0.99999988)
+        fl = (float)0.99999988;
+    return fl;
+}
+
 /* ModelFrameCount as the effects inline it: sprite frames or studio body variations, at least 1 */
 static int w37_framecount(model_t *mod)
 {
@@ -482,4 +494,113 @@ byte *R_TempSprite(float *pos, float *dir, float scale, int modelIndex, int rend
         F32(t, TE_DIE) = (float)(life + cl_time);
     }
     return t;
+}
+
+/* the spray's velocity: dir plus noise (up to znoise up), times a speed of 0.8..1.2 speed */
+static void w37_sprayvel(byte *t, const float *dir, float noise, float znoise, int speed)
+{
+    float lo, hi;
+    xreal fl, s;
+
+    lo = -noise; hi = noise;
+    fl = w37_ranf(&lo, &hi);
+    F32(t, TE_VEL) = (float)(((xreal)hi - lo) * fl + dir[0] + lo);
+    lo = -noise; hi = noise;
+    fl = w37_ranf(&lo, &hi);
+    F32(t, TE_VEL + 4) = (float)(((xreal)hi - lo) * fl + dir[1] + lo);
+    lo = 0; hi = znoise;
+    fl = w37_ranf(&lo, &hi);
+    F32(t, TE_VEL + 8) = (float)(((xreal)hi - lo) * fl + dir[2] + lo);
+    s = (xreal)speed;
+    hi = (float)(1.2 * s);
+    lo = (float)(s * 0.8);
+    fl = w37_ranf(&lo, &hi);
+    s = ((xreal)hi - lo) * fl + lo;
+    F32(t, TE_VEL) = (float)(s * F32(t, TE_VEL));
+    F32(t, TE_VEL + 4) = (float)(s * F32(t, TE_VEL + 4));
+    F32(t, TE_VEL + 8) = (float)(s * F32(t, TE_VEL + 8));
+}
+
+/* the spray's spread: noise = spread / 100, znoise = 1.5 noise up to 1 */
+static float w37_spraynoise(int spread, float *znoise)
+{
+    xreal n = spread * (xreal)0.01f;
+
+    *znoise = (float)(n * 1.5);
+    if (*znoise > 1.0f)
+        *znoise = 1.0f;
+    return (float)n;
+}
+
+/* 035ED0: R_Sprite_Spray - count fading alpha sprites sprayed from pos along dir (spread: the noise in percent) */
+void R_Sprite_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread)
+{
+    model_t *mod;
+    byte *t;
+    int last, i;
+    float noise, znoise;
+
+    noise = w37_spraynoise(spread, &znoise);
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    last = w37_framecount(mod) - 1;
+    for (i = 0; i < count; i++) {
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        I32(t, TE_FLAGS) |= FTENT_SLOWGRAVITY | FTENT_FADEOUT;
+        I32(t, TE_RENDERMODE) = kRenderTransAlpha_W37;
+        EF(t, TE_RENDERAMT, byte) = 255;
+        EF(t, TE_BASERENDERAMT, byte) = 255;
+        I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        F32(t, TE_FRAMERATE) = 0.5f;
+        F32(t, TE_FADESPEED) = 2.0f;
+        w37_sprayvel(t, dir, noise, znoise, speed);
+        memcpy(t + TE_ORIGIN, pos, 12);
+        F32(t, TE_DIE) = (float)(cl_time + 0.35);
+        F32(t, TE_FRAME) = (float)RandomLong(0, last);
+    }
+}
+
+/* 0361F0: R_Spray - count sprites or models (rendermode) sprayed from pos along dir; animated sprites live
+ * through their frames */
+void R_Spray(float *pos, float *dir, int modelIndex, int count, int speed, int spread, int rendermode)
+{
+    model_t *mod;
+    byte *t;
+    int last, i;
+    float noise, znoise;
+
+    noise = w37_spraynoise(spread, &znoise);
+    mod = CL_GetModelByIndex(modelIndex);
+    if (!mod) {
+        Con_Printf("No model %d!\n", modelIndex);
+        return;
+    }
+    last = w37_framecount(mod) - 1;
+    for (i = 0; i < count; i++) {
+        t = efx_CL_TempEntAlloc(pos, mod);
+        if (!t)
+            return;
+        I32(t, TE_RENDERMODE) = rendermode;
+        EF(t, TE_RENDERAMT, byte) = 255;
+        EF(t, TE_BASERENDERAMT, byte) = 255;
+        I32(t, TE_RENDERFX) = kRenderFxNoDissipation_W37;
+        F32(t, TE_FRAMERATE) = 1.0f;
+        I32(t, TE_FLAGS) |= FTENT_COLLIDEWORLD | FTENT_SLOWGRAVITY;
+        if (last > 1) {
+            I32(t, TE_FLAGS) |= FTENT_SPRANIMATE;
+            F32(t, TE_FRAMERATE) = 10.0f;
+            F32(t, TE_DIE) = (float)(last * 0.1 + cl_time);
+        } else {
+            F32(t, TE_DIE) = (float)(cl_time + 0.35);
+        }
+        w37_sprayvel(t, dir, noise, znoise, speed);
+        memcpy(t + TE_ORIGIN, pos, 12);
+        F32(t, TE_FRAMEMAX) = (float)last;
+        I32(t, TE_FRAME) = 0;
+    }
 }
