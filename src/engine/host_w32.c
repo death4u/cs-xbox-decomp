@@ -650,3 +650,51 @@ void SV_InitPlayerHulls(void)
             break;
     }
 }
+
+/* 0650D0: SV_CheckBlendingInterface - a game DLL's own bone setup (Server_GetBlendingInterface), else the engine's */
+void SV_CheckBlendingInterface(void)
+{
+    int i;
+    int (*pfn)(int, void **, void *, float (*)[4], float (*)[3][4]);
+    g_pSvBlendingAPI = svBlending_engine;
+    for (i = 0; i < g_iextdllMac; i++) {
+        pfn = GetDispatch("Server_GetBlendingInterface");
+        if (pfn) {
+            if (pfn(1, &g_pSvBlendingAPI, server_studio_api, rotationmatrix, bonetransform))
+                return;
+            g_pSvBlendingAPI = svBlending_engine;
+        }
+    }
+}
+
+/* 05E0A0: Host_InitializeGameDLL - loads and starts the game DLL (once) */
+void Host_InitializeGameDLL(void)
+{
+    char szInsecure[10] = "-insecure";
+    NET_Config(svs_maxclients > 1);
+    if (svs_dll_initialized)
+        return;
+    svs_dll_initialized = 1;
+    LoadEntityDLLs(host_parms.basedir);
+    if (!COM_CheckParm(szInsecure) && isDedicated && g_5EF4B4)
+        Steam_094DE0();
+    gEntityInterface.pfnGameInit();
+    if (!pm_initialized552C30) {   /* the game's PM_Init, inlined */
+        pmove = g_svmove;
+        PM_CreateStuckTable();
+        PM_InitTextureTypes();
+        pm_initialized552C30 = 1;
+    }
+    (*(void (**)(void))((byte *)&gEntityInterface + 0xA4))();   /* pfnRegisterEncoders */
+    SV_InitEncoders();
+    SV_0A7160();
+    SV_InitPlayerHulls();
+    SV_CheckBlendingInterface();
+    Cbuf_Execute();
+    if (!COM_CheckParm(szInsecure) && isDedicated && g_5EF4B4) {
+        if (svs_isSecure)
+            Steam_SecureServer_0A6B50();
+        else
+            Steam_InsecureServer_0A6D20();
+    }
+}

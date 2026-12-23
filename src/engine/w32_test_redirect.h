@@ -14,6 +14,7 @@
 #undef Host_Error
 #undef Host_FullInfo_f
 #undef Host_GetHostInfo
+#undef Host_InitializeGameDLL
 #undef Host_IsLanGame
 #undef Host_IsSinglePlayerGame
 #undef Host_KickCommon_w32
@@ -42,6 +43,7 @@
 #undef Map_IndexForName
 #undef Map_NameForIndex
 #undef Map_PickRandom
+#undef SV_CheckBlendingInterface
 #undef SV_ClearClientStates
 #undef SV_DropClient
 #undef SV_InitPlayerHulls
@@ -159,6 +161,24 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef GetDispatch
+#define GetDispatch w32o_GetDispatch
+#undef LoadEntityDLLs
+#define LoadEntityDLLs w32o_LoadEntityDLLs
+#undef Steam_094DE0
+#define Steam_094DE0 w32o_Steam_094DE0
+#undef PM_CreateStuckTable
+#define PM_CreateStuckTable w32o_PM_CreateStuckTable
+#undef PM_InitTextureTypes
+#define PM_InitTextureTypes w32o_PM_InitTextureTypes
+#undef SV_InitEncoders
+#define SV_InitEncoders w32o_SV_InitEncoders
+#undef SV_0A7160
+#define SV_0A7160 w32o_SV_0A7160
+#undef Steam_SecureServer_0A6B50
+#define Steam_SecureServer_0A6B50 w32o_Steam_SecureServer_0A6B50
+#undef Steam_InsecureServer_0A6D20
+#define Steam_InsecureServer_0A6D20 w32o_Steam_InsecureServer_0A6D20
 #undef Mod_ClearAll
 #define Mod_ClearAll w32o_Mod_ClearAll
 #undef Key_CountBindings
@@ -185,8 +205,6 @@
 #define Host_FindRecentSave w32o_Host_FindRecentSave
 #undef Auth_Init
 #define Auth_Init w32o_Auth_Init
-#undef Host_InitializeGameDLL
-#define Host_InitializeGameDLL w32o_Host_InitializeGameDLL
 #undef SCR_UpdateScreen
 #define SCR_UpdateScreen w32o_SCR_UpdateScreen
 #undef Cvar_DirectSet

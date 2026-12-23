@@ -119,6 +119,27 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+GLOBAL(int, g_5EF4B4);                                     /* 5EF4B4 (with -steam / secure server setup) */
+GLOBAL(int, pm_initialized552C30);                         /* 552C30 */
+GLOBAL(void *, pmove);                                     /* 552C34 */
+GLOBAL(byte, g_svmove[1]);                                 /* 6524E0 (playermove_t) */
+GLOBAL(int, g_iextdllMac);                                 /* 551FD0 */
+GLOBAL(void *, g_pSvBlendingAPI);                          /* 378CAC */
+GLOBAL(byte, svBlending_engine[8]);                             /* 378CA4 */
+GLOBAL(byte, server_studio_api[16]);                       /* 378C94 */
+GLOBAL(float, rotationmatrix[3][4]);                       /* 6A61A0 */
+GLOBAL(float, bonetransform[128][3][4]);                   /* 6A61E0 */
+void Host_InitializeGameDLL(void);                         /* 05E0A0 */
+void SV_CheckBlendingInterface(void);                      /* 0650D0 */
+void *GetDispatch(const char *pname);                      /* 0C2690 */
+void LoadEntityDLLs(const char *szBaseDir);                /* 0AC820 */
+void Steam_094DE0(void);                                   /* 094DE0 */
+void PM_CreateStuckTable(void);                            /* 1A5850 */
+void PM_InitTextureTypes(void);                            /* 1A1140 */
+void SV_InitEncoders(void);                                /* 0A2050 */
+void SV_0A7160(void);                                      /* 0A7160 */
+void Steam_SecureServer_0A6B50(void);                      /* 0A6B50 */
+void Steam_InsecureServer_0A6D20(void);                    /* 0A6D20 */
 GLOBAL(vec3_t, vpn);                                       /* 6E8890 */
 GLOBAL(vec3_t, vup);                                       /* 6E7FE0 */
 GLOBAL(vec3_t, s_listener_origin552030);                   /* 552030 */

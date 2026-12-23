@@ -63,3 +63,22 @@ def _hulls(r, u):
     st.add(fake(9), ['s0', 's1', 's2'], fn=gb); wr(u, 0x5EF258, 'I', fake(9))
     return []
 CASES.append(dict(orig=0x05E060, new='SV_InitPlayerHulls', args=_hulls, out=[(0x378890, 0x60, 'bytes'), logout(8)], n=20))
+def _blend(r, u):
+    st = W8Stubs(u); n = r.choice([0, 1, 3])
+    res = [r.choice([0, 1]) for _ in range(4)]
+    st.add(fake(10), ['s0', 's1', 's2', 's3', 's4'], fn=lambda uc, rg, esp: res.pop(0) if res else 0)
+    st.add(0x0C2690, ['s0$'], fn=lambda uc, rg, esp: r.choice([0, fake(10)]))
+    wr(u, 0x551FD0, 'i', n); wr(u, 0x378CAC, 'I', 0x1234)
+    return []
+CASES.append(dict(orig=0x0650D0, new='SV_CheckBlendingInterface', args=_blend, out=[(0x378CAC, 4, 'bytes'), logout(8)], n=60))
+def _igdll(r, u):
+    st = W8Stubs(u)
+    st.add(0x06D380, ['edi']).add(0x0AC820, ['s0']).add(0x03F160, ['edi$'], eax=r.choice([0, 1])).add(0x094DE0, [])
+    st.add(fake(11), []).add(fake(12), []); wr(u, 0x5EF1A0, 'I', fake(11)); wr(u, 0x5EF244, 'I', fake(12))
+    st.add(0x1A5850, []).add(0x1A1140, []).add(0x0A2050, []).add(0x0A7160, []).add(0x03BB50, []).add(0x0A6B50, []).add(0x0A6D20, [])
+    st.own(0x05E060, [], 'SV_InitPlayerHulls').own(0x0650D0, [], 'SV_CheckBlendingInterface')
+    wr(u, 0x636CE8, 'i', r.choice([1, 2])); wr(u, 0x636CE0, 'i', r.choice([0, 0, 1])); wr(u, 0x6CE0C0, 'I', 0x4321)
+    wr(u, 0x5EF670, 'i', r.choice([0, 1])); wr(u, 0x5EF4B4, 'i', r.choice([0, 1])); wr(u, 0x552C30, 'i', r.choice([0, 1]))
+    wr(u, 0x636DC8, 'i', r.choice([0, 1])); wr(u, 0x552C34, 'I', 0)
+    return []
+CASES.append(dict(orig=0x05E0A0, new='Host_InitializeGameDLL', args=_igdll, out=[(0x636CE0, 4, 'bytes'), (0x552C30, 8, 'bytes'), logout(0x20)], n=80))
