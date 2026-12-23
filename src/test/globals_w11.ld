@@ -1,0 +1,17 @@
+/* w11 */
+bfread = 0x42FFF8;
+msg_readcount = 0x748404;
+msg_badread = 0x748524;
+cl_frames = 0x74A2A0;
+cl_validsequence = 0x74A05C;
+cl_parsecount = 0x74A060;
+cl_parsecountmod = 0x74A064;
+cl_mtime0 = 0x74A280;
+cl_maxclients = 0x778A5C;
+cl_instanced_baseline_number = 0x77F7BC;
+cl_funcs_pTxferLocalOverrides = 0x7D6D0C;
+cl_funcs_pProcessPlayerState = 0x7D6D10;
+w11o_DELTA_ParseDelta = 0x0448F0;
+w11o_MSG_PeekBits = 0x03E670;
+w11o_Con_NXPrintf = 0x040CE0;
+w11o_Host_EndGame = 0x05BC40;
