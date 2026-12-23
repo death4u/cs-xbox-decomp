@@ -51,6 +51,19 @@ typedef struct w18_fragbufwaiting_s {
 #define NETCHAN_INCOMINGREADY(chan) ((int *)((byte *)(chan) + 0x1FDC))             /* [2] */
 #define FRAG_FILE_STREAM 1
 void *malloc(unsigned int n);               /* 22D86A */
+void *SZ_GetSpace(sizebuf_t *buf, int length);   /* 03ECE0 */
+/* Q_memcpy (03DAA0) as the compiler inlines it: dwords when everything is 4-aligned, else bytes */
+static inline void Q_memcpyInline(void *dest, const void *src, int count)
+{
+    int i;
+    if ((((unsigned)dest | (unsigned)src | (unsigned)count) & 3) == 0) {
+        for (i = 0; i < count >> 2; i++)
+            ((int *)dest)[i] = ((const int *)src)[i];
+    } else {
+        for (i = 0; i < count; i++)
+            ((byte *)dest)[i] = ((const byte *)src)[i];
+    }
+}
 void Netchan_FragSend(void *chan);          /* 06A880 (eax = chan) */
 void Netchan_AddBufferToList(w18_fragbuf_t **pplist, w18_fragbuf_t *pbuf);   /* 06A8D0 (ecx, edx) */
 void Netchan_FlushIncoming(void *chan, int stream);   /* 06AD10 (ebx = chan, edi = stream) */

@@ -42,7 +42,7 @@ def readpackets(r, u):
         u.mem_write(c + 0x24, adr(r))
         u.mem_write(c + 0x1FFC, I(r.choice([0, 1]), r.choice([0, 1])))
     stub(u, 0x06A2C0, 5, ['s0', 'm:0x6CE0E0'], [r.randrange(2) for _ in range(20)])
-    stub(u, 0x06AD60, 6, ['s0', 'm:0x748404'], [r.randrange(2) for _ in range(20)])
+    stubc(u, 0x06AD60, 'Netchan_CopyNormalFragments', 6, ['s0', 'm:0x748404'], [r.randrange(2) for _ in range(20)])
     stub(u, 0x06AE40, 7, ['s0'], [r.randrange(2) for _ in range(20)])
     stub(u, 0x0ABEC0, 8, ['esi', 'm:0x748404', 'm:0x748524', 'm:0x63B004'])
     stub(u, 0x09C280, 9, ['s0', 's1', 'm:0x6CDFEC'])

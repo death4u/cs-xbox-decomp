@@ -11,6 +11,7 @@
 #undef NetAPI_TimeoutRequest
 #undef NetadrToSockadr
 #undef Netchan_AddBufferToList
+#undef Netchan_CopyNormalFragments
 #undef Netchan_FindBufferById
 #undef Netchan_FlushIncoming
 #undef Netchan_FragSend
@@ -74,8 +75,6 @@
 #define SVC_Challenge_9A150 w18o_SVC_Challenge_9A150
 #undef Netchan_Process
 #define Netchan_Process w18o_Netchan_Process
-#undef Netchan_CopyNormalFragments
-#define Netchan_CopyNormalFragments w18o_Netchan_CopyNormalFragments
 #undef Netchan_CopyFileFragments
 #define Netchan_CopyFileFragments w18o_Netchan_CopyFileFragments
 #undef SV_ProcessFile

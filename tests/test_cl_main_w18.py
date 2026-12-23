@@ -26,7 +26,7 @@ def readpackets(r, u):
     stub(u, 0x06A2C0, 6, ['s0'], [r.randrange(2) for _ in range(30)])
     stub(u, 0x030260, 7, ['s0', 'm:0x748404', 'm:0x7812E0'])
     stub(u, 0x025BF0, 8); stubc(u, 0x06B190, 'Netchan_IncomingReady', 9, ['ecx'], [r.randrange(2)], clogs=['s0'])
-    stub(u, 0x06AD60, 10, ['s0'], [r.randrange(2)]); stub(u, 0x06AE40, 11, ['s0'], [r.randrange(2)])
+    stubc(u, 0x06AD60, 'Netchan_CopyNormalFragments', 10, ['s0'], [r.randrange(2)]); stub(u, 0x06AE40, 11, ['s0'], [r.randrange(2)])
     stub(u, 0x0285F0, 12, ['s0', 's1']); stub(u, 0x028F20, 13); stubc(u, 0x06B1B0, 'Netchan_UpdateProgress', 14, ['edi'], clogs=['s0']); stubc(u, 0x067E60, 'NetAPI_CheckTimeouts', 15)
     u.mem_write(0x748404, I(7)); u.mem_write(0x748524, I(1))
     return []
@@ -157,3 +157,14 @@ CASES += [
          out=TRACEOUT + NODEOUT + [(SCRATCH + 0x100, 4, 'bytes'), (SCRATCH + 0xC000, 8, 'bytes'), (SCRATCH + 0xC00C, 0x648 - 0xC, 'bytes')], n=1000),
     dict(orig=0x06AD10, new='Netchan_FlushIncoming', args=flushin, orig_regs={'ebx': 0, 'edi': 1}, out=TRACEOUT + [(CHAN + 0x1FD4, 16, 'bytes'), (0x6BA584, 16, 'bytes'), (0x748404, 4, 'bytes')], n=300),
 ]
+def copynormal(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0']); patch_printf(u)
+    n = r.randrange(0, 4)
+    for j in range(n):
+        p = NODES + 0x100 * j; ln = r.choice([0, 4, 8, 5, 13, 0x20])
+        u.mem_write(p, I(NODES + 0x100 * (j + 1) if j + 1 < n else 0, 0, 0, 0, p + r.choice([0x40, 0x41]), 0x80, ln))
+        u.mem_write(p + 0x40, bytes(r.randrange(256) for _ in range(0x40)))
+    u.mem_write(CHAN + 0x1FD4, I(NODES if n else 0, 0x99, r.choice([0, 1, 1]), 0x88))
+    u.mem_write(0x6BA584, I(r.choice([0, 2, 3]))); u.mem_write(0x6BA590, I(r.choice([0, 1, 3]))); u.mem_write(0x748404, I(5, 0)); u.mem_write(0x748524, I(1))
+    return [CHAN]
+CASES += [dict(orig=0x06AD60, new='Netchan_CopyNormalFragments', args=copynormal, ret='eax', out=TRACEOUT + PRINTOUT + [(CHAN + 0x1FD4, 16, 'bytes'), (0x6BA580, 0x20, 'bytes'), (0x6BA600, 0x100, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes')], n=500)]

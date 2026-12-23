@@ -261,3 +261,30 @@ void Netchan_FlushIncoming(void *chan, int stream)
     NETCHAN_INCOMINGBUFS(chan)[stream] = 0;
     NETCHAN_INCOMINGREADY(chan)[stream] = 0;
 }
+
+/* 06AD60: Netchan_CopyNormalFragments - the completed normal-stream fragments, joined into net_message */
+int Netchan_CopyNormalFragments(void *chan)
+{
+    w18_fragbuf_t *p, *n;
+    if (!NETCHAN_INCOMINGREADY(chan)[0])
+        return 0;
+    p = NETCHAN_INCOMINGBUFS(chan)[0];
+    if (!p) {
+        Con_Printf("Netchan_CopyNormalFragments:  Called with no fragments readied\n");
+        NETCHAN_INCOMINGREADY(chan)[0] = 0;
+        return 0;
+    }
+    net_message.flags &= ~2;
+    net_message.cursize = 0;
+    msg_readcount = 0;
+    msg_badread = 0;
+    while (p) {
+        n = p->next;
+        Q_memcpyInline(SZ_GetSpace(&net_message, p->frag_message_cursize), p->frag_message_data, p->frag_message_cursize);
+        free(p);
+        p = n;
+    }
+    NETCHAN_INCOMINGBUFS(chan)[0] = 0;
+    NETCHAN_INCOMINGREADY(chan)[0] = 0;
+    return 1;
+}
