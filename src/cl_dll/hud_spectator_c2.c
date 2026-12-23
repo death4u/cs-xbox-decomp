@@ -12,12 +12,10 @@ enum { DRC_CMD_NONE, DRC_CMD_START, DRC_CMD_EVENT_, DRC_CMD_MODE, DRC_CMD_CAMERA
 enum { TRI_NONE = 1, TRI_TRIANGLES = 0, TRI_QUADS = 2 };
 #define XPROJECT(x) ((1.0f + (x)) * 272.0f)
 #define YPROJECT(y) ((1.0f - (y)) * 204.0f)
-typedef void (*SetCrosshairFn)(int hspr, wrect_t rc, int r, int g, int b);
 GLOBAL(int, iJumpSpectator);                 /* 5D8EBC: put the camera to vJumpOrigin */
 GLOBAL(vec3_t, vJumpOrigin); GLOBAL(vec3_t, vJumpAngles);
 GLOBAL(vec3_t, vec3_origin_cl);              /* 552F14 */
 GLOBAL(vec3_t, v_origin); GLOBAL(vec3_t, v_angles); GLOBAL(vec3_t, v_cl_angles); GLOBAL(int, v_resetCamera);
-GLOBAL(wrect_t, nullrc);                     /* 5D0DF8 */
 GLOBAL(char, g_szLocalisedText[1024]);       /* 5C9870 */
 GLOBAL(CVoiceStatus, g_ClientVoiceMgr);
 GLOBAL(int, g_iPlayerClass);                 /* 54873C */
@@ -508,7 +506,6 @@ static inline void CHudSpectator_SetMapToOverview(CHudSpectator *self)
 void CHudSpectator_SetModes(CHudSpectator *self, int iNewMainMode, int iNewInsetMode)
 {
     char cmdstring[32];
-    SetCrosshairFn SetCrosshair = (SetCrosshairFn)gEngfuncs.pfnSetCrosshair;
     if (iNewMainMode == -1)
         iNewMainMode = g_iUser1;
     if (iNewInsetMode == -1)

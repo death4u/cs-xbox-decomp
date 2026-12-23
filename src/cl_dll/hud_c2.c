@@ -1,10 +1,5 @@
 /* hud_c2.c - the HUD object: the messages of the server and commands of the HUD, set-up, sprites (hlsdk cl_dll/hud.cpp) */
 #include "hud_c2.h"
-/* a list of client side pieces that live for a fixed time (shells, smoke puffs) */
-typedef struct TimedItem { float time; int _x4; struct TimedItem *next; } TimedItem;
-typedef struct { int m_nCount, _x4; float m_flLife; void *m_xC; TimedItem *m_pHead, *m_pTail; } TimedList;
-GLOBAL(TimedList, g_Shells);                 /* 3A3E84 */
-GLOBAL(TimedList, g_SmokePuffs);             /* 3A3E9C */
 GLOBAL(CPlayerStats *, g_pPlayerStats);      /* 552C98 */
 GLOBAL(byte, g_bRoundEnded);                 /* 5524A0 */
 GLOBAL(byte, g_bRoundWon);                   /* 5524A1 */
@@ -546,8 +541,8 @@ void CHud_VidInit(CHud *self)
     V_CHudBase_VidInit(&self->m_RoundTimer);
     V_CHudBase_VidInit(&self->m_ProgressBar);
     V_CHudBase_VidInit(&self->m_UseIcon);
-    self->m_flFlashTimes[0] = -1;
-    self->m_flFlashTimes[1] = -1;
+    self->m_flNextCvarCheck = -1;
+    self->m_x1BD0 = -1;
     V_CVoiceStatus_VidInit(&g_ClientVoiceMgr);
 }
 
