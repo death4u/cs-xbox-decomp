@@ -662,3 +662,43 @@
 1DBFE0 Materials_CreateScript v c s:s:map
 1DC0C0 Materials_LoadMap v c
 1DBDB0 Mat_Reload_f v c
+# --- environment.cpp (src/cl_dll/environment_c2.c)
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+1CC8B0 CBaseParticle_Think v r ecx:p:self s:f:time
+1CC8D0 CBaseParticle_Draw v c ecx:p:self
+1CC8E0 CBaseParticle_Animate v r ecx:p:self s:f:time
+1CC900 CBaseParticle_AnimateAndDie v r ecx:p:self s:f:time
+1CC920 CBaseParticle_Expand v r ecx:p:self s:f:time
+1CC940 CBaseParticle_Contract v r ecx:p:self s:f:time
+1CC960 CBaseParticle_Fade v r ecx:p:self s:f:time
+1CC980 CBaseParticle_Spin v r ecx:p:self s:f:time
+1CC9A0 CBaseParticle_CalculateVelocity v r ecx:p:self s:f:time
+1CC9C0 CBaseParticle_CheckCollision v r ecx:p:self s:f:time
+1CC9E0 CBaseParticle_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CCA30 CBaseParticle_Die v c ecx:p:self
+1CCA40 CBaseParticle_Force v c ecx:p:self
+1CCA50 CBaseParticle_CheckVisibility b c ecx:p:self
+1CCA60 CBaseParticle_InitializeSprite v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1CCAC0 VecToYaw_cl f c s:f:x s:f:y s:f:z
+1CCB30 AngleMod_cl f c s:f:angle
+1CCBA0 CEnvironment_Reset v c eax:p:self
+1CCD50 CEnvironment_CheckGrass v c esi:p:self
+1CCD90 CEnvironment_CreateGrassField v r esi:p:self eax:i:count s:f:radius
+1CCF20 CEnvironment_CreateGrassRing v r esi:p:self eax:i:count s:f:minRadius s:f:maxRadius s:v:oldOrigin
+1CD140 CEnvironment_UpdateGrass v c eax:p:self
+1CD2C0 CPartGrass_Think v r ecx:p:self s:f:time
+1CD400 CEnvironment_CreateGrass v r eax:p:self edi:v:origin s:f:angleX s:f:angleY s:f:angleZ s:f:size
+1CD5D0 CEnvironment_UpdateWind v c esi:p:self
+1CD830 CEnvironment_Update v c eax:p:self
+1CD8F0 CEnvironment_UpdateSnow v c esi:p:self
+1CDAF0 CEnvironment_UpdateRain v c esi:p:self
+1CDE00 FindWaterSurface i c eax:v:start ebx:p:tr s:o:surface
+1CDF60 CPartRainDrop_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CE260 CPartRainDrop_Think v r ecx:p:self s:f:time
+1CE300 CEnvironment_CreateRainDrop v r edi:v:origin s:p:self
+1CE450 CPartSnowFlake_Think v r ecx:p:self s:f:time
+1CE580 CPartSnowFlake_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CE640 CEnvironment_CreateSnowFlake v r eax:v:origin s:p:self
+1CE870 CPartWindPuff_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CEA50 CPartWindPuff_Think v r ecx:p:self s:f:time
+1CEB00 CEnvironment_CreateWindPuff v r eax:v:origin s:p:self

@@ -432,3 +432,10 @@ virtual CBaseParticle 11 v Touch f f f f f f i
 virtual CBaseParticle 12 v Die
 virtual CBaseParticle 13 v InitializeSprite f f f f f f p f f
 virtual CBaseParticle 14 v Force
+# weather particles (src/cl_dll/environment_c2.c)
+class CPartRainDrop : CBaseParticle
+  0x118 unsigned char m_bTouched
+class CPartSnowFlake : CBaseParticle
+  0x118 unsigned char m_bSpiral
+  0x119 unsigned char m_bTouched
+  0x11C float m_flSpiralTime
