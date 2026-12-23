@@ -42,6 +42,13 @@ int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pRe
 
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
+GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */
+void MD5Update(w34_md5ctx_t *ctx, const byte *data, unsigned int len);   /* 041220 (eax = data) */
+void MD5Final(byte digest[16], w34_md5ctx_t *ctx);         /* 041320 (eax = digest, ebx = ctx) */
+char *MD5_Print(const byte *hash);                         /* 041E30 (ebx = hash) */
+void Q_memset(void *dest, int fill, int count);            /* 03DA50 (edx, eax, ecx) */
+void COM_CopyFileChunk(w20_FileHandle_t dst, w20_FileHandle_t src, int nSize);   /* 03F6F0 (ebx = dst, edi = src) */
+void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource);   /* 05ABA0 */
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
 void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
 int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource);   /* 05A380 (ecx = index) */

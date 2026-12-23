@@ -375,3 +375,81 @@ void HPAK_List_f(void)
     FS34_Close(fp);
     free(directory.p_rgEntries);
 }
+
+/* 05ABA0: HPAK_CreatePak - a new hash pak with one lump (from pData or read from fpSource), MD5 checked */
+void HPAK_CreatePak(const char *pakname, w34_resource_t *pResource, void *pData, w20_FileHandle_t fpSource)
+{
+    char name[256];
+    w20_FileHandle_t fp;
+    w34_md5ctx_t ctx;
+    byte md5[16];
+    byte *pDiskData;
+    int nPos, nDirectoryOffset, i;
+
+    if ((pData && fpSource) || (!pData && !fpSource)) {
+        Con_Printf("HPAK_CreatePak, must specify one of pData or fpSource\n");
+        return;
+    }
+    Q_snprintf(name, sizeof name, "%s", pakname);
+    COM_DefaultExtension(name, ".hpk");
+    Con_Printf("Creating HPAK %s.\n", name);
+    fp = FS34_Open(name, "wb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open new .hpk, check access rights to %s.\n", name);
+        return;
+    }
+    Q_memset(&ctx, 0, sizeof ctx);
+    ctx.buf[0] = 0x67452301;
+    ctx.buf[1] = 0xEFCDAB89;
+    ctx.buf[2] = 0x98BADCFE;
+    ctx.buf[3] = 0x10325476;
+    ctx.bits[0] = 0;
+    ctx.bits[1] = 0;
+    if (pData) {
+        MD5Update(&ctx, pData, pResource->nDownloadSize);
+    } else {
+        nPos = FS34_Tell(fpSource);
+        pDiskData = malloc(pResource->nDownloadSize + 1);
+        Q_memset(pDiskData, 0, pResource->nDownloadSize);
+        FS34_Read(pDiskData, pResource->nDownloadSize, fpSource);
+        FS34_Seek(fpSource, nPos, 0);
+        MD5Update(&ctx, pDiskData, pResource->nDownloadSize);
+        free(pDiskData);
+    }
+    MD5Final(md5, &ctx);
+    if (!HPAK_SameHash_w38(pResource->rgucMD5_hash, md5)) {
+        Con_Printf("HPAK_CreatePak called with bogus lump, md5 mismatch\n");
+        Con_Printf("Purported:  %s\n", MD5_Print(pResource->rgucMD5_hash));
+        Con_Printf("Actual   :  %s\n", MD5_Print(md5));
+        Con_Printf("Ignoring lump addition\n");
+        return;                     /* (fp stays open) */
+    }
+    Q_memset(&hash_pack_header, 0, sizeof hash_pack_header);
+    memcpy(hash_pack_header.szFileStamp, "HPAK", 4);   /* Q_strncpy(.., "HPAK", 4): no terminator */
+    hash_pack_header.version = 1;
+    hash_pack_header.nDirectoryOffset = 0;
+    FS34_Write(&hash_pack_header, sizeof hash_pack_header, fp);
+    Q_memset(&hash_pack_dir, 0, sizeof hash_pack_dir);
+    hash_pack_dir.nEntries = 1;
+    hash_pack_dir.p_rgEntries = malloc(sizeof(w34_hpakentry_t));
+    Q_memset(hash_pack_dir.p_rgEntries, 0, sizeof(w34_hpakentry_t) * hash_pack_dir.nEntries);
+    hash_pack_dir.p_rgEntries[0].resource = *pResource;
+    hash_pack_dir.p_rgEntries[0].nOffset = FS34_Tell(fp);
+    hash_pack_dir.p_rgEntries[0].nFileLength = pResource->nDownloadSize;
+    if (pData)
+        FS34_Write(pData, pResource->nDownloadSize, fp);
+    else
+        COM_CopyFileChunk(fp, fpSource, pResource->nDownloadSize);
+    nDirectoryOffset = FS34_Tell(fp);
+    FS34_Write(&hash_pack_dir.nEntries, 4, fp);
+    for (i = 0; i < hash_pack_dir.nEntries; i++)
+        FS34_Write(&hash_pack_dir.p_rgEntries[i], sizeof(w34_hpakentry_t), fp);
+    if (hash_pack_dir.p_rgEntries)
+        free(hash_pack_dir.p_rgEntries);
+    hash_pack_dir.p_rgEntries = NULL;
+    hash_pack_dir.nEntries = 0;
+    hash_pack_header.nDirectoryOffset = nDirectoryOffset;
+    FS34_Seek(fp, 0, 0);
+    FS34_Write(&hash_pack_header, sizeof hash_pack_header, fp);
+    FS34_Close(fp);
+}

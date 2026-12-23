@@ -90,3 +90,18 @@ def _list(r, u):
     wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x4253E8, 'i', 2); wr(u, 0x4251A8 + 4, 'I', s.add(r.choice(['custom'] * 4 + ['other'])))
     return []
 CASES.append(dict(orig=0x05A880, new='HPAK_List_f', args=_list, out=[HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+import hashlib
+def _create(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u)
+    st.add(0x03F6F0, ['ebx', 'edi', 's0'])
+    size = r.choice([0, 16, 100, 0x300])
+    data = rb(r, size); d = SCRATCH + 0x8000; u.mem_write(d, data)
+    fs = FakeFS(st, u, files={'src': rb(r, 8) + data})
+    if r.random() < 0.1: fs.nowrite = True
+    fs.h[0x201] = ['src', 8]
+    res = SCRATCH + 0x6000; u.mem_write(res, rb(r, 0x88)); wr(u, res + 0x48, 'i', size)
+    u.mem_write(res + 0x4D, hashlib.md5(data).digest() if r.random() < 0.8 else rb(r, 16))
+    wr(u, 0x6CE0F0, 'III', 0x11, 0x22, 0x33); wr(u, 0x551D74, 'II', 5, 0x77)
+    pd, pf = r.choice([(d, 0), (d, 0), (0, 0x201), (0, 0x201), (0, 0), (d, 0x201)])
+    return [s.add(r.choice(['custom', 'a.hpk'])), res, pd, pf]
+CASES.append(dict(orig=0x05ABA0, new='HPAK_CreatePak', args=_create, out=[(0x6CE0F0, 12, 'bytes'), (0x551D74, 8, 'bytes'), WBUF_OUT, HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
