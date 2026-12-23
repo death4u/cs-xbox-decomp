@@ -149,7 +149,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
 {
     TEMPENTITY *pTemp, *pnext, *pprev = NULL;
     if (g_pParticleMan)
-        V_IParticleMan_SetVariables(g_pParticleMan, cl_gravity, gHUD.m_vecAngles[0], gHUD.m_vecAngles[1], gHUD.m_vecAngles[2]);
+        V_ParticleManApi_SetVariables(g_pParticleMan, cl_gravity, gHUD.m_vecAngles[0], gHUD.m_vecAngles[1], gHUD.m_vecAngles[2]);
     if (!*ppTempEntActive)
         return;
     /* run the player prediction code so that the client has the player list for entities that collide with players */

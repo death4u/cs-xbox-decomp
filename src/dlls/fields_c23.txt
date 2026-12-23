@@ -549,8 +549,8 @@ class CPendulum : CBaseEntity
   0xAC vec3_t m_center
   0xB8 vec3_t m_start
 # client DLL (src/cl_dll).  CHud: gHUD at 5623D0
-class IParticleMan
-virtual IParticleMan 3 v SetVariables f f f f
+class ParticleManApi
+virtual ParticleManApi 3 v SetVariables f f f f
 class CHudSpectator
   0xF10 struct cvar_s *m_pip
 class CHud
@@ -576,7 +576,7 @@ class WEAPON
 virtual CBasePlayerItem 68 i CanDeployClient
 virtual CBasePlayerItem 71 i DeployClient
 virtual CBasePlayerItem 79 v ItemPostFrameClient
-virtual IParticleMan 2 v Update
+virtual ParticleManApi 2 v Update
 class CHudSpectator
   0x1038 float m_zoomDelta
   0x103C float m_moveDelta

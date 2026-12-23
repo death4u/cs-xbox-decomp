@@ -18,7 +18,7 @@ def _cre(e): e.stub('CVoiceStatus_CreateEntities'); return []
 def _sev(e): cl(e); v = e.alloc(80); e.wi(v, 1, e.r.choice([5001, 5011, 5021, 5031, 5002, 5004, 5000, 5003, 5012, 5032])); e.w(v + 12, b'%d x\0' % e.r.randrange(-5, 50)); return [v, cent(e)]
 def _tent(e):
     c = e.r.choice; cl(e); t = e.r.uniform(1, 500); ft = c([0.0, -.01, .05, .1, .016, .02]); L = [e.alloc(0x780) for i in range(e.r.randrange(5))]
-    pm = e.alloc(0x20); e.wi(pm, e.vtable('IParticleMan', 8)); e.wi(0x552B8C, pm * B(e)); e.f(0x562454, *vec(e, 180)); e.wi(0x5BDA5C, e.r.randrange(32)); fr = e.alloc(8); e.wi(fr, e.r.choice([0, L[0] if 0 else 0x1234]), L[0] if L else 0); g0 = e.ru(0x5BDA5C); hit = e.fn('hit', 'v', 'pp'); cb = e.fn('tecb', 'v', 'pff')
+    pm = e.alloc(0x20); e.wi(pm, e.vtable('ParticleManApi', 8)); e.wi(0x552B8C, pm * B(e)); e.f(0x562454, *vec(e, 180)); e.wi(0x5BDA5C, e.r.randrange(32)); fr = e.alloc(8); e.wi(fr, e.r.choice([0, L[0] if 0 else 0x1234]), L[0] if L else 0); g0 = e.ru(0x5BDA5C); hit = e.fn('hit', 'v', 'pp'); cb = e.fn('tecb', 'v', 'pff')
     clset(e, 'GetEntityByIndex', cent(e, 3)); phys = e.alloc(0x100); e.wi(phys + 0x50, c([1, 2])); clset(e, 'EV_GetPhysent', phys); clset(e, 'CL_AllocDlight', e.alloc(0x40))
     for i, x in enumerate(L):
         E = x + 0x44; e.randomize(E, 0x730 // 4, -50, 50); fl = c([1, 0x400, 0x20000, 0x8000, 0, 0, 2]) | c([0, 0x100, 0x800, 0x100 | 0x10000]) | c([0, 4]) | c([0, 0x20, 0x20, 0x1000]) | c([0, 2, 8]) | c([0, 0x10]) | c([0, 0x40]) | c([0, 0x80]) | c([0, 0x2000]) | c([0, 0, 0x4000]) | c([0, 0, 0x40000]) | c([0, 0, 0x80000]) | c([0, 0, 0x100000]) | c([0, 0, 0, 0x200000])

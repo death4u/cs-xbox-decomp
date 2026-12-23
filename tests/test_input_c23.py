@@ -37,7 +37,7 @@ def _ii(e): cl(e); clset(e, 'RegisterVariable', lambda a: sum(e.cs(a[0]))); libc
 def _si(e):
     def d(): o = e.alloc(4); e.wi(o, e.vtable('Deletable', 4)); return o * B(e, .7)
     e.wi(G['g_pJoystickConfig'], d()); e.wi(G['g_pForceFeedback'], d()); e.wi(G['g_bShutdownHook'], B(e)); e.wi(G['g_pfnShutdownHook'], e.fn('hook') * B(e)); e.stub('KB_Shutdown'); return []
-def _fog(e): cl(e); e.wi(G['g_iWaterLevel'], c_(e, 0, 1, 2, 3)); e.f(0x548E64, 1, c_(e, -1.0, 0.0, .002), 3, 0, 5, 6, 7); e.wi(0x548E70, 1); e.b(0x552CAC, B(e)); e.stub('CHudSpectator_DrawOverview'); e.stub('CEnvironment_Update'); e.stub('RenderFog') if e.tr else 0; pm = e.alloc(4); e.wi(pm, e.vtable('IParticleMan', 8)); e.wi(0x552B8C, pm * B(e)); return []
+def _fog(e): cl(e); e.wi(G['g_iWaterLevel'], c_(e, 0, 1, 2, 3)); e.f(0x548E64, 1, c_(e, -1.0, 0.0, .002), 3, 0, 5, 6, 7); e.wi(0x548E70, 1); e.b(0x552CAC, B(e)); e.stub('CHudSpectator_DrawOverview'); e.stub('CEnvironment_Update'); e.stub('RenderFog') if e.tr else 0; pm = e.alloc(4); e.wi(pm, e.vtable('ParticleManApi', 8)); e.wi(0x552B8C, pm * B(e)); return []
 def _tri(tr): return lambda e: setattr(e, 'tr', tr) or _fog(e)
 names = [(l.split()[1], int(l.split()[0], 16)) for l in open(ROOT + '/src/test/sigs_c23.txt') if _re.match(r'18F[9A-F].. IN_\w+(Down|Up) v c', l)]
 CASES = [case(n, _k, n=60 if n in ('IN_ScoreUp', 'IN_ScoreDown', 'IN_ForwardUp', 'IN_BackUp') else 30) for n, a in names] + [

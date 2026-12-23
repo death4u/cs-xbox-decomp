@@ -24,7 +24,7 @@ void HUD_DrawNormalTriangles(void) { CHudSpectator_DrawOverview(&gHUD.m_Spectato
 void HUD_DrawTransparentTriangles(void)
 {
     if (g_pParticleMan)
-        V_IParticleMan_Update(g_pParticleMan);
+        V_ParticleManApi_Update(g_pParticleMan);
     RenderFog();
     CEnvironment_Update(g_Environment);
 }
