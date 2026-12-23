@@ -882,3 +882,9 @@ virtual App 54 v internalTick
 virtual ActionSignal 0 v actionPerformed p
 virtual TickSignal 0 v ticked
 virtual ChangeSignal 0 v valueChanged p
+class CHud
+  0x98 int m_iFOV
+class CHudSpectator
+  0xEE8 int m_iObserverFlags
+  0xF18 vec3_t m_cameraOrigin
+  0xF24 vec3_t m_cameraAngles

@@ -924,3 +924,31 @@
 30A3E0 D3D_BlockOnResource v c eax:p:resource
 307FD0 D3DResource_Release i r s:p:resource
 307E80 D3D_DestroyResource v c edi:p:resource
+# client DLL: inputw32.cpp, demo.cpp, view.cpp
+19DEF0 Force_CenterView_f v c
+19DF20 IN_StartupJoystick v c
+19DF70 Joy_AdvancedUpdate_f v c
+19DFD0 IN_Commands v c s:b:bActive
+0CB170 UI_ButtonsDown v c s:i:buttons
+0CB540 UI_ButtonsUp v c s:i:buttons
+0CA670 UI_SetLeftStick v c s:f:x s:f:y
+1B6CF0 JoystickConfig_GetForward f c eax:p:self edx:p:pad
+1B6D30 JoystickConfig_GetLook f c eax:p:self edx:p:pad
+1B6D70 JoystickConfig_GetSide f c eax:p:self edx:p:pad
+1B6DB0 JoystickConfig_GetTurn f c eax:p:self edx:p:pad
+0C8230 CStopwatch_Construct v c esi:p:self
+0C8260 CStopwatch_Start v c esi:p:self
+0C82E0 CStopwatch_GetSeconds f c esi:p:self
+19EAB0 Demo_WriteBuffer v c ecx:i:type s:i:size edx:p:buffer
+19EB20 Demo_ReadBuffer v c s:i:size s:p:buffer
+19EBA0 V_CalcBob f c edi:p:pparams
+19ECC0 V_CalcRoll f c s:f:pitch s:f:yaw s:f:roll s:f:vx s:f:vy s:f:vz s:f:rollangle s:f:rollspeed
+19ED60 V_CalcGunAngle v c esi:p:pparams
+19EE60 V_AddIdle v c eax:p:pparams
+19EEC0 V_CalcViewRoll v c esi:p:pparams
+19EF50 V_CalcIntermissionRefdef v c esi:p:pparams
+19F080 V_CalcNormalRefdef v c eax:p:pparams
+19FA90 V_SmoothInterpolateAngles v c ecx:p:startAngle eax:p:endAngle ebx:p:finalAngle s:f:degreesPerSec
+19FB90 V_GetChaseOrigin v c ecx:p:angles s:p:origin s:f:distance s:p:returnvec
+19FD50 V_GetDeathCam v c ecx:p:ent1 edx:p:ent2 eax:p:angle s:p:origin
+19FE90 V_GetSingleTargetCam v c ecx:p:ent1 s:p:angle s:p:origin

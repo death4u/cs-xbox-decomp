@@ -6,7 +6,7 @@
 typedef struct { int down[2]; int state; } kbutton_t;       /* key numbers holding the button down; bit 0 down, 1 impulse down, 2 impulse up */
 typedef unsigned char bool_t;
 typedef struct kblist_s { struct kblist_s *next; kbutton_t *pkey; char name[32]; } kblist_t;
-typedef struct { int _x0, _x4; long long start, elapsed; int running; } stopwatch_t;
+typedef struct { float secondsPerTick; int _x4; long long start, elapsed; int running; } stopwatch_t;   /* CStopwatch */
 typedef struct { byte mouthopen, sndcount; int sndavg; } mouth_t;
 typedef struct { float animtime; vec3_t origin, angles; } position_history_t;
 typedef struct {
@@ -62,7 +62,9 @@ typedef struct tempent_s {
     cl_entity_t entity;                      /* 44 */
 } TEMPENTITY;
 typedef struct { vec3_t origin; float radius; byte r, g, b; float die, decay, minlight; int key, dark; } dlight_t;
-typedef struct { byte _pad[0x50]; int info; } physent_t;
+typedef struct { byte _pad[0x50]; int info; byte _pad54[0x80]; } physent_t;
+typedef struct { byte _pad[0x240]; int numphysent; physent_t physents[1]; } playermove_t;    /* only what the camera reads */
+typedef struct { int (*IsRecording)(void), (*IsPlayingback)(void), (*IsTimeDemo)(void); void (*WriteBuffer)(int size, byte *buffer); } demo_api_t;
 typedef struct efx_api_s {
     void *R_AllocParticle, *R_BlobExplosion;
     void (*R_Blood)(float *org, float *dir, int pcolor, int speed);
@@ -230,7 +232,8 @@ typedef struct cl_enginefuncs_s {
     triangleapi_t *pTriAPI;
     efx_api_t *pEfxAPI;                      /* 543234 */
     event_api_t *pEventAPI;                  /* 543238 */
-    void *pDemoAPI, *pNetAPI, *pVoiceTweak;
+    demo_api_t *pDemoAPI;                    /* 54323C */
+    void *pNetAPI, *pVoiceTweak;
     int (*IsSpectateOnly)(void);             /* 543248 */
     void *rest[31];
 } cl_enginefunc_t;
