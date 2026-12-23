@@ -157,4 +157,11 @@ void R_ParticleBox(float *mins, float *maxs, int r, int g, int b, float life);
 int MSG_ReadWord(void);                   /* 03E9B0 */
 char *MSG_ReadString(void);               /* 03EA90 */
 int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
+/* CL_FxBlend: cl_entity_t fields */
+#define ENT_RENDERAMT_W37 0x205           /* byte: curstate.renderamt */
+#define ENT_NUMBER_W37 0x208              /* short: curstate.number */
+#define ENT_RENDERFX_W37 0x22A            /* int: curstate.renderfx */
+GLOBAL(float, r_origin[3]);               /* 6E7FD0 */
+GLOBAL(float, vpn[3]);                    /* 6E8890 */
+int CL_FxBlend(byte *e);
 #endif

@@ -1263,3 +1263,100 @@ static int w37_readword(void)
     msg_readcount += 2;
     return c;
 }
+
+/* 03AF80: CL_FxBlend (eax = e) - the entity's alpha for its renderfx: pulses, fades (which change renderamt),
+ * strobes, flickers, the distance fade of holograms; 0..255 */
+int CL_FxBlend(byte *e)
+{
+    int blend, v;
+    float offset, tmp0;
+    xreal tmp1, tmp2, dist;
+    byte *amt = e + ENT_RENDERAMT_W37;
+
+    offset = (float)(EF(e, ENT_NUMBER_W37, short) * 363.0);   /* de-syncs the entities */
+    switch (I32(e, ENT_RENDERFX_W37)) {
+    case 1:     /* kRenderFxPulseSlow */
+        blend = Q_ftol(R_sin_w33((xreal)cl_time + cl_time + offset) * 16.0 + *amt);
+        break;
+    case 2:     /* kRenderFxPulseFast */
+        blend = Q_ftol(R_sin_w33(cl_time * (xreal)8.0 + offset) * 16.0 + *amt);
+        break;
+    case 3:     /* kRenderFxPulseSlowWide */
+        blend = Q_ftol(R_sin_w33((xreal)cl_time + cl_time + offset) * 64.0 + *amt);
+        break;
+    case 4:     /* kRenderFxPulseFastWide */
+        blend = Q_ftol(R_sin_w33(cl_time * (xreal)8.0 + offset) * 64.0 + *amt);
+        break;
+    case 5:     /* kRenderFxFadeSlow */
+        if (*amt > 0)
+            (*amt)--;
+        else
+            *amt = 0;
+        blend = *amt;
+        break;
+    case 6:     /* kRenderFxFadeFast */
+        if (*amt > 3)
+            *amt -= 4;
+        else
+            *amt = 0;
+        blend = *amt;
+        break;
+    case 7:     /* kRenderFxSolidSlow */
+        if (*amt < 255)
+            (*amt)++;
+        else
+            *amt = 255;
+        blend = *amt;
+        break;
+    case 8:     /* kRenderFxSolidFast */
+        if (*amt < 252)
+            *amt += 4;
+        else
+            *amt = 255;
+        blend = *amt;
+        break;
+    case 9:     /* kRenderFxStrobeSlow */
+        v = Q_ftol(R_sin_w33(cl_time * (xreal)4.0 + offset) * 20.0);
+        goto strobe;
+    case 10:    /* kRenderFxStrobeFast */
+        v = Q_ftol(R_sin_w33(cl_time * (xreal)16.0 + offset) * 20.0);
+        goto strobe;
+    case 11:    /* kRenderFxStrobeFaster */
+        v = Q_ftol(R_sin_w33(cl_time * (xreal)36.0 + offset) * 20.0);
+        goto strobe;
+    case 12:    /* kRenderFxFlickerSlow */
+        v = Q_ftol((R_sin_w33(cl_time * (xreal)17.0 + offset) + R_sin_w33((xreal)cl_time + cl_time)) * 20.0);
+        goto strobe;
+    case 13:    /* kRenderFxFlickerFast */
+        v = Q_ftol((R_sin_w33(cl_time * (xreal)23.0 + offset) + R_sin_w33(cl_time * (xreal)16.0)) * 20.0);
+    strobe:
+        if (v < 0)
+            return 0;
+        blend = *amt;
+        break;
+    case 15:    /* kRenderFxDistort */
+    case 16:    /* kRenderFxHologram: fades out with the distance */
+        tmp0 = F32(e, ENT_ORIGIN_W35) - r_origin[0];
+        tmp1 = (xreal)F32(e, ENT_ORIGIN_W35 + 4) - r_origin[1];
+        tmp2 = (xreal)F32(e, ENT_ORIGIN_W35 + 8) - r_origin[2];
+        dist = vpn[2] * tmp2 + vpn[1] * tmp1 + vpn[0] * (xreal)tmp0;
+        if (I32(e, ENT_RENDERFX_W37) == 15)
+            dist = 1.0f;
+        else if (dist <= 0.0f)
+            return 0;
+        *amt = 180;
+        if (dist <= 100.0f)
+            blend = 180 + RandomLong(-32, 31);
+        else
+            blend = Q_ftol((1.0 - (dist - 100.0f) * 0.0025) * 180.0) + RandomLong(-32, 31);
+        break;
+    default:
+        blend = *amt;
+        break;
+    }
+    if (blend > 255)
+        return 255;
+    if (blend < 0)
+        return 0;
+    return blend;
+}

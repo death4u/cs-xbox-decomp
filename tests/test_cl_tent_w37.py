@@ -205,6 +205,15 @@ CASES += [
     dict(orig=0x038260, new='R_ParticleBox', args=_fresh(pline), out=TOUT, n=100),
 ]
 from w11util import set_msg, MSGOUT
+def fxblend(r, u):
+    base(r, u); u.mem_write(ENT, rnd(r, 0x74C)); wr(u, ENT + 0x22A, 'i', r.choice(list(range(0, 18)) + [15, 16, 16, -1, 100]))
+    wr(u, ENT + 0x205, 'B', r.choice([0, 1, 3, 4, 180, 251, 252, 254, 255, r.randrange(256)]))
+    u.mem_write(0x6E7FD0, F(*vec(r))); v = vec(r, 1); u.mem_write(0x6E8890, F(*v))
+    u.mem_write(ENT + 0x6C0, F(*[a + r.choice([0.0, r.uniform(-50, 50), r.uniform(-600, 600)]) for a in struct.unpack('<3f', u.mem_read(0x6E7FD0, 12))]))
+    return [ENT]
+CASES += [
+    dict(orig=0x03AF80, new='CL_FxBlend', args=_fresh(fxblend), orig_regs={'eax': 0}, out=TOUT + [(ENT + 0x205, 1, 'bytes')], ret='eax', n=1500),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]
