@@ -10,11 +10,12 @@ from w3_thunks import thunk
 T = [
     ("R_AddTEntity", 0x093520, ["esi"], False),
     ("PM_ParticleLine", 0x074A70, ["esi", "eax", "s", "s", "s"], False),
+    ("VID_TakeSnapshot", 0x056B30, ["edx"], False),
     ("PM_DrawBBox", 0x074B30, ["edx", "ecx", "eax", "s", "s"], False),
 ]
 CDECL = ['R_LookupColor', 'MSG_ReadWord', 'MSG_ReadString', 'DispatchDirectUserMsg']
 W27 = []
-OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_', 'Q_memset': 'w10o_', 'Q_strncasecmp': 'w10o_', 'CL_StopPlayback': 'w26o_', 'CL_Disconnect': 'w26o_', 'NET_OpenIP': 'w30o_', 'NET_GetLocalAddress': 'w30o_'}
+OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_', 'Q_memset': 'w10o_', 'Q_strncasecmp': 'w10o_', 'CL_StopPlayback': 'w26o_', 'CL_Disconnect': 'w26o_', 'NET_OpenIP': 'w30o_', 'NET_GetLocalAddress': 'w30o_', 'COM_FileBase': 'w24o_', 'Cmd_Argv': 'w14o_', 'Q_atof': 'w14o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w37.c', 'w') as f:

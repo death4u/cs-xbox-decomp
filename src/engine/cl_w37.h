@@ -174,4 +174,17 @@ void NET_GetLocalAddress(void);           /* 06D150 */
 void Q_memset(void *dest, int fill, int count); /* 03DA50 (edx, eax, ecx) */
 int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax = n) */
 void CL_Connect_f(void);
+/* CL_PrintEntities_f, CL_TakeSnapshot_f, CL_StartMovie_f, CL_EndMovie_f */
+GLOBAL(int, cl_movie_active);             /* 7863C0: startmovie: recording a movie of the demo */
+GLOBAL(float, cl_movie_frametime);        /* 377D90: 1 / its fps */
+GLOBAL(int, g_demoCommandsAllowed);       /* 748648: cmd_source (1: from the console) */
+char *Cmd_Argv(int i);                    /* 03C5E0 */
+double Q_atof(const char *s);             /* 03DD30 (ecx = s), returns in st0 */
+void COM_FileBase(const char *in, char *out); /* 03EED0 (edi = in, ebx = out) */
+void VID_TakeSnapshot(const char *name);  /* 056B30 (edx = name): the screen as a .bmp */
+typedef void (FS_THISCALL *w37_fsclose_t)(IFileSystem *fs, FileHandle_t file);
+void CL_PrintEntities_f(void);
+void CL_TakeSnapshot_f(void);
+void CL_StartMovie_f(void);
+void CL_EndMovie_f(void);
 #endif

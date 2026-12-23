@@ -13,3 +13,5 @@ w37o_MSG_ReadWord = 0x03E9B0;
 w37o_MSG_ReadString = 0x03EA90;
 w37o_DispatchDirectUserMsg = 0x02C5E0;
 cl_connect_address = 0x554334;
+cl_movie_active = 0x7863C0;
+cl_movie_frametime = 0x377D90;
