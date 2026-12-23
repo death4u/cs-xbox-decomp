@@ -161,3 +161,132 @@ fail:
     FS_Close(cls_demofile);
     cls_demofile = 0;
 }
+
+/* the demo file's header from f: 0 (and an error printed) unless it is a version 5 demo of protocol 46 */
+static int w41_checkheader(FileHandle_t f, const char *name)
+{
+    int i;
+
+    FS_Read(&g_demoHeader, sizeof(g_demoHeader), f);
+    for (i = 0; i < 6; i++) {
+        if (g_demoHeader.szFileStamp[i] != "HLDEMO"[i]) {
+            Con_Printf("%s is not a demo file\n", name);
+            return 0;
+        }
+        if (!g_demoHeader.szFileStamp[i])
+            break;
+    }
+    if (g_demoHeader.nNetProtocolVersion != 46 || g_demoHeader.nDemoProtocol != 5) {
+        Con_Printf("ERROR: demo protocol outdated\nDemo file protocols %iN:%iD\nServer protocol is at %iN:%iD\n",
+                   g_demoHeader.nNetProtocolVersion, g_demoHeader.nDemoProtocol, 46, 5);
+        return 0;
+    }
+    return 1;
+}
+
+/* Q_strncpy(dest, src, 255), inlined by the original, and the terminator at 255 */
+static void w41_strncpy255(char *dest, const char *src)
+{
+    int i = 255;
+    char *d = dest;
+
+    if (*src) {
+        while (i--) {
+            *d++ = *src++;
+            if (!*src)
+                break;
+        }
+    }
+    if (i > 0)
+        *d = 0;
+    dest[255] = 0;
+}
+
+int rename(const char *from, const char *to); /* 22CBBB */
+
+/* 01E8E0: CL_SwapDemo_f - "swapdemo <name> <seg#> <seg#>": exchanges two directory entries (through <name>.dm2,
+ * which then replaces the demo) */
+void CL_SwapDemo_f(void)
+{
+    char name[256], tmpname[256], filename[256];
+    demoentry_t e;
+    int seg1, seg2, size, i;
+    FileHandle_t f;
+
+    if (g_demoCommandsAllowed != 1)
+        return;
+    if (cls_demorecording || cls_demoplayback) {
+        Con_Printf("Swapdemo only available when not running or recording a demo.\n");
+        return;
+    }
+    g_pfnCmdArgcHook();
+    if (cmd_argc != 4) {
+        Con_Printf("Swapdemo <demoname> <seg#> <seg#>\nSwaps segments, segment 1 cannot be moved\n");
+        return;
+    }
+    if (strstr(Cmd_Argv(1), "..")) {
+        Con_Printf("Relative pathnames are not allowed.\n");
+        return;
+    }
+    seg1 = Q_atoi(Cmd_Argv(2));
+    if (seg1 <= 1) {
+        Con_Printf("Cannot swap the STARTUP segment.\n");
+        return;
+    }
+    seg2 = Q_atoi(Cmd_Argv(3));
+    Q_snprintf(name, sizeof(name), "%s", Cmd_Argv(1));
+    COM_DefaultExtension(name, ".dem");
+    Con_Printf("Swapping segment %i for %i from demo %s.\n", seg1, seg2, name);
+    w41_strncpy255(filename, name);
+    f = FS_Open(filename, "rb");
+    if (!f) {
+        Con_Printf("Error:  couldn't open demo file %s for swapping.\n", name);
+        return;
+    }
+    COM_StripExtension(name, tmpname);
+    COM_DefaultExtension(tmpname, ".dm2");
+    cls_demofile = FS_Open(tmpname, "w+b");
+    if (!cls_demofile) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return;
+    }
+    FS_Seek(f, 0, 2);
+    size = FS_Tell(f);
+    FS_Seek(f, 0, 0);
+    FS_Seek(cls_demofile, 0, 0);
+    COM_CopyFileChunk(cls_demofile, f, size);
+    FS_Seek(f, 0, 0);
+    FS_Seek(cls_demofile, 0, 0);
+    if (!w41_checkheader(f, name))
+        goto fail;
+    FS_Seek(f, g_demoHeader.nDirectoryOffset, 0);
+    FS_Read(&g_demoBufferSize, 4, f);
+    if (g_demoBufferSize < 1 || g_demoBufferSize > 1024) {
+        Con_Printf("ERROR: demo had bogus # of directory entries:  %i\n", g_demoBufferSize);
+        goto fail;
+    }
+    g_demoBuffer = malloc(g_demoBufferSize * sizeof(demoentry_t));
+    FS_Read(g_demoBuffer, g_demoBufferSize * sizeof(demoentry_t), f);
+    e = g_demoEntries[seg1 - 1];
+    g_demoEntries[seg1 - 1] = g_demoEntries[seg2 - 1];
+    g_demoEntries[seg2 - 1] = e;
+    FS_Seek(cls_demofile, g_demoHeader.nDirectoryOffset, 0);
+    FS_Write(&g_demoBufferSize, 4, cls_demofile);
+    for (i = 0; i < g_demoBufferSize; i++)
+        FS_Write(&g_demoEntries[i], sizeof(demoentry_t), cls_demofile);
+    FS_Close(cls_demofile);
+    cls_demofile = 0;
+    FS_Close(f);
+    Con_Printf("Replacing old demo with edited version.\n");
+    remove(filename);
+    rename(tmpname, filename);
+    free(g_demoBuffer);
+    g_demoBuffer = 0;
+    g_demoBufferSize = 0;
+    return;
+fail:
+    FS_Close(cls_demofile);
+    FS_Close(f);
+    remove(tmpname);
+    cls_demofile = 0;
+}
