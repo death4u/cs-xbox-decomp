@@ -542,3 +542,239 @@
 1034A0 ReadWaveFile b c edx:s:pFilename s:p:pData edi:p:nDataBytes s:p:wBitsPerSample s:p:nChannels s:p:nSamplesPerSec
 1035B0 WriteWaveFile b c edx:s:pFilename s:p:pData s:i:nBytes s:i:wBitsPerSample ebx:i:nChannels s:i:nSamplesPerSec
 1037D0 Vector_NotEqual i c ecx:v:a edx:v:b
+# --- VGUI (108990-110030); names from the headers of the HLSDK
+108A90 SurfaceBase_requestSwap v r ecx:p:self
+108AA0 SurfaceBase_getModeInfo b r ecx:p:self s:i:mode s:o:wide s:o:tall s:o:bpp
+108AF0 SurfaceBase_addModeInfo v r ecx:p:self s:i:wide s:i:tall s:i:bpp
+108BA0 SurfaceBase_setEmulatedCursorVisible v r ecx:p:self s:b:state
+108BB0 SurfaceBase_setEmulatedCursorPos v r ecx:p:self s:i:x s:i:y
+108C50 FileInputStream_seekStart v r ecx:p:self s:o:success
+108C80 FileInputStream_seekRelative v r ecx:p:self s:i:count s:o:success
+108CB0 FileInputStream_seekEnd v r ecx:p:self s:o:success
+108CE0 FileInputStream_getAvailable i r ecx:p:self s:o:success
+108D00 FileInputStream_readUChar b r ecx:p:self s:o:success
+108D40 FileInputStream_readUChars v r ecx:p:self s:p:buf s:i:count s:o:success
+108D80 FileInputStream_close_Checked v r ecx:p:self s:o:success
+108DB0 FileInputStream_close v r ecx:p:self
+108E10 BitmapTGA_loadTGA b r ecx:p:self s:p:is s:b:invertAlpha
+10A5C0 Panel_setSize v r ecx:p:self s:i:wide s:i:tall
+10A5F0 Panel_setBounds v r ecx:p:self s:i:x s:i:y s:i:wide s:i:tall
+10A620 Panel_getBounds v r ecx:p:self s:o:x s:o:y s:o:wide s:o:tall
+10A650 Panel_getParent p r ecx:p:self
+10A660 Panel_setVisible v r ecx:p:self s:b:state
+10A670 Panel_isVisible b r ecx:p:self
+10A680 Panel_isVisibleUp b r ecx:p:self
+10A6A0 Panel_repaint v r ecx:p:self
+10A6F0 Panel_repaintAll v r ecx:p:self
+10A700 Panel_solveTraverse v r ecx:p:self
+10A760 Panel_solve v r ecx:p:self
+10A810 Panel_paintTraverse v r ecx:p:self
+10A830 Panel_paintTraverse_Repaint v r ecx:p:self s:b:repaint
+10A990 Panel_paintBackground v r ecx:p:self
+10AA10 Panel_paintBuildOverlay v r ecx:p:self
+10AAA0 Panel_drawSetColor_Scheme v r ecx:p:self s:i:sc
+10AAE0 Panel_drawSetColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10AAF0 Panel_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AB00 Panel_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AB10 Panel_drawSetTextFont_Scheme v r ecx:p:self s:i:sf
+10AB40 Panel_drawSetTextFont_Font v r ecx:p:self s:p:font
+10AB50 Panel_drawSetTextColor_Scheme v r ecx:p:self s:i:sc
+10AB90 Panel_drawSetTextColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10ABA0 Panel_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+10ABB0 Panel_drawPrintText v r ecx:p:self s:s:str s:i:strlen
+10ABC0 Panel_drawPrintText_At v r ecx:p:self s:i:x s:i:y s:s:str s:i:strlen
+10ABF0 Panel_drawPrintChar v r ecx:p:self s:b:ch
+10AC10 Panel_drawPrintChar_At v r ecx:p:self s:i:x s:i:y s:b:ch
+10AC40 Panel_drawSetTextureRGBA v r ecx:p:self s:i:id s:s:rgba s:i:wide s:i:tall
+10AC60 Panel_drawSetTexture v r ecx:p:self s:i:id
+10AC70 Panel_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10AC80 Panel_getAbsExtents v r ecx:p:self s:o:x0 s:o:y0 s:o:x1 s:o:y1
+10ACC0 Panel_setParent v r ecx:p:self s:p:newParent
+10AD00 Panel_addChild v r ecx:p:self s:p:child
+10AD60 Panel_insertChildAt v r ecx:p:self s:p:child s:i:index
+10ADC0 Panel_removeChild v r ecx:p:self s:p:child
+10ADE0 Panel_setSurfaceBaseTraverse v r ecx:p:self s:p:surfaceBase
+10AE20 Panel_wasMousePressed b r ecx:p:self s:i:code
+10AE40 Panel_wasMouseDoublePressed b r ecx:p:self s:i:code
+10AE60 Panel_isMouseDown b r ecx:p:self s:i:code
+10AE80 Panel_wasMouseReleased b r ecx:p:self s:i:code
+10AEA0 Panel_wasKeyPressed b r ecx:p:self s:i:code
+10AEC0 Panel_isKeyDown b r ecx:p:self s:i:code
+10AEE0 Panel_wasKeyTyped b r ecx:p:self s:i:code
+10AF00 Panel_wasKeyReleased b r ecx:p:self s:i:code
+10AF20 Panel_addInputSignal v r ecx:p:self s:p:s
+10AF60 Panel_removeInputSignal v r ecx:p:self s:p:s
+10AF80 Panel_addRepaintSignal v r ecx:p:self s:p:s
+10AFC0 Panel_removeRepaintSignal v r ecx:p:self s:p:s
+10AFE0 Panel_internalCursorMoved v r ecx:p:self s:i:x s:i:y
+10B070 Panel_internalCursorEntered v r ecx:p:self
+10B0C0 Panel_internalCursorExited v r ecx:p:self
+10B110 Panel_internalMousePressed v r ecx:p:self s:i:code
+10B180 Panel_internalMouseDoublePressed v r ecx:p:self s:i:code
+10B1F0 Panel_internalMouseReleased v r ecx:p:self s:i:code
+10B260 Panel_internalMouseWheeled v r ecx:p:self s:i:delta
+10B2B0 Panel_internalKeyPressed v r ecx:p:self s:i:code
+10B300 Panel_internalKeyTyped v r ecx:p:self s:i:code
+10B3A0 Panel_internalKeyReleased v r ecx:p:self s:i:code
+10B3F0 Panel_internalKeyFocusTicked v r ecx:p:self
+10B440 Panel_internalSetCursor v r ecx:p:self
+10B480 Panel_isWithin b r ecx:p:self s:i:x s:i:y
+10B4C0 Panel_isWithinTraverse p r ecx:p:self s:i:x s:i:y
+10B530 Panel_localToScreen v r ecx:p:self s:o:x s:o:y
+10B550 Panel_screenToLocal v r ecx:p:self s:o:x s:o:y
+10B570 Panel_setCursor v r ecx:p:self s:p:cursor
+10B590 Panel_setCursor_Scheme v r ecx:p:self s:i:scu
+10B5B0 Panel_getCursor p r ecx:p:self
+10B610 Panel_setMinimumSize v r ecx:p:self s:i:wide s:i:tall
+10B630 Panel_requestFocus v r ecx:p:self
+10B650 Panel_hasFocus b r ecx:p:self
+10B670 Panel_getClipRect v r ecx:p:self s:o:x0 s:o:y0 s:o:x1 s:o:y1
+10B6A0 Panel_getChildCount i r ecx:p:self
+10B6B0 Panel_getChild p r ecx:p:self s:i:index
+10B6D0 Panel_setLayout v r ecx:p:self s:p:layout
+10B6F0 Panel_invalidateLayout v r ecx:p:self s:b:layoutNow
+10B710 Panel_internalPerformLayout v r ecx:p:self
+10B740 Panel_setFocusNavGroup v r ecx:p:self s:p:focusNavGroup
+10B760 Panel_requestFocusPrev v r ecx:p:self
+10B770 Panel_requestFocusNext v r ecx:p:self
+10B780 Panel_addFocusChangeSignal v r ecx:p:self s:p:s
+10B7D0 Panel_internalFocusChanged v r ecx:p:self s:b:lost
+10B830 Panel_isAutoFocusNavEnabled b r ecx:p:self
+10B840 Panel_setAutoFocusNavEnabled v r ecx:p:self s:b:state
+10B850 Panel_setBorder v r ecx:p:self s:p:border
+10B860 Panel_getMinimumSize v r ecx:p:self s:o:wide s:o:tall
+10B880 Panel_setPaintBorderEnabled v r ecx:p:self s:b:state
+10B890 Panel_setPaintBackgroundEnabled v r ecx:p:self s:b:state
+10B8A0 Panel_setPaintEnabled v r ecx:p:self s:b:state
+10B8B0 Panel_getInset v r ecx:p:self s:o:left s:o:top s:o:right s:o:bottom
+10B8F0 Panel_getPaintSize v r ecx:p:self s:o:wide s:o:tall
+10B970 Panel_setPreferredSize v r ecx:p:self s:i:wide s:i:tall
+10B990 Panel_getPreferredSize v r ecx:p:self s:o:wide s:o:tall
+10B9B0 Panel_getSurfaceBase p r ecx:p:self
+10B9C0 Panel_getTall i r ecx:p:self
+10B9D0 Panel_isEnabled b r ecx:p:self
+10B9E0 Panel_setEnabled v r ecx:p:self s:b:state
+10B9F0 Panel_setBuildGroup v r ecx:p:self s:p:buildGroup s:s:panelPersistanceName
+10BA10 Panel_isBuildGroupEnabled b r ecx:p:self
+10BA30 Panel_removeAllChildren v r ecx:p:self
+10BA40 Panel_repaintParent v r ecx:p:self
+10BA50 Panel_createPropertyPanel p r ecx:p:self
+10BC60 Panel_getPersistanceText v r ecx:p:self s:p:buf s:i:bufLen
+10BCB0 Panel_setFgColor_Scheme v r ecx:p:self s:i:sc
+10BCC0 Panel_setBgColor_Scheme v r ecx:p:self s:i:sc
+10BCD0 Panel_setFgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BCE0 Panel_setBgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BCF0 Panel_getFgColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10BD00 Panel_getBgColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10BD10 Panel_setAsMouseCapture v r ecx:p:self s:b:state
+10BD50 Panel_setAsMouseArena v r ecx:p:self s:b:state
+10BD70 Panel_getApp p r ecx:p:self
+10BD80 Panel_setBgColor_Color v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10BDC0 Panel_setFgColor_Color v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10BE00 Panel_getBgColor_Color v r ecx:p:self s:o:color
+10BE40 Panel_getFgColor_Color v r ecx:p:self s:o:color
+10BE80 Panel_getVirtualSize v r ecx:p:self s:o:wide s:o:tall
+10BE90 Panel_setLayoutInfo v r ecx:p:self s:p:layoutInfo
+10BEA0 Panel_getLayoutInfo p r ecx:p:self
+10BEB0 Panel_isCursorNone b r ecx:p:self
+10BED0 ImagePanel_setImage v r ecx:p:self s:p:image
+10BF10 ImagePanel_paintBackground v r ecx:p:self
+10BF40 Panel_setPos v r ecx:p:self s:i:x s:i:y
+10BF60 Panel_getPos v r ecx:p:self s:o:x s:o:y
+10BF80 Panel_getSize v r ecx:p:self s:o:wide s:o:tall
+10BFA0 Image_drawSetColor_Scheme v r ecx:p:self s:i:sc
+10BFB0 Image_drawSetColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10BFC0 Image_drawFilledRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C000 Image_drawOutlinedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C040 Image_drawSetTextFont_Scheme v r ecx:p:self s:i:sf
+10C050 Image_drawSetTextFont_Font v r ecx:p:self s:p:font
+10C060 Image_drawSetTextColor_Scheme v r ecx:p:self s:i:sc
+10C070 Image_drawSetTextColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10C080 Image_drawSetTextPos v r ecx:p:self s:i:x s:i:y
+10C0B0 Image_drawPrintText v r ecx:p:self s:s:str s:i:strlen
+10C0C0 Image_drawPrintText_At v r ecx:p:self s:i:x s:i:y s:s:str s:i:strlen
+10C0F0 Image_drawPrintChar v r ecx:p:self s:b:ch
+10C100 Image_drawPrintChar_At v r ecx:p:self s:i:x s:i:y s:b:ch
+10C130 Image_drawSetTextureRGBA v r ecx:p:self s:i:id s:s:rgba s:i:wide s:i:tall
+10C140 Image_drawSetTexture v r ecx:p:self s:i:id
+10C150 Image_drawTexturedRect v r ecx:p:self s:i:x0 s:i:y0 s:i:x1 s:i:y1
+10C160 Image_doPaint v r ecx:p:self s:p:panel
+10C180 Image_setColor v r ecx:p:self s:i:colorVtbl s:i:colorRGBA s:i:colorScheme
+10C1B0 Image_getColor v r ecx:p:self s:o:color
+10C1E0 Bitmap_setSize v r ecx:p:self s:i:wide s:i:tall
+10C220 Bitmap_setRGBA v r ecx:p:self s:i:x s:i:y s:b:r s:b:g s:b:b s:b:a
+10C2C0 Bitmap_paint v r ecx:p:self s:p:panel
+10C990 Panel_applyPersistanceText v r ecx:p:self s:s:buf
+10CC00 Font_init v r ecx:p:self s:s:name s:p:pFileData s:i:fileDataLen s:i:tall s:i:wide s:f:rotation s:i:weight s:b:italic s:b:underline s:b:strikeout s:b:symbol
+10CE00 Font_getCharRGBA v r ecx:p:self s:i:ch s:i:rgbaX s:i:rgbaY s:i:rgbaWide s:i:rgbaTall s:p:rgba
+10CE10 Font_getCharABCwide v r ecx:p:self s:i:ch s:o:a s:o:b s:o:c
+10CE20 Font_getTall i r ecx:p:self
+10CE30 Font_getTextSize v r ecx:p:self s:s:text s:o:wide s:o:tall
+10D2D0 Scheme_setColor v r ecx:p:self s:i:sc s:i:r s:i:g s:i:b s:i:a
+10D300 Scheme_getColor v r ecx:p:self s:i:sc s:o:r s:o:g s:o:b s:o:a
+10D330 Scheme_setFont v r ecx:p:self s:i:sf s:p:font
+10D350 Scheme_getFont p r ecx:p:self s:i:sf
+10D360 Scheme_setCursor v r ecx:p:self s:i:sc s:p:cursor
+10D380 Scheme_getCursor p r ecx:p:self s:i:sc
+10DB40 Label_getTextSize v r ecx:p:self s:o:wide s:o:tall
+10DB50 Label_getContentSize v r ecx:p:self s:o:wide s:o:tall
+10DBC0 Label_setFont_Scheme v r ecx:p:self s:i:schemeFont
+10DBF0 Label_setImage v r ecx:p:self s:p:image
+10DC10 Label_setText_Len v r ecx:p:self s:i:textBufferLen s:s:text
+10DC40 Label_setText v c s:p:self s:s:format
+10DCC0 Label_computeAlignment v r ecx:p:self s:o:tx0 s:o:ty0 s:o:tx1 s:o:ty1 s:o:ix0 s:o:iy0 s:o:ix1 s:o:iy1 s:o:minX s:o:minY s:o:maxX s:o:maxY
+10E020 Label_paint v r ecx:p:self
+10E100 Label_setTextAlignment v r ecx:p:self s:i:alignment
+10E120 Label_setContentAlignment v r ecx:p:self s:i:alignment
+10E140 Label_createPropertyPanel p r ecx:p:self
+10E260 Label_recomputeMinimumSize v r ecx:p:self
+10E2B0 Label_setFont_Font v r ecx:p:self s:p:font
+10E2E0 Label_setFgColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10E370 Label_setFgColor_Scheme v r ecx:p:self s:i:sc
+10E3C0 Label_setContentFitted v r ecx:p:self s:b:state
+10E3E0 Color_init v r ecx:p:self
+10E400 Color_setColor_RGBA v r ecx:p:self s:i:r s:i:g s:i:b s:i:a
+10E430 Color_setColor_Scheme v r ecx:p:self s:i:sc
+10E440 Color_getColor_RGBA v r ecx:p:self s:o:r s:o:g s:o:b s:o:a
+10E4B0 Color_getColor_Scheme v r ecx:p:self s:o:sc
+10EB90 TextEntry_setText v r ecx:p:self s:s:text s:i:textLen
+10EC10 TextEntry_setCharAt v r ecx:p:self s:b:ch s:i:index
+10EC40 TextEntry_resetCursorBlink v r ecx:p:self
+10EC70 TextEntry_setTextHidden v r ecx:p:self s:b:bHideText
+10EC90 TextEntry_cursorToPixelSpace i r ecx:p:self s:i:cursorPos
+10ED60 TextEntry_paintBackground v r ecx:p:self
+10F1B0 TextEntry_selectCheck v r ecx:p:self
+10F1F0 TextEntry_doGotoLeft v r ecx:p:self
+10F220 TextEntry_doGotoRight v r ecx:p:self
+10F260 TextEntry_doGotoFirstOfLine v r ecx:p:self
+10F290 TextEntry_doGotoEndOfLine v r ecx:p:self
+10F2C0 TextEntry_doInsertChar v r ecx:p:self s:b:ch
+10F370 TextEntry_doBackspace v r ecx:p:self
+10F410 TextEntry_doDelete v r ecx:p:self
+10F4A0 TextEntry_doSelectNone v r ecx:p:self
+10F4B0 TextEntry_getSelectedRange b r ecx:p:self s:o:cx0 s:o:cx1
+10F4F0 TextEntry_getSelectedPixelRange b r ecx:p:self s:o:cx0 s:o:cx1
+10F540 TextEntry_doCopySelected v r ecx:p:self
+10F5E0 TextEntry_doPaste v r ecx:p:self
+10F650 TextEntry_doPasteSelected v r ecx:p:self
+10F670 TextEntry_getText v r ecx:p:self s:i:offset s:p:buf s:i:bufLen
+10F6D0 TextEntry_addActionSignal v r ecx:p:self s:p:s
+10F720 TextEntry_fireActionSignal v r ecx:p:self
+10F760 TextEntry_setFont v r ecx:p:self s:p:font
+10F770 TextImage_init v r ecx:p:self s:i:textBufferLen s:s:text
+10F850 TextImage_setText_Len v r ecx:p:self s:i:textBufferLen s:s:text
+10F8F0 TextImage_setText v r ecx:p:self s:s:text
+10F920 TextImage_setFont_Scheme v r ecx:p:self s:i:schemeFont
+10F930 TextImage_setFont_Font v r ecx:p:self s:p:font
+10F940 TextImage_getFont p r ecx:p:self
+10F970 Image_setSize v r ecx:p:self s:i:wide s:i:tall
+10F990 TextImage_paint v r ecx:p:self s:p:panel
+10FC70 TextImage_getTextSizeWrapped v r ecx:p:self s:o:wide s:o:tall
+10FEF0 TextImage_getTextSize v r ecx:p:self s:o:wide s:o:tall
+0B52B0 Dar_ensureCapacity v c ebx:p:self eax:i:wantedCapacity
+0B5260 Dar_insertElementAt v c eax:p:self edi:p:elem esi:i:index
+0B51B0 Dar_removeElement v c ecx:p:self edi:p:elem
+0B5220 Dar_putElement v c eax:p:self esi:p:elem
+0B5130 DarChar_ensureCapacity v c ebx:p:self eax:i:wantedCapacity
+10A440 Panel_init v r esi:p:self eax:i:x ecx:i:y edx:i:wide s:i:tall
+10A4E0 Panel_Construct p r eax:p:self s:i:x s:i:y s:i:wide s:i:tall
