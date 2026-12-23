@@ -80,3 +80,22 @@ def cdllconn(r, u):
 CASES += [
     dict(orig=0x0275C0, new='CL_ClientDllConnectionless', args=cdllconn, ret='eax', out=LOGOUT, n=200),
 ]
+FROM = SCRATCH + 0x5800
+def rcon_setup(r, u):
+    a = adr(r)
+    u.mem_write(0x3AEB88, r.choice([a, adr(r)]))
+    u.mem_write(0x3AE680, r.choice([b'\0', b'status\0', b'kick "bob" now\0']))
+    u.mem_write(SCRATCH + 0x5900, b'secret\0'); u.mem_write(0x379604, I(SCRATCH + 0x5900))
+    patch_printf(u); clear_log(u); stub(u, 0x0694C0, 'w15_oobprint')
+    return a
+def sendrcon(r, u):
+    u.mem_write(FROM, rcon_setup(r, u))
+    return [FROM, r.randrange(1 << 32)]
+def rconchal(r, u):
+    u.mem_write(0x6BA5E0, rcon_setup(r, u))
+    set_args(u, r.choice([['challenge', 'rcon', str(r.randrange(1 << 32))], ['challenge', 'RCON', '-5'], ['challenge', '', '1'], ['challenge', 'x', '1'], ['challenge', 'rcon']]))
+    return []
+CASES += [
+    dict(orig=0x0276C0, new='CL_SendRcon', args=sendrcon, orig_regs={'esi': 0}, out=PRINTOUT + LOGOUT, n=200),
+    dict(orig=0x0277F0, new='CL_ParseRconChallenge', args=rconchal, out=PRINTOUT + LOGOUT, n=200),
+]

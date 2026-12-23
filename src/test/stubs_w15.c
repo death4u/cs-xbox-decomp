@@ -20,3 +20,13 @@ int w15_connectionless(const void *from, const char *args, unsigned char *resp, 
     for (int i = 0; i < 64; i++) resp[i] = ((unsigned char *)0x0C0AF000)[i];
     return *(int *)0x0C0AF804;
 }
+/* Netchan_OutOfBandPrint (0694C0, cdecl: sock, netadr_t, fmt, ...): logs the socket, the address, the format and,
+ * for "%s", the string */
+void w15_oobprint(int sock, unsigned a0, unsigned a1, unsigned a2, unsigned a3, unsigned a4, const char *fmt, const char *s)
+{
+    put32('O'); put32(sock); put32(a0); put32(a1); put32(a2); put32(a3); put32(a4);
+    while (*fmt) put(fmt++, 1);
+    put32(0);
+    if (fmt[-1] == 's' && fmt[-2] == '%') while (*s) put(s++, 1);
+    put32(0);
+}

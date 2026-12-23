@@ -74,6 +74,13 @@ extern int svs_maxclients;                /* 636CE8 */
 typedef int (*pfnConnectionlessPacket_t)(const netadr_t *net_from, const char *args, char *response_buffer, int *response_buffer_size);
 GLOBAL(pfnConnectionlessPacket_t, cl_funcs_pConnectionlessPacket); /* 7D6D1C */
 int CL_ClientDllConnectionless(const char *args);
+int NET_CompareAdr(netadr_t a, netadr_t b);   /* 06B3C0 */
+void Netchan_OutOfBandPrint(int sock, netadr_t adr, const char *fmt, ...); /* 0694C0 */
+GLOBAL(char, rcon_message[1024]);         /* 3AE680: the command "rcon" waits to send with the challenge */
+GLOBAL(netadr_t, rcon_address);           /* 3AEB88 */
+GLOBAL(cvar_t, rcon_password);            /* 379600 */
+void CL_SendRcon(netadr_t *to, unsigned int challenge);
+void CL_ParseRconChallenge(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

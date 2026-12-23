@@ -3,10 +3,14 @@
 #undef CL_ClientDllConnectionless
 #undef CL_ParseConnectionAccepted
 #undef CL_ParseMOTD
+#undef CL_ParseRconChallenge
 #undef CL_ParseServerList
 #undef CL_ParseUserList
+#undef CL_SendRcon
 #define NET_SendPacket w15o_NET_SendPacket
 #define ClearHookedState w15o_ClearHookedState
+#define NET_CompareAdr w15o_NET_CompareAdr
+#define Netchan_OutOfBandPrint w15o_Netchan_OutOfBandPrint
 #define MSG_ReadString w15o_MSG_ReadString
 #define MSG_ReadLong w15o_MSG_ReadLong
 #define NET_AdrToString w15o_NET_AdrToString

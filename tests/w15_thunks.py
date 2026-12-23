@@ -10,7 +10,7 @@ T = [
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
     ('ClearHookedState', 0x0B6ED0, ['ebx'], False),
 ]
-CDECL = ['MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
+CDECL = ['NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w15.c', 'w') as f:

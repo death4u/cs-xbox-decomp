@@ -176,3 +176,34 @@ int CL_ClientDllConnectionless(const char *args)
     NET_SendPacket(NS_CLIENT, size + 4, buf, net_from);
     return ret;
 }
+
+/* 0276C0: CL_SendRcon (esi = to) - the pending rcon command, sent with the server's challenge (only to the address
+ * it was asked from) */
+void CL_SendRcon(netadr_t *to, unsigned int challenge)
+{
+    char buf[1152];
+
+    if (!rcon_message[0]) {
+        Con_Printf("Rcon:  Empty rcon string\n");
+        return;
+    }
+    if (!NET_CompareAdr(*to, rcon_address)) {
+        Con_Printf("Rcon:  Challenge from spoofed/invalid IP address\n");
+        return;
+    }
+    Q_snprintf(buf, sizeof(buf), "rcon %u \"%s\" %s", challenge, rcon_password.string, rcon_message);
+    Netchan_OutOfBandPrint(NS_CLIENT, *to, "%s", buf);
+}
+
+/* 0277F0: CL_ParseRconChallenge - "challenge rcon <n>" from the server: the rcon command goes out */
+void CL_ParseRconChallenge(void)
+{
+    char *s;
+
+    if (Cmd_ArgcInline() != 3)
+        return;
+    s = Cmd_ArgvInline(1);
+    if (!s || !*s || Q_strcasecmp("rcon", s))
+        return;
+    CL_SendRcon(&net_from, Q_atoi(Cmd_Argv(2)));
+}
