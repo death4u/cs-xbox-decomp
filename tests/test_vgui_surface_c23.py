@@ -62,7 +62,7 @@ def _view(e):
     gl(e); e.wu(0x3785F8, e.fn('hook', 'v', 'o')); [e.wu(a, e.r.randrange(0, 700)) for a in (0x6CE528, 0x6CE27C, 0x6CE3C8, 0x6CE274)]; e.f(0x37772C, e.r.choice([0, 0, 0, 1])); e.wu(0x7812E0, e.r.choice([5, 5, 5, 3])); e.w(0x74A290, struct.pack('<d', e.r.uniform(0, 999)))
     e.wu(0x74A27C, e.r.choice([0, 1, 1, 2])); e.wu(0x551DF0, flip(e)); e.wu(0x6CE288, flip(e, .3)); e.wu(0x7D6D4C, 0)
     rec = lambda e, a: e.log[-1][1].extend(('i', e.ru(x)) for x in (0x6CE528, 0x6CE27C, 0x6CE3C8, 0x6CE274, 0x5520A4, 0x7D6D4C))
-    for n in ('V_RenderView', 'SCR_CalcRefdef', 'GL_Set2D', 'Con_DrawConsole', 'SCR_DrawPause', 'SCR_DrawCrosshair', 'R_DrawPostEffects'): e.stub(n, fn=rec)
+    for n in ('V_RenderView', 'SCR_CalcRefdef', 'GL_Set2D', 'Con_DrawConsole', 'SCR_DrawPause', 'SCR_DrawCrosshair', 'PostEffect_Draw'): e.stub(n, fn=rec)
     e.wu(0x7D6CAC, e.fn('HUD_Redraw', 'v', 'fi', cb=rec) if flip(e, .9) else 0); return [vec23(e, *XY(e))]
 # Dar
 def d4(e, n=None): d = e.alloc(12); L = [e.r.randrange(1, 9) for _ in range(e.r.randrange(0, 7) if n is None else n)]; c = len(L) + e.r.choice([0, 0, 1, 5]); a = e.alloc(4 * c + 4); e.wu(a, *(L + [0])); e.wu(d, len(L), c, a if c else 0); return d

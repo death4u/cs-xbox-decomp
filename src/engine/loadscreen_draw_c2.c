@@ -1,9 +1,10 @@
 /* loadscreen_draw_c2.c - draws the picture and the bar of the loading screen (decompiled from default.xbe).
  * External on the Vita: needs the emulated OpenGL of the Xbox version. */
+#include "../cl_dll/cl_dll_c2.h"
+#include "../cl_dll/qgl_c2.h"
 #include "../cl_dll/world_mesh_c2.h"
 #include "loadscreen_c2.h"
-#include "../cl_dll/qgl_c2.h"
-enum { GL_CULL_FACE = 0xB44, GL_DEPTH_TEST = 0xB71, GL_TRIANGLE_STRIP = 5, D3DPT_TRIANGLESTRIP = 6, D3DDEVICE_IN_BEGIN = 0x800 };
+enum { GL_TRIANGLE_STRIP = 5, D3DPT_TRIANGLESTRIP = 6, D3DDEVICE_IN_BEGIN = 0x800 };
 enum { NV_BEGIN_END = 0x417FC, NV_VERTEX2F = 0x81880 };     /* commands for the graphics chip, with the number of words that follow */
 typedef struct { char m_x0[0x28]; void *resource; } GLXboxTexture;      /* a texture of the emulated OpenGL */
 _Static_assert(sizeof(GLXboxTexture) == 0x2C, "GLXboxTexture");
@@ -21,7 +22,6 @@ GLOBAL(GLXboxTexture, xgl_textures[]);          /* 452DFC */
 GLOBAL(byte, xgl_useVertexShader);              /* 378877 */
 GLOBAL(int, xgl_vertexFormat);                  /* 49EDFC */
 GLOBAL(const float, g_matIdentity[16]);         /* 553120 */
-GLOBAL(void, (APIENTRY *qglOrtho)(double l, double r, double b, double t, double n, double f));     /* 6A86C0 */
 GLOBAL(byte, g_ExportPrecacheList[]);           /* 553E78 */
 void xglColor4f(float r, float g, float b, float a);           /* 070550 */
 void xglTexCoord2f(float s, float t);  /* 071890 */

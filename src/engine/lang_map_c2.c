@@ -49,7 +49,7 @@ LangMapResult *LangMap_Insert(LangMap *self, LangMapResult *result, const LangPa
     before = where;
     if (addLeft && where != self->head->left) MapSI_Dec(&before);
     if ((addLeft && where == self->head->left) || KeyLess(&before->key, &value->key)) {
-        result->node = *LangMap_InsertAt(self, &added, addLeft, where, value);
+        result->node = *AllocPlaces_InsertAt(self, &added, addLeft, where, value);
         result->inserted = 1;
     } else {
         result->node = before;
@@ -64,17 +64,17 @@ LangNode **LangMap_InsertHint(LangMap *self, LangNode **result, LangNode *hint, 
     LangNode *next;
     LangMapResult inserted;
     if (self->size == 0) {
-        LangMap_InsertAt(self, result, 1, self->head, value);
+        AllocPlaces_InsertAt(self, result, 1, self->head, value);
         return result;
     }
     if (hint == self->head->left) {
         if (KeyLess(&value->key, &hint->key)) {
-            LangMap_InsertAt(self, result, 1, hint, value);
+            AllocPlaces_InsertAt(self, result, 1, hint, value);
             return result;
         }
     } else if (hint == self->head) {
         if (MStr_Less(&self->head->right->key, &value->key)) {
-            LangMap_InsertAt(self, result, 0, self->head->right, value);
+            AllocPlaces_InsertAt(self, result, 0, self->head->right, value);
             return result;
         }
     } else {
@@ -82,8 +82,8 @@ LangNode **LangMap_InsertHint(LangMap *self, LangNode **result, LangNode *hint, 
             next = hint;
             MapSI_Dec(&next);
             if (MStr_Less(&next->key, &value->key)) {
-                if (next->right->isnil) LangMap_InsertAt(self, result, 0, next, value);
-                else LangMap_InsertAt(self, result, 1, hint, value);
+                if (next->right->isnil) AllocPlaces_InsertAt(self, result, 0, next, value);
+                else AllocPlaces_InsertAt(self, result, 1, hint, value);
                 return result;
             }
         }
@@ -91,8 +91,8 @@ LangNode **LangMap_InsertHint(LangMap *self, LangNode **result, LangNode *hint, 
             next = hint;
             MapSI_Inc(&next);
             if (next == self->head || MStr_Less(&value->key, &next->key)) {
-                if (hint->right->isnil) LangMap_InsertAt(self, result, 0, hint, value);
-                else LangMap_InsertAt(self, result, 1, next, value);
+                if (hint->right->isnil) AllocPlaces_InsertAt(self, result, 0, hint, value);
+                else AllocPlaces_InsertAt(self, result, 1, next, value);
                 return result;
             }
         }
@@ -130,7 +130,7 @@ LangNode **LangMap_EraseRange(LangMap *self, LangNode **result, LangNode *first,
     while (first != last) {
         LangNode *node = first, *unused;
         MapSI_Inc(&first);
-        LangMap_Erase(self, &unused, node);
+        AllocPlaces_Erase(self, &unused, node);
     }
     *result = first;
     return result;
