@@ -111,7 +111,6 @@ int MSG_ReadOneBit(void);                                  /* 03E4D0 */
 unsigned int MSG_ReadBits(int numbits);                    /* 03E560 (eax = numbits) */
 unsigned int MSG_PeekBits(int numbits);                    /* 03E670 */
 /* the byte readers (net_message, msg_readcount) */
-void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax = dest, ecx = src, edx = count) */
 GLOBAL(char, msg_string[0x2000]);                          /* 4319D0 (MSG_ReadString) */
 GLOBAL(char, msg_stringline[0x800]);                       /* 430010 (MSG_ReadStringLine) */
 xreal MSG_ReadCoord(void);                                 /* 03E8C0 (st0) */
@@ -154,4 +153,14 @@ GLOBAL(char *, largv[100 + 7 + 1]);                        /* 431810 */
 GLOBAL(char *, argvdummy);                                 /* 3720B0: " " */
 GLOBAL(char *, safeargvs[7]);                              /* 3720B4: -nolan -nosound -nocdaudio -nojoy -nomouse -dibonly ... */
 void COM_InitArgv(char **argv, int argc);                  /* 03F1B0 (eax = argv) */
+/* the Q_ string / memory helpers of common.c (register arguments: LTCG) */
+void Q_memset(void *dest, int fill, int count);            /* 03DA50 (edx = dest, eax = fill, ecx = count) */
+void Q_memcpy(void *dest, const void *src, int count);     /* 03DAA0 (eax = dest, ecx = src, edx = count) */
+int Q_memcmp(const void *m1, const void *m2, int count);   /* 03DAF0 (edx = m1, ecx = count) */
+void Q_strcpy(char *dest, const char *src);                /* 03DB20 (ecx = dest, edx = src) */
+void Q_strncpy(char *dest, const char *src, int count);    /* 03DB40 (edx = dest, ecx = src, eax = count) */
+int Q_strlen(const char *str);                             /* 03DB70 (ecx = str) */
+void Q_strcat(char *dest, const char *src);                /* 03DB90 (ecx = dest, edx = src) */
+int Q_strcmp(const char *s1, const char *s2);              /* 03DBD0 (ecx, edx) */
+int Q_strncmp(const char *s1, const char *s2, int count);  /* 03DC00 (eax = s1, edx = s2, ecx = count) */
 #endif

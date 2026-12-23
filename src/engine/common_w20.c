@@ -483,3 +483,90 @@ done:
     }
     largv[com_argc] = argvdummy;
 }
+
+/* 03DA50: Q_memset (edx = dest, eax = fill, ecx = count) */
+void Q_memset(void *dest, int fill, int count)
+{
+    int i;
+    if ((((int)dest | count) & 3) == 0) {
+        unsigned int f = fill | (fill << 8) | (fill << 16) | ((unsigned int)fill << 24);
+        count >>= 2;
+        for (i = 0; i < count; i++) ((unsigned int *)dest)[i] = f;
+    } else
+        for (i = 0; i < count; i++) ((byte *)dest)[i] = fill;
+}
+
+/* 03DAA0: Q_memcpy (eax = dest, ecx = src, edx = count; forward, by dwords when all three are aligned) */
+void Q_memcpy(void *dest, const void *src, int count)
+{
+    int i;
+    if ((((int)dest | (int)src | count) & 3) == 0) {
+        count >>= 2;
+        for (i = 0; i < count; i++) ((int *)dest)[i] = ((const int *)src)[i];
+    } else
+        for (i = 0; i < count; i++) ((byte *)dest)[i] = ((const byte *)src)[i];
+}
+
+/* 03DAF0: Q_memcmp (edx = m1, ecx = count: compared from the end; -1 or 0) */
+int Q_memcmp(const void *m1, const void *m2, int count)
+{
+    while (count) {
+        count--;
+        if (((const byte *)m1)[count] != ((const byte *)m2)[count]) return -1;
+    }
+    return 0;
+}
+
+/* 03DB20: Q_strcpy (ecx = dest, edx = src) */
+void Q_strcpy(char *dest, const char *src)
+{
+    while (*src) *dest++ = *src++;
+    *dest = 0;
+}
+
+/* 03DB40: Q_strncpy (edx = dest, ecx = src, eax = count; terminated only when there is room) */
+void Q_strncpy(char *dest, const char *src, int count)
+{
+    while (*src && count--) *dest++ = *src++;
+    if (count > 0) *dest = 0;
+}
+
+/* 03DB70: Q_strlen (ecx = str) */
+int Q_strlen(const char *str)
+{
+    int count = 0;
+    while (str[count]) count++;
+    return count;
+}
+
+static inline int Q_strlen_inl_w20(const char *s) { int n = 0; while (s[n]) n++; return n; }
+
+/* 03DB90: Q_strcat (ecx = dest, edx = src) */
+void Q_strcat(char *dest, const char *src)
+{
+    dest += Q_strlen_inl_w20(dest);
+    while (*src) *dest++ = *src++;
+    *dest = 0;
+}
+
+/* 03DBD0: Q_strcmp (ecx, edx: -1 or 0) */
+int Q_strcmp(const char *s1, const char *s2)
+{
+    while (*s1 == *s2) {
+        if (!*s1) return 0;
+        s1++; s2++;
+    }
+    return -1;
+}
+
+/* 03DC00: Q_strncmp (eax = s1, edx = s2, ecx = count: -1 or 0) */
+int Q_strncmp(const char *s1, const char *s2, int count)
+{
+    while (count) {
+        count--;
+        if (*s1 != *s2) return -1;
+        if (!*s1) return 0;
+        s1++; s2++;
+    }
+    return 0;
+}

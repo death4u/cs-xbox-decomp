@@ -129,3 +129,38 @@ def _initargv(r, u):
     u.mem_write(0x748540, b'\x77' * 0x100); u.mem_write(0x431810, b'\x77' * 0x1B0)
     return [av, n]
 CASES.append(dict(orig=0x03F1B0, new='COM_InitArgv', args=_initargv, orig_regs={'eax': 0}, out=[(0x748540, 0x100, 'bytes'), (0x431810, 0x1B0, 'bytes'), (0x748528, 4, 'bytes'), (0x7482E4, 4, 'bytes')], n=300))
+# ---- Q_ helpers
+MB = SCRATCH + 0x25000
+QOUT = [(MB, 0x100, 'bytes')]
+QS = ['', 'a', 'abc', 'abd', 'ABC', 'hello world', 'x' * 30, 'ab']
+def mem(r, u): u.mem_write(MB, bytes(r.randrange(256) for _ in range(0x100)))
+def _qmemset(r, u):
+    mem(r, u); return [MB + r.choice([0, 1, 4, 8, 3]), r.randrange(256), r.choice([0, 1, 4, 7, 16, 33, 64])]
+CASES.append(dict(orig=0x03DA50, new='Q_memset', args=_qmemset, orig_regs={'edx': 0, 'eax': 1, 'ecx': 2}, out=QOUT, n=300))
+def _qmemcpy(r, u):
+    mem(r, u); return [MB + r.choice([0, 1, 4, 0x40, 0x41]), MB + r.choice([0x80, 0x81, 0x84, 2, 4]), r.choice([0, 1, 4, 7, 16, 33, 64])]
+CASES.append(dict(orig=0x03DAA0, new='Q_memcpy', args=_qmemcpy, orig_regs={'eax': 0, 'ecx': 1, 'edx': 2}, out=QOUT, n=300))
+def _qmemcmp(r, u):
+    mem(r, u)
+    if r.random() < 0.5: u.mem_write(MB + 0x80, bytes(u.mem_read(MB, 0x40)))
+    if r.random() < 0.3: u.mem_write(MB + 0x80 + r.randrange(0x40), b'\x00')
+    return [MB, MB + 0x80, r.choice([0, 1, 4, 16, 64])]
+CASES.append(dict(orig=0x03DAF0, new='Q_memcmp', args=_qmemcmp, orig_regs={'edx': 0, 'ecx': 2}, ret='eax', n=300))
+def _qcpy(r, u):
+    s = Strs(u); mem(r, u); return [MB, s.add(r.choice(QS))]
+CASES.append(dict(orig=0x03DB20, new='Q_strcpy', args=_qcpy, orig_regs={'ecx': 0, 'edx': 1}, out=QOUT, n=100))
+def _qncpy(r, u):
+    s = Strs(u); mem(r, u); return [MB, s.add(r.choice(QS)), r.choice([-1, 0, 1, 2, 3, 5, 31, 100])]
+CASES.append(dict(orig=0x03DB40, new='Q_strncpy', args=_qncpy, orig_regs={'edx': 0, 'ecx': 1, 'eax': 2}, out=QOUT, n=300))
+def _qlen(r, u):
+    s = Strs(u); return [s.add(r.choice(QS))]
+CASES.append(dict(orig=0x03DB70, new='Q_strlen', args=_qlen, orig_regs={'ecx': 0}, ret='eax', n=50))
+def _qcat(r, u):
+    s = Strs(u); mem(r, u); u.mem_write(MB, r.choice(QS).encode() + b'\0'); return [MB, s.add(r.choice(QS))]
+CASES.append(dict(orig=0x03DB90, new='Q_strcat', args=_qcat, orig_regs={'ecx': 0, 'edx': 1}, out=QOUT, n=200))
+def _qcmp(r, u):
+    s = Strs(u); return [s.add(r.choice(QS)), s.add(r.choice(QS))]
+CASES.append(dict(orig=0x03DBD0, new='Q_strcmp', args=_qcmp, orig_regs={'ecx': 0, 'edx': 1}, ret='eax', n=300))
+def _qncmp(r, u):
+    s = Strs(u); return [s.add(r.choice(QS)), s.add(r.choice(QS)), r.choice([0, 1, 2, 3, 99])]
+CASES.append(dict(orig=0x03DC00, new='Q_strncmp', args=_qncmp, orig_regs={'eax': 0, 'edx': 1, 'ecx': 2}, ret='eax', n=300))
