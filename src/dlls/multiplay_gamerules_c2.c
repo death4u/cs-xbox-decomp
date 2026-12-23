@@ -41,7 +41,7 @@ GLOBAL(int, g_bLive);                       /* 552080 */
 GLOBAL(int, g_iGameType);                   /* 5259E0: 2 training mission, 3 single player */
 
 void InstallBotControl(void);
-void CVoiceGameMgr_Init(CVoiceGameMgr *self, void *pHelper, int maxClients);
+byte CVoiceGameMgr_Init(CVoiceGameMgr *self, void *pHelper, int maxClients);
 BOOL Xbox_IsSinglePlayer(void);
 BOOL Xbox_IsTraining(void);
 void Xbox_StartRoundEndFade(int iWinStatus, float flTime);

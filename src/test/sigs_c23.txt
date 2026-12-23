@@ -116,7 +116,7 @@
 139440 CWeaponBox_Kill v r ecx:p:self
 16FC80 CHostage_RePosition v c esi:p:self
 1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
-102DB0 CVoiceGameMgr_Init v c esi:p:self ecx:p:pHelper eax:i:maxClients
+102DB0 CVoiceGameMgr_Init b c esi:p:self ecx:p:pHelper eax:i:maxClients
 # Xbox parts outside the game DLL (names are descriptive)
 014EA0 Xbox_IsSinglePlayer i c
 014ED0 Xbox_IsTraining i c
@@ -299,7 +299,7 @@
 1438F0 IVoiceGameMgrHelper_scalar_delete p r ecx:p:self s:i:flags
 14AA80 GetClassPtr_CMapInfo p c eax:p:pev
 15C210 CMapInfo_Spawn v r ecx:p:self
-0AC090 Xbox_Error v c s:s:message s:i:fatal
+0AC090 Sys_Error v c s:s:format
 16C710 CChangeLevel_ChangeList i c s:p:pLevelList s:i:maxList
 16A1A0 CLocalNav_Think v c
 158E50 CBotManager_StartFrame v c ebx:p:self

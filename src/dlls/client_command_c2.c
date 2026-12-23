@@ -1,8 +1,7 @@
 /* client_command_c2.c - console commands of the players: menus, votes, radio, ammunition (decompiled from default.xbe; ReGameDLL client.cpp) */
 #include "gamerules_c2.h"
 
-typedef struct { CNetPlayer *first, *last; } netplayers_t;   /* the players of the Xbox session (0x60 bytes each) */
-GLOBAL(netplayers_t, g_NetPlayers);          /* 554244 */
+#include "client_players_c2.h"
 GLOBAL(char, g_szNextMap[64]);               /* 526EC0 */
 GLOBAL(char, g_szMissionBriefing[512]);      /* 527890 */
 GLOBAL(float, g_flTimeLimit);                /* 552A94 */
