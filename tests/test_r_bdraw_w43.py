@@ -10,7 +10,7 @@ def tri(s):
 def _draw(r, u):
     s = Stubs(u); tri(s); qgl(s, u, ['glDisable', 'glDepthMask'])
     s.add(0x0896E0, ['s0', 's1']); s.add(0x0871D0, ['s0'])
-    t = r.uniform(1, 3000); wr(u, 0x74A290, 'dd', t, t - r.choice([0.0, 0.01, 0.3]))
+    t = float(r.randrange(1, 3000)); wr(u, 0x74A290, "dd", t, t - r.choice([0.0, 0.01, 0.3]))
     nact = r.choice([0, 1, 2, 4, 5]); beams(r, u, 1, nact)
     for i in range(6):
         wr(u, BEAMS + 0x7C * i + 8, 'I', r.choice([0, 0, 0x80000000, 3]))

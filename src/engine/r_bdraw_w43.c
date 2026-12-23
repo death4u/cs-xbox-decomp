@@ -3,7 +3,7 @@
 #include "r_w43.h"
 
 /* 089C60: R_DrawBeams: frees the beams that died (not FBEAM_FOREVER), draws the others and the beam entities, without
- * alpha test, depth writes or culling */
+ * alpha test, depth writes or culling.  (The head of the list goes when die < cl.time, the others when die <= cl.time.) */
 void R_DrawBeams(void)
 {
     BEAM *pbeam, *pnext;
@@ -15,7 +15,7 @@ void R_DrawBeams(void)
     qglDisable(GL_ALPHA_TEST);
     qglDepthMask(0);
     W43_TRI->CullFace(TRI_NONE);
-    while ((pbeam = cl_active_beams) != 0 && !(pbeam->flags & FBEAM_FOREVER) && pbeam->die <= cl_time) {
+    while ((pbeam = cl_active_beams) != 0 && !(pbeam->flags & FBEAM_FOREVER) && pbeam->die < cl_time) {
         cl_active_beams = pbeam->next;
         pbeam->next = cl_free_beams;
         cl_free_beams = pbeam;

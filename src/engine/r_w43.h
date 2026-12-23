@@ -77,6 +77,9 @@ xreal Length(const float *v);             /* 1BA770 (eax = v; pm_math_w2.c) */
 #define TE_BEAMRING 24
 
 /* ---- this module ---- */
+particle_t *R_AllocParticle(void (*callback)(particle_t *p, float frametime));   /* 089D70 */
+void R_GetPackedColor(short *packed, short color);   /* 089E00 */
+int R_LookupColor(byte r, byte g, byte b);           /* 089E20 */
 void R_DrawSegs(const float *source, const float *delta, float width, float scale, float freq, float speed, int segments,
                 int flags);                                  /* 087EA0 (edi = source) */
 void R_DrawTorus(const float *source, const float *delta, float width, float scale, float freq, float speed,
