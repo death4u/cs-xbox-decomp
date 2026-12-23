@@ -72,10 +72,18 @@ def fsize(a):
     global _fsize
     if _fsize is None: _fsize = {int(r['addr'], 16): int(r['size']) for r in csv.DictReader(open(ROOT + '/ghidra/export/functions.tsv'), delimiter='\t')}
     return _fsize.get(a, 0)
+class _U:
+    """the emulator as test code sees it: direct writes to compared memory are tracked too, so nothing leaks into the next case"""
+    def __init__(self, mc): self._mc, self._u = mc, mc.u
+    def __getattr__(self, n): return getattr(self._u, n)
+    def mem_write(self, a, b):
+        self._u.mem_write(a, bytes(b))
+        if (DATA0 <= a < DATA1) or (SCR <= a < SCR_END):
+            for p in range(a & ~(PG - 1), a + max(len(b), 1), PG): self._mc.dirty.add(p)
 class Env:
     """what a setup function gets: random numbers (e.r), memory, objects, stubs.  The same seed runs for both sides."""
     def __init__(self, mc, side, seed):
-        self.mc, self.u, self.side = mc, mc.u, side; self.r = random.Random(seed); self.rs = random.Random(seed ^ 0x5bd1)
+        self.mc, self.u, self.side = mc, _U(mc), side; self.r = random.Random(seed); self.rs = random.Random(seed ^ 0x5bd1)
         self.brk = SCR + 0x1000; self.log = []; self.nfake = 0x200; self.ents = []; self.eng = {}; self.on = {}; self.ignored = []
         self.str0 = None; self.cvars = {}
         gv = self.globals = self.alloc(0x100)
