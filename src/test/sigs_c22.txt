@@ -1270,3 +1270,58 @@
 3193A7 XGetDevices_xb i r s:p:type
 3193C9 XGetDeviceChanges_xb i r s:p:type s:o:inserted s:o:removed
 319A26 XGetDeviceEnumerationStatus_xb i r
+
+# --- matchmaking over Live (0x0F48E0-0x0F7760, 0x0FC960-0x0FD220)
+0FC9D0 XLiveMatch_Construct p c esi:p:self
+0FCAB0 XLiveMatch_Destruct v c edi:p:self
+0FC960 XLiveMatch_SetUsersPresence v r esi:p:self s:i:state
+0FCB40 XLiveMatch_Process i r ecx:p:created s:p:self
+0FCE60 XLiveMatch_FindSession v r edi:p:self s:i:id0 s:i:id1
+0FCEB0 XLiveMatch_QueryRebootSession i r edi:p:self s:i:id0 s:i:id1
+0FCF30 XLiveMatch_QueryRebootGetResult p c esi:p:self
+0FCF60 XLiveMatch_QueryStandard i r edi:p:self s:i:f0 s:i:f1 s:i:f2 s:i:f3 s:i:f4 s:i:f5 s:i:f6 s:i:f7 s:i:f8 s:i:f9 s:i:f10 s:i:f11 s:i:f12 s:i:f13
+0FD030 XLiveMatch_GetProbe i r esi:p:upBps ebx:p:downBps ecx:p:dataSize edi:p:data s:p:self s:i:index
+0FD0C0 XLiveMatch_OnSessionCreated v r ecx:p:self
+0FD100 XLiveMatch_SessionCreate i r esi:p:self eax:p:qosData s:i:qosDataSize
+0FD170 Qos_Listen v c eax:i:enable s:i:id0 s:i:id1 s:i:bitsPerSecond
+0FD1E0 Bandwidth_Start i c
+0E0E10 MatchSession_InitAttributes v c edx:p:self
+0E0960 MatchSession_Update i c eax:p:self
+0E0C00 MatchSession_Process i c eax:p:self
+0E08F0 MatchSession_Destruct v c eax:p:self
+0E0DD0 MatchSession_SetQosData v r eax:p:self s:h:size s:p:data
+0E0D30 MatchSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
+0E0F60 MatchSession_ForgetId v r s:p:oldIds ebx:p:id
+0E0FC0 StandardQuery_Clear v c esi:p:self
+0E1020 StandardQuery_Start i r esi:p:self s:i:f0 s:i:f1 s:i:f2 s:i:f3 s:i:f4 s:i:f5 s:i:f6 s:i:f7 s:i:f8 s:i:f9 s:i:f10 s:i:f11 s:i:f12 s:i:f13 s:i:f14 s:i:f15
+0E11E0 StandardQuery_Probe i c esi:p:self
+0E12A0 StandardQuery_Process i r s:p:self
+0E15C0 RebootQuery_Process i r s:p:self
+0E1540 RebootQuery_Start i r esi:p:self s:i:id0 s:i:id1
+263015 XNetQosListen i r s:p:session s:p:data s:i:size s:i:bitsPerSecond s:i:flags
+263040 XNetQosRelease i r s:p:qos
+263229 XNetQosServiceLookup i r s:i:flags s:p:event s:p:qos
+2758E8 XOnlineMatchSessionCreate i r s:i:publicFilled s:i:publicOpen s:i:privateFilled s:i:privateOpen s:i:attributeCount s:p:attributes s:p:event s:p:task
+275932 XOnlineMatchSessionFindFromID i r s:i:id0 s:i:id1 s:p:event s:p:task
+27595F XOnlineMatchSearchGetResults i r s:p:task s:o:results s:o:count
+275890 XOnlineGetLogonUsers p r
+
+# --- statistics of Live (0x0FD230-0x0FE046)
+0FD230 XLiveStats_Init v c eax:p:self
+0FD2B0 XLiveStats_CloseTasks v c eax:p:self
+0FD360 XLiveStats_Destruct v c eax:p:self
+0FD370 XLiveStats_Process i c esi:p:self
+0FD760 XLiveStats_ReadStart i r eax:i:count s:p:self s:p:users s:p:boards
+0FD920 XLiveStats_GetRecord i c eax:p:self edx:i:index ecx:p:record
+0FDA60 LiveStatSpec_CompareSorted i c s:p:a s:p:b
+0FDA90 XLiveStats_WriteStart i r eax:p:record ebx:i:slot s:p:self s:i:withRating
+0FDC80 XLiveStats_LeaderBoardEnumerate i r esi:p:self eax:i:pageSize s:i:board s:i:rank s:p:pivot
+0FDD30 XLiveStats_GetEnumeratedRecord i c edi:p:self ecx:i:index eax:p:record
+0FDEB0 XLiveStats_LeaderCountEnumerate i r ebx:p:self s:i:board
+0FDF30 XLiveStats_LeaderReset i r eax:p:user s:p:self s:i:slot s:i:board
+275B25 XOnlineStatRead i r s:i:specCount s:p:specs s:p:event s:p:task
+275B30 XOnlineStatReadGetResult i r s:p:task s:i:specCount s:p:specs s:p:size s:p:extra
+275B1A XOnlineStatWrite i r s:i:specCount s:p:specs s:p:event s:p:task
+275B3F XOnlineStatLeaderEnumerate i r s:p:pivot s:i:rank s:i:pageSize s:i:board s:i:statCount s:p:ids s:p:event s:p:task
+275B4E XOnlineStatLeaderEnumerateGetResults i r s:p:task s:i:userCount s:p:users s:i:statCount s:p:stats s:p:total s:p:returned s:p:size s:p:extra
+275B5D XOnlineStatReset i r s:i:id0 s:i:id1 s:i:id2 s:i:board s:p:event s:p:task
