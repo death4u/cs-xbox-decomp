@@ -5,15 +5,24 @@ from vgui21lib import new, vt
 S = 'ScorePanel_'; TI = 0x548A28
 size(a1A7560=6, a1BA910=27, a1BB030=22, a1BB050=22)
 NAMES = ['TERRORIST', 'CT', 'terrorist', 'ct', 'SPECTATOR', '']
+def scrubheap(e):
+    """malloc / free that clears a block when it is freed: the unused end of the short strings in it is not compared"""
+    sz = {}
+    def m(a): p = e.alloc(max(4, a[0]), 16); sz[p] = a[0]; return p
+    def f(e, a):
+        if a[0] in sz: e.w(a[0], bytes(sz[a[0]]))
+    e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], m); e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')], fn=f)
 def teams(e, n):
     rbytes(e, TI, 0x2C * 18)
     for i in range(18):
         e.w(TI + 0x2C * i, (e.r.choice(NAMES) if B(e, .3) else ['', 'TERRORIST', 'CT', 'SPECTATOR'][i % 4]).encode().ljust(18, b'\0')); e.h(TI + 0x2C * i + 0x12, *[e.r.randrange(-5, 40) for _ in range(4)], B(e), e.r.choice([0, 1, 1, 2, 5]))
         e.wi(TI + 0x2C * i + 0x20, B(e, .2), B(e), e.r.choice([1, 2]))
 def sp(e, table=0, ui=0):
-    cl(e); X.heap(e); infos(e); pinfos(e); viewport(e); e.stub('CounterStrikeViewport_GetAllPlayersInfo'); s = e.alloc(0x294); rbytes(e, s, 0x294); n = e.r.choice([0, 1, 2, 2, 2, 3, 3]); teams(e, n)
+    cl(e); X.heap(e); scrubheap(e) if table else 0; infos(e); pinfos(e); viewport(e); e.stub('CounterStrikeViewport_GetAllPlayersInfo'); s = e.alloc(0x294); rbytes(e, s, 0x294); n = e.r.choice([0, 1, 2, 2, 2, 3, 3]); teams(e, n)
     for i in range(18):
-        a = XINFO + 0x4C * i; t = e.ri(a + 0x2A) & 0xFFFF; e.w(a + 0x2C, (e.r.choice(NAMES) if B(e, .15) else ['SPECTATOR', 'TERRORIST', 'CT', 'x'][t & 3]).encode().ljust(16, b'\0')); e.b(a + 0x3C, B(e, .3)); e.wi(a + 0x48, e.r.choice([0, 0, 5]))
+        a = XINFO + 0x4C * i; t = e.ri(a + 0x2A) & 0xFFFF; nm = e.r.choice(NAMES) if B(e, .15) else ['SPECTATOR', 'TERRORIST', 'CT', 'x'][t & 3]; e.w(a + 0x2C, nm.encode().ljust(16, b'\0'))
+        if table and nm.lower() in ('terrorist', 'ct'): e.h(a + 0x2A, 1 + (nm.lower() == 'ct'))        # a team without a number: see MakeTeamRow
+        e.b(a + 0x3C, B(e, .3)); e.wi(a + 0x48, e.r.choice([0, 0, 5]))
         if i and e.ru(PINFO + 0x14 * i): e.h(PINFO + 0x14 * i + 4, e.r.randrange(300)); e.b(PINFO + 0x14 * i + 8, e.r.randrange(9))
     e.wu(PINFO, 0); e.wi(s + 0x190, n, e.r.randrange(17)); r = e.r.choice([0, 0, 1, 5]); e.wi(s + 0x19C, r); e.b(s + 0x278, *[B(e, .1) for _ in range(18)])
     for i in range(27): k = e.r.choice([0, 0, 0, 1, 2, 3]); e.wi(s + 0x20C + 4 * i, k); e.wi(s + 0x1A0 + 4 * i, e.r.choice([1, 2]) if k == 1 else e.r.randrange(1, 17))

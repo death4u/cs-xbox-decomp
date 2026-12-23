@@ -958,7 +958,7 @@ virtual IVoiceStatusHelper 1 v GetPlayerTextColor i o
 virtual IVoiceStatusHelper 3 i GetAckIconHeight
 virtual IVoiceStatusHelper 4 b CanShowSpeakerLabels
 typedef struct { char name[18]; short frags, deaths, ping, packetloss, ownteam, players; int already_drawn, scores_overriden, teamnumber; } team_info_t;
-typedef struct { unsigned char dead; vec3_t origin; float radarflash; int radarflashon, radarflashes; char teamname[16]; } hostage_info_t;
+typedef struct { unsigned char dead; vec3_t origin; int _x10; float radarflash; int radarflashon, radarflashes; char teamname[16]; } hostage_info_t;   # the hostages on the radar
 class ScorePanel : Panel
   0xBC struct UITable_s *m_pTable            # the table of the screen "Scoreboard"
   0xC0 Label m_TitleLabel

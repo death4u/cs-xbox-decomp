@@ -10,11 +10,6 @@
 #define MAX_HOSTAGES 5
 #define RADAR_FLASHING -1.0f                 /* radarflash: never */
 /* the hostages that the server shows on the radar */
-typedef struct {
-    byte dead; vec3_t origin; int _x10;
-    float radarflash; int radarflashon, radarflashes;    /* 14 */
-    char teamname[16];                       /* 20 */
-} hostage_info_t;
 _Static_assert(sizeof(hostage_info_t) == 0x30, "hostage_info_t");
 GLOBAL(hostage_info_t, g_HostageInfo[MAX_HOSTAGES]);     /* 576C78 */
 GLOBAL(int, giDmgFlags[NUM_DMG_TYPES]);      /* 380D18 */
