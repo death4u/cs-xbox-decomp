@@ -5,6 +5,7 @@
 #define ARRAYSIZE(a) ((int)(sizeof(a) / sizeof((a)[0])))
 /* inlined by the original's compiler */
 static inline int strlen_(const char *s) { int n = 0; while (s[n]) n++; return n; }
+static inline int strcmp_(const char *a, const char *b) { while (*a && *a == *b) a++, b++; return *(const byte *)a - *(const byte *)b; }
 static inline void strcpy_(char *d, const char *s) { while ((*d++ = *s++)) ; }
 static inline void COM_FixSlashes(char *s) { while (*s) { if (*s == '/') *s = '\\'; s++; } }
 static inline void Q_strncpy(char *dest, const char *src, int size)     /* Q_strncpy(dest, src, size - 1) and the terminator */
@@ -18,6 +19,8 @@ void COM_StripExtension(const char *in, char *out);         /* 03EE10 (esi) */
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi, ebx) */
 void COM_DefaultExtension(char *path, const char *ext);     /* 03EF20 (edx) */
 char *eng_COM_Parse(char *data);                            /* 03EF80 (eax) */
+byte *COM_LoadFile(const char *path, int usehunk, int *pLength);    /* 03F540 */
+void TrimSpace(const char *source, char *dest);             /* 0B0740 (edx, ebx) */
 int COM_CheckParm(const char *parm);                        /* 03F160 (edi) */
 void COM_CreatePath(char *path);                            /* 03F450 (edi) */
 byte *COM_LoadFileForMe(const char *filename, int *length); /* 03FD30 */

@@ -122,16 +122,10 @@ void SV_QueryMovevarsChanged(void)
         if (!cl->fakeclient && CLIENT_IN_USE(cl)) SV_WriteMovevarsToClient(&cl->netchan.message);
 }
 
-GLOBAL(cvar_t, developer);                  /* 377DC0 */
-GLOBAL(cvar_t, deathmatch);                 /* 377DFC */
-GLOBAL(cvar_t, coop);                       /* 377E10 */
 GLOBAL(int, g_bSecureServer);               /* 636DC8: (anti-cheat module of the PC game) */
 GLOBAL(byte, g_secureModuleHash[16]);       /* 636D80 */
 GLOBAL(int, g_secureModuleSize);            /* 5E6444 */
-GLOBAL(int, allow_cheats);                  /* 638198 */
 GLOBAL(char, com_clientfallback[]);         /* 748300 */
-typedef void (*memhook_t)(void **p);
-GLOBAL(memhook_t, g_pfnFreeFileHook);       /* 378604: an empty function */
 void COM_Munge3(byte *data, int len, int seq);              /* 040430 (eax = len) */
 
 /* 097060: SV_SendServerinfo: the first message of a new connection */
@@ -929,7 +923,6 @@ GLOBAL(cvar_t, host_limitlocal);            /* 377DD4 */
 GLOBAL(cvar_t, net_chokeloop);              /* 3786D4 */
 GLOBAL(cvar_t, sv_failuretime);             /* 37977C */
 GLOBAL(int, net_sendempty);                 /* 3799CC: 0: Netchan_Transmit sends nothing when there is nothing to send */
-GLOBAL(double, host_frametime);             /* 6CE0E0 */
 #define EF_MUZZLEFLASH 2
 #define EF_NOINTERP 32
 /* 09E3F0: SV_SendClientMessages */
