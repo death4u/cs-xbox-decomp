@@ -10,9 +10,11 @@ from w3_thunks import thunk
 T = [
     ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
     ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
+    ('R_LightVec', 0x04BE50, ['edi', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w52.ld as w52o_NAME)
-CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570}
+CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570,
+         'SurfaceAtPoint': 0x0770C0}
 FORCE = ['R_StudioProcessGait']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

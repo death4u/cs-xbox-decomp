@@ -97,3 +97,37 @@ CASES += [dict(orig=0x08F830, new='R_StudioDrawPlayerEngine', args=_dplayer, ret
                     (0x6A38A0, 0x20C * 17, 'bytes'), (0x7791F0, 0x24C * 17, 'bytes'), (0x4C2F30, 4, 'bytes'),
                     (0x6A6180, 4, 'bytes'), (0x6A79E0, 4, 'bytes'), (0x4CCF5C, 4, 'bytes'), (0x4C7548, 4, 'bytes'),
                     (CLENTS + 3 * 0x74C, 0x74C, 'bytes'), (LDIFF, 4, 'bytes'), logout(0x20)], n=N)]
+AL, LVEC, SURF, WMDL, DL = SCRATCH + 0x82000, SCRATCH + 0x82040, SCRATCH + 0x82100, SCRATCH + 0x82200, 0x780DE0
+def _dlight(r, u):
+    entity(r, u); o = struct.unpack('<3f', u.mem_read(ENT + 0x6C0, 12))
+    wr(u, 0x3772F0, 'f', r.choice([0.0, 0.0, 0.0, 1.0, 2.0]))
+    wr(u, ENT + 0x212, 'h', r.choice([0, 0x10, 0x30]))
+    wr(u, ENT + 4, 'i', r.choice([0, 1])); wr(u, ENT + 0x70C, 'I', MDLX); u.mem_write(MDLX, rnd(r, 0x190))
+    wr(u, MDLX + 0x50, 'I', r.choice([0, 0x400, 0x100, 0x500, 0x1234]))
+    wr(u, ENT + 0x22A, 'i', r.choice([0, 21, 21])); wr(u, ENT + 0x205, 'B', r.choice([10, 0, 5, 30, 255]))
+    sky = r.random() < 0.5
+    wr(u, 0x6A956C, '6f', *([r.uniform(0, 255) for _ in range(3)] if sky else [0.0, 0.0, 0.0]), *[r.uniform(-1, 1) for _ in range(3)])
+    wr(u, 0x778A68, 'I', WMDL); wr(u, WMDL + 0xA4, 'I', SCRATCH + 0x83000)
+    wr(u, SURF + 8, 'i', r.choice([0, 4, 0x14, 1]))
+    s = Stubs(u); s.add(0x0770C0, ['s1', 's2*12', 's3*12'], eax=r.choice([0, SURF]))
+    cols = [[r.choice([0, 0, r.randrange(256), r.randrange(1000), 0xFFFFFFF0]) for _ in range(4)] for _ in range(5)]
+    def lv(uc, regs, esp):
+        k = struct.unpack('<I', uc.mem_read(SCRATCH + 0x82F00, 4))[0]
+        uc.mem_write(SCRATCH + 0x82F00, struct.pack('<I', k + 1))
+        uc.mem_write(regs['edi'], struct.pack('<4I', *cols[k % 5])); return regs['edi']
+    wr(u, SCRATCH + 0x82F00, 'I', 0)
+    s.add(0x04BE50, ['s0*12', 's1*12'], fn=lv)
+    t = struct.unpack('<d', u.mem_read(CLTIME, 8))[0]
+    for i in range(32):
+        a = DL + 0x28 * i
+        wr(u, a, '3f', *[x + r.uniform(-300, 300) for x in o]); wr(u, a + 0xC, 'f', r.choice([0.0, r.uniform(0, 400)]))
+        u.mem_write(a + 0x10, rnd(r, 4)); wr(u, a + 0x14, 'f', t + r.choice([-1.0, 1.0, 0.0]))
+    if r.random() < 0.3: wr(u, DL, '3f', *o)
+    wr(u, 0x37A1E0, 'f', r.choice([0.9, 0.5, 2.0, 0.8]))
+    wr(u, 0x380AA4, 'f', r.choice([0.0, 1.0])); wr(u, 0x56D69C, '3f', *[x + r.uniform(-1500, 1500) for x in o])
+    for cv, v in [(0x380A20, r.uniform(0, 500)), (0x380A34, r.uniform(500, 1200)), (0x380A48, r.uniform(0, 100)), (0x380A5C, r.uniform(0, 100)),
+                  (0x380A70, r.uniform(0, 200)), (0x380A84, r.uniform(0, 200))]: wr(u, cv + 0xC, 'f', v)
+    u.mem_write(AL, rnd(r, 0x18)); wr(u, AL + 0x14, 'I', LVEC); u.mem_write(LVEC, rnd(r, 12))
+    return [ENT, AL]
+CASES += [dict(orig=0x08FDA0, new='R_StudioDynamicLightEngine', args=_dlight,
+               out=[(AL, 0x18, 'bytes'), (LVEC, 12, 'bytes'), (ENT + 0x720, 12, 'bytes'), logout(8)], n=N)]

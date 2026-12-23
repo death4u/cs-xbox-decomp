@@ -4,10 +4,14 @@
 #define CL_GetModelByIndex w52o_CL_GetModelByIndex
 #undef Mod_LoadModel
 #define Mod_LoadModel w52o_Mod_LoadModel
+#undef R_LightVec
+#define R_LightVec w52o_R_LightVec
 #undef Mod_Extradata
 #define Mod_Extradata w52o_Mod_Extradata
 #undef Host_IsSinglePlayerGame
 #define Host_IsSinglePlayerGame w52o_Host_IsSinglePlayerGame
+#undef SurfaceAtPoint
+#define SurfaceAtPoint w52o_SurfaceAtPoint
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait

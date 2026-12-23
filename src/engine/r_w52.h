@@ -30,6 +30,28 @@ int Q_strcmp(const char *s1, const char *s2);   /* 03DBD0 (ecx, edx; common_w20.
 void Q_memcpy(void *dest, const void *src, int count);   /* 03DAA0 (eax, ecx, edx) */
 int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 */
 int Host_IsSinglePlayerGame(void);          /* 05D790 */
+/* R_StudioDynamicLightEngine */
+GLOBAL(cvar_t, r_fullbright);               /* 3772E4 */
+GLOBAL(cvar_t, v_direct);                   /* 37A1D4 (globals_w14.ld) */
+GLOBAL(cvar_t, cv_brighten_minrange);       /* 380A20 (globals_w30.ld) */
+GLOBAL(cvar_t, cv_brighten_maxrange);       /* 380A34 */
+GLOBAL(cvar_t, cv_brighten_ambient);        /* 380A48 */
+GLOBAL(cvar_t, cv_brighten_shade);          /* 380A5C */
+GLOBAL(cvar_t, cv_brighten_maxambient);     /* 380A70 */
+GLOBAL(cvar_t, cv_brighten_maxshade);       /* 380A84 */
+GLOBAL(cvar_t, cv_brighten);                /* 380A98 */
+GLOBAL(vec3_t, v_origin);                   /* 56D69C (globals_c21.ld): the view origin */
+GLOBAL(model_t *, cl_worldmodel);           /* 778A68 */
+typedef struct { float skycolor[3], skyvec[3]; } w52_movevars_sky_t;
+GLOBAL(w52_movevars_sky_t, w52_movevars_sky);   /* 6A956C: movevars.skycolor_r .. skyvec_z */
+msurface_t *SurfaceAtPoint(model_t *pModel, mnode_t *node, const float *start, const float *end);   /* 0770C0 */
+RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end);   /* 04BE50 (edi = result) */
+#define STUDIO_FORCESKYLIGHT 0x400          /* model flags (Xbox) */
+#define STUDIO_AMBIENTLIGHT 0x100
+#define SURF_DRAWSKY 4
+#define EF_INVLIGHT 0x10
+#define kRenderFxLightMultiplier 21
+
 #define STUDIO_RENDER 1
 #define STUDIO_EVENTS 2
 
