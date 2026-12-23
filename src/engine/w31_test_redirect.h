@@ -2,6 +2,8 @@
 #ifdef DECOMP_TEST
 #undef R_BuildLightMap
 #define R_BuildLightMap w31o_R_BuildLightMap
+#undef Draw_DecalTexture
+#define Draw_DecalTexture w31o_Draw_DecalTexture
 #undef R_DrawSkyChain
 #define R_DrawSkyChain w31o_R_DrawSkyChain
 #undef DrawGLWaterPolyLightmap

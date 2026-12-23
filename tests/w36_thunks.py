@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('R_DecalClipInside', 0x054270, ['eax', 'ecx'], False),
+    ('Draw_DecalTexture', 0x0431C0, ['ecx'], False),   # (w47 decompiled it: the tests stub the original)
     ('R_DecalClipIntersect', 0x0542D0, ['eax', 'edx', 'esi', 'ecx'], False),
     ('R_DecalClipEdge', 0x054380, ['s', 'edx', 'eax', 'ecx'], False),
     ('R_DecalVertsLight', 0x054500, ['s', 'ecx', 'edx'], False),
