@@ -29,6 +29,7 @@ T = [
     ('Info_Print', 0x0659E0, ['ecx'], False),
     ('Cbuf_AddText', 0x03B970, ['edi'], False),
     ('COM_ParseLine', 0x03F0A0, ['eax'], False),
+    ('Cvar_PrintCvar', 0x042700, ['esi', 'edi'], False),
     ('COM_FileExtension', 0x03EE80, ['eax'], False),
     ('COM_SkipPath', 0x03EDF0, ['edx'], False),
     ('COM_StripExtension', 0x03EE10, ['esi', 's'], False),

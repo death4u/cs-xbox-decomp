@@ -56,3 +56,12 @@ def run_str(m, c, rng):
             bad += 1
             if bad <= 3: print('  mismatch case %d: %r / %r' % (i, res[0][0], res[1][0]))
     return bad
+def snprintf_stub(st, u, addr=0x22CB64):
+    """the CRT's _snprintf (buf, n, fmt, ...) formatted in Python: the original CRT's %f path traps in the emulator"""
+    def fn(uc, rg, esp):
+        buf, n, fp = struct.unpack('<IiI', uc.mem_read(esp + 4, 12))
+        s = _fmt(uc, cstr(uc, fp), esp + 16)
+        uc.mem_write(buf, (s + b'\0')[:n] if len(s) < n else s[:n])
+        return len(s) if len(s) < n else -1
+    st.add(addr, [], fn=fn)
+    return st

@@ -4,7 +4,7 @@ from difftest import SCRATCH
 from w3lib import wr, logout, fake, sym, cstr
 from w8util import W8Stubs
 from w14util import Strs
-from w26util import printf_stub, PBUF_OUT, run_str
+from w26util import printf_stub, PBUF_OUT, run_str, snprintf_stub
 CASES = []
 OUT = SCRATCH + 0x20000
 BIG = SCRATCH + 0x100000
@@ -83,3 +83,10 @@ def _cmdlist(r, u):
     argv(u, s, words[:r.choice([1, 2, 2, 3])])
     return []
 CASES.append(dict(orig=0x03CCD0, new='Cmd_CmdList_f', args=_cmdlist, out=[PBUF_OUT, logout(16)], n=300))
+CV = SCRATCH + 0x58000
+def _pcv(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); snprintf_stub(st, u); st.add(0x0468A0, ['s0', 's1$', 's2$'])
+    v = r.choice([0.0, 1.0, -1.0, 2.5, 100.0, 1e9, -0.5, 0.0001, r.uniform(-1000, 1000), float(r.randrange(-99999, 99999))])
+    wr(u, CV, 'IIif', s.add(r.choice(['sv_gravity', 'x' * 30, ''])), s.add('str'), r.randrange(0, 16), v)
+    return [CV, r.choice([0, 0x4444])]
+CASES.append(dict(orig=0x042700, new='Cvar_PrintCvar', args=_pcv, orig_regs={'esi': 0, 'edi': 1}, out=[PBUF_OUT, logout(4)], n=300))

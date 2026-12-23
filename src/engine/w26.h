@@ -385,6 +385,7 @@ void Cbuf_InsertTextLines(const char *text);               /* 03BA80 */
 char *COM_ParseLine(char *data);                           /* 03F0A0 (eax = data) */
 byte *COM_LoadFileForMe(const char *filename, int *pLength);   /* 03FD30 */
 void Cmd_StuffCmds_f(void);                                /* 03BCD0 */
+void Cvar_PrintCvar(w8_cvar_t *var, void *f);              /* 042700 (esi = var, edi = f) */
 void Cmd_Alias_f(void);                                    /* 03C260 */
 void Cmd_CmdList_f(void);                                  /* 03CCD0 */
 char *CopyString(const char *in);                          /* 03C1E0 */
