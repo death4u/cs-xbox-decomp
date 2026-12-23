@@ -5,8 +5,8 @@ of rets (the last one repeats).  logs: 'eax'..'edi' = a register at entry, 's0',
 The transcript is cleared by clear_trace (call it first in a test's setup)."""
 import struct
 from w4util import jmp, sym
-TBASE = 0x0C0C0000; TLEN = TBASE + 0xFFC; CODE = TBASE + 0x10000; CNT = TBASE + 0x5000; TAB = TBASE + 0x6000
-TRACEOUT = [(TBASE, 0x1000, 'bytes'), (TLEN, 4, 'bytes')]
+TBASE = 0x0C0E0000; TSIZE = 0x8000; TLEN = 0x0C0C0FFC; CODE = 0x0C0D0000; CNT = 0x0C0C5000; TAB = 0x0C0C6000
+TRACEOUT = [(TBASE, TSIZE, 'bytes'), (TLEN, 4, 'bytes')]
 REGS = dict(eax=0, ecx=1, edx=2, ebx=3, esp=4, ebp=5, esi=6, edi=7)
 _slots = {}
 P = lambda v: struct.pack('<I', v & 0xFFFFFFFF)
@@ -15,7 +15,7 @@ def clear_trace(u):
     """clears the transcript and undoes every stub (code patches outlive difftest's reset: a stubbed C function
     would stay a stub in later cases).  Call it first in every w18 test setup."""
     for a, b in _saved.items(): u.mem_write(a, b)
-    u.mem_write(TBASE, b'\0' * 0x1000); u.mem_write(CNT, b'\0' * 0x1000)
+    u.mem_write(TBASE, b'\0' * TSIZE); u.mem_write(TLEN, b'\0' * 4); u.mem_write(CNT, b'\0' * 0x1000)
 def _put():   # [TBASE + len] = eax; len += 4 (ecx preserved)
     return b'\x51\x8b\x0d' + P(TLEN) + b'\x89\x81' + P(TBASE) + b'\x83\x05' + P(TLEN) + b'\x04\x59'
 def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
