@@ -12,6 +12,10 @@ GLOBAL(int, r_dointerp);                    /* 378AC4 (w26.h) */
 #define STUDIO_LY 0x80
 #define STUDIO_LZ 0x100
 #define STUDIO_LOOPING 1
+/* Xbox additions to cl_entity_t (its bytes 0x730..0x74B): the box around the hit boxes, set by R_StudioCalcHitboxBounds */
+#define ENT_HITBOX_MINS(e) ((float *)((byte *)(e) + 0x730))
+#define ENT_HITBOX_MAXS(e) ((float *)((byte *)(e) + 0x73C))
+#define ENT_HITBOX_VALID(e) (*(int *)((byte *)(e) + 0x748))
 
 int strcmp(const char *a, const char *b);
 void R_StudioFxTransform(byte *ent, float transform[3][4]);  /* 03B2A0 (ecx = ent, eax = transform; cl_tent_w41.c) */
@@ -71,4 +75,6 @@ void R_StudioSetupBonesClient(void);                         /* 08CB50 */
 void R_StudioSaveBones(void);                                /* 08D1A0 */
 void R_StudioMergeBones(model_t *psubmodel);                 /* 08D310 */
 void R_StudioDrawHulls(void);                                /* 08D600 */
+void R_StudioCalcHitboxBounds(void);                         /* 08D920 */
+void R_StudioDrawAbsBBox(void);                              /* 08DDD0 */
 #endif

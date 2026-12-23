@@ -156,3 +156,13 @@ def _hulls(r, u):
     wr(u, 0x6A0820 - 48, '12f', *[r.uniform(-1, 1) for k in range(12)])
     lighting(r, u); tri_stubs(u); return []
 CASES += [dict(orig=0x08D600, new='R_StudioDrawHulls', args=_hulls, out=[bigout()], n=N)]
+def _hbounds(r, u):
+    _hulls(r, u); entity(r, u); return []
+CASES += [dict(orig=0x08D920, new='R_StudioCalcHitboxBounds', args=_hbounds, out=[(ENT + 0x730, 0x1C, 'bytes')], n=N)]
+CASES += [dict(orig=0x08D600, new='R_StudioDrawHulls', args=_hulls, out=[bigout()], n=50)]
+def _absbox(r, u):
+    entity(r, u); u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); wr(u, HDR + 0xA8, 'i', 0x100)
+    wr(u, ENT + 0x203, 'B', r.randrange(3))
+    for i in range(3): seqdesc(r, u, HDR + 0x100 + 0xB0 * i); wr(u, HDR + 0x100 + 0xB0 * i + 0x60, '6f', *[r.uniform(-60, 60) for _ in range(6)])
+    lighting(r, u); tri_stubs(u); return []
+CASES += [dict(orig=0x08DDD0, new='R_StudioDrawAbsBBox', args=_absbox, out=[bigout()], n=N)]

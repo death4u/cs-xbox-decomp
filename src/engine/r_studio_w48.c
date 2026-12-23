@@ -382,25 +382,32 @@ static xreal w48_StudioLighting(int bone, const float *normal)
     return (xreal)(unsigned int)(lineargammatable[i] >> 2) * (float)(1.0f / 255);
 }
 
+/* the eight corners of a hit box through its bone's light transform (as R_StudioDrawHulls) */
+static void w48_HitboxCorners(const mstudiobbox_t *pbbox, vec3_t *p)
+{
+    float x, y, z, (*m)[4] = lighttransform[pbbox->bone];
+    int j;
+
+    for (j = 0; j < 8; j++) {
+        x = (j & 1) ? pbbox->bbmin[0] : pbbox->bbmax[0];
+        y = (j & 2) ? pbbox->bbmin[1] : pbbox->bbmax[1];
+        z = (j & 4) ? pbbox->bbmin[2] : pbbox->bbmax[2];
+        p[j][0] = (xreal)z * m[0][2] + (xreal)y * m[0][1] + (xreal)x * m[0][0] + m[0][3];
+        p[j][1] = (xreal)z * m[1][2] + (xreal)y * m[1][1] + (xreal)x * m[1][0] + m[1][3];
+        p[j][2] = (xreal)z * m[2][2] + (xreal)y * m[2][1] + (xreal)x * m[2][0] + m[2][3];
+    }
+}
+
 /* 08D600: R_StudioDrawHulls (r_drawentities 3): every hit box as six lit quads in its group's colour */
 void R_StudioDrawHulls(void)
 {
     mstudiobbox_t *pbbox = (mstudiobbox_t *)((byte *)pstudiohdr + pstudiohdr->hitboxindex);
     vec3_t p[8], tmp;
-    float x, y, z, (*m)[4];
     int i, j, g;
 
     W43_TRI->SpriteTexture(cl_sprite_white, 0);
     for (i = 0; i < pstudiohdr->numhitboxes; i++, pbbox++) {
-        for (j = 0; j < 8; j++) {
-            x = (j & 1) ? pbbox->bbmin[0] : pbbox->bbmax[0];
-            y = (j & 2) ? pbbox->bbmin[1] : pbbox->bbmax[1];
-            z = (j & 4) ? pbbox->bbmin[2] : pbbox->bbmax[2];
-            m = lighttransform[pbbox->bone];
-            p[j][0] = (xreal)z * m[0][2] + (xreal)y * m[0][1] + (xreal)x * m[0][0] + m[0][3];
-            p[j][1] = (xreal)z * m[1][2] + (xreal)y * m[1][1] + (xreal)x * m[1][0] + m[1][3];
-            p[j][2] = (xreal)z * m[2][2] + (xreal)y * m[2][1] + (xreal)x * m[2][0] + m[2][3];
-        }
+        w48_HitboxCorners(pbbox, p);
         W43_TRI->Begin(TRI_QUADS);
         g = pbbox->group % 8;
         W43_TRI->Color4f(hullcolor[g][0], hullcolor[g][1], hullcolor[g][2], 1.0f);
@@ -416,4 +423,82 @@ void R_StudioDrawHulls(void)
         }
         W43_TRI->End();
     }
+}
+
+/* 08D920: R_StudioCalcHitboxBounds (Xbox): the world box around the corners of all hit boxes into the entity's extra
+ * fields (0x730 mins, 0x73C maxs, 0x748 valid = 1; all 0 without hit boxes) - R_StudioDrawHulls with the drawing
+ * replaced by a min / max over the face corners */
+void R_StudioCalcHitboxBounds(void)
+{
+    mstudiobbox_t *pbbox = (mstudiobbox_t *)((byte *)pstudiohdr + pstudiohdr->hitboxindex);
+    vec3_t p[8], mins, maxs;
+    float *v;
+    int i, j, k, first = 1;
+    cl_entity_t *ent;
+
+    mins[0] = mins[1] = mins[2] = 0;
+    maxs[0] = maxs[1] = maxs[2] = 0;
+    for (i = 0; i < pstudiohdr->numhitboxes; i++, pbbox++) {
+        w48_HitboxCorners(pbbox, p);
+        for (j = 0; j < 6; j++)
+            for (k = 0; k < 4; k++) {
+                v = p[boxpnt[j][k]];
+                if (first) {
+                    mins[0] = maxs[0] = v[0];
+                    mins[1] = maxs[1] = v[1];
+                    mins[2] = maxs[2] = v[2];
+                    first = 0;
+                }
+                if (v[0] < mins[0])
+                    mins[0] = v[0];
+                else if (v[0] > maxs[0])
+                    maxs[0] = v[0];
+                if (v[1] < mins[1])
+                    mins[1] = v[1];
+                else if (v[1] > maxs[1])
+                    maxs[1] = v[1];
+                if (v[2] < mins[2])
+                    mins[2] = v[2];
+                else if (v[2] > maxs[2])
+                    maxs[2] = v[2];
+            }
+    }
+    ent = r_currententity;
+    ENT_HITBOX_MINS(ent)[0] = mins[0];
+    ENT_HITBOX_MINS(ent)[1] = mins[1];
+    ENT_HITBOX_MINS(ent)[2] = mins[2];
+    ENT_HITBOX_MAXS(ent)[0] = maxs[0];
+    ENT_HITBOX_MAXS(ent)[1] = maxs[1];
+    ENT_HITBOX_MAXS(ent)[2] = maxs[2];
+    ENT_HITBOX_VALID(ent) = 1;
+}
+
+/* 08DDD0: R_StudioDrawAbsBBox (r_drawentities 4): the current sequence's box around the origin, additive, light blue */
+void R_StudioDrawAbsBBox(void)
+{
+    mstudioseqdesc_t *pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex)
+                               + r_currententity->curstate.sequence;
+    vec3_t p[8], tmp;
+    int j;
+
+    W43_TRI->RenderMode(kRenderTransAdd);
+    W43_TRI->SpriteTexture(cl_sprite_white, 0);
+    for (j = 0; j < 8; j++) {
+        p[j][0] = (xreal)((j & 1) ? pseqdesc->bbmin[0] : pseqdesc->bbmax[0]) + r_currententity->origin[0];
+        p[j][1] = (xreal)((j & 2) ? pseqdesc->bbmin[1] : pseqdesc->bbmax[1]) + r_currententity->origin[1];
+        p[j][2] = (xreal)((j & 4) ? pseqdesc->bbmin[2] : pseqdesc->bbmax[2]) + r_currententity->origin[2];
+    }
+    W43_TRI->Begin(TRI_QUADS);
+    W43_TRI->Color4f(0.5f, 0.5f, 1.0f, 1.0f);
+    for (j = 0; j < 6; j++) {
+        tmp[0] = tmp[1] = tmp[2] = 0;
+        tmp[j % 3] = j < 3 ? 1.0 : -1.0;
+        W43_TRI->Brightness(w48_StudioLighting(-1, tmp));
+        W43_TRI->Vertex3fv(p[boxpnt[j][0]]);
+        W43_TRI->Vertex3fv(p[boxpnt[j][1]]);
+        W43_TRI->Vertex3fv(p[boxpnt[j][2]]);
+        W43_TRI->Vertex3fv(p[boxpnt[j][3]]);
+    }
+    W43_TRI->End();
+    W43_TRI->RenderMode(kRenderNormal);
 }
