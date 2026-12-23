@@ -119,6 +119,10 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_WriteReleaseMap(const char *mapname);            /* 05F750 (ecx = mapname) */
+int PF_IsMapValid_I(const char *filename);                 /* 0790D0 */
+void Sys_RelaunchGame(void *launchData);                   /* 0BF0E0 */
+w8_size_t fwrite(const void *p, w8_size_t size, w8_size_t n, w8_FILE *f);
 int stricmp(const char *a, const char *b);
 
 /* callees, declared again after the test redirect (which renames them) */

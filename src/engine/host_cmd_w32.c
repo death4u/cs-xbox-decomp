@@ -38,3 +38,24 @@ void Map_PickRandom(const char *current, char *out)
     while (i == W32_NUMMAPS || i == cur || (!g_LaunchSetting0 && i == 13) || (!g_LaunchSetting1 && i == 9));
     Map_NameForIndex(out, i);
 }
+
+/* 05F750: Host_WriteReleaseMap - restarts the game into the map: "+map <name>" in Z:\releasemap.txt, then a relaunch
+ * (launch data type 4) */
+void Host_WriteReleaseMap(const char *mapname)
+{
+    char cmd[256];
+    struct { int dwID; byte data[0x200]; int x204; byte rest[0xC00 - 0x208]; } ld;
+    w8_FILE *f;
+    if (!PF_IsMapValid_I(mapname))
+        return;
+    remove("T:\\releasemap.txt");
+    f = fopen("Z:\\releasemap.txt", "wb");
+    Q_snprintf(cmd, sizeof cmd, "+map %s\n", mapname);
+    cmd[255] = 0;
+    fwrite(cmd, strlen(cmd) + 1, 1, f);
+    fclose(f);
+    memset(&ld, 0, sizeof ld);
+    ld.dwID = 4;
+    ld.x204 = 0;
+    Sys_RelaunchGame(&ld);
+}

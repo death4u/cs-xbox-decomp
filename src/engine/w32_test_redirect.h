@@ -10,6 +10,7 @@
 #undef Host_Status_Printf
 #undef Host_Status_f
 #undef Host_UpdateStats
+#undef Host_WriteReleaseMap
 #undef Map_IndexForName
 #undef Map_NameForIndex
 #undef Map_PickRandom
@@ -85,6 +86,10 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef PF_IsMapValid_I
+#define PF_IsMapValid_I w32o_PF_IsMapValid_I
+#undef Sys_RelaunchGame
+#define Sys_RelaunchGame w32o_Sys_RelaunchGame
 #undef Cvar_FindVar
 #define Cvar_FindVar w32o_Cvar_FindVar
 #undef va

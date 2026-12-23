@@ -183,3 +183,9 @@ def _maprand(r, u):
     o = SCRATCH + 0x5000; u.mem_write(o, b'\x77' * 32)
     return [s.add(r.choice(MAPS)), o]
 CASES.append(dict(orig=0x05FCE0, new='Map_PickRandom', args=_maprand, orig_regs={'eax': 0}, out=[(SCRATCH + 0x5000, 32, 'bytes'), logout(4)], n=100))
+def _relmap(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.add(0x0790D0, ['s0$'], eax=r.choice([0, 1])).add(0x238F72, ['s0$']).add(0x22D56D, ['s0$', 's1$'], eax=0x1234)
+    st.add(0x22D6C6, ['s0$', 's1', 's2', 's3']).add(0x22D75E, ['s0']).add(0x0BF0E0, ['s0*0x7C', 's0+0x200*8'])
+    return [s.add(r.choice(['de_dust', 'x' * 300]))]
+CASES.append(dict(orig=0x05F750, new='Host_WriteReleaseMap', args=_relmap, orig_regs={'ecx': 0}, out=[logout(8)], n=20))
