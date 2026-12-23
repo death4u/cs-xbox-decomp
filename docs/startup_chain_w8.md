@@ -237,3 +237,23 @@ not yet (w32's range): the save game code 0x060290-0x063220 (060290 Host_FindRec
 Host_AutoSave_f, 0613E0 Host_Loadgame_f, 061450 Host_Load (ecx), 061680 SaveGamestate, 0625A0 LoadGamestate (ecx), 062C30 LoadAdjacentEntities ...),
 HPAK 0x0590B0-0x05BC40 (0596E0 HPAK_FlushHostQueue ...), 05BAB0, 05DDA0, 0645C6, 064720, 065130, 043970 Draw_CacheReload, 03D040 CM_CalcPAS,
 then 0x012000-0x024000 / 0x03B000-0x047000.
+## w34: the save game code, hashpak.c, leftovers (src/engine/save_w34.c, hashpak_w34.c, draw_w34.c; header w34.h; tests/test_save_w34.py, test_hashpak_w34.py, test_draw_w34.py; helpers tests/w34util.py)
+done (all difftest-verified):
+- save game (all of 0x060290-0x063220 + 063220): 0607A0 Host_SaveGameDirectory ("SAVE/" in 43E110), 060290 Host_FindRecentSave, 0607D0 Host_SavegameComment,
+  060930 Host_SaveAgeList (ebx = name, ecx = count), 060AF0 Host_ValidSave, 060BB0 SaveInit, 060CE0 SaveExit (esi), 060D20 SaveGameSlot (ecx = comment!),
+  061140 Host_Savegame_f, 0611E0 Host_AutoSave_f, 061220 SaveReadHeader (ebx = file), 0613E0 Host_Loadgame_f, 061450 Host_Load (ecx; "_<n>" = SAVE/Half-Life-<n>),
+  061680 SaveGamestate, 061CA0 CL_Save (decals, .HL2), 061DC0 EntityInit (ecx = edict, eax = classname), 061E50 LoadSaveData, 062110 ParseSaveTables (esi),
+  062340 EntityPatchWrite (ebx), 062490 EntityPatchRead, 0625A0 LoadGamestate (ecx), 062870 EntryInTable (eax, ebx, ecx), 0628D0 LandmarkOrigin (edx = name),
+  062960 EntityInSolid (eax), 062A30 CreateEntityList (edi), 062C30 LoadAdjacentEntities, 062EA0 FileCopy (ebx = in, ecx = size), 062F20 DirectoryCopy,
+  063100 DirectoryExtract (ecx), 063220 DirectoryCount; 064720 Host_EndSection.
+  The Xbox build inlines Sys_FindFirst/Next/Close (handle 379D40; FindClose never calls the file system), COM_FixSlashes and FS_CreateDirHierarchy;
+  all files go through g_pFileSystem (slots +18 RemoveFile, +1C CreateDirHierarchy, +2C Open, +30 Close, +34 Seek, +38 Tell, +3C Size, +40 GetFileTime,
+  +54 Read, +58 Write, +6C FindFirst, +70 FindNext) except rename()/remove() of the CRT. On the Vita "SAVE/" must map to ux0:data/csx/save in the FS layer.
+- hashpak.c: 059490 HPAK_FindResource (eax = dir, edx = hash), 059500 HPAK_AddToQueue (eax = pakname), 0596E0 HPAK_FlushHostQueue (HPAK_AddLump inlined),
+  05BAB0 HPAK_CheckSize (ecx). draw.c: 043970 Draw_CacheReload (ebx = lump; args wad, hFile, pic, name).
+- 0645C6 is no function: the second half of w26's 0645A0 Host_Startdemos_f.
+not yet: hashpak.c 0590B0 HPAK_GetDataPointer, 059D80 HPAK_RemoveLump, 05A380 HPAK_ResourceForIndex, 05A5E0 HPAK_ResourceForHash, 05A880 HPAK_List_f,
+05ABA0 HPAK_CreatePak, 05AFB0 HPAK_Remove_f, 05B0F0 HPAK_Validate_f, 05B580 HPAK_Extract_f; 05DDA0 Host_Shutdown, 065130, 03D040 CM_CalcPAS; then 0x012000-0x024000 /
+0x03B000-0x047000.
+Test helpers (tests/w34util.py): FakeFS (a fake IFileSystem over a dict, writes recorded in WBUF), Heap (bump allocator for 22D86A/22C609 away from the
+scratch log: w4's heap at 0C00C000 overlaps the log).
