@@ -975,7 +975,7 @@
 1BAD90 CHudServers_Destruct v c edi:p:self
 1BAE40 ServersInit v c
 1CC390 CHud_MsgFunc_ResetHUD i c edi:p:self
-1CC5D0 CHud_MsgFunc_InitHUD i c s:p:self
+1CC5D0 CHud_MsgFunc_InitHUD v c s:p:self
 1CC410 MsgFunc_BombDrop_ v c eax:i:iSize ecx:p:pbuf
 1CC4A0 MsgFunc_HostagePos_ v c eax:i:iSize ecx:p:pbuf
 1CC570 MsgFunc_HostageK_ v c ecx:i:iSize eax:p:pbuf

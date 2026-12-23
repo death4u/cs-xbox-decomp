@@ -492,3 +492,74 @@ class CHudUseIcon : CHudBase                 # Xbox: what the use button would d
 class extra_player_info_t
   0x2C char teamname[16]
   0x3C unsigned char dead
+class CHudBattery : CHudBase
+  0x14 int m_hEmpty
+  0x18 int m_hFull
+  0x1C int m_hEmptyVestHelm
+  0x20 int m_hFullVestHelm
+  0x24 int m_iBat
+  0x28 float m_fFade
+  0x2C int m_enArmorType                   # 1: vest and helmet
+class CHudAmmoSecondary : CHudBase
+  0x14 int m_HUD_ammoicon
+  0x18 int m_iAmmoAmounts[4]
+  0x28 float m_fFade
+class CHudGeiger : CHudBase
+  0x14 int m_iGeigerRange
+class CHudFlashlight : CHudBase
+  0x14 int m_hSprite1
+  0x18 int m_hSprite2
+  0x1C int m_hBeam
+  0x20 wrect_t *m_prc1
+  0x24 wrect_t *m_prc2
+  0x28 wrect_t *m_prcBeam
+  0x2C float m_flBat
+  0x30 int m_iBat
+  0x34 int m_fOn
+  0x38 float m_fFade
+  0x3C int m_iWidth                        # width of the battery thingy
+typedef struct { char szSpriteName[24]; int spr; wrect_t rc; unsigned char r, g, b, _pad; int flash; } icon_sprite_t;
+class CHudStatusIcons : CHudBase
+  0x14 int m_iIconWidth
+  0x18 int m_iFlashOn                      # flashing icons are red while it is 0
+  0x1C float m_flNextFlash
+  0x20 icon_sprite_t m_IconList[4]
+class CHudMenu : CHudBase
+  0x14 int m_fMenuDisplayed
+  0x18 int m_bitsValidSlots
+  0x1C float m_flShutoffTime
+  0x20 int m_fWaitingForMore
+class CHudSayText : CHudBase
+  0x14 struct cvar_s *m_HUD_saytext
+  0x18 struct cvar_s *m_HUD_saytext_time
+class CHudStatusBar : CHudBase
+  0x14 char m_szStatusText[2][128]         # a text string describing how the status bar is to be drawn
+  0x114 char m_szStatusBar[2][128]         # the constructed bar that is drawn
+  0x214 int m_iStatusValues[8]             # an array of values for use in the status bar
+  0x234 int m_bReparseString               # set to TRUE whenever the m_szStatusBar needs to be recalculated
+  0x238 float *m_pflNameColors[2]
+class CHudTimer : CHudBase
+  0x14 float m_flTimeEnd
+  0x18 int m_HUD_timer
+  0x1C int m_x1C
+  0x20 float m_flTimeLeft                  # from the server, not started yet
+  0x24 float m_flNextFlash
+  0x28 int m_bPanicColorChange
+class CHudProgressBar : CHudBase
+  0x14 float m_flEndTime
+  0x18 float m_flStartTime
+  0x1C float m_flDuration                  # from the server, not started yet
+  0x20 int m_iWidth
+  0x24 int m_iHeight
+  0x28 int m_iLeft
+  0x2C int m_iTop
+  0x30 int m_iRight
+  0x34 int m_iBottom
+class CHudDeathNotice : CHudBase
+  0x14 int m_HUD_d_skull                   # sprite index of skull icon
+class CMenuPanel
+  0xC4 int m_iMenuID
+class CHud
+  0x20 float m_x20
+class CHudUseIcon
+  0x14 int m_x14[6]

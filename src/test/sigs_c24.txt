@@ -784,3 +784,95 @@
 1D5A50 CHudHealth_MsgFunc_ScoreAttrib i c edi:i:iSize edx:p:pbuf
 1D5AE0 CHudHealth_MsgFunc_ClCorpse i r s:i:iSize ecx:p:pbuf
 1F4560 CreateCorpse v c s:f:x s:f:y s:f:z s:f:pitch s:f:yaw s:f:roll eax:s:model s:f:animtime s:i:sequence s:i:body
+# --- HUD: small elements and texts
+1D3600 MsgFunc_Train i c s:s:pszName s:i:iSize s:p:pbuf
+1D4A90 MsgFunc_RoundTime i c s:s:pszName s:i:iSize s:p:pbuf
+1D4E90 MsgFunc_BarTime i c s:s:pszName s:i:iSize s:p:pbuf
+1D5ED0 MsgFunc_SecAmmoVal i c s:s:pszName s:i:iSize s:p:pbuf
+1D5EF0 MsgFunc_SecAmmoIcon i c s:s:pszName s:i:iSize s:p:pbuf
+1D62B0 MsgFunc_Battery i c s:s:pszName s:i:iSize s:p:pbuf
+1D62D0 MsgFunc_ArmorType i c s:s:pszName s:i:iSize s:p:pbuf
+1D6700 MsgFunc_DeathMsg i c s:s:pszName s:i:iSize s:p:pbuf
+1D7290 MsgFunc_Geiger i c s:s:pszName s:i:iSize s:p:pbuf
+1D7540 MsgFunc_StatusIcon i c s:s:pszName s:i:iSize s:p:pbuf
+1D7A10 MsgFunc_ShowMenu i c s:s:pszName s:i:iSize s:p:pbuf
+1D8050 MsgFunc_SendAudio i c s:s:pszName s:i:iSize s:p:pbuf
+1D8070 MsgFunc_BotRadio i c s:s:pszName s:i:iSize s:p:pbuf
+1D8380 MsgFunc_StatusText i c s:s:pszName s:i:iSize s:p:pbuf
+1D83A0 MsgFunc_StatusValue i c s:s:pszName s:i:iSize s:p:pbuf
+1D8DF0 MsgFunc_TextMsg i c s:s:pszName s:i:iSize s:p:pbuf
+1CED20 MsgFunc_UseFeedback i c s:s:pszName s:i:iSize s:p:pbuf
+1CC350 GlassPane_Clear v c edx:p:pane
+1D3770 CHudTrain_MsgFunc_Train i c esi:p:self ecx:i:iSize edx:p:pbuf
+1D3620 CHudTrain_Init i r ecx:p:self
+1D3690 CHudTrain_VidInit i r ecx:p:self
+1D36A0 CHudTrain_Draw i r ecx:p:self s:f:fTime
+1D4DE0 CHudTimer_MsgFunc_RoundTime i c edi:p:self ecx:i:iSize edx:p:pbuf
+1D4AB0 CHudTimer_Init i r ecx:p:self
+1D4B30 CHudTimer_VidInit i r ecx:p:self
+1D4B50 CHudTimer_Reset v r ecx:p:self
+1D4B70 CHudTimer_Draw i r ecx:p:self s:f:flTime
+1D50F0 CHudProgressBar_MsgFunc_BarTime i c esi:p:self ecx:i:iSize eax:p:pbuf
+1D4EB0 CHudProgressBar_Init i r ecx:p:self
+1D4F30 CHudProgressBar_Reset v r ecx:p:self
+1D4F70 CHudProgressBar_Draw i r ecx:p:self s:f:flTime
+1D61E0 CHudAmmoSecondary_MsgFunc_SecAmmoVal i c ecx:p:self eax:i:iSize edx:p:pbuf
+1D5F30 CHudAmmoSecondary_Init i r ecx:p:self
+1D5FD0 CHudAmmoSecondary_Reset v r ecx:p:self
+1D5FE0 CHudAmmoSecondary_Draw i r ecx:p:self s:f:flTime
+1D63F0 CHudBattery_MsgFunc_Battery i c ecx:p:self eax:i:iSize edx:p:pbuf
+1D6320 CHudBattery_Init i r ecx:p:self
+1D63A0 CHudBattery_VidInit i r ecx:p:self
+1D6470 CHudBattery_Draw i r ecx:p:self s:f:flTime
+1D72E0 CHudGeiger_Init i r ecx:p:self
+1D7350 CHudGeiger_Draw i r ecx:p:self s:f:flTime
+1D7720 CHudStatusIcons_MsgFunc_StatusIcon i r s:p:self s:i:iSize eax:p:pbuf
+1D7560 CHudStatusIcons_Init i r ecx:p:self
+1D75E0 CHudStatusIcons_VidInit i r ecx:p:self
+1D7610 CHudStatusIcons_Reset v r ecx:p:self
+1D7640 CHudStatusIcons_Draw i r ecx:p:self s:f:flTime
+1D7850 CHudStatusIcons_EnableIcon v r s:p:self edi:s:pszIconName s:b:red s:b:green s:b:blue s:b:flash
+1D79B0 CHudStatusIcons_DisableIcon v r s:p:self ebx:s:pszIconName
+1D8BE0 CHudFlashlight_Init i r ecx:p:self
+1D8C00 CHudFlashlight_Reset v r ecx:p:self
+1D8C10 CHudFlashlight_Draw i r ecx:p:self s:f:flTime
+1D6720 GetClientColor p c eax:i:clientIndex
+1D7AA0 CHudMenu_InitHUDData v r ecx:p:self
+1D7AD0 CHudMenu_Reset v r ecx:p:self
+1D7AE0 ParseEscapeToken p c eax:p:token
+1D7C20 CHudMenu_Draw i r ecx:p:self s:f:flTime
+1D7E00 CHudMenu_SelectMenuItem v c esi:p:menu edx:i:menu_item
+1D7E80 CHudMenu_MsgFunc_ShowMenu i c ebx:p:self edx:i:iSize ecx:p:pbuf
+1D7A30 CHudMenu_Init i r ecx:p:self
+1D8140 PlayRadioSentence v r s:s:szText
+1D81F0 CHudSayText_MsgFunc_SendAudio i r s:p:self ecx:i:iSize eax:p:pbuf
+1D8270 CHudSayText_MsgFunc_BotRadio i r s:p:self ecx:i:iSize s:p:pbuf
+1D8090 CHudSayText_Init i r ecx:p:self
+1D8AD0 CHudStatusBar_MsgFunc_StatusText i c esi:p:self eax:i:iSize ecx:p:pbuf
+1D8B70 CHudStatusBar_MsgFunc_StatusValue i c edi:p:self eax:i:iSize ecx:p:pbuf
+1D83C0 CHudStatusBar_Init i r ecx:p:self
+1D8450 CHudStatusBar_Reset v r ecx:p:self
+1D84D0 CHudStatusBar_ParseStatusString v r s:p:self s:i:line_num
+1D88E0 CHudStatusBar_Draw i r ecx:p:self s:f:fTime
+1D8F80 StripEndNewlinesFromString v c edx:p:str
+1D8FC0 StripEndNewlineFromString p c eax:p:str
+1D8FF0 ConvertCRtoNL p c eax:p:str
+1D9010 CHudTextMessage_MsgFunc_TextMsg i c ecx:i:iSize eax:p:pbuf
+1D8E00 CHudTextMessage_Init i r ecx:p:self
+1D6770 CHudDeathNotice_Init i r ecx:p:self
+1D67F0 CHudDeathNotice_InitHUDData v r ecx:p:self
+1D6810 CHudDeathNotice_VidInit i r ecx:p:self
+1D6830 CHudDeathNotice_Draw i r ecx:p:self s:f:flTime
+1D6BD0 CHudDeathNotice_MsgFunc_DeathMsg i r s:p:self edx:i:iSize ecx:p:pbuf
+1CED50 CHudUseIcon_Init i r ecx:p:self
+1CEDF0 CHudUseIcon_Reset v r ecx:p:self
+1CEE20 CHudUseIcon_Draw i r ecx:p:self s:f:flTime
+1CEF20 CHudUseIcon_Think v r ecx:p:self
+01C2A0 hudPlaySound v c s:s:name s:f:volume s:i:positional
+0BB660 UI_WidenText p c edi:s:text
+055230 UI_SetRadioText v c ebx:s:name s:s:text
+055270 UI_SetChatText v c ebx:s:name s:s:text
+1BA6A0 ScorePanel_DeathMsg v r edi:p:self ebx:i:killer s:i:victim s:i:teamkill
+012000 NextUseEntity b c s:p:index s:v:origin s:f:radius s:o:entityOrigin s:o:maxs s:o:mins s:o:isItem s:o:model s:o:distance
+0BCB40 XFont_TextWidth f c eax:i:font s:p:text
+0BCB80 XFont_TextHeight f c eax:i:font s:p:text
