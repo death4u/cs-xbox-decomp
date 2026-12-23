@@ -839,7 +839,7 @@ class CHud
   0x1B4 int m_iHealthPlayer                  # m_Health: the player whose health is shown
 class SpectatorPanel : Panel
   0xF8 void *m_TopBanner
-  0xD8 CommandButton *m_BottomMainButton
+  0xD8 ColorButton *m_BottomMainButton
   0xE0 Label *m_BottomMainLabel
   0xE4 Label *m_CurrentTime
   0xE8 Label *m_ExtraInfo
@@ -1005,7 +1005,7 @@ class CommandButton : Button
   0xF4 unsigned char m_bFlat
   0xF8 CCommandMenu *m_pSubMenu
   0xFC CCommandMenu *m_pParentMenu
-  0x100 Label *m_pSubLabel
+  0x100 CommandButton *m_pSubLabel
   0x104 char m_sMainText[32]
   0x124 signed char m_cBoundKey
   0x12C unsigned char m_bNoHighlight
@@ -1100,7 +1100,7 @@ virtual Button 146 b isArmed
 virtual Button 148 v setMouseClickEnabled i b
 virtual Button 150 v fireActionSignal
 virtual CommandButton 152 i IsNotValid
-virtual CommandButton 153 v setText_Main s
+virtual CommandButton 153 v setText s
 virtual CImageLabel 139 i getImageTall
 virtual CImageLabel 140 i getImageWide
 virtual CMenuPanel 128 v Open

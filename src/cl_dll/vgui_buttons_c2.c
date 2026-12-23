@@ -15,9 +15,9 @@ void CHudSpectator_FindPlayer(CHudSpectator *self, const char *name);
 /* 1AF0A0: SpectButton_Construct */
 SpectButton *SpectButton_Construct(SpectButton *self, const char *text, int x, int y, int wide, int tall)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, FALSE);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, FALSE);
     self->vtbl = SpectButton_vtbl;
-    CommandButton_Init(self);
+    CommandButton_init(self);
     strncpy(self->m_sMainText, text, MAX_BUTTON_SIZE);
     self->m_sMainText[MAX_BUTTON_SIZE - 1] = 0;
     CommandButton_RecalculateText(self);
@@ -119,7 +119,7 @@ void CHandler_CommandButtonHighlight_cursorExited(CHandler_CommandButtonHighligh
 /* 1AF490: ClassButton_Construct */
 ClassButton *ClassButton_Construct(ClassButton *self, int iPlayerClass, const char *text, int x, int y, int wide, int tall, byte bNoHighlight)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, bNoHighlight);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, bNoHighlight);
     self->m_iClass = iPlayerClass;
     self->vtbl = ClassButton_vtbl;
     return self;
@@ -138,7 +138,7 @@ int TeamButton_IsNotValid(TeamButton *self)
 /* 1AF4F0: FeignButton_Construct */
 FeignButton *FeignButton_Construct(FeignButton *self, int iState, const char *text, int x, int y, int wide, int tall)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, FALSE);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, FALSE);
     self->vtbl = FeignButton_vtbl;
     self->m_iFeignState = iState;
     return self;
@@ -157,7 +157,7 @@ int SpectateButton_IsNotValid(CommandButton *self) { return gViewPort->m_iAllowS
 /* 1AF570: DisguiseButton_Construct */
 DisguiseButton *DisguiseButton_Construct(DisguiseButton *self, int iValidTeamNumsBits, const char *text, int x, int y, int wide, int tall)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, FALSE);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, FALSE);
     self->vtbl = DisguiseButton_vtbl;
     self->m_iValidTeamsBits = iValidTeamNumsBits;
     return self;
@@ -175,7 +175,7 @@ int DisguiseButton_IsNotValid(DisguiseButton *self)
 /* 1AF5E0: DetpackButton_Construct */
 DetpackButton *DetpackButton_Construct(DetpackButton *self, int iState, const char *text, int x, int y, int wide, int tall)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, FALSE);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, FALSE);
     self->vtbl = DetpackButton_vtbl;
     self->m_iDetpackState = iState;
     return self;
@@ -191,7 +191,7 @@ int DetpackButton_IsNotValid(DetpackButton *self)
 /* 1AF640: BuildButton_Construct */
 BuildButton *BuildButton_Construct(BuildButton *self, int iState, int iData, const char *text, int x, int y, int wide, int tall)
 {
-    CommandButton_Construct(self, text, x, y, wide, tall, FALSE);
+    CommandButton_Construct_NoFlat(self, text, x, y, wide, tall, FALSE);
     self->m_iBuildData = iData;
     self->vtbl = BuildButton_vtbl;
     self->m_iBuildState = iState;
@@ -247,7 +247,7 @@ static inline CImageLabel *AddMark(void *button, const char *image)
 ToggleCommandButton *ToggleCommandButton_Construct(ToggleCommandButton *self, const char *cvarname, const char *text, int x, int y, int wide, int tall, byte flat)
 {
     int textwide, texttall;
-    CommandButton_ConstructFlat(self, text, x, y, wide, tall, FALSE, flat);
+    CommandButton_Construct(self, text, x, y, wide, tall, FALSE, flat);
     self->vtbl = ToggleCommandButton_vtbl;
     self->vtblInputSignal = ToggleButton_InputSignal_vtbl;
     self->m_cvar = gEngfuncs.pfnGetCvarPointer(cvarname);
@@ -287,7 +287,7 @@ void ToggleCommandButton_paint(ToggleCommandButton *self)
 SpectToggleButton *SpectToggleButton_Construct(SpectToggleButton *self, const char *cvarname, const char *text, int x, int y, int wide, int tall, byte flat)
 {
     int textwide, texttall;
-    CommandButton_ConstructFlat(self, text, x, y, wide, tall, FALSE, flat);
+    CommandButton_Construct(self, text, x, y, wide, tall, FALSE, flat);
     self->vtbl = SpectToggleButton_vtbl;
     self->vtblInputSignal = ToggleButton_InputSignal_vtbl;
     self->m_cvar = gEngfuncs.pfnGetCvarPointer(cvarname);

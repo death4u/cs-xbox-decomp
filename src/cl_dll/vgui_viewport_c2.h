@@ -69,10 +69,10 @@ void SetLocalisedText(const char *msg, char *dst_buffer, int buffer_size); char 
 /* vgui: Button; the parameters x, y, wide, tall as in hlsdk */
 Button *Button_Construct(void *self, const char *text, int x, int y, int wide, int tall);
 /* vgui_CustomObjects.cpp */
-CommandButton *CommandButton_Construct(void *self, const char *text, int x, int y, int wide, int tall, byte bNoHighlight);
-CommandButton *CommandButton_ConstructForClass(void *self, int iPlayerClass, const char *text, int x, int y, int wide, int tall, byte bFlat);
-CommandButton *CommandButton_ConstructFlat(void *self, const char *text, int x, int y, int wide, int tall, byte bNoHighlight, byte bFlat);
-void CommandButton_Init(void *self); void CommandButton_RecalculateText(void *self); void CommandButton_paint(void *self); void CommandButton_cursorEntered(void *self);
+CommandButton *CommandButton_Construct_NoFlat(void *self, const char *text, int x, int y, int wide, int tall, byte bNoHighlight);
+CommandButton *CommandButton_Construct_Class(void *self, int iPlayerClass, const char *text, int x, int y, int wide, int tall, byte bFlat);
+CommandButton *CommandButton_Construct(void *self, const char *text, int x, int y, int wide, int tall, byte bNoHighlight, byte bFlat);
+void CommandButton_init(void *self); void CommandButton_RecalculateText(void *self); void CommandButton_paint(void *self); void CommandButton_cursorEntered(void *self);
 CImageLabel *CImageLabel_Construct(void *self, const char *pImageName, int x, int y);
 void Label_paint(Label *self); void Label_setFgColor_Scheme(Label *self, int sc);
 static inline void CommandButton_setBoundKey(CommandButton *self, char boundKey) { self->m_cBoundKey = boundKey; CommandButton_RecalculateText(self); }

@@ -270,7 +270,7 @@ int CounterStrikeViewport_CreateCommandMenu(CounterStrikeViewport *self, const c
             } else if (szMap[0]) {                   /* create a map button */
                 MapButton *button = malloc(sizeof(MapButton));
                 if (button) {
-                    CommandButton_Construct(button, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, FALSE);
+                    CommandButton_Construct_NoFlat(button, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, FALSE);
                     button->vtbl = MapButton_vtbl;
                     sprintf(button->m_szMapName, "maps/%s.bsp", szMap);
                 }
@@ -278,7 +278,7 @@ int CounterStrikeViewport_CreateCommandMenu(CounterStrikeViewport *self, const c
             } else if (iTeamOnly != -1) {            /* button that only shows up if the player is on team iTeamOnly */
                 TeamOnlyCommandButton *button = malloc(sizeof(TeamOnlyCommandButton));
                 if (button) {
-                    CommandButton_ConstructFlat(button, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, FALSE, flatDesign);
+                    CommandButton_Construct(button, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, FALSE, flatDesign);
                     button->vtbl = TeamOnlyCommandButton_vtbl;
                     button->m_iTeamNum = iTeamOnly;
                 }
@@ -299,7 +299,7 @@ int CounterStrikeViewport_CreateCommandMenu(CounterStrikeViewport *self, const c
                 }
             } else {                                 /* create the button */
                 pButton = malloc(sizeof(CommandButton));
-                if (pButton) CommandButton_ConstructForClass(pButton, iPlayerClass, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, flatDesign);
+                if (pButton) CommandButton_Construct_Class(pButton, iPlayerClass, cText, xOffset, iButtonY, (int)flButtonSizeX, (int)flButtonSizeY, flatDesign);
             }
             if (pButton) {                           /* add the button into the command menu */
                 CCommandMenu_AddButton(self->m_pCurrentCommandMenu, pButton);
@@ -358,7 +358,7 @@ CCommandMenu *CounterStrikeViewport_CreateDisguiseSubmenu(CounterStrikeViewport 
         CommandButton *pDisguiseButton = malloc(sizeof(CommandButton));
         if (pDisguiseButton) {
             SetLocalisedText(sLocalisedClasses[i], g_szLocalisedText, 1024);
-            CommandButton_Construct(pDisguiseButton, g_szLocalisedText, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
+            CommandButton_Construct_NoFlat(pDisguiseButton, g_szLocalisedText, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
         }
         sprintf(sz, "%s %d", commandText, i);
         V_Button_addActionSignal(pDisguiseButton, new_StringCommand(sz));
@@ -388,7 +388,7 @@ static const struct { const char *name; int type, state, data; const char *comma
 static CommandButton *new_CommandButton(const char *text, int y)
 {
     CommandButton *button = malloc(sizeof(CommandButton));
-    return button ? CommandButton_Construct(button, text, 0, y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE) : NULL;
+    return button ? CommandButton_Construct_NoFlat(button, text, 0, y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE) : NULL;
 }
 static void *new_ClassButton(int iPlayerClass, const char *text, int y)
 {
@@ -403,7 +403,7 @@ static void *new_TeamButton(int iTeam, const char *text)
         SetLocalisedText("#Team_AutoAssign", g_szLocalisedText, 1024);
         text = g_szLocalisedText;
     }
-    CommandButton_Construct(button, text, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
+    CommandButton_Construct_NoFlat(button, text, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
     button->vtbl = TeamButton_vtbl;
     button->m_iTeamNumber = iTeam;
     return button;
@@ -446,7 +446,7 @@ CommandButton *CounterStrikeViewport_CreateCustomButton(CounterStrikeViewport *s
         self->m_pTeamButtons[5] = malloc(sizeof(CommandButton));
         if (self->m_pTeamButtons[5]) {
             SetLocalisedText("#Menu_Spectate", g_szLocalisedText, 1024);
-            CommandButton_Construct(self->m_pTeamButtons[5], g_szLocalisedText, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
+            CommandButton_Construct_NoFlat(self->m_pTeamButtons[5], g_szLocalisedText, 0, BUTTON_SIZE_Y, CMENU_SIZE_X, BUTTON_SIZE_Y, FALSE);
             self->m_pTeamButtons[5]->vtbl = SpectateButton_vtbl;
         }
         V_Button_addActionSignal(self->m_pTeamButtons[5], new_StringCommand("spectate"));

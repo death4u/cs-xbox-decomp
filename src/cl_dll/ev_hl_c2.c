@@ -36,9 +36,8 @@ static void FireShots(shot_t *shot, event_args_t *args, int cShots, const float 
 }
 
 /* 9mm handgun; empty: the last shot */
-static void FireGlock(event_args_t *args, int bEmpty)
+static void FireGlock(event_args_t *args, int bEmpty, const float *spread)
 {
-    static const vec3_t spread = { 0.01f, 0.01f, 0.01f };
     shot_t data, *shot = &data;
     int pitch;
 
@@ -58,10 +57,20 @@ static void FireGlock(event_args_t *args, int bEmpty)
 }
 
 /* 1E0610: EV_FireGlock1 */
-void EV_FireGlock1(event_args_t *args) { FireGlock(args, args->bparam1 != 0); }
+void EV_FireGlock1(event_args_t *args)
+{
+    static const vec3_t spread = { 0.01f, 0.01f, 0.01f };
+
+    FireGlock(args, args->bparam1 != 0, spread);
+}
 
 /* 1E0BD0: EV_FireGlock2 */
-void EV_FireGlock2(event_args_t *args) { FireGlock(args, FALSE); }
+void EV_FireGlock2(event_args_t *args)
+{
+    static const vec3_t spread = { 0.1f, 0.1f, 0.1f };
+
+    FireGlock(args, FALSE, spread);
+}
 
 /* both barrels or one; the spread is another one with several players */
 static void FireShotgun(event_args_t *args, int barrels, const char *sample, float minVolume, int minPitch, const float *spreadMulti, int punch)

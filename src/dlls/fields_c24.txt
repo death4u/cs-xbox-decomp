@@ -603,9 +603,9 @@ class CommandButton : Button
   0xFC CCommandMenu *m_pParentMenu
   0x100 CommandButton *m_pSubLabel
   0x104 char m_sMainText[32]
-  0x124 char m_cBoundKey                   # -1: the text only
+  0x124 signed char m_cBoundKey                   # -1: the text only
   0x12C unsigned char m_bNoHighlight
-  0x130 int _end[0]
+  0x130 int _endButton[0]
 virtual CommandButton 152 i IsNotValid
 virtual CommandButton 153 v setText s
 class CCommandMenu : Panel
@@ -653,7 +653,6 @@ class CSpectatorHandler_Command
   0x0 void **vtbl
   0x4 SpectatorPanel *m_pFather
   0x8 int m_iCommand
-typedef struct { char name[88]; void *font; char pad[32]; } CScheme;
 class CSchemeManager
   0x4 CScheme *m_pSchemeList
   0x8 int m_iNumSchemes

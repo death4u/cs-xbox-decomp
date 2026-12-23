@@ -1352,15 +1352,15 @@
 0B4560 VGui_ViewportPaintBackground v c s:p:extents
 0CC9B0 UI_IsDialogOpen i c edi:s:name
 0CB810 UI_OpenGameMenu i c ecx:i:iMenu
-1DA920 SpectatorPanel_Update v c eax:p:self
+1DA920 SpectatorPanel_UpdateTopBar v c eax:p:self
 1D97E0 SpectatorPanel_Initialize v r s:p:self
-1DAB90 CommandButton_Construct p r s:p:self s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight
-1DAC00 CommandButton_ConstructForClass p r s:p:self s:i:iPlayerClass s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bFlat
-1DAC70 CommandButton_ConstructFlat p r s:p:self s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight s:b:bFlat
-1DACE0 CommandButton_Init v c esi:p:self
+1DAB90 CommandButton_Construct_NoFlat p r s:p:self s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight
+1DAC00 CommandButton_Construct_Class p r s:p:mem s:i:iPlayerClass s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bFlat
+1DAC70 CommandButton_Construct p r s:p:mem s:s:text eax:i:x edx:i:y ecx:i:wide s:i:tall s:b:bNoHighlight s:b:bFlat
+1DACE0 CommandButton_init v c esi:p:self
 1DAD60 CommandButton_RecalculateText v c esi:p:self
 1DAE30 CommandButton_paint v r ecx:p:self
-1DAFC0 CommandButton_cursorEntered v c ecx:p:self
+1DAFC0 CommandButton_cursorEntered v r ecx:p:self
 1DB0A0 CImageLabel_Construct p r edx:p:self s:s:pImageName ecx:i:x eax:i:y
 1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
 1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self

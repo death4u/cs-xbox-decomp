@@ -15,7 +15,7 @@ GLOBAL(char, g_szDuckText[128]);             /* 5BDC00 */
 GLOBAL(client_textmessage_t, g_DuckMessage); /* 5BDBD0 */
 void ScorePanel_Initialize(ScorePanel *self); void ScorePanel_Open(ScorePanel *self); void ScorePanel_Update(ScorePanel *self); void ScorePanel_RebuildTeams(ScorePanel *self);
 ScorePanel *ScorePanel_Construct(ScorePanel *self, int x, int y, int wide, int tall);
-void SpectatorPanel_Initialize(SpectatorPanel *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_Update(SpectatorPanel *self);
+void SpectatorPanel_Initialize(SpectatorPanel *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_UpdateTopBar(SpectatorPanel *self);
 CSchemeManager *CSchemeManager_Construct(CSchemeManager *self, int xRes); int CSchemeManager_getSchemeHandle(CSchemeManager *self, const char *schemeName);
 void CHudSpectator_CheckSettings(CHudSpectator *self); void CHudMessage_MessageAdd(void *self, client_textmessage_t *msg);
 int UTIL_ReplaceKeyBindings(const char *pszText, char **ppszResult); void HUD_FileBase(const char *in, char *out); const float *GetClientColor(int clientIndex);
@@ -347,7 +347,7 @@ void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self)
             strcpy(bottomText, tempString);
         }
         Label_setTextf(panel->m_BottomMainLabel, BufferedLocaliseText(title));
-        V_CommandButton_setText_Main(panel->m_BottomMainButton, BufferedLocaliseText(title));
+        V_CommandButton_setText(panel->m_BottomMainButton, BufferedLocaliseText(title));
         /* update extra info field */
         if (gEngfuncs.IsSpectateOnly()) {            /* in HLTV mode show number of spectators */
             _snprintf(header, 63, "%s: %d", BufferedLocaliseText("#Spectators"), gHUD.m_Spectator.m_iSpectatorNumber);
@@ -381,7 +381,7 @@ void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self)
             }
             if (foundT == TRUE && foundCT == TRUE) break;
         }
-        SpectatorPanel_Update(gViewPort->m_pSpectatorPanel);
+        SpectatorPanel_UpdateTopBar(gViewPort->m_pSpectatorPanel);
     } else if (V_Panel_isVisible(panel)) {
         ClientUI_Command("back spectator");
         V_Panel_setVisible(self->m_pSpectatorPanel, FALSE);
@@ -610,8 +610,8 @@ int CounterStrikeViewport_MsgFunc_TeamNames(CounterStrikeViewport *self, int iSi
     for (i = 0; i < self->m_iNumberOfTeams; i++) {
         char *name = self->m_sTeamNames[i + 1];
         SetLocalisedText(READ_STRING(), name, MAX_TEAMNAME_SIZE);
-        if (self->m_pTeamButtons[i]) V_CommandButton_setText_Main(self->m_pTeamButtons[i], name);            /* set the team name buttons */
-        if (self->m_pDisguiseButtons[i]) V_CommandButton_setText_Main(self->m_pDisguiseButtons[i], name);    /* range check this value... */
+        if (self->m_pTeamButtons[i]) V_CommandButton_setText(self->m_pTeamButtons[i], name);            /* set the team name buttons */
+        if (self->m_pDisguiseButtons[i]) V_CommandButton_setText(self->m_pDisguiseButtons[i], name);    /* range check this value... */
     }
     if (self->m_pTeamMenu) V_CMenuPanel_Update(self->m_pTeamMenu);   /* update the team menu */
     return 1;

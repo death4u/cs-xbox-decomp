@@ -151,7 +151,7 @@ def _spec(e):
     e.f(0x552F04, 0, 0, 0, 0); col = e.alloc(12); e.f(col, .25, .5, .75); e.stub('GetClientColor', col); e.stub('UI_IsDialogOpen', B(e))
     u1, u2, hp = e.ri(G['g_iUser1']), e.ri(G['g_iUser2']), e.ri(HUD + 0x1B4); p = u2 if 0 < u2 <= 16 and u1 != 3 else hp if e.rf(XI + 0x4C * hp + 0x40) > 6 else 0
     if not p or not e.ru(PINFO + 0x14 * p) or u1 == 5 and e.rf(e.ru(HUD + 0x2A0 + 0xF10) + 12) == 0: e.wi(G['g_iUser1'], 0)      # nobody to name: the original copies uninitialised text
-    [e.stub(n) for n in ('CHudSpectator_CheckSettings', 'SpectatorPanel_ShowMenu', 'ClientUI_Command', 'SpectatorPanel_Update')]; return [v]
+    [e.stub(n) for n in ('CHudSpectator_CheckSettings', 'SpectatorPanel_ShowMenu', 'ClientUI_Command', 'SpectatorPanel_UpdateTopBar')]; return [v]
 M_ = C + 'MsgFunc_'
 CASES = [case('SpectButton_Construct', _spect, n=20), case('SpectButton_paint', _self, n=10), case('ClassButton_Construct', _class, n=20), case('TeamButton_IsNotValid', _valid, n=100), case('FeignButton_Construct', _state, n=10), case('FeignButton_IsNotValid', _valid, n=60), case('SpectateButton_IsNotValid', _valid, n=10),
          case('DisguiseButton_Construct', _state, n=10), case('DisguiseButton_IsNotValid', _valid, n=100), case('DetpackButton_Construct', _state, n=10), case('DetpackButton_IsNotValid', _valid, n=100), case('BuildButton_Construct', _build, n=10), case('BuildButton_IsNotValid', _valid, n=400), case('MapButton_IsNotValid', _map, n=20), case('TeamOnlyCommandButton_IsNotValid', _valid, n=30),
