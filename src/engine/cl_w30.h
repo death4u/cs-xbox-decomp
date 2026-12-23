@@ -234,4 +234,17 @@ GLOBAL(w30_allocdlightfn_t, efx_CL_AllocDlight);  /* 371548: CL_AllocDlight (02A
 #define MOD_FLAGS 0x50
 #define ENT_PREVORIGIN 0x694                /* latched.prevorigin */
 void CL_EntityTrails(int doTrail, byte *ent, int key);
+/* beams (entityType ENTITY_BEAM) */
+typedef int (*w30_addentityfn_t)(int type, byte *ent, const char *modelname);
+GLOBAL(w30_addentityfn_t, cl_funcs_pAddEntity); /* 7D6CF0: the client dll's HUD_AddEntity */
+typedef void (*w30_voidfn_t)(void);
+GLOBAL(w30_voidfn_t, g_pfnHook378620);    /* 378620: an empty hook */
+GLOBAL(byte *, cl_beamentities[64]);      /* 6A81C0 */
+GLOBAL(int, cl_numbeamentities);          /* 6A84C4 */
+GLOBAL(const char, g_szEmpty[]);             /* 329F2B: "" */
+#define ET_BEAM 3
+#define MOD_TYPE_SPRITE 1
+#define ENT_LATCHED_PREVFRAME 0x6AC
+#define ENT_PREVANGLES 0x6A0
+void CL_AddBeamEntity(const byte *state, byte *ent);
 #endif

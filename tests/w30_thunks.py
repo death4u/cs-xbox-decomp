@@ -19,6 +19,7 @@ T = [
     ("Q_strncasecmp", 0x03DC30, ["ecx", "edx", "eax"], False),
     ("COM_BinPrintf", 0x03DEE0, ["s", "ebx"], False),
     ("CL_EntityTrails", 0x024DA0, ["eax", "ecx", "s"], False),
+    ("CL_AddBeamEntity", 0x024EF0, ["eax", "ecx"], False),
     ("Sequence_ParseFile", 0x01B8A0, ["esi", "s"], False),
     ("DELTA_RegisterDescription", 0x045F70, ["eax"], False),
 ]

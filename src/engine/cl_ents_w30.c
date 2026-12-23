@@ -62,3 +62,34 @@ void CL_EntityTrails(int doTrail, byte *ent, int key)
     else if (flags & EF_TRACER3)
         efx_R_RocketTrail(oldorigin, EV(ent, ENT_ORIGIN), 6);
 }
+
+/* 024EF0: CL_AddBeamEntity (eax = state, ecx = ent) - a beam entity (a sprite model): latches its state and hands
+ * it to the client dll, which may add it to the beams to draw */
+void CL_AddBeamEntity(const byte *state, byte *ent)
+{
+    byte *e;
+    const char *name;
+
+    ent[ENT_CURSTATE + 8] = state[0xC];
+    if (EF(EF(ent, ENT_MODEL, byte *), MOD_TYPE, int) != MOD_TYPE_SPRITE)
+        Sys_Error("Bad model on beam ( not sprite ) ");
+    EF(ent, ENT_LATCHED_PREVFRAME, int) = ent[ENT_CURSTATE + 5];
+    memcpy(ent + ENT_PREVSTATE, ent + ENT_CURSTATE, ES_SIZE);
+    EV(ent, ENT_PREVORIGIN)[0] = EV(ent, ENT_ORIGIN)[0];
+    EV(ent, ENT_PREVORIGIN)[1] = EV(ent, ENT_ORIGIN)[1];
+    EV(ent, ENT_PREVORIGIN)[2] = EV(ent, ENT_ORIGIN)[2];
+    EV(ent, ENT_PREVANGLES)[0] = EV(ent, ENT_ANGLES)[0];
+    EV(ent, ENT_PREVANGLES)[1] = EV(ent, ENT_ANGLES)[1];
+    EV(ent, ENT_PREVANGLES)[2] = EV(ent, ENT_ANGLES)[2];
+    e = cl_entities + EF(ent, ENT_INDEX, int) * CL_ENTITY_SIZE;
+    if (!cl_funcs_pAddEntity)
+        return;
+    name = EF(e, ENT_MODEL, const char *);   /* model->name */
+    if (!name)
+        name = g_szEmpty;
+    if (!cl_funcs_pAddEntity(ET_BEAM, e, name))
+        return;
+    g_pfnHook378620();
+    if (cl_numbeamentities < 64)
+        cl_beamentities[cl_numbeamentities++] = e;
+}

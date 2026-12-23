@@ -31,3 +31,18 @@ def trails(r, u):
 CASES += [
     dict(orig=0x024DA0, new='CL_EntityTrails', args=_fresh(trails), orig_regs={'eax': 0, 'ecx': 1}, out=TRACEOUT + [(SCRATCH + 0x3400, 0x20, 'bytes')], n=300),
 ]
+ENTS = 0x0C400000
+def beam(r, u):
+    clear_trace(u); patch_printf(u, 0x0AC090); mod = SCRATCH + 0x3000
+    u.mem_write(0x551890, I(ENTS)); i = r.randrange(4); ent = ENTS + 0x74C * i
+    for k in range(4): u.mem_write(ENTS + 0x74C * k, I(r.choice([i, k])) + rnd(r, 0x74C - 4))
+    u.mem_write(ent + 0x70C, I(r.choice([mod, mod, 0]))); u.mem_write(mod + 0x44, I(r.choice([1, 1, 0])))
+    for k in range(4): u.mem_write(ENTS + 0x74C * k + 0x70C, I(r.choice([mod, 0]))) if k != i else None
+    st(u, SCRATCH + 0x7000, 1, logs=('s0', 's1', 's2'), rets=(r.choice([0, 1]),)); st(u, SCRATCH + 0x7100, 2)
+    u.mem_write(0x7D6CF0, I(r.choice([0, SCRATCH + 0x7000, SCRATCH + 0x7000]))); u.mem_write(0x378620, I(SCRATCH + 0x7100))
+    u.mem_write(0x6A84C4, I(r.choice([0, 5, 63, 64]))); u.mem_write(0x6A81C0, bytes(0x104))
+    u.mem_write(SCRATCH + 0x100, rnd(r, 0x20))
+    return [SCRATCH + 0x100, ent]
+CASES += [
+    dict(orig=0x024EF0, new='CL_AddBeamEntity', args=_fresh(beam), orig_regs={'eax': 0, 'ecx': 1}, out=PRINTOUT + TRACEOUT + [(ENTS, 0x74C * 4, 'bytes'), (0x6A81C0, 0x108, 'bytes')], n=300),
+]

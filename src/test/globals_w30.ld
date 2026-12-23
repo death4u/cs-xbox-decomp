@@ -99,3 +99,7 @@ free_particles = 0x6A81A8;
 active_particles = 0x6A8198;
 efx_R_RocketTrail = 0x3714C0;
 efx_CL_AllocDlight = 0x371548;
+cl_funcs_pAddEntity = 0x7D6CF0;
+g_pfnHook378620 = 0x378620;
+cl_beamentities = 0x6A81C0;
+cl_numbeamentities = 0x6A84C4;
