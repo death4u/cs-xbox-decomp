@@ -37,7 +37,26 @@ double Sys_FloatTime(void);                 /* 0AC240 */
 int NET_GetPacket(int sock);                /* 06C7C0 */
 int SV_FilterPacket(void);                  /* 09C4D0 */
 void SV_SendBan(void);                      /* 09C590 */
-void SV_ConnectionlessPacket_A1B00(void);   /* 0A1B00 */
+void SV_ConnectionlessPacketIdle(void);     /* 0A1B00 */
+int MSG_ReadLong(void);                     /* 03E9F0 */
+char *MSG_ReadStringLine(void);             /* 03EB10 */
+void Cmd_TokenizeString(char *text);        /* 03C620 (eax = text) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
+void SVC_GetChallenge(void);                /* 099D90 */
+void SVC_Challenge_9A150(void);             /* 09A150 */
+void SV_Rcon(void *from);                   /* 09BBC0 (edi = from: net_from) */
+GLOBAL(int, msg_readcount);                 /* 748404 */
+GLOBAL(int, msg_badread);                   /* 748524 */
+GLOBAL(byte, net_from[0x14]);               /* 6BA5E0 */
+static inline int Q_streq(const char *a, const char *b)
+{
+    while (*a == *b) {
+        if (!*a)
+            return 1;
+        a++, b++;
+    }
+    return 0;
+}
 void SV_CheckCmdTimes(void);                /* 0A1BD0 */
 void SV_ReadPackets(void);                  /* 09C680 */
 void SV_Physics(void);                      /* 0A6470 (w1) */

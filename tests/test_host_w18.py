@@ -50,7 +50,7 @@ def idle(r, u):
     n = r.randrange(0, 6)
     u.mem_write(0x6BA588, I(SCRATCH + 0x200)); u.mem_write(SCRATCH + 0x200, I(r.choice([-1, 0])))
     stub(u, 0x06C7C0, 1, ['s0'], [1] * n + [0]); stub(u, 0x09C4D0, 2, [], [r.randrange(2) for _ in range(n)] + [0])
-    stub(u, 0x09C590, 3); stub(u, 0x0A1B00, 4)
+    stub(u, 0x09C590, 3); stubc(u, 0x0A1B00, 'SV_ConnectionlessPacketIdle', 4)
     return []
 SVF = [(0x0A1BD0, 'SV_CheckCmdTimes'), (0x09C680, 'SV_ReadPackets'), (0x0A6470, 'SV_Physics'), (0x096DA0, 'SV_096DA0'),
        (0x0A7C50, 'SV_RequestMissingResourcesFromClients'), (0x0B6F20, 'SV_0B6F20'), (0x09C860, 'SV_CheckTimeouts'),
@@ -68,3 +68,11 @@ CASES += [
     dict(orig=0x0A1CC0, new='SV_ReadPacketsIdle', args=idle, out=TRACEOUT, n=300),
     dict(orig=0x0A1D20, new='SV_Frame', args=svframe, out=TRACEOUT + [(0x5EF7D0, 16, 'bytes'), (0x551F70, 8, 'bytes'), (0x63B004, 4, 'bytes')], n=300),
 ]
+from w11util import set_msg
+def idlepkt(r, u):
+    clear_trace(u)
+    s = r.choice([b'getchallenge', b'getchallenge x', b'getchallengex', b'challenge 1 2', b'CHALLENGEabc', b'challeng', b'rcon pw status', b'rcon', b'rconx', b'r', b'', b'info'])
+    set_msg(u, b'\xff\xff\xff\xff' + s + r.choice([b'\n', b'\0']), bitreading=False)
+    stub(u, 0x099D90, 1); stub(u, 0x09A150, 2); stub(u, 0x09BBC0, 3, ['edi'])
+    return []
+CASES += [dict(orig=0x0A1B00, new='SV_ConnectionlessPacketIdle', args=idlepkt, out=TRACEOUT + [(0x748404, 4, 'bytes'), (0x4253E8, 4, 'bytes')], n=300)]

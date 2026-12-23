@@ -3,11 +3,26 @@
 #undef Host_FilterTime
 #undef Host_Speeds
 #undef SV_CheckCmdTimes
+#undef SV_ConnectionlessPacketIdle
 #undef SV_Frame
 #undef SV_ReadPackets
 #undef SV_ReadPacketsIdle
+#undef Cmd_TokenizeString
+#define Cmd_TokenizeString w18o_Cmd_TokenizeString
+#undef Q_strncasecmp
+#define Q_strncasecmp w18o_Q_strncasecmp
+#undef SV_Rcon
+#define SV_Rcon w18o_SV_Rcon
 #undef SV_ExecuteClientMessage
 #define SV_ExecuteClientMessage w18o_SV_ExecuteClientMessage
+#undef MSG_ReadLong
+#define MSG_ReadLong w18o_MSG_ReadLong
+#undef MSG_ReadStringLine
+#define MSG_ReadStringLine w18o_MSG_ReadStringLine
+#undef SVC_GetChallenge
+#define SVC_GetChallenge w18o_SVC_GetChallenge
+#undef SVC_Challenge_9A150
+#define SVC_Challenge_9A150 w18o_SVC_Challenge_9A150
 #undef Netchan_Process
 #define Netchan_Process w18o_Netchan_Process
 #undef Netchan_CopyNormalFragments
@@ -24,8 +39,6 @@
 #define SV_FilterPacket w18o_SV_FilterPacket
 #undef SV_SendBan
 #define SV_SendBan w18o_SV_SendBan
-#undef SV_ConnectionlessPacket_A1B00
-#define SV_ConnectionlessPacket_A1B00 w18o_SV_ConnectionlessPacket_A1B00
 #undef SV_ConnectionlessPacket
 #define SV_ConnectionlessPacket w18o_SV_ConnectionlessPacket
 #undef SV_Physics

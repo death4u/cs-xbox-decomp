@@ -85,6 +85,28 @@ void Host_Speeds(double *time)
         CL_GGSpeeds((float)time[3]);
 }
 
+/* 0A1B00: SV_ConnectionlessPacketIdle - the connectionless packets answered while no server runs:
+ * getchallenge, challenge..., rcon */
+void SV_ConnectionlessPacketIdle(void)
+{
+    unsigned int i;
+    char *c;
+    msg_readcount = 0;
+    msg_badread = 0;
+    MSG_ReadLong();
+    Cmd_TokenizeString(MSG_ReadStringLine());
+    i = 0;
+    g_pfnCmdArgvHook(&i);
+    c = i < cmd_argc ? cmd_argv[i] : cmd_null_string;
+    if (Q_streq(c, "getchallenge")) {
+        SVC_GetChallenge();
+    } else if (!Q_strncasecmp("challenge", c, 99999)) {
+        SVC_Challenge_9A150();
+    } else if (Q_streq(c, "rcon")) {
+        SV_Rcon(net_from);
+    }
+}
+
 /* 0A1CC0: SV_ReadPacketsIdle - while neither a server nor a client runs (and the game is not paused, giActive 3),
  * the server socket is still drained: banned addresses get SV_SendBan, connectionless packets are answered
  * (Host_RunFrame calls this right after SV_Frame) */
@@ -96,7 +118,7 @@ void SV_ReadPacketsIdle(void)
         if (SV_FilterPacket())
             SV_SendBan();
         else if (*(int *)net_message_data == -1)
-            SV_ConnectionlessPacket_A1B00();
+            SV_ConnectionlessPacketIdle();
     }
 }
 
