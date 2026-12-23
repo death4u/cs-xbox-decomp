@@ -33,7 +33,7 @@ void *memcpy(void *d, const void *s, w8_size_t n);
 
 /* std::map<int, std::string> (node 0x30, mapis_node of stl_w12.h) and its operator[] */
 typedef struct { void *alval; mapis_node *head; unsigned size; } mapis_map;
-msvc_string *MapIS_Index(const int *key, mapis_map *m);       /* 0AE5E0 (ecx = &key, edx = map): operator[] */
+msvc_string *MapIS_Index(mapis_map *m, const int *key);       /* 0AE5E0 (edx = map, ecx = &key): operator[] (C: LanguageMap_Get, same order) */
 
 /* language table (lang.cpp?): language id (XGetLanguage) -> name, and the loaded string table */
 GLOBAL(mapis_map, g_LangNames);              /* 553850: map<int, string> */
