@@ -172,3 +172,13 @@ def realloc(r, u):
 CASES += [
     dict(orig=0x02E2E0, new='CL_ReallocateDynamicData', args=_fresh(realloc), orig_regs={'eax': 0}, out=PRINTOUT + TRACEOUT + [(0x01000000, 0x10000, 'bytes'), (0x01200000, 0x10000, 'bytes'), (0x74A2A0, 0x1B60 * 5, 'bytes'), (0x749D40, 4, 'bytes'), (0x551890, 4, 'bytes')], n=50),
 ]
+def gamedir(r, u):
+    clear_trace(u); patch_printf(u)
+    w18util.stub(u, 0x028F20, 1); w18util.stub(u, 0x05C9D0, 2, logs=('s0',))
+    u.mem_write(0x5EF7C0, I(r.choice([0, 1])))
+    u.mem_write(0x7481E0, r.choice([b'D:\\cstrike', b'cstrike', b'/x/valve', b'']) + b'\0')
+    u.mem_write(SCRATCH + 0x200, r.choice([b'cstrike', b'CSTRIKE', b'valve', b'', b'cstrike2']) + b'\0')
+    return [r.choice([SCRATCH + 0x200] * 5 + [0])]
+CASES += [
+    dict(orig=0x02E3A0, new='CL_CheckGameDirectory', args=_fresh(gamedir), orig_regs={'esi': 0}, out=PRINTOUT + TRACEOUT, n=200),
+]

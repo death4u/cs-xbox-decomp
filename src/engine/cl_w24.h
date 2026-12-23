@@ -128,4 +128,11 @@ int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, i
 void CL_ParseCustomization(void);
 void CL_AllocEntityBuffer551EF4(int maxEdicts); /* 093180 (ebx = maxEdicts): allocates cl_551EF4 (8 bytes an entity) */
 void CL_ReallocateDynamicData(int nMaxClients);
+GLOBAL(char, com_gamedir[]);              /* 7481E0 */
+extern int sv_active;                     /* 5EF7C0 */
+void COM_FileBase(const char *in, char *out); /* 03EED0 (edi = in, ebx = out) */
+int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax) */
+void CL_Disconnect(void);                 /* 028F20 */
+void Host_ShutdownServer(int crash);      /* 05C9D0 */
+void CL_CheckGameDirectory(const char *gamedir);
 #endif

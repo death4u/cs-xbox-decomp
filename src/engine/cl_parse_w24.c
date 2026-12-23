@@ -394,3 +394,21 @@ void CL_ReallocateDynamicData(int nMaxClients)
     CL_AllocEntityBuffer551EF4(cl_max_edicts);
     memset(cl_frames, 0, cl_update_backup * FRAME_SIZE);
 }
+
+/* 02E3A0: CL_CheckGameDirectory (esi = gamedir) - disconnects when the server runs another game */
+void CL_CheckGameDirectory(const char *gamedir)
+{
+    char szGD[260];
+
+    if (!gamedir || !gamedir[0]) {
+        Con_Printf("Server didn't specify a gamedir, assuming no change\n");
+        return;
+    }
+    COM_FileBase(com_gamedir, szGD);
+    if (Q_strncasecmp(gamedir, szGD, 99999)) {
+        Con_Printf("Server is running game %s.  Restart in that game to connect.\n", gamedir);
+        CL_Disconnect();
+        if (sv_active)
+            Host_ShutdownServer(0);
+    }
+}

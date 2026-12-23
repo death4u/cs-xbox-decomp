@@ -32,3 +32,5 @@ w24o_MSG_ReadShort = 0x03E960;
 w24o_MSG_ReadString = 0x03EA90;
 w24o_MSG_ReadLong = 0x03E9F0;
 w24o_COM_CreateCustomization = 0x03D620;
+w24o_CL_Disconnect = 0x028F20;
+w24o_Host_ShutdownServer = 0x05C9D0;
