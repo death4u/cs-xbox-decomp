@@ -212,3 +212,102 @@ void Host_Map_f(void)
     }
     Host_Map(0, mapstring, name, 0);
 }
+
+/* 060200: Host_Maps_f - "maps <substring>|*" */
+void Host_Maps_f(void)
+{
+    const char *pszSubString;
+    if (Cmd_Argc() != 2) {
+        Con_Printf("Usage:  maps <substring>\nmaps * for full listing\n");
+        return;
+    }
+    pszSubString = Cmd_Argv(1);
+    if (pszSubString && *pszSubString) {
+        if (*pszSubString == '*')
+            pszSubString = NULL;
+        COM_ListMaps(pszSubString);
+    }
+}
+
+/* 060270: Host_Changelevel_f - not on the Xbox */
+void Host_Changelevel_f(void)
+{
+    Con_Printf("WARNING: CHANGELEVEL IS NOT SUPPORTED; E3 HACK\n");
+}
+
+static void Host_ClearGameState_w32(void)
+{
+    S_StopAllSounds(g_553ED8);
+    ((void (*)(void))gEntityInterface.pfnResetGlobalState)();
+    SV_InactivateClients();
+}
+
+/* 0604E0: Host_Restart_f - "restart": the current map again */
+void Host_Restart_f(void)
+{
+    char name[260];
+    if (cls_demoplayback || !sv_active || cmd_source != 1)
+        return;
+    if (cls_state)
+        cls_state = 1;   /* ca_disconnected */
+    Host_ClearGameState_w32();
+    {   /* Q_strncpy(name, sv.name, 259), inlined */
+        const char *s = sv_name;
+        char *d = name;
+        int n = 259;
+        if (*s) {
+            do {
+                if (n-- == 0)
+                    break;
+                *d++ = *s++;
+            } while (*s);
+            if (n > 0)
+                *d = 0;
+        } else
+            *d = 0;
+        name[259] = 0;
+    }
+    SV_ServerShutdown();
+    SV_SpawnServer(name, NULL);
+    ED_LoadFromFile(*(char **)((byte *)sv_worldmodel + 0x180));
+    SV_ActivateServer(1);
+}
+
+/* 0605D0: Host_Reload_f - "reload": the most recent save game, or the map again */
+void Host_Reload_f(void)
+{
+    char name[260];
+    const char *pSaveName;
+    if (cls_demoplayback || !sv_active || cmd_source != 1)
+        return;
+    Host_ClearGameState_w32();
+    SV_ServerShutdown();
+    pSaveName = Host_FindRecentSave(name);
+    if (pSaveName && Host_Load(pSaveName))
+        return;
+    SV_SpawnServer(host_map.string, NULL);
+    ED_LoadFromFile(*(char **)((byte *)sv_worldmodel + 0x180));
+    SV_ActivateServer(1);
+}
+
+/* 060680: Host_Reconnect_f - "reconnect": the signon again (or the multicast stream) */
+void Host_Reconnect_f(void)
+{
+    char cmd[128];
+    if (cls_state == 0 || cls_state == 1 || cls_state == 2)
+        return;
+    if (cls_td_unk[0]) {
+        Q_snprintf(cmd, sizeof cmd, "listen %s\n", NET_AdrToString(cls_multicast_adr));
+        Cbuf_AddText(cmd);
+        return;
+    }
+    SCR_BeginLoadingPlaque();
+    cls_signon = 0;
+    cls_state = 3;   /* ca_connected */
+    g_377D00 = 1.0f;
+    Netchan_Clear(cls_netchan);
+    cls_netchan_message.flags &= ~2;   /* FSB_OVERFLOWED */
+    cls_netchan_message.cursize = 0;
+    *(byte *)SZ_GetSpace(&cls_netchan_message, 1) = 3;   /* clc_stringcmd */
+    MSG_WriteString(&cls_netchan_message, "new");
+}

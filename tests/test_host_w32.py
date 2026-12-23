@@ -227,3 +227,33 @@ def _mapf(r, u):
     argv(u, s, words); wr(u, 0x5518E0, 'I', s.add(' '.join(words[1:])))
     return []
 CASES.append(dict(orig=0x05FD50, new='Host_Map_f', args=_mapf, out=[PBUF_OUT, (0x551DA0, 4, 'bytes'), logout(0x30)], n=200))
+def _maps(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x040790); st.add(0x03FA70, ['s0'])
+    argv(u, s, ['maps', r.choice(['de', '*', '', '*x'])][:r.choice([1, 2, 2, 2])] + ['x'] * r.choice([0, 0, 1]))
+    return []
+CASES.append(dict(orig=0x060200, new='Host_Maps_f', args=_maps, out=[PBUF_OUT, logout(4)], n=40))
+CASES.append(dict(orig=0x060270, new='Host_Changelevel_f', args=_maps, out=[PBUF_OUT], n=2))
+def _restart(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.add(0x106380, ['ebx']).add(fake(7), []).add(0x0A18A0, []).add(0x09FEC0, []).add(0x09FEF0, ['s0$', 's1']).add(0x07B930, ['eax']).add(0x09FC00, ['s0'])
+    wr(u, 0x5EF1D8, 'I', fake(7))
+    def frs(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; uc.mem_write(p, b'save1\0'); return r.choice([0, p])
+    st.add(0x060290, [], fn=frs).add(0x061450, ['ecx$'], eax=r.choice([0, 1]))
+    wm = SCRATCH + 0x6000; wr(u, wm + 0x180, 'I', 0x5678); wr(u, 0x5EF8F0, 'I', wm)
+    wr(u, 0x785458, 'i', r.choice([0, 0, 1])); wr(u, 0x5EF7C0, 'i', r.choice([1, 1, 0])); wr(u, 0x748648, 'i', r.choice([1, 1, 0]))
+    wr(u, 0x7812E0, 'i', r.choice([0, 3, 5])); u.mem_write(0x5EF7F0, r.choice([b'\0', b'de_dust\0']))
+    wr(u, 0x37802C, 'I', s.add('cs_office'))
+    return []
+for a, n in ((0x0604E0, 'Host_Restart_f'), (0x0605D0, 'Host_Reload_f')):
+    CASES.append(dict(orig=a, new=n, args=_restart, out=[(0x7812E0, 4, 'bytes'), logout(0x10)], n=60))
+def _reconnect(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.add(0x06B520, ['s0', 's1'], eax=s.add('1.2.3.4')).add(0x03B970, ['edi$']).add(0x055CB0, []).add(0x069630, ['esi'])
+    wr(u, 0x7812E0, 'i', r.choice([0, 1, 2, 3, 5])); wr(u, 0x785788, 'i', r.choice([0, 0, 1]))
+    buf = SCRATCH + 0x7000; u.mem_write(buf, b'\0' * 0x100)
+    wr(u, 0x781344, 'IHHIii', 0, r.choice([0, 2, 3]), 0, buf, 0x100, r.choice([0, 5]))
+    wr(u, 0x784800, 'i', 4); wr(u, 0x377D00, 'f', 0.5)
+    return []
+CASES.append(dict(orig=0x060680, new='Host_Reconnect_f', args=_reconnect,
+                  out=[(0x7812E0, 4, 'bytes'), (0x784800, 4, 'bytes'), (0x377D00, 4, 'bytes'), (0x781344, 0x14, 'bytes'), (SCRATCH + 0x7000, 0x100, 'bytes'), logout(8)], n=60))

@@ -119,6 +119,21 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_Maps_f(void);                                    /* 060200 */
+void Host_Changelevel_f(void);                             /* 060270 */
+void Host_Restart_f(void);                                 /* 0604E0 */
+void Host_Reload_f(void);                                  /* 0605D0 */
+void Host_Reconnect_f(void);                               /* 060680 */
+void COM_ListMaps(const char *pszSubString);               /* 03FA70 */
+void SV_ServerShutdown(void);                              /* 09FEC0 */
+char *Host_FindRecentSave(char *pNameBuf);                 /* 060290 */
+int Host_Load(const char *pName);                          /* 061450 (ecx = pName) */
+void MSG_WriteString(w8_sizebuf_t *sb, const char *s);     /* 03E030 (ecx = sb, esi = s) */
+GLOBAL(int, cls_td_unk[2]);                                /* 785788 ([0]: cls.passive, listening to a multicast stream) */
+GLOBAL(w32_netadr_t, cls_multicast_adr);                   /* 785774 */
+GLOBAL(int, cls_signon);                                   /* 784800 */
+GLOBAL(float, g_377D00);                                   /* 377D00: 1 after a disconnect */
+GLOBAL(byte, cls_netchan[1]);                              /* 7812E8 */
 static inline char *strcat_w32(char *d, const char *s) { strcpy(d + strlen(d), s); return d; }   /* strcat, inlined by the compiler */
 void Host_Map_f(void);                                     /* 05FD50 */
 int COM_CheckParm(const char *parm);                       /* 03F160 (edi = parm) */
