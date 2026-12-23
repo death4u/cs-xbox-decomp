@@ -42,5 +42,14 @@ def _cache(e): argv(e, *e.r.choice([['x'], ['x'], ['x', '-surfcachesize', '777']
 def _legacy(e): e.wu(0x551FD4, vt(e, 2, Sys_Printf=(1, 'v', 's', 0)) * B(e, .8)); return [e.cstr('%s=%i'), e.cstr('a'), 5]
 def _warn(e): pr(e, 'Con_SafePrintf'); argv(e, *e.r.choice([['x'], ['x', '-steam'], ['x', '-steam']])); e.wu(0x5BD974, e.r.randrange(20)); e.wu(DED, B(e)); e.wu(0x551DA0, B(e)); e.wi(0x37A5B8, e.r.randrange(-2, 3)); return [e.cstr('fs')]
 def _down(e): e.wu(DED, B(e)); e.wu(0x55184C, B(e, .8)); e.wu(0x7D6CC8, e.fn('mouse off') * B(e, .8)); [e.stub(n) for n in ('CInitTracker_Shutdown', 'Host_Shutdown', 'NET_Config')]; e.wu(0x551FC0, 1); e.wu(0x6CE0D0, 1, 2); e.w(0x551FA0, struct.pack('<dd', 1.0, 2.0)); return []
-CASES = [case('Sys_Error', _err), case('Con_SafePrintf', _safe), case('Sys_FloatTime', _time, n=600), case('FindNameInTable', _find), case('FunctionFromName', _func), case('ParseGenericGameInfo', _info, n=300), case('LoadEntityDLLs', _dlls, n=300), case('ReleaseEntityDlls', _release, n=60), case('eng_AlertMessage', _alert, n=300), case('EngineFprintf', _efp, n=2),
+def exports(e):
+    from meshlib_c24 import Tree, mal, SIZES
+    SIZES['Names'] = 0x18
+    class T(Tree):
+        def value(self, a, key): e = self.e; e.wu(a, e.cstr('fn%d' % key) * (e.r.random() < .9), 0x5000 + 16 * (key % 12))
+    mal(e); return T(e, 'Names').at
+def _name(e):
+    n = e.r.randrange(4); [table(e, 0x5EEEA0 + 12 * i, names(e)) for i in range(4)]; e.wu(0x551FD0, n * B(e)); pr(e); e.stub('ExportTable_Get', exports(e)); return [0x5000 + 16 * e.r.randrange(14)]
+def _init(e): e.wu(0x551FD0, e.r.randrange(4)); e.stub('GetDispatch', [0, e.r.choice([0, 9]), 8]); return [e.cstr('func_wall')]
+CASES = [case('NameForFunction', _name, n=300), case('GetEntityInit', _init, n=30), case('Sys_Error', _err), case('Con_SafePrintf', _safe), case('Sys_FloatTime', _time, n=600), case('FindNameInTable', _find), case('FunctionFromName', _func), case('ParseGenericGameInfo', _info, n=300), case('LoadEntityDLLs', _dlls, n=300), case('ReleaseEntityDlls', _release, n=60), case('eng_AlertMessage', _alert, n=300), case('EngineFprintf', _efp, n=2),
          case('Sys_GetSurfaceCacheSize', _cache, n=60), case('Legacy_Sys_Printf', _legacy, n=20), case('Sys_FSWarning', _warn), case('Sys_ShutdownGame', _down, n=60)]

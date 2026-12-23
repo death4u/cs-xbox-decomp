@@ -71,7 +71,7 @@ GLOBAL(cvar_t, sv_zmax);                           /* 379AC0 */
 GLOBAL(cvar_t, sv_wateramp);                       /* 379AD4 */
 GLOBAL(cvar_t, sv_skyname);                        /* 379AE8 */
 GLOBAL(cvar_t, sv_maxvelocity);                    /* 379A0C */
-GLOBAL(cvar_t, sv_cheats);                         /* 379790 */
+GLOBAL(cvar_t, eng_sv_cheats);                         /* 379790 */
 GLOBAL(cvar_t, sv_spectatormaxspeed);              /* 379A70 */
 GLOBAL(cvar_t, sv_allowdownload);                  /* 37986C */
 GLOBAL(cvar_t, sv_allowupload);                    /* 3798BC */
@@ -311,7 +311,7 @@ void SV_Init(void)
     Cvar_RegisterVariable(&sv_wateramp);
     Cvar_RegisterVariable(&sv_skyname);
     Cvar_RegisterVariable(&sv_maxvelocity);
-    Cvar_RegisterVariable(&sv_cheats);
+    Cvar_RegisterVariable(&eng_sv_cheats);
     if (COM_CheckParm("-dev")) Cvar_SetValue("sv_cheats", 1);
     Cvar_RegisterVariable(&sv_spectatormaxspeed);
     Cvar_RegisterVariable(&sv_allowdownload);

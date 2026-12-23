@@ -1655,3 +1655,5 @@
 0B33A0 Secure_BeginDownload v c s:s:filename s:p:cached eax:p:result
 0B3440 Secure_DownloadModule i c ecx:s:filename ebx:p:result
 03C760 Cmd_AddCommand v c s:s:cmd_name s:p:function
+0AC540 NameForFunction s c s:i:function
+0AC5E0 GetEntityInit p c esi:s:pClassName
