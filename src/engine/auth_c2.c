@@ -10,6 +10,7 @@
 #define AUTH_SECONDS 5.0f                  /* between two tries, more each time */
 #define AUTH_MIN_PACKET 32
 #define MAX_AUTH_CLIENTS 128
+void Auth_ClearState(void *p);              /* as in cl_w15.h */
 #define AUTH_HEADER 5                      /* -1 and the letter in front of the data */
 enum { AUTH_INVALID = 1, AUTH_OK };        /* results of the library */
 /* states are the letters of the messages */
@@ -39,7 +40,6 @@ GLOBAL(int, sv_active);
 void COM_HexConvert(const char *input, int length, byte *output);             /* 03DE60 */
 int Q_memcmp(const void *a, const void *b, int count);                        /* 03DAF0 */
 int Auth_FindClient(int create, const netadr_t *adr);
-void Auth_ClearState(authstate_t *auth);
 static inline void Auth_NextTry(authstate_t *auth) { auth->timeout = (AUTH_RETRIES - auth->retries) * (xreal)AUTH_SECONDS + realtime; }
 static inline void Auth_NextState(authstate_t *auth, int state)
 {
@@ -167,8 +167,9 @@ void Auth_HandlePacket(int c)
 }
 
 /* 0B6ED0: Auth_ClearState - sic: only if the library is there */
-void Auth_ClearState(authstate_t *auth)
+void Auth_ClearState(void *p)
 {
+    authstate_t *auth = p;
     if (!g_pfnAuthFree) return;
     g_pfnAuthFree(auth);
     memset(auth, 0, sizeof(authstate_t));
