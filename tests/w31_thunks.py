@@ -15,10 +15,27 @@ T = [
     ('DrawGLPoly', 0x050D90, ['ebx'], False),
     ('R_DrawWaterChain', 0x051550, ['eax'], False),
     ('R_SetRenderMode', 0x051780, ['eax'], False),
+    ('R_RotateForEntity', 0x04C350, ['eax', 'ecx'], False),
+    ('AllocBlock', 0x0524A0, ['ecx', 's', 's', 's'], False),
+    ('BuildSurfaceDisplayList', 0x0525B0, ['ecx', 'eax'], False),
+    ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
+    ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
+    ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('CrossProduct', 0x067830, ['ecx', 'eax', 'edx'], False),
+    ('R_DecalCreate', 0x0541E0, ['esi', 's', 's', 's', 's'], False),
+    ('R_DecalUnlink', 0x053060, ['edi'], False),
+    ('R_DecalAlloc', 0x0530F0, ['eax'], False),
+    ('R_DecalGetPosition', 0x053770, ['eax', 'edi'], False),
+    ('DecalListAdd', 0x053640, ['eax', 'esi'], False),
+    ('AngleVectorsTranspose', 0x067460, ['eax', 'ecx', 'edx', 'esi'], False),
+    ('R_DecalShoot_', 0x053A70, ['s', 's', 'ebx', 'eax', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
-CDECL = ['R_RenderBrushPolyTexSort']
-FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode']
+CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw', 'GL_LoadXboxTexture', 'LoadScreen_Progress', 'Sys_FloatTime',
+         'BrushMesh_Precache', 'RandomFloat', 'R_DecalNode']
+FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode', 'AllocBlock', 'BuildSurfaceDisplayList', 'R_DecalCreate',
+         'R_DecalUnlink', 'R_DecalAlloc', 'R_DecalGetPosition', 'DecalListAdd', 'R_DecalNode',
+         'R_DecalShoot_']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w31.c', 'w') as f:

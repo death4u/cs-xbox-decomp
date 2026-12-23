@@ -10,6 +10,30 @@
 #define DrawGLWaterPoly w31o_DrawGLWaterPoly
 #undef DrawGLPoly
 #define DrawGLPoly w31o_DrawGLPoly
+#undef R_RotateForEntity
+#define R_RotateForEntity w31o_R_RotateForEntity
+#undef Mod_LoadModel
+#define Mod_LoadModel w31o_Mod_LoadModel
+#undef CL_GetModelByIndex
+#define CL_GetModelByIndex w31o_CL_GetModelByIndex
+#undef X_AddBlockToListTail
+#define X_AddBlockToListTail w31o_X_AddBlockToListTail
+#undef CrossProduct
+#define CrossProduct w31o_CrossProduct
+#undef AngleVectorsTranspose
+#define AngleVectorsTranspose w31o_AngleVectorsTranspose
+#undef BrushMesh_Draw
+#define BrushMesh_Draw w31o_BrushMesh_Draw
+#undef GL_LoadXboxTexture
+#define GL_LoadXboxTexture w31o_GL_LoadXboxTexture
+#undef LoadScreen_Progress
+#define LoadScreen_Progress w31o_LoadScreen_Progress
+#undef Sys_FloatTime
+#define Sys_FloatTime w31o_Sys_FloatTime
+#undef BrushMesh_Precache
+#define BrushMesh_Precache w31o_BrushMesh_Precache
+#undef RandomFloat
+#define RandomFloat w31o_RandomFloat
 #ifndef W31_DEFINES_R_RenderBrushPolyTexSort
 #undef R_RenderBrushPolyTexSort
 #define R_RenderBrushPolyTexSort w31o_R_RenderBrushPolyTexSort
@@ -21,5 +45,41 @@
 #ifndef W31_DEFINES_R_SetRenderMode
 #undef R_SetRenderMode
 #define R_SetRenderMode w31o_R_SetRenderMode
+#endif
+#ifndef W31_DEFINES_AllocBlock
+#undef AllocBlock
+#define AllocBlock w31o_AllocBlock
+#endif
+#ifndef W31_DEFINES_BuildSurfaceDisplayList
+#undef BuildSurfaceDisplayList
+#define BuildSurfaceDisplayList w31o_BuildSurfaceDisplayList
+#endif
+#ifndef W31_DEFINES_R_DecalCreate
+#undef R_DecalCreate
+#define R_DecalCreate w31o_R_DecalCreate
+#endif
+#ifndef W31_DEFINES_R_DecalUnlink
+#undef R_DecalUnlink
+#define R_DecalUnlink w31o_R_DecalUnlink
+#endif
+#ifndef W31_DEFINES_R_DecalAlloc
+#undef R_DecalAlloc
+#define R_DecalAlloc w31o_R_DecalAlloc
+#endif
+#ifndef W31_DEFINES_R_DecalGetPosition
+#undef R_DecalGetPosition
+#define R_DecalGetPosition w31o_R_DecalGetPosition
+#endif
+#ifndef W31_DEFINES_DecalListAdd
+#undef DecalListAdd
+#define DecalListAdd w31o_DecalListAdd
+#endif
+#ifndef W31_DEFINES_R_DecalNode
+#undef R_DecalNode
+#define R_DecalNode w31o_R_DecalNode
+#endif
+#ifndef W31_DEFINES_R_DecalShoot_
+#undef R_DecalShoot_
+#define R_DecalShoot_ w31o_R_DecalShoot_
 #endif
 #endif

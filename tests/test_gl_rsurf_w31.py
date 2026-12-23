@@ -123,3 +123,42 @@ CASES += [
     dict(orig=0x051630, new='DrawTextureChains', args=_chains, out=[(0x6E7FA4, 4, 'bytes'), (0x5519A0, 8, 'bytes'), (0x377630, 4, 'bytes'),
          (TEX, 0x50 * 8, 'bytes'), (0x6E7FA8, 4, 'bytes'), (0x6E7AB0, 4, 'bytes'), logout(0x40)], n=2000),
 ]
+PLANES = SCRATCH + 0x7000
+def _brush(r, u):
+    s = Stubs(u)
+    qgl(s, u, ['glColor3f', 'glPushMatrix', 'glPopMatrix', 'glTexEnvf', 'glDisable', 'glDepthFunc', 'glDepthMask', 'glAlphaFunc'])
+    s.add(0x04B870, ['s0*12', 's1', 's2']); s.add(0x04C350, ['eax', 'ecx']); s.add(0x051780, ['eax'])
+    s.add(0x196240, ['s0'], eax=r.choice([0, 1, 1, 2])); s.add(0x0513C0, ['s0']); s.add(0x050420, ['s0', 'eax'])
+    s.add(0x054E60, ['s0']); s.add(0x051000); s.add(0x014430)
+    u.mem_write(ENT, b'\0' * 0x750)
+    vec(u, ENT + 0x6C0, *[rf(r, -500, 500) for _ in range(3)])
+    vec(u, ENT + 0x6CC, *[r.choice([0.0, 0.0, rf(r, -180, 180)]) for _ in range(3)])
+    wr(u, ENT + 0x226, 'i', r.choice([0, 0, 1, 2, 4, 5])); wr(u, ENT + 0x70C, 'I', WMODEL)
+    u.mem_write(WMODEL, b'\0' * 0x188)
+    vec(u, WMODEL + 0x54, *[rf(r, -200, 0) for _ in range(3)]); vec(u, WMODEL + 0x60, *[rf(r, 0, 200) for _ in range(3)])
+    wr(u, WMODEL + 0x6C, 'f', rf(r, 0, 300))
+    ns = r.randrange(0, 12); wr(u, WMODEL + 0x70, 'ii', r.choice([0, 1, 2]), ns)
+    wr(u, WMODEL + 0xA4, 'I', 0x100000); wr(u, WMODEL + 0xD8, 'i', r.randrange(10)); wr(u, WMODEL + 0xB4, 'I', SURF)
+    for i in range(16):
+        a = SURF + 0x5C * i; u.mem_write(a, b'\0' * 0x5C); p = PLANES + 0x14 * i
+        wr(u, a + 4, 'I', p); wr(u, a + 8, 'i', r.choice([0, 2, 0x10, 0x12, 0x80, 4, 0x20]))
+        t = r.randrange(4); n = [0.0] * 3
+        if t < 3: n[t] = r.choice([1.0, -1.0])
+        else: n = [r.uniform(-1, 1) for _ in range(3)]
+        wr(u, p, '4f4B', *n, rf(r, -300, 300), min(t, 3), 0, 0, 0)
+    for i in range(4):   # frustum: mostly passing planes
+        n = [r.uniform(-1, 1) for _ in range(3)]
+        wr(u, 0x6E8840 + 0x14 * i, '4f4B', *n, r.choice([-5000.0, -5000.0, -5000.0, rf(r, -300, 300)]), 3, r.randrange(8), 0, 0)
+    vec(u, 0x6E7A90, *[rf(r, -800, 800) for _ in range(3)])
+    wr(u, CV(0x377460), 'f', r.choice([0.0, 0.0, 1.0])); wr(u, G_TIME, 'd', 100.0)
+    for i in range(32):
+        a = 0x780DE0 + 0x28 * i
+        wr(u, a, '4f', *[rf(r, -500, 500) for _ in range(3)], r.choice([0.0, 100.0, 300.0]))
+        wr(u, a + 0x14, 'f', r.choice([50.0, 100.0, 200.0]))
+    wr(u, CV(0x3771F4), 'f', r.choice([0.0, 1.0])); wr(u, 0x3775DC, 'i', r.choice([0, 1]))
+    wr(u, CV(0x377564), 'f', r.choice([0.0, 1.0])); wr(u, CV(0x377514), 'f', r.choice([0.0, 1.0]))
+    wr(u, CV(0x377748), 'f', r.choice([0.0, 1.0])); wr(u, 0x6CE1F8, 'f', r.choice([0.0, 0.5, 0.6]))
+    for i in range(128): wr(u, G_LMPOLYS + 4 * i, 'I', 0xDEAD)
+    return [ENT]
+CASES += [dict(orig=0x051900, new='R_DrawBrushModel', args=_brush, out=[(G_LMPOLYS, 512, 'bytes'), (0x6E8000, 12, 'bytes'),
+          (0x6E7FA4, 4, 'bytes'), (0x372A24, 4, 'bytes'), (0x780DE0, 0x500, 'bytes'), logout(0x50)], n=3000)]

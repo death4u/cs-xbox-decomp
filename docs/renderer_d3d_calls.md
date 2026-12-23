@@ -105,3 +105,32 @@ Direct D3D8 / XGL calls, w28:
 | DT_SetRenderState / DT_SetTextureCoordinates / DT_ClearRenderState | 014750 / 014340 / 014430 | detail textures (r_detailtextures): stage 2 texture, its texture coordinate per vertex (writes NV097 push-buffer method 0x818D8 directly), off. The GXM layer needs the third texture stage. |
 | R_DrawSurfaceVerticesUP | 015BC0 (eax = surf) | R_RenderBrushPoly: water surfaces through DrawVerticesUP |
 | WorldMesh_* (second chat) | 196AC0-1986E0 | R_DrawWorldNodes with jcab_render_bsp: the world as one prebuilt mesh (built on the first frame from every leaf surface) |
+
+Agent w31 (gl_rsurf.c rest: R_BlendLightmaps, R_RenderBrushPolyTexSort, R_DrawWaterChain, R_SetRenderMode, DrawTextureChains,
+R_DrawBrushModel, AllocBlock, BuildSurfaceDisplayList, GL_BuildLightmaps; decals: R_DecalInit .. R_DecalNode, DecalListCreate):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glDepthMask | 6A8898 | 0707B0 | R_BlendLightmaps: no depth writes during the lightmap pass, back on after; R_SetRenderMode (additive / translucent brushes off); R_DrawBrushModel: on at the end |
+| glBlendFunc | 6A86D8 | 070070 | R_BlendLightmaps: GL_LUMINANCE pages ZERO / ONE_MINUS_SRC_COLOR; GL_RGBA pages ZERO / SRC_COLOR (modulate) or, with gl_overbright, DST_COLOR / SRC_COLOR at colour 2/3 (2x overbright); otherwise SRC_ALPHA / ONE_MINUS_SRC_ALPHA; R_SetRenderMode: ONE / ONE (kRenderTransAdd), SRC_ALPHA / ONE_MINUS_SRC_ALPHA |
+| glTexEnvf | 6A8608 | 071920 | R_BlendLightmaps (MODULATE; REPLACE after for GL_INTENSITY / gl_monolights), R_SetRenderMode, R_DrawBrushModel (MODULATE after a non-normal render mode) |
+| glTexEnvi | 6A8B24 | 1AF330 | R_SetRenderMode (kRenderTransColor): GL_TEXTURE_ENV_MODE = GL_ALPHA |
+| glColor4f / glColor3f | 6A8DE0 / 6A8A84 | 070550 / 070260 | lightmap pass colour (0,0,0,1 / 0.667 / white); R_SetRenderMode: r_blend as colour (additive) or alpha (translucent); R_DrawBrushModel: white |
+| glColor4ub | 6A8670 | 070430 | R_DrawWaterChain: white |
+| glTexParameterf | 6A8F30 | 071950 | R_BlendLightmaps: MIN/MAG_FILTER LINEAR (9729.0) on every lightmap page; GL_BuildLightmaps: also WRAP_S/T CLAMP (10496.0) |
+| glTexSubImage2D | 6A8924 | 072480 | R_BlendLightmaps: a whole 128 x 128 page (format gl_lightmap_format, GL_UNSIGNED_BYTE) when it was modified |
+| glTexImage2D | 6A882C | 0728A0 | GL_BuildLightmaps: a lightmap page built from the light samples (internal format 9, 128 x 128, GL_RGBA bytes) when the map's .xpr has no "lightmapsN" texture. PORT: the Vita build should always take this path (the shipped pages are too dark in places), see GL_BuildLightmaps' header |
+| glBindTexture | 6A8AA0 | 070050 | GL_Bind inlined (R_DrawWaterChain, GL_BuildLightmaps) |
+| glColorTableEXT | 6A88D8 (extension) | - | GL_Bind inlined: the shared texture palette of a paletted texture (0x81FB, GL_RGB, 256) |
+| glSelectTextureSGIS | 5519AC (extension) | - | GL_BuildLightmaps: TEXTURE1 while uploading, back to TEXTURE0 (only without gl_texsort and with multitexture) |
+| glBegin / glEnd | 6A8C6C / 6A8990 | 06FF60 / 070ED0 | R_BlendLightmaps: GL_POLYGON per lightmapped polygon (warped turbulent ones: z += gl_wateramp * turbsin) |
+| glTexCoord2f / glVertex3fv | 6A8870 / 6A86C4 | 071890 / 071E00 | R_BlendLightmaps: lightmap coordinates (verts[5], [6]) and positions |
+| glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | GL_BLEND (lightmap pass unless r_lightmap; render modes), GL_ALPHA_TEST (render modes), GL_TEXTURE_2D (untextured kRenderTransColor polygons) |
+| glAlphaFunc | 6A8BA4 | 06F870 | R_SetRenderMode: GREATER 0.01 or gl_alphamin (kRenderTransAlpha); R_DrawBrushModel: NOTEQUAL 0 at the end |
+| glPushMatrix / glPopMatrix | 6A88C0 / 6A8CA8 | 0715C0 / 071550 | R_DrawBrushModel: around the entity's transform (R_RotateForEntity) |
+| glDepthFunc | 6A8500 | 0706C0 | R_DrawBrushModel (kRenderTransAlpha with gl_lightholes): EQUAL for the lightmap pass, then LEQUAL or GEQUAL (gl_ztrick) |
+
+Other calls of the w31 functions (game code, not D3D): R_DrawSkyChain 058970 (sky surfaces), R_DrawSurfaceVerticesUP 015BC0 and
+EmitWaterPolys 057660 (water), BrushMesh_Draw 196240 (jcab_render_brush: brush models as prebuilt meshes; result 2 = only water/sky
+left for the GL path), BrushMesh_Precache 196160 (GL_BuildLightmaps, every non-world brush model), R_BuildLightMap 04FD80 (lightmap
+texels from surf->samples), GL_LoadXboxTexture 0725E0 (the .xpr lightmap pages), DT_ClearRenderState 014430 (detail texture stage off).
