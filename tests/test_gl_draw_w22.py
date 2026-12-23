@@ -29,3 +29,10 @@ def _rs(r, u):
     return [IMG, iw, ih, OUTIMG, ow, oh]
 CASES += [dict(orig=0x047AE0, new='GL_ResampleTexture', args=_rs, out=[(OUTIMG, 0x8004, 'bytes')], n=150),
           dict(orig=0x047CB0, new='GL_ResampleTexture8', args=_rs, out=[(OUTIMG, 0x8004, 'bytes')], n=150)]
+def _ftt(r, u):
+    w, h = r.choice([(1, 1), (2, 3), (8, 8), (5, 7)])
+    u.mem_write(IMG, bytes(r.choice([0, 0, 255, r.randrange(256)]) for _ in range(w * h * 4)))
+    col, row = r.randrange(-1, w + 1), r.randrange(-1, h + 1)
+    T = SCRATCH + 0x8000; u.mem_write(T, b'\x11\x22\x33\x44')
+    return [T, IMG, h, row, col, w]
+CASES += [dict(orig=0x047FD0, new='GL_FillTransparentTexel', args=_ftt, orig_regs={'edx': 4, 'edi': 5}, out=[(SCRATCH + 0x8000, 4, 'bytes')], n=1500)]

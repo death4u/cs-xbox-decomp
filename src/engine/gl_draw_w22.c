@@ -123,3 +123,34 @@ void GL_ResampleTexture8(byte *in, int inwidth, int inheight, byte *out, int out
         }
     }
 }
+
+/* 047FD0: GL_FillTransparentTexel (edx = col, edi = width): a transparent texel (data[row * width + col]) takes the
+ * mean colour of its opaque neighbours, alpha 0 (so filtering does not bleed black into sprites).  The caller
+ * (GL_Upload32) passes col and width in registers: it is the remainder and divisor of the division giving row. */
+void GL_FillTransparentTexel(byte *texel, byte *data, int height, int row, int col, int width)
+{
+    int x, y, k, n = 0, r = 0, g = 0, b = 0;
+    byte *pix;
+
+    for (k = 0, x = col - 1; k < 3; k++, x++) {
+        if (x < 0)
+            continue;
+        for (y = row - 1; y <= row + 1; y++) {
+            if (x >= width || y < 0 || y >= height)
+                continue;
+            pix = data + (y * width + x) * 4;
+            if (!pix[3])
+                continue;
+            r += pix[0];
+            g += pix[1];
+            b += pix[2];
+            n++;
+        }
+    }
+    if (!n)
+        n = 1;
+    texel[3] = 0;
+    texel[0] = r / n;
+    texel[1] = g / n;
+    texel[2] = b / n;
+}
