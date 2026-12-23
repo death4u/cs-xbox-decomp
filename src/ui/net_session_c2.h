@@ -452,7 +452,7 @@ void Sys_RelaunchGame(void *launchData);
 int lstrcpynW(wchar16 *to, const wchar16 *from, int count);
 int lstrcpyW_xb(wchar16 *to, const wchar16 *from);
 char *lstrcpyn_xb(char *to, const char *from, int count);
-int WideCharToMultiByte_xb(int codePage, int flags, const wchar16 *wide, int length, char *text, int size, const char *unknown, int *used);
+int WideCharToMultiByte(int codePage, int flags, const wchar16 *wide, int length, char *text, int size, const char *unknown, int *used);
 int UTIL_GetPlayerUserId(int playerIndex);
 static inline int LocalPlayer_UserId(void) { return UTIL_GetPlayerUserId(cl_playernum + 1); }
 static inline void Stopwatch_Restart(Stopwatch *watch)

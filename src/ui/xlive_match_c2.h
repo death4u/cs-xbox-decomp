@@ -115,17 +115,17 @@ int XLiveMatch_SessionCreate(XLiveMatch *self, const void *qosData, int qosDataS
 void Qos_Listen(int enable, XNetId session, int bitsPerSecond);
 int Bandwidth_Start(void);
 /* the queries and the session (0E0960-0E1640) */
-void MatchSession_InitAttributes(MatchSession *self);
-int MatchSession_Update(MatchSession *self);
-int MatchSession_Process(MatchSession *self);
-void MatchSession_Destruct(MatchSession *self);
-void MatchSession_SetQosData(MatchSession *self, int size, const void *data);
-void MatchSession_Listen(MatchSession *self, int enable, int bitsPerSecond);
-void MatchSession_ForgetId(void **oldIds, const XNetId *id);
-void StandardQuery_Clear(StandardQuery *self);
-int StandardQuery_Start(StandardQuery *self, long long f0, long long f1, long long f2, long long f3, long long f4, long long f5, long long f6, long long f7);
-int StandardQuery_Probe(StandardQuery *self);
-int StandardQuery_Process(StandardQuery *self);
-int RebootQuery_Process(RebootQuery *self);
-int RebootQuery_Start(RebootQuery *self, XNetId session);
+void LiveSession_Construct(MatchSession *self);
+int LiveSession_Update(MatchSession *self);
+int LiveSession_Process(MatchSession *self);
+void LiveSession_Reset(MatchSession *self);
+void LiveSession_SetQosData(MatchSession *self, int size, const void *data);
+void LiveSession_Listen(MatchSession *self, int enable, int bitsPerSecond);
+void LiveOldIdList_Remove(void **oldIds, const XNetId *id);
+void LiveSearch_Reset(StandardQuery *self);
+int LiveSearch_Start(StandardQuery *self, long long f0, long long f1, long long f2, long long f3, long long f4, long long f5, long long f6, long long f7);
+int LiveSearch_Measure(StandardQuery *self);
+int LiveSearch_Process(StandardQuery *self);
+int LiveLookup_Process(RebootQuery *self);
+int LiveLookup_Start(RebootQuery *self, XNetId session);
 #endif

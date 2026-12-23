@@ -25,7 +25,7 @@ void ScorePanel_Open(void *self); void SpectatorPanel_ShowMenu(void *self, int i
 void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self); void CounterStrikeViewport_ShowVGUIMenu(CounterStrikeViewport *self, int iMenu); void CounterStrikeViewport_GetAllPlayersInfo(CounterStrikeViewport *self);
 void CounterStrikeViewport_ShowDuckMessage(const char *text);
 void SetLocalisedText(const char *msg, char *dst_buffer, int buffer_size); char *BufferedLocaliseText(const char *msg);
-int CHud_MsgFunc_ResetHUD(CHud *self); int CHud_MsgFunc_InitHUD(CHud *self); void CHudMessage_MessageAdd(void *self, client_textmessage_t *msg);
+int CHud_MsgFunc_ResetHUD(CHud *self); void CHud_MsgFunc_InitHUD(CHud *self); void CHudMessage_MessageAdd(void *self, client_textmessage_t *msg);
 void UTIL_StringToVector(float *pVector, const char *pString); float *GetClientColor(int clientIndex); void AngleMatrix_cl(const float *angles, float (*matrix)[4]);
 void LoadScreen_WriteHighPoint(void);
 float READ_FLOAT(void); float READ_COORD(void); long atol(const char *);
@@ -584,7 +584,7 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
     tri->Color4f(1, 1, 1, 1);
     frame = 0;
     if (o->rotated) {                        /* rotated view ? */
-        xStep = (8192.0f / o->zoom) / xTiles;
+        xStep = ((xreal)8192.0f / o->zoom) / xTiles;
         yStep = -(8192.0f * (1.0f / ((xreal)o->zoom * screenaspect)) / yTiles);
         y = (xreal)4096.0f * (1.0f / ((xreal)o->zoom * screenaspect)) + ys;
         for (iy = 0; iy < yTiles; iy++) {
@@ -604,7 +604,7 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
             y += yStep;
         }
     } else {
-        xStep = -((8192.0f / o->zoom) / xTiles);
+        xStep = -(((xreal)8192.0f / o->zoom) / xTiles);
         yStep = -(8192.0f * (1.0f / ((xreal)o->zoom * screenaspect)) / yTiles);
         x = (xreal)4096.0f * (1.0f / ((xreal)o->zoom * screenaspect)) + xs;
         for (ix = 0; ix < yTiles; ix++) {

@@ -12,7 +12,7 @@ typedef struct {
     char m_xD8[0xE0 - 0xD8];
 } gamepad_t;
 _Static_assert(sizeof(gamepad_t) == 0xE0, "gamepad_t");
-enum { XINPUT_GAMEPAD_LEFT_THUMB = 0x40 };
+enum { XINPUT_GAMEPAD_START = 0x10, XINPUT_GAMEPAD_LEFT_THUMB = 0x40 };
 GLOBAL(gamepad_t, g_Gamepads[4]);            /* 384F78 */
 GLOBAL(int, g_iActiveGamepad);               /* 3852F8 */
 #endif

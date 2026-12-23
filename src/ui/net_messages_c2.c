@@ -96,7 +96,7 @@ static int GameSession_GetPlayerName(const GameSession *self, char *name)
         const char *gamertag = Live_FindSignedInUser(&g_XOnline);
         if (!gamertag) return FALSE;
         lstrcpyn_xb(name, gamertag, 16);
-    } else WideCharToMultiByte_xb(0, 0, (const wchar16 *)g_ProfileState, -1, name, 16, NULL, NULL);
+    } else WideCharToMultiByte(0, 0, (const wchar16 *)g_ProfileState, -1, name, 16, NULL, NULL);
     return TRUE;
 }
 static inline int GameSession_HasOpenSlots(const GameSession *self) { return self->m_publicOpen > 0 || self->m_privateOpen > 0; }

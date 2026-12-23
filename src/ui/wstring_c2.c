@@ -7,7 +7,7 @@ byte WString_Grow(WString *self, unsigned size, byte trim);
 WString *WString_AppendChars(WString *self, unsigned count, wchar16 character);
 WString *WStr_Erase(WString *self, unsigned position, unsigned count);
 WString *WString_InsertChars(WString *self, unsigned position, unsigned count, wchar16 character);
-WString *WString_Append(WString *self, const WString *from, unsigned position, unsigned count);
+WString *WString_AppendSub(WString *self, const WString *from, unsigned position, unsigned count);
 void WString_Free(WString *self);
 static inline wchar16 *WString_Buffer(WString *s) { return s->reserve < 8 ? s->buffer : s->pointer; }
 static inline void WString_SetSize(WString *s, unsigned size) { s->size = size; WString_Buffer(s)[size] = 0; }
@@ -57,8 +57,8 @@ WString *WString_InsertChars(WString *self, unsigned position, unsigned count, w
     return self;
 }
 
-/* 0D98D0: WString_Append (a part of another string) */
-WString *WString_Append(WString *self, const WString *from, unsigned position, unsigned count)
+/* 0D98D0: WString_AppendSub (a part of another string) */
+WString *WString_AppendSub(WString *self, const WString *from, unsigned position, unsigned count)
 {
     unsigned size;
     if (count > from->size - position) count = from->size - position;
@@ -76,7 +76,7 @@ WString *WString_Concat(WString *result, const WString *first, const WString *se
     WString text;
     WString_Init(&text);
     WString_Copy(&text, first);
-    WString_Append(&text, second, 0, ~0u);
+    WString_AppendSub(&text, second, 0, ~0u);
     WString_Init(result);
     WString_Copy(result, &text);
     WString_Free(&text);
@@ -89,7 +89,7 @@ WString *WString_ConcatText(WString *result, const wchar16 *first, const WString
     WString text;
     WString_Init(&text);
     WString_Set(&text, first);
-    WString_Append(&text, second, 0, ~0u);
+    WString_AppendSub(&text, second, 0, ~0u);
     WString_Init(result);
     WString_Copy(result, &text);
     WString_Free(&text);

@@ -998,7 +998,7 @@
 0EC830 NetGame_SendRoundEnd v c edi:p:self
 0EC8B0 GameSession_SendDeadTeamOnly v c edi:p:self
 0EC980 GameSession_SendPlayerLeft v r eax:p:self s:i:id s:i:kicked
-0ECB10 GameSession_SendHostQuit v r s:p:self s:i:endSession
+0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
 0ECBA0 GameSession_SendLeaving v r s:p:self
 0ECD40 GameSession_SendPlayerName v c edi:p:self eax:s:name
 0ECF10 GameSession_SendVoiceState v r ecx:p:self ebx:i:kind edi:p:player s:i:pad s:i:playerPad
@@ -1067,7 +1067,7 @@
 20842F LiveEngine_SetPresence i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
 1FFCB5 lstrcpynW p r s:o:to s:o:from s:i:size
 1FFC7D lstrcpyW_xb i r s:p:to s:p:from
-2016D6 WideCharToMultiByte_xb i r s:i:codePage s:i:flags s:p:wide s:i:length s:p:text s:i:size s:p:unknown s:p:used
+2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
 0BF0E0 Sys_RelaunchGame v c s:p:launchData
 0E9F30 GameSession_ApplyMuteList v c eax:p:self
 0EA1C0 GameSession_SetPlayerMuted v r esi:p:self ecx:p:player eax:b:muted s:b:fromList
@@ -1285,19 +1285,19 @@
 0FD100 XLiveMatch_SessionCreate i r esi:p:self eax:p:qosData s:i:qosDataSize
 0FD170 Qos_Listen v c eax:i:enable s:i:id0 s:i:id1 s:i:bitsPerSecond
 0FD1E0 Bandwidth_Start i c
-0E0E10 MatchSession_InitAttributes v c edx:p:self
-0E0960 MatchSession_Update i c eax:p:self
-0E0C00 MatchSession_Process i c eax:p:self
-0E08F0 MatchSession_Destruct v c eax:p:self
-0E0DD0 MatchSession_SetQosData v r eax:p:self s:h:size s:p:data
-0E0D30 MatchSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
-0E0F60 MatchSession_ForgetId v r s:p:oldIds ebx:p:id
-0E0FC0 StandardQuery_Clear v c esi:p:self
-0E1020 StandardQuery_Start i r esi:p:self s:i:f0 s:i:f1 s:i:f2 s:i:f3 s:i:f4 s:i:f5 s:i:f6 s:i:f7 s:i:f8 s:i:f9 s:i:f10 s:i:f11 s:i:f12 s:i:f13 s:i:f14 s:i:f15
-0E11E0 StandardQuery_Probe i c esi:p:self
-0E12A0 StandardQuery_Process i r s:p:self
-0E15C0 RebootQuery_Process i r s:p:self
-0E1540 RebootQuery_Start i r esi:p:self s:i:id0 s:i:id1
+0E0E10 LiveSession_Construct v c edx:p:self
+0E0960 LiveSession_Update i c eax:p:self
+0E0C00 LiveSession_Process i c eax:p:self
+0E08F0 LiveSession_Reset v c eax:p:self
+0E0DD0 LiveSession_SetQosData v r eax:p:self s:h:size s:p:data
+0E0D30 LiveSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
+0E0F60 LiveOldIdList_Remove v r s:p:oldIds ebx:p:id
+0E0FC0 LiveSearch_Reset v c esi:p:self
+0E1020 LiveSearch_Start i r esi:p:self s:i:value0 s:i:value0h s:i:value1 s:i:value1h s:i:value2 s:i:value2h s:i:value3 s:i:value3h s:i:value4 s:i:value4h s:i:value5 s:i:value5h s:i:value6 s:i:value6h s:i:value7 s:i:value7h
+0E11E0 LiveSearch_Measure i c esi:p:self
+0E12A0 LiveSearch_Process i r s:p:self
+0E15C0 LiveLookup_Process i r s:p:self
+0E1540 LiveLookup_Start i r esi:p:self s:i:session0 s:i:session1
 263015 XNetQosListen i r s:p:session s:p:data s:i:size s:i:bitsPerSecond s:i:flags
 263040 XNetQosRelease i r s:p:qos
 263229 XNetQosServiceLookup i r s:i:flags s:p:event s:p:qos

@@ -117,11 +117,11 @@ void CEnvironment_Reset(CClientEnvironment *self)
     x = gEngfuncs.pfnRandomFloat(self->m_flWindMinX, self->m_flWindMaxX);
     VectorSet(self->m_vecDesiredWind, x, y, 0);
     self->m_flWindTime = gEngfuncs.GetClientTime();
-    self->m_pRainSprite = LoadSprite("sprites/rain.spr");
-    self->m_pSnowSprite = LoadSprite("sprites/snowflake.spr");
-    self->m_pRipple = LoadSprite("sprites/ripple.spr");
-    self->m_pRainSplash = LoadSprite("sprites/wsplash3.spr");
-    LoadSprite("sprites/glass_01.spr");
+    self->m_pRainSprite = GetSpriteModel("sprites/rain.spr");
+    self->m_pSnowSprite = GetSpriteModel("sprites/snowflake.spr");
+    self->m_pRipple = GetSpriteModel("sprites/ripple.spr");
+    self->m_pRainSplash = GetSpriteModel("sprites/wsplash3.spr");
+    GetSpriteModel("sprites/glass_01.spr");
 }
 
 /* 1CD400: CEnvironment_CreateGrass - one blade 10 units above origin (which moves up) */
@@ -134,7 +134,7 @@ void CEnvironment_CreateGrass(CClientEnvironment *self, float *origin, float ang
         return;
     sprite = gEngfuncs.pfnRandomLong(0, 1) ? self->m_pGrassSprite1 : self->m_pGrassSprite2;
     if (!sprite)
-        sprite = LoadSprite("sprites/grass_03.spr");
+        sprite = GetSpriteModel("sprites/grass_03.spr");
     if (!sprite)
         return;
     p = NewParticle(sizeof(CBaseParticle), CPartGrass_vtbl);
@@ -359,7 +359,7 @@ void CPartWindPuff_Think(CBaseParticle *self, float time)
 /* 1CEB00: CEnvironment_CreateWindPuff - a puff of dust that the wind drives over the ground */
 void CEnvironment_CreateWindPuff(float *origin, CClientEnvironment *self)
 {
-    void *sprite = LoadSprite("sprites/gas_puff_01.spr");
+    void *sprite = GetSpriteModel("sprites/gas_puff_01.spr");
     CBaseParticle *p;
 
     if (!sprite)

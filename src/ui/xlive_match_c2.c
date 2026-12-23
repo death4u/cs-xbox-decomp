@@ -34,7 +34,7 @@ XLiveMatch *XLiveMatch_Construct(XLiveMatch *self)
     session->task = NULL;
     session->state = session->m_x1F4 = session->m_x1F8 = 0;
     session->listening = FALSE;
-    MatchSession_InitAttributes(session);
+    LiveSession_Construct(session);
     self->m_rebootQuery.count = 0;
     self->m_rebootQuery.state = QUERY_IDLE;
     self->m_rebootQuery.task = NULL;
@@ -66,9 +66,9 @@ void XLiveMatch_Destruct(XLiveMatch *self)
     g_5524A8 = 0;
     ReleaseQos(&g_pBandwidthQos);
     g_BandwidthState = 0;
-    StandardQuery_Clear(&self->m_query);
+    LiveSearch_Reset(&self->m_query);
     RebootQuery_Clear(&self->m_rebootQuery);
-    MatchSession_Destruct(&self->m_session);
+    LiveSession_Reset(&self->m_session);
 }
 
 /* 0FC960: XLiveMatch_SetUsersPresence */
@@ -87,13 +87,13 @@ void XLiveMatch_SetUsersPresence(XLiveMatch *self, int state)
 
 static void XLiveMatch_ProcessSearch(XLiveMatch *self)
 {
-    int result = StandardQuery_Process(&self->m_query);
+    int result = LiveSearch_Process(&self->m_query);
     if (result < 0) self->vtbl->Error(self, result, u"XLiveMatch.Process: m_standardQuery failed");
     switch (self->m_searchState) {
     case SEARCH_RUNNING:
         if (self->m_query.state == QUERY_READY) {
             if (self->m_query.count > 0) {
-                StandardQuery_Probe(&self->m_query);
+                LiveSearch_Measure(&self->m_query);
                 self->m_searchState = SEARCH_PROBING;
             } else self->m_searchState = SEARCH_FINISHED;
         } else if (self->m_query.state != QUERY_RUNNING && self->m_query.state != QUERY_DONE)
@@ -108,7 +108,7 @@ static void XLiveMatch_ProcessSearch(XLiveMatch *self)
 
 static void XLiveMatch_ProcessReboot(XLiveMatch *self)
 {
-    int result = RebootQuery_Process(&self->m_rebootQuery);
+    int result = LiveLookup_Process(&self->m_rebootQuery);
     if (result < 0) self->vtbl->Error(self, result, u"XLiveMatch.Process: m_rebootQuery failed");
     switch (self->m_rebootState) {
     case SEARCH_NONE: case SEARCH_FINISHED: break;
@@ -161,7 +161,7 @@ int XLiveMatch_Process(int *created, XLiveMatch *self)
     *created = FALSE;
     XLiveMatch_ProcessSearch(self);
     XLiveMatch_ProcessReboot(self);
-    result = MatchSession_Process(&self->m_session);
+    result = LiveSession_Process(&self->m_session);
     if (result < 0) self->vtbl->Error(self, result, u"XLiveMatch.Process: m_curSession failed");
     if (self->m_hosting == HOSTING_CREATING && result != 0) {
         if (result != XONLINE_E_TASK_SUCCESS) self->vtbl->Error(self, result, u"XLiveMatch.Process: session creation task failed");
@@ -186,9 +186,9 @@ void XLiveMatch_FindSession(XLiveMatch *self, XNetId session)
 int XLiveMatch_QueryRebootSession(XLiveMatch *self, XNetId session)
 {
     int result;
-    StandardQuery_Clear(&self->m_query);
+    LiveSearch_Reset(&self->m_query);
     RebootQuery_Clear(&self->m_rebootQuery);
-    result = RebootQuery_Start(&self->m_rebootQuery, session);
+    result = LiveLookup_Start(&self->m_rebootQuery, session);
     if (result < 0) self->vtbl->Error(self, 0, u"XLiveMatch.QueryRebootSession: query failed");
     self->m_rebootState = SEARCH_RUNNING;
     return result;
@@ -205,9 +205,9 @@ RebootResult *XLiveMatch_QueryRebootGetResult(XLiveMatch *self)
 int XLiveMatch_QueryStandard(XLiveMatch *self, long long f0, long long f1, long long f2, long long f3, long long f4, long long f5, long long f6)
 {
     int result;
-    StandardQuery_Clear(&self->m_query);
+    LiveSearch_Reset(&self->m_query);
     RebootQuery_Clear(&self->m_rebootQuery);
-    result = StandardQuery_Start(&self->m_query, f0, f1, f2, f3, LIVE_ANY, f4, f5, f6);
+    result = LiveSearch_Start(&self->m_query, f0, f1, f2, f3, LIVE_ANY, f4, f5, f6);
     if (result < 0) self->vtbl->Error(self, 0, u"XLiveMatch.QueryStandard: query failed");
     self->m_searchState = SEARCH_RUNNING;
     return result;
@@ -237,7 +237,7 @@ int XLiveMatch_GetProbe(unsigned *upBps, unsigned *downBps, unsigned short *data
 void XLiveMatch_OnSessionCreated(XLiveMatch *self)
 {
     XLiveMatch_SetUsersPresence(self, PRESENCE_HOSTING);
-    if (self->m_qosData && self->m_qosDataSize > 0) MatchSession_SetQosData(&self->m_session, self->m_qosDataSize, self->m_qosData);
+    if (self->m_qosData && self->m_qosDataSize > 0) LiveSession_SetQosData(&self->m_session, self->m_qosDataSize, self->m_qosData);
 }
 
 /* 0FD100: XLiveMatch_SessionCreate */

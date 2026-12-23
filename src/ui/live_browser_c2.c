@@ -137,7 +137,7 @@ static void LiveHost_UpdateStats(void)
     g_HostStats.host = *xuid;
     g_LiveMatch.m_qosData = &g_HostStats;
     g_LiveMatch.m_qosDataSize = sizeof g_HostStats;
-    MatchSession_SetQosData(&g_LiveMatch.m_session, sizeof g_HostStats, &g_HostStats);
+    LiveSession_SetQosData(&g_LiveMatch.m_session, sizeof g_HostStats, &g_HostStats);
 }
 
 /* Quick Match: the first session that answers.  TRUE: one was picked, or there is none */
@@ -704,7 +704,7 @@ void Live_UpdateSlots(int privateFilled, int publicFilled, int publicOpen, int p
     session->privateFilled = privateFilled;
     session->privateOpen = privateOpen;
     MatchAttribute_Set(MATCH_PLAYERS, (unsigned)(publicFilled + privateFilled));
-    result = MatchSession_Update(session);
+    result = LiveSession_Update(session);
     if (result < 0) g_LiveMatch.vtbl->Error(&g_LiveMatch, result, u"XLiveMatch.SessionUpdate: update failed");
     g_bPresenceJoinable = publicOpen || privateOpen;
     Live_SendPresence(&g_XOnline, Live_SignedInUserIndex(&g_XOnline));
@@ -713,8 +713,8 @@ void Live_UpdateSlots(int privateFilled, int publicFilled, int publicOpen, int p
         bitsPerSecond = rate < 128000 ? 0x1000 : rate < 256000 ? 0x2000 : rate < 512000 ? 0x4000 : rate < 1024000 ? 0x8000 : 0x10000;
     }
     if (!publicOpen && !privateOpen) {
-        if (session->listening) MatchSession_Listen(session, FALSE, bitsPerSecond);
-    } else if (!session->listening) MatchSession_Listen(session, TRUE, bitsPerSecond);
+        if (session->listening) LiveSession_Listen(session, FALSE, bitsPerSecond);
+    } else if (!session->listening) LiveSession_Listen(session, TRUE, bitsPerSecond);
 }
 
 /* 0F7070: Map_TitleFromIndex - "Aztec" for de_aztec */
@@ -750,7 +750,7 @@ void Cmd_LiveQuickMatchCancel(void)
     g_LiveMatchState = LIVEMATCH_NONE;
     g_LiveMatchSubState = 0;
     g_SelectedSession = 0;
-    StandardQuery_Clear(&g_LiveMatch.m_query);
+    LiveSearch_Reset(&g_LiveMatch.m_query);
     g_LiveMatch.m_searchState = SEARCH_NONE;
 }
 
@@ -786,7 +786,7 @@ void Cmd_LiveOptiMatchJoinSession(void)
 /* 0F73D0: Cmd_LiveOptiMatchBrowseStop */
 void Cmd_LiveOptiMatchBrowseStop(void)
 {
-    StandardQuery_Clear(&g_LiveMatch.m_query);
+    LiveSearch_Reset(&g_LiveMatch.m_query);
     g_LiveMatch.m_searchState = SEARCH_NONE;
 }
 

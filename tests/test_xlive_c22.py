@@ -9,7 +9,7 @@ def text(e, a):
     while b[-2:] != b'\0\0' or len(b) & 1: b += e.rd(a + len(b), 2)
     return b.hex()
 def vtab(e): t = e.alloc(16); e.wu(t, e.fn('Error', 'v', 'ii', 't', cb=lambda e, a: e.log.append(('text', [('s', text(e, a[2]))]))), e.fn('Log', 'v', 'iii', 't'), e.fn('OnSessionCreated', 'v', '', 't')); return t
-def closing(e): quiet(e, 'XOnlineTaskClose', 'XNetQosRelease', 'StandardQuery_Clear', 'MatchSession_InitAttributes', 'MatchSession_Destruct', 'MatchSession_SetQosData')
+def closing(e): quiet(e, 'XOnlineTaskClose', 'XNetQosRelease', 'LiveSearch_Reset', 'LiveSession_Construct', 'LiveSession_Reset', 'LiveSession_SetQosData')
 ANY = [0xFFFFFFFF, 0x7FFFFFFF]
 def match(e):
     s = e.alloc(0x2180); r = e.r; e.wu(s, vtab(e)); closing(e); e.wu(s + 0x288, 32, 0x5500 * B(e, .8)); e.wu(s + 0x290, r.randrange(5), r.randrange(4)); e.wu(s + 0x210, r.choice([0, 1, 1, 1, 2, 6, 6])); e.wu(s + 0x2E4, r.randrange(3), r.randrange(5), 0, B(e) * 0x33); e.wu(s + 0x1FDC, r.randrange(4)); e.wu(s + 0x2110, r.randrange(6)); e.wu(s + 0x211C, B(e, .7) * 0x44)
@@ -19,11 +19,11 @@ def _match(e): return [match(e)]
 def _presence(e):
     online(e); s = match(e); us = e.alloc(0x70 * 4); [e.wu(us + 0x70 * i, 0x20 * B(e, .7), 0, e.r.choice([0, 0, 1, 0x10000])) for i in range(4)]; e.stub('XOnlineGetLogonUsers', us); e.stub('LiveEngine_SetPresence', lambda a: e.rs.choice([0, -1])); return [s, 0x13]
 def _process(e):
-    s = match(e); R = lambda *l: e.r.choice(l); e.stub('StandardQuery_Process', R(0, 0, -1)); e.stub('RebootQuery_Process', R(0, 0, -1)); e.stub('MatchSession_Process', R(0, 0x1500F0, 1, -1)); e.stub('StandardQuery_Probe'); e.stub('XOnlineTaskContinue', R(0, 1, 0x1500F0, 0x1500F0, -1)); n = R(0, 1, 1, 2); f = junk(e, 24); l = e.alloc(8); e.wu(l, f, f)
+    s = match(e); R = lambda *l: e.r.choice(l); e.stub('LiveSearch_Process', R(0, 0, -1)); e.stub('LiveLookup_Process', R(0, 0, -1)); e.stub('LiveSession_Process', R(0, 0x1500F0, 1, -1)); e.stub('LiveSearch_Measure'); e.stub('XOnlineTaskContinue', R(0, 1, 0x1500F0, 0x1500F0, -1)); n = R(0, 1, 1, 2); f = junk(e, 24); l = e.alloc(8); e.wu(l, f, f)
     e.stub('XOnlineMatchSearchGetResults', R(0, 0, -1), lambda e, a: (e.wu(a[1], l), e.wu(a[2], n))); return [e.alloc(4), s]
 def _find(e): s = match(e); e.stub('XOnlineMatchSessionFindFromID', e.r.choice([0, -1]), lambda e, a: e.wu(a[3], 0x55)); return [s, 1, 2]
-def _reboot(e): s = match(e); e.stub('RebootQuery_Start', e.r.choice([0, 1, -1])); return [s, 1, 2]
-def _standard(e): s = match(e); e.stub('StandardQuery_Start', e.r.choice([0, 1, -1])); return [s] + list(range(20, 34))
+def _reboot(e): s = match(e); e.stub('LiveLookup_Start', e.r.choice([0, 1, -1])); return [s, 1, 2]
+def _standard(e): s = match(e); e.stub('LiveSearch_Start', e.r.choice([0, 1, -1])); return [s] + list(range(20, 34))
 def _probe(e):
     s = match(e); a = [e.alloc(4) * B(e, .85) for _ in range(4)]
     for i in range(4): q = e.alloc(0x18); e.wu(s + 0x418 + 0x128 * i, q * B(e, .9)); e.b(q, e.r.randrange(16)); e.h(q + 6, 32); e.wu(q + 8, 0x5555, 0, 111, 222)

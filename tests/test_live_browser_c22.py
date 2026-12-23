@@ -20,7 +20,7 @@ def live(e, n=None):
 def row(e): t, r = table(e, e.r.randrange(4)); return t, r
 def _clear(e): libc(e); n = e.r.randrange(4); e.wu(0x552498, n); [e.wu(0x559040 + 4 * i, (e.alloc(32)) * B(e, .8)) for i in range(n)]; e.stub('UIRow_Destroy'); t = e.alloc(0x158); e.wu(t + 0x9C, 5); e.wu(t + 0x120, 5); return [t * B(e)]
 def _add(e): e.stub('UIRowVector_PushBack'); e.wu(0x552498, 2); return [e.alloc(0x158), 0x1234]
-def _quick(e): live(e); e.stub('XLiveMatch_QueryStandard'); quiet(e, 'StandardQuery_Clear'); return []
+def _quick(e): live(e); e.stub('XLiveMatch_QueryStandard'); quiet(e, 'LiveSearch_Reset'); return []
 def browse(e): live(e); libc(e); clock(e); cells(e); e.stub('UIRow_AddLabel', lambda a: 0, lambda e, a: e.log.append(('cell', [('s', wread(e, a[2]))]))); unstub(e, 'UITable_Clear'); loctext(e); e.stub('UIRow_Destroy')
 def newrow(e):
     """a malloc whose first block, the row, has cells already"""
@@ -35,7 +35,7 @@ def _frame(e):
     if B(e, .4): e.wu(0x558F90, 2, 1); e.wu(LM + 0x294, 3); e.wu(0x558FE0, 0)
     e.w(0x5D355C, bytes(R(e, 0, 1, 255, 255) for _ in range(25))); e.w(0x5D3578, bytes(R(e, 0, 0, 1) for _ in range(25))); e.stub('XLiveMatch_Process', 0, lambda e, a: e.wu(a[0], made)); e.stub('XFriends_IsReady', B(e, .8)); e.stub('XFriends_HasChanged', B(e)); e.stub('XFriends_Find', R(e, 0, -1)); launch(e)
     clock(e); e.wu(0x558FE8, 0x358637BD); e.wu(0x558FF0, 0, 0, R(e, 1000000, 120000000, 130000000), 0, 0); e.wu(0x559034, B(e), 5, 6); e.wu(LM + 0xB0, 30, 0); e.wi(0x37CA88, 44); e.b(0x552ACC, 3)
-    quiet(e, 'XFriends_Close', 'XFriends_Refresh', 'LiveEngine_OpenFriends', 'Bandwidth_Start', 'Live_ShowAcceptedInvite', 'MatchSession_SetQosData', 'Qos_Listen', 'ClientUI_Command', 'LiveBrowse_Connect', 'LiveFriend_Connect', 'UITable_MoveSelection', 'XLiveMatch_QueryRebootSession'); return []
+    quiet(e, 'XFriends_Close', 'XFriends_Refresh', 'LiveEngine_OpenFriends', 'Bandwidth_Start', 'Live_ShowAcceptedInvite', 'LiveSession_SetQosData', 'Qos_Listen', 'ClientUI_Command', 'LiveBrowse_Connect', 'LiveFriend_Connect', 'UITable_MoveSelection', 'XLiveMatch_QueryRebootSession'); return []
 def relaunch(e): F(e); e.stub('Sys_RelaunchGame', fn=lambda e, a: e.log.append(('launch', [('s', e.rd(a[0], 0xC00).hex())])))
 def _host(e):
     libc(e); relaunch(e); d = {}
@@ -59,14 +59,14 @@ def _friend(e): conn(e); e.wu(LM + 0x2120, 3); relaunch(e); hosts(e); e.wu(0x552
 def _joinfriend(e): conn(e); f = e.alloc(0x40); e.wu(f + 0x28, 0x31, R(e, 0x32, 0x33)); quiet(e, 'XLiveMatch_FindSession'); return [f, 2]
 def _nextmap(e): live(e); e.wu(0x552084, 0); e.wu(0x552080, 0); launch(e, (5,)); e.wu(0x552084, 0); e.wu(0x552080, 0); clock(e); quiet(e, 'XLiveMatch_QueryRebootSession'); return []
 def _invite(e): s = live(e); e.wu(s + 0x268, 1, 0, 0); e.wu(s + 0x370, R(e, 0x70, 0x70, 0x71), 0, R(e, 0, 0, 1)); e.wu(s + 0x264, R(e, 0, 0x10000)); e.b(s + 0x317, B(e, .3)); e.w(s + 0x3B4, b'Freund\0'); d = e.alloc(0x398); e.wu(d + 0x110, e.alloc(0x44)); e.stub('UI_FindDialog', d); loctext(e); quiet(e, 'ClientUI_Command'); e.stub('WString_Assign', 5); return []
-def _slots(e): live(e); libc(e); clock(e); presence(e); e.b(0x552694, R(e, 1, 2, 2, 2)); e.wu(0x5526A4, R(e, 127999, 128000, 256000, 511999, 512000, 1023999, 1024000)); e.wu(0x557008, B(e)); e.stub('MatchSession_Update', R(e, 0, -1)); quiet(e, 'MatchSession_Listen', 'MatchSession_ForgetId', 'XNetQosListen'); return [1, 2, R(e, 0, 0, 3), R(e, 0, 0, 4)]
+def _slots(e): live(e); libc(e); clock(e); presence(e); e.b(0x552694, R(e, 1, 2, 2, 2)); e.wu(0x5526A4, R(e, 127999, 128000, 256000, 511999, 512000, 1023999, 1024000)); e.wu(0x557008, B(e)); e.stub('LiveSession_Update', R(e, 0, -1)); quiet(e, 'LiveSession_Listen', 'LiveOldIdList_Remove', 'XNetQosListen'); return [1, 2, R(e, 0, 0, 3), R(e, 0, 0, 4)]
 def _slots2(e):
-    r = _slots(e); s = 'MatchSession_Listen'                      # one of the two calls was inlined: compare what both do
+    r = _slots(e); s = 'LiveSession_Listen'                      # one of the two calls was inlined: compare what both do
     a = SIGS[s][0]; [e.mc.act.pop(x, None) for x in (a, e.mc.sym.get(s), e.mc.sym.get('c2o_' + s))]; return r
 def _title(e): return [R(e, -1, 0, 3, 5, 8, 19, 20, 21), e.alloc(32)]
 def _index(e): return [e.cstr(R(e, 'de_airstrip', 'de_vostok', 'random', 'random_de_dust', 'cs_italy', 'de_dus', 'x'))]
 def _cmd(e):
-    conn(e); quiet(e, 'LiveQuickMatch_Start', 'LiveBrowse_Start', 'StandardQuery_Clear', 'LiveBrowse_Join', 'LiveBrowse_Connect', 'XNetQosRelease', 'GameSession_SendHostQuit', 'XOnlineTaskClose', 'Live_JoinFriend', 'LiveHost_Start', 'Profile_Save'); e.wu(0x552584, B(e) * 5); e.wu(0x558F34, B(e) * 6); return []
+    conn(e); quiet(e, 'LiveQuickMatch_Start', 'LiveBrowse_Start', 'LiveSearch_Reset', 'LiveBrowse_Join', 'LiveBrowse_Connect', 'XNetQosRelease', 'GameSession_SendHostQuit', 'XOnlineTaskClose', 'Live_JoinFriend', 'LiveHost_Start', 'Profile_Save'); e.wu(0x552584, B(e) * 5); e.wu(0x558F34, B(e) * 6); return []
 def options(e, n): t, r = table(e, n); [e.wu(e.ru(x + 0xC) + 0x78, e.r.randrange(40)) for x in r]; e.wu(t + 0x9C, 3)
 def _hostcmd(e): _cmd(e); options(e, 10); return []
 def _load(e): options(e, 7); e.w(0x552FA9, bytes([1, 2, 3, 0xFF, 5, 6, 7])); e.b(0x552493, 1); return []

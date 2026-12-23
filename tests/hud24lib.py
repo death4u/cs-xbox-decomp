@@ -61,3 +61,34 @@ def parser(e, files={}):
         if n not in cache: cache[n] = e.cstr(t) if isinstance(t, str) else t
         return cache[n]
     clset(e, 'COM_LoadFile', lf)
+GH = 0x5623D0; HM, HH, HT, HU = GH + 0x138C, GH + 0x160, GH + 0x1330, GH + 0x18DC
+def gaps(**kw):
+    """sizes of functions that Ghidra's list lacks (up to the next function; padding is cut)"""
+    c2lib.fsize(0)
+    for k, v in kw.items(): c2lib._fsize[int(k[1:], 16)] = v
+SPRN = ['number_0', 'cross', 'dmg_bio', 'dmg_poison', 'dmg_chem', 'dmg_cold', 'dmg_drown', 'dmg_heat', 'dmg_gas', 'dmg_rad', 'dmg_shock', 'dmg_caltrop', 'dmg_tranq', 'dmg_concuss', 'radar', 'radarback', 'title_half', 'title_life', 'stopwatch', 'suit_empty', 'suit_full', 'suithelmet_empty', 'suithelmet_full', 'd_skull', 'd_ak47', 'd_teammate', 'd_headshot', 'buyzone', 'defuser']
+def hud(e, t=None, spr=True):
+    """gHUD: time, sprites (names, rectangles), font height, weapon bits"""
+    t = e.r.uniform(1, 500) if t is None else t; cl24(e, t); e.f(GH + 0x68, t, t - .02); e.w(GH + 0x70, struct.pack('<d', c_(e, .016, .1, 1.0))); e.f(GH + 0x78, *vec(e), *vec(e, 180)); e.wi(GH + 0x94, c_(e, 0, 0, 0, 1, 4, 8, 16)); e.wi(GH + 0x98, c_(e, 90, 90, 40)); e.wi(GH + 0xF0, 12)
+    n = 40; a = e.alloc(4 * n); e.wi(a, *[1000 + i for i in range(n)]); r = e.alloc(16 * n)
+    for i in range(n): x, y = e.r.randrange(200), e.r.randrange(200); e.wi(r + 16 * i, x, x + e.r.randrange(5, 60), y, y + e.r.randrange(5, 60))
+    nm = e.alloc(24 * n); [e.w(nm + 24 * i, s.encode()) for i, s in enumerate(SPRN)]; e.wi(GH + 0xF4, a, r, nm); e.wi(GH + 0x10, len(SPRN)); e.stub('CHud_GetSpriteIndex', lambda a: SPRN.index(e.cs(a[1]).decode()) if e.cs(a[1]).decode() in SPRN and not e.nospr else -1); e.nospr = B(e, .1)
+    e.wi(GH + 0x1BB8, c_(e, 0x80000000, 0x80000000, 0x80000005, 0)); e.wi(GH + 0x1BC8, c_(e, 0, 1)); e.wi(0x553620, 640, 480); return t
+def msg(e, fmt, *v):
+    """a message buffer; the size is sometimes one byte or a few too small.  Returns [name, size, buffer]"""
+    b = b''.join(struct.pack('<' + f, x) if f != 'z' else x.encode() + b'\0' for f, x in zip(fmt, v)); a = e.alloc(len(b) + 8); e.w(a, b + b'\x7f'); n = len(b)
+    if B(e, .15): n = e.r.randrange(len(b) + 1)
+    return [e.cstr('Msg'), n, a]
+def elem(e, a, cls, vt=8):
+    """a HUD element inside gHUD at address a gets a fake vtable; returns it"""
+    e.wi(a, e.vtable('CHudBase', vt)); return a
+def hudlist(e):
+    """gHUD.m_pHudList with 0-3 elements; malloc and free on both sides"""
+    libc(e); l = [e.alloc(8) for _ in range(c_(e, 0, 1, 3))]
+    for i, x in enumerate(l): e.wi(x, 0x1000 + i, l[i + 1] if i + 1 < len(l) else 0)
+    e.wi(GH, l[0] if l else 0)
+    if B(e, .1): e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], 0)
+def fonts(e):
+    """the font of the menus: extents and drawing"""
+    e.b(0x552049, B(e, .8)); m = e.alloc(4); e.wi(m, 0xF0); e.stub('LoadFonts'); e.stub('FontMap_Index', m, lambda e, a: e.log[-1][1].append(('i', e.ru(a[1])))); w, h = e.r.uniform(5, 500), e.r.uniform(5, 90)
+    e.stub('Font_GetTextExtent', 1, lambda e, a: (e.u.mem_write(a[2], struct.pack('<f', w)), e.u.mem_write(a[3], struct.pack('<f', h)))); e.stub('XFont_DrawText', 7.0); e.stub('UI_LocalizeText', e.alloc(40))
