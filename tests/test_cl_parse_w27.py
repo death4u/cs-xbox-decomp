@@ -1,0 +1,54 @@
+"""w27: client message parsing (cl_parse.c) continued"""
+import struct
+from difftest import SCRATCH
+from w11util import *
+from w5util import patch_printf, PRINTOUT
+from w4util import jmp, sym
+from test_cl_parse_w21 import _fresh, I, F, HEAPOUT
+import w18util
+from w18util import clear_trace, stubc, TRACEOUT, fld1
+st = w18util.stub
+NC = SCRATCH + 0x5000      # cls.netchan.message data
+NCOUT = [(0x781344, 0x14, 'bytes'), (NC, 0x400, 'bytes')]
+def netchan_msg(u, cur=0):
+    u.mem_write(0x781344, I(0x1234, 0, NC, 0x400, cur)); u.mem_write(NC, bytes(0x400))
+def fakeobj(u, at, slots):
+    """an object at `at` whose vtable entries (slot: (id, logs, pops)) are traced stubs"""
+    vt = at + 0x10; u.mem_write(at, I(vt)); u.mem_write(vt, bytes(0xC0))
+    for k, (id, logs, pops) in slots.items():
+        code = at + 0x200 + 0x10 * k; u.mem_write(vt + 4 * k, I(code)); st(u, code, id, logs=logs, pops=pops)
+def s0(b): return b + b'\0'
+LEVELS = [b'maps/de_dust.bsp', b'maps/cs_office.BSP', b'de_aztec', b'maps\\as_oilrig.bsp', b'a/b/c.bsp', b'x.bsp', b'/', b'q' * 50 + b'.bsp', b'maps/.bsp']
+def serverinfo(r, u):
+    clear_trace(u); patch_printf(u, 0x040790); fld1(u, 0x0AC240)
+    st(u, 0x05BAB0, 1, logs=('r:ecx',)); st(u, 0x028E60, 2); st(u, 0x01CAC0, 3); st(u, 0x0421F0, 4, logs=('z0', 's1'))
+    st(u, 0x02E2A0, 5); st(u, 0x02E2E0, 6, logs=('eax',)); st(u, 0x03D500, 7, logs=('s0', 's1')); st(u, 0x02E3A0, 8, logs=('r:esi',))
+    st(u, 0x110280, 9, logs=('r:ebx',))
+    u.mem_write(0x0C3E90, b'\x89\xc1'); st(u, 0x0C3E92, 10, logs=('r:ecx',))   # eax = the map name
+    jmp(u, 0x02E440, sym('w27_preload')); st(u, 0x22C609, 12, logs=('s0',))
+    st(u, 0x02CE20, 13, rets=(r.choice([0, 1, 1, 1]),)); st(u, 0x0B24E0, 19, logs=('ecx',)); st(u, 0x028F20, 20)
+    fakeobj(u, SCRATCH + 0x7000, {1: (14, ('z0',), 4), 6: (15, (), 0)}); u.mem_write(0x438C2C, I(SCRATCH + 0x7000))
+    fakeobj(u, SCRATCH + 0x7800, {0x30 // 4: (16, ('s0',), 4), 0x98 // 4: (17, ('z0',), 4), 0xA4 // 4: (18, ('s0', 's1'), 8)}); u.mem_write(0x438C28, I(SCRATCH + 0x7800))
+    u.mem_write(0x5EF184, I(sym('w27_receipt')))
+    u.mem_write(0x371CDC, F(r.choice([0.0, 1.0]))); u.mem_write(0x37A5B8, I(r.randrange(-2, 2))); u.mem_write(0x785474, I(5))
+    u.mem_write(0x785458, I(r.choice([0, 0, 0, 1]))); u.mem_write(0x551D98, I(0x777)); u.mem_write(0x785470, I(r.choice([0, 0x4321])))
+    u.mem_write(0x7481E0, s0(r.choice([b'D:\\cstrike', b'cstrike'])))
+    u.mem_write(0x3772F8 + 0xC, F(r.choice([4096.0, 100.0, 50.0]))); u.mem_write(0x37730C + 0xC, F(r.choice([4096.0, 100.0, 300.0])))
+    u.mem_write(0x7812E0, I(7)); u.mem_write(0x5518A8, b'\x09'); u.mem_write(0x785798, I(0x55)); u.mem_write(0x7493E0, bytes(16))
+    h = bytes(r.randrange(256) for _ in range(16))
+    u.mem_write(0x43EB9C, h + I(r.choice([0, 1, 1])))
+    netchan_msg(u, r.choice([0, 0, 7]))
+    key = bytes(r.randrange(256) for _ in range(r.choice([0, 1, 5, 20, 200])))
+    data = I(r.choice([46, 46, 46, 45]), r.randrange(1 << 31), r.randrange(-1 << 31, 1 << 31)) + bytes(r.randrange(256) for _ in range(16))
+    data += bytes([r.choice([1, 16, 17, 2, 0, 18, 255]), r.randrange(17), r.randrange(256)])
+    data += s0(r.choice([b'cstrike', b'valve'])) + s0(b'Host name') + s0(r.choice(LEVELS)) + s0(r.choice([b'de_dust de_aztec', b'nope', b'', b'zz']))
+    data += bytes([r.choice([0, 1, 1, 1])]) + bytes([len(key)]) + key + (h if r.random() < 0.6 else bytes(r.randrange(256) for _ in range(16)))
+    if r.random() < 0.15: data = data[:r.randrange(len(data))]
+    set_msg(u, data, bitreading=False)
+    return []
+CASES = [
+    dict(orig=0x02E780, new='CL_ParseServerInfo', args=_fresh(serverinfo), out=PRINTOUT + MSGOUT + TRACEOUT + NCOUT + [
+        (0x74A058, 4, 'bytes'), (0x551D98, 4, 'bytes'), (0x7791CC, 20, 'bytes'), (0x778A5C, 4, 'bytes'), (0x771224, 4, 'bytes'), (0x778A60, 4, 'bytes'),
+        (0x778A34, 40, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785798, 4, 'bytes'), (0x5518A8, 1, 'bytes'), (0x7493E0, 16, 'bytes'), (0x37A5B8, 4, 'bytes'),
+        (0x526AE8, 64, 'bytes'), (0x785474, 4, 'bytes')], n=400),
+]

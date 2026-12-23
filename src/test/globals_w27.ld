@@ -1,0 +1,16 @@
+/* w27 */
+w27o_CL_ClearState = 0x028E60;
+w27o_CL_FreeEntities = 0x02E2A0;
+w27o_CL_CheckCRCs = 0x02CE20;
+w27o_CL_BuildMapPreloadList = 0x02E440;
+w27o_ClientDLL_HudVidInit = 0x01CAC0;
+w27o_Cvar_SetValue = 0x0421F0;
+w27o_MSG_ReadByte = 0x03E920;
+w27o_COM_ClearCustomizationList = 0x03D500;
+r_decals = 0x3772F8;
+mp_decals = 0x37730C;
+cl_clientdllhash = 0x7791D0;
+cl_gametype = 0x778A60;
+cl_liveReceipt = 0x785798;
+cl_moduleHash = 0x7493E0;
+g_pfnMakeReceipt = 0x5EF184;

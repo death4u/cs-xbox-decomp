@@ -1,0 +1,27 @@
+/* stubs_w27.c: test stand-ins for w27's tests (transcript: w5's printf transcript) */
+#ifdef DECOMP_TEST
+void w5_printf_log(const char *fmt, ...);
+/* the Live receipt maker (*(5EF184)): out = a mix of the key, length from the key's first byte (0..0x80) */
+int w27_receipt(const unsigned char *in, int len, unsigned char *out, int outsize)
+{
+    int n, i;
+    if (*(volatile int *)0x748524) {   /* msg_badread: the key was not read (stack garbage) */
+        w5_printf_log("Kbad|");
+        for (i = 0; i < 5; i++) out[i] = (unsigned char)(0xA0 + i);
+        return 5;
+    }
+    w5_printf_log("K%d,%d:", len, outsize);
+    for (i = 0; i < len; i++) w5_printf_log("%x.", in[i]);
+    n = len ? in[0] % 0x81 : 0;
+    for (i = 0; i < n; i++) out[i] = (unsigned char)(in[i % len] ^ (i * 7));
+    w5_printf_log("|");
+    return n;
+}
+/* CL_BuildMapPreloadList (02E440): logs its arguments, *ppList = a fixed pointer, returns 1 unless the map cycle starts with 'n' */
+int w27_preload(char **ppList, const char *cycle, const char *curmap)
+{
+    w5_printf_log("L%s,%s|", cycle, curmap);
+    *ppList = cycle[0] == 'z' ? 0 : (char *)0x0C00F000;
+    return cycle[0] != 'n';
+}
+#endif
