@@ -99,3 +99,23 @@ CASES += [
     dict(orig=0x0276C0, new='CL_SendRcon', args=sendrcon, orig_regs={'esi': 0}, out=PRINTOUT + LOGOUT, n=200),
     dict(orig=0x0277F0, new='CL_ParseRconChallenge', args=rconchal, out=PRINTOUT + LOGOUT, n=200),
 ]
+def cvarval(r, u):
+    u.mem_write(FROM, adr(r)); u.mem_write(SCRATCH + 0x5900, b'sv_gravity\0'); u.mem_write(SCRATCH + 0x5980, b'800 x\0')
+    clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    return [FROM, SCRATCH + 0x5900, r.choice([0, SCRATCH + 0x5980])]
+CV = SCRATCH + 0x5A00
+def cvarquery(r, u):
+    u.mem_write(0x6BA5E0, r.choice([I(3) + bytes([127, 0, 0, 1]) + bytes(12)] * 4 + [I(3) + bytes([127, 0, 1, 1]) + bytes(12), adr(r)]))
+    set_args(u, r.choice([['q', n] for n in ['clientaddress', 'SERVERADDRESS', 'wonid', 'userid', 'sv_gravity', 'nothing', '']] + [['q']]))
+    u.mem_write(0x7847D4, I(r.randrange(-100, 100), r.randrange(-100, 100)) + b'10.0.0.1:27005\0')
+    u.mem_write(0x7812EC, adr(r))
+    u.mem_write(CV, b'800\0'); u.mem_write(CV + 0x10, I(0, CV))
+    u.mem_write(0x0C005FF8 - 0, I(0))
+    from w5util import patch_strlog
+    u.mem_write(0x041F20, b'\xb8' + I(r.choice([0, CV + 0x10])) + b'\xc3')
+    clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    return []
+CASES += [
+    dict(orig=0x027870, new='CL_SendCvarValue', args=cvarval, orig_regs={'esi': 0, 'ecx': 1}, out=LOGOUT, n=50),
+    dict(orig=0x027950, new='CL_ParseCvarQuery', args=cvarquery, out=LOGOUT, n=300),
+]

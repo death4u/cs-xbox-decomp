@@ -115,19 +115,19 @@ void CL_ParseUserList(void)
     Con_Printf("Done.\n");
 }
 
-/* 0272D0: CL_ParseConnectionAccepted - the server accepted the connection ("B userid n trueaddress"): netchan set up,
+/* 0272D0: CL_ParseConnectionAccepted - the server accepted the connection ("B wonid userid trueaddress"): netchan set up,
  * state connected, "new" sent */
 void CL_ParseConnectionAccepted(void)
 {
     ClearHookedState(g_hookedState);
     if (cls_state == 3)
         return;
+    cls_wonid = 0;
     cls_userid = 0;
-    cls_userid2 = 0;
     cls_trueaddress[0] = 0;
     if (Cmd_ArgcInline() == 4) {
-        cls_userid = Q_atoi(Cmd_ArgvInline(1));
-        cls_userid2 = Q_atoi(Cmd_ArgvInline(2));
+        cls_wonid = Q_atoi(Cmd_ArgvInline(1));
+        cls_userid = Q_atoi(Cmd_ArgvInline(2));
         Q_strncpyInline(cls_trueaddress, Cmd_ArgvInline(3), 31);
         cls_trueaddress[31] = 0;
     }
@@ -206,4 +206,43 @@ void CL_ParseRconChallenge(void)
     if (!s || !*s || Q_strcasecmp("rcon", s))
         return;
     CL_SendRcon(&net_from, Q_atoi(Cmd_Argv(2)));
+}
+
+/* 027870: CL_SendCvarValue (esi = to, ecx = name) - the answer to a local cvar query: "name"="value" */
+void CL_SendCvarValue(netadr_t *to, const char *name, const char *value)
+{
+    char buf[1024];
+
+    if (value)
+        Q_snprintf(buf, sizeof(buf), "%c%c%c%c\"%s\"=\"%s\"\n", 255, 255, 255, 255, name, value);
+    else
+        Q_snprintf(buf, sizeof(buf), "%c%c%c%c\"%s\"\n", 255, 255, 255, 255, name);
+    NET_SendPacket(NS_CLIENT, Q_strlenInline(buf) + 1, buf, *to);
+}
+
+/* 027950: CL_ParseCvarQuery - a query from 127.0.0.1 for a connection value or a cvar's string */
+void CL_ParseCvarQuery(void)
+{
+    char *s;
+    cvar_t *var;
+
+    if (net_from.type != 3 || net_from.ip[0] != 127 || net_from.ip[1] || net_from.ip[2] || net_from.ip[3] != 1)
+        return;
+    if (Cmd_ArgcInline() != 2)
+        return;
+    s = Cmd_Argv(1);
+    if (!s || !*s)
+        return;
+    if (!Q_strcasecmp(s, "clientaddress"))
+        CL_SendCvarValue(&net_from, s, va("%s", cls_trueaddress));
+    else if (!Q_strcasecmp(s, "serveraddress"))
+        CL_SendCvarValue(&net_from, s, va("%s", NET_AdrToString(cls_netchan_remote_address)));
+    else if (!Q_strcasecmp(s, "wonid"))
+        CL_SendCvarValue(&net_from, s, va("%u", cls_wonid));
+    else if (!Q_strcasecmp(s, "userid"))
+        CL_SendCvarValue(&net_from, s, va("%i", cls_userid));
+    else if ((var = Cvar_FindVar(s)) != 0)
+        CL_SendCvarValue(&net_from, s, va("%s", var->string));
+    else
+        CL_SendCvarValue(&net_from, s, "unknown variable");
 }

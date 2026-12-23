@@ -2,10 +2,12 @@
 #ifdef DECOMP_TEST
 #undef CL_ClientDllConnectionless
 #undef CL_ParseConnectionAccepted
+#undef CL_ParseCvarQuery
 #undef CL_ParseMOTD
 #undef CL_ParseRconChallenge
 #undef CL_ParseServerList
 #undef CL_ParseUserList
+#undef CL_SendCvarValue
 #undef CL_SendRcon
 #define NET_SendPacket w15o_NET_SendPacket
 #define ClearHookedState w15o_ClearHookedState

@@ -58,8 +58,8 @@ GLOBAL(char *, g_pszEmptyString);         /* 3720A8: "" */
 static inline int Cmd_ArgcInline(void) { g_pfnCmdArgcHook(); return cmd_argc; }
 static inline char *Cmd_ArgvInline(int i) { g_pfnCmdArgvHook(&i); return (unsigned)i < (unsigned)cmd_argc ? cmd_argv[i] : g_pszEmptyString; }
 /* what the connection-accepted packet sets (cls fields) */
-GLOBAL(int, cls_userid);                  /* 7847D4 */
-GLOBAL(int, cls_userid2);                 /* 7847D8: the second number of the packet */
+GLOBAL(int, cls_wonid);                  /* 7847D4 */
+GLOBAL(int, cls_userid);                 /* 7847D8 */
 GLOBAL(char, cls_trueaddress[32]);        /* 7847DC */
 GLOBAL(double, cls_connect_time);         /* 7847C0 */
 GLOBAL(int, cl_771220);                   /* 771220: -1 on connect */
@@ -81,6 +81,10 @@ GLOBAL(netadr_t, rcon_address);           /* 3AEB88 */
 GLOBAL(cvar_t, rcon_password);            /* 379600 */
 void CL_SendRcon(netadr_t *to, unsigned int challenge);
 void CL_ParseRconChallenge(void);
+char *va(const char *fmt, ...);           /* 03F300 */
+GLOBAL(netadr_t, cls_netchan_remote_address); /* 7812EC */
+void CL_SendCvarValue(netadr_t *to, const char *name, const char *value);
+void CL_ParseCvarQuery(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
