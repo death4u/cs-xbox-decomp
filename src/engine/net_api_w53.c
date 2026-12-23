@@ -100,3 +100,158 @@ void NetAPI_CancelAllRequests_api(void)
 {
     NetAPI_CancelAllRequests();
 }
+
+/* net_message readers as the compiler inlines them here */
+static inline void w53_BeginReading(void)
+{
+    msg_readcount = 0;
+    msg_badread = 0;
+}
+static inline int w53_ReadByte(void)
+{
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    return net_message.data[msg_readcount++];
+}
+static inline int w53_ReadChar(void)
+{
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    return (signed char)net_message.data[msg_readcount++];
+}
+static inline int w53_ReadShort(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = (short)(net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8));
+    msg_readcount += 2;
+    return c;
+}
+static inline int w53_ReadLong(void)
+{
+    int c;
+    if (msg_readcount + 4 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8)
+        + (net_message.data[msg_readcount + 2] << 16) + (net_message.data[msg_readcount + 3] << 24);
+    msg_readcount += 4;
+    return c;
+}
+static inline float w53_ReadFloat(void)       /* no bounds check (Quake's MSG_ReadFloat) */
+{
+    union { unsigned char b[4]; float f; } dat;
+    dat.b[0] = net_message.data[msg_readcount];
+    dat.b[1] = net_message.data[msg_readcount + 1];
+    dat.b[2] = net_message.data[msg_readcount + 2];
+    dat.b[3] = net_message.data[msg_readcount + 3];
+    msg_readcount += 4;
+    return dat.f;
+}
+static inline void w53_strncpy(char *dest, const char *src, int count)   /* Q_strncpy as inlined */
+{
+    while (*src && count--)
+        *dest++ = *src++;
+    if (count > 0)
+        *dest = 0;
+}
+
+/* 0680F0: NetAPI_ParsePlayers - a players reply (-1 'D' count, then slot, name, frags, time) into the info
+ * string: players, p<slot>name, p<slot>frags, p<slot>time */
+void NetAPI_ParsePlayers(char *info)
+{
+    char buf[256];
+    int count, i, slot;
+    const char *s;
+
+    *info = 0;
+    w53_BeginReading();
+    MSG_ReadLong();
+    w53_ReadByte();
+    count = w53_ReadByte();
+    Info_SetValueForStarKey(info, "players", va("%i", count), NETAPI_INFO_SIZE);
+    for (i = 0; i < count; i++) {
+        slot = w53_ReadByte();
+        s = MSG_ReadString();
+        if (!s)
+            return;
+        Q_snprintf(buf, sizeof(buf), "%s", s);
+        Info_SetValueForKey(info, va("p%iname", slot), buf, NETAPI_INFO_SIZE);
+        Q_snprintf(buf, sizeof(buf), "%i", w53_ReadLong());
+        Info_SetValueForKey(info, va("p%ifrags", slot), buf, NETAPI_INFO_SIZE);
+        Q_snprintf(buf, sizeof(buf), "%.2f", (double)w53_ReadFloat());
+        Info_SetValueForKey(info, va("p%itime", slot), buf, NETAPI_INFO_SIZE);
+    }
+}
+
+/* 068380: NetAPI_ParseRules - a rules reply (-1 'E' count, then key/value pairs) into the info string */
+void NetAPI_ParseRules(char *info)
+{
+    char key[64], value[1024];
+    int count, i;
+    const char *s;
+
+    *info = 0;
+    w53_BeginReading();
+    MSG_ReadLong();
+    w53_ReadByte();
+    count = w53_ReadShort();
+    Info_SetValueForStarKey(info, "rules", va("%i", count), NETAPI_INFO_SIZE);
+    for (i = 0; i < count; i++) {
+        s = MSG_ReadString();
+        if (!s || !*s)
+            return;
+        w53_strncpy(key, s, sizeof(key) - 1);
+        key[sizeof(key) - 1] = 0;
+        s = MSG_ReadString();
+        if (!s)
+            return;
+        w53_strncpy(value, s, sizeof(value) - 1);
+        value[sizeof(value) - 1] = 0;
+        Info_SetValueForKey(info, key, value, NETAPI_INFO_SIZE);
+    }
+}
+
+/* 068510: NetAPI_ParseDetails (esi = info) - a details reply (-1 'm', address, hostname, map, gamedir, game
+ * description, current and max players, protocol, server type, os, password, secure, and the mod's url,
+ * download url, version, size, server-only and client dll flags) into the info string */
+void NetAPI_ParseDetails(char *info)
+{
+    int mod;
+
+    *info = 0;
+    w53_BeginReading();
+    MSG_ReadLong();
+    w53_ReadByte();
+    MSG_ReadString();
+    Info_SetValueForKey(info, "hostname", MSG_ReadString(), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "map", MSG_ReadString(), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "gamedir", MSG_ReadString(), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "gamedesc", MSG_ReadString(), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "current", va("%i", MSG_ReadLong()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "max", va("%i", MSG_ReadLong()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "protocol", va("%i", w53_ReadByte()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "type", va("%c", w53_ReadChar()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "os", va("%c", w53_ReadChar()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "pw", w53_ReadByte() ? "Y" : "N", NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "secure", w53_ReadByte() ? "1" : "0", NETAPI_INFO_SIZE);
+    mod = w53_ReadByte() != 0;
+    Info_SetValueForStarKey(info, "mod", mod ? "Y" : "N", NETAPI_INFO_SIZE);
+    if (!mod)
+        return;
+    Info_SetValueForStarKey(info, "mod_url", MSG_ReadString(), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "mod_dl", MSG_ReadString(), NETAPI_INFO_SIZE);
+    MSG_ReadString();
+    Info_SetValueForStarKey(info, "mod_ver", va("%i", MSG_ReadLong()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "mod_size", va("%i", MSG_ReadLong()), NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "svonly", w53_ReadByte() ? "Y" : "N", NETAPI_INFO_SIZE);
+    Info_SetValueForStarKey(info, "cldll", w53_ReadByte() ? "Y" : "N", NETAPI_INFO_SIZE);
+}

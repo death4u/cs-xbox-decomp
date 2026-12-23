@@ -19,4 +19,10 @@ void NetAPI_WriteGetServersBatch(int start, sizebuf_t *msg);
 void NetAPI_SendRequest(int context, int request, int flags, double timeout, netadr_t *remote_address,
                         void (*response)(w18_net_response_t *r));
 void NetAPI_CancelAllRequests_api(void);
+void Info_SetValueForKey(char *s, const char *key, const char *value, int maxsize);   /* 0659B0 (eax = key) */
+int Q_snprintf(char *buf, unsigned n, const char *fmt, ...);   /* 22CB64 */
+#define NETAPI_INFO_SIZE 2048
+void NetAPI_ParsePlayers(char *info);
+void NetAPI_ParseRules(char *info);
+void NetAPI_ParseDetails(char *info);
 #endif
