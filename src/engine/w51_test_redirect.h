@@ -2,6 +2,12 @@
 #ifdef DECOMP_TEST
 #undef Mem_DPrintf
 #define Mem_DPrintf w51o_Mem_DPrintf
+#undef CL_GetModelByIndex
+#define CL_GetModelByIndex w51o_CL_GetModelByIndex
+#undef CL_QueueEvent
+#define CL_QueueEvent w51o_CL_QueueEvent
+#undef COM_ExpandFilename
+#define COM_ExpandFilename w51o_COM_ExpandFilename
 #undef Draw_GetCharWidths
 #define Draw_GetCharWidths w51o_Draw_GetCharWidths
 #undef S_StartDynamicSound
@@ -56,4 +62,10 @@
 #define XFindNextSaveGame w51o_XFindNextSaveGame
 #undef XFindClose
 #define XFindClose w51o_XFindClose
+#undef CL_WriteDemoEvent
+#define CL_WriteDemoEvent w51o_CL_WriteDemoEvent
+#undef CL_WriteDemoWeaponAnim
+#define CL_WriteDemoWeaponAnim w51o_CL_WriteDemoWeaponAnim
+#undef Info_SetValueForStarKey
+#define Info_SetValueForStarKey w51o_Info_SetValueForStarKey
 #endif

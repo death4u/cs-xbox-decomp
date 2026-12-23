@@ -16,3 +16,6 @@ w51o_XDeleteSaveGame = 0x1FF9C1;
 w51o_XFindFirstSaveGame = 0x1FFA91;
 w51o_XFindNextSaveGame = 0x1FFB9B;
 w51o_XFindClose = 0x1FFBE2;
+w51o_CL_WriteDemoEvent = 0x020950;
+w51o_CL_WriteDemoWeaponAnim = 0x020530;
+w51o_Info_SetValueForStarKey = 0x065760;

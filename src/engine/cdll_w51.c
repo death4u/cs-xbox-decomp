@@ -334,3 +334,266 @@ float hudGetServerGravityValue(void)
 {
     return w51_gravity;
 }
+
+/* 01D350: CL_LoadModel (the precached model of that name; Q_strcasecmp inlined) */
+void *CL_LoadModel(const char *modelname, int *index)
+{
+    int i = 1, n;
+    const char *s = w51_cl_model_precache[0];
+    void *mod;
+    engdst_CL_LoadModel(&modelname, &index);
+    while (s) {
+        const char *a = modelname;
+        for (n = 99999; ; ) {
+            int c1 = *a++, c2 = *s++;
+            n--;
+            if (c1 != c2) {
+                if (c1 >= 'a' && c1 <= 'z') c1 -= 'a' - 'A';
+                if (c2 >= 'a' && c2 <= 'z') c2 -= 'a' - 'A';
+                if (c1 != c2) break;
+            }
+            if (!c1 || !n) {
+                mod = CL_GetModelByIndex(i);
+                if (index) *index = i;
+                return mod;
+            }
+        }
+        s = w51_cl_model_precache[i++];
+    }
+    if (index) *index = -1;
+    return 0;
+}
+
+/* 01D410: CL_CreateVisibleEntity (ET_BEAM entities go to the beam list) */
+int CL_CreateVisibleEntity(int type, void *ent)
+{
+    g_bClientDllCall = 1;
+    engdst_CL_CreateVisibleEntity(&type, &ent);
+    g_bClientDllCall = 0;
+    if (type == 3) {
+        if (cl_numbeamentities < 0x40) {
+            cl_beamentities[cl_numbeamentities++] = ent;
+            return 1;
+        }
+    } else if (cl_numvisedicts < 0x200) {
+        g_worldEntities[cl_numvisedicts++] = ent;
+        return 1;
+    }
+    return 0;
+}
+
+/* 01D490: GetSpritePointer (the model of HUD sprite handle hspr) */
+void *GetSpritePointer(int hspr)
+{
+    engdst_GetSpritePointer(&hspr);
+    hspr--;
+    if (hspr >= 0 && hspr < nSprites && gpSprites + hspr * 0xC)
+        return *(void **)(gpSprites + hspr * 0xC);
+    return 0;
+}
+
+/* 01D4D0: pfnPrecacheEvent (the 1-based index of the event script of that name, 0 if not precached) */
+unsigned short pfnPrecacheEvent(int type, const char *name)
+{
+    char **ev = &w51_cl_event_names;
+    unsigned short i = 1;
+    engdst_pfnPrecacheEvent(&type, &name);
+    for (; *ev; ev += 4, i++)
+        if (!Q_strncasecmp(name, *ev, 99999)) return i;
+    return 0;
+}
+
+/* 01D530: pfnPlaybackEvent (a client-side event of the local player: queued, and recorded into a demo) */
+void pfnPlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex, float delay, float *origin, float *angles,
+    float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2)
+{
+    w51_event_args_t args;
+    engdst_pfnPlaybackEvent(&flags, &pInvoker, &eventindex, &delay, &origin, &angles, &fparam1, &fparam2, &iparam1,
+                            &iparam2, &bparam1, &bparam2);
+    if (flags & 0x20) return;                 /* FEV_SERVER */
+    memset(&args, 0, sizeof args);
+    args.origin[0] = origin[0]; args.origin[1] = origin[1]; args.origin[2] = origin[2];
+    args.angles[0] = angles[0]; args.angles[1] = angles[1]; args.angles[2] = angles[2];
+    args.velocity[0] = cl_simvel[0]; args.velocity[1] = cl_simvel[1]; args.velocity[2] = cl_simvel[2];
+    args.fparam1 = fparam1;
+    args.fparam2 = fparam2;
+    args.bparam1 = bparam1;
+    args.bparam2 = bparam2;
+    args.entindex = cl_playernum + 1;
+    args.iparam1 = iparam1;
+    args.ducking = cl_usehull == 1;
+    args.iparam2 = iparam2;
+    CL_QueueEvent(flags, eventindex, delay, &args);
+    if (cls_demorecording) CL_WriteDemoEvent(flags, eventindex, delay, &args);
+}
+
+/* 01D6D0: pfnWeaponAnim */
+void pfnWeaponAnim(int sequence, int body)
+{
+    engdst_pfnWeaponAnim(&sequence, &body);
+    cl_weaponsequence = sequence;
+    cl_weaponstarttime = 0;
+    cl_viewent_body = body;
+    if (cls_demorecording) CL_WriteDemoWeaponAnim(sequence, body);
+}
+
+/* 01D720: GetClientMaxspeed */
+float GetClientMaxspeed(void)
+{
+    engdst_GetClientMaxspeed();
+    return cl_maxspeed;
+}
+
+/* 01D730: pfnGetGameDirectory */
+char *pfnGetGameDirectory(void)
+{
+    engdst_pfnGetGameDirectory();
+    return com_gamedir;
+}
+
+/* 01D740: pfnGetLevelName ("" until connected) */
+const char *pfnGetLevelName(void)
+{
+    engdst_pfnGetLevelName();
+    return cls_state < 3 ? "" : cl_levelname;
+}
+
+/* 01D760: pfnGetScreenFade */
+void pfnGetScreenFade(int *fade)
+{
+    int i;
+    engdst_pfnGetScreenFade(&fade);
+    for (i = 0; i < 6; i++) fade[i] = cl_sf[i];
+}
+
+/* 01D7B0: pfnSetScreenFade */
+void pfnSetScreenFade(int *fade)
+{
+    int i;
+    engdst_pfnSetScreenFade(&fade);
+    for (i = 0; i < 6; i++) cl_sf[i] = fade[i];
+}
+
+/* 01D800: CheckParm (the command line argument after parm, if asked) */
+void CheckParm(const char *parm, char **ppnext)
+{
+    int i;
+    engdst_CheckParm(&parm, &ppnext);
+    i = COM_CheckParm(parm);
+    if (!ppnext) return;
+    if (i && i < com_argc - 1) { *ppnext = com_argv[i + 1]; return; }
+    *ppnext = 0;
+}
+
+/* 01D850: COM_AddAppDirectoryToSearchPath (the Xbox build adds the base directory as "PLATFORM") */
+void COM_AddAppDirectoryToSearchPath(const char *basedir, const char *appname)
+{
+    typedef void (FS_THISCALL *fs_addsearchpath_t)(IFileSystem *fs, const char *path, const char *pathID);
+    engdst_COM_AddAppDirectoryToSearchPath(&basedir, &appname);
+    ((fs_addsearchpath_t)((void *const *)g_pFileSystem->vtbl)[0x10 / 4])(g_pFileSystem, basedir, "PLATFORM");
+}
+
+/* 01D880: pfnCOM_ExpandFilename (cl_enginefunc_t COM_ExpandFilename: the expanded name, '/' turned into '\') */
+int pfnCOM_ExpandFilename(const char *filename, char *nameOutBuffer, int nameOutBufferSize)
+{
+    char buf[512], *s, *d;
+    int n;
+    engdst_COM_ExpandFilename(&filename, &nameOutBuffer, &nameOutBufferSize);
+    d = buf;
+    if (*filename) {
+        const char *p = filename;
+        n = 511;
+        do {
+            if (n-- == 0) break;
+            *d++ = *p++;
+        } while (*p);
+        if (n < 1) goto copied;
+    }
+    *d = 0;
+copied:
+    buf[511] = 0;
+    if (!COM_ExpandFilename(buf)) return 0;
+    for (s = buf; *s; s++)
+        if (*s == '/') *s = '\\';
+    s = buf; d = nameOutBuffer; n = nameOutBufferSize;
+    while (*s) {
+        if (n == 0) break;
+        n--;
+        *d++ = *s++;
+    }
+    if (n > 0) *d = 0;
+    nameOutBuffer[nameOutBufferSize - 1] = 0;
+    return 1;
+}
+
+/* 01D9A0: PlayerInfo_ValueForKey */
+const char *PlayerInfo_ValueForKey(int playerNum, const char *key)
+{
+    engdst_PlayerInfo_ValueForKey(&playerNum, &key);
+    if (playerNum > cl_maxclients || playerNum < 1 || !w51_cl_players[playerNum - 1].name[0]) return 0;
+    return Info_ValueForKey(w51_cl_players[playerNum - 1].userinfo, key);
+}
+
+/* 01DA00: PlayerInfo_SetValueForKey (the local user info) */
+void PlayerInfo_SetValueForKey(const char *key, const char *value)
+{
+    engdst_PlayerInfo_SetValueForKey(&key, &value);
+    Info_SetValueForStarKey(cls_userinfo, key, value, 0x100);
+}
+
+/* 01DA30: GetPlayerUniqueID (the 16-byte hashed CD key of a player) */
+int GetPlayerUniqueID(int iPlayer, char playerID[16])
+{
+    w51_player_info_t *pl;
+    engdst_GetPlayerUniqueID(&iPlayer, &playerID);
+    iPlayer--;
+    if (iPlayer < 0 || iPlayer >= cl_maxclients) return 0;
+    pl = &w51_cl_players[iPlayer];
+    if (!pl->userinfo[0] || !pl->name[0]) return 0;
+    ((int *)playerID)[0] = ((int *)(pl->rest + 0x238 - 0x178))[0];
+    ((int *)playerID)[1] = ((int *)(pl->rest + 0x238 - 0x178))[1];
+    ((int *)playerID)[2] = ((int *)(pl->rest + 0x238 - 0x178))[2];
+    ((int *)playerID)[3] = ((int *)(pl->rest + 0x238 - 0x178))[3];
+    return 1;
+}
+
+/* 01DAA0: GetTrackerIDForPlayer (no range check) */
+int GetTrackerIDForPlayer(int playerSlot)
+{
+    w51_player_info_t *pl;
+    engdst_GetTrackerIDForPlayer(&playerSlot);
+    pl = &w51_cl_players[playerSlot - 1];
+    if (pl->userinfo[0] && pl->name[0]) return *(int *)(pl->rest + 0x248 - 0x178);
+    return 0;
+}
+
+/* 01DAE0: GetPlayerForTrackerID (the 1-based slot, 0 if none; the loop ends at 77B9FF, so only the first 17 slots
+ * are searched) */
+int GetPlayerForTrackerID(int trackerID)
+{
+    int i;
+    engdst_GetPlayerForTrackerID(&trackerID);
+    for (i = 0; i < 17; i++) {
+        w51_player_info_t *pl = &w51_cl_players[i];
+        if (pl->userinfo[0] && pl->name[0] && *(int *)(pl->rest + 0x248 - 0x178) == trackerID) return i + 1;
+    }
+    return 0;
+}
+
+/* 01DB30: GetFirstCvarPtr */
+void *GetFirstCvarPtr(void)
+{
+    return cvar_vars;
+}
+
+/* 01DB40: GetFirstCmdFunctionHandle */
+void *GetFirstCmdFunctionHandle(void)
+{
+    return cmd_functions;
+}
+
+/* 01DB50: GetNextCmdFunctionHandle */
+void *GetNextCmdFunctionHandle(void *cmd)
+{
+    return ((void **)cmd)[1];
+}

@@ -9,6 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('Mem_DPrintf', 0x0C8690, ['ecx', 's', 's', 's'], False),
+    ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
+    ('CL_QueueEvent', 0x031390, ['ebx', 's', 's', 's'], False),
+    ('COM_ExpandFilename', 0x03F490, ['esi'], False),
     ('Draw_GetCharWidths', 0x046A00, ['edx'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
     ('SCR_CenterPrint', 0x055180, ['esi'], False),
@@ -26,7 +29,8 @@ CDECL = {'S_FindName': 0x100CF0, 'HookServerMsg': 0x02C690, 'Info_ValueForKey': 
          'CreateFileA': 0x1FE8E5, 'WriteFile': 0x1FEE5E, 'CloseHandle': 0x1FF2F2, 'lstrcpynW': 0x1FFCB5,
          'XCreateSaveGame': 0x1FF75E, 'XCalculateSignatureBegin': 0x200046, 'XCalculateSignatureUpdate': 0x20005A,
          'XCalculateSignatureEnd': 0x2000A8, 'XDeleteSaveGame': 0x1FF9C1, 'XFindFirstSaveGame': 0x1FFA91,
-         'XFindNextSaveGame': 0x1FFB9B, 'XFindClose': 0x1FFBE2}
+         'XFindNextSaveGame': 0x1FFB9B, 'XFindClose': 0x1FFBE2,
+         'CL_WriteDemoEvent': 0x020950, 'CL_WriteDemoWeaponAnim': 0x020530, 'Info_SetValueForStarKey': 0x065760}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

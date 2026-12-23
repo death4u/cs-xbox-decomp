@@ -41,6 +41,26 @@ GLOBAL(w51_hook0_t, engdst_GetClientTime);             /* 378598 */
 GLOBAL(w51_hook3_t, engdst_pfnPlaySoundByNameAtLocation); /* 3785BC */
 GLOBAL(w51_hook2_t, engdst_COM_ParseFile);             /* 378600 */
 GLOBAL(w51_hook1_t, engdst_pfnServerCmdUnreliable);    /* 378644 */
+GLOBAL(w51_hook2_t, engdst_CL_LoadModel);              /* 3785B0 */
+GLOBAL(w51_hook2_t, engdst_CL_CreateVisibleEntity);    /* 3785B4 */
+GLOBAL(w51_hook1_t, engdst_GetSpritePointer);          /* 3785B8 */
+GLOBAL(w51_hook2_t, engdst_pfnPrecacheEvent);          /* 3785C0 */
+typedef void (*w51_hook12_t)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+GLOBAL(w51_hook12_t, engdst_pfnPlaybackEvent);         /* 3785C4 */
+GLOBAL(w51_hook2_t, engdst_pfnWeaponAnim);             /* 3785C8 */
+GLOBAL(w51_hook0_t, engdst_GetClientMaxspeed);         /* 378578 */
+GLOBAL(w51_hook2_t, engdst_CheckParm);                 /* 37857C */
+GLOBAL(w51_hook0_t, engdst_pfnGetGameDirectory);       /* 3785DC */
+GLOBAL(w51_hook0_t, engdst_pfnGetLevelName);           /* 3785E8 */
+GLOBAL(w51_hook1_t, engdst_pfnGetScreenFade);          /* 3785EC */
+GLOBAL(w51_hook1_t, engdst_pfnSetScreenFade);          /* 3785F0 */
+GLOBAL(w51_hook2_t, engdst_COM_AddAppDirectoryToSearchPath); /* 378628 */
+GLOBAL(w51_hook3_t, engdst_COM_ExpandFilename);        /* 37862C */
+GLOBAL(w51_hook2_t, engdst_PlayerInfo_ValueForKey);    /* 378630 */
+GLOBAL(w51_hook2_t, engdst_PlayerInfo_SetValueForKey); /* 378634 */
+GLOBAL(w51_hook2_t, engdst_GetPlayerUniqueID);         /* 378638 */
+GLOBAL(w51_hook1_t, engdst_GetTrackerIDForPlayer);     /* 37863C */
+GLOBAL(w51_hook1_t, engdst_GetPlayerForTrackerID);     /* 378640 */
 
 /* hlsdk SCREENINFO (0x214) */
 typedef struct { int iSize, iWidth, iHeight, iFlags, iCharHeight; short charWidths[256]; } w51_screeninfo_t;
@@ -101,9 +121,37 @@ GLOBAL(char, cls_datagram[]);              /* 783808 (sizebuf_t) */
 GLOBAL(char, g_bFontsLoaded);              /* 552049 */
 GLOBAL(char, g_FontMap[]);                 /* 553920 */
 
+GLOBAL(char *, w51_cl_model_precache[]);   /* 77222C: cl.model_precache names (from slot 1), 0-terminated */
+GLOBAL(char *, w51_cl_event_names);         /* 77123C: cl.event_precache[].filename, 0x10 apart */
+GLOBAL(void *, g_worldEntities[0x200]);    /* 785BC0 */
+GLOBAL(int, cl_numvisedicts);               /* 749D20 */
+GLOBAL(void *, cl_beamentities[0x40]);      /* 6A81C0 */
+GLOBAL(int, cl_numbeamentities);            /* 6A84C4 */
+typedef struct { void *pSprite; char szName[64 - 4]; } w51_hudsprite_t;   /* only pSprite is used; 0xC apart */
+GLOBAL(unsigned char *, gpSprites);     /* 551870 (12-byte entries) */
+GLOBAL(int, nSprites);                      /* 551874 */
+GLOBAL(float, cl_simvel[3]);                /* 74A150 */
+GLOBAL(int, cl_usehull);                    /* 74A26C */
+GLOBAL(int, cls_demorecording);             /* 785454 */
+GLOBAL(int, cl_weaponstarttime);            /* 7791E0 */
+GLOBAL(int, cl_weaponsequence);             /* 7791E4 */
+GLOBAL(int, cl_viewent_body);               /* 778CAE */
+GLOBAL(float, cl_maxspeed);                 /* 74A270 */
+GLOBAL(char, com_gamedir[]);                /* 7481E0 */
+GLOBAL(char, cl_levelname[]);               /* 778A34 */
+GLOBAL(int, cls_state);                     /* 7812E0 */
+GLOBAL(int, cl_sf[6]);                      /* 74A244 (screenfade_t) */
+GLOBAL(int, com_argc);                      /* 748528 */
+GLOBAL(char **, com_argv);                  /* 7482E4 */
+GLOBAL(char, cls_userinfo[]);               /* 785148 */
+GLOBAL(int, g_bClientDllCall);              /* 7D6D4C: set while the client DLL is being called */
+GLOBAL(void *, cvar_vars);                  /* 551924 */
+GLOBAL(void *, cmd_functions);              /* 5518E4 */
+
 /* callees (original addresses; register arguments in the comments) */
 void Mem_DPrintf(int level, const char *fmt, ...);                  /* 0C8690 (ecx = level) */
 void *malloc(size_t n);
+void *memset(void *d, int c, size_t n);
 void Cvar_RegisterVariable(cvar_t *var);                            /* 0422A0 */
 void Cmd_AddMallocCommand(const char *name, void (*fn)(void), int flags); /* 03C8C0 (edi = name) */
 void Cmd_TokenizeString(char *text);                                /* 03C620 (eax = text) */
@@ -120,7 +168,14 @@ void LoadFonts(void);                                               /* 0BC900 */
 void **FontMap_Index(void *map, const int *key);                    /* 0BCD60 (ecx = map, eax = key) */
 int Font_GetTextExtent(void *font, const unsigned short *text, float *width, float *height, int firstLineOnly); /* 0B96A0 (eax = text) */
 
-w51_usermsg_t *w51_FindUserMsg(void);
+void *CL_GetModelByIndex(int index);                               /* 02C200 (edi = index) */
+typedef struct { int flags, entindex; float origin[3], angles[3], velocity[3]; int ducking; float fparam1, fparam2;
+                 int iparam1, iparam2, bparam1, bparam2; } w51_event_args_t;   /* 0x48 */
+void CL_QueueEvent(int flags, int index, float delay, w51_event_args_t *pargs);   /* 031390 (ebx = flags) */
+void CL_WriteDemoEvent(int flags, int index, float delay, w51_event_args_t *pargs); /* 020950 */
+void CL_WriteDemoWeaponAnim(int anim, int body);                     /* 020530 */
+void Info_SetValueForStarKey(char *s, const char *key, const char *value, int maxsize);   /* 065760 */
+int COM_ExpandFilename(char *filename);                              /* 03F490 (esi = filename) */
 int pfnGetScreenInfo(w51_screeninfo_t *pscrinfo);                   /* 01BE90 */
 cvar_t *pfnRegisterVariable(const char *name, const char *value, int flags); /* 01BEF0 */
 float pfnGetCvarFloat(const char *name);                            /* 01BF70 */
@@ -155,4 +210,27 @@ void *GetEntityByIndex(int idx);                                    /* 01D2F0 */
 double GetClientTime(void);                                         /* 01D320 (returns cl.time unrounded in st0) */
 double hudGetClientOldTime(void);                                   /* 01D330 */
 float hudGetServerGravityValue(void);                               /* 01D340 */
+void *CL_LoadModel(const char *modelname, int *index);               /* 01D350 */
+int CL_CreateVisibleEntity(int type, void *ent);                     /* 01D410 */
+void *GetSpritePointer(int hspr);                                    /* 01D490 */
+unsigned short pfnPrecacheEvent(int type, const char *name);         /* 01D4D0 */
+void pfnPlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex, float delay, float *origin, float *angles,
+    float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);   /* 01D530 */
+void pfnWeaponAnim(int sequence, int body);                          /* 01D6D0 */
+float GetClientMaxspeed(void);                                       /* 01D720 */
+char *pfnGetGameDirectory(void);                                     /* 01D730 */
+const char *pfnGetLevelName(void);                                   /* 01D740 */
+void pfnGetScreenFade(int *fade);                                    /* 01D760 */
+void pfnSetScreenFade(int *fade);                                    /* 01D7B0 */
+void CheckParm(const char *parm, char **ppnext);                     /* 01D800 */
+void COM_AddAppDirectoryToSearchPath(const char *basedir, const char *appname); /* 01D850 */
+int pfnCOM_ExpandFilename(const char *filename, char *nameOutBuffer, int nameOutBufferSize); /* 01D880 */
+const char *PlayerInfo_ValueForKey(int playerNum, const char *key);  /* 01D9A0 */
+void PlayerInfo_SetValueForKey(const char *key, const char *value);  /* 01DA00 */
+int GetPlayerUniqueID(int iPlayer, char playerID[16]);               /* 01DA30 */
+int GetTrackerIDForPlayer(int playerSlot);                           /* 01DAA0 */
+int GetPlayerForTrackerID(int trackerID);                            /* 01DAE0 */
+void *GetFirstCvarPtr(void);                                         /* 01DB30 */
+void *GetFirstCmdFunctionHandle(void);                               /* 01DB40 */
+void *GetNextCmdFunctionHandle(void *cmd);                           /* 01DB50 */
 #endif

@@ -176,3 +176,110 @@ CASES.append(dict(orig=0x01D2F0, new='GetEntityByIndex', args=_simple(0x378594, 
 CASES.append(dict(orig=0x01D320, new='GetClientTime', args=_simple(0x378598, rnd(0x74A290, 8)), ret='st0', out=LOGO, n=10))
 CASES.append(dict(orig=0x01D330, new='hudGetClientOldTime', args=_simple(0, rnd(0x74A298, 8)), ret='st0', n=10))
 CASES.append(dict(orig=0x01D340, new='hudGetServerGravityValue', args=_simple(0, rnd(0x379A04, 4)), ret='st0', n=10))
+# ---- batch 2: 01D350-01DB50
+def _loadmodel(r, u):
+    hook(r, u, 0x3785B0); st = W8Stubs(u); st.add(0x02C200, ['edi'], eax=fake(7))
+    names = ['models/player.mdl', 'sprites/a.spr', 'MODELS/W_AK47.MDL', 'x', 'models/w_ak47.mdl']
+    k = r.randrange(0, 6); ptrs = strs(u, *names)
+    for i in range(k): wr(u, 0x77222C + 4 * i, 'I', ptrs[i])
+    wr(u, 0x77222C + 4 * k, 'I', 0)
+    name = strs(u, *(names + [r.choice(['models/w_ak47.mdl', 'Models/Player.MDL', 'none', 'x', ''])]))[-1]
+    wr(u, OUT, 'i', 1234)
+    return [name, r.choice([OUT, 0])]
+CASES.append(dict(orig=0x01D350, new='CL_LoadModel', args=_loadmodel, ret='eax', out=[(OUT, 4, 'bytes')] + LOGO, n=80))
+def _visent(r, u):
+    hook(r, u, 0x3785B4)
+    wr(u, 0x749D20, 'i', r.choice([0, 5, 0x1FF, 0x200])); wr(u, 0x6A84C4, 'i', r.choice([0, 5, 0x3F, 0x40]))
+    u.mem_write(0x7D6D4C, b'\x07\0\0\0')
+    return [r.choice([0, 1, 3, 3, 5]), r.randrange(1 << 30)]
+CASES.append(dict(orig=0x01D410, new='CL_CreateVisibleEntity', args=_visent, ret='eax', out=[(0x749D20, 4, 'bytes'), (0x6A84C4, 4, 'bytes'), (0x785BC0, 0x800, 'bytes'), (0x6A81C0, 0x100, 'bytes'), (0x7D6D4C, 4, 'bytes')] + LOGO, n=40))
+def _sprptr(r, u):
+    hook(r, u, 0x3785B8)
+    u.mem_write(OUT, bytes(r.randrange(256) for _ in range(0x60)))
+    wr(u, 0x551870, 'Ii', r.choice([OUT, OUT, 0]), r.randrange(0, 8))
+    return [r.randrange(-1, 9)]
+CASES.append(dict(orig=0x01D490, new='GetSpritePointer', args=_sprptr, ret='eax', out=LOGO, n=60))
+def _precev(r, u):
+    hook(r, u, 0x3785C0); st = W8Stubs(u)
+    names = ['events/ak47.sc', 'events/usp.sc', 'EVENTS/M4A1.SC']
+    k = r.randrange(0, 4); ptrs = strs(u, *names)
+    for i in range(k): wr(u, 0x77123C + 0x10 * i, 'I', ptrs[i])
+    wr(u, 0x77123C + 0x10 * k, 'I', 0)
+    name = strs(u, *(names + [r.choice(['events/m4a1.sc', 'events/ak47.sc', 'nope'])]))[-1]
+    return [r.randrange(3), name]
+CASES.append(dict(orig=0x01D4D0, new='pfnPrecacheEvent', args=_precev, out=[(0x7D6D4C, 4, 'bytes')] + LOGO, n=60))
+def _playev(r, u):
+    hook(r, u, 0x3785C4); st = W8Stubs(u)
+    st.add(0x031390, ['ebx', 's0', 's1', 's2*0x48'])
+    st.add(0x020950, ['s0', 's1', 's2', 's3*0x48'])
+    wr(u, 0x785454, 'i', r.choice([0, 1])); wr(u, 0x74A26C, 'i', r.choice([0, 1, 2]))
+    u.mem_write(0x74A150, bytes(r.randrange(256) for _ in range(12))); wr(u, 0x771224, 'i', r.randrange(32))
+    u.mem_write(OUT, bytes(r.randrange(256) for _ in range(24)))
+    return [r.choice([0, 1, 0x20, 0x21, 2]), 0, r.randrange(1 << 20), f2i(r.uniform(0, 2)), OUT, OUT + 12] + [r.randrange(1 << 32) for _ in range(6)]
+CASES.append(dict(orig=0x01D530, new='pfnPlaybackEvent', args=_playev, out=LOGO, n=60))
+def _wanim(r, u):
+    hook(r, u, 0x3785C8); st = W8Stubs(u); st.add(0x020530, ['s0', 's1'])
+    wr(u, 0x785454, 'i', r.choice([0, 1])); u.mem_write(0x778CA8, b'\xEE' * 16)
+    return [r.randrange(20), r.randrange(1 << 32)]
+CASES.append(dict(orig=0x01D6D0, new='pfnWeaponAnim', args=_wanim, out=[(0x7791E0, 8, 'bytes'), (0x778CA8, 16, 'bytes')] + LOGO, n=20))
+CASES.append(dict(orig=0x01D720, new='GetClientMaxspeed', args=_simple(0x378578, rnd(0x74A270, 4)), ret='st0', out=LOGO, n=5))
+CASES.append(dict(orig=0x01D730, new='pfnGetGameDirectory', args=_simple(0x3785DC, lambda r, u: None), ret='eax', out=LOGO, n=2))
+from w3lib import post
+from unicorn.x86_const import UC_X86_REG_EAX
+def _lvl(r, u):
+    wr(u, 0x7812E0, 'i', r.randrange(6)); u.mem_write(0x778A34, b'de_dust\0')
+    post(lambda u: u.mem_write(OUT, cstr(u, u.reg_read(UC_X86_REG_EAX)) + b'\0'))
+CASES.append(dict(orig=0x01D740, new='pfnGetLevelName', args=_simple(0x3785E8, _lvl), out=[(OUT, 16, 'bytes')] + LOGO, n=20))
+CASES.append(dict(orig=0x01D760, new='pfnGetScreenFade', args=_simple(0x3785EC, rnd(0x74A244, 24), lambda r: [OUT]), out=[(OUT, 24, 'bytes')] + LOGO, n=5))
+CASES.append(dict(orig=0x01D7B0, new='pfnSetScreenFade', args=_simple(0x3785F0, rnd(OUT, 24), lambda r: [OUT]), out=[(0x74A244, 24, 'bytes')] + LOGO, n=5))
+def _chk(r, u):
+    hook(r, u, 0x37857C); st = W8Stubs(u)
+    st.add(0x03F160, ['edi$'], eax=r.choice([0, 1, 3, 4, 5]))
+    wr(u, 0x748528, 'i', r.choice([3, 5, 6])); wr(u, 0x7482E4, 'I', OUT + 0x100)
+    for i in range(8): wr(u, OUT + 0x100 + 4 * i, 'I', fake(20 + i))
+    wr(u, OUT, 'I', 0xDEAD)
+    return strs(u, '-game') + [r.choice([OUT, 0])]
+CASES.append(dict(orig=0x01D800, new='CheckParm', args=_chk, out=[(OUT, 4, 'bytes')] + LOGO, n=40))
+def _expand(r, u):
+    hook(r, u, 0x37862C); st = W8Stubs(u)
+    def ex(uc, rg, esp):
+        p = rg['esi']; s = bytes(uc.mem_read(p, 0x200)).split(b'\0')[0]
+        uc.mem_write(p, b'd:/cstrike/' + s[:300] + b'\0'); return r.choice([0, 1, 1])
+    st.add(0x03F490, ['esi$'], fn=ex)
+    u.mem_write(OUT, b'\xAA' * 0x200)
+    name = r.choice(['maps/de_dust.bsp', '', 'a/b/c', 'x' * 600])
+    return strs(u, name) + [OUT, r.choice([1, 8, 40, 0x100])]
+CASES.append(dict(orig=0x01D880, new='pfnCOM_ExpandFilename', args=_expand, ret='eax', out=[(OUT, 0x200, 'bytes')] + LOGO, n=40))
+def _pikey(r, u):
+    hook(r, u, 0x378630); st = W8Stubs(u); n = players(r, u)
+    st.add(0x065290, ['s0', 's1$'], eax=fake(2))
+    return [r.randrange(-1, n + 2)] + strs(u, 'model')
+CASES.append(dict(orig=0x01D9A0, new='PlayerInfo_ValueForKey', args=_pikey, ret='eax', out=LOGO, n=40))
+def _pisetkey(r, u):
+    hook(r, u, 0x378634); st = W8Stubs(u); st.add(0x065760, ['s0', 's1$', 's2$', 's3'])
+    return strs(u, 'name', 'bob')
+CASES.append(dict(orig=0x01DA00, new='PlayerInfo_SetValueForKey', args=_pisetkey, out=LOGO, n=5))
+def _uid(r, u):
+    hook(r, u, 0x378638); n = players(r, u)
+    for i in range(32):
+        if r.random() < 0.3: u.mem_write(PL + 0x24C * i + 4, b'\0')
+    u.mem_write(OUT, b'\xBB' * 16)
+    return [r.randrange(-1, n + 2), OUT]
+CASES.append(dict(orig=0x01DA30, new='GetPlayerUniqueID', args=_uid, ret='eax', out=[(OUT, 16, 'bytes')] + LOGO, n=60))
+def _tid(r, u):
+    hook(r, u, 0x37863C); players(r, u)
+    for i in range(32):
+        if r.random() < 0.3: u.mem_write(PL + 0x24C * i + 4, b'\0')
+    return [r.randrange(1, 33)]
+CASES.append(dict(orig=0x01DAA0, new='GetTrackerIDForPlayer', args=_tid, ret='eax', out=LOGO, n=60))
+def _fortid(r, u):
+    hook(r, u, 0x378640); players(r, u)
+    ids = []
+    for i in range(32):
+        if r.random() < 0.3: u.mem_write(PL + 0x24C * i + 4, b'\0')
+        t = r.randrange(5); wr(u, PL + 0x24C * i + 0x248, 'i', t)
+    return [r.randrange(6)]
+CASES.append(dict(orig=0x01DAE0, new='GetPlayerForTrackerID', args=_fortid, ret='eax', out=LOGO, n=60))
+CASES.append(dict(orig=0x01DB30, new='GetFirstCvarPtr', args=_simple(0, rnd(0x551924, 4)), ret='eax', n=3))
+CASES.append(dict(orig=0x01DB40, new='GetFirstCmdFunctionHandle', args=_simple(0, rnd(0x5518E4, 4)), ret='eax', n=3))
+CASES.append(dict(orig=0x01DB50, new='GetNextCmdFunctionHandle', args=_simple(0, rnd(OUT, 8), lambda r: [OUT]), ret='eax', n=3))
