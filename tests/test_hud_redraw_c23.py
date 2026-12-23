@@ -26,7 +26,7 @@ def _redraw(e):
 def _scale(e): l = [e.alloc(4) for _ in range(3)]; [e.wi(a, e.r.randrange(256)) for a in l]; return l + [e.r.randrange(256)]
 def _str(e):
     t = e.cstr('text'); e.stub('UI_Localize', t); e.b(G['g_bFontsLoaded'], B(e)); e.stub('LoadFonts'); f = e.alloc(4); e.wu(f, 0x5000); e.stub('FontMap_Index', f); w = e.r.uniform(0, 100)
-    e.stub('XFont_GetTextExtent', 0, lambda e, a: (e.u.mem_write(a[2], struct.pack('<f', w)), e.u.mem_write(a[3], struct.pack('<f', 12.5)))); e.stub('XFont_DrawText', 5.0); return [t] + [e.r.randrange(400) for _ in range(5)]
+    e.stub('Font_GetTextExtent', 0, lambda e, a: (e.u.mem_write(a[2], struct.pack('<f', w)), e.u.mem_write(a[3], struct.pack('<f', 12.5)))); e.stub('XFont_DrawText', 5.0); return [t] + [e.r.randrange(400) for _ in range(5)]
 def scr(e): cl(e); e.h(HUD + 0x19B8, *[e.r.randrange(3, 14) for _ in range(256)]); hudsprites(e); return HUD
 def _ns(e): return [scr(e), 300, 40, e.r.choice([0, 270, 290]), e.r.choice([0, -5, 77, 12345]), 1, 2, 3]
 def _rev(e): scr(e); return [e.cstr(e.r.choice(['', 'hello', 'two\nlines'])), 300, 40, e.r.choice([0, 270, 290]), 1, 2, 3]
