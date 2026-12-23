@@ -14,7 +14,6 @@ PM_Particle = 0x024A90;
 Con_NPrintf = 0x040C50;
 Con_DPrintf = 0x1141E0;
 Con_Printf = 0x040790;
-Sys_FloatTime = 0x0AC240;
 PROVIDE(RandomLong = 0x07AB40);
 PROVIDE(RandomFloat = 0x07AAF0);
 COM_FileSize = 0x03F500;

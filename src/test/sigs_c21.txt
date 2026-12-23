@@ -1185,7 +1185,7 @@
 0D40F0 UIDialog_KeyboardInput v c edi:p:dialog
 0D9560 UI_DrawPassCodeBox v c s:b:isNext s:b:isEntered s:f:left s:f:top
 0D9650 UI_DrawPassCode v c
-0AE5E0 LanguageMap_Get p c edx:p:self ecx:o:language
+0AE5E0 LanguageMap_Get p c edx:p:self ecx:p:language
 0B9180 CXBFont_Construct p r s:p:self
 0B9420 CXBFont_Create i c ecx:p:self eax:s:path ebx:i:unused
 0C41D0 UI_LoadScreenResources v c s:s:name
