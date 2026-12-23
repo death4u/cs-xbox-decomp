@@ -517,3 +517,8 @@ class CCSBotManager : CBotManager
   0xC void *m_looseBombArea
 typedef struct { int m_id; union CBaseEntity *m_entity; vec3_t m_detonationPosition; float m_dieTimestamp; } ActiveGrenade
 virtual CBotManager 2 v MaintainBotQuota       # the name is a guess
+class CBaseEntity
+  0xC CBaseEntity *m_pLink
+virtual CBaseEntity 62 i FVisible p
+virtual CBaseMonster 72 i IRelationship p
+virtual CBaseMonster 80 i FInViewConeEntity p

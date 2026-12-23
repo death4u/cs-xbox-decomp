@@ -512,3 +512,48 @@
 1317B0 GetSequenceInfo v c ecx:p:pmodel eax:p:pev esi:o:pflFrameRate edx:o:pflGroundSpeed
 131850 GetAnimationEvent i c ecx:p:pmodel eax:p:pev s:p:pMonsterEvent s:f:flStart s:f:flEnd edx:i:index
 1319B0 SetController f c ecx:p:pmodel s:p:pev edi:i:iController s:f:flValue
+# --- world.cpp
+159DD0 infodecal v c s:p:pev
+159DE0 CDecal_Spawn v r ecx:p:self
+159E50 CDecal_TriggerDecal v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+159FA0 CDecal_StaticDecal v r ecx:p:self
+15A090 CDecal_KeyValue v r ecx:p:self s:p:pkvd
+15A100 bodyque v c s:p:pev
+15A110 InitBodyQue v c
+15A2C0 ClearBodyQue v c
+15A370 CGlobalState_DumpGlobals v r s:p:self
+15A3C0 CGlobalState_EntityAdd v r ebx:p:self s:i:globalname s:i:mapName s:i:state
+15A430 CGlobalState_Save i r edi:p:self s:p:save
+15A4A0 CGlobalState_Restore i r ecx:p:self s:p:restore
+15A580 CGlobalState_EntityUpdate v r edx:p:self eax:i:globalname s:i:mapname
+15A5B0 SaveGlobalState v c s:p:pSaveData
+15A5E0 RestoreGlobalState v c s:p:pSaveData
+15A610 ResetGlobalState v c
+15A660 worldspawn v c s:p:pev
+15A670 CWorld_Spawn v r ecx:p:self
+15A780 CWorld_Precache v r ecx:p:self
+15ABD0 CWorld_KeyValue v r ecx:p:self s:p:pkvd
+15AE60 GetClassPtr_CDecal p c eax:p:pev
+15AEB0 GetClassPtr_CCorpse p c eax:p:pev
+15AF00 GetClassPtr_CWorld p c eax:p:pev
+136B90 W_Precache v c
+140FB0 ClientPrecache v c
+# --- buying on the Xbox
+15AF50 BuyErrorMessage v c s:p:pPlayer s:s:fmt
+15AFE0 DropWeaponOfSlot v c ecx:p:pPlayer eax:i:slot
+15B030 BuyArmor v c eax:p:pPlayer s:p:item
+15B240 BuyListItem v c eax:p:pPlayer s:p:item
+15B360 XboxUIServer_BuyItemCode v c eax:p:player esi:i:code
+15B3D0 IsBuyItemAllowed b c esi:p:item s:i:team
+# --- monsters.cpp, observer.cpp
+15B420 CBaseMonster_ChangeYaw f r ecx:p:self s:i:speed
+15B430 CBaseMonster_MonsterInitDead v r ecx:p:self
+15B500 CBaseMonster_KeyValue v r ecx:p:self s:p:pkvd
+15B510 CBaseMonster_IRelationship i r ecx:p:self s:p:pTarget
+15B540 CBaseMonster_Look v r ecx:p:self s:i:iDistance
+15B7F0 GetForceCamera i c
+15B840 CBasePlayer_Observer_FindNextPlayer v r esi:p:self s:b:bReverse
+15BAB0 CBasePlayer_Observer_HandleButtons v c eax:p:self
+15BB50 CBasePlayer_Observer_CheckTarget v c eax:p:self
+15BC40 CBasePlayer_Observer_CheckProperties v c esi:p:self
+15BFA0 CBasePlayer_Observer_SetMode v r ecx:p:self s:i:iMode
