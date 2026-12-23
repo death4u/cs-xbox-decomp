@@ -18,3 +18,14 @@ def _decal(e):
 def _kv(e):
     o = e.ent('CArmoury'); k = e.alloc(16); e.wu(k, e.cstr('armoury_entity'), e.cstr(e.r.choice(['item', 'count', 'items', 'origin', 'it', ''])), e.cstr(e.r.choice(['5', '12', 'x', '-3'])), 7); return [o, k]
 CASES += [case('CBreakable_DamageDecal', _decal, n=80), case('CArmoury_KeyValue', _kv, n=80)]
+def _bve(e):
+    m = e.ent('CBaseMonster', origin=vec(e)); rel = {}
+    e.virtual(m, 'CBaseMonster', 'IRelationship', lambda a: rel.get(a[0], 0))
+    prev = m
+    for i in range(e.r.choice([0, 1, 3, 6])):
+        o = e.ent('CBaseEntity', origin=vec(e) if B(e, .8) else e.get(e.pev(m), 'entvars_t', 'origin'))
+        e.virtual(o, 'CBaseEntity', 'IsAlive', B(e, .8) * 1); rel[o] = e.r.choice([-2, 0, 1, 1, 2, 3])
+        e.set(prev, 'CBaseEntity', m_pLink=o); prev = o
+    e.set(prev, 'CBaseEntity', m_pLink=0)
+    return [m]
+CASES += [case('CBaseMonster_BestVisibleEnemy', _bve, n=200)]

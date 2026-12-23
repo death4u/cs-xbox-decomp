@@ -77,3 +77,37 @@ void CBaseMonster_Look(CBaseMonster *self, int iDistance)
     }
     self->m_afConditions |= iSighted;
 }
+
+/* 15B6F0: CBaseMonster_BestVisibleEnemy (agent p4) - of the living things in the Look list, the one of the strongest
+ * relationship, the nearest of those */
+#ifdef XREAL_X87
+#define BVE_SQRT(x) __builtin_sqrtl(x)
+#else
+#define BVE_SQRT(x) sqrt(x)
+#endif
+static inline int BVE_Distance(const float *a, const float *b)
+{
+    xreal x = (xreal)a[0] - b[0], y = (xreal)a[1] - b[1], z = (xreal)a[2] - b[2];
+    return (int)BVE_SQRT(z * z + y * y + x * x);
+}
+CBaseEntity *CBaseMonster_BestVisibleEnemy(CBaseMonster *self)
+{
+    CBaseEntity *pReturn = NULL, *pNextEnt;
+    int iNearest = 8192, iDist, iBestRelationship = 0;   /* R_NO */
+    for (pNextEnt = self->m_pLink; pNextEnt; pNextEnt = pNextEnt->m_pLink) {
+        if (!V_CBaseEntity_IsAlive(pNextEnt)) continue;
+        if (V_CBaseMonster_IRelationship(self, pNextEnt) > iBestRelationship) {
+            iBestRelationship = V_CBaseMonster_IRelationship(self, pNextEnt);
+            iNearest = BVE_Distance(pNextEnt->pev->origin, self->pev->origin);
+            pReturn = pNextEnt;
+        } else if (V_CBaseMonster_IRelationship(self, pNextEnt) == iBestRelationship) {
+            iDist = BVE_Distance(pNextEnt->pev->origin, self->pev->origin);
+            if (iDist <= iNearest) {
+                iNearest = iDist;
+                iBestRelationship = V_CBaseMonster_IRelationship(self, pNextEnt);
+                pReturn = pNextEnt;
+            }
+        }
+    }
+    return pReturn;
+}
