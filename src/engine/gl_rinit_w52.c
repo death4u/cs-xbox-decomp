@@ -4,9 +4,6 @@
 void Cmd_AddCommand(const char *name, void (*function)(void));   /* 03C760 */
 void Cvar_RegisterVariable(cvar_t *var);    /* 0422A0 */
 void Cvar_SetValue(const char *name, float value);   /* 0421F0 */
-void R_Envmap_f(void);                      /* 04F330 (not decompiled: not in the function list) */
-void R_ReadPointFile_f(void);               /* 083220 (not decompiled: not in the function list) */
-void GL_Dump_f(void);                       /* 04F060 (not decompiled: not in the function list) */
 void R_InitParticles(void);                 /* 082EB0 (r_part_w42.c) */
 void R_InitParticleTexture(void);           /* 04F250 */
 void R_InitEmptyTexture(void);              /* 04F1C0 */

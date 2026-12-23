@@ -67,6 +67,9 @@ GLOBAL(byte, dottexture[8][8]);             /* 3775F0: the particle dot */
 GLOBAL(int, gl_texture_filter);             /* 3729B4 (model_w10.h) */
 GLOBAL(int, xpr_numtextures);               /* 377788 (model_w10.h): texture_extension_number */
 void R_RenderView(void);                    /* 04EF00 (gl_rview_w25.c) */
+void R_Envmap_f(void);                      /* 04F330 (not in the function list, not decompiled) */
+void R_ReadPointFile_f(void);               /* 083220 (not in the function list, not decompiled) */
+void GL_Dump_f(void);                       /* 04F060 (not in the function list, not decompiled) */
 int GL_LoadTexture(const char *identifier, int textureType, int width, int height, byte *data, int mipmap, int iType,
                    byte *pPal, int filter); /* 048880 */
 void Con_Printf(const char *fmt, ...);      /* 040790 */

@@ -1,11 +1,9 @@
 /* gl_sprbuild_w52.c - a sprite model made from a sheet of 128 x 128 RGBA frames (agent w52) */
 #include "r_w52.h"
 
-typedef struct w52_xblock_s { int size; void *data; struct w52_xblock_s *next, *prev; } w52_xblock_t;   /* startup_w8.h */
-typedef struct { w52_xblock_t *head, *tail; } w52_xblocklist_t;
-GLOBAL(w52_xblocklist_t, g_xblocks[4]);     /* 55231C (the hunk list is [1]) */
+GLOBAL(memlist_t, g_HunkList552324);       /* 552324 (globals_w32.ld): g_xblocks[1], the hunk block list */
 void *Hunk_Alloc(int size);                 /* 0C8EE0 (eax = size) */
-void X_AddBlockToListTail(void *block, void *list);   /* 0C86F0 (esi = block, edi = list) */
+void X_AddBlockToListTail(memblock_t *block, memlist_t *list);   /* 0C86F0 (esi = block, edi = list) */
 void *malloc(unsigned int size);
 int sprintf(char *buf, const char *fmt, ...);
 typedef struct { int type; mspriteframe_t *frameptr; } w52_mspriteframedesc_t;
@@ -28,7 +26,7 @@ void Mod_BuildSpriteFromFrames(model_t *mod, byte *data, int nx, int ny)
 {
     w52_msprite_t *psprite;
     mspriteframe_t *pspriteframe;
-    w52_xblock_t *blk;
+    memblock_t *blk;
     char name[256];
     int numframes = nx * ny, i, j;
 
@@ -49,17 +47,17 @@ void Mod_BuildSpriteFromFrames(model_t *mod, byte *data, int nx, int ny)
     mod->maxs[2] = psprite->maxheight / 2;
     for (i = 0; i < numframes; i++) {
         psprite->frames[i].type = 0;        /* SPR_SINGLE */
-        blk = malloc(sizeof(w52_xblock_t) + sizeof(mspriteframe_t));
+        blk = malloc(sizeof(memblock_t) + sizeof(mspriteframe_t));
         if (blk) {
             blk->prev = 0;
             blk->next = 0;
             blk->size = sizeof(mspriteframe_t);
-            blk->data = 0;
+            blk->user = 0;
         }
         pspriteframe = (mspriteframe_t *)(blk + 1);
         for (j = 0; j < 7; j++)
             ((int *)pspriteframe)[j] = 0;
-        X_AddBlockToListTail(blk, &g_xblocks[1]);
+        X_AddBlockToListTail(blk, &g_HunkList552324);
         for (j = 0; j < 7; j++)
             ((int *)pspriteframe)[j] = 0;
         psprite->frames[i].frameptr = pspriteframe;
