@@ -454,7 +454,7 @@ void SXDir_Inc(sxwad_node_t **it)
 }
 
 /* 1FD9E0: SXDir_ConstructNode (esi = n, eax = larg, ecx = parg, edx = rarg) */
-void SXDir_ConstructNode(sxwad_node_t *n, sxwad_node_t *larg, sxwad_node_t *parg, sxwad_node_t *rarg, const sxdir_pair_t *val, char color)
+sxwad_node_t *SXDir_ConstructNode(sxwad_node_t *n, sxwad_node_t *larg, sxwad_node_t *parg, sxwad_node_t *rarg, const sxdir_pair_t *val, char color)
 {
     n->parent = parg;
     n->left = larg;
@@ -464,4 +464,5 @@ void SXDir_ConstructNode(sxwad_node_t *n, sxwad_node_t *larg, sxwad_node_t *parg
     n->val = val->val;
     n->color = color;
     n->isnil = 0;
+    return n;
 }

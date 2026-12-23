@@ -9,7 +9,7 @@ typedef struct { sxwad_node_t *it; unsigned char inserted; } sxdir_pairib_t;
 
 sxwad_node_t *SXDir_BuyHead(void);
 sxwad_node_t *SXDir_BuyNode(sxwad_node_t *larg, sxwad_node_t *parg, sxwad_node_t *rarg, const sxdir_pair_t *val, char color);
-void SXDir_ConstructNode(sxwad_node_t *n, sxwad_node_t *larg, sxwad_node_t *parg, sxwad_node_t *rarg, const sxdir_pair_t *val, char color);
+sxwad_node_t *SXDir_ConstructNode(sxwad_node_t *n, sxwad_node_t *larg, sxwad_node_t *parg, sxwad_node_t *rarg, const sxdir_pair_t *val, char color);
 void SXDir_Lrotate(sxwad_node_t *where, sxwad_map_t *m);
 void SXDir_Rrotate(sxwad_node_t *where, sxwad_map_t *m);
 sxwad_node_t *SXDir_Max(sxwad_node_t *n);

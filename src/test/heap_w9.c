@@ -15,3 +15,6 @@ void w9_test_free(void *p)
     unsigned int *n = (unsigned int *)0x0C3F0000;
     if (*n < 0x3FF) ((void **)0x0C3F0004)[(*n)++] = p;
 }
+/* XMemAlloc / XMemFree (202E9A / 202F3A, stdcall; zlib's default allocator on the Xbox) -> the same heap */
+__attribute__((stdcall)) void *w9_test_xmemalloc(size_t n, unsigned attr) { return w9_test_malloc(n); }
+__attribute__((stdcall)) void w9_test_xmemfree(void *p, unsigned attr) { w9_test_free(p); }

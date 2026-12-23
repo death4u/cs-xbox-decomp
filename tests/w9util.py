@@ -10,7 +10,8 @@ FILE = 0x0C100000           # the disc file's bytes
 ST = SCRATCH + 0xE800        # fake XAPI state: [0] file size, [4] next event handle, [8] GetLastError value, [C] fail mask
 def heap(u):
     jmp(u, 0x22D86A, sym('w9_test_malloc')); jmp(u, 0x22C609, sym('w9_test_free'))
-    flush(u, 0x22D86A, 5); flush(u, 0x22C609, 5)
+    jmp(u, 0x202E9A, sym('w9_test_xmemalloc@8') if 0 else sym('w9_test_xmemalloc')); jmp(u, 0x202F3A, sym('w9_test_xmemfree'))
+    for a in (0x22D86A, 0x22C609, 0x202E9A, 0x202F3A): flush(u, a, 5)
     u.mem_write(HEAP, b'\0' * HEAPSZ); u.mem_write(FREELOG, b'\0' * 0x1000)
 HEAPOUT = [(HEAP, HEAPSZ, 'bytes'), (FREELOG, 0x1000, 'bytes')]
 def rd(u, a, n=4): return struct.unpack('<I', u.mem_read(a, 4))[0]
