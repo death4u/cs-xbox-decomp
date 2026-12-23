@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
     ('R_BuildLightMap', 0x04FD80, ['s', 'eax', 's'], False),
+    ('Draw_DecalTexture', 0x0431C0, ['ecx'], False),   # (w47 decompiled it: the tests stub the original)
     ('R_DrawSkyChain', 0x058970, ['ecx'], False),
     ('DrawGLWaterPolyLightmap', 0x050CD0, ['ebx'], False),
     ('DrawGLWaterPoly', 0x050C10, ['ebx'], False),
