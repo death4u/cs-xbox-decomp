@@ -288,3 +288,52 @@ int Netchan_CopyNormalFragments(void *chan)
     NETCHAN_INCOMINGREADY(chan)[0] = 0;
     return 1;
 }
+
+/* 069730: Netchan_CanPacket (ecx = chan) - the rate limit: a packet may go once cleartime has passed (loopback
+ * always, unless net_chokeloop) */
+int Netchan_CanPacket(void *chan)
+{
+    if (net_chokeloop.value == 0.0f && NETCHAN_REMOTE_TYPE(chan) == NA_LOOPBACK) {
+        NETCHAN_CLEARTIME(chan) = realtime;
+        return 1;
+    }
+    if (NETCHAN_CLEARTIME(chan) < realtime)
+        return 1;
+    return 0;
+}
+
+/* 06A1D0: Netchan_CheckForCompletion - a stream is ready when all intotalbuffers fragments are in; a gap in the
+ * client's own stream makes it retry the connection */
+void Netchan_CheckForCompletion(void *chan, int stream, int intotalbuffers)
+{
+    int c = 0;
+    w18_fragbuf_t *p = NETCHAN_INCOMINGBUFS(chan)[stream];
+    if (!p)
+        return;
+    do {
+        c++;
+        if (FRAG_GETID(p->bufferid) != c && chan == (void *)cls_netchan) {
+            Con_Printf("Netchan_CheckForCompletion:  Lost/dropped fragment would cause stall, retrying connection\n");
+            Cbuf_AddText("retry\n");
+        }
+        p = p->next;
+    } while (p);
+    if (c == intotalbuffers)
+        NETCHAN_INCOMINGREADY(chan)[stream] = 1;
+}
+
+/* 06A240: Netchan_Validate (eax = fragid, edx = frag_offset, ecx = frag_length) - the fragment header of each
+ * stream within limits (25000 fragments, 0x800 bytes, offset 0x4000) */
+int Netchan_Validate(int *frag_message, unsigned *fragid, int *frag_offset, int *frag_length)
+{
+    int i;
+    for (i = 0; i < 2; i++) {
+        if (!frag_message[i])
+            continue;
+        if ((int)FRAG_GETID(fragid[i]) > 25000 || (int)(fragid[i] & 0xFFFF) > 25000)
+            return 0;
+        if (frag_length[i] < 0 || frag_length[i] > 0x800 || frag_offset[i] < 0 || frag_offset[i] > 0x4000)
+            return 0;
+    }
+    return 1;
+}

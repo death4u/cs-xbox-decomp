@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('Cbuf_AddText', 0x03B970, ['edi'], False),
     ('Netchan_IncomingReady', 0x06B190, ['ecx'], False), ('Netchan_UpdateProgress', 0x06B1B0, ['edi'], False),
     ('Q_memcpy', 0x03DAA0, ['eax', 'ecx', 'edx'], False),
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),

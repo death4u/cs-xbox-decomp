@@ -64,6 +64,13 @@ static inline void Q_memcpyInline(void *dest, const void *src, int count)
             ((byte *)dest)[i] = ((const byte *)src)[i];
     }
 }
+void Cbuf_AddText(const char *text);        /* 03B970 (edi = text) */
+GLOBAL(cvar_t, net_chokeloop);              /* 3786D4 */
+#define NETCHAN_REMOTE_TYPE(chan)   (*(int *)((byte *)(chan) + 4))
+#define NETCHAN_CLEARTIME(chan)     (*(double *)((byte *)(chan) + 0x30))
+int Netchan_CanPacket(void *chan);          /* 069730 (ecx = chan) */
+void Netchan_CheckForCompletion(void *chan, int stream, int intotalbuffers);   /* 06A1D0 */
+int Netchan_Validate(int *frag_message, unsigned *fragid, int *frag_offset, int *frag_length);   /* 06A240 (stack, eax, edx, ecx) */
 void Netchan_FragSend(void *chan);          /* 06A880 (eax = chan) */
 void Netchan_AddBufferToList(w18_fragbuf_t **pplist, w18_fragbuf_t *pbuf);   /* 06A8D0 (ecx, edx) */
 void Netchan_FlushIncoming(void *chan, int stream);   /* 06AD10 (ebx = chan, edi = stream) */

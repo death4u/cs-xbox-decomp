@@ -168,3 +168,27 @@ def copynormal(r, u):
     u.mem_write(0x6BA584, I(r.choice([0, 2, 3]))); u.mem_write(0x6BA590, I(r.choice([0, 1, 3]))); u.mem_write(0x748404, I(5, 0)); u.mem_write(0x748524, I(1))
     return [CHAN]
 CASES += [dict(orig=0x06AD60, new='Netchan_CopyNormalFragments', args=copynormal, ret='eax', out=TRACEOUT + PRINTOUT + [(CHAN + 0x1FD4, 16, 'bytes'), (0x6BA580, 0x20, 'bytes'), (0x6BA600, 0x100, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes')], n=500)]
+def canpacket(r, u):
+    rt = r.uniform(0, 100); u.mem_write(0x6CE040, D(rt)); cvar(u, 0x3786D4, r.choice([0.0, 1.0]))
+    ch = r.choice([CHAN, 0x7812E8])
+    u.mem_write(ch + 4, I(r.choice([1, 3]))); u.mem_write(ch + 0x30, D(rt + r.choice([-1, 0, 1])))
+    return [ch]
+def completion(r, u):
+    clear_trace(u); patch_printf(u); stub(u, 0x03B970, 1, ['r:edi'])
+    ch = r.choice([CHAN, 0x7812E8]); st = r.randrange(2)
+    n = r.randrange(0, 5)
+    for j in range(n):
+        u.mem_write(NODES + 0x20 * j, I(NODES + 0x20 * (j + 1) if j + 1 < n else 0, (r.choice([j + 1, j + 1, j + 2]) << 16) | n))
+    u.mem_write(ch + 0x1FD4, I(0, 0, 0, 0)); u.mem_write(ch + 0x1FD4 + 4 * st, I(NODES if n else 0))
+    return [ch, st, r.choice([n, n + 1])]
+def validate(r, u):
+    v = lambda lim: r.choice([0, lim, lim + 1, -1, r.randrange(lim)])
+    u.mem_write(SCRATCH + 0x100, I(r.choice([0, 1]), r.choice([0, 1])))
+    u.mem_write(SCRATCH + 0x110, struct.pack('<2I', *[(r.choice([1, 25000, 25001, 65535]) << 16) | r.choice([1, 25000, 25001]) for _ in range(2)]))
+    u.mem_write(SCRATCH + 0x120, I(v(0x4000), v(0x4000))); u.mem_write(SCRATCH + 0x130, I(v(0x800), v(0x800)))
+    return [SCRATCH + 0x100, SCRATCH + 0x110, SCRATCH + 0x120, SCRATCH + 0x130]
+CASES += [
+    dict(orig=0x069730, new='Netchan_CanPacket', args=canpacket, orig_regs={'ecx': 0}, ret='eax', out=[(CHAN + 0x30, 8, 'bytes'), (0x781318, 8, 'bytes')], n=300),
+    dict(orig=0x06A1D0, new='Netchan_CheckForCompletion', args=completion, out=TRACEOUT + PRINTOUT + [(CHAN + 0x1FD4, 16, 'bytes'), (0x7812E8 + 0x1FD4, 16, 'bytes')], n=500),
+    dict(orig=0x06A240, new='Netchan_Validate', args=validate, orig_regs={'eax': 1, 'edx': 2, 'ecx': 3}, ret='eax', n=1000),
+]

@@ -30,6 +30,12 @@ def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
         if l in REGS:
             c += b'\x8b\x04\x24' if l == 'eax' else b'\x89' + bytes([0xC0 | (REGS[l] << 3)])
         elif l[0] == 's': c += b'\x8b\x44\x24' + bytes([8 + 4 * int(l[1:])])
+        elif l.startswith('r:'):   # 'r:edi': the string a register points to (16 bytes, zero after its NUL)
+            c += b'\x56\x51\x52' + b'\x89' + bytes([0xC0 | (REGS[l[2:]] << 3) | 6]) + b'\x8b\x0d' + P(TLEN) + b'\xb2\xff'
+            for j in range(16):
+                c += b'\x8a\x46' + bytes([j]) + b'\x20\xd0\x88\x81' + P(TBASE + j) + b'\xf6\xd8\x18\xe4\x20\xe2'
+            c += b'\x83\x05' + P(TLEN) + b'\x10\x5a\x59\x5e'
+            continue
         elif l[0] == 'z':     # 'zN': the string the pointer in stack argument N points to (16 bytes, zero after its NUL)
             c += b'\x56\x51\x52\x8b\x74\x24' + bytes([20 + 4 * int(l[1:])]) + b'\x8b\x0d' + P(TLEN) + b'\xb2\xff'
             for j in range(16):

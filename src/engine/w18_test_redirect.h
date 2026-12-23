@@ -11,12 +11,15 @@
 #undef NetAPI_TimeoutRequest
 #undef NetadrToSockadr
 #undef Netchan_AddBufferToList
+#undef Netchan_CanPacket
+#undef Netchan_CheckForCompletion
 #undef Netchan_CopyNormalFragments
 #undef Netchan_FindBufferById
 #undef Netchan_FlushIncoming
 #undef Netchan_FragSend
 #undef Netchan_IncomingReady
 #undef Netchan_UpdateProgress
+#undef Netchan_Validate
 #undef SV_CheckCmdTimes
 #undef SV_CheckTimeouts
 #undef SV_ConnectionlessPacketIdle
@@ -25,6 +28,8 @@
 #undef SV_ReadPackets
 #undef SV_ReadPacketsIdle
 #undef SV_SendBan
+#undef Cbuf_AddText
+#define Cbuf_AddText w18o_Cbuf_AddText
 #undef Q_memcpy
 #define Q_memcpy w18o_Q_memcpy
 #undef NET_SendPacket
