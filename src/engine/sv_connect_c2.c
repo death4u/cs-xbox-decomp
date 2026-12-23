@@ -210,7 +210,7 @@ int SV_GetFragmentSize(void *state)
     return 1024;
 }
 
-typedef struct { USERID_t userid; int _x18[2]; float banEndTime, banTime; } userfilter_t;
+typedef struct { USERID_t userid; float banEndTime, banTime; } userfilter_t;
 _Static_assert(sizeof(userfilter_t) == 0x28, "userfilter_t");
 GLOBAL(userfilter_t, userfilters[]);        /* 639C00 */
 GLOBAL(int, numuserfilters);                /* 551F38 */

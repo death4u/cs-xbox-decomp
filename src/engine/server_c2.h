@@ -38,8 +38,16 @@ static inline int Mod_NumSubmodels(const model_t *mod) { return ((const model_su
 #include "engine_c2.h"
 
 /* USERID_t */
-typedef struct { int idtype; int _pad; unsigned int m_SteamID; int clientip; int m_reserved[2]; } USERID_t;
+typedef unsigned long long __attribute__((aligned(8))) uint64_a8;
+typedef struct {
+    int idtype, _pad4;              /* AUTH_IDTYPE_ */
+    union { unsigned int m_SteamID; unsigned short m_SteamInstanceID; };    /* 08: the WON id, or the first part of a Steam id */
+    int _padC;
+    uint64_a8 m_SteamLocalUserID;   /* 10 */
+    unsigned int clientip, _pad1C;
+} USERID_t;
 #define AUTH_IDTYPE_WON 0
+#define AUTH_IDTYPE_STEAM 1
 #define AUTH_IDTYPE_LOCAL 2
 
 /* customization_t (hlsdk custom.h) */
@@ -185,7 +193,6 @@ typedef struct client_s {
     const edict_t *pViewEntity;     /* 4BA0 */
     int userid;                     /* 4BA4 */
     USERID_t network_userid;        /* 4BA8 */
-    int _x4BC0[2];
     char userinfo[256];             /* 4BC8 */
     qboolean sendinfo;              /* 4CC8 */
     float sendinfo_time;
@@ -448,7 +455,7 @@ void SV_ActivateServer(int runPhysics);
 void SV_ServerDeactivate(void);
 qboolean SV_SpawnServer(char *server, char *startspot);
 int SV_TransferConsistencyInfo(void);       /* 0A8710 */
-void SV_UpdateSecurityModule(void);         /* 0A73E0 */
+void SV_InstallSecurityModules(void);         /* 0A73E0 */
 void SV_Physics(void);                      /* 0A6470 */
 void SV_InitBoxHull(void);                  /* 0B72C0 */
 void *SV_CreateAreaNode(int depth, const float *mins, const float *maxs);   /* 0B7590 */

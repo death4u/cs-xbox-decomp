@@ -63,7 +63,7 @@ GLOBAL(vec3_t, player_maxs[4]);                  /* 3788C0 */
 GLOBAL(edict_t *, sv_player);                    /* 5EF7A4 */
 GLOBAL(double, host_frametime);                  /* 6CE0E0 */
 GLOBAL(int, net_drop);                           /* 6CA720 */
-GLOBAL(int, key_dest_menu);                      /* 551DF0: the local player is in a menu */
+GLOBAL(int, key_dest);                      /* 551DF0: 0: the game, else console, message, menu */
 
 /* cvars */
 GLOBAL(cvar_t, mp_consistency);                  /* 379BC0 */
@@ -94,6 +94,73 @@ void SV_StartSound(int recipients, edict_t *entity, int channel, const char *sam
 void EV_SV_Playback(int flags, int clientindex, unsigned short eventindex, float delay, float *origin, float *angles, float fparam1, float fparam2,
     int iparam1, int iparam2, int bparam1, int bparam2);
 const char *PF_TraceTexture(edict_t *pTextureEntity, float *v1, float *v2);
+
+/* MSG_ReadByte, MSG_ReadShort, MSG_ReadBuf as the compiler inlines them */
+static inline int MSG_ReadByte_inl(void)
+{
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = TRUE;
+        return -1;
+    }
+    return net_message.data[msg_readcount++];
+}
+static inline int MSG_ReadShort_inl(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = TRUE;
+        return -1;
+    }
+    c = (short)(net_message.data[msg_readcount] | net_message.data[msg_readcount + 1] << 8);
+    msg_readcount += 2;
+    return c;
+}
+static inline void MSG_ReadBuf_inl(int size, void *buf)
+{
+    if (msg_readcount + size > net_message.cursize) {
+        msg_badread = TRUE;
+        return;
+    }
+    memcpy(buf, &net_message.data[msg_readcount], size);
+    msg_readcount += size;
+}
+static inline int MSG_ReadLong_inl(void)
+{
+    const byte *p = &net_message.data[msg_readcount];
+    if (msg_readcount + 4 > net_message.cursize) {
+        msg_badread = TRUE;
+        return -1;
+    }
+    msg_readcount += 4;
+    return p[0] | p[1] << 8 | p[2] << 16 | p[3] << 24;
+}
+
+/* links of a resource_t in a circular list */
+static inline void SV_RemoveFromResourceList(resource_t *pResource)
+{
+    pResource->pPrev->pNext = pResource->pNext;
+    pResource->pNext->pPrev = pResource->pPrev;
+    pResource->pPrev = NULL;
+    pResource->pNext = NULL;
+}
+static inline void SV_AddToResourceList(resource_t *pResource, resource_t *pList)
+{
+    if (pResource->pPrev || pResource->pNext) {
+        Con_Printf("Resource already linked\n");
+        return;
+    }
+    pResource->pPrev = pList->pPrev;
+    pList->pPrev->pNext = pResource;
+    pList->pPrev = pResource;
+    pResource->pNext = pList;
+}
+
+void COM_HexConvert(const char *pszInput, int nInputLength, byte *pOutput);
+int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, int playernumber, int flags, customization_t **pCustomization, int *nLumps);
+void COM_ClearCustomizationList(customization_t *pHead, qboolean bCleanDecals);
+void SV_PropagateCustomizations(void);
+void SV_FlushRedirect(void);
+void SV_ReconnectClients(void);
 
 /* sv_pmove_c2.c */
 void SV_RunCmd(usercmd_t *ucmd, int random_seed);

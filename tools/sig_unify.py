@@ -8,7 +8,7 @@ files = sorted(glob.glob('src/test/sigs_c2*.txt')); A = collections.defaultdict(
 for f in files:
     for l in open(f):
         p = l.split('#')[0].split()
-        if len(p) > 3: A[p[0].upper().zfill(6)][f] = p; used[p[1]].add(p[0].upper().zfill(6))
+        if len(p) > 3: A[p[0].upper().zfill(6)][f if f not in A[p[0].upper().zfill(6)] else f + '#2'] = p; used[p[1]].add(p[0].upper().zfill(6))
 ren = {}; todo = 0
 import sys; sys.path.insert(0, 'tools'); import gen_c2; tiny = gen_c2.small()
 for a, d in sorted(A.items()):
@@ -23,7 +23,7 @@ for a, d in sorted(A.items()):
             if used[p[1]] != {a}: print('NAME USED ELSEWHERE', a, p[1], used[p[1]]); todo += 1; continue
             ren[p[1]] = ref[1]
         lo, lr = [x.split(':')[0] for x in p[4:]], [x.split(':')[0] for x in ref[4:]]
-        if lo != lr or p[3] != ref[3]: print('ORDER', a, f[14:-4], ' '.join(p[1:]), ' <> ', ' '.join(ref[1:])); todo += 1
+        if lo != lr or p[3] != ref[3]: print('ORDER', a, f[14:19], ' '.join(p[1:]), ' <> ', ' '.join(ref[1:])); todo += 1
         else: d[f] = ref
 if ren:
     rx = re.compile(r'\b(' + '|'.join(map(re.escape, sorted(ren, key=len, reverse=True))) + r')\b')

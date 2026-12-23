@@ -474,7 +474,7 @@ qboolean SV_SpawnServer(char *server, char *startspot)
     }
     Sequence_PurgeEntries(0);
     Sequence_ParseFile(server, 0);
-    SV_UpdateSecurityModule();
+    SV_InstallSecurityModules();
     if (svs.maxclients > 1) {
         sv.worldmapCRC = -1;
         CM_CalcPAS(sv.worldmodel);

@@ -35,7 +35,10 @@ def fs(e, files, fn=None):
         n = e.cs(a[1]).decode('latin1')
         if n not in files: return 0
         k = 0x7000 + 16 * len(h); h[k] = [files[n], 0]; return k
-    def read(e, a): d, p = h[a[3]]; b = d[p:p + a[2]]; h[a[3]][1] += len(b); h[a[3]].append(len(b)); e.w(a[1], b)
+    def read(e, a): d, p = h[a[3]][:2]; b = d[p:p + a[2]]; h[a[3]][1] += len(b); h[a[3]].append(len(b)); e.w(a[1], b)
     e.wu(t + 4 * 11, e.fn('Open', 'p', 'sss', 't', opn)); e.wu(t + 4 * 12, e.fn('Close', 'v', 'p', 't')); e.wu(t + 4 * 15, e.fn('Size', 'i', 'p', 't', lambda a: len(h[a[1]][0])))
     e.wu(t + 4 * 21, e.fn('Read', 'i', 'pip', 't', lambda a: h[a[3]][-1], read)); e.wu(t + 4 * 13, e.fn('Seek', 'v', 'pii', 't', cb=lambda e, a: h[a[1]].__setitem__(1, a[2])))
     e.fsh = h; e.fst = t; return o
+def crtfloat(e):
+    """what the C runtime's _cfltcvt_init does: %f in sprintf"""
+    e.wu(0x370670, 0x23523C, 0x234EE9, 0x234F4E, 0x234E91, 0x234F34, 0x23523C)
