@@ -193,6 +193,18 @@ GLOBAL(int, cls_785BA4);                  /* 785BA4: its size */
 void CL_ClearEventPrecache(void);
 void CL_ClearClientState(void);
 void CL_ClearState(void);
+void S_StopAllSounds(void *p);            /* 106380 (ebx = 553ED8) */
+GLOBAL(byte, g_553ED8[1]);                /* 553ED8: what CL_Disconnect passes S_StopAllSounds */
+void CL_Stop_f(void);                     /* 020E30 */
+void Netchan_Transmit(void *chan, int length, byte *data); /* 0698D0 */
+void Netchan_Clear(void *chan);           /* 069630 (esi = chan) */
+void CL_OnDisconnect(void);               /* 0E9320 */
+typedef void (FS_THISCALL *fs_strfn_t)(IFileSystem *fs, const char *s);
+#define FS_ExitGame() ((fs_strfn_t)((void *const *)g_pFileSystem->vtbl)[0x98 / 4])(g_pFileSystem, "ExitGame")
+GLOBAL(void *, cl_551EF4);                /* 551EF4: freed on disconnect */
+GLOBAL(int, cl_551EF0);                   /* 551EF0 */
+GLOBAL(float, g_3776DC);                  /* 3776DC: -1 after a disconnect */
+GLOBAL(float, g_377D00);                  /* 377D00: 1 after a disconnect */
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

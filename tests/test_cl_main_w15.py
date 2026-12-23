@@ -250,3 +250,34 @@ def clearstate(r, u):
 CASES += [dict(orig=0x028D00, new='CL_ClearEventPrecache', args=evclear, out=PRINTOUT + [(0x771228, 0x100, 'bytes')], n=30),
           dict(orig=0x028D50, new='CL_ClearClientState', args=clearclient, out=CLOUT, n=100),
           dict(orig=0x028E60, new='CL_ClearState', args=clearstate, out=CLOUT + [(0x781344, 20, 'bytes'), (0x787EE0, 0x2800, 'bytes'), (0x778A6C, 4, 'bytes'), (0x780DE0, 0x500, 'bytes'), (0x7874E0, 0xA00, 'bytes'), (0x7863E0, 0x1100, 'bytes'), (0x785BA0, 8, 'bytes')], n=100)]
+def disconnect(r, u):
+    u.mem_write(0x785458, I(r.choice([0, 0, 1]))); u.mem_write(0x7812E0, I(r.choice([0, 1, 2, 3, 4, 5, 6])))
+    u.mem_write(0x785454, I(r.randrange(2))); u.mem_write(0x785788, I(r.randrange(2)))
+    u.mem_write(0x7812EC, I(r.choice([0, 3]))); u.mem_write(0x5EF7C0, I(r.randrange(2)))
+    u.mem_write(0x551890, I(r.choice([0, SCRATCH + 0x7000]))); u.mem_write(0x551EF0, I(5, r.choice([0, SCRATCH + 0x7100])))
+    u.mem_write(0x438C28, I(sym('w15_test_fs')))
+    patch_printf(u); clear_log(u); stub(u, 0x0698D0, 'w15_transmit')
+    for a, n, regs in [(0x106380, 0, 'ebx'), (0x020C70, 0, ''), (0x020E30, 0, ''), (0x05C9D0, 1, ''), (0x028E60, 0, ''), (sym('CL_ClearState'), 0, ''),
+                       (0x069630, 0, 'esi'), (0x22C609, 1, ''), (0x0B6ED0, 0, 'ebx'), (0x0E9320, 0, '')]:
+        patch_reglog(u, a, n, regs)
+    return []
+CASES += [dict(orig=0x028F20, new='w15c_CL_Disconnect', args=disconnect, n=300,
+    out=PRINTOUT + LOGOUT + [(0x7847C0, 16, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785454, 12, 'bytes'), (0x784800, 4, 'bytes'), (0x551890, 4, 'bytes'), (0x551EF0, 8, 'bytes'), (0x3776DC, 4, 'bytes'), (0x377D00, 4, 'bytes')])]
+# Patches of code (jumps to stubs) outlive difftest's reset (it restores only 0x36C000.. and SCRATCH): restore the original
+# code and the test image's text before each case, number patch_reglog's trampolines per case (after 128 they would
+# run into the transcript at 0x0C010000) and flush unicorn's translated blocks (stale after code is rewritten).
+import w5util, os
+from w4util import sym as _sym
+_snap = {}
+def _fresh(f):
+    def g(r, u):
+        if id(u) not in _snap:
+            _snap[id(u)] = (bytes(u.mem_read(0x10000, 0x36C000 - 0x10000)), bytes(u.mem_read(0x10000000, 0x200000)))
+        a, b = _snap[id(u)]
+        u.mem_write(0x10000, a); u.mem_write(0x10000000, b)
+        w5util._tramp.clear()
+        res = f(r, u)
+        u.ctl_flush_tb()                  # unicorn would keep running its translation of the code patched before
+        return res
+    return g
+for _c in CASES: _c['args'] = _fresh(_c['args'])

@@ -648,3 +648,56 @@ void CL_ClearState(void)
         cl_free_efrags[i].entnext = &cl_free_efrags[i + 1];
     cl_free_efrags[639].entnext = 0;
 }
+
+#ifdef DECOMP_TEST
+/* tests of other modules map the name CL_Disconnect to the original (globals_w5.ld) */
+#undef CL_Disconnect
+#define CL_Disconnect w15c_CL_Disconnect
+#endif
+/* 028F20: CL_Disconnect - leaves the server (tells it three times) or stops the demo, and clears the client state */
+void CL_Disconnect(void)
+{
+    byte buf[16];
+    int wasconnected = 1;
+
+    cls_connect_time = -99999.0;
+    cls_7847C8 = 0;
+    S_StopAllSounds(g_553ED8);
+    if (cls_demoplayback)
+        CL_StopPlayback();
+    else if (cls_state == 5 || cls_state == 3 || cls_state == 4 || cls_state == 2) {
+        if (cls_demorecording)
+            CL_Stop_f();
+        FS_ExitGame();
+        if (!cls_td_unk[0] && cls_netchan_remote_address.type) {
+            buf[0] = clc_stringcmd;
+            Q_strcpyInline((char *)buf + 1, "dropclient\n");
+            Netchan_Transmit(cls_netchan, 13, buf);
+            Netchan_Transmit(cls_netchan, 13, buf);
+            Netchan_Transmit(cls_netchan, 13, buf);
+        }
+        cls_state = 1;
+        if (sv_active)
+            Host_ShutdownServer(0);
+    } else if (cls_state == 1)
+        wasconnected = 0;
+    cls_timedemo = 0;
+    cls_demoplayback = 0;
+    cls_signon = 0;
+    CL_ClearState();                      /* (the original passes 1, unused) */
+    Netchan_Clear(cls_netchan);
+    if (cl_entities) {
+        free(cl_entities);
+        cl_entities = 0;
+    }
+    if (cl_551EF4) {
+        free(cl_551EF4);
+        cl_551EF4 = 0;
+    }
+    cl_551EF0 = 0;
+    Auth_ClearState(g_authState);
+    g_3776DC = -1.0f;
+    g_377D00 = 1.0f;
+    if (wasconnected)
+        CL_OnDisconnect();
+}

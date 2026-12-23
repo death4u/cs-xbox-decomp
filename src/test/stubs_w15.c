@@ -32,3 +32,11 @@ void w15_oobprint(int sock, unsigned a0, unsigned a1, unsigned a2, unsigned a3, 
 }
 /* COM_ExplainDisconnection (03DF70: print, fmt, ...): logs print and the format string */
 void w15_explain(int print, const char *fmt) { put32('X'); put32(print); while (*fmt) put(fmt++, 1); put32(0); }
+/* Netchan_Transmit (0698D0): logs the channel, the length and the data */
+void w15_transmit(unsigned chan, int len, const unsigned char *data) { put32('T'); put32(chan); put32(len); put(data, len > 0 && len < 0x400 ? len : 0); }
+/* a file system object whose method at vtable +0x98 logs its string (others halt) */
+static void __attribute__((thiscall)) fs_strlog(void *self, const char *s) { put32('F'); while (*s) put(s++, 1); put32(0); }
+static void fs_bad(void) { for (;;) __asm__ volatile("hlt"); }
+static void *fs_vtbl[64] = {
+    [0 ... 63] = (void *)fs_bad, [0x98 / 4] = (void *)fs_strlog };
+void *w15_test_fs[1] = { fs_vtbl };

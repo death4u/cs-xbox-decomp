@@ -8,6 +8,7 @@
 #undef CL_Commentator_f
 #undef CL_ConnectMulticast
 #undef CL_ConnectionlessPacket
+#undef CL_Disconnect
 #undef CL_Disconnect_f
 #undef CL_Listen_f
 #undef CL_MoveToOnHandList
@@ -31,7 +32,12 @@
 #define CopyString w15o_CopyString
 #define CL_RemoveFromResourceList w15o_CL_RemoveFromResourceList
 #define CL_AddToResourceList w15o_CL_AddToResourceList
+#define S_StopAllSounds w15o_S_StopAllSounds
+#define Netchan_Clear w15o_Netchan_Clear
 #define Auth_ClearState w15o_Auth_ClearState
+#define CL_Stop_f w15o_CL_Stop_f
+#define Netchan_Transmit w15o_Netchan_Transmit
+#define CL_OnDisconnect w15o_CL_OnDisconnect
 #define COM_ClearCustomizationList w15o_COM_ClearCustomizationList
 #define Host_ClearMemory w15o_Host_ClearMemory
 #define CL_TempEntInit w15o_CL_TempEntInit
@@ -47,7 +53,6 @@
 #define CL_Packet_N w15o_CL_Packet_N
 #define CL_SendConnectPacket w15o_CL_SendConnectPacket
 #define CL_StopPlayback w15o_CL_StopPlayback
-#define CL_Disconnect w15o_CL_Disconnect
 #define Info_ValueForKey w15o_Info_ValueForKey
 #define Info_SetValueForStarKey w15o_Info_SetValueForStarKey
 #define NET_CompareAdr w15o_NET_CompareAdr
