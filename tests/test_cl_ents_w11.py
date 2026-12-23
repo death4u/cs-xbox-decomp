@@ -199,3 +199,19 @@ CASES += [
          (0x0C00B000, 0x10, 'bytes'), (0x0C00BFFC, 4, 'bytes'), (V, 4, 'bytes'), (0x551884, 8, 'bytes'), (0x74A05C, 4, 'bytes'),
          (0x784800, 4, 'bytes'), (0x785474, 4, 'bytes'), (SCRATCH + 0x2800, 4, 'bytes'), (ENTS, 0x74C * 72, 'bytes')] + MSGOUT + LOGOUT + PRINTOUT, n=1000),
 ]
+def clampfrac(r, u):
+    u.mem_write(0x371958, F(r.choice([0.1, 0.5, 1.0])))
+    u.mem_write(V, F(r.choice([r.uniform(-1, 2), 0.0, -0.0, float('nan')])))
+    return [V]
+def interppos(r, u):
+    t = ent_ph(r, u); u.mem_write(0x371958, F(r.choice([0.1, 0.5, 1.2])))
+    return [ENT, struct.unpack('<I', F(r.uniform(t - 1, 22)))[0], V, V + 12]
+def playerorigin(r, u):
+    interp(r, u); u.mem_write(0x371958, F(r.choice([0.1, 0.5, 1.2])))
+    u.mem_write(ENT + 4, I(r.random() < 0.8)); u.mem_write(0x771224, I(r.randrange(-1, 3)))
+    return [ENT]
+CASES += [
+    dict(orig=0x0266B0, new='CL_ClampInterpolationFraction', args=clampfrac, orig_regs={'ecx': 0}, out=[(V, 4, 'bytes')], n=100),
+    dict(orig=0x0267C0, new='CL_GetInterpolatedPosition', args=interppos, orig_regs={'ebx': 0}, out=[(V, 24, 'bytes'), (ENT, 0x720, 'bytes')], n=500),
+    dict(orig=0x026920, new='CL_ComputePlayerOrigin', args=playerorigin, orig_regs={'eax': 0}, out=[(ENT, 0x720, 'bytes')], n=500),
+]

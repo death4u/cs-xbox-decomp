@@ -189,6 +189,9 @@ int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t 
 int CL_InterpolateModel(byte *ent);
 void CL_ResetLatchedState(int pnum, packet_entities_t *pack, byte *ent);
 void CL_ResetPositions(byte *ent);
+void CL_ClampInterpolationFraction(float *frac);
+void CL_GetInterpolatedPosition(byte *ent, float targettime, float *origin, float *angles);
+void CL_ComputePlayerOrigin(byte *ent);
 int CL_ParseDeltaHeader(int *numbase, qboolean *remove, qboolean *custom, qboolean *newbl, int *newblindex, qboolean full, int *offset);
 void CL_FlushEntityPacket(qboolean needbitreading);
 #endif

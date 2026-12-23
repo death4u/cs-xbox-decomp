@@ -541,3 +541,54 @@ done:
     }
     CL_ProcessPacket(FRAME(cl_parsecountmod));
 }
+
+/* 0266B0: CL_ClampInterpolationFraction (ecx = frac) - into [0, ex_extrapmax] */
+void CL_ClampInterpolationFraction(float *frac)
+{
+    if (*frac < 0.0)
+        *(int *)frac = 0;
+    else if (*frac > ex_extrapmax.value)
+        *(int *)frac = *(int *)&ex_extrapmax.value;
+}
+
+/* 0267C0: CL_GetInterpolatedPosition (ebx = ent) - origin and angles at targettime from the position history (the
+ * newer entry alone when the older has no time) */
+void CL_GetInterpolatedPosition(byte *ent, float targettime, float *origin, float *angles)
+{
+    position_history_t *ph0, *ph1;
+    float t0, t1, frac, delta[3], org[3];
+    int i;
+    CL_FindInterpolationUpdates(ent, targettime, &ph0, &ph1, 0);
+    if (!ph0 || !ph1)
+        return;
+    t0 = ph0->animtime;
+    t1 = ph1->animtime;
+    if (t0 == 0.0f) {
+        VectorCopy(ph1->origin, origin);
+        VectorCopy(ph1->angles, angles);
+        return;
+    }
+    for (i = 0; i < 3; i++)
+        delta[i] = ph0->origin[i] - ph1->origin[i];
+    if (t1 == t0)
+        frac = 1.0f;
+    else
+        frac = ((xreal)targettime - t1) / ((xreal)t0 - t1);
+    CL_ClampInterpolationFraction(&frac);
+    for (i = 0; i < 3; i++)
+        org[i] = frac * delta[i] + ph1->origin[i];
+    InterpolateAngles(ph1->angles, ph0->angles, delta, frac);
+    VectorCopy(org, origin);
+    VectorCopy(delta, angles);
+}
+
+/* 026920: CL_ComputePlayerOrigin (eax = ent) - another player's interpolated origin and angles */
+void CL_ComputePlayerOrigin(byte *ent)
+{
+    float origin[3], angles[3];
+    if (!EF(ent, ENT_ISPLAYER, int) || EF(ent, ENT_INDEX, int) - 1 == cl_playernum)
+        return;
+    CL_GetInterpolatedPosition(ent, F32(cl_time - ex_interp.value), origin, angles);
+    VectorCopy(angles, EV(ent, ENT_ANGLES));
+    VectorCopy(origin, EV(ent, ENT_ORIGIN));
+}
