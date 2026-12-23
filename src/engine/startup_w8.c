@@ -90,7 +90,7 @@ qboolean FileSystem_Create(void)
         *(const void **)p = &g_CFileSystem_vtbl;
     }
     g_pFileSystem = p;
-    g_pFileSystemXbox = &g_FileSystemXbox;
+    g_pFileSystemXbox = (w8_IFileCache *)&g_FileSystemXbox;
     return g_pFileSystem != 0;
 }
 
