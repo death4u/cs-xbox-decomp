@@ -10,3 +10,5 @@ cl_beams = 0x49F680;
 cl_free_beams = 0x49F688;
 cl_active_beams = 0x49F67C;
 net_message_cursize = 0x6BA590;
+ramp3 = 0x378A08;
+r_tracercount = 0x49F684;

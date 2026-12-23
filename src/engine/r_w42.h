@@ -67,6 +67,9 @@ typedef void (*w42_randhook_t)(float *lo, float *hi);
 GLOBAL(w42_randhook_t, g_pfnRandomFloatHook);   /* 3785CC (an empty function) */
 xreal VectorNormalize(float *v);            /* 1BA870 (ecx = v; pm_math_w2.c) */
 GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
+void VectorVectors(const float *forward, float *right, float *up);   /* 067860 (edx = forward, ecx = right, esi = up) */
+GLOBAL(int, ramp3[6]);                      /* 378A08: the rocket trail's fire colours */
+GLOBAL(int, r_tracercount);                 /* 49F684 */
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
@@ -115,4 +118,5 @@ void R_TeleportSplash(const float *org);
 void R_ShowLine(float *start, const float *end);
 void R_BloodStream(const float *org, float *ndir, int pcolor, int speed);
 void R_Blood(const float *org, float *ndir, int pcolor, int speed);
+void R_RocketTrail(float *start, const float *end, int type);
 #endif

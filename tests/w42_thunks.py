@@ -8,6 +8,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('VectorVectors', 0x067860, ['edx', 'ecx', 'esi'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w42.ld as w42o_NAME)
 CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0}

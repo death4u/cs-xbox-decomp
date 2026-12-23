@@ -759,3 +759,127 @@ void R_Blood(const float *org, float *ndir, int pcolor, int speed)
         pspeed -= speed;
     }
 }
+
+/* 085FA0: R_RocketTrail: particles every 3 units (1 for types >= 128, which mean type - 128, and for 7) from start to
+ * end; start is moved along.  0 rocket, 1 smoke, 2 blood, 3 / 5 tracers, 4 slight blood, 6 voor trail, 7 a spiral
+ * (type 135 = 7 skips VectorVectors: the original reads uninitialised right / up) */
+void R_RocketTrail(float *start, const float *end, int type)
+{
+    vec3_t vec, right, up;
+    float len, decf, s;
+    int dec, j;
+    particle_t *p;
+    xreal c, angle, rad, rf;
+
+    vec[0] = end[0] - start[0];
+    vec[1] = end[1] - start[1];
+    vec[2] = end[2] - start[2];
+    len = VectorNormalize(vec);
+    if (type == 7) {
+        dec = 1;
+        VectorVectors(vec, right, up);
+    } else if (type < 128)
+        dec = 3;
+    else {
+        type -= 128;
+        dec = 1;
+    }
+    decf = dec;
+    vec[0] = vec[0] * (xreal)dec;
+    vec[1] = vec[1] * (xreal)dec;
+    vec[2] = (xreal)dec * vec[2];
+    while (len > 0.0f) {
+        len = len - decf;
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        VectorCopy(vec3_origin, p->vel);
+        p->die = cl_time + 2.0;
+        switch ((unsigned)type) {
+        case 0:     /* rocket trail */
+            p->ramp = RandomLong(0, 3);
+            p->color = ramp3[Q_ftol(p->ramp)];
+            p->type = pt_fire;
+            for (j = 0; j < 3; j++)
+                W42_RANDADD(p->org[j], start[j], -3.0f, 3.0f);
+            break;
+        case 1:     /* smoke smoke */
+            p->ramp = RandomLong(2, 5);
+            p->color = ramp3[Q_ftol(p->ramp)];
+            p->type = pt_fire;
+            for (j = 0; j < 3; j++)
+                W42_RANDADD(p->org[j], start[j], -3.0f, 3.0f);
+            break;
+        case 2:     /* blood */
+            p->type = pt_grav;
+            p->color = RandomLong(67, 74);
+            for (j = 0; j < 3; j++)
+                W42_RANDADD(p->org[j], start[j], -3.0f, 3.0f);
+            break;
+        case 3:
+        case 5:     /* tracers */
+            p->die = cl_time + 0.5;
+            p->type = pt_static;
+            if (type == 3)
+                p->color = 52 + ((byte)r_tracercount & 4) * 2;
+            else
+                p->color = 230 + ((byte)r_tracercount & 4) * 2;
+            VectorCopy(start, p->org);
+            r_tracercount++;
+            if (r_tracercount & 1) {
+                p->vel[0] = vec[1] * 30.0f;
+                p->vel[1] = vec[0] * -30.0f;
+            } else {
+                p->vel[0] = vec[1] * -30.0f;
+                p->vel[1] = vec[0] * 30.0f;
+            }
+            break;
+        case 4:     /* slight blood */
+            p->type = pt_grav;
+            p->color = RandomLong(67, 70);
+            for (j = 0; j < 3; j++)
+                W42_RANDADD(p->org[j], start[j], -3.0f, 3.0f);
+            len -= 3.0f;
+            break;
+        case 6:     /* voor trail */
+            p->ramp = RandomLong(0, 3);
+            p->color = ramp3[Q_ftol(p->ramp)];
+            p->type = pt_fire;
+            VectorCopy(start, p->org);
+            break;
+        case 7:     /* a spiral around the line */
+            angle = RandomLong(0, 0xFFFF);
+            rad = RandomLong(8, 16);
+            s = rad * R_sin(angle);
+            c = R_cos(angle) * rad;
+            p->org[0] = up[0] * c + right[0] * s + start[0];
+            p->org[1] = up[1] * c + right[1] * s + start[1];
+            p->org[2] = up[2] * c + right[2] * s + start[2];
+            p->vel[0] = start[0] - p->org[0];
+            p->vel[1] = start[1] - p->org[1];
+            p->vel[2] = start[2] - p->org[2];
+            p->vel[0] = p->vel[0] + p->vel[0];
+            p->vel[1] = p->vel[1] + p->vel[1];
+            p->vel[2] = p->vel[2] + p->vel[2];
+            {   /* RandomFloat(96, 111) (07AAF0, called), its st0 result unrounded */
+                float lo = 96.0f, hi = 111.0f;
+                rf = w42_frac(&lo, &hi) * ((xreal)hi - lo) + lo;
+            }
+            p->vel[0] = vec[0] * rf + p->vel[0];
+            p->vel[1] = vec[1] * rf + p->vel[1];
+            p->vel[2] = rf * vec[2] + p->vel[2];
+            p->type = pt_explode2;
+            p->die = cl_time + 2.0;
+            p->ramp = RandomLong(0, 3);
+            p->color = ramp3[Q_ftol(p->ramp)];
+            break;
+        }
+        p->packedColor = 0;
+        start[0] = vec[0] + start[0];
+        start[1] = vec[1] + start[1];
+        start[2] = vec[2] + start[2];
+    }
+}
