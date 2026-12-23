@@ -488,7 +488,7 @@ int CL_PrecacheResources(void)
     sprintf(g_progressText, "PROGRESS BAR: changed status text to %s\n", "#GameUI_PrecacheResources");
     if (fs_startup_timings.value != 0.0f)
         Sys_FloatTime();
-    for (p = cl_resourcesneeded.pNext; p && p != &cl_resourcesneeded; p = next) {
+    for (p = cl_resourcesonhand.pNext; p && p != &cl_resourcesonhand; p = next) {
         next = p->pNext;
         if (p->ucFlags & RES_PRECACHED)
             continue;
@@ -545,4 +545,29 @@ int CL_PrecacheResources(void)
     if (fs_startup_timings.value != 0.0f)
         Sys_FloatTime();
     return 1;
+}
+
+/* 028550: CL_MoveToOnHandList (eax = p) */
+void CL_MoveToOnHandList(resource_t *p)
+{
+    if (!p)
+        return;
+    CL_RemoveFromResourceList(p);
+    CL_AddToResourceList(p, &cl_resourcesonhand);
+}
+
+/* 028570: CL_AddCustomization (esi = p) - a player's custom decal (from the hpak) unless one with the same MD5 is
+ * already in the player's list */
+void CL_AddCustomization(resource_t *p)
+{
+    customization_t *c;
+    int i;
+
+    for (c = ((customization_t *)(cl_players + p->playernum * PLAYERINFO_SIZE))->pNext; c; c = c->pNext) {
+        for (i = 16; c->resource.rgucMD5_hash[i - 1] == p->rgucMD5_hash[i - 1];)
+            if (!--i)
+                return;
+    }
+    if (!COM_CreateCustomization((customization_t *)(cl_players + p->playernum * PLAYERINFO_SIZE), p, p->playernum, 1, 0, 0))
+        Con_Printf("Unable to create custom decal for player %i\n", p->playernum);
 }

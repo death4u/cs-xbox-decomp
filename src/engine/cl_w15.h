@@ -141,7 +141,7 @@ typedef struct resource_s {
 #define RES_CUSTOM 4
 #define RES_PRECACHED 0x10
 typedef struct { unsigned short index; const char *filename; int filesize; const char *pszScript; } event_t;
-GLOBAL(resource_t, cl_resourcesneeded);   /* 749D44 */
+GLOBAL(resource_t, cl_resourcesonhand);   /* 749D44 */
 GLOBAL(void *, cl_sound_precache[512]);   /* 772A2C */
 GLOBAL(int, cl_nummodels);                /* 772A28 */
 GLOBAL(model_t *, cl_model_precache[512]);/* 772228 */
@@ -156,6 +156,25 @@ char *CopyString(const char *s);          /* 0C91D0 (eax = s) */
 model_t *Mod_FindName(const char *name, int trackCRC);
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 int CL_PrecacheResources(void);
+void CL_RemoveFromResourceList(resource_t *p); /* 02D500 (esi = p) */
+void CL_AddToResourceList(resource_t *p, resource_t *list); /* 02D490 (eax = p, ecx = list) */
+void CL_MoveToOnHandList(resource_t *p);
+/* customization_t (hlsdk custom.h) */
+typedef struct customization_s {
+    int bInUse;                           /* 00 */
+    resource_t resource;                  /* 04 */
+    int bTranslated;                      /* 8C */
+    int nUserData1, nUserData2;           /* 90 */
+    void *pInfo;                          /* 98 */
+    void *pBuffer;                        /* 9C */
+    struct customization_s *pNext;        /* A0 */
+} customization_t;
+#define PLAYERINFO_SIZE 0x24C
+#define PI_CUSTOMDATA 0x00                /* customization_t (list head) */
+GLOBAL(byte, cl_players[]);               /* 779384: player_info_t[32] (0x24C each) */
+int COM_CreateCustomization(customization_t *pListHead, resource_t *pResource, int playernumber, int flags,
+    customization_t **pCustomization, int *nLumps); /* 03D620 */
+void CL_AddCustomization(resource_t *p);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

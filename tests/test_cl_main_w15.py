@@ -206,3 +206,20 @@ def precache(r, u):
 CASES += [dict(orig=0x0282E0, new='CL_PrecacheResources', args=precache, ret='eax', n=400,
     out=PRINTOUT + LOGOUT + [(RES, 0x800, 'bytes'), (0x772A2C, 64, 'bytes'), (0x772A28, 4, 'bytes'), (0x772228, 64, 'bytes'), (0x785BA8, 4, 'bytes'),
          (0x526AE8, 64, 'bytes'), (0x37A5B8, 4, 'bytes')] + [(0x771228 + 16 * i + 4, 4, 'bytes') for i in range(16)])]
+def movetoonhand(r, u):
+    patch_printf(u); patch_reglog(u, 0x02D500, 0, 'esi'); patch_reglog(u, 0x02D490, 0, 'eax,ecx')
+    return [r.choice([0, RES])]
+def addcustom(r, u):
+    pn = r.randrange(32); md5s = [bytes(r.randrange(256) for _ in range(16)) for _ in range(3)]
+    mine = r.choice(md5s)
+    u.mem_write(RES, bytes(0x4D) + mine + bytes([pn]) + bytes(0x30))
+    n = r.randrange(4); nodes = [RES + 0x200 + 0x100 * i for i in range(n)]
+    for i, a in enumerate(nodes):
+        m = r.choice(md5s); m = m[:15] + bytes([m[15] ^ r.choice([0, 0, 1])]) if r.random() < 0.3 else m
+        m = bytes([m[0] ^ r.choice([0, 0, 0x80])]) + m[1:]
+        u.mem_write(a, bytes(0x51) + m + bytes(0x3F) + I(nodes[i + 1] if i + 1 < n else 0))
+    u.mem_write(0x779384 + 0x24C * pn + 0xA0, I(nodes[0] if n else 0))
+    patch_printf(u); patch_reglog(u, 0x03D620, 6, '', r.randrange(2))
+    return [RES]
+CASES += [dict(orig=0x028550, new='CL_MoveToOnHandList', args=movetoonhand, orig_regs={'eax': 0}, out=PRINTOUT, n=20),
+          dict(orig=0x028570, new='CL_AddCustomization', args=addcustom, orig_regs={'esi': 0}, out=PRINTOUT, n=300)]
