@@ -384,3 +384,48 @@ class CMomentaryRotButton : CBaseToggle
   0x154 int m_sounds
 class CEnvSpark : CBaseEntity
   0x94 float m_flDelay
+# triggers.cpp (CBaseTrigger: the trigger classes add nothing; m_x234.. are set by the constructor only)
+class CFrictionModifier : CBaseEntity
+  0x94 float m_frictionFraction
+class CAutoTrigger : CBaseDelay
+  0x9C string_t m_globalstate
+  0xA0 int triggerType
+class CTriggerRelay : CBaseDelay
+  0x9C int triggerType
+class CMultiManager : CBaseToggle
+  0x130 int m_cTargets
+  0x134 int m_index
+  0x138 float m_startTime
+  0x13C string_t m_iTargetName[16]
+  0x17C float m_flTargetDelay[16]
+class CBaseTrigger : CBaseToggle
+  0x234 int m_x234
+  0x238 int m_x238
+  0x23C float m_x23C
+class CFireAndDie : CBaseDelay
+class CChangeLevel : CBaseTrigger
+  0x240 char m_szMapName[32]
+  0x260 char m_szLandmarkName[32]
+  0x280 string_t m_changeTarget
+  0x284 float m_changeTargetDelay
+class CTriggerChangeTarget : CBaseDelay
+  0x9C string_t m_iszNewTarget
+class CTriggerCamera : CBaseDelay
+  0x9C EHANDLE m_hPlayer
+  0xA4 EHANDLE m_hTarget
+  0xAC CBaseEntity *m_pentPath
+  0xB0 string_t m_sPath
+  0xB4 float m_flWait
+  0xB8 float m_flReturnTime
+  0xBC float m_flStopTime
+  0xC0 float m_moveDistance
+  0xC4 float m_targetSpeed
+  0xC8 float m_initialSpeed
+  0xCC float m_acceleration
+  0xD0 float m_deceleration
+  0xD4 int m_state
+class CRandomWeather : CBaseEntity
+  0x94 float m_flNextChange
+# hostage.cpp
+class CHostage : CBaseMonster
+  0x198 int m_bRescueMe

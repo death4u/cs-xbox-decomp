@@ -689,3 +689,172 @@ BB6A0 Str_ToWide p c ebx:s:str
 1681C0 GetClassPtr_CMomentaryRotButton p c eax:p:pev
 168210 GetClassPtr_CEnvSpark p c eax:p:pev
 168260 GetClassPtr_CButtonTarget p c eax:p:pev
+# triggers.cpp
+14B360 UTIL_ShowMessage v c s:s:pString esi:p:pEntity
+14BCC0 UTIL_StripToken v c ecx:s:pKey edi:o:pDest
+16A460 func_friction v c s:p:pev
+16E340 GetClassPtr_CFrictionModifier p c eax:p:pev
+16A5F0 trigger_auto v c s:p:pev
+16E390 GetClassPtr_CAutoTrigger p c eax:p:pev
+16A7D0 trigger_relay v c s:p:pev
+16E3E0 GetClassPtr_CTriggerRelay p c eax:p:pev
+16A930 multi_manager v c s:p:pev
+16E430 GetClassPtr_CMultiManager p c eax:p:pev
+16AE70 env_render v c s:p:pev
+16E480 GetClassPtr_CRenderFxManager p c eax:p:pev
+16AF60 trigger v c s:p:pev
+16E4D0 GetClassPtr_CBaseTrigger p c eax:p:pev
+16B0F0 trigger_hurt v c s:p:pev
+16E540 GetClassPtr_CTriggerHurt p c eax:p:pev
+16B100 trigger_monsterjump v c s:p:pev
+16E5B0 GetClassPtr_CTriggerMonsterJump p c eax:p:pev
+16B250 trigger_cdaudio v c s:p:pev
+16E620 GetClassPtr_CTriggerCDAudio p c eax:p:pev
+16B3A0 target_cdaudio v c s:p:pev
+16E690 GetClassPtr_CTargetCDAudio p c eax:p:pev
+16BAE0 trigger_multiple v c s:p:pev
+16E6E0 GetClassPtr_CTriggerMultiple p c eax:p:pev
+16BB30 trigger_once v c s:p:pev
+16E750 GetClassPtr_CTriggerOnce p c eax:p:pev
+16BEF0 trigger_counter v c s:p:pev
+16E7C0 GetClassPtr_CTriggerCounter p c eax:p:pev
+16BF30 trigger_transition v c s:p:pev
+16E830 GetClassPtr_CTriggerVolume p c eax:p:pev
+16BFB0 fireanddie v c s:p:pev
+16E880 GetClassPtr_CFireAndDie p c eax:p:pev
+16C040 trigger_changelevel v c s:p:pev
+16E8D0 GetClassPtr_CChangeLevel p c eax:p:pev
+16C9B0 func_ladder v c s:p:pev
+16E940 GetClassPtr_CLadder p c eax:p:pev
+16CAA0 trigger_push v c s:p:pev
+16E9B0 GetClassPtr_CTriggerPush p c eax:p:pev
+16CE60 trigger_teleport v c s:p:pev
+16EA20 GetClassPtr_CTriggerTeleport p c eax:p:pev
+16CEA0 func_buyzone v c s:p:pev
+16EA90 GetClassPtr_CBuyZone p c eax:p:pev
+16CF40 func_bomb_target v c s:p:pev
+16EB00 GetClassPtr_CBombTarget p c eax:p:pev
+16CFC0 func_hostage_rescue v c s:p:pev
+16EB70 GetClassPtr_CHostageRescue p c eax:p:pev
+16D040 func_escapezone v c s:p:pev
+16EBE0 GetClassPtr_CEscapeZone p c eax:p:pev
+16D1D0 func_vip_safetyzone v c s:p:pev
+16EC50 GetClassPtr_CVIP_SafetyZone p c eax:p:pev
+16D290 trigger_autosave v c s:p:pev
+16ECC0 GetClassPtr_CTriggerSave p c eax:p:pev
+16D340 trigger_endsection v c s:p:pev
+16ED30 GetClassPtr_CTriggerEndSection p c eax:p:pev
+16D4C0 trigger_gravity v c s:p:pev
+16EDA0 GetClassPtr_CTriggerGravity p c eax:p:pev
+16D520 trigger_changetarget v c s:p:pev
+16EE10 GetClassPtr_CTriggerChangeTarget p c eax:p:pev
+16D670 trigger_camera v c s:p:pev
+16EE60 GetClassPtr_CTriggerCamera p c eax:p:pev
+16E150 env_rain v c s:p:pev
+16EEB0 GetClassPtr_CWeather p c eax:p:pev
+16E160 env_randomweather v c s:p:pev
+16EF20 GetClassPtr_CRandomWeather p c eax:p:pev
+16CE90 info_target v c s:p:pev
+16A470 CFrictionModifier_Save i r ecx:p:self s:p:save
+16A4D0 CFrictionModifier_Restore i r ecx:p:self s:p:restore
+16A600 CAutoTrigger_Save i r ecx:p:self s:p:save
+16A630 CAutoTrigger_Restore i r ecx:p:self s:p:restore
+16A7E0 CTriggerRelay_Save i r ecx:p:self s:p:save
+16A810 CTriggerRelay_Restore i r ecx:p:self s:p:restore
+16A940 CMultiManager_Save i r ecx:p:self s:p:save
+16A970 CMultiManager_Restore i r ecx:p:self s:p:restore
+16C050 CChangeLevel_Save i r ecx:p:self s:p:save
+16C080 CChangeLevel_Restore i r ecx:p:self s:p:restore
+16D530 CTriggerChangeTarget_Save i r ecx:p:self s:p:save
+16D560 CTriggerChangeTarget_Restore i r ecx:p:self s:p:restore
+16D680 CTriggerCamera_Save i r ecx:p:self s:p:save
+16D6B0 CTriggerCamera_Restore i r ecx:p:self s:p:restore
+16A500 CFrictionModifier_Spawn v r ecx:p:self
+16A560 CFrictionModifier_ChangeFriction v r ecx:p:self s:p:pOther
+16A590 CFrictionModifier_KeyValue v r ecx:p:self s:p:pkvd
+16A680 CAutoTrigger_KeyValue v r ecx:p:self s:p:pkvd
+16A740 CAutoTrigger_Precache v r ecx:p:self
+16A760 CAutoTrigger_Think v r ecx:p:self
+16A860 CTriggerRelay_KeyValue v r ecx:p:self s:p:pkvd
+16A8E0 CTriggerRelay_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16A9C0 CMultiManager_KeyValue v r ecx:p:self s:p:pkvd
+16AA80 CMultiManager_Spawn v r ecx:p:self
+16AB00 CMultiManager_Restart v r ecx:p:self
+16ABD0 CMultiManager_HasTarget i r ecx:p:self s:i:targetname
+16AC60 CMultiManager_ManagerThink v r ecx:p:self
+16AD70 CMultiManager_Clone p c ebx:p:self
+16ADE0 CMultiManager_ManagerUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16AE80 CRenderFxManager_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16AF70 CBaseTrigger_InitTrigger v c eax:p:trigger
+16B030 CBaseTrigger_KeyValue v r ecx:p:self s:p:pkvd
+16B110 CTriggerMonsterJump_Spawn v r ecx:p:self
+16B180 CTriggerMonsterJump_Think v r ecx:p:self
+16B1C0 CTriggerMonsterJump_Touch v r ecx:p:self s:p:pOther
+16B300 PlayCDTrack v c esi:i:iTrack
+16B260 CTriggerCDAudio_Touch v r ecx:p:self s:p:pOther
+16B2B0 CTriggerCDAudio_Spawn v r ecx:p:self
+16B2C0 CTriggerCDAudio_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B3B0 CTargetCDAudio_KeyValue v r ecx:p:self s:p:pkvd
+16B400 CTargetCDAudio_Spawn v r ecx:p:self
+16B510 CTargetCDAudio_Play v c edi:p:self
+16B450 CTargetCDAudio_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B490 CTargetCDAudio_Think v r ecx:p:self
+16B550 CTriggerHurt_Spawn v r ecx:p:self
+16B5F0 CTriggerHurt_RadiationThink v r ecx:p:self
+16B8A0 CBaseTrigger_ToggleUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16B900 CBaseTrigger_HurtTouch v r ecx:p:self s:p:pOther
+16BAF0 CTriggerMultiple_Spawn v r ecx:p:self
+16BB40 CTriggerOnce_Spawn v r ecx:p:self
+16BB60 CBaseTrigger_MultiTouch v r ecx:p:self s:p:pOther
+16BBC0 CBaseTrigger_ActivateMultiTrigger v r s:p:self s:p:pActivator
+16BD70 CBaseTrigger_MultiWaitOver v r ecx:p:self
+16BD80 CBaseTrigger_CounterUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16BF00 CTriggerCounter_Spawn v r ecx:p:self
+16BF40 CTriggerVolume_Spawn v r ecx:p:self
+16BFA0 CFireAndDie_ObjectCaps i r ecx:p:self
+16BFC0 CFireAndDie_Spawn v r ecx:p:self
+16BFE0 CFireAndDie_Precache v r ecx:p:self
+16C000 CFireAndDie_Think v r ecx:p:self
+16C0D0 CChangeLevel_KeyValue v r ecx:p:self s:p:pkvd
+16C230 CChangeLevel_Spawn v r ecx:p:self
+16C2C0 CChangeLevel_FindLandmark p c s:s:pLandmarkName
+16C340 CChangeLevel_UseChangeLevel v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16C350 CChangeLevel_ChangeLevelNow v r ecx:p:self s:p:pActivator
+16C520 CChangeLevel_TouchChangeLevel v r ecx:p:self s:p:pOther
+16C560 CChangeLevel_AddTransitionToList i c s:p:pLevelList s:i:listCount s:s:pMapName s:s:pLandmarkName s:p:pentLandmark
+16C650 CChangeLevel_InTransitionVolume i c s:p:pEntity s:s:pVolumeName
+16C9C0 CLadder_KeyValue v r ecx:p:self s:p:pkvd
+16C9D0 CLadder_Precache v r ecx:p:self
+16CA40 CLadder_Spawn v r ecx:p:self
+16CAB0 CTriggerPush_Spawn v r ecx:p:self
+16CB60 CTriggerPush_Touch v r ecx:p:self s:p:pOther
+16CCC0 CBaseTrigger_TeleportTouch v r ecx:p:self s:p:pOther
+16CE70 CTriggerTeleport_Spawn v r ecx:p:self
+16CEB0 CBuyZone_Spawn v r ecx:p:self
+16CF00 CBuyZone_BuyTouch v r ecx:p:self s:p:pOther
+16CF50 CBombTarget_Spawn v r ecx:p:self
+16CF70 CBombTarget_BombTargetTouch v r ecx:p:self s:p:pOther
+16CFB0 CBombTarget_BombTargetUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16CFD0 CHostageRescue_Spawn v r ecx:p:self
+16CFF0 CHostageRescue_HostageRescueTouch v r ecx:p:self s:p:pOther
+16D050 CEscapeZone_Spawn v r ecx:p:self
+16D070 CEscapeZone_EscapeTouch v r ecx:p:self s:p:p
+16D1E0 CVIP_SafetyZone_Spawn v r ecx:p:self
+16D200 CVIP_SafetyZone_VIP_SafetyTouch v r ecx:p:self s:p:pEscapee
+16D2A0 CTriggerSave_Spawn v r ecx:p:self
+16D2E0 CTriggerSave_SaveTouch v r ecx:p:self s:p:pOther
+16D350 CTriggerEndSection_EndSectionUse v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16D3C0 CTriggerEndSection_Spawn v r ecx:p:self
+16D410 CTriggerEndSection_EndSectionTouch v r ecx:p:self s:p:pOther
+16D470 CTriggerEndSection_KeyValue v r ecx:p:self s:p:pkvd
+16D4D0 CTriggerGravity_Spawn v r ecx:p:self
+16D4F0 CTriggerGravity_GravityTouch v r ecx:p:self s:p:pOther
+16D5B0 CTriggerChangeTarget_KeyValue v r ecx:p:self s:p:pkvd
+16D600 CTriggerChangeTarget_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16D700 CTriggerCamera_Spawn v r ecx:p:self
+16D780 CTriggerCamera_KeyValue v r ecx:p:self s:p:pkvd
+16D860 CTriggerCamera_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+16DBB0 CTriggerCamera_FollowTarget v r ecx:p:self
+16DF00 CTriggerCamera_Move v c eax:p:self
+16E170 CRandomWeather_Spawn v r ecx:p:self
+16E1E0 CRandomWeather_ChangeThink v r ecx:p:self

@@ -3,7 +3,7 @@ sizes(F167A40=121, F167AC0=105, F167EE0=18, F166BF0=175, F1670B0=312, F165270=48
 def find_chain(e, l):
     """FindEntityByString walks through the edicts l, then returns NULL or the world"""
     end = e.r.choice([0, e.edict(e.ent())]); e.engine('EntOffsetOfPEntity', lambda a: 0 if a[0] in (0, end) and a[0] == end else 16)
-    e.engine('FindEntityByString', lambda a: (l + [end])[l.index(a[0]) + 1 if a[0] else 0])
+    e.engine('FindEntityByString', lambda a: (l + [end])[l.index(a[0]) + 1 if a[0] and a[0] != end else 0])
 def glob(e, name):
     """the list of global states: none, one other, the one named `name`"""
     l = []
