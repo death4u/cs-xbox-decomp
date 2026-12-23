@@ -892,3 +892,46 @@
 19C6D0 WorldMeshMap_Decrement v c edx:p:it
 19C730 LightmapMap_Decrement v c edx:p:it
 19C9E0 WorldMeshMap_DestroyValue v c eax:p:node
+# --- the world mesh (1970D0-198AF5) and the D3D library functions it calls
+1970D0 WorldMesh_Build v c
+197A50 VertexShader_AssembleFile v c eax:s:filename s:p:shader
+197BD0 WorldMesh_DrawBatches v c
+1986E0 WorldMesh_Draw v c
+307490 D3DDevice_SetShaderConstantMode v c eax:i:mode
+3042E0 D3DDevice_SetRenderState_Simple v c ecx:i:method edx:i:value
+304190 D3DDevice_SetRenderState_FillMode v r s:i:value
+303B00 D3DDevice_SetRenderState_ZEnable v r s:i:value
+303BA0 D3DDevice_SetRenderState_StencilEnable v r s:i:value
+3039E0 D3DDevice_SetRenderState_CullMode v r s:i:value
+303CB0 D3DDevice_SetRenderState_TextureFactor v r s:i:value
+303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
+304130 D3DDevice_SetRenderState_LogicOp v r s:i:value
+303940 D3DDevice_SetRenderState_ShadowFunc v r s:i:value
+303D20 D3DDevice_SetRenderState_LineWidth v r s:f:value
+303E20 D3DDevice_SetRenderState_YuvEnable v r s:i:value
+307AD0 D3DDevice_SetVertexShader v r s:i:handle
+304F70 D3DDevice_SetPixelShader v c eax:p:shader
+306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
+30A2C0 D3DDevice_KickOff v c edx:p:device
+308200 D3DDevice_DrawVerticesUP v r s:i:primitiveType s:i:vertexCount s:p:data s:i:stride
+30A000 D3D_BlockOnTime v r s:i:time s:i:flags
+30A170 D3D_MakeRequestedSpace p r eax:i:requested s:i:minimum
+312C10 D3DDevice_CreatePushBuffer p c ebx:i:size edi:i:runUsingCpuCopy
+312C90 D3DDevice_BeginPushBuffer v c edi:p:pushBuffer
+312D10 D3DDevice_EndPushBuffer i c
+312900 D3DDevice_RunPushBuffer v r s:p:pushBuffer s:p:fixup
+3072E0 D3DDevice_LoadVertexShaderProgram v r s:p:function s:i:address
+307370 D3DDevice_SelectVertexShaderDirect v c ecx:p:vertexAttributeFormat eax:i:address
+307C40 D3DDevice_SetVertexShaderConstant1 v c ecx:i:hwRegister edx:p:data
+307CA0 D3DDevice_SetVertexShaderConstant4 v c ecx:i:hwRegister edx:p:data
+307D50 D3DDevice_SetVertexShaderConstantNotInline v r ecx:i:hwRegister edx:p:data s:i:dwords
+3070C0 D3DDevice_SetStreamSource v r eax:i:streamNumber ebx:p:streamData s:i:stride
+306610 D3DDevice_SetIndices v r ebx:p:indexData s:i:baseVertexIndex
+308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
+24073E D3DXMatrixMultiply p r s:p:out s:p:a s:p:b
+2DC530 XGAssembler_Assemble i r s:p:self s:s:name s:p:source s:i:length s:p:constants s:p:shader s:p:errors s:p:listing s:p:resolver s:p:resolverData s:p:shaderType ecx:i:flags
+06EC50 XGL_InvalidateState v c
+06F910 XGL_ApplyTextureStages v c
+046970 GL_SelectTexture v c esi:i:target
+046900 GL_Bind v c ecx:i:texnum
+0146C0 DetailTexture_Find p c s:i:texture s:p:scaleS s:p:scaleT
