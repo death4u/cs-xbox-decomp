@@ -14,7 +14,7 @@ T = [
 ]
 CDECL = ['R_LookupColor', 'MSG_ReadWord', 'MSG_ReadString', 'DispatchDirectUserMsg']
 W27 = []
-OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_'}
+OTHER = {'CL_GetModelByIndex': 'w5o_', 'RandomFloat': 'w30o_', 'R_StudioBodyVariations': 'w6o_', 'VectorAngles': 'w6o_', 'Q_memset': 'w10o_', 'Q_strncasecmp': 'w10o_', 'CL_StopPlayback': 'w26o_', 'CL_Disconnect': 'w26o_', 'NET_OpenIP': 'w30o_', 'NET_GetLocalAddress': 'w30o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w37.c', 'w') as f:

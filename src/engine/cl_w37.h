@@ -164,4 +164,14 @@ int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
 GLOBAL(float, r_origin[3]);               /* 6E7FD0 */
 GLOBAL(float, vpn[3]);                    /* 6E8890 */
 int CL_FxBlend(byte *e);
+
+/* ---- client commands (cl_main.c) ---- */
+GLOBAL(char, cl_connect_address[]);       /* 554334: the server connect goes to (unless "local") */
+void CL_StopPlayback(void);               /* 020C70 */
+void CL_Disconnect(void);                 /* 028F20 */
+void NET_OpenIP(void);                    /* 06CFD0 */
+void NET_GetLocalAddress(void);           /* 06D150 */
+void Q_memset(void *dest, int fill, int count); /* 03DA50 (edx, eax, ecx) */
+int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax = n) */
+void CL_Connect_f(void);
 #endif

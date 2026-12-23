@@ -12,3 +12,4 @@ w37o_R_LookupColor = 0x089E20;
 w37o_MSG_ReadWord = 0x03E9B0;
 w37o_MSG_ReadString = 0x03EA90;
 w37o_DispatchDirectUserMsg = 0x02C5E0;
+cl_connect_address = 0x554334;
