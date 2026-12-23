@@ -1552,7 +1552,7 @@
 0B9650 CXBFont_Release i c edi:p:self
 0B9880 CXBFont_Begin i c edi:p:self
 0BA330 CXBFont_End i c eax:p:self
-307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:o:handle s:i:usage
+307860 D3DDevice_CreateVertexShader i r s:p:declaration s:p:function s:p:handle s:i:usage
 0BA4D0 LangMap_Destruct v c eax:p:self
 0BA510 LanguageMap_Destruct v c eax:p:self
 0BAAA0 Lang_Clear v c

@@ -13,24 +13,16 @@
 
 /* ---- OpenGL: constants and the functions that qgl_c2.h does not have */
 enum {
-    GL_TRIANGLE_STRIP = 5, GL_TRIANGLE_FAN = 6, GL_ONE = 1, GL_FRONT = 0x404, GL_CULL_FACE = 0xB44, GL_FOG = 0xB60,
-    GL_FOG_DENSITY = 0xB62, GL_FOG_START, GL_FOG_END, GL_FOG_MODE, GL_FOG_COLOR, GL_BLEND = 0xBE2, GL_PERSPECTIVE_CORRECTION_HINT = 0xC50, GL_FOG_HINT = 0xC54,
-    GL_FASTEST = 0x1101, GL_NICEST, GL_ALPHA = 0x1906, GL_FLAT = 0x1D00, GL_SMOOTH, GL_EXP2 = 0x801, GL_GREATER = 0x204, GL_NOTEQUAL,
-    GL_REPLACE = 0x1E01, GL_TEXTURE_ENV_MODE = 0x2200, GL_TEXTURE_ENV = 0x2300, GL_MODULATE = 0x2100
+    GL_TRIANGLE_STRIP = 5, GL_TRIANGLE_FAN = 6, GL_FRONT = 0x404, GL_FOG = 0xB60, GL_FOG_DENSITY = 0xB62, GL_FOG_START, GL_FOG_END, GL_FOG_MODE, GL_FOG_COLOR,
+    GL_PERSPECTIVE_CORRECTION_HINT = 0xC50, GL_FOG_HINT = 0xC54, GL_FASTEST = 0x1101, GL_NICEST, GL_ALPHA = 0x1906, GL_FLAT = 0x1D00, GL_SMOOTH,
+    GL_EXP2 = 0x801, GL_GREATER = 0x204, GL_NOTEQUAL, GL_REPLACE = 0x1E01
 };
-typedef void (*callback_t)(void); typedef void (APIENTRY *qglVoid_t)(void); typedef void (APIENTRY *qglInt_t)(int); typedef void (APIENTRY *qglInt2_t)(int, int);
-typedef void (APIENTRY *qglIntFloat_t)(int, float); typedef void (APIENTRY *qglIntFloats_t)(int, float *);
-typedef void (APIENTRY *qglVertex3f_t)(float x, float y, float z); typedef void (APIENTRY *qglVertex3fv_t)(const float *v);
-typedef void (APIENTRY *qglTexCoord2f_t)(float s, float t); typedef void (APIENTRY *qglColor4ub_t)(byte r, byte g, byte b, byte a);
-typedef void (APIENTRY *qglTexEnvf_t)(int target, int name, float value); typedef void (APIENTRY *qglTexEnvi_t)(int target, int name, int value);
-GLOBAL(qglVoid_t, qglPushMatrix); GLOBAL(qglVoid_t, qglPopMatrix); GLOBAL(qglVoid_t, qglEnd);          /* 6A88C0, 6A8CA8, 6A8990 */
-GLOBAL(qglInt_t, qglBegin); GLOBAL(qglInt_t, qglShadeModel); GLOBAL(qglInt_t, qglDepthMask); GLOBAL(qglInt_t, qglCullFace);   /* 6A8C6C, 6A8534, 6A8898, 6A8BF0 */
-GLOBAL(qglInt2_t, qglHint); GLOBAL(qglInt2_t, qglFogi);                         /* 6A8B54, 6A8800 */
-GLOBAL(qglIntFloat_t, qglFogf); GLOBAL(qglIntFloat_t, qglAlphaFunc);            /* 6A8E24, 6A8BA4 */
-GLOBAL(qglIntFloats_t, qglFogfv); GLOBAL(qglIntFloats_t, qglGetFloatv);         /* 6A863C, 6A8F08 */
-GLOBAL(qglVertex3f_t, qglVertex3f); GLOBAL(qglVertex3fv_t, qglVertex3fv);       /* 6A85F0, 6A86C4 */
-GLOBAL(qglTexCoord2f_t, qglTexCoord2f); GLOBAL(qglColor4ub_t, qglColor4ub);     /* 6A8870, 6A8670 */
-GLOBAL(qglTexEnvf_t, qglTexEnvf); GLOBAL(qglTexEnvi_t, qglTexEnvi);             /* 6A8608, 6A8B24 */
+GLOBAL(qglcap_t, qglShadeModel); GLOBAL(qglcap_t, qglDepthMask); GLOBAL(qglcap_t, qglCullFace);     /* 6A8534, 6A8898, 6A8BF0 */
+GLOBAL(void, (APIENTRY *qglHint)(int target, int mode)); GLOBAL(void, (APIENTRY *qglFogi)(int pname, int param));                /* 6A8B54, 6A8800 */
+GLOBAL(void, (APIENTRY *qglFogf)(int pname, float param)); GLOBAL(void, (APIENTRY *qglAlphaFunc)(int func, float ref));          /* 6A8E24, 6A8BA4 */
+GLOBAL(void, (APIENTRY *qglFogfv)(int pname, const float *params));                                 /* 6A863C */
+GLOBAL(void, (APIENTRY *qglVertex3f)(float x, float y, float z)); GLOBAL(void, (APIENTRY *qglVertex3fv)(const float *v));        /* 6A85F0, 6A86C4 */
+GLOBAL(void, (APIENTRY *qglTexEnvi)(int target, int pname, int param));                             /* 6A8B24 */
 static inline void GL_TexEnvMode(int mode) { qglTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, mode); }
 
 /* ---- client state */
@@ -63,7 +55,8 @@ GLOBAL(transObjRef *, cl_transObjects);         /* 551EF4: sorted, the most dist
 GLOBAL(int, g_fClientSide);                     /* 7D6D4C: the client DLL is being called */
 typedef struct { int frame, event, type; char options[64]; } mstudioevent_t;
 typedef void (*studioevent_t)(const mstudioevent_t *event, const cl_entity_t *entity);
-GLOBAL(studioevent_t, cl_funcs_pStudioEvent); GLOBAL(callback_t, cl_funcs_pDrawTransparentTriangles);   /* 7D6D00, 7D6CFC */
+GLOBAL(studioevent_t, cl_funcs_pStudioEvent); typedef void (*callback_t)(void);
+GLOBAL(callback_t, cl_funcs_pDrawTransparentTriangles);   /* 7D6D00, 7D6CFC */
 typedef struct { int version; int (*StudioDrawModel)(int flags); int (*StudioDrawPlayer)(int flags, entity_state_t *player); } r_studio_interface_t;
 GLOBAL(r_studio_interface_t *, g_pStudioAPI);   /* 378C90 */
 GLOBAL(playermove_t *, pmove);                  /* 552C34 */
