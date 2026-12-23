@@ -10,3 +10,6 @@ LoadScreen_Progress	0C2FE0
 GL_FillTransparentTexel	047FD0
 GL_ResampleTexture	047AE0
 GL_ResampleTexture8	047CB0
+StdException_Construct	22C32F
+StdException_CopyConstruct	22C385
+StdException_Destruct	22C3D4

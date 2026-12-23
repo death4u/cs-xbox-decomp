@@ -8,6 +8,9 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('StdException_Construct', 0x22C32F, ['ecx'], False),
+    ('StdException_CopyConstruct', 0x22C385, ['ecx', 's'], True),
+    ('StdException_Destruct', 0x22C3D4, ['ecx'], False),
     ('D3DDevice_SetPixelShaderConstant', 0x305180, ['ecx', 's', 'eax'], True),
     ('D3DDevice_GetPixelShaderConstant', 0x305450, ['s', 'eax', 'ecx'], True),
 ]
