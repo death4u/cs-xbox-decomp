@@ -27,6 +27,7 @@ T = [
     ('R_DecalAlloc', 0x0530F0, ['eax'], False),
     ('R_DecalGetPosition', 0x053770, ['eax', 'edi'], False),
     ('DecalListAdd', 0x053640, ['eax', 'esi'], False),
+    ('AngleVectorsTranspose', 0x067460, ['eax', 'ecx', 'edx', 'esi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
 CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw', 'GL_LoadXboxTexture', 'LoadScreen_Progress', 'Sys_FloatTime',

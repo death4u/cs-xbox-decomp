@@ -20,6 +20,8 @@
 #define X_AddBlockToListTail w31o_X_AddBlockToListTail
 #undef CrossProduct
 #define CrossProduct w31o_CrossProduct
+#undef AngleVectorsTranspose
+#define AngleVectorsTranspose w31o_AngleVectorsTranspose
 #undef BrushMesh_Draw
 #define BrushMesh_Draw w31o_BrushMesh_Draw
 #undef GL_LoadXboxTexture

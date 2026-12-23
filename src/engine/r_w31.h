@@ -94,7 +94,13 @@ typedef struct {
     byte flags;                     /* 07 */
     vec3_t position;                /* 08 */
 } decallist_t;                      /* 0x14 (Xbox: a pointer in place of name[16]) */
-#define FDECAL_DONTSAVE 0x04        /* (FDECAL_CUSTOM's bit: such decals are not saved) */
+#define FDECAL_DONTSAVE 0x04
+GLOBAL(byte *, sv_edicts);                  /* 62B420: sv.edicts (edict_t, 0x318 bytes; entvars at +0x80) */
+GLOBAL(model_t *, sv_models[512]);          /* 620110: sv.models */
+#define EDICT_SIZE 0x318
+#define EDICT_ORIGIN 0x88
+#define EDICT_ANGLES 0xD0
+#define EDICT_MODELINDEX 0x134        /* (FDECAL_CUSTOM's bit: such decals are not saved) */
 
 /* ---- original functions called ---- */
 void R_BuildLightMap(msurface_t *surf, byte *dest, int stride);   /* 04FD80 (eax = dest) */
@@ -113,6 +119,7 @@ char *strstr(const char *s, const char *find);
 void CrossProduct(const float *v1, const float *v2, float *cross);   /* 067830 (ecx = v1, eax = v2, edx = cross) */
 void *Draw_DecalTexture(int index);                   /* 0431C0 (ecx = index) */
 int R_DecalGetPosition(decal_t *pdecal, float *position);   /* 053770 (eax = pdecal, edi = position): world position, returns the entity */
+void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);   /* 067460 (eax, ecx, edx, esi; pm_math_w2.c) */
 void qsort(void *base, unsigned n, unsigned size, int (*cmp)(const void *, const void *));
 void R_DecalCreate(msurface_t *psurface, int textureIndex, float scale, float x, float y);   /* 0541E0 (esi = psurface) */
 

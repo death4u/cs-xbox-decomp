@@ -94,3 +94,26 @@ CASES += [
 def _cmp(r, u):
     wr(u, LIST + 6, 'B', r.randrange(4)); wr(u, LIST + 0x20, 'B', r.randrange(4)); return [LIST, LIST + 0x1A]
 CASES += [dict(orig=0x0536B0, new='DecalDepthCompare', args=_cmp, ret='eax', n=200)]
+EDICTS = SCRATCH + 0x4000; DMODEL = SCRATCH + 0x3000; DPLANE = SCRATCH + 0x3200; PTEX = SCRATCH + 0x3300
+def _getpos(r, u):
+    s = Stubs(u); s.add(0x0431C0, ['ecx'], eax=PTEX)
+    world(r, u, depth=2, nsurf=8)
+    d = POOL + 0x1C * r.randrange(300); sf = SURFS + 0x5C * r.randrange(8)
+    wr(u, d, 'II2ffhhh', 0, r.choice([sf, sf, sf, 0]), r.random(), r.random(), 1.0, r.randrange(5), 0, r.choice([0, 0, 1, 2, 3]))
+    wr(u, sf + 4, 'I', DPLANE); vec(u, DPLANE, *[r.uniform(-1, 1) for _ in range(3)], rf(r, -500, 500))
+    ti = struct.unpack('<I', u.mem_read(sf + 0x2C, 4))[0]; wr(u, ti + 0x24, 'I', TTEX)
+    if r.random() < 0.1: wr(u, ti, '3f', 0.0, 0.0, 0.0)
+    wr(u, TTEX + 0x10, 'II', r.choice([16, 64, 0x80000010]), r.choice([16, 64])); wr(u, PTEX + 0x10, 'II', r.choice([8, 32]), r.choice([8, 32]))
+    u.mem_write(EDICTS, b'\0' * 0x318 * 4)
+    for e in range(4):
+        a = EDICTS + 0x318 * e
+        vec(u, a + 0x88, *[rf(r, -100, 100) for _ in range(3)]); vec(u, a + 0xD0, *[r.choice([0.0, 0.0, rf(r, -180, 180)]) for _ in range(3)])
+        wr(u, a + 0x134, 'i', r.choice([0, 1, 2, 3]))
+    wr(u, 0x62B420, 'I', EDICTS)
+    for k in range(4):
+        m = DMODEL + 0x188 * (k % 1); 
+    u.mem_write(DMODEL, b'\0' * 0x188); wr(u, DMODEL + 0x44, 'i', r.choice([0, 0, 3])); wr(u, DMODEL + 0x70, 'i', r.choice([0, 5]))
+    vec(u, DMODEL + 0xE0, *[rf(r, -16, 16) for _ in range(3)])
+    wr(u, 0x620110, '4I', 0, DMODEL, 0, DMODEL)
+    return [d, SCRATCH]
+CASES += [dict(orig=0x053770, new='R_DecalGetPosition', args=_getpos, orig_regs={'eax': 0, 'edi': 1}, ret='eax', out=[(SCRATCH, 12, 'bytes')], n=3000)]
