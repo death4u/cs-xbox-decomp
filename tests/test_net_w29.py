@@ -301,3 +301,87 @@ def shutdown(r, u):
 CASES += [dict(orig=0x06D710, new='NET_Shutdown', args=shutdown, out=TRACEOUT, n=100)]
 
 if _os.environ.get('W29ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W29ONLY'].split(',')]
+
+# ---------------- delta.c
+DT = SCRATCH + 0x1000; PDD = SCRATCH + 0x1100; FROM = SCRATCH + 0x3000; TO = SCRATCH + 0x3400
+TYPES = [1, 2, 4, 8, 16, 32, 64, 128]
+def rand_delta(r, u, nmax=40):
+    n = r.randrange(0, nmax + 1); off = 0
+    u.mem_write(FROM, bytes(r.randrange(256) for _ in range(0x400))); u.mem_write(TO, bytes(r.randrange(256) for _ in range(0x400)))
+    for i in range(n):
+        t = r.choice(TYPES) if r.random() < 0.97 else r.choice([0, 3, 256, 0x7FFFFFFF])
+        if r.random() < 0.4 and t not in (16, 32, 64, 128): t |= 0x80000000
+        base = t & 0x7FFFFFFF
+        size = {1: 1, 2: 2, 128: 16}.get(base, 4)
+        bitsmax = {1: 8, 2: 16, 16: 16}.get(base, 32)
+        bits = r.randrange(2, bitsmax + 1)
+        pre = r.choice([1.0, 8.0, 100.0, 0.5, 128.0, 3.0]); post = r.choice([1.0, 0.125, 0.01, 1 / 3.0])
+        u.mem_write(PDD + 0x44 * i, U(t) + b'f%02d' % i + bytes(29) + I(off) + struct.pack('<h', size) + b'\0\0' + I(bits) + F(pre, post)
+                    + struct.pack('<h', r.choice([0, 1, 1, 3])) + b'\0\0' + I(r.randrange(100), r.randrange(100)))
+        if base in (4, 32, 64):
+            a, b = r.uniform(-1000, 1000), r.uniform(-1000, 1000)
+            u.mem_write(FROM + off, F(a)); u.mem_write(TO + off, F(r.choice([a, b, b, a + 0.001])))
+        elif base == 128:
+            w = r.choice([b'hello', b'HeLLo', b'', b'world', b'hell']); x = r.choice([w, w.upper(), b'hello', b'', b'xyz'])
+            u.mem_write(FROM + off, w + b'\0'); u.mem_write(TO + off, x + b'\0')
+        elif r.random() < 0.4:
+            u.mem_write(TO + off, bytes(u.mem_read(FROM + off, size)))
+        off += size
+    u.mem_write(DT, I(0, n) + bytes(32) + I(0, PDD))
+    return n
+DOUT = [(DT, 0x30, 'bytes'), (PDD, 0x44 * 40, 'bytes'), (TO, 0x400, 'bytes')]
+def encoder(r, u):
+    if r.random() < 0.3:
+        stub(u, MY + 0x5100, 30, ['s0', 's1', 's2']); u.mem_write(DT + 0x28, I(MY + 0x5100))
+def wstubs(u):
+    stub(u, 0x03E220, 20, ['eax', 'ecx']); stub(u, 0x03E350, 21, ['eax', 'edi']); stub(u, 0x03E420, 22, ['s0', 'edi'])
+def countsend(r, u):
+    clear_trace(u); rand_delta(r, u); return [DT]
+def marksend(r, u):
+    clear_trace(u); patch_printf(u); rand_delta(r, u); encoder(r, u); return [FROM, TO, DT]
+def setbits(r, u):
+    clear_trace(u); rand_delta(r, u); u.mem_write(SCRATCH + 0x100, I(-1, -1, -1)); return [DT, SCRATCH + 0x100, SCRATCH + 0x108]
+def writemarked(r, u):
+    clear_trace(u); patch_printf(u); rand_delta(r, u); wstubs(u)
+    u.mem_write(0x5EF7D0, D(r.uniform(0, 500))); return [TO, DT]
+def checkdelta(r, u):
+    clear_trace(u); patch_printf(u); rand_delta(r, u); encoder(r, u); return [FROM, TO, DT]
+def writedelta(r, u):
+    clear_trace(u); patch_printf(u); rand_delta(r, u); encoder(r, u); wstubs(u)
+    u.mem_write(0x5EF7D0, D(r.uniform(0, 500)))
+    cb = 0
+    if r.random() < 0.5: stub(u, MY + 0x5200, 31); cb = MY + 0x5200
+    return [FROM, TO, r.choice([0, 1]), DT, cb]
+def parsedelta(r, u):
+    clear_trace(u); patch_printf(u); n = rand_delta(r, u)
+    u.mem_write(0x74A280, D(r.uniform(0, 500)))
+    u.mem_write(0x42FFF8, I(r.randrange(100), r.choice([0, SCRATCH + 0x500]), 0, r.randrange(100), r.randrange(8), 0))
+    u.mem_write(0x748404, I(r.randrange(100)))
+    bump = b'\xff\x05' + P(0x430008) + b'\xff\x05' + P(0x748404)
+    c = r.randrange(8) if r.random() < 0.8 else (n + 7) // 8
+    rets = [c] + [r.randrange(256) for _ in range(7)] + [r.choice([0, 1, 5, 200, 0x7FFF, 0x12345678, 0xFFFFFFFF, r.randrange(1 << 32)]) for _ in range(55)] + [0]
+    chain(u, 0x03E560, bump, 23, ['eax'], rets)
+    chain(u, 0x03E4D0, bump, 24, [], [r.randrange(2) for _ in range(64)])
+    return [FROM, TO, DT]
+REGS_ = ['a%d' % i for i in range(3)]
+def lookupreg(r, u):
+    clear_trace(u)
+    names = [b'entity_state_t', b'Entity_State_T', b'usercmd_t', b'event_t', b'clientdata_t', b'entity_state_player_t', b'']
+    k = r.randrange(0, 5); nodes = [SCRATCH + 0x200 + 0x20 * j for j in range(k)]
+    for j, p in enumerate(nodes):
+        u.mem_write(p, I(nodes[j + 1] if j + 1 < k else 0, SCRATCH + 0x600 + 0x40 * j, 0x1234 + j))
+        u.mem_write(SCRATCH + 0x600 + 0x40 * j, r.choice(names) + b'\0')
+    u.mem_write(0x551944, I(nodes[0] if k else 0))
+    u.mem_write(SCRATCH + 0x100, r.choice(names) + b'\0')
+    return [SCRATCH + 0x100]
+CASES += [
+    dict(orig=0x044200, new='DELTA_CountSendFields', args=countsend, orig_regs={'edx': 0}, ret='eax', out=DOUT, n=300),
+    dict(orig=0x044230, new='DELTA_MarkSendFields', args=marksend, out=DOUT + TRACEOUT + PRINTOUT, n=1000),
+    dict(orig=0x0444B0, new='DELTA_SetSendFlagBits', args=setbits, orig_regs={'ebx': 1}, out=[(SCRATCH + 0x100, 12, 'bytes')], n=500),
+    dict(orig=0x044530, new='DELTA_WriteMarkedFields', args=writemarked, out=TRACEOUT + PRINTOUT, n=1500),
+    dict(orig=0x044800, new='DELTA_CheckDelta', args=checkdelta, orig_regs={'esi': 2}, ret='eax', out=DOUT + TRACEOUT + PRINTOUT, n=500),
+    dict(orig=0x044840, new='DELTA_WriteDelta', args=writedelta, orig_regs={'esi': 3, 'eax': 4}, ret='eax', out=DOUT + TRACEOUT + PRINTOUT, n=1000),
+    dict(orig=0x0448F0, new='DELTA_ParseDelta', args=parsedelta, ret='eax', out=DOUT + TRACEOUT + PRINTOUT + [(0x42FFF8, 24, 'bytes'), (0x748404, 4, 'bytes')], n=2000),
+    dict(orig=0x046070, new='DELTA_LookupRegistration', args=lookupreg, orig_regs={'ecx': 0}, ret='eax', n=500),
+]
+if _os.environ.get('W29ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W29ONLY'].split(',')]

@@ -8,12 +8,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
+    ('MSG_WriteBits', 0x03E220, ['eax', 'ecx'], False),
+    ('MSG_WriteSBits', 0x03E350, ['eax', 'edi'], False),
+    ('MSG_WriteBitAngle', 0x03E420, ['s', 'edi'], False),
+    ('MSG_ReadOneBit', 0x03E4D0, [], False),
+    ('MSG_ReadBits', 0x03E560, ['eax'], False),
 ]
 # plain cdecl originals
 C = [
     ('malloc', 0x22D86A), ('free', 0x22C609), ('Con_Printf', 0x040790), ('Sys_Error', 0x0AC090),
     ('Cvar_SetValue', 0x0421F0), ('RandomLong', 0x07AB40), ('atoi', 0x22C9B6), ('strstr', 0x22BE70),
-    ('Q_snprintf', 0x22CB64), ('va', 0x03F300),
+    ('Q_snprintf', 0x22CB64), ('va', 0x03F300), ('tolower', 0x22CD95),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

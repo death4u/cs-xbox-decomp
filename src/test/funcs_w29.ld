@@ -9,3 +9,4 @@ w29o_atoi = 0x22C9B6;
 w29o_strstr = 0x22BE70;
 w29o_Q_snprintf = 0x22CB64;
 w29o_va = 0x03F300;
+w29o_tolower = 0x22CD95;
