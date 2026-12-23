@@ -47,7 +47,7 @@ GLOBAL(CBasePlayerWeapon, g_GLOCK18); GLOBAL(CBasePlayerWeapon, g_HEGrenade); GL
 GLOBAL(CBasePlayerWeapon, g_M4A1); GLOBAL(CBasePlayerWeapon, g_MAC10); GLOBAL(CBasePlayerWeapon, g_P228); GLOBAL(CBasePlayerWeapon, g_P90); GLOBAL(CBasePlayerWeapon, g_SCOUT);
 GLOBAL(CBasePlayerWeapon, g_TMP); GLOBAL(CBasePlayerWeapon, g_XM1014); GLOBAL(CBasePlayerWeapon, g_Galil); GLOBAL(CBasePlayerWeapon, g_Famas); GLOBAL(CBasePlayerWeapon, g_Shield);
 
-/* 18D450: ObjectCaps_AcrossTransition (return 2; folded: many ObjectCaps, item slots ...) */
+/* 18D450: CBaseEntity_Return2 (ObjectCaps_AcrossTransition, return 2; folded: many ObjectCaps, item slots ...) */
 int CBaseEntity_Return2(void *self) { return 2; }
 /* 18D460: CBaseEntity_ReturnTRUE (folded: every method that returns 1) */
 int CBaseEntity_ReturnTRUE(void *self) { return 1; }
@@ -74,7 +74,7 @@ float CWeapon_GetMaxSpeed(CBasePlayerWeapon *self) { return self->m_fMaxSpeed; }
 /* 18D510: CShield_GetMaxSpeed */
 float CShield_GetMaxSpeed(CShieldGun *self) { return self->m_fShieldSpeed; }
 
-/* 18D520: AlertMessage (of the client: print debug messages to the console) */
+/* 18D520: ClientAlertMessage (of the client: print debug messages to the console) */
 void ClientAlertMessage(int atype, const char *szFmt, ...)
 {
     __builtin_va_list argptr;

@@ -190,6 +190,9 @@ class Env:
     def stub_addr(self, addr, name, ret, conv, args, val=0, fn=None):
         """intercept an original-only address, e.g. a CRT function; args like [('s','s'),('ecx','p')]"""
         self.mc.hook(addr, self._mk(name, ret, args, conv, fn, val))
+        for n in [n for n, v in SIGS.items() if v[0] == addr]:              # decompiled since the test was written: the C one too
+            c = self.mc.sym.get(n)
+            if c is not None and c != addr: self.mc.hook(c, self._mk(name, ret, [('s', t) for l, t in args], 'c', fn, val))
     def engine(self, name, ret=None, fn=None):
         """override an engine function's result: value, list (consumed in order), or callable(args)"""
         i = [k for k, x in enumerate(ENGFUNCS) if x[0] == name][0]; n, rt, at = ENGFUNCS[i]
@@ -329,8 +332,9 @@ def same(mc, t, x, y, c):
 def side(mc, c, which, seed, cover=None):
     mc.reset(); u = mc.u; e = Env(mc, which, seed); sig = SIGS[c['new']]
     e_args = c['setup'](e) or []; at = sig[3]; ret = sig[1]
-    args = [struct.pack('<d', x) if k < len(at) and at[k][1] == 'd' else f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for k, x in enumerate(e_args)]
+    args = [struct.pack('<d', x) if (at[k][1] == 'd' if k < len(at) else isinstance(x, float)) else f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for k, x in enumerate(e_args)]
     e.log.clear()
+    if c['new'] in gen_c2.VARIADIC: at = tuple(at) + tuple(('s', 'i') for _ in args[len(at):])      # the arguments of the format string
     if len(args) != len(at): raise ValueError('%s: setup gives %d arguments, the signature has %d' % (c['new'], len(args), len(at)))
     if which == 'orig': stk = [v for v, (l, t) in zip(args, at) if l == 's']; regs = {l: v for v, (l, t) in zip(args, at) if l != 's'}; addr = sig[0]
     else: stk = args; regs = {}; addr = mc.sym[c['new']]
@@ -378,6 +382,9 @@ def field_at(e, a):
     return '%08X' % a
 def run(c, n=None, verbose=0, maxshow=3):
     mc = machine(); u = mc.u; a = c['orig']; size = fsize(a) or 16; bad = inval = 0
+    s = mc.sym.get(c['new'])
+    if s is None or s == a or s == mc.sym.get('c2o_' + c['new']):      # the weak alias of the original: a merge has lost the C (or it was never written)
+        print('  no C definition of %s in the image: the test would compare the original with itself' % c['new']); c['cov'] = 0; return 1
     cov = set(); h = u.hook_add(UC_HOOK_BLOCK, lambda u, ad, sz, ud: cov.add((ad, sz)), begin=a, end=a + size - 1); u.ctl_flush_tb()
     n = n or c['n']; rng = random.Random(c['seed'])
     try:

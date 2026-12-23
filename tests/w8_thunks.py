@@ -41,7 +41,7 @@ C = [
     ('LinkEntityTable_Init', 0x0C2710), ('Profile_LoadCurrent', 0x019820), ('XboxUI_InitLauncher', 0x0E4980),
     ('XboxUI_InitGame', 0x0E8610),
     ('SZ_GetSpace', 0x03ECE0), ('Cvar_DirectSet', 0x041F90), ('Cbuf_Execute', 0x03BB50), ('Sys_FloatTime', 0x0AC240), ('Con_Printf', 0x040790),
-    ('Sys_ConsolePrintf_ACFE0', 0x0ACFE0), ('Launcher_AD0E0', 0x0AD0E0), ('Launcher_AD130', 0x0AD130), ('Sys_FSWarning_AD420', 0x0AD420),
+    ('Sys_VID_FlipScreen', 0x0ACFE0), ('Sys_GetSurfaceCacheSize', 0x0AD0E0), ('Legacy_Sys_Printf', 0x0AD130), ('Sys_FSWarning', 0x0AD420),
     ('Sys_Init', 0x0AD190), ('Sys_InitMemory', 0x0AD310), ('Sys_InitAuthentication', 0x0AD380), ('Sys_CheckMMX', 0x0AFC00),
     ('Sys_InitFloatTime', 0x0AC360), ('Mem_DPrintf', 0x0C8690),
     ('Memory_Init', 0x0C9220), ('Host_Init_101DE0', 0x101DE0), ('Cvar_SetValue', 0x0421F0), ('Cvar_FindVar', 0x041F20),

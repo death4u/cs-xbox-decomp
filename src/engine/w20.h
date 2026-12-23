@@ -74,9 +74,9 @@ typedef struct delta_definition_list_s {
 GLOBAL(delta_definition_list_t *, g_defs);                 /* 55193C */
 void DELTA_AddDefinition(const char *name, void *pdef, int numelements); /* 0456A0 */
 GLOBAL(byte, texgammatable[256]);                          /* 5E6340 */
-GLOBAL(int, lineargammatable[1024]);                       /* 5E4340 */
-GLOBAL(int, screengammatable[1024]);                       /* 5E5340 */
-GLOBAL(int, lineartoscreen[1024]);                         /* 5E3320 */
+GLOBAL(int, lightgammatable[1024]);                       /* 5E4340 */
+GLOBAL(int, lineargammatable[1024]);                       /* 5E5340 */
+GLOBAL(int, screengammatable[1024]);                         /* 5E3320 */
 GLOBAL(int, sv_active);                                    /* 5EF7C0 */
 GLOBAL(int, svs_maxclients);                               /* 636CE8 */
 GLOBAL(int, svs_maxclientslimit);                          /* 636CEC */

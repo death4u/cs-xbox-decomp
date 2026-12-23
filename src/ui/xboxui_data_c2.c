@@ -60,7 +60,7 @@ UIImage *UIImage_Construct(UIImage *self, const char *text)
     UIColor_Set(self->color, 1, 1, 1, 1);
     sscanf(text, "%s %d %d %d %d", name, &color[0], &color[1], &color[2], &color[3]);
     UIColor_SetBytes(self->color, color);
-    self->name = UI_CopyString(name);
+    self->name = X_StrDup(name);
     self->texture = -1;
     return self;
 }
@@ -86,7 +86,7 @@ UIImageBox *UIImageBox_Construct(UIImageBox *self, const char *text)
     self->rect.right = width + self->rect.left;
     self->rect.bottom = height + self->rect.top;
     self->image = UIImage_New();
-    self->image->name = UI_CopyString(name);
+    self->image->name = X_StrDup(name);
     UIColor_SetBytes(self->image->color, color);
     return self;
 }
@@ -487,7 +487,7 @@ char *UITable_CollectValues(UITable *self, int column, byte all)
         MStr_AppendPtr(&values, " ", 1);
     }
     if (g_pszUIValues) free(g_pszUIValues);
-    g_pszUIValues = UI_CopyString(CString_Text(&values));
+    g_pszUIValues = X_StrDup(CString_Text(&values));
     if (values.reserve >= 16 && values.pointer) free(values.pointer);
     return g_pszUIValues;
 }

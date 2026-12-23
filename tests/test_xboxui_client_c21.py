@@ -73,7 +73,7 @@ def _fetch(e):
 def _hints(e):
     p = e.player(); e.wi(e.edict(p), B(e, .1)); e.engine('PEntityOfEntIndex', e.edict(p) if B(e, .85) else 0); e.wi(e.globals + 0x90, e.r.choice([0, 1, 1, 8]))
     if B(e, .1): e.wu(0x527CE8, 0)
-    e.wu(0x781344, 0, 0, e.r.choice([0, e.alloc(64), e.alloc(64)]), 64, 0); e.stub_addr(0x3ECE0, 'SZ_GetSpace', 'p', 'c', [('s', 'p'), ('s', 'i')], e.alloc(4)); e.stub('MSG_WriteString')
+    e.wu(0x781344, 0, 0, e.r.choice([0, e.alloc(64), e.alloc(64)]), 64, 0); e.stub_addr(0x3ECE0, 'SZ_GetSpace', 'p', 'c', [('s', 'p'), ('s', 'i')], e.alloc(4)); e.stub('SZ_Print')
     e.stub_addr(0x65760, 'Info_SetValueForStarKey', 'v', 'c', [('s', 'p'), ('s', 's'), ('s', 's'), ('s', 'i')]); e.stub_addr(0x3F300, 'va', 'p', 'c', [('s', 's')], lambda a: a[0])
     e.wi(0x552084, B(e, .3)); e.wi(0x552080, B(e, .3)); e.wi(0x5259E0, e.r.choice([2, 2, 1, 4])); e.b(0x552FA8, B(e, .7)); return []
 def _font(e): e.stub('CXBFont_Construct'); e.stub('CXBFont_Create'); return [e.alloc(0x100), e.cstr('Arial'), e.cstr('12')]

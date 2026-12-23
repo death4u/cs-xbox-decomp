@@ -87,3 +87,21 @@ your own test files, and do not print large outputs. Keep going until your conte
 - Entries that turn out to be tails or catch blocks go into docs/fragments_c2.tsv with the evidence, after checking they are covered.
 - Float code needs n >= 100 cases: 1A9780 passed with n=20 and failed at case 59 (a sum kept on the x87 stack was rounded). Try every float function
   once with `c2test.py -n 300 NAME` before you call it done.
+
+## Round 3 (engine, 0x090000-0x0D0000)
+- GoldSrc engine code; reference: /home/claude/tools/xash3d/engine (server, client, common; it is a rewrite: names and logic help, details differ),
+  Quake's public names, hlsdk/engine and hlsdk/common headers. The binary decides. Names: GoldSrc/Quake style (SV_SpawnServer, Netchan_Transmit,
+  MSG_WriteByte, Info_SetValueForStarKey), plain C, no classes.
+- New sources go to src/engine/<file>_c2.c with headers src/engine/<file>_c2.h. The main chat's engine modules are src/engine/*_w*.c with
+  headers model_w10.h (model_t, cache), sv_world_w1.h, sv_game_w6.h, cl_w11.h, cl_w15.h, w14.h (cvar, cmd, sizebuf, net), engine_w4.h: REUSE their
+  types and global names (`git grep -n "0xADDR" -- 'src/test/*.ld'` for every global; `git grep -nw NAME -- src`); do not edit those files. Put
+  shared structures (server_t sv, server_static_t svs, client_t, netchan_t, sizebuf_t) into one header src/engine/server_c2.h /
+  netchan_c2.h that builds on theirs; the agent whose range uses a structure most defines it, the others take it over (look at the other branches).
+- Names must not collide with the game or client DLL (same GoldSrc names exist on both sides): `python3 tools/ld_clash.py` must stay
+  silent except for atoi/atol/out. Prefix the engine's one with `eng_` or `SV_`/`CL_` if needed.
+- `python3 tools/c2test.py` with c2lib works for engine code as well: e.stub / e.stub_addr for callees, e.fn for function pointers; no player/entity
+  helpers needed. Engine functions are called directly, not through g_engfuncs.
+- xreal (int) casts: use Q_ftol from engine_w4.h semantics only if a value can exceed the int range.
+- 64-bit or double members of structures: int64_a4 / double_a4 where the original aligns to 4 (tools/layout_check.py). Always `signed char` when negative
+  values matter. ARM check for your branch: /home/claude/armcheck.sh /home/claude/csdecomp-c2-N (slow; once at the end).
+- Every rule above about tests holds: vary all inputs, >= 100 cases for float code, coverage >= 70 % (aim for 100), original bugs kept and marked "sic".

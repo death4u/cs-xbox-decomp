@@ -83,7 +83,7 @@ GLOBAL(char, gDownloadFile[256]);           /* 6CA620 */
 typedef struct w18_net_response_s {
     int error, context, type;
     netadr_t remote_address;                /* +0C */
-    double ping;                            /* +20 */
+    double_a4 ping;                           /* +20 */
     void *response;                         /* +28 */
 } w18_net_response_t;
 typedef struct w18_net_request_s {

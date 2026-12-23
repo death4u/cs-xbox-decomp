@@ -463,3 +463,90 @@ class CHalfLifeMultiplay
   0x48 int m_iAccountCT
   0x64 int m_iHostagesRescued
   0x79 unsigned char m_bMapHasRescueZone
+
+# ---- round 3: the engine's system layer (sys_dll.cpp, sys_engine.cpp, sys_getmodes.cpp, sys_mainwind.cpp)
+virtual IFileSystem 3 v RemoveAllSearchPaths
+virtual IFileSystem 27 s FindFirst s p
+virtual IFileSystem 28 s FindNext i
+virtual IFileSystem 41 i HintResourceNeed s i
+class CEngine
+  0x0 void **vtbl
+  0x4 int m_nQuitting
+  0x8 int m_nDLLState
+  0xC int m_nSubState
+  0x10 double_a4 m_fCurTime
+  0x18 double_a4 m_fFrameTime
+  0x20 double_a4 m_fOldTime
+  0x28 bool m_bTrapMode
+  0x29 bool m_bDoneTrapping
+  0x2C int m_nTrapKey
+  0x30 int m_nTrapButtons
+virtual CEngine 1 b Load i s s
+virtual CEngine 2 v Unload
+virtual CEngine 3 v SetState i
+virtual CEngine 7 i Frame
+virtual CEngine 15 i GetQuitting
+virtual CEngine 16 v SetQuitting i
+class CGame
+  0x0 void **vtbl
+  0x4 bool m_x4
+  0x8 int m_hEvent
+  0xC void *m_hWindow
+  0x10 void *m_hInstance
+  0x14 int m_x
+  0x18 int m_y
+  0x1C int m_width
+  0x20 int m_height
+  0x24 bool m_bActiveApp
+  0x25 bool m_bMultiplayer
+  0x28 int m_x28
+  0x2C void *m_pD3D
+  0x30 void *m_pd3dDevice
+  0x34 void *m_pLoadingQuad
+  0x38 int m_nBackBufferWidth
+  0x3C int m_nBackBufferHeight
+  0x40 int m_nBackBufferFormat
+  0x44 int m_nBackBufferCount
+  0x48 int m_nMultiSampleType
+  0x4C int m_nSwapEffect
+  0x50 int m_hDeviceWindow
+  0x54 int m_bWindowed
+  0x58 int m_bEnableAutoDepthStencil
+  0x5C int m_nAutoDepthStencilFormat
+  0x60 int m_nPresentFlags
+  0x64 int m_nRefreshRate
+  0x68 int m_nPresentationInterval
+  0x6C void *m_pBufferSurfaces[3]
+  0x78 void *m_pDepthStencilSurface
+virtual CGame 1 b Init p
+virtual CGame 2 b Shutdown
+virtual CGame 3 b CreateGameWindow
+virtual CGame 5 p GetMainWindow
+virtual CGame 7 v SetWindowXY i i
+virtual CGame 8 v SetWindowSize i i
+virtual CGame 9 v GetWindowRect p p p p
+typedef struct { int width, height, bpp; } vmode_t
+class CVideoMode
+  0x0 void **vtbl
+  0x4 vmode_t m_rgModeList[32]
+  0x184 vmode_t m_safeMode
+  0x190 int m_nNumModes
+  0x194 int m_nGameMode
+  0x198 bool m_bInitialized
+  0x22C bool m_bWindowed
+virtual CVideoMode 0 s GetName
+virtual CVideoMode 1 b Init p
+virtual CVideoMode 2 v Shutdown
+virtual CVideoMode 3 p AddMode
+virtual CVideoMode 4 p GetCurrentMode
+virtual CVideoMode 5 p GetMode i
+virtual CVideoMode 6 i GetModeCount
+virtual CVideoMode 7 b IsWindowedMode
+virtual CVideoMode 8 b GetInitialized
+virtual CVideoMode 9 v SetInitialized b
+virtual CVideoMode 10 v UpdateWindowPosition
+virtual CVideoMode 14 p ScalarDeletingDestructor i
+virtual CVideoMode 16 v ReleaseFullScreen
+class CDedicatedServerAPI
+  0x0 void **vtbl
+  0x4 char m_OrigCmd[1024]

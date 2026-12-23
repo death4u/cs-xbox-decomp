@@ -31,6 +31,7 @@ studiomeshvertex_t *StudioVertexVector_UninitializedCopyConst(const studiomeshve
 
 /* --- packed brush vertices */
 /* 19A9F0: BrushVertexVector_InsertN */
+/* 0C25A0: BrushVertexVector_Fill */
 /* 19C970: BrushVertexVector_CopyBackward */
 /* 19D7C0: BrushVertexVector_UninitializedCopy */
 #define T brushvertex_t

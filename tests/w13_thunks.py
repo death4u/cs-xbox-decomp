@@ -18,7 +18,7 @@ T = [
     ('GameSession_ReadCvars', 0x0F07D0, ['s'], True), ('GameSession_F0640', 0x0F0640, ['s'], True),
     ('GameSession_F04C0', 0x0F04C0, ['s'], True), ('ClientUI_Command', 0x0CA6F0, ['edx'], False),
     ('UI_FindDialog', 0x0D71E0, ['edi'], False), ('Cache_NeedsCopy', 0x0C6670, ['s'], True),
-    ('Cache_StartCopy', 0x0C6490, ['esi'], False), ('Movie_Play', 0x0C6F70, ['eax', 's', 's'], False),
+    ('Cache_StartCopy', 0x0C6490, ['esi'], False), ('Movie_PlayFromMemory', 0x0C6F70, ['eax', 's', 's'], False),
     ('MStr_ConcatCS', 0x0AEBD0, ['esi', 'ecx', 's'], False), ('MStr_Destroy', 0x012BC0, ['ecx'], False),
     ('SoundMgr_LoadBank', 0x105CA0, ['s', 's', 's'], True), ('SoundMgr_LoadStreamBank', 0x1055D0, ['s', 's', 's'], True),
     ('CGame_Init', 0x0AFAF0, ['ecx', 's'], True), ('GameSession_Frame', 0x0E9C00, ['ecx'], False),
@@ -46,7 +46,7 @@ C = [
     ('SV_Frame', 0x0A1D20), ('Host_A1CC0', 0x0A1CC0), ('ClientDLL_Frame', 0x01CBD0),
     ('CL_ReadPackets', 0x028A40), ('CL_PredictMove', 0x032EB0), ('CL_CheckPredictionError', 0x0323B0),
     ('Voice_Idle', 0x101FD0), ('CL_264E0', 0x0264E0), ('CL_CheckForResend', 0x0298F0), ('CL_297D0', 0x0297D0),
-    ('CL_2E230', 0x02E230), ('CL_UpdateFade', 0x0269E0), ('CL_B70D0', 0x0B70D0), ('Host_5D280', 0x05D280),
+    ('CL_2E230', 0x02E230), ('CL_UpdateFade', 0x0269E0), ('Auth_ClientFrame', 0x0B70D0), ('Host_5D280', 0x05D280),
     ('S_Update_33B10', 0x033B10), ('SCR_UpdateScreen', 0x055E10), ('CL_DecayLights_2A7F0', 0x02A7F0),
     ('Host_5D1E0', 0x05D1E0), ('CL_30700', 0x030700), ('Host_UpdateStats', 0x05E410), ('Host_Quit_f', 0x05E740),
     # the launcher UI's commands, and Cmd_AddCommand (w8's C, stubbed in the tests)

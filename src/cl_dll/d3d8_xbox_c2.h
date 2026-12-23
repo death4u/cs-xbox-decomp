@@ -18,7 +18,8 @@ typedef struct {
     DWORD m_Flags;                           /* 08 */
     DWORD _xC[8];
     DWORD m_CpuTime;                         /* 2C: fence number of the commands written last */
-    byte _x30[0xC30];
+    DWORD *m_pGpuTime;                       /* 30: the fence the GPU has passed */
+    byte _x34[0xC2C];
     D3DMATRIX m_Transform[D3DTS_COUNT];      /* C60 */
 } D3DDevice;
 _Static_assert(__builtin_offsetof(D3DDevice, m_CpuTime) == 0x2C && __builtin_offsetof(D3DDevice, m_Transform) == 0xC60, "D3DDevice");

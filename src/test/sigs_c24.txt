@@ -580,7 +580,7 @@
 19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
 # --- round 2: particleman.cpp (src/cl_dll/particleman_c2.c)
-0AC090 Sys_Error v c s:s:format
+0AC090 Sys_Error v c s:s:format ...
 240220 D3DXVec3Transform p r s:o:out s:v:v s:p:m
 2402AB D3DXVec4Transform p r s:o:out s:v:v s:p:m
 1BA870 VectorNormalize f c ecx:p:v
@@ -663,7 +663,6 @@
 1DC0C0 Materials_LoadMap v c
 1DBDB0 Mat_Reload_f v c
 # --- environment.cpp (src/cl_dll/environment_c2.c)
-1BA790 VectorAngles v c ecx:v:forward edx:o:angles
 1CC8B0 CBaseParticle_Think v r ecx:p:self s:f:time
 1CC8D0 CBaseParticle_Draw v c ecx:p:self
 1CC8E0 CBaseParticle_Animate v r ecx:p:self s:f:time
@@ -1035,3 +1034,294 @@
 1BBB10 EV_EjectBrass v c ecx:i:idx s:v:origin s:v:velocity s:f:rotation s:i:turn ebx:i:model edi:i:soundtype
 1BBBF0 EV_GetDefaultShellInfo v c s:p:args s:v:origin esi:p:velocity s:o:ShellVelocity s:o:ShellOrigin ebx:v:forward s:v:right edi:v:up s:f:forwardScale s:f:upScale s:f:rightScale s:b:bReverseDirection
 1F35F0 EV_ExplodeSmokeGrenade v c esi:p:args
+# round 3: xbox_memory_c2.c
+0C8650 X_GetListName s c eax:p:list
+0C8690 Mem_DPrintf v c ecx:i:level s:s:format
+0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
+0C8760 X_RemoveBlockFromList v c esi:p:block edi:p:list
+0C8820 X_ValidateBlock v c esi:p:block edi:p:list
+0C88C0 X_GetListItemCount i c esi:p:list
+0C8910 X_GetListByteSize i c edi:p:list
+0C8960 X_PrintListStats v c eax:p:list
+0C89E0 Cache_MakeRoom v c s:i:size
+0C8AA0 Cache_Flush v c
+0C8B10 X_FreeListToMark v c eax:p:list ecx:i:mark
+0C8C40 X_MemPrintStats_f v c
+0C8CA0 X_CacheByteSize_f v c
+0C8D40 X_CacheItemCount_f v c
+0C8DC0 X_ExpensiveChecks_f v c
+0C8E60 Z_Free v c s:p:data
+0C8F30 Hunk_HighAlloc p c eax:i:size
+0C8FA0 Hunk_TempAlloc p c s:i:size
+0C8FF0 Cache_Flush_f v c
+0C9130 Cache_Alloc p c ebx:p:user eax:i:size
+0C9170 Mem_ZeroMalloc p c eax:i:size
+0C91A0 Mem_Calloc p c s:i:count s:i:size
+# xbox_util_c2.c
+2630C8 select_xb i r s:i:unused s:p:readable s:p:writable s:p:failed s:p:timeout
+200E3D QueryPerformanceFrequency i r s:o:frequency
+200E2C QueryPerformanceCounter i r s:o:count
+0C80C0 Socket_Select i r eax:p:readable s:p:s s:p:writable s:p:failed
+0C8230 CStopwatch_Construct v c esi:p:self
+0C8260 CStopwatch_Start v c esi:p:self
+0C8290 CStopwatch_Stop v c esi:p:self
+0C82E0 CStopwatch_GetSeconds f c esi:p:self
+0C8330 Controller_ShowUnplugged v c eax:b:anyController s:b:unplugged
+0C84D0 Controller_Update v c
+0BDA30 XBInput_GetInput v r s:p:input
+03B970 Cbuf_AddText v c edi:s:text
+0BF010 GetLaunchData p c
+0E6260 UI_BackIfNotPaused v c
+0D7220 UI_FindOpenDialog p c edi:s:name
+014ED0 Xbox_IsTraining i c
+# cache_copy_c2.c
+0C5E70 CacheCopy_CheckDone v c
+200C04 GetExitCodeThread i r s:p:thread s:o:code
+0C5EC0 CreatePath v c s:s:path
+0C5F40 CacheCopy_Fatal v c s:p:context s:s:path
+0C5F60 CacheCopy_ExtractArchive b c s:s:archiveName
+0C6310 CacheCopy_Thread i r s:p:parameter
+0C6490 CacheCopy_Start b c esi:p:self
+0C64F0 CacheCopy_IsFolderOutdated b r ecx:p:self s:s:from s:s:to
+0C6670 CacheCopy_IsNeeded b r s:p:self
+1FCB50 SXWad_New p c esi:p:self
+1FBC00 SXWad_Open v c ebx:p:self edx:s:path
+0AEBD0 MStr_ConcatCS p c esi:p:result ecx:s:a s:p:b
+0AF920 MStr_ConcatSC p c esi:p:result s:p:a edi:s:b
+1FF0B2 SetFilePointerEx i r s:p:file s:i:distanceLow s:i:distanceHigh s:p:position s:i:method
+1FF1E0 SetFileTime i r s:p:file s:p:created s:p:accessed s:p:written
+20056F CompareFileTime i r s:p:a s:p:b
+201A4E CreateDirectoryA i r s:s:path s:p:security
+200BF2 ExitThread v r s:i:code
+2012E4 XQueryDriveD v c
+0BD770 CopyDirectory b c s:s:from s:s:to s:i:subdirectories s:i:overwrite
+# movie_c2.c
+0C6BC0 Movie_Cleanup i c
+0C6CB0 Movie_GetNextPacket i r s:p:self s:p:packet s:p:size
+0C6D20 Movie_ReleasePacket i r s:p:self s:i:unused1 s:i:unused2 s:i:nextSize
+0C6D40 Movie_GetFrame p c
+0C6E40 Movie_LoadFile i c eax:s:name s:p:data s:p:size
+0C6F70 Movie_PlayFromMemory v c eax:s:name s:b:skippable s:p:idle
+0C7310 Movie_Thread i r s:p:decoder
+0C7330 Movie_Play b c eax:s:name s:b:stopOnButton s:b:choosePad
+28F86D XMVDecoder_CreateDecoderForFile i r s:i:flags s:s:name s:o:decoder
+28FA9A XMVDecoder_CreateDecoderForPackets i r s:i:flags s:p:header s:p:context s:p:getNext s:p:release s:o:decoder
+28FDB1 XMVDecoder_CloseDecoder v r s:p:self
+28FE95 XMVDecoder_GetVideoDescriptor v r s:p:self s:o:result
+28FEB1 XMVDecoder_GetAudioDescriptor v r s:p:self s:i:stream s:o:result
+28FF49 XMVDecoder_EnableAudioStream i r s:p:self s:i:stream s:i:flags s:p:mixBins s:p:directSoundStream
+29014E XMVDecoder_Play i r s:p:self s:i:flags s:p:rect
+290303 XMVDecoder_TerminatePlayback v r s:p:self
+29030E XMVDecoder_GetNextFrame i r s:p:self s:p:surface s:o:result s:p:time
+30A8D0 D3DDevice_EnableOverlay v r s:i:enable
+30A760 D3DDevice_UpdateOverlay v r s:p:surface s:o:source s:o:destination s:i:enableColorKey s:i:colorKey
+200AF2 WaitForSingleObject_xb i r s:p:handle s:i:milliseconds
+201EE0 XPhysicalAlloc p r s:i:size s:i:address s:i:alignment s:i:protect
+201F50 XPhysicalFree v r s:p:memory
+082E30 GLimp_LogNewFrame v c
+# xbox_sound_c2.c
+0C59A0 S_SetListener v c ecx:v:up edx:v:origin eax:v:front
+0C5A00 S_Play2D v c s:s:name s:i:isMusic
+0C5B30 S_Play3D v c s:s:name s:v:origin s:f:volume
+0C5D50 S_StopByName v c s:s:name
+2FAF01 XACTSoundBank_GetSoundCueIndexFromFriendlyName i r esi:p:bank s:s:name s:o:index
+1040F0 SoundSystem_StartRinging v c edi:p:self
+106F20 SoundSystem_PlayCue i r ecx:i:index edx:p:self s:p:bank s:i:flags s:b:isMusic
+107040 SoundSystem_PlayCue3D i r ecx:v:origin s:p:self s:i:index s:p:bank s:f:volume s:o:result
+107510 SoundSystem_StopCue i r ecx:p:self s:i:index s:p:bank
+# resource_c2.c, resource_containers_c2.c, export_table_c2.c
+0C2A80 ExportTable_EraseSubtree v r ecx:p:self s:p:node
+0C29E0 ExportTable_EraseRange p r esi:p:self s:p:result s:p:first s:p:last
+0C2650 ExportTable_Destruct v c eax:p:self
+0C55A0 UnusedMap_EraseSubtree v r ecx:p:self s:p:node
+0C57A0 UnusedMap_EraseRange p r esi:p:self s:p:result s:p:first s:p:last
+0C4BA0 UnusedMap_Destruct v c eax:p:self
+0C5960 NameMap_EraseSubtree v r ecx:p:self s:p:node
+0C5880 NameMap_EraseRange p r esi:p:self s:p:result s:p:first s:p:last
+0C2A60 NameMap_Min p c eax:p:node
+0C5780 NameMap_Max p c eax:p:node
+0C5900 NameMap_Increment v c edx:p:it
+0C5820 NameMap_RotateRight v r s:p:self ecx:p:node
+0C52E0 NameMap_Erase p r s:p:self s:p:result s:p:node
+0C55E0 NameMap_InsertAt p r edi:p:self s:p:result s:b:addLeft s:p:where s:p:value
+0BD040 GpuMemMap_BuyHead p c
+0B1BB0 GpuMemMap_Insert p r eax:p:self s:p:result ebx:p:value
+0C7970 ResourceTags_Sort v c s:p:first s:p:last s:i:ideal
+0C7A60 ResourceTags_Partition p c s:p:result s:p:first s:p:last
+0C7CA0 ResourceTags_SortHeap v c edi:p:first eax:p:last
+0C7CF0 ResourceTags_InsertionSort v c s:p:first s:p:last
+0C7D90 ResourceTags_Median v c eax:p:first s:p:mid s:p:last
+0C7E40 ResourceTags_MakeHeap v c s:p:first eax:p:last
+0C7E90 ResourceTags_Median3 v c edi:p:first esi:p:mid ebx:p:last
+0C7F10 ResourceTags_AdjustHeap v c ecx:p:first eax:i:hole s:i:bottom s:i:v0 s:i:v1
+0C7F90 ResourceTags_PushHeap v c ebx:p:first eax:i:hole s:i:top s:i:v0 s:i:v1
+0C7FF0 ResourceTags_Rotate v c s:p:first eax:p:mid ebx:p:last
+0C7920 ResourceTags_LowerBound p c ecx:p:first eax:p:last s:p:name
+0C7510 CXBPackedResource_GetData p r esi:p:self s:s:name
+0C7580 CXBPackedResource_Create i r s:p:self eax:i:bufferSize s:s:name s:p:buffer s:i:tagCount s:p:tags
+0C78A0 CXBPackedResource_Destroy v c esi:p:self
+072490 GL_AttachXboxTexture v c eax:p:resource s:p:tag
+072560 GL_DetachXboxTexture v c s:s:name
+0B1390 X_GpuMemAlloc v c s:p:memory s:p:file edx:i:line ecx:i:category ebx:i:size
+0B14B0 X_GpuMemFree v c s:p:memory s:i:size ecx:i:category
+0C4AC0 ExportPrecacheList_Construct p r s:p:self
+0C51B0 ExportPrecacheList_Destruct v r s:p:self
+0C4C20 ExportPrecacheList_Find p r edi:p:self s:s:name
+0C4D30 ExportPrecacheList_Free v r s:p:self s:p:resource
+0C4E30 ExportPrecacheList_Unload v c edi:p:self ebx:s:fileName
+0C4E80 ExportPrecacheList_Load p r s:p:self s:s:fileName s:p:buffer s:i:bufferSize
+0C4FD0 ExportPrecacheList_AddModel v r edx:p:self s:s:name
+0C50C0 ExportPrecacheList_Add v r edx:p:self s:s:name
+0C25D0 ExportTable_Get p c
+0C2690 GetDispatch p c s:s:name
+0C2980 ExportTable_Insert p r eax:p:self ebx:p:value s:p:result
+22C31D atexit i c s:o:function
+# xboxui_frame_c2.c
+0C9A90 UI_Floor f c s:f:x
+0C9B80 UI_UpdateClock v c
+0725E0 GL_LoadXboxTexture i c s:s:name s:i:a s:i:textureType s:i:texnum s:i:xprnum
+0C9E00 UIDelayedCommand_Construct p c ebx:p:self eax:s:command
+0CD760 UI_RunDelayedCommand v c
+0CA150 UI_LeaveMenus v c
+0CA3D0 UI_CheckTutorial v c
+0CA550 UI_PopScreen p c
+0CA5E0 UI_PopScreen_ p c
+0CA5F0 UI_ScaleToScreen v c eax:p:result ecx:p:point
+0CAB40 UI_OpenTeamMenu v c
+0CABB0 UI_CommandOfPiece v c
+0CAC40 UI_CommandOfNoPiece v c
+0CAC90 UI_HighlightPiece v c
+0CAF60 UI_BuyPrimaryAmmo v c
+0CAFA0 UI_BuySecondaryAmmo v c
+0CAFE0 UI_GetButtonLetter b c eax:i:button
+0CB0C0 UI_PassCodeEntered v c
+0CB130 UI_AddPassCodeButton v c ecx:i:button
+0CC350 UI_CanBuyAmmo b c esi:i:slot
+0CC440 UIPiece_IsGreyedOut b c esi:p:piece
+0CFB20 UIDialog_ResetProfileList v c edi:p:self
+107760 SoundSystem_Pause v r edi:p:self s:i:categories
+107860 SoundSystem_Resume v r ebx:p:self s:i:categories
+# xboxui_drawscreen_c2.c
+0CB840 UI_GetPieRect v c s:p:left s:p:top s:p:right s:p:bottom
+0CB910 UI_DrawPieSlice v c edi:p:size esi:p:center s:i:index s:b:picked
+0CC0A0 UIDialog_DrawPie v c s:p:self
+0CC4D0 UIDialog_DrawPiece v c ecx:p:self eax:i:index s:b:picked
+0CC580 UIDialog_DrawPieces v c edi:p:self
+0CC5D0 UIText_Draw v c eax:p:self
+0CC690 UIDialog_DrawHighlightTexts v c ecx:p:self eax:i:piece
+0CC700 UIDialog_DrawAimRate v c eax:p:self
+0CC790 UIDialog_DrawBackgroundImage v c ecx:p:self eax:i:index
+0CC7E0 UIDialog_DrawBackgroundImageGrey v c ecx:p:self eax:i:index
+0CC850 UIDialog_DrawBackgroundImages v c s:p:self
+0CC980 UIDialog_DrawBackgroundTexts v c ebx:p:self
+0CC9F0 UIDialog_Draw v c eax:p:self
+0CCA80 UITable_DrawCell v c esi:p:self ecx:p:cell s:p:row s:v:rect s:b:selected
+0CCD20 UITable_DrawRow v c s:p:dialog s:p:self s:p:row s:f:x s:f:y s:b:selected
+0CD030 UITable_Draw v c s:p:dialog s:p:self s:b:active
+0CD230 UIDialog_DrawTables v c edi:p:self
+0CD370 UI_DrawActiveScreen v c
+0CD470 UI_MoveStick v c
+0CD680 UI_CheckSelect v c
+0CD7D0 UI_RunFrame v c
+0CE030 UIDialog_DrawStatusBox v c s:p:self
+0CFB90 UIDialog_DrawProfileList v c s:p:self
+# xboxui_reader_c2.c, xboxui_profiles_c2.c
+0CDE70 UIStatusBox_Construct p c eax:p:self
+0CE150 UIProfileList_Construct p c edi:p:self
+0CE270 UIProfileList_FindUsable v c eax:p:self
+0CE370 UIProfileList_ReadNames v c eax:p:self ebx:p:dialog
+0CE400 WString_FromWide p c esi:p:self s:p:text
+0CE4C0 WStringList_Construct p r s:p:self ecx:p:title
+0CE520 WStringList_Format p r s:p:self s:p:result
+0CE6A0 UI_GetOnOffText p c s:b:choice
+0CE7A0 UI_GetAutoText p c s:b:choice
+0CE930 UI_GetLevelText p c s:b:choice
+0CEAE0 UI_GetDigitText p c s:b:digit
+0CEDB0 UI_GetVolumeText p c ebx:b:volume
+0CEE90 UI_GetOrderText p c s:b:choice
+0CEF90 UI_GetSoundtrackText p c ecx:p:result s:b:track
+0CF0A0 UI_GetAppearText p c s:b:choice
+0CF1A0 UI_GetHandsText p c s:b:choice
+0CF310 UIProfileList_ShowSelected v r edi:p:self s:p:dialog
+0CF7C0 WStringList_Destruct v c esi:p:self
+0CF820 UIProfileList_Select v r eax:p:self s:p:dialog s:p:name
+22D313 swprintf_xb i c s:o:to s:p:format ...
+0C8EE0 Hunk_Alloc p c eax:i:size
+0C8E90 Z_Malloc p c eax:i:size
+0C33E0 Texture_NameInModelFolder v c eax:p:path
+0C3460 Texture_NameWithoutSuffix v c edi:p:path
+0C34F0 Texture_ExportSprite v r s:p:pixels s:i:width s:i:height
+0C35A0 Texture_ExportSkin v r s:p:pixels s:i:width s:i:height
+0C3650 Texture_ExportLightmap v r s:p:pixels s:i:width s:i:height
+0C3700 Texture_WriteBitmap v c s:s:path s:p:pixels s:i:width s:i:height
+0C2AC0 LoadScreen_Draw v c
+0C2BC0 LoadScreen_DrawBar v c s:i:x s:i:param
+0C2860 PlayerModels_FindMap p c ecx:p:data s:s:mapname
+0C37E0 PlayerModels_Load v c
+0C3B10 R_CacheDecals v c
+0C3D00 LoadScreen_LoadPicture v c ebx:s:mapname edi:i:number
+0C3DF0 LoadScreen_Hide v c
+0C4110 XPR_UnloadByName v c s:s:name
+0C4170 XPR_UnloadCharacters v c s:s:mapname
+01CDD0 COM_ParseFile p c s:p:data s:o:token
+043310 Draw_DecalIndexFromName i c s:s:name
+043110 Draw_DecalIndex i c s:i:decal
+043640 Draw_CacheWadPreload v c ecx:i:count s:p:wad s:p:list
+0136A0 DetailTexture_CreateDefault v c
+013C60 DetailTexture_LoadMap v c s:s:mapname
+0152D0 Water_Init v c
+070550 xglColor4f v r s:f:r s:f:g s:f:b s:f:a
+071890 xglTexCoord2f v r s:f:s s:f:t
+071D40 xglVertex2f v r s:f:x s:f:y
+012AE0 D3DState_Push v c
+012B20 D3DState_Pop v c
+3060E0 D3DDevice_SetTransform v c eax:i:state edx:p:matrix
+014CF0 MStr_Concat p c esi:p:result s:p:a s:p:b
+014E20 MStr_Compare i r ecx:p:self s:i:position s:i:count s:s:text s:i:length
+0C7500 CXBPackedResource_Destruct v c esi:p:self
+0C8C70 X_AllocLocations_f v c
+0C92F0 AllocPlaces_New v c
+0C9340 AllocPlaces_Print v c
+0C9410 AllocPlaces_Destruct v c eax:p:self
+0C9450 AllocPlaces_Construct p c esi:p:self
+0C9480 AllocPlaces_Insert p r eax:p:self s:o:result ebx:p:value
+0C9540 AllocPlaces_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C96E0 AllocPlaces_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0C9760 AllocPlaces_Erase p r s:p:self s:o:result s:p:node
+0C9A50 AllocPlaces_EraseSubtree v r ecx:p:self s:p:node
+013660 MapSI_Destruct v c eax:p:self
+0C06D0 PostEffect_SaveStates i r s:p:self
+0C0870 PostEffect_RestoreStates i c eax:p:self
+0C0D00 PostEffect_AddToPicture i r eax:p:self s:i:blend
+0C10F0 PostEffect_Blur i r s:p:self s:p:target s:p:source s:i:count s:p:samples s:i:shrinkX s:i:shrinkY s:p:to s:p:from
+0C1A90 PostEffect_Shrink i r s:p:self s:p:target s:p:source s:i:shrinkX s:i:shrinkY s:p:to s:p:from
+0C1FA0 PostEffect_MakeBloom i r s:p:self
+0C2160 PostEffect_Draw v c
+0C21D0 PostEffect_Begin v c
+0C2210 PostEffect_End v c
+0C2230 IntVector_PushBack v c esi:p:self edx:p:value
+0C2290 StageValuesVector_Resize v r edi:p:self ecx:i:count s:i:v0 s:i:v1 s:i:v2 s:i:v3
+0C2300 IntVector_InsertN v r ecx:p:self s:p:pos s:i:count s:p:value
+0C2550 IntVector_CopyBackward p c edx:p:first ecx:p:last eax:p:destEnd
+0C2570 StageValuesVector_Copy p c ecx:p:first edx:p:last eax:p:to
+0C25A0 BrushVertexVector_Fill v c eax:p:first ecx:p:last edx:p:value
+303980 D3DDevice_SetRenderState_FogColor v r s:i:value
+3041E0 D3DDevice_SetRenderState_BackFillMode v r s:i:value
+303C30 D3DDevice_SetRenderState_StencilFail v r s:i:value
+303A60 D3DDevice_SetRenderState_FrontFace v r s:i:value
+3040F0 D3DDevice_SetRenderState_MultiSampleMask v r s:i:value
+304050 D3DDevice_SetRenderState_MultiSampleMode0 v r s:i:value
+304110 D3DDevice_SetRenderState_SampleAlpha v r s:i:value
+303E60 D3DDevice_SetRenderState_OcclusionCullEnable v r s:i:value
+303ED0 D3DDevice_SetRenderState_StencilCullEnable v r s:i:value
+303F40 D3DDevice_SetRenderState_RopZCmpAlwaysRead v r s:i:value
+303F60 D3DDevice_SetRenderState_RopZRead v r s:i:value
+303F80 D3DDevice_SetRenderState_DoNotCullUncompressed v r s:i:value
+304420 D3DDevice_SetTextureState_BumpEnv v r eax:i:stage s:i:state s:i:value
+3067B0 D3DDevice_SetScissors v r s:i:count s:i:exclusive s:p:rects
+2D22A2 XG_EncodeFormat i r eax:b:isCube ecx:i:height s:i:width s:i:depth s:i:levels s:i:format s:i:pitch s:i:isVolume s:o:formatWord s:o:sizeWord
+2D0C41 XGIsSwizzledFormat i r s:i:format
+0BF7B0 FloatColor_ToDword i c esi:p:color
+0BF8F0 FloatColor_ToDwordRounded i c ecx:p:color
+0BDFC0 DynamicGamma_Frame v r s:p:self
+0BEE10 DynamicGamma_BindTable v c esi:p:self

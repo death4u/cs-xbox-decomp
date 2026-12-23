@@ -343,15 +343,15 @@ int RunEngine(const char *basedir, const char *instance, const char *cmdline, co
                 g_bCacheReady552D68 = 0;
                 Cache_StartCopy(&g_bCacheReady552D68);
             }
-            Movie_Play("d:\\Media\\Videos\\MGS_Logo.xmv", 1, idle);
-            Movie_Play("d:\\Media\\Videos\\Valve_Logo.xmv", 1, idle);
+            Movie_PlayFromMemory("d:\\Media\\Videos\\MGS_Logo.xmv", 1, idle);
+            Movie_PlayFromMemory("d:\\Media\\Videos\\Valve_Logo.xmv", 1, idle);
             if (idle && !g_bCacheReady552D68) {
                 do {
                     Movie_Idle();
                     if (g_bRebootToDash5522E8) { Xbox_Reboot(); return ret; }
                 } while (!g_bCacheReady552D68);
             } else if (g_bRebootToDash5522E8) { Xbox_Reboot(); return ret; }
-            if (XGetGameRegion() == 1) Movie_Play("d:\\Media\\Videos\\ESRB.xmv", 1, 0);
+            if (XGetGameRegion() == 1) Movie_PlayFromMemory("d:\\Media\\Videos\\ESRB.xmv", 1, 0);
             SoundMgr_LoadBank(g_SoundManager, "HDWeapons", 0);
             SoundMgr_LoadBank(g_SoundManager, "HDCounterStrike", 0);
             SoundMgr_LoadStreamBank(g_SoundManager, "HDStreaming", 0);
@@ -541,7 +541,7 @@ void Host_RunFrame(float time)
     Sys_FloatTime();
     CL_UpdateFade();
     Sys_FloatTime();
-    CL_B70D0();
+    Auth_ClientFrame();
     Sys_FloatTime();
     Host_5D280();
     Sys_FloatTime();

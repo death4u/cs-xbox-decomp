@@ -71,14 +71,14 @@ void BuildGammaTable(float gamma)
         else x = (x - g3) / (1.0 - (xreal)g3) * 0.875 + 0.125;
         f = x;
         inf = Q_ftol(pow_x87(f, g) * 1023.0);
-        lineargammatable[i] = inf < 0 ? 0 : inf > 1023 ? 1023 : inf;
+        lightgammatable[i] = inf < 0 ? 0 : inf > 1023 ? 1023 : inf;
     }
     ginv = 1.0 / v_gamma.value;
     for (i = 0; i < 1024; i++) {
         xreal x = i * inv1023;
         double d = x;
-        screengammatable[i] = Q_ftol(pow_x87(x, v_gamma.value) * 1023.0);
-        lineartoscreen[i] = Q_ftol(pow_x87(d, ginv) * 1023.0);
+        lineargammatable[i] = Q_ftol(pow_x87(x, v_gamma.value) * 1023.0);
+        screengammatable[i] = Q_ftol(pow_x87(d, ginv) * 1023.0);
     }
 }
 

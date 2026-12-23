@@ -42,8 +42,8 @@
 #define Cache_NeedsCopy w13o_Cache_NeedsCopy
 #undef Cache_StartCopy
 #define Cache_StartCopy w13o_Cache_StartCopy
-#undef Movie_Play
-#define Movie_Play w13o_Movie_Play
+#undef Movie_PlayFromMemory
+#define Movie_PlayFromMemory w13o_Movie_PlayFromMemory
 #undef MStr_ConcatCS
 #define MStr_ConcatCS w13o_MStr_ConcatCS
 #undef MStr_Destroy
@@ -99,7 +99,7 @@
 #undef GameSession_F2CF0
 #define GameSession_F2CF0 w13o_GameSession_F2CF0
 #undef UI_CloseAll
-#define UI_CloseAll w13o_ClientUI_Init
+#define UI_CloseAll w13o_UI_CloseAll
 #undef Movie_Idle
 #define Movie_Idle w13o_Movie_Idle
 #undef RunEngine_CacheIdle
@@ -158,8 +158,8 @@
 #define CL_2E230 w13o_CL_2E230
 #undef CL_UpdateFade
 #define CL_UpdateFade w13o_CL_UpdateFade
-#undef CL_B70D0
-#define CL_B70D0 w13o_CL_B70D0
+#undef Auth_ClientFrame
+#define Auth_ClientFrame w13o_Auth_ClientFrame
 #undef Host_5D280
 #define Host_5D280 w13o_Host_5D280
 #undef S_Update_33B10

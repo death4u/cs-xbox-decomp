@@ -78,7 +78,7 @@ typedef struct { int _x0; int walkButtons; int _x8[2]; int axis[4]; } joystick_c
 GLOBAL(joystick_config_t *, g_pJoystickConfig);
 void UI_ButtonsDown(unsigned buttons); void UI_ButtonsUp(unsigned buttons); void UI_SetLeftStick(float x, float y);
 float JoystickConfig_GetForward(joystick_config_t *self, const gamepad_t *pad); float JoystickConfig_GetLook(joystick_config_t *self, const gamepad_t *pad); float JoystickConfig_GetSide(joystick_config_t *self, const gamepad_t *pad); float JoystickConfig_GetTurn(joystick_config_t *self, const gamepad_t *pad);
-void CStopwatch_Construct(stopwatch_t *self); void CStopwatch_Start(stopwatch_t *self); float CStopwatch_GetSeconds(stopwatch_t *self);
+void CStopwatch_Construct(stopwatch_t *self); void CStopwatch_Start(stopwatch_t *self); xreal CStopwatch_GetSeconds(stopwatch_t *self);
 
 /* 19DE80: IN_SetSensitivityLevel (the five steps of the option menu) */
 void IN_SetSensitivityLevel(int level)

@@ -26,10 +26,10 @@ GLOBAL(char, g_szNextMap[]); GLOBAL(char, g_szNextTeam[]);          /* 526EC0, 5
 GLOBAL(int, g_LaunchSetting0); GLOBAL(int, g_LaunchSetting1);
 void CStopwatch_Construct(UIStopwatch *self);
 void CStopwatch_Start(UIStopwatch *self);
-float CStopwatch_GetSeconds(UIStopwatch *self);
+xreal CStopwatch_GetSeconds(UIStopwatch *self);
 void ScorePanel_Update(void *panel);
 float GetRoundTimeLeft(void);
-void UI_PopScreen(void);
+UIDialog *UI_PopScreen(void);
 WString *WString_AppendText(WString *self, const wchar16 *text, unsigned length);
 int swprintf(wchar16 *, const wchar16 *, ...);
 void GameSession_SendHostQuit(void *session, byte quit);
