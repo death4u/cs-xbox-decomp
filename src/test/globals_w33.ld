@@ -27,3 +27,7 @@ w33o_CL_SetSolidPlayers = 0x026000;
 g_pmstates_pushed = 0x5518DC;
 g_saved_numphysent = 0x3AEEF4;
 g_saved_nummoveent = 0x3AEEF8;
+cl_predicted_origins = 0x74A168;
+cl_prediction_error = 0x74A228;
+g_prederror_pos = 0x5518D8;
+cl_predsmoothtime = 0x5518D0;

@@ -32,3 +32,17 @@ CASES = [
     dict(orig=0x0335D0, new='CL_IsSpectateOnly', args=_fresh(specon), out=TRACEOUT, ret='eax', n=50),
     dict(orig=0x0335F0, new='CL_IsDevOverviewMode', args=_fresh(devov), ret='eax', n=100),
 ]
+def prederr(r, u):
+    patch_printf(u, 0x040C50); u.mem_write(0x781324, I(r.randrange(10000))); u.mem_write(0x371CF0, I(64)); u.mem_write(0x771224, I(pl := r.randrange(17)))
+    u.mem_write(0x74A064, I(m := r.randrange(64)))
+    o = [r.uniform(-4000, 4000) for _ in range(3)]; u.mem_write(0x74A2A0 + 0x1B60 * m + 0x18 + 0xFB * pl + 0x44, F(*o))
+    po = bytearray(rnd(r, 12 * 64))
+    for k in range(64):
+        e = r.choice([0.0, 0.1, 0.4, 1.0, 30.0, 63.9, 64.0, 100.0])
+        po[12 * k:12 * k + 12] = F(*[o[j] + r.uniform(-e, e) / 1.8 for j in range(3)])
+    u.mem_write(0x74A168, bytes(po)); u.mem_write(0x74A228, rnd(r, 12)); u.mem_write(0x5518D8, I(r.randrange(100))); u.mem_write(0x5518D0, D(-1.0))
+    u.mem_write(0x371FBC, F(r.choice([0.0, 1.0]))); u.mem_write(0x371FE4, F(r.uniform(0, 1))); u.mem_write(0x778A5C, I(r.choice([1, 16])))
+    return []
+CASES += [
+    dict(orig=0x0323B0, new='CL_CheckPredictionError', args=_fresh(prederr), out=PRINTOUT + [(0x74A168, 12 * 64 + 12, 'bytes'), (0x5518D0, 12, 'bytes')], n=400),
+]

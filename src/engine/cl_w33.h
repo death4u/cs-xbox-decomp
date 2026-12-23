@@ -198,4 +198,10 @@ GLOBAL(cvar_t, dev_overview);             /* 371FF4 */
 int CL_IsSpectateOnly(void);
 int CL_IsDevOverviewMode(void);
 void InterpolateVector(float frac, const float *src, const float *dest, float *output);
+/* CL_CheckPredictionError */
+GLOBAL(float, cl_predicted_origins[64][3]); /* 74A168: cl.predicted_origins */
+GLOBAL(float, cl_prediction_error[3]);    /* 74A228 */
+GLOBAL(int, g_prederror_pos);             /* 5518D8: the Con_NPrintf line of the last error shown */
+GLOBAL(double, cl_predsmoothtime);        /* 5518D0: cl_smoothtime when the last error was big enough to smooth */
+void CL_CheckPredictionError(void);
 #endif
