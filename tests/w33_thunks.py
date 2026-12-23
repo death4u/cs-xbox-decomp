@@ -12,7 +12,7 @@ T = [
     ("PVSMark", 0x077AA0, ["edi", "ebx"], False),
     ("CL_ComputePlayerOrigin", 0x026920, ["eax"], False),
 ]
-CDECL = ['PM_PlayerTrace', 'CL_LerpPoint', 'CL_LinkPacketEntities', 'CL_FireEvents', 'R_MarkLeaves', 'CL_PushPMStates', 'CL_PopPMStates', 'CL_PredictMove', 'CL_AddVoiceToDatagram', 'CL_ComputePacketLoss', 'CL_ComputeClientInterpAmount', 'Netchan_Transmit']
+CDECL = ['PM_PlayerTrace', 'PM_PlayerTraceExt', 'CL_LerpPoint', 'CL_LinkPacketEntities', 'CL_FireEvents', 'R_MarkLeaves', 'CL_PushPMStates', 'CL_PopPMStates', 'CL_PredictMove', 'CL_AddVoiceToDatagram', 'CL_ComputePacketLoss', 'CL_ComputeClientInterpAmount', 'Netchan_Transmit']
 W27 = []
 OTHER = {'CL_GetModelByIndex': 'w5o_', 'Mod_PointInLeaf': 'w6o_', 'Mod_LeafPVS': 'w6o_', 'Netchan_CanPacket': 'w23o_', 'Netchan_UpdateProgress': 'w18o_', 'Cvar_Set': 'w14o_', 'MSG_WriteUsercmd': 'w26o_'}
 if __name__ == '__main__':

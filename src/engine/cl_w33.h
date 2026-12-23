@@ -31,9 +31,13 @@ void Netchan_UpdateProgress(void *chan);  /* 06B1B0 (edi = chan) */
 /* x87 helpers (the original's fptan on a double constant) */
 #ifdef XREAL_X87
 static inline xreal w33_tan(xreal x) { xreal r, one; __asm__("fptan" : "=t"(one), "=u"(r) : "0"(x)); (void)one; return r; }
+static inline xreal R_sin_w33(xreal x) { xreal r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
+static inline xreal R_cos_w33(xreal x) { xreal r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
 #else
-double tan(double);
+double tan(double); double sin(double); double cos(double);
 #define w33_tan(x) tan(x)
+#define R_sin_w33(x) sin(x)
+#define R_cos_w33(x) cos(x)
 #endif
 
 /* pmtrace_t (pm_defs_w2.h's layout; that header is not includable next to the engine's) */
@@ -52,6 +56,7 @@ typedef struct w33_pmtrace_s {
 #define W33_PMRET
 #endif
 W33_PMRET w33_pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe); /* 076030 */
+W33_PMRET w33_pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, void *ents, int ignore_pe, void *pmFilter); /* 0756D0 */
 #define PM_STUDIO_BOX_W33 2
 #define PM_USEHULL 0xBC                   /* int */
 #define PE_STUDIOMODEL 0x34               /* physent_t: model_t * */
@@ -204,4 +209,11 @@ GLOBAL(float, cl_prediction_error[3]);    /* 74A228 */
 GLOBAL(int, g_prederror_pos);             /* 5518D8: the Con_NPrintf line of the last error shown */
 GLOBAL(double, cl_predsmoothtime);        /* 5518D0: cl_smoothtime when the last error was big enough to smooth */
 void CL_CheckPredictionError(void);
+/* CL_SetIdealPitch */
+#define cl_onground g_interpSkipEntity     /* 74A260: cl.onground (-1 in the air; another module's name) */
+GLOBAL(int, g_interpSkipEntity);
+GLOBAL(float, cl_simangles[3]);           /* 74A15C */
+GLOBAL(float, cl_idealpitch);             /* 74A234 */
+#define MAX_FORWARD 6
+void CL_SetIdealPitch(void);
 #endif

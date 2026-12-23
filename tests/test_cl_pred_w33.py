@@ -46,3 +46,21 @@ def prederr(r, u):
 CASES += [
     dict(orig=0x0323B0, new='CL_CheckPredictionError', args=_fresh(prederr), out=PRINTOUT + [(0x74A168, 12 * 64 + 12, 'bytes'), (0x5518D0, 12, 'bytes')], n=400),
 ]
+def idealpitch(r, u):
+    patch_printf(u); jmp(u, 0x0756D0, sym('w33_tracext')); u.mem_write(SCRATCH + 0x5FFC, I(0))
+    u.mem_write(0x74A260, I(r.choice([-1, 0, 0, 0, 5]))); u.mem_write(0x74A15C, F(*[r.uniform(-360, 360) for _ in range(3)]))
+    u.mem_write(0x74A144, F(*[r.uniform(-4000, 4000) for _ in range(3)])); u.mem_write(0x74A238, F(0, 0, r.uniform(0, 30)))
+    u.mem_write(0x552C34, I(PM)); u.mem_write(PM + 0x240, I(r.randrange(600)))
+    u.mem_write(0x371AAC, F(r.uniform(0, 2))); u.mem_write(0x74A234, F(5.0))
+    mode = r.randrange(4); base = r.uniform(0, 1)
+    for k in range(8):
+        tr = bytearray(rnd(r, 0x44)); tr[0:4] = I(r.choice([0] * 12 + [1]))
+        if mode == 0: fr = r.choice([0.0, 0.3, 0.5, 1.0, r.random()])
+        elif mode == 1: fr = base
+        elif mode == 2: fr = min(1.0, base + 0.04 * k)
+        else: fr = min(0.999, base + 0.07 * k * r.choice([1, 1, 1, 2]))
+        tr[0x10:0x14] = F(fr); u.mem_write(SCRATCH + 0x6000 + 0x44 * k, bytes(tr))
+    return []
+CASES += [
+    dict(orig=0x032CA0, new='CL_SetIdealPitch', args=_fresh(idealpitch), out=PRINTOUT + [(0x74A234, 4, 'bytes')], n=500),
+]

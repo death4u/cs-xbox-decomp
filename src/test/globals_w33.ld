@@ -31,3 +31,6 @@ cl_predicted_origins = 0x74A168;
 cl_prediction_error = 0x74A228;
 g_prederror_pos = 0x5518D8;
 cl_predsmoothtime = 0x5518D0;
+cl_simangles = 0x74A15C;
+cl_idealpitch = 0x74A234;
+w33o_PM_PlayerTraceExt = 0x0756D0;

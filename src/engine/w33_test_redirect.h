@@ -11,6 +11,7 @@
 #undef CL_PlayerFlashlight
 #undef CL_PopPMStates
 #undef CL_PushPMStates
+#undef CL_SetIdealPitch
 #undef CL_SetSolidEntities
 #undef CL_SetSolidPlayers
 #undef CL_SetUpPlayerPrediction
@@ -24,6 +25,8 @@
 #define CL_ComputePlayerOrigin w33o_CL_ComputePlayerOrigin
 #undef PM_PlayerTrace
 #define PM_PlayerTrace w33o_PM_PlayerTrace
+#undef PM_PlayerTraceExt
+#define PM_PlayerTraceExt w33o_PM_PlayerTraceExt
 #undef CL_LerpPoint
 #define CL_LerpPoint w33o_CL_LerpPoint
 #undef CL_LinkPacketEntities

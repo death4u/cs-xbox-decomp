@@ -80,3 +80,57 @@ void CL_CheckPredictionError(void)
     if (len > 0.25 && cl_maxclients != 1)
         cl_predsmoothtime = cv_cl_smoothtime.value;
 }
+
+/* 032CA0: CL_SetIdealPitch - on the ground, traces down at 3..8 steps of 12 units ahead of the player: a steady slope
+ * (at least two steps of the same height change) gives the pitch to look along it */
+void CL_SetIdealPitch(void)
+{
+    float sinval, cosval, top[3], bottom[3], z[MAX_FORWARD + 1];
+    w33_pmtrace_t tr;
+    xreal angleval, v;
+    int i, j, step, dir, steps;
+
+    if (cl_onground == -1)
+        return;
+    angleval = (xreal)cl_simangles[1] * (double)(M_PI * 2 / 360);
+    sinval = (float)R_sin_w33(angleval);
+    cosval = (float)R_cos_w33(angleval);
+    j = 0;
+    for (i = 3; i < 3 + MAX_FORWARD; i++) {
+        top[0] = (float)((xreal)cosval * i * 12.0f + cl_simorg[0]);
+        top[1] = (float)((xreal)i * sinval * 12.0f + cl_simorg[1]);
+        top[2] = (float)((xreal)cl_viewheight[2] + cl_simorg[2]);
+        bottom[0] = top[0];
+        bottom[1] = top[1];
+        bottom[2] = (float)((xreal)top[2] - 160.0f);
+        tr = PM_PlayerTraceExt(top, bottom, PM_STUDIO_BOX_W33, EF((byte *)pmove, PM_NUMPHYSENT, int),
+                               (byte *)pmove + PM_PHYSENTS, -1, NULL);
+        if (tr.allsolid)
+            return;   /* looking at a wall, leave ideal the way it was */
+        if (tr.fraction == 1.0f)
+            return;   /* near a dropoff */
+        j++;
+        z[j] = (float)(((xreal)bottom[2] - top[2]) * tr.fraction + top[2]);
+    }
+    dir = 0;
+    steps = 0;
+    for (i = 1; i < j; i++) {
+        step = Q_ftol((xreal)z[i + 1] - z[i]);
+        if (step > -0.1 && step < 0.1)
+            continue;
+        if (dir) {
+            v = step - dir;
+            if (v > 0.1 || v < -0.1)
+                return;   /* mixed changes */
+        }
+        steps++;
+        dir = step;
+    }
+    if (!dir) {
+        cl_idealpitch = 0.0f;
+        return;
+    }
+    if (steps < 2)
+        return;
+    cl_idealpitch = (float)((xreal)-dir * cv_cl_idealpitchscale.value);
+}
