@@ -2,6 +2,38 @@
 #ifdef DECOMP_TEST
 #undef Host_FilterTime
 #undef Host_Speeds
+#undef SV_Frame
+#undef SV_ReadPacketsIdle
+#undef Sys_FloatTime
+#define Sys_FloatTime w18o_Sys_FloatTime
+#undef NET_GetPacket
+#define NET_GetPacket w18o_NET_GetPacket
+#undef SV_FilterPacket
+#define SV_FilterPacket w18o_SV_FilterPacket
+#undef SV_SendBan
+#define SV_SendBan w18o_SV_SendBan
+#undef SV_ConnectionlessPacket
+#define SV_ConnectionlessPacket w18o_SV_ConnectionlessPacket
+#undef SV_CheckCmdTimes
+#define SV_CheckCmdTimes w18o_SV_CheckCmdTimes
+#undef SV_ReadPackets
+#define SV_ReadPackets w18o_SV_ReadPackets
+#undef SV_Physics
+#define SV_Physics w18o_SV_Physics
+#undef SV_096DA0
+#define SV_096DA0 w18o_SV_096DA0
+#undef SV_RequestMissingResourcesFromClients
+#define SV_RequestMissingResourcesFromClients w18o_SV_RequestMissingResourcesFromClients
+#undef SV_0B6F20
+#define SV_0B6F20 w18o_SV_0B6F20
+#undef SV_CheckTimeouts
+#define SV_CheckTimeouts w18o_SV_CheckTimeouts
+#undef SV_0A6FF0
+#define SV_0A6FF0 w18o_SV_0A6FF0
+#undef SV_SendClientMessages
+#define SV_SendClientMessages w18o_SV_SendClientMessages
+#undef SV_094F00
+#define SV_094F00 w18o_SV_094F00
 #undef Con_Printf
 #define Con_Printf w18o_Con_Printf
 #undef CL_GGSpeeds

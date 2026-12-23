@@ -21,4 +21,33 @@ GLOBAL(byte *, sv_edicts);                  /* 62B420 sv.edicts (edict_t: 0x318 
 GLOBAL(w8_cvar_t, cl_gg);                   /* 3718F0 */
 void CL_GGSpeeds(float frametime);          /* 022170 (w5) */
 void Host_Speeds(double *time);             /* 05CFF0 (esi = time) */
+
+/* sv_main.c: the server frame */
+#define NS_CLIENT 0
+#define NS_SERVER 1
+GLOBAL(int, giActive);                      /* 5EF7A0 (3 = paused/minimized) */
+GLOBAL(int, cl_inited);                     /* 551D7C */
+GLOBAL(byte *, net_message_data);           /* 6BA588 net_message.data */
+GLOBAL(float, gGlobalVariables_frametime);  /* 63B004 gGlobalVariables.frametime */
+GLOBAL(double, sv_oldtime);                 /* 5EF7D8 sv.oldtime */
+GLOBAL(double, sv_time);                    /* 5EF7D0 sv.time */
+GLOBAL(int, key_dest_menu);                 /* 551DF0 (a menu/UI is up: a single-player server does not run) */
+GLOBAL(double, sv_stats_time);              /* 551F70 (SV_GatherStatistics' last time; nothing else is left of it) */
+double Sys_FloatTime(void);                 /* 0AC240 */
+int NET_GetPacket(int sock);                /* 06C7C0 */
+int SV_FilterPacket(void);                  /* 09C4D0 */
+void SV_SendBan(void);                      /* 09C590 */
+void SV_ConnectionlessPacket(void);         /* 0A1B00 */
+void SV_CheckCmdTimes(void);                /* 0A1BD0 */
+void SV_ReadPackets(void);                  /* 09C680 */
+void SV_Physics(void);                      /* 0A6470 (w1) */
+void SV_096DA0(void);                       /* 096DA0 */
+void SV_RequestMissingResourcesFromClients(void);   /* 0A7C50 */
+void SV_0B6F20(void);                       /* 0B6F20 */
+void SV_CheckTimeouts(void);                /* 09C860 */
+void SV_0A6FF0(void);                       /* 0A6FF0 */
+void SV_SendClientMessages(void);           /* 09E3F0 */
+void SV_094F00(void);                       /* 094F00 */
+void SV_ReadPacketsIdle(void);              /* 0A1CC0 */
+void SV_Frame(void);                        /* 0A1D20 */
 #endif

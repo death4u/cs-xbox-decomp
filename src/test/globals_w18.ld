@@ -1,2 +1,7 @@
 /* w18: globals of the host frame (host.c, sv_main.c, cl_main.c, delta.c) */
 oldrealtime = 0x6CDFF0;
+net_message_data = 0x6BA588;
+gGlobalVariables_frametime = 0x63B004;
+sv_oldtime = 0x5EF7D8;
+key_dest_menu = 0x551DF0;
+sv_stats_time = 0x551F70;

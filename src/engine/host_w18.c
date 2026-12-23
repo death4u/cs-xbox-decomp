@@ -84,3 +84,56 @@ void Host_Speeds(double *time)
     if (cl_gg.value != 0.0f)
         CL_GGSpeeds((float)time[3]);
 }
+
+/* 0A1CC0: SV_ReadPacketsIdle - while neither a server nor a client runs (and the game is not paused, giActive 3),
+ * the server socket is still drained: banned addresses get SV_SendBan, connectionless packets are answered
+ * (Host_RunFrame calls this right after SV_Frame) */
+void SV_ReadPacketsIdle(void)
+{
+    if (sv_active || cls_state || giActive == 3 || !cl_inited)
+        return;
+    while (NET_GetPacket(NS_SERVER)) {
+        if (SV_FilterPacket())
+            SV_SendBan();
+        else if (*(int *)net_message_data == -1)
+            SV_ConnectionlessPacket();
+    }
+}
+
+/* 0A1D20: SV_Frame
+ * The Sys_FloatTime calls between the stages are the remains of a profiler (results unused). */
+void SV_Frame(void)
+{
+    if (!sv_active)
+        return;
+    Sys_FloatTime();
+    gGlobalVariables_frametime = host_frametime;
+    sv_oldtime = sv_time;
+    SV_CheckCmdTimes();
+    Sys_FloatTime();
+    SV_ReadPackets();
+    Sys_FloatTime();
+    if (!g_bEngineBusy && (svs_maxclients > 1 || (!key_dest_menu && (cls_state == 5 || cls_state == 0)))) {
+        SV_Physics();
+        sv_time = sv_time + host_frametime;
+    }
+    Sys_FloatTime();
+    SV_096DA0();
+    Sys_FloatTime();
+    SV_RequestMissingResourcesFromClients();
+    Sys_FloatTime();
+    SV_0B6F20();
+    Sys_FloatTime();
+    SV_CheckTimeouts();
+    Sys_FloatTime();
+    SV_0A6FF0();
+    Sys_FloatTime();
+    SV_SendClientMessages();
+    Sys_FloatTime();
+    if (!((xreal)realtime - sv_stats_time < 5.0))
+        sv_stats_time = realtime;
+    Sys_FloatTime();
+    SV_094F00();
+    Sys_FloatTime();
+    Sys_FloatTime();
+}

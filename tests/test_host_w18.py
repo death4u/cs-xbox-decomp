@@ -42,3 +42,27 @@ def speeds(r, u):
 CASES += [
     dict(orig=0x05CFF0, new='Host_Speeds', args=speeds, orig_regs={'esi': 0}, out=PRINTOUT, n=500),
 ]
+from w18util import stub, clear_trace, TRACEOUT, fld1
+def idle(r, u):
+    clear_trace(u)
+    u.mem_write(0x5EF7C0, I(r.choice([0, 0, 0, 1]))); u.mem_write(0x7812E0, I(r.choice([0, 0, 0, 1])))
+    u.mem_write(0x5EF7A0, I(r.choice([0, 1, 3]))); u.mem_write(0x551D7C, I(r.choice([0, 1, 1])))
+    n = r.randrange(0, 6)
+    u.mem_write(0x6BA588, I(SCRATCH + 0x200)); u.mem_write(SCRATCH + 0x200, I(r.choice([-1, 0])))
+    stub(u, 0x06C7C0, 1, ['s0'], [1] * n + [0]); stub(u, 0x09C4D0, 2, [], [r.randrange(2) for _ in range(n)] + [0])
+    stub(u, 0x09C590, 3); stub(u, 0x0A1B00, 4)
+    return []
+SVF = [0x0A1BD0, 0x09C680, 0x0A6470, 0x096DA0, 0x0A7C50, 0x0B6F20, 0x09C860, 0x0A6FF0, 0x09E3F0, 0x094F00]
+def svframe(r, u):
+    clear_trace(u)
+    for a in (0x5EF7C0, 0x5EF7C4, 0x551DF0): u.mem_write(a, I(r.choice([0, 1])))
+    u.mem_write(0x636CE8, I(r.choice([1, 2]))); u.mem_write(0x7812E0, I(r.choice([0, 1, 5])))
+    u.mem_write(0x6CE0E0, D(r.uniform(0, 0.1))); u.mem_write(0x5EF7D0, D(r.uniform(0, 100)))
+    rt = r.uniform(0, 1000); u.mem_write(0x6CE040, D(rt)); u.mem_write(0x551F70, D(rt - r.choice([0, 4.99, 5.0, 6, 1e9])))
+    for i, a in enumerate(SVF): stub(u, a, 10 + i, ['d:0x5EF7D0', 'm:0x63B004', 'd:0x5EF7D8'])
+    stub(u, 0x0AC240, 99, [], [0], fpu='fld1')
+    return []
+CASES += [
+    dict(orig=0x0A1CC0, new='SV_ReadPacketsIdle', args=idle, out=TRACEOUT, n=300),
+    dict(orig=0x0A1D20, new='SV_Frame', args=svframe, out=TRACEOUT + [(0x5EF7D0, 16, 'bytes'), (0x551F70, 8, 'bytes'), (0x63B004, 4, 'bytes')], n=300),
+]
