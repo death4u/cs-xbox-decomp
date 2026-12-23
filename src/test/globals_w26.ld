@@ -1,0 +1,4 @@
+/* globals_w26.ld: original globals agent w26's code uses (test image) */
+host_map = 0x378028;
+voice_recordtofile = 0x377E50;
+voice_inputfromfile = 0x377E64;
