@@ -883,3 +883,70 @@
 1712E0 CHostage_SendHostagePositionMsg v c edi:p:self
 171420 CHostage_SendHostageEventMsg v c edi:p:self
 171530 CHostage_Wiggle v c eax:p:self
+# vertex-buffer model renderers (studio_mesh_c2.c, brush_mesh_c2.c)
+193C30 StudioMesh_ExpandBounds v c ebx:p:header s:i:bodypart ecx:i:model edx:p:mesh
+193E80 StudioMesh_BuildModel v c ecx:i:bodypart s:p:header s:i:model s:p:mesh s:p:vertices s:p:indices s:p:keys s:p:less s:p:sorted
+1948C0 StudioMesh_Build v c s:p:header
+194E80 StudioMesh_Draw b c ecx:i:bodypart eax:i:model s:p:header
+195770 BrushMesh_Build v c s:p:model s:p:mesh
+196160 BrushMesh_Precache v c s:p:model
+196240 BrushMesh_Draw i c s:p:ent
+196A40 WorldMeshMap_dtor v c eax:p:self
+196A80 SurfaceSet_dtor v c eax:p:self
+196AC0 WorldMesh_ExpandBounds v c s:p:surf
+196D10 WorldMesh_ClearSurfaces v c
+196D50 WorldMesh_AddSurface v c s:p:surf
+# containers of the same module
+198B00 IntVector_Resize v r edi:p:self ecx:i:count s:i:value
+198BD0 StudioVertexKeyVector_PushBack v c eax:p:self ebx:p:value
+198C50 IndexVector_Reserve v c ecx:p:self edx:i:count
+198D20 IndexVector_PushBack v c ecx:p:self eax:p:value
+198D70 StudioVertexVector_Reserve v c edx:p:self ecx:i:count
+198E80 StudioVertexVector_PushBack v c eax:p:self ebx:p:value
+198F20 BrushVertexVector_Reserve v r ecx:p:self s:i:count
+199000 BrushMeshVector_Insert p r edi:p:self s:o:result s:p:where s:p:value
+199070 BrushVertexVector_PushBack v c esi:p:self edx:p:value
+199100 WorldMeshMap_At p r ecx:p:self s:p:key
+199270 SurfaceSet_Insert p r eax:p:self s:o:result ebx:p:key
+199330 SurfaceSet_Find p c ecx:p:self eax:o:result ebx:p:key
+199390 LightmapMap_At p r s:p:self edx:p:key
+199570 StudioBatchVector_PushBack v c eax:p:self ebx:p:value
+1997F0 StudioMeshVector_InsertN v r s:p:self s:p:where s:i:count edx:p:value
+199EB0 SurfaceSet_EraseSubtree v r ecx:p:self s:p:node
+19ADA0 WorldMeshMap_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19AFC0 SurfaceSet_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+19CA60 StudioVertexKey_LowerBound v c s:o:result s:p:first s:p:last s:p:keys ebx:p:key
+19CB10 IntVector_InsertRange v r esi:p:self s:p:where s:p:first s:p:last s:i:tag
+19CD00 StudioMesh_LowerBound v c s:o:result s:p:first s:p:last s:p:key
+19CD90 StudioMesh_Sort v c s:p:first s:p:last s:i:ideal
+19CEC0 BrushMesh_LowerBound v c ebx:o:result s:p:first s:p:last s:p:key
+# engine: textures, multitexture, emulated OpenGL
+014430 DT_ResetTextureStage v c
+014780 DT_GetDetailTexture p c edx:i:texnum ecx:o:scaleS s:o:scaleT
+046900 GL_Bind v c ecx:i:texnum
+046970 GL_SelectTexture v c esi:i:target
+050180 R_TextureAnimation p c s:p:surf
+0503D0 R_SetBrushPixelShader v c eax:i:detail
+06EC50 XGL_InvalidateState v c
+06ECA0 XGL_SetRenderState v c esi:i:state edi:i:value
+06F910 XGL_ApplyTextureStages v c
+070870 glDisable v r s:i:cap
+070C20 glEnable v r s:i:cap
+072F30 XGL_GetTexCoordScale v c edx:o:width ecx:o:height
+# Xbox Direct3D 8 (library names)
+24073E D3DXMatrixMultiply p r s:o:out s:p:a s:p:b
+2403B1 D3DXMatrixInverse p r s:o:out s:o:determinant s:p:m
+303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
+304F70 D3DDevice_SetPixelShader v c eax:p:shader
+306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
+306610 D3DDevice_SetIndices v r ebx:p:indexData s:i:baseVertexIndex
+3070C0 D3DDevice_SetStreamSource v r eax:i:streamNumber ebx:p:streamData s:i:stride
+3072E0 D3DDevice_LoadVertexShaderProgram v r s:p:function s:i:address
+307370 D3DDevice_SelectVertexShaderDirect v c ecx:p:vertexAttributeFormat eax:i:address
+307490 D3DDevice_SetShaderConstantMode v c eax:i:mode
+307AD0 D3DDevice_SetVertexShader v r s:i:handle
+307C40 D3DDevice_SetVertexShaderConstant1 v c ecx:i:hwRegister edx:p:data
+307D50 D3DDevice_SetVertexShaderConstantNotInline v r ecx:i:hwRegister edx:p:data s:i:dwords
+308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
+30A000 D3D_BlockOnTime v r s:i:time s:i:flags
+30A170 D3D_MakeRequestedSpace p r eax:i:requested s:i:minimum
