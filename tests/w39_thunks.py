@@ -15,14 +15,21 @@ T = [
     ('GL_BeginRendering', 0x056A10, ['esi', 'edx', 'ecx', 's'], False),
     ('Draw_FillBox', 0x055FF0, ['esi', 'eax'], False),
     ('Draw_StringLen', 0x0469C0, ['edx'], False),
+    ('GL_SelectTexture', 0x046970, ['esi'], False),
+    ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
+    ('XGL_CreateContext', 0x0720E0, ['eax'], False),
+    ('VID_WriteBuffer', 0x056B30, ['edx'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w39.ld as w39o_NAME)
 CDECL = {'V_CheckGamma': 0x0B5960, 'V_UpdatePalette': 0x0B5A00, 'DynamicGamma_BeginFrame': 0x0C21D0, 'DynamicGamma_EndFrame': 0x0C2210,
          'GL_Set2D': 0x058F70, 'GL_Finish2D': 0x059060, 'VGui_Paint': 0x0B55E0, 'Con_DrawConsole': 0x040B20, 'UI_Frame': 0x0CD7D0,
          'SCR_NetGraph': 0x06E4B0, 'SCR_DrawFPS': 0x06EB60, 'HUD_IsDrawn': 0x1A7480, 'Movie_Idle': 0x0C5E70, 'Sys_FloatTime': 0x0AC240,
          'Con_Printf': 0x040790, 'SCR_CalcRefdef': 0x055850, 'SCR_CheckDrawCenterString': 0x055790, 'SCR_TileClear': 0x055D40,
-         'FS_FPrintf': 0x0468A0, 'SCR_DrawConnectMsg': 0x056180, 'Draw_String': 0x047060, 'GLimp_LogNewFrame': 0x082E30}
-FORCE = ['GL_BeginRendering', 'Draw_FillBox', 'SCR_DrawConnectMsg', 'Draw_String', 'GLimp_LogNewFrame']
+         'FS_FPrintf': 0x0468A0, 'SCR_DrawConnectMsg': 0x056180, 'Draw_String': 0x047060, 'GLimp_LogNewFrame': 0x082E30,
+         'CheckMultiTextureExtensions': 0x056340, 'CheckATINPatchExtensions': 0x056420, 'GL_Config': 0x056480, 'D3D_InitDevice': 0x093F70,
+         'QGL_Init': 0x07ED30, 'Sys_Error': 0x0AC090}
+FORCE = ['GL_BeginRendering', 'Draw_FillBox', 'SCR_DrawConnectMsg', 'Draw_String', 'GLimp_LogNewFrame', 'CheckMultiTextureExtensions',
+         'CheckATINPatchExtensions', 'GL_Config', 'VID_WriteBuffer']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w39.c', 'w') as f:

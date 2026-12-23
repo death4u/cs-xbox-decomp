@@ -61,3 +61,57 @@ def _log(r, u):
     s = Stubs(u); s.add(0x0468A0, ['s0', 's1$']); wr(u, 0x6A8E20, 'I', r.choice([0, 0x1234]))
     return []
 CASES += [dict(orig=0x082E30, new='GLimp_LogNewFrame', args=_log, out=[logout(4)], n=20)]
+
+import zlib
+from w3lib import cstr
+from w34util import FakeFS, Heap, WBUF_OUT
+EXTS = [b'GL_ARB_multitexture GL_EXT_foo\0', b'GL_SGIS_multitexture GL_ATI_pn_triangles\0', b'GL_ARB_multitexture\0', b'none\0',
+        b'GL_ATI_pn_triangles GL_SGIS_multitexture GL_ARB_multitexture \0', b'\0']
+def procs(r, u, s):
+    z = r.choice([0, 1])
+    s.add(fake(5), ['s0$'], retn=4, fn=lambda uc, regs, esp: 0 if z else zlib.crc32(cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0])))
+    wr(u, 0x6CE208, 'I', fake(5))
+def _ext(r, u):
+    s = Stubs(u); procs(r, u, s); s.add(0x046970, ['esi']); s.add(0x040790, ['s0$'])
+    u.mem_write(S1, r.choice(EXTS)); wr(u, 0x6CE228, 'I', S1)
+    for a in (0x6A8B30, 0x5519AC, 0x377790, 0x377794, 0x3729B8, 0x37778C, 0x551990, 0x551D68): wr(u, a, 'I', 0x77)
+    return []
+EOUT = [(0x6A8B30, 4, 'bytes'), (0x5519AC, 4, 'bytes'), (0x377790, 8, 'bytes'), (0x3729B8, 4, 'bytes'), (0x37778C, 4, 'bytes'),
+        (0x551990, 4, 'bytes'), (0x551D68, 4, 'bytes'), logout(4)]
+CASES += [dict(orig=0x056340, new='CheckMultiTextureExtensions', args=_ext, out=EOUT, n=100),
+          dict(orig=0x056420, new='CheckATINPatchExtensions', args=_ext, out=EOUT, n=100)]
+VEND = [b'3Dfx Interactive\0', b'NVIDIA Corporation\0', b'ATI Technologies\0', b'Matrox\0', b'PCX2 PowerVR\0', b'PowerVR\0', b'V2200\0',
+        b'3Dlabs\0', b'Microsoft\0', b'\0']
+REND = [b'Voodoo(tm) x\0', b'Voodoo^2\0', b'RIVA 128\0', b'RIVA TNT2\0', b'GeForce3\0', b'Quadro\0', b'Rage 128\0', b'RAGE 128 Pro\0',
+        b'Rage Pro\0', b'Matrox G200\0', b'Matrox G400\0', b'ATI RAGE 128\0', b'ATI Rage 64\0', b'Velocity 4400\0', b'Riva TNT\0',
+        b'GDI Generic\0', b'\0', b'x' * 300 + b'\0', b'y' * 255 + b'\0', b'z' * 254 + b'\0']
+def _cfg(r, u):
+    s = Stubs(u); s.add(0x03B9D0, ['eax$'])
+    u.mem_write(S1, r.choice(VEND)); u.mem_write(S1 + 0x40, r.choice(REND)); wr(u, 0x6CE22C, 'I', S1); wr(u, 0x6CE224, 'I', S1 + 0x40)
+    wr(u, 0x37777C, 'f', r.choice([0.0, 1.0])); wr(u, 0x551D5C, 'i', 77)
+    return []
+CASES += [dict(orig=0x056480, new='GL_Config', args=_cfg, out=[(0x551D5C, 4, 'bytes'), logout(4)], n=1500)]
+QI = ['glGetString', 'glClearColor', 'glCullFace', 'glEnable', 'glAlphaFunc', 'glPolygonMode', 'glShadeModel', 'glTexParameterf',
+      'glBlendFunc', 'glTexEnvf']
+def _init(r, u):
+    s = Stubs(u); qgl(s, u, QI, ret={'glGetString': 0x1234}); s.add(0x056340, []); s.add(0x056420, []); s.add(0x056480, [])
+    return []
+CASES += [dict(orig=0x0568E0, new='GL_Init', args=_init, out=[(0x6CE224, 8, 'bytes'), (0x6CE22C, 4, 'bytes'), (0x6CE238, 4, 'bytes'), logout(0x18)], n=5)]
+def _mode(r, u):
+    s = Stubs(u); s.add(0x093F70, []); s.add(0x07ED30, ['s0$', 's1$'], eax=r.choice([0, 1])); s.add(0x0AC090, ['s0$'])
+    s.add(0x0720E0, ['eax'], eax=r.choice([0, 0x55])); s.add(fake(6), ['s0', 's1'], retn=8); s.add(fake(7), ['s0'], retn=4)
+    wr(u, 0x6CE23C, 'I', fake(6)); wr(u, 0x6CE230, 'I', fake(7))
+    u.mem_write(S1 + 0x40, r.choice([b'opengl32.dll\0', b'3dfxgl.dll\0'])); u.mem_write(S1 + 0x80, b'-game cstrike\0')
+    for a in (S1, S1 + 4, 0x6CE1FC, 0x551D60, 0x37777C): wr(u, a, 'I', 0x99)
+    return [r.choice([0, 1, 0x1000]), S1, S1 + 4, r.choice([0, S1 + 0x40]), S1 + 0x80]
+CASES += [dict(orig=0x056A70, new='GL_SetMode', args=_mode, orig_regs={'eax': 0, 'ebx': 1, 'edi': 2, 'esi': 3}, ret='eax',
+               out=[(S1, 8, 'bytes'), (0x6CE1FC, 4, 'bytes'), (0x551D60, 4, 'bytes'), (0x37777C, 4, 'bytes'), logout(8)], n=200)]
+def _wb(r, u):
+    s = Stubs(u); fs = FakeFS(s, u); fs.nowrite = r.random() < 0.1; Heap(s, u); s.add(0x0AC090, ['s0$'])
+    w, h = r.choice([(4, 3), (10, 7), (1, 1), (0, 5), (33, 20)]); wr(u, 0x6CE2BC, 'ii', w, h)
+    def rp(uc, regs, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 28, 4))[0]; uc.mem_write(p, bytes((i * 7 + 3) & 255 for i in range(w * h * 3)))
+    s.add(fake(8), ['s%d' % i for i in range(6)], retn=28, fn=rp); wr(u, 0x6A89AC, 'I', fake(8))
+    u.mem_write(S1, b'shots/cs0001.bmp\0')
+    return [S1]
+CASES += [dict(orig=0x056B30, new='VID_WriteBuffer', args=_wb, orig_regs={'edx': 0}, out=[WBUF_OUT, logout(0x10)], n=100)]

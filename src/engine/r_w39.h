@@ -55,9 +55,59 @@ GLOBAL(int, vid_conwidth);                  /* 6CE2D8: vid.conwidth */
 GLOBAL(int, vid_conheight);                 /* 6CE2DC: vid.conheight */
 GLOBAL(void *, glw_log_fp);                 /* 6A8E20: the gl_log file (QGL) */
 void FS_FPrintf(void *f, const char *fmt, ...);     /* 0468A0 */
+GLOBAL(const char *, gl_vendor);            /* 6CE22C */
+GLOBAL(const char *, gl_renderer);          /* 6CE224 */
+GLOBAL(const char *, gl_version);           /* 6CE238 */
+GLOBAL(const char *, gl_extensions);        /* 6CE228 */
+typedef void *(QGLAPI *qwglGetProcAddress_t)(const char *name);
+GLOBAL(qwglGetProcAddress_t, qwglGetProcAddress);   /* 6CE208 */
+typedef int (QGLAPI *qwglMakeCurrent_t)(int dc, int rc);
+GLOBAL(qwglMakeCurrent_t, qwglMakeCurrent);         /* 6CE23C */
+typedef int (QGLAPI *qwglDeleteContext_t)(int rc);
+GLOBAL(qwglDeleteContext_t, qwglDeleteContext);     /* 6CE230 */
+GLOBAL(int, gl_texture1);                   /* 377794: TEXTURE1_SGIS (TEXTURE0_SGIS is r_w22.h's gl_texture0) */
+GLOBAL(int, g_bATINPatch);                  /* 551990 */
+GLOBAL(void *, qglPNTrianglesiATI);         /* 551D68 */
+GLOBAL(int, gl_hwtype);                     /* 551D5C: the card GL_Config recognised (1 3Dfx, 2 riva128, 3..6, 10 TNT, 11 GeForce) */
+GLOBAL(float, vid_d3d_value);               /* 37777C: 1 = the Direct3D path (always on the Xbox) */
+GLOBAL(int, g_bVideoMode);                  /* 551D60: (w8's name) the Direct3D mode is on */
+GLOBAL(int, gfMiniDriver);                  /* 6CE1FC */
+char *strstr(const char *s, const char *find);
+char *strlwr(char *s);                              /* 22D3D0 (CRT _strlwr) */
+void Cbuf_InsertText(const char *text);             /* 03B9D0 (eax = text) */
+void GL_SelectTexture(int target);                  /* 046970 (esi = target) */
+void D3D_InitDevice(void);                          /* 093F70 (second chat range) */
+int XGL_CreateContext(int dc);                      /* 0720E0 (eax = dc): the Xbox GL layer's context */
+int QGL_Init(const char *dllname, const char *cmdline);    /* 07ED30 */
+void Sys_Error(const char *fmt, ...);               /* 0AC090 */
+/* the IFileSystem slots VID_WriteBuffer and the TGA / sky loaders use (thiscall in the test build) */
+#ifdef DECOMP_TEST
+#define W39_THISCALL __attribute__((thiscall))
+#else
+#define W39_THISCALL
+#endif
+typedef struct w39_IFileSystem w39_IFileSystem;
+typedef struct {
+    void *pad0[11];
+    void *(W39_THISCALL *Open)(w39_IFileSystem *fs, const char *name, const char *mode, const char *pathID);  /* +2C */
+    void (W39_THISCALL *Close)(w39_IFileSystem *fs, void *file);                                            /* +30 */
+    void *pad1[8];
+    int (W39_THISCALL *Read)(w39_IFileSystem *fs, void *out, int size, void *file);                         /* +54 */
+    int (W39_THISCALL *Write)(w39_IFileSystem *fs, const void *in, int size, void *file);                   /* +58 */
+} w39_IFileSystemVtbl;
+struct w39_IFileSystem { const w39_IFileSystemVtbl *vtbl; };
+#define W39_FS ((w39_IFileSystem *)g_pFileSystem)   /* 438C28 (model_w10.h's IFileSystem has no Write slot) */
+void *malloc(unsigned n);
+void free(void *p);
 
 /* ---- this module ---- */
 void GLimp_LogNewFrame(void);
+void CheckMultiTextureExtensions(void);
+void CheckATINPatchExtensions(void);
+void GL_Config(void);
+void GL_Init(void);
+int GL_SetMode(int mainwindow, int *pmaindc, int *pbaseRC, const char *pszDriver, const char *pszCmdLine);
+void VID_WriteBuffer(const char *filename);
 void SCR_UpdateScreen(int drawUI);
 void Draw_FillBox(vrect_t *rect, const byte *color);
 void SCR_DrawConnectMsg(void);

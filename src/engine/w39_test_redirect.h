@@ -8,6 +8,12 @@
 #define GL_Bind w39o_GL_Bind
 #undef Draw_StringLen
 #define Draw_StringLen w39o_Draw_StringLen
+#undef GL_SelectTexture
+#define GL_SelectTexture w39o_GL_SelectTexture
+#undef Cbuf_InsertText
+#define Cbuf_InsertText w39o_Cbuf_InsertText
+#undef XGL_CreateContext
+#define XGL_CreateContext w39o_XGL_CreateContext
 #undef V_CheckGamma
 #define V_CheckGamma w39o_V_CheckGamma
 #undef V_UpdatePalette
@@ -46,6 +52,12 @@
 #define SCR_TileClear w39o_SCR_TileClear
 #undef FS_FPrintf
 #define FS_FPrintf w39o_FS_FPrintf
+#undef D3D_InitDevice
+#define D3D_InitDevice w39o_D3D_InitDevice
+#undef QGL_Init
+#define QGL_Init w39o_QGL_Init
+#undef Sys_Error
+#define Sys_Error w39o_Sys_Error
 #ifndef W39_DEFINES_GL_BeginRendering
 #undef GL_BeginRendering
 #define GL_BeginRendering w39o_GL_BeginRendering
@@ -65,5 +77,21 @@
 #ifndef W39_DEFINES_GLimp_LogNewFrame
 #undef GLimp_LogNewFrame
 #define GLimp_LogNewFrame w39o_GLimp_LogNewFrame
+#endif
+#ifndef W39_DEFINES_CheckMultiTextureExtensions
+#undef CheckMultiTextureExtensions
+#define CheckMultiTextureExtensions w39o_CheckMultiTextureExtensions
+#endif
+#ifndef W39_DEFINES_CheckATINPatchExtensions
+#undef CheckATINPatchExtensions
+#define CheckATINPatchExtensions w39o_CheckATINPatchExtensions
+#endif
+#ifndef W39_DEFINES_GL_Config
+#undef GL_Config
+#define GL_Config w39o_GL_Config
+#endif
+#ifndef W39_DEFINES_VID_WriteBuffer
+#undef VID_WriteBuffer
+#define VID_WriteBuffer w39o_VID_WriteBuffer
 #endif
 #endif
