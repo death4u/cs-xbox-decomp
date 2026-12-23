@@ -1188,7 +1188,7 @@
 0AE5E0 LanguageMap_Get p c edx:p:self ecx:p:language
 0B9180 CXBFont_Construct p r s:p:self
 0B9420 CXBFont_Create i c ecx:p:self eax:s:path ebx:i:unused
-0C41D0 UI_LoadScreenResources v c s:s:name
+0C41D0 UI_LoadScreenResources p c s:s:name
 0C4770 UI_FreeScreenResources v c edx:s:name
 0C4C20 ExportPrecacheList_Find p r edi:p:self s:s:name
 0C9AB0 UI_StartClock v c
@@ -1723,7 +1723,7 @@
 0B6B90 Auth_ServerPacket v c s:i:c
 0B6ED0 Auth_ClearState v c ebx:p:p
 0B72C0 SV_InitBoxHull v c
-0C3E90 XPR_LoadMapTextures v c eax:s:mapname
+0C3E90 XPR_LoadMapTextures p c eax:s:mapname
 0C4FD0 ExportPrecacheList_AddModel v r edx:p:self s:s:name
 0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
 0E9120 GameSession_WaitForAddress p c

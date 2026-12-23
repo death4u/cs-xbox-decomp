@@ -48,7 +48,7 @@ void *XPR_GetTexture(void *bundle, const char *name);
 void XPR_LoadByName(const char *name);
 void XGL_Init(void);
 int GL_LoadPicture(int type, const char *name, int flags);
-int LoadScreen_Progress(const char *icon, int value, int redraw);
+void LoadScreen_Progress(const char *icon, int value, int redraw);
 void LoadFonts(void);
 void SoundMgr_Frame(void *self);
 void Sleep_xb(DWORD milliseconds);

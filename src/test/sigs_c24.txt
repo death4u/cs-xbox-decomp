@@ -1249,3 +1249,45 @@
 22D313 swprintf_xb i c s:o:to s:p:format ...
 0C8EE0 Hunk_Alloc p c eax:i:size
 0C8E90 Z_Malloc p c eax:i:size
+0C33E0 Texture_NameInModelFolder v c eax:p:path
+0C3460 Texture_NameWithoutSuffix v c edi:p:path
+0C34F0 Texture_ExportSprite v r s:p:pixels s:i:width s:i:height
+0C35A0 Texture_ExportSkin v r s:p:pixels s:i:width s:i:height
+0C3650 Texture_ExportLightmap v r s:p:pixels s:i:width s:i:height
+0C3700 Texture_WriteBitmap v c s:s:path s:p:pixels s:i:width s:i:height
+0C2AC0 LoadScreen_Draw v c
+0C2BC0 LoadScreen_DrawBar v c s:i:x s:i:param
+0C2860 PlayerModels_FindMap p c ecx:p:data s:s:mapname
+0C37E0 PlayerModels_Load v c
+0C3B10 R_CacheDecals v c
+0C3D00 LoadScreen_LoadPicture v c ebx:s:mapname edi:i:number
+0C3DF0 LoadScreen_Hide v c
+0C4110 XPR_UnloadByName v c s:s:name
+0C4170 XPR_UnloadCharacters v c s:s:mapname
+01CDD0 COM_ParseFile p c s:p:data s:o:token
+043310 Draw_DecalIndexFromName i c s:s:name
+043110 Draw_DecalIndex i c s:i:decal
+043640 Draw_CacheWadPreload v c ecx:i:count s:p:wad s:p:list
+0136A0 DetailTexture_CreateDefault v c
+013C60 DetailTexture_LoadMap v c s:s:mapname
+0152D0 Water_Init v c
+070550 xglColor4f v r s:f:r s:f:g s:f:b s:f:a
+071890 xglTexCoord2f v r s:f:s s:f:t
+071D40 xglVertex2f v r s:f:x s:f:y
+012AE0 D3DState_Push v c
+012B20 D3DState_Pop v c
+3060E0 D3DDevice_SetTransform v c eax:i:state edx:p:matrix
+014CF0 MStr_Concat p c esi:p:result s:p:a s:p:b
+014E20 MStr_Compare i r ecx:p:self s:i:position s:i:count s:s:text s:i:length
+0C7500 CXBPackedResource_Destruct v c esi:p:self
+0C8C70 X_AllocLocations_f v c
+0C92F0 AllocPlaces_New v c
+0C9340 AllocPlaces_Print v c
+0C9410 AllocPlaces_Destruct v c eax:p:self
+0C9450 AllocPlaces_Construct p c esi:p:self
+0C9480 AllocPlaces_Insert p r eax:p:self s:o:result ebx:p:value
+0C9540 AllocPlaces_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
+0C96E0 AllocPlaces_EraseRange p r esi:p:self s:o:result s:p:first s:p:last
+0C9760 AllocPlaces_Erase p r s:p:self s:o:result s:p:node
+0C9A50 AllocPlaces_EraseSubtree v r ecx:p:self s:p:node
+013660 MapSI_Destruct v c eax:p:self

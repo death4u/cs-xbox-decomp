@@ -97,7 +97,7 @@ void UI_PushScreen(UIDialog *screen);
 void UI_SwapScreen(UIDialog *screen);
 void UI_ScreenOpened(void);
 void UI_CloseAll(void);
-void UI_LoadScreenResources(const char *name);
+void *UI_LoadScreenResources(const char *name);
 void UI_FreeScreenResources(const char *name);
 int UI_PauseGame(byte pause);
 void UI_StorePlayerData(void);                  /* console command stuffUItoPlayerData */

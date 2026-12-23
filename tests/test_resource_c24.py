@@ -50,5 +50,5 @@ def _free(e): quiet(e); device(e); a = plist(e); return [a, e.r.choice(e.res + [
 def _unload(e): quiet(e); device(e); return [plist(e), e.cstr(e.r.choice(['d:\\a.xpr', 'd:\\B.xpr', 'd:\\c.xpr', 'x']))]
 def _load(e): quiet(e); e.stub('CXBPackedResource_Create', e.r.choice([0, 0, 0, -5]), fn=lambda e, a: resource(e, a[0])); return [plist(e), e.cstr(e.r.choice(['d:\\a.xpr', 'd:\\B.xpr', 'd:\\c.xpr', 'x'])), 0x5000, e.r.choice([0, 100])]
 def _add(e): quiet(e); return [plist(e), e.cstr(e.r.choice(['x', 'models/a.mdl', 'weapon_ak47', '', 'new', 'X']))]
-CASES = [case('CXBPackedResource_GetData', _get), case('CXBPackedResource_Create', _create0, n=400), case('CXBPackedResource_Destroy', _destroy), case('ExportPrecacheList_Construct', _cons), case('ExportPrecacheList_Destruct', _dest),
+CASES = [case('CXBPackedResource_GetData', _get), case('CXBPackedResource_Create', _create0, n=400), case('CXBPackedResource_Destroy', _destroy), case('CXBPackedResource_Destruct', _destroy), case('ExportPrecacheList_Construct', _cons), case('ExportPrecacheList_Destruct', _dest),
     case('ExportPrecacheList_Find', _find), case('ExportPrecacheList_Free', _free), case('ExportPrecacheList_Unload', _unload), case('ExportPrecacheList_Load', _load), case('ExportPrecacheList_AddModel', _add), case('ExportPrecacheList_Add', _add)]
