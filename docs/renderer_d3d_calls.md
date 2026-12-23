@@ -428,3 +428,17 @@ Not D3D: ClipSkyPolygon / DrawSkyPolygon only compute each side's s / t extent (
 R_DrawSkyChain skips everything with dev_overview where cheats are off and not spectating.  R_Init registers the renderer
 cvars and commands (timerefresh, envmap 04F330, pointfile 083220, gl_dump 04F060: the last three are not in the function list
 and are not decompiled) and makes the particle (04F250) and "**empty**" (04F1C0) textures.
+
+Agent w52, third round (R_DrawAliasModel src/engine/gl_alias_w52.c; Mod_LoadMapImage src/engine/gl_mapimg_w52.c):
+
+| entry point | qgl pointer | used by / for |
+|---|---|---|
+| glPushMatrix / glPopMatrix | 6A88C0 / 6A8CA8 | R_DrawAliasModel: around the model transform (R_RotateForEntity 04C350, then glTranslatef scale_origin, glScalef scale) |
+| glTranslatef / glScalef | 6A8BC4 / 6A89D0 | R_DrawAliasModel: the alias header's scale_origin and scale |
+| glBindTexture / glColorTableEXT | 6A8AA0 / 6A88D8 | R_DrawAliasModel: GL_Bind inlined: the skin (gl_defaulttexnum with gl_nobind) and its palette slot (NULL on the Xbox) |
+| glShadeModel | 6A8534 | R_DrawAliasModel: GL_SMOOTH while drawing (GL_DrawAliasFrame 04CB00), GL_FLAT after |
+| glTexEnvf | 6A8608 | R_DrawAliasModel: GL_MODULATE while drawing, GL_REPLACE after |
+| glHint | 6A8B54 | R_DrawAliasModel with gl_affinemodels: PERSPECTIVE_CORRECTION FASTEST, NICEST after |
+
+Mod_LoadMapImage (04E810): no GL itself; the overview .tga / 8-bit .bmp becomes 128 x 128 RGBA tiles uploaded by
+Mod_BuildSpriteFromFrames (GL_LoadTexture, GL_CLAMP).

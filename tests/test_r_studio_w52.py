@@ -324,3 +324,35 @@ def _mapimg(r, u):
     s.add(0x04E5D0, ['s0', 's2', 's3'], fn=spr)
     return [MNAME]
 CASES += [dict(orig=0x04E810, new='Mod_LoadMapImage', args=_mapimg, ret='eax', out=[(SMOD + 0x40, 4, 'bytes'), (CRC, 4, 'bytes'), logout(0x10)], n=200)]
+AMDL, AHDR, VIEWENT = SCRATCH + 0x8F000, SCRATCH + 0x8F200, 0x778A78
+def _alias(r, u):
+    entity(r, u); o = struct.unpack('<3f', u.mem_read(ENT + 0x6C0, 12))
+    u.mem_write(AMDL, rnd(r, 0x190)); u.mem_write(AMDL, r.choice([b'progs/flame2.mdl', b'progs/flame.mdl', b'progs/player.mdl', b'models/x.mdl', b'progs/flame']) + b'\0')
+    wr(u, AMDL + 0x54, '6f', *[r.uniform(-40, 0) for _ in range(3)], *[r.uniform(0, 40) for _ in range(3)])
+    wr(u, ENT + 0x70C, 'I', r.choice([AMDL, AMDL, AMDL, 0]))
+    for i in range(4):   # frustum planes: mostly passing
+        n = [r.uniform(-1, 1) for _ in range(3)]; d = sum(a * b for a, b in zip(n, o)) - r.choice([500.0, 500.0, 500.0, -500.0])
+        wr(u, 0x6E8840 + 0x14 * i, '4fBBBB', *n, d, 3, (n[0] < 0) | (n[1] < 0) << 1 | (n[2] < 0) << 2, 0, 0)
+    e = r.choice([ENT, VIEWENT]); u.mem_write(VIEWENT, bytes(u.mem_read(ENT, 0x74C)))
+    wr(u, 0x6E889C, 'f', r.choice([0.0, 10.0, 50.0, 127.0, 200.0])); wr(u, 0x6E7FBC, 'f', r.uniform(0, 200))
+    wr(u, 0x6E7FD0, '3f', *rv(r, 3000))
+    t = struct.unpack('<d', u.mem_read(CLTIME, 8))[0]
+    for i in range(32):
+        a = 0x780DE0 + 0x28 * i
+        wr(u, a, '3f', *[x + r.uniform(-300, 300) for x in o]); wr(u, a + 0xC, 'f', r.choice([0.0, r.uniform(0, 400)])); wr(u, a + 0x14, 'f', t + r.choice([-1.0, 1.0]))
+    u.mem_write(AHDR, rnd(r, 0x200)); nf = r.randrange(1, 4); wr(u, AHDR + 0x44, 'i', nf)
+    for k in range(nf): wr(u, AHDR + 0xE4 + 0x28 * k, 'iif', r.randrange(10), r.choice([1, 2, 5]), r.uniform(0.05, 1))
+    for k in range(4): wr(u, AHDR + 0x64 + 4 * k, 'I', r.randrange(1 << 18))
+    wr(u, ENT + 0x210, 'h', r.randrange(4)); wr(u, ENT + 0x21E, 'f', r.choice([0.0, 1.5, 2.0, 7.0, -1.0]))
+    wr(u, 0x372954, 'f', r.choice([0.0, 1.0])); wr(u, 0x377458, 'f', r.choice([0.0, 1.0])); wr(u, 0x372A20, 'i', r.choice([0, 1, -1]))
+    s = Stubs(u)
+    qgl(s, u, ['glPushMatrix', 'glPopMatrix', 'glTranslatef', 'glScalef', 'glBindTexture', 'glShadeModel', 'glTexEnvf', 'glHint'])
+    if r.random() < 0.7: k = s.n; s.add(SCRATCH + 0x8F800, ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24); wr(u, 0x6A88D8, 'I', SCRATCH + 0x8F800)
+    else: wr(u, 0x6A88D8, 'I', 0)
+    s.add(0x04C350, ['eax', 'ecx']); s.add(0x04CB00, ['eax', 'ecx'])
+    s.add(0x0C9080, ['s0'], eax=r.choice([AHDR, 0])); wr(u, AMDL + 0x184, 'I', r.choice([AHDR, 0]))
+    s.add(0x048F30, ['eax', 's0', 's1']); s.add(0x0AC090, ['s0$'])
+    return [e]
+CASES += [dict(orig=0x04CBD0, new='R_DrawAliasModel', args=_alias,
+               out=[(0x6E889C, 4, 'bytes'), (0x6E7FBC, 4, 'bytes'), (0x6E7FB0, 12, 'bytes'), (0x3771C8, 4, 'bytes'), (0x6E8770, 12, 'bytes'), (0x6E8000, 12, 'bytes'),
+                    (0x6E7AD0, 4, 'bytes'), (0x372A24, 4, 'bytes'), (0x372A20, 4, 'bytes'), logout(0x20)], n=N)]

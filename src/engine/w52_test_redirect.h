@@ -18,6 +18,10 @@
 #define GL_SelectTexture w52o_GL_SelectTexture
 #undef Hunk_Alloc
 #define Hunk_Alloc w52o_Hunk_Alloc
+#undef R_RotateForEntity
+#define R_RotateForEntity w52o_R_RotateForEntity
+#undef GL_DrawAliasFrame
+#define GL_DrawAliasFrame w52o_GL_DrawAliasFrame
 #undef LoadBMP8
 #define LoadBMP8 w52o_LoadBMP8
 #undef X_AddBlockToListTail
@@ -56,6 +60,8 @@
 #define R_LoadSkys w52o_R_LoadSkys
 #undef GL_UnloadTextures
 #define GL_UnloadTextures w52o_GL_UnloadTextures
+#undef Cache_Check
+#define Cache_Check w52o_Cache_Check
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait
