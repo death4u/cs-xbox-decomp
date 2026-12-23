@@ -8,11 +8,12 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ("PVSMark", 0x077AA0, ["edi", "ebx"], False),
     ("CL_ComputePlayerOrigin", 0x026920, ["eax"], False),
 ]
-CDECL = ['PM_PlayerTrace']
+CDECL = ['PM_PlayerTrace', 'CL_LerpPoint', 'CL_LinkPacketEntities', 'CL_FireEvents', 'R_MarkLeaves']
 W27 = []
-OTHER = {'CL_GetModelByIndex': 'w5o_'}
+OTHER = {'CL_GetModelByIndex': 'w5o_', 'Mod_PointInLeaf': 'w6o_', 'Mod_LeafPVS': 'w6o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w33.c', 'w') as f:

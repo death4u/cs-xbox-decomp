@@ -8,6 +8,13 @@
 /* redeclared after the redirect (the test build renames them) */
 void CL_ComputePlayerOrigin(byte *ent);   /* 026920 (eax = ent) */
 model_t *CL_GetModelByIndex(int index);  /* 02C200 (edi = index) */
+xreal CL_LerpPoint(void);                 /* 026450 */
+void CL_LinkPacketEntities(void);         /* 024FE0 */
+void CL_FireEvents(void);                 /* 0312D0 */
+void R_MarkLeaves(void);                  /* 052380 */
+struct mleaf_s *Mod_PointInLeaf(const float *p, model_t *model); /* 048DB0 (esi = p, edi = model) */
+byte *Mod_LeafPVS(struct mleaf_s *leaf, model_t *model); /* 03CF30 (eax = leaf, edx = model) */
+void PVSMark(model_t *pmodel, const byte *ppvs); /* 077AA0 (edi = pmodel, ebx = ppvs) */
 
 /* x87 helpers (the original's fptan on a double constant) */
 #ifdef XREAL_X87
@@ -124,4 +131,17 @@ GLOBAL(cvar_t, cv_cl_solid_players);      /* 371A78 */
 GLOBAL(vec3_t, player_mins[4]);           /* 378890 */
 GLOBAL(vec3_t, player_maxs[4]);           /* 3788C0 */
 void CL_SetSolidPlayers(int playernum);
+/* CL_MoveAiments, CL_EmitEntities */
+#define MOVETYPE_FOLLOW_W33 12
+GLOBAL(byte *, g_worldEntities[MAX_VISEDICTS]); /* 785BC0: cl_visedicts */
+GLOBAL(int, cl_numvisedicts);             /* 749D20 */
+GLOBAL(int, g_fClientSide);               /* 7D6D4C: the client dll's code is running (prediction, events) */
+GLOBAL(void *, r_oldviewleaf);            /* 6E7FF0 */
+#define cls_outgoing_sequence cls_netchan_sequences[4] /* 781330 */
+#define CMD_FRAME_LERP 0x4C               /* float (offset from cl_commands, as w11's CMD_SENTTIME) */
+#define ca_active 5
+GLOBAL(w30_voidfn_t, cl_funcs_pCreateEntities); /* 7D6CF4: the client dll's HUD_CreateEntities */
+void CL_TempEntUpdate(void);              /* 03AF20 */
+void CL_MoveAiments(void);
+void CL_EmitEntities(void);
 #endif

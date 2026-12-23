@@ -380,3 +380,61 @@ void CL_SetSolidPlayers(int playernum)
         pe += PHYSENT_SIZE;
     }
 }
+
+/* 026290: CL_MoveAiments - entities following another (MOVETYPE_FOLLOW) take its origin */
+void CL_MoveAiments(void)
+{
+    byte *ent;
+    int i, aim;
+
+    for (i = 0; i < cl_numvisedicts; i++) {
+        ent = g_worldEntities[i];
+        aim = EF(ent, ENT_CURSTATE + ES_AIMENT, short);
+        if (aim && ent[ENT_CURSTATE + ES_MOVETYPE] == MOVETYPE_FOLLOW_W33)
+            memcpy(ent + ENT_ORIGIN, cl_entities + aim * CL_ENTITY_SIZE + ENT_ORIGIN, 12);
+    }
+}
+
+#ifdef DECOMP_TEST   /* CL_EmitEntities' test stubs the originals of these */
+#define CL_LinkPlayers w33o_CL_LinkPlayers
+#define CL_MoveAiments w33o_CL_MoveAiments
+#define CL_TempEntUpdate w33o_CL_TempEntUpdate
+void CL_LinkPlayers(void);
+void CL_MoveAiments(void);
+void CL_TempEntUpdate(void);
+#endif
+
+/* 0264E0: CL_EmitEntities - once a frame while connected: the visible entity list (players, packet entities, the
+ * client dll's and the temp entities), the spectator's PVS, then the due events */
+void CL_EmitEntities(void)
+{
+    struct mleaf_s *leaf;
+    byte *pvs;
+
+    cl_numvisedicts = 0;
+    cl_numbeamentities = 0;
+    if (cls_state != ca_active || !cl_validsequence)
+        return;
+    if (EF(FRAME(cl_parsecountmod), FRAME_INVALID, int))
+        return;
+    g_fClientSide = 1;
+    EF(cl_commands + (cl_update_backup + cls_outgoing_sequence - 1) % cl_update_backup * CMD_SIZE, CMD_FRAME_LERP, float)
+        = (float)CL_LerpPoint();
+    if (cls_spectator) {
+        leaf = Mod_PointInLeaf(cl_simorg, cl_worldmodel);
+        pvs = Mod_LeafPVS(leaf, cl_worldmodel);
+        PVSMark(cl_worldmodel, pvs);
+    }
+    CL_LinkPlayers();
+    CL_LinkPacketEntities();
+    CL_MoveAiments();
+    if (cl_funcs_pCreateEntities)
+        cl_funcs_pCreateEntities();
+    CL_TempEntUpdate();
+    if (cls_spectator) {
+        r_oldviewleaf = NULL;
+        R_MarkLeaves();
+    }
+    CL_FireEvents();
+    g_fClientSide = 0;
+}

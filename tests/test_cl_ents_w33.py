@@ -125,3 +125,28 @@ def solidpl(r, u):
 CASES += [
     dict(orig=0x026000, new='CL_SetSolidPlayers', args=_fresh(solidpl), out=TRACEOUT + [(CLM + 0x240, 4 + 0xD4 * 40, 'bytes')], n=300),
 ]
+def aiments(r, u):
+    clear_trace(u); u.mem_write(0x551890, I(ENTS)); n = r.choice([0, 1, 3, 4, 5, 9, 17])
+    u.mem_write(0x749D20, I(n))
+    for e in range(18):
+        a = ENTS + 0x74C * e; u.mem_write(a, rnd(r, 0x74C))
+        u.mem_write(a + 0x214, I(r.choice([0, 0, r.randrange(18)]))[:2]); u.mem_write(a + 0x206, bytes([r.choice([12, 12, 0, 5])]))
+    u.mem_write(0x785BC0, b''.join(I(ENTS + 0x74C * r.randrange(18)) for _ in range(20)))
+    return []
+CASES += [
+    dict(orig=0x026290, new='CL_MoveAiments', args=_fresh(aiments), out=[(ENTS, 0x74C * 18, 'bytes')], n=200),
+]
+def emit(r, u):
+    clear_trace(u); u.mem_write(0x7812E0, I(r.choice([5, 5, 5, 4]))); u.mem_write(0x74A05C, I(r.choice([1, 1, 1, 0])))
+    u.mem_write(0x74A064, I(m := r.randrange(4))); u.mem_write(0x74A2A0 + 0x1B60 * m + 0x10, I(r.choice([0, 0, 0, 1])))
+    u.mem_write(0x749D20, I(77)); u.mem_write(0x6A84C4, I(5)); u.mem_write(0x7D6D4C, I(7))
+    u.mem_write(0x371CF0, I(r.choice([64, 32, 16]))); u.mem_write(0x781330, I(r.randrange(0, 100000)))
+    u.mem_write(0x765890, rnd(r, 0x4C * 65)); u.mem_write(0x78578C, I(r.choice([0, 1]))); u.mem_write(0x6E7FF0, I(5))
+    u.mem_write(0x778A68, I(0x4321))
+    st(u, 0x026450, 1, fpu='fld1', logs=('m:0x7D6D4C',)); st(u, 0x048DB0, 2, logs=('esi', 'edi'), rets=(0x777,)); st(u, 0x03CF30, 3, logs=('eax', 'edx'), rets=(0x888,))
+    st(u, 0x077AA0, 4, logs=('edi', 'ebx')); st(u, 0x0254B0, 5); st(u, 0x024FE0, 6); st(u, 0x026290, 7); st(u, SCRATCH + 0x7000, 8)
+    u.mem_write(0x7D6CF4, I(r.choice([0, SCRATCH + 0x7000]))); st(u, 0x03AF20, 9); st(u, 0x052380, 10, logs=('m:0x6E7FF0',)); st(u, 0x0312D0, 11, logs=('m:0x7D6D4C',))
+    return []
+CASES += [
+    dict(orig=0x0264E0, new='CL_EmitEntities', args=_fresh(emit), out=TRACEOUT + [(0x749D20, 4, 'bytes'), (0x6A84C4, 4, 'bytes'), (0x7D6D4C, 4, 'bytes'), (0x765890, 0x4C * 65, 'bytes'), (0x6E7FF0, 4, 'bytes')], n=200),
+]
