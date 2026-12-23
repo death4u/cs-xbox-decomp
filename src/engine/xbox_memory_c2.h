@@ -31,7 +31,7 @@ void Cache_MakeRoom(int size);
 void Cache_Flush(void);
 void Cache_Free(CacheUser *user);
 void *Cache_Check(CacheUser *user);
-void Cache_Alloc(CacheUser *user, int size);
+void *Cache_Alloc(CacheUser *user, int size);
 void *Hunk_HighAlloc(int size);
 void *Hunk_TempAlloc(int size);
 void Z_Free(void *data);

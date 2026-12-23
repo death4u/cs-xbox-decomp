@@ -260,14 +260,14 @@ void *Cache_Check(CacheUser *user)
 }
 
 /* 0C9130: Cache_Alloc */
-void Cache_Alloc(CacheUser *user, int size)
+void *Cache_Alloc(CacheUser *user, int size)
 {
     MemBlock *block;
     Cache_MakeRoom(size);
     block = NewBlock(size);
     X_AddBlockToListTail(block, &g_xblocks[MEMLIST_CACHE]);
     block->cache = user;
-    user->data = block + 1;
+    return user->data = block + 1;
 }
 
 /* 0C9170: Mem_ZeroMalloc */
