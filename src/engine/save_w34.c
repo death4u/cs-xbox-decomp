@@ -1,0 +1,387 @@
+/* save_w34.c - host_cmd.c (agent w34): the save game code.  A save game (SAVE/<name>.sav) holds the game header and
+ * the global state followed by copies of every SAVE/<x>.HL? file: <map>.HL1 (the entities), <map>.HL2 (the client
+ * state) and <map>.HL3 (the adjacent levels' entity lists). */
+#include "w34.h"
+
+/* Sys_FindFirst / Sys_FindNext / Sys_FindClose as the compiler inlines them (the Xbox build never calls the file
+ * system's FindClose: the handle is only reset) */
+static const char *Sys_FindFirst_w34(const char *path, char *basename)
+{
+    const char *psz;
+    if (g_hfind != -1)
+        Sys_Error("Sys_FindFirst without close");
+    psz = FS34_FindFirst(path, &g_hfind);
+    if (psz && basename)
+        COM_FileBase(psz, basename);
+    return psz;
+}
+static const char *Sys_FindNext_w34(char *basename)
+{
+    const char *psz = FS34_FindNext(g_hfind);
+    if (psz && basename)
+        COM_FileBase(psz, basename);
+    return psz;
+}
+static void Sys_FindClose_w34(void)
+{
+    if (g_hfind != -1)
+        g_hfind = -1;
+}
+/* COM_FixSlashes, inlined: '/' -> '\\' */
+static void COM_FixSlashes_w34(char *pname)
+{
+    for (; *pname; pname++)
+        if (*pname == '/')
+            *pname = '\\';
+}
+/* 0607A0: Host_SaveGameDirectory - "SAVE/" (in a static buffer) */
+const char *Host_SaveGameDirectory(void)
+{
+    memset(g_szSaveGameDirectory, 0, sizeof g_szSaveGameDirectory);
+    Q_snprintf(g_szSaveGameDirectory, sizeof g_szSaveGameDirectory, "SAVE/");
+    return g_szSaveGameDirectory;
+}
+
+/* 060290: Host_FindRecentSave - the newest SAVE/<x>.sav but HLSave.sav: its name in pNameBuf (returned), NULL if none */
+char *Host_FindRecentSave(char *pNameBuf)
+{
+    const char *findfn;
+    char basefilename[0x104];
+    char szPath[0x104];
+    int found = 0, newest = 0, ft;
+
+    sprintf(pNameBuf, "%s*.sav", Host_SaveGameDirectory());
+    Q_snprintf(szPath, sizeof szPath, "%s", Host_SaveGameDirectory());
+    findfn = Sys_FindFirst_w34(pNameBuf, basefilename);
+    while (findfn) {
+        if (strlen(findfn) && Q_strncasecmp(findfn, "HLSave.sav", 99999)) {
+            Q_snprintf(szPath, sizeof szPath, "%s%s", Host_SaveGameDirectory(), findfn);
+            ft = FS34_GetFileTime(szPath);
+            if (ft > 0 && (!found || newest < ft)) {
+                newest = ft;
+                strcpy(pNameBuf, findfn);
+                found = 1;
+            }
+        }
+        findfn = Sys_FindNext_w34(basefilename);
+    }
+    Sys_FindClose_w34();
+    return found ? pNameBuf : NULL;
+}
+
+/* 0607D0: Host_SavegameComment - "<title or map name, 64 wide> mm:ss" */
+void Host_SavegameComment(char *pszBuffer)
+{
+    const char *pMapName = pr_strings + gGlobalVariables.mapname;
+    const char *pName = NULL;
+    char comment[64];
+    unsigned int i;
+    int j;
+    w34_textmessage_t *pMessage;
+
+    for (i = 0; i < sizeof gTitleComments / sizeof gTitleComments[0]; i++) {
+        if (pName)
+            break;
+        if (!Q_strncasecmp(gTitleComments[i].pBSPName, pMapName, strlen(gTitleComments[i].pBSPName))) {
+            pMessage = TextMessageGet(gTitleComments[i].pTitleName);
+            if (pMessage) {
+                Q_strncpy_w32(comment, pMessage->pMessage, 64);
+                comment[63] = 0;
+                pName = comment;
+                for (j = 0; j < 64; ) {
+                    if (!comment[j])
+                        break;
+                    if (comment[j] == '\n' || comment[j] == '\r')
+                        comment[j] = 0;
+                    else
+                        j++;
+                }
+            }
+        }
+    }
+    if (!pName) {
+        pName = pMapName;
+        if ((!pMapName || !*pMapName) && strlen(cl_levelname))
+            pName = cl_levelname;
+    }
+    sprintf(pszBuffer, "%-64.64s %02d:%02d", pName, Q_ftol(sv_time * (double)(1.0 / 60.0)), Q_ftol(fmod(sv_time, 60.0)));
+}
+
+/* 060930: Host_SaveAgeList - <name>NN.sav -> <name>NN+1.sav ... <name>.sav -> <name>01.sav, the oldest removed */
+void Host_SaveAgeList(const char *pName, int count)
+{
+    char newName[0x104], oldName[0x104];
+
+    Q_snprintf(newName, sizeof newName, "%s%s%02d.sav", Host_SaveGameDirectory(), pName, count);
+    COM_FixSlashes_w34(newName);
+    FS34_RemoveFile(newName);
+    while (count > 0) {
+        if (count == 1)
+            Q_snprintf(oldName, sizeof oldName, "%s%s.sav", Host_SaveGameDirectory(), pName);
+        else
+            Q_snprintf(oldName, sizeof oldName, "%s%s%02d.sav", Host_SaveGameDirectory(), pName, count - 1);
+        COM_FixSlashes_w34(oldName);
+        Q_snprintf(newName, sizeof newName, "%s%s%02d.sav", Host_SaveGameDirectory(), pName, count);
+        COM_FixSlashes_w34(newName);
+        rename(oldName, newName);
+        count--;
+    }
+}
+
+/* 060AF0: Host_ValidSave */
+int Host_ValidSave(void)
+{
+    if (cmd_source != 1)
+        return 0;
+    if (!sv_active) {
+        Con_Printf("Not playing a local game.\n");
+        return 0;
+    }
+    if (svs_maxclients != 1) {
+        Con_Printf("Can't save multiplayer games.\n");
+        return 0;
+    }
+    if (cls_state != 5 || cls_signon != 2) {
+        Con_Printf("Can't save during transition.\n");
+        return 0;
+    }
+    if (cl_intermission) {
+        Con_Printf("Can't save in intermission.\n");
+        return 0;
+    }
+    if (W32_CL(0)->active && W32_CL(0)->edict->v.health <= 0.0f) {
+        Con_Printf("Can't savegame with a dead player\n");
+        return 0;
+    }
+    return 1;
+}
+
+/* 060BB0: SaveInit - a SAVERESTOREDATA with the entity table and a data buffer of size bytes (0: 512K) */
+w34_saverestore_t *SaveInit(int size)
+{
+    int i, n;
+    w34_saverestore_t *pSaveData;
+
+    if (size <= 0)
+        size = 0x80000;
+    n = sizeof(w34_saverestore_t) + sizeof(w34_entitytable_t) * sv_num_edicts + size;
+    pSaveData = malloc(n);
+    memset(pSaveData, 0, n);
+    pSaveData->pTable = (w34_entitytable_t *)(pSaveData + 1);
+    pSaveData->tokenSize = 0;
+    pSaveData->tokenCount = 0xFFF;
+    pSaveData->pTokens = malloc(0xFFF * sizeof(char *));
+    memset(pSaveData->pTokens, 0, 0xFFF * sizeof(char *));
+    for (i = 0; i < sv_num_edicts; i++) {
+        pSaveData->pTable[i].id = i;
+        pSaveData->pTable[i].pent = &sv_edicts[i];
+        pSaveData->pTable[i].flags = 0;
+        pSaveData->pTable[i].location = 0;
+        pSaveData->pTable[i].size = 0;
+        pSaveData->pTable[i].classname = 0;
+    }
+    pSaveData->tableCount = sv_num_edicts;
+    pSaveData->connectionCount = 0;
+    pSaveData->pBaseData = (char *)(pSaveData->pTable + sv_num_edicts);
+    pSaveData->pCurrentData = pSaveData->pBaseData;
+    pSaveData->size = 0;
+    pSaveData->bufferSize = size;
+    pSaveData->time = gGlobalVariables.time;
+    pSaveData->vecLandmarkOffset[0] = vec3_origin[0];
+    pSaveData->vecLandmarkOffset[1] = vec3_origin[1];
+    pSaveData->vecLandmarkOffset[2] = vec3_origin[2];
+    pSaveData->fUseLandmark = 0;
+    gGlobalVariables_pSaveData = pSaveData;
+    return pSaveData;
+}
+
+/* 060CE0: SaveExit (esi = pSaveData) */
+void SaveExit(void *p)
+{
+    w34_saverestore_t *pSaveData = p;
+    if (pSaveData->pTokens) {
+        free(pSaveData->pTokens);
+        pSaveData->pTokens = NULL;
+        pSaveData->tokenCount = 0;
+    }
+    free(pSaveData);
+    gGlobalVariables_pSaveData = NULL;
+}
+
+/* 060D20: SaveGameSlot (ecx = pSaveComment) - writes SAVE/<name>.sav */
+int SaveGameSlot(const char *pSaveName, const char *pSaveComment)
+{
+    char hlPath[256], name[256];
+    char *pTokenData, *pTok;
+    int tag, i;
+    w20_FileHandle_t pFile;
+    w34_saverestore_t *pSaveData;
+    w34_gameheader_t gameHeader;
+
+    pSaveData = SaveGamestate();
+    if (!pSaveData)
+        return 0;
+    SaveExit(pSaveData);
+    pSaveData = SaveInit(0);
+    Q_snprintf(hlPath, sizeof hlPath, "%s*.HL?", Host_SaveGameDirectory());
+    COM_FixSlashes_w34(hlPath);
+    gameHeader.mapCount = DirectoryCount(hlPath);
+    Q_strncpy_w32(gameHeader.mapName, sv_name, 31);
+    gameHeader.mapName[31] = 0;
+    Q_strncpy_w32(gameHeader.comment, pSaveComment, 79);
+    gameHeader.comment[79] = 0;
+    gEntityInterface_SaveWriteFields(pSaveData, "GameHeader", &gameHeader, gGameHeaderDescription, 3);
+    gEntityInterface_SaveGlobalState(pSaveData);
+
+    pTokenData = pSaveData->pCurrentData;
+    if (pSaveData->pTokens) {
+        for (i = 0; i < pSaveData->tokenCount; i++) {
+            pTok = pSaveData->pTokens[i];
+            if (pTok) {
+                pSaveData->size += strlen(pTok) + 1;
+                if (pSaveData->size > pSaveData->bufferSize) {
+                    Con_Printf("Token Table Save/Restore overflow!");
+                    pSaveData->size = pSaveData->bufferSize;
+                    break;
+                }
+                do
+                    *pSaveData->pCurrentData = *pTok++;
+                while (*pSaveData->pCurrentData++);
+            } else {
+                pSaveData->size += 1;
+                if (pSaveData->size > pSaveData->bufferSize) {
+                    Con_Printf("Token Table Save/Restore overflow!");
+                    pSaveData->size = pSaveData->bufferSize;
+                    break;
+                }
+                *pSaveData->pCurrentData = 0;
+                pSaveData->pCurrentData++;
+            }
+        }
+    }
+    pSaveData->tokenSize = pSaveData->pCurrentData - pTokenData;
+    if (pSaveData->size < pSaveData->bufferSize)
+        pSaveData->size -= pSaveData->tokenSize;
+
+    Q_snprintf(name, 252, "%s%s", Host_SaveGameDirectory(), pSaveName);
+    COM_DefaultExtension(name, ".sav");
+    COM_FixSlashes_w34(name);
+    if (Q_strncasecmp("quick", pSaveName, 99999) || Q_strncasecmp("autosave", pSaveName, 99999))
+        Host_SaveAgeList(pSaveName, 1);
+
+    pFile = FS34_Open(name, "wb");
+    tag = W34_SAVEFILE_TAG;
+    FS34_Write(&tag, sizeof(int), pFile);
+    tag = W34_SAVEGAME_VERSION;
+    FS34_Write(&tag, sizeof(int), pFile);
+    FS34_Write(&pSaveData->size, sizeof(int), pFile);
+    FS34_Write(&pSaveData->tokenCount, sizeof(int), pFile);
+    FS34_Write(&pSaveData->tokenSize, sizeof(int), pFile);
+    FS34_Write(pTokenData, pSaveData->tokenSize, pFile);
+    FS34_Write(pSaveData->pBaseData, pSaveData->size, pFile);
+    DirectoryCopy(hlPath, pFile);
+    FS34_Close(pFile);
+    SaveExit(pSaveData);
+    return 1;
+}
+
+/* 061140: Host_Savegame_f - "save <name>" */
+void Host_Savegame_f(void)
+{
+    char comment[80];
+
+    if (!Host_ValidSave())
+        return;
+    if (Cmd_Argc() != 2)
+        return;
+    if (strstr(Cmd_Argv(1), ".."))
+        return;
+    Host_SavegameComment(comment);
+    SaveGameSlot(Cmd_Argv(1), comment);
+    CL_HudMessage("GAMESAVED");
+}
+
+/* 0611E0: Host_AutoSave_f - "autosave" */
+void Host_AutoSave_f(void)
+{
+    char comment[80];
+
+    if (!Host_ValidSave())
+        return;
+    Host_SavegameComment(comment);
+    SaveGameSlot("autosave", comment);
+}
+
+/* 062EA0: FileCopy (ebx = pInput, ecx = fileSize) - in blocks of 1K */
+void FileCopy(w20_FileHandle_t pOutput, w20_FileHandle_t pInput, int fileSize)
+{
+    char buf[1024];
+    int size;
+
+    while (fileSize > 0) {
+        size = fileSize > (int)sizeof buf ? (int)sizeof buf : fileSize;
+        FS34_Read(buf, size, pInput);
+        FS34_Write(buf, size, pOutput);
+        fileSize -= size;
+    }
+}
+
+/* 062F20: DirectoryCopy - appends every file matching pPath (name[260], size, data) to pFile */
+void DirectoryCopy(const char *pPath, w20_FileHandle_t pFile)
+{
+    const char *findfn;
+    char basefindfn[0x104], szName[0x104];
+    w20_FileHandle_t pCopy;
+    int nSize, pos;
+
+    findfn = Sys_FindFirst_w34(pPath, basefindfn);
+    while (findfn) {
+        Q_snprintf(szName, sizeof szName, "%s%s", Host_SaveGameDirectory(), findfn);
+        COM_FixSlashes_w34(szName);
+        pCopy = FS34_Open(szName, "rb");
+        nSize = 0;
+        if (pCopy) {
+            pos = FS34_Tell(pCopy);
+            FS34_Seek(pCopy, 0, 2);
+            nSize = FS34_Tell(pCopy);
+            FS34_Seek(pCopy, pos, 0);
+        }
+        FS34_Write(findfn, 0x104, pFile);
+        FS34_Write(&nSize, sizeof(int), pFile);
+        FileCopy(pFile, pCopy, nSize);
+        FS34_Close(pCopy);
+        findfn = Sys_FindNext_w34(basefindfn);
+    }
+    Sys_FindClose_w34();
+}
+
+/* 063100: DirectoryExtract (ecx = pFile) - writes fileCount files stored by DirectoryCopy back to SAVE/ */
+void DirectoryExtract(w20_FileHandle_t pFile, int fileCount)
+{
+    char fileName[0x104], szName[0x104];
+    int fileSize;
+    w20_FileHandle_t pCopy;
+
+    for (; fileCount > 0; fileCount--) {
+        FS34_Read(fileName, 0x104, pFile);
+        FS34_Read(&fileSize, sizeof(int), pFile);
+        Q_snprintf(szName, sizeof szName, "%s%s", Host_SaveGameDirectory(), fileName);
+        COM_FixSlashes_w34(szName);
+        pCopy = FS34_Open(szName, "wb");
+        FileCopy(pCopy, pFile, fileSize);
+        FS34_Close(pCopy);
+    }
+}
+
+/* 063220: DirectoryCount - the number of files matching pPath */
+int DirectoryCount(const char *pPath)
+{
+    int count = 0;
+    const char *findfn = Sys_FindFirst_w34(pPath, NULL);
+    while (findfn) {
+        findfn = Sys_FindNext_w34(NULL);
+        count++;
+    }
+    Sys_FindClose_w34();
+    return count;
+}

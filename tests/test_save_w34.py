@@ -1,0 +1,150 @@
+"""w34: host_cmd.c's save game code (save directory, SaveInit / SaveExit, SaveGameSlot, directory copy helpers)"""
+import struct
+from difftest import SCRATCH
+from w3lib import wr, logout, fake, cstr, sym
+from w8util import W8Stubs
+from w14util import Strs
+from w26util import printf_stub, PBUF_OUT
+from w34util import FakeFS, Heap, WBUF_OUT, HEAP, HEAP_OUT, zero
+CASES = []
+def own(st, addr, args, name, **k):
+    try: sym(name)
+    except KeyError: return st.add(addr, args, **{a: b for a, b in k.items() if a != 'cargs'})
+    return st.own(addr, args, name, **k)
+BUF = SCRATCH + 0x5000
+SAVEDIR = (0x43E110, 0x104, 'bytes')
+CASES.append(dict(orig=0x0607A0, new='Host_SaveGameDirectory', args=lambda r, u: (u.mem_write(0x43E110, b'\x11' * 0x104), [])[1],
+                  ret='eax', out=[SAVEDIR], n=5))
+NAMES = ['a.sav', 'HLSave.sav', 'hlsave.SAV', '', 'quick.sav', 'x' * 40 + '.sav', 'autosave01.sav', 'HLSave.sav2']
+def _recent(r, u):
+    st = W8Stubs(u); k = r.randrange(0, 6)
+    find = [r.choice(NAMES) for _ in range(k)]
+    times = {'SAVE/' + n: r.choice([0, -1, 5, 100, 100, 7000]) for n in NAMES}
+    FakeFS(st, u, find=find, times=times)
+    st.add(0x0AC090, ['s0$'])
+    wr(u, 0x379D40, 'i', r.choice([-1, -1, -1, 3])); zero(u, BUF, 0x200)
+    return [BUF]
+CASES.append(dict(orig=0x060290, new='Host_FindRecentSave', args=_recent, ret='eax', out=[(BUF, 0x200, 'bytes'), (0x379D40, 4, 'bytes'), SAVEDIR, logout(0x20)], n=200))
+MAPS = ['c0a0', 'C0A0e', 't0a0', 'c1a1', 'cs_office', 'de_dust', '', 'c4a1b']
+def _comment(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    msg = SCRATCH + 0x6000
+    wr(u, msg + 0x28, 'I', s.add(r.choice(['Title', 'Line1\nLine2', 'x' * 90, '\rabc', ''])))
+    st.add(0x0B0E40, ['s0$'], fn=lambda uc, rg, esp: r.choice([0, msg, msg]))
+    base = SCRATCH + 0x20000; wr(u, 0x3791EC, 'I', base)
+    m = s.add(r.choice(MAPS)); wr(u, 0x63B00C, 'i', m - base)
+    u.mem_write(0x778A34, r.choice([b'\0', b'levelname\0']))
+    wr(u, 0x5EF7D0, 'd', r.choice([0.0, 59.99, 61.5, r.uniform(0, 8000), 3599.9]))
+    zero(u, BUF, 0x100)
+    return [BUF]
+CASES.append(dict(orig=0x0607D0, new='Host_SavegameComment', args=_comment, out=[(BUF, 0x100, 'bytes'), logout(0x10)], n=200))
+def _agelist(r, u):
+    s = Strs(u); st = W8Stubs(u); FakeFS(st, u)
+    st.add(0x22CBBB, ['s0$', 's1$'])
+    return [s.add(r.choice(['quick', 'autosave', 'my/save', 'a' * 300])), r.choice([0, 1, 2, 5, -1])]
+CASES.append(dict(orig=0x060930, new='Host_SaveAgeList', args=_agelist, orig_regs={'ebx': 0, 'ecx': 1}, out=[SAVEDIR, logout(0x10)], n=60))
+CL = SCRATCH + 0x100000
+ED = SCRATCH + 0x120000
+def _valid(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 1, 0])); wr(u, 0x5EF7C0, 'i', r.choice([1, 1, 1, 0]))
+    wr(u, 0x636CE8, 'i', r.choice([1, 1, 1, 2])); wr(u, 0x7812E0, 'i', r.choice([5, 5, 5, 4])); wr(u, 0x784800, 'i', r.choice([2, 2, 2, 1]))
+    wr(u, 0x74A27C, 'i', r.choice([0, 0, 0, 1])); wr(u, 0x636CE4, 'I', CL); wr(u, CL, 'i', r.choice([0, 1, 1]))
+    wr(u, CL + 0x4B9C, 'I', ED); wr(u, ED + 0x1E0, 'f', r.choice([0.0, -0.0, 1.0, -5.0, 100.0, float('nan')]))
+    return []
+CASES.append(dict(orig=0x060AF0, new='Host_ValidSave', args=_valid, ret='eax', out=[PBUF_OUT, logout(4)], n=150))
+def _init(r, u):
+    st = W8Stubs(u); Heap(st, u, 0x8000 + 0x574 + 0x18 * 40)
+    wr(u, 0x62B418, 'i', r.choice([0, 1, 5, 40])); wr(u, 0x62B420, 'I', ED)
+    wr(u, 0x63B000, 'f', r.uniform(0, 100)); wr(u, 0x551DFC, 'fff', 1.5, 2.5, -3.0)
+    wr(u, 0x63B09C, 'I', 0x1234)
+    return [r.choice([0, -5, 0x100, 0x8000])]
+CASES.append(dict(orig=0x060BB0, new='SaveInit', args=_init, ret='eax', out=[HEAP_OUT(0x574 + 0x18 * 40 + 0x100), (0x63B09C, 4, 'bytes'), logout(4)], n=40))
+def _exit(r, u):
+    st = W8Stubs(u); Heap(st, u)
+    p = HEAP + 0x100; zero(u, p, 0x574); wr(u, p + 0x14, 'iI', 0xFFF, r.choice([0, 0x4321])); wr(u, 0x63B09C, 'I', p)
+    return [p]
+CASES.append(dict(orig=0x060CE0, new='SaveExit', args=_exit, orig_regs={'esi': 0}, out=[(HEAP + 0x100, 0x574, 'bytes'), (0x63B09C, 4, 'bytes'), logout(4)], n=10))
+# ---- the directory helpers
+def files(r):
+    return {'SAVE\\' + n: bytes(r.randrange(256) for _ in range(r.choice([0, 3, 1024, 1500, 2100]))) for n in ('c0a0.HL1', 'c0a0.HL2', 'c1a0.HL3')}
+def _copy(r, u):
+    st = W8Stubs(u); f = files(r)
+    f['big'] = bytes(r.randrange(256) for _ in range(4200))
+    fs = FakeFS(st, u, files=f)
+    fs.h[0x201] = ['big', r.choice([0, 0, 5])]
+    return [0x300, 0x201, r.choice([0, 1, 5, 1024, 1025, 3000])]
+CASES.append(dict(orig=0x062EA0, new='FileCopy', args=_copy, orig_regs={'ebx': 1, 'ecx': 2}, out=[WBUF_OUT, logout(0x10)], n=40))
+def _dcopy(r, u):
+    s = Strs(u); st = W8Stubs(u); f = files(r)
+    FakeFS(st, u, files=f, find=r.sample(['c0a0.HL1', 'c0a0.HL2', 'c1a0.HL3', 'none.HL1'], r.randrange(0, 4)))
+    st.add(0x0AC090, ['s0$']); wr(u, 0x379D40, 'i', r.choice([-1, -1, 2]))
+    return [s.add('SAVE\\*.HL?'), 0x300]
+CASES.append(dict(orig=0x062F20, new='DirectoryCopy', args=_dcopy, out=[WBUF_OUT, (0x379D40, 4, 'bytes'), SAVEDIR, logout(0x40)], n=60))
+def _dext(r, u):
+    st = W8Stubs(u); n = r.randrange(0, 4); data = b''
+    for i in range(n):
+        d = bytes(r.randrange(256) for _ in range(r.choice([0, 10, 1500])))
+        data += ('f%d.HL%d' % (i, i)).encode().ljust(0x104, b'\0') + struct.pack('<i', len(d)) + d
+    fs = FakeFS(st, u, files={'in.sav': data}); fs.h[0x201] = ['in.sav', 0]
+    return [0x201, r.choice([0, n, n, -1])]
+CASES.append(dict(orig=0x063100, new='DirectoryExtract', args=_dext, orig_regs={'ecx': 0}, out=[WBUF_OUT, SAVEDIR, logout(0x40)], n=40))
+def _dcount(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    FakeFS(st, u, find=['a'] * r.randrange(0, 5)); st.add(0x0AC090, ['s0$']); wr(u, 0x379D40, 'i', r.choice([-1, -1, 2]))
+    return [s.add('SAVE\\*.HL?')]
+CASES.append(dict(orig=0x063220, new='DirectoryCount', args=_dcount, ret='eax', out=[(0x379D40, 4, 'bytes'), logout(0x10)], n=30))
+# ---- SaveGameSlot and the commands
+def slotstate(r, u, st):
+    Heap(st, u, 0x10000)
+    s = Strs(u)
+    wr(u, 0x62B418, 'i', r.choice([0, 3])); wr(u, 0x62B420, 'I', ED)
+    u.mem_write(0x5EF7F0, r.choice([b'c0a0\0', b'x' * 40 + b'\0']))
+    ntok = r.choice([0, 3, 0xFFF])
+    def gstate(uc, rg, esp):
+        p = HEAP_SAVE[0]
+        return p
+    def wf(uc, rg, esp):
+        sd = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        tok = struct.unpack('<I', uc.mem_read(sd + 0x18, 4))[0]
+        strs = [s.add(r.choice(['classname', 'targetname', 'x' * 30])) for _ in range(4)]
+        for i in range(min(ntok, 0xFFF)):
+            if r.random() < 0.3: wr(uc, tok + 4 * i, 'I', strs[i % 4])
+        wr(uc, sd + 8, 'i', r.choice([0, 100, 0x7FFF0]))
+        pc = struct.unpack('<I', uc.mem_read(sd + 4, 4))[0]; wr(uc, sd + 4, 'I', pc + r.choice([0, 100]))
+    st.add(fake(5), ['s0', 's1$', 's2$', 's2+0x20$', 's2+0x70*4', 's3', 's4'], fn=None).add(fake(6), ['s0'], fn=wf)
+    wr(u, 0x5EF1C8, 'I', fake(5)); wr(u, 0x5EF1D0, 'I', fake(6))
+    st.add(0x0AC090, ['s0$']); printf_stub(st, u, 0x040790)
+    st.add(0x22CBBB, ['s0$', 's1$'])
+    FakeFS(st, u, files=files(r), find=r.sample(['c0a0.HL1', 'c0a0.HL2', 'c1a0.HL3'], r.randrange(0, 4)))
+HEAP_SAVE = [0]
+def _slot(r, u):
+    s = Strs(u); st = W8Stubs(u); slotstate(r, u, st)
+    ok = r.choice([0, 1, 1, 1])
+    def gs(uc, rg, esp):
+        if not ok: return 0
+        p = SCRATCH + 0x60000; zero(uc, p, 0x574); wr(uc, p + 0x14, 'iI', 0xFFF, SCRATCH + 0x68000); return p
+    own(st, 0x061680, [], 'SaveGamestate', fn=gs)
+    return [s.add(r.choice(['quick', 'autosave', 'mysave', 'slot.sav'])), s.add(r.choice(['comment', 'y' * 100]))]
+CASES.append(dict(orig=0x060D20, new='SaveGameSlot', args=_slot, orig_regs={'ecx': 1}, ret='eax',
+                  out=[WBUF_OUT, HEAP_OUT(0x2000), (0x63B09C, 4, 'bytes'), (0x379D40, 4, 'bytes'), PBUF_OUT, logout(0x40)], n=100))
+def cmdline(u, s, argv):
+    wr(u, 0x4253E8, 'I', len(argv))
+    for i, a in enumerate(argv): wr(u, 0x4251A8 + 4 * i, 'I', s.add(a))
+def _savef(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.own(0x060AF0, [], 'Host_ValidSave', eax=r.choice([0, 1, 1]))
+    st.own(0x0607D0, ['f:s0'], 'Host_SavegameComment', cargs=['f:s0'], fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], b'comment\0'))
+    st.own(0x060D20, ['s0$', 'ecx$'], 'SaveGameSlot', cargs=['s0$', 's1$'])
+    st.own(0x02B710, ['ecx$'], 'CL_HudMessage', cargs=['s0$'])
+    st.add(fake(7), []); st.add(fake(8), ['s0*4']); wr(u, 0x378558, 'II', fake(7), fake(8))
+    cmdline(u, s, r.choice([['save'], ['save', 'quick'], ['save', '../x'], ['save', 'a', 'b']]))
+    return []
+CASES.append(dict(orig=0x061140, new='Host_Savegame_f', args=_savef, out=[logout(0x10)], n=60))
+def _autof(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.own(0x060AF0, [], 'Host_ValidSave', eax=r.choice([0, 1]))
+    st.own(0x0607D0, ['f:s0'], 'Host_SavegameComment', cargs=['f:s0'], fn=lambda uc, rg, esp: uc.mem_write(struct.unpack('<I', uc.mem_read(esp + 4, 4))[0], b'comment\0'))
+    st.own(0x060D20, ['s0$', 'ecx$'], 'SaveGameSlot', cargs=['s0$', 's1$'])
+    return []
+CASES.append(dict(orig=0x0611E0, new='Host_AutoSave_f', args=_autof, out=[logout(0x10)], n=10))
