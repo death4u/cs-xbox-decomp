@@ -124,6 +124,13 @@ void OpenedFileVector_Destruct(CUtlVector *self)
     CUtlMemory_Purge(self);
 }
 
+/* 113540: OpenedFileVector_DestructFull (the destructor of the memory follows) */
+void OpenedFileVector_DestructFull(CUtlVector *self)
+{
+    OpenedFileVector_Destruct(self);
+    CUtlMemory_Purge(self);
+}
+
 /* --- FILE pointers of the open packs */
 /* 113630: FileVector_Find (-1: not there) */
 int FileVector_Find(const CUtlVector *self, void *const *file)
@@ -252,6 +259,13 @@ void FindDataVector_Destruct(CUtlVector *self)
 {
     for (int i = self->m_Size - 1; i >= 0; i--) FindData_Destruct((FindData_t *)self->m_pMemory + i);
     self->m_Size = 0;
+    CUtlMemory_Purge(self);
+}
+
+/* 1136B0: FindDataVector_DestructFull (the destructor of the memory follows) */
+void FindDataVector_DestructFull(CUtlVector *self)
+{
+    FindDataVector_Destruct(self);
     CUtlMemory_Purge(self);
 }
 

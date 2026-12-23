@@ -439,3 +439,19 @@
 201BB4 FindFirstFile_xb i r s:s:wildcard s:p:data
 201CC1 FindNextFile_xb i r s:i:handle s:p:data
 114420 CAutoLock_Destruct v c eax:p:self
+113540 OpenedFileVector_DestructFull v c eax:p:self
+1136B0 FindDataVector_DestructFull v c eax:p:self
+125DA0 SpotPair_Fill v c eax:p:first edx:p:last ecx:p:value
+125DC0 SpotPair_CopyBackward v c edx:p:first ecx:p:last eax:p:destEnd
+125840 SpotVector_InsertN v r edx:p:self ecx:i:count s:p:where s:p:value
+1257E0 SpotVector_PushBack v c esi:p:self edx:p:value
+125EB0 SpotPair_Partition v c s:p:result s:p:first s:p:last
+125DE0 SpotPair_SortRange v c s:p:first s:p:last s:i:ideal
+125BF0 SpotPair_Sort v c s:p:first s:p:last
+126160 SpotPair_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest s:i:unused
+182C80 SpotPair_UninitializedFill v c eax:p:dest ecx:i:count edx:p:value s:i:unused
+126180 SpotPair_Median v c s:p:first s:p:mid s:p:last
+1260F0 SpotPair_InsertionSort v c s:p:first s:p:last
+126210 SpotPair_MakeHeap v c s:p:first s:p:last
+1260A0 SpotPair_SortHeap v c s:p:first s:p:last
+125A60 SpotVector_ThrowTooLong v c
