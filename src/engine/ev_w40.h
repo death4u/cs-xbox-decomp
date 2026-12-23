@@ -18,4 +18,7 @@ void EV_PlaySound(int ent, float *origin, int channel, const char *sample, float
 void EV_PlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex, float delay, float *origin, float *angles,
                       float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
 void EV_KillEvents(int entnum, const char *eventname);
+void EV_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe, w33_pmtrace_t *tr);   /* 0464F0 */
+unsigned short EV_PrecacheEvent(int type, const char *psz);   /* 046590 */
+W33_PMRET w33_pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, void *ents, int ignore_pe, void *pmFilter); /* 0756D0 */
 #endif

@@ -32,3 +32,18 @@ def _kill(r, u):
         wr(u, a, 'H', r.choice([0, 0, 1, 3, 7])); wr(u, a + 0x10, 'i', r.randrange(4))
     return [r.randrange(4), s.add(r.choice(names))]
 CASES.append(dict(orig=0x0466E0, new='EV_KillEvents', args=_kill, out=[logout(64)], n=40))
+def _ptrace(r, u):
+    st = W8Stubs(u); PM = SCRATCH + 0x40000
+    def fn(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; uc.mem_write(p, bytes(range(0x44))); return p
+    st.add(0x0756D0, ['s1', 's2', 's3', 's4', 's5', 's6', 's7'], fn=fn)
+    wr(u, 0x552C34, 'I', PM); wr(u, PM + 0x240, 'i', r.randrange(5))
+    u.mem_write(O, b'\0' * 0x44)
+    return [0x1111, 0x2222, r.randrange(4), r.randrange(-1, 4), O]
+CASES.append(dict(orig=0x0464F0, new='EV_PlayerTrace', args=_ptrace, out=[(O, 0x44, 'bytes'), logout(2)], n=20))
+def _prec(r, u):
+    s = Strs(u); names = ['events/ak47.sc', 'EVENTS/USP.SC', 'events/knife.sc']
+    n = r.choice([0, 1, 3, 6])
+    for i in range(1, 10): wr(u, 0x771228 + 16 * i + 4, 'I', s.add(r.choice(names)) if i <= n else 0)
+    return [r.randrange(3), s.add(r.choice(names + ['events/usp.sc', 'x']))]
+CASES.append(dict(orig=0x046590, new='EV_PrecacheEvent', args=_prec, ret='eax_lo8', n=100))

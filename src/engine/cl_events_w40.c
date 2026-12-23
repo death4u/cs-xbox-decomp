@@ -62,3 +62,20 @@ void EV_KillEvents(int entnum, const char *eventname)
             CL_ResetEvent(ei);
     }
 }
+
+/* 0464F0: EV_PlayerTrace - a player hull trace through pmove's physents */
+void EV_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe, w33_pmtrace_t *tr)
+{
+    *tr = PM_PlayerTraceExt(start, end, traceFlags, *(int *)((byte *)pmove + 0x240), (byte *)pmove + 0x244, ignore_pe, 0);
+}
+
+/* 046590: EV_PrecacheEvent - the index of the event script in cl.event_precache (from 1), 0 if it is not there */
+unsigned short EV_PrecacheEvent(int type, const char *psz)
+{
+    int i;
+
+    for (i = 1; cl_event_precache[i].filename; i++)
+        if (!Q_strncasecmp(psz, cl_event_precache[i].filename, 99999))
+            return (unsigned short)i;
+    return 0;
+}
