@@ -1,4 +1,4 @@
-"""sounds by name (src/engine/xbox_sound_c2.c)"""
+"""sounds by name (src/engine/xbox_sound_cues_c2.c)"""
 from eng24lib import *
 from test_xbox_util_c24 import clock
 S = 0x553ED8
