@@ -1291,7 +1291,7 @@
 0E08F0 LiveSession_Reset v c eax:p:self
 0E0DD0 LiveSession_SetQosData v r eax:p:self s:h:size s:p:data
 0E0D30 LiveSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
-0E0F60 LiveOldIdList_Remove v r s:p:oldIds ebx:p:id
+0E0F60 LiveOldIdList_Remove v r ebx:p:id s:p:self
 0E0FC0 LiveSearch_Reset v c esi:p:self
 0E1020 LiveSearch_Start i r esi:p:self s:i:value0 s:i:value0h s:i:value1 s:i:value1h s:i:value2 s:i:value2h s:i:value3 s:i:value3h s:i:value4 s:i:value4h s:i:value5 s:i:value5h s:i:value6 s:i:value6h s:i:value7 s:i:value7h
 0E11E0 LiveSearch_Measure i c esi:p:self

@@ -121,7 +121,7 @@ int LiveSession_Process(MatchSession *self);
 void LiveSession_Reset(MatchSession *self);
 void LiveSession_SetQosData(MatchSession *self, int size, const void *data);
 void LiveSession_Listen(MatchSession *self, int enable, int bitsPerSecond);
-void LiveOldIdList_Remove(void **oldIds, const XNetId *id);
+void LiveOldIdList_Remove(const XNetId *id, void **oldIds);
 void LiveSearch_Reset(StandardQuery *self);
 int LiveSearch_Start(StandardQuery *self, long long f0, long long f1, long long f2, long long f3, long long f4, long long f5, long long f6, long long f7);
 int LiveSearch_Measure(StandardQuery *self);

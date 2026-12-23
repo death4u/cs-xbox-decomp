@@ -3,6 +3,7 @@
 -v shows invalid cases and the instructions of the original that no case executed."""
 import sys, os, time, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT + '/tests', ROOT + '/tools']; os.chdir(ROOT)
+if not os.path.exists(ROOT + '/build/OK'): sys.exit('the last tools/build_test.sh failed: the test image is stale')
 import c2lib
 def main():
     a = sys.argv[1:]; v = 0; n = None; pat = []
