@@ -229,10 +229,10 @@ void SV_ForceFullClientsUpdate(void)
     }
     chan = &host_client->netchan;
     if (chan->message.cursize > 0) {
-        Netchan_CreateFragments(chan, &chan->message);
+        Netchan_CreateFragments_(chan, &chan->message);
         chan->message.cursize = 0;
     }
-    Netchan_CreateFragments(chan, &msg);
+    Netchan_CreateFragments_(chan, &msg);
     Netchan_FragSend(&host_client->netchan);
 }
 
