@@ -71,6 +71,7 @@ int ENTINDEX_short(void *entity);
 
 GLOBAL(bool, m_isLearningMap);                    /* 552B10: CCSBotManager::m_isLearningMap */
 GLOBAL(bool, m_isAnalysisRequested);              /* 552B11 */
+void Xbox_Error(const char *message, int fatal);
 
 /* --- cs_bot_manager.cpp */
 void CCSBotManager_DetermineMapScenario(CCSBotManager *self);
@@ -83,7 +84,6 @@ BotZone *CCSBotManager_GetClosestZone(CCSBotManager *self, const float *pos);
 BotZone *CCSBotManager_GetClosestZoneByTravel(CCSBotManager *self, CNavArea *startArea, CCSBot *me, int route);
 bool CCSBotManager_IsOnOffense(CCSBotManager *self, CCSBot *me);
 float CCSBotManager_GetBombTimeLeft(CCSBotManager *self);
-void SV_SysError(const char *message, int level);
 float *BotZone_GetRandomPosition(BotZone *self);
 CNavArea *BotZone_GetRandomArea(BotZone *self);
 

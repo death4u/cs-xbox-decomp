@@ -308,7 +308,6 @@ class CNavArea
 
 typedef struct { void *m_entity; void *m_area[16]; int m_areaCount; vec3_t m_center; bool m_isLegacy; int m_index; vec3_t m_lo, m_hi; } BotZone;
 class CCSBotManager : CBotManager
-  0xC CNavArea *m_looseBombArea
   0x2CC bool m_isDefenseRushing
   0x1C int m_gameScenario
   0x20 BotZone m_zone[4]

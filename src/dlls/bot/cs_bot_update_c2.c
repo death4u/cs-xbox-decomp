@@ -172,7 +172,7 @@ void CCSBot_Update(CCSBot *self)
         CCSBot_StartAnalyzeAlphaProcess(self);
     }
     switch (self->m_processMode) {
-    case PROCESS_LEARN: SV_SysError("PROCESS_LEARN called!\n", 1); return;      /* the PC version learns the map by walking */
+    case PROCESS_LEARN: Xbox_Error("PROCESS_LEARN called!\n", 1); return;      /* the PC version learns the map by walking */
     case PROCESS_ANALYZE_ALPHA: CCSBot_UpdateAnalyzeAlphaProcess(self); return;
     case PROCESS_ANALYZE_BETA: CCSBot_UpdateAnalyzeBetaProcess(self); return;
     case PROCESS_SAVE: CCSBot_UpdateSaveProcess(self); return;
