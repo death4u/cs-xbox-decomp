@@ -70,6 +70,7 @@
 #define Length c2o_Length
 #define Live_FindSignedInUser c2o_Live_FindSignedInUser
 #define MultiByteToWideChar c2o_MultiByteToWideChar
+#define PF_GetPlayerEdictByUserID c2o_PF_GetPlayerEdictByUserID
 #define Q_atoi c2o_Q_atoi
 #define QuaternionMatrix c2o_QuaternionMatrix
 #define QueryPerformanceCounter c2o_QueryPerformanceCounter

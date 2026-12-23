@@ -303,3 +303,5 @@ PROVIDE(g_bPresenceOnline = 0x5BD9EE);
 PROVIDE(g_bPresenceJoinable = 0x5BD9EF);
 PROVIDE(g_PresenceSession = 0x5BD9F0);
 PROVIDE(g_PresenceState = 0x3A402C);
+PROVIDE(g_flTalkTime = 0x576C28);
+PROVIDE(g_pfnGetClientTime = 0x5431C0);

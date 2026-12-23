@@ -334,7 +334,7 @@ void GameSession_OnLeaving(GameSession *self, const byte *id);
 void GameSession_OnMapVote(MsgMapVote *vote);
 void GameSession_OnPlayerName(const char *name);
 void GameSession_OnPlayerState(GameSession *self, const MsgPlayerState *state);
-void GameSession_TakeSlot(GameSession *self, byte *isPrivate, int slotType);
+byte GameSession_TakeSlot(GameSession *self, byte *isPrivate, int slotType);
 /* game_session_c2.c */
 void GameSession_StartMuteList(GameSession *self);
 void GameSession_StartVoice(GameSession *self);
@@ -379,6 +379,7 @@ int ConnectionVector_Count(const ConnectionVector *self);
 void ConnectionVector_PushBack(ConnectionVector *self, const GameConnection *value);
 GameConnection **ConnectionVector_Erase(ConnectionVector *self, GameConnection **result, GameConnection *where);
 Reservation **ReservationVector_Erase(ReservationVector *self, Reservation **result, Reservation *where);
+void ReservationVector_PushBack(ReservationVector *self, const Reservation *value);
 void ReservationVector_InsertN(ReservationVector *self, Reservation *pos, unsigned count, const Reservation *value);
 GameConnection **ConnectionRange_FindAddress(GameConnection **result, GameConnection *first, GameConnection *last, unsigned address);
 /* session_screens_c2.c */

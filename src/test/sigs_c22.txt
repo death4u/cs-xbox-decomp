@@ -1084,3 +1084,43 @@
 0F6EC0 Live_UpdateSlots v c eax:i:privateFilled ecx:i:publicFilled edi:i:publicOpen s:i:privateOpen
 0E8B30 Live_SignedInUserIndex b c edx:p:online
 0E8AF0 Live_SignedInXuid p c edx:p:online
+0ED510 GameSession_ReceiveBroadcast i c edi:p:self
+0ED5B0 GameSession_ReceiveDirect i c esi:p:self
+0ED690 NetReceiver_Receive i r esi:p:self s:i:socket
+0ED770 GameSession_ReceiveStreams i c ebx:p:self
+0ED920 GameSession_ReceiveJoinStream i c edi:p:self
+0ED9A0 GameSession_HandleBroadcast v c ecx:p:self edx:p:message
+0ED9D0 GameSession_HandleMessage v r ecx:p:message edx:p:from s:p:self
+0EDC70 GameSession_OnReserveAnswer v c eax:p:self ebx:p:answer
+0EDD80 GameSession_OnFindGame v r s:p:self s:p:find
+0EDE70 GameSession_OnFoundGame v c ecx:p:self ebx:p:found
+0EDFC0 GameSession_OnReserve v r s:p:self s:p:join s:p:from
+0EE2C0 GameSession_TakeSlot b r ecx:p:self edi:p:isPrivate s:i:slotType
+0EE3A0 GameSession_OnJoin v r s:p:self s:p:join s:p:from
+0EE820 GameSession_OnJoinApproved v r ecx:p:self s:p:approved s:p:from
+0EEC30 GameSession_OnJoinDenied v c eax:p:self
+0EEC50 GameSession_OnPlayerJoined v r s:p:self s:p:joined
+0EEE40 GameSession_OnVoiceState v r edi:p:self ecx:p:state s:p:from
+0EF130 GameSession_OnVoice v r s:p:self s:p:voice s:p:from
+0EF220 GameSession_OnPlayerLeft v c edi:p:self esi:p:left
+0EF2E0 GameSession_OnChangeMap v r ebx:p:change s:p:self
+0EF3C0 GameSession_OnHostQuit v c
+0EF3E0 GameSession_OnLeaving v c ecx:p:self edx:p:id
+0EF410 GameSession_OnMapVote v c esi:p:vote
+0EF500 GameSession_OnPlayerName v c esi:s:name
+0EF550 GameSession_OnPlayerState v c esi:p:self edi:p:state
+0C8290 CStopwatch_Stop v c esi:p:self
+0F0340 GameSession_CancelConnect v c edi:p:self
+0F0410 GameSession_CancelJoin v c edi:p:self
+0F1540 GameSession_ConnectSelected v r s:p:self
+0EFFD0 GameSession_LogError v r esi:p:self s:s:what s:i:error
+0EB690 GameSession_StartVoice v c ecx:p:self
+0F4470 Live_SetPresence v r ecx:p:joinable edx:p:online esi:p:playing edi:p:voice s:p:live s:i:user s:p:session
+0F6D50 Live_LeaveForNextMap v c
+0E92C0 SessionScreen_HostQuitting v c
+0E9500 SessionScreen_HostKicked v c
+0E9580 SessionScreen_HostChangeMap v c eax:b:changeMap
+07AD10 PF_GetPlayerEdictByUserID p c esi:i:userId
+01C150 CL_PlayerIndexFromUserID i c esi:i:userId
+05C5C0 SV_KickUserID v c ebx:i:userId
+05FA20 Map_NameFromIndex v c eax:o:name ecx:i:index

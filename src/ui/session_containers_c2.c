@@ -102,3 +102,10 @@ Reservation **ReservationVector_Erase(ReservationVector *self, Reservation **res
     *result = where;
     return result;
 }
+
+/* (inlined in GameSession_OnReserve) */
+void ReservationVector_PushBack(ReservationVector *self, const Reservation *value)
+{
+    if (self->begin && ReservationVector_Size(self) < ReservationVector_Capacity(self)) *self->end++ = *value;
+    else ReservationVector_InsertN(self, self->end, 1, value);
+}
