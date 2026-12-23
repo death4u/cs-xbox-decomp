@@ -67,7 +67,7 @@ int Host_Init(quakeparms_t *parms)
     DELTA_Init();
     SV_Init();
     Host_Version();
-    FUN_0004f0c0();
+    R_InitTextures();
     for (i = 0; i < 5; i++) g_43EB9C[i] = 0;
     if (cls_state) {
         pal = COM_LoadFile("gfx/palette.lmp", 1, 0);
@@ -108,7 +108,7 @@ int Host_Init(quakeparms_t *parms)
         Cvar_RegisterVariable(&suitvolume);
     }
     Cbuf_InsertText("exec valve.rc\n");
-    FUN_000b6e40();
+    Host_ClearState_B6E40();
     /* Hunk_AllocName(0, "-HOST_HUNKLEVEL-"); host_hunklevel = Hunk_LowMark() on the Xbox's block lists */
     blk = malloc(sizeof(xblock_t));
     if (blk) { blk->prev = 0; blk->next = 0; blk->size = 0; blk->data = 0; }

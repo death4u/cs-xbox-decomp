@@ -44,9 +44,9 @@ C = [
     ('Host_InitLocal', 0x05BE30), ('Cbuf_Init', 0x03B900), ('Cmd_Init', 0x03C560), ('Cmd_AddCommand', 0x03C760),
     ('Cvar_CvarList_f', 0x042890), ('V_Init', 0x0B6710), ('COM_Init', 0x03E0D0), ('HPAK_Init', 0x05BA60), ('Key_Init', 0x0662B0),
     ('Con_Init', 0x040650), ('Decal_Init', 0x0433B0), ('NET_Init', 0x06D530), ('DELTA_Init', 0x0461F0), ('SV_Init', 0x0A2090),
-    ('Host_Version', 0x05D7B0), ('FUN_0004f0c0', 0x04F0C0), ('COM_LoadFile', 0x03F540), ('GL_Init', 0x0568E0), ('PM_Init', 0x074830),
+    ('Host_Version', 0x05D7B0), ('R_InitTextures', 0x04F0C0), ('COM_LoadFile', 0x03F540), ('GL_Init', 0x0568E0), ('PM_Init', 0x074830),
     ('VGui_Startup', 0x0B54B0), ('ClientDLL_Init', 0x01C5D0), ('GL_Log_f', 0x081140), ('Draw_Init', 0x046E30), ('SCR_Init', 0x0559F0),
-    ('R_Init', 0x04F640), ('Host_Init_101AE0', 0x101AE0), ('CL_Init', 0x02BA10), ('FUN_000b6e40', 0x0B6E40), ('CheckGore', 0x05D710),
+    ('R_Init', 0x04F640), ('Host_Init_101AE0', 0x101AE0), ('CL_Init', 0x02BA10), ('Host_ClearState_B6E40', 0x0B6E40), ('CheckGore', 0x05D710),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

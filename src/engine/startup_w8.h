@@ -281,7 +281,7 @@ void NET_Init(void);                                                  /* 06D530 
 void DELTA_Init(void);                                                /* 0461F0 */
 void SV_Init(void);                                                   /* 0A2090 */
 void Host_Version(void);                                              /* 05D7B0 */
-void FUN_0004f0c0(void);
+void R_InitTextures(void);                                           /* 04F0C0 */
 byte *COM_LoadFile(const char *path, int usehunk, int *pLength);      /* 03F540 */
 void *Hunk_Alloc(int size);                                           /* 0C8EE0 (eax = size) */
 void GL_Init(void);                                                   /* 0568E0 */
@@ -295,6 +295,6 @@ void R_Init(void);                                                    /* 04F640 
 void Host_Init_101AE0(void);                                          /* 101AE0 */
 void CL_Init(void);                                                   /* 02BA10 */
 void Cbuf_InsertText(const char *text);                               /* 03B9D0 (eax = text) */
-void FUN_000b6e40(void);
+void Host_ClearState_B6E40(void);                                    /* 0B6E40 */
 void CheckGore(void);                                                 /* 05D710 */
 #endif

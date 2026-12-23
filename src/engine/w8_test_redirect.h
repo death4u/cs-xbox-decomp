@@ -51,7 +51,7 @@
 #define DELTA_Init w8o_DELTA_Init
 #define SV_Init w8o_SV_Init
 #define Host_Version w8o_Host_Version
-#define FUN_0004f0c0 w8o_FUN_0004f0c0
+#define R_InitTextures w8o_R_InitTextures
 #define COM_LoadFile w8o_COM_LoadFile
 #define GL_Init w8o_GL_Init
 #define PM_Init w8o_PM_Init
@@ -63,6 +63,6 @@
 #define R_Init w8o_R_Init
 #define Host_Init_101AE0 w8o_Host_Init_101AE0
 #define CL_Init w8o_CL_Init
-#define FUN_000b6e40 w8o_FUN_000b6e40
+#define Host_ClearState_B6E40 w8o_Host_ClearState_B6E40
 #define CheckGore w8o_CheckGore
 #endif
