@@ -28,6 +28,13 @@ static inline int Q_stricmp_w38(const char *s1, const char *s2)
 }
 
 void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
+/* Cmd_Argv as the compiler inlines it */
+static inline char *Cmd_Argv_w38(unsigned int arg)
+{
+    g_pfnCmdArgvHook(&arg);
+    return arg < cmd_argc ? cmd_argv[arg] : cmd_null_string;
+}
+void COM_FileBase(const char *in, char *out);              /* 03EED0 (edi = in, ebx = out) */
 /* originals declared by earlier headers, again under w38's test redirect */
 void HPAK_FlushHostQueue(void);                            /* 0596E0 */
 char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
@@ -38,5 +45,6 @@ int HPAK_FindResource(w34_hpakdir_t *pDir, const byte *hash, w34_resource_t *pRe
 int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);
 void HPAK_RemoveLump(const char *pakname, w34_resource_t *pResource);
 int HPAK_ResourceForIndex(int index, const char *pakname, w34_resource_t *pResource);   /* 05A380 (ecx = index) */
+void HPAK_List_f(void);                                    /* 05A880 */
 int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *pResourceEntry);
 #endif

@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef HPAK_BadStamp_w38
 #undef HPAK_GetDataPointer
+#undef HPAK_List_f
 #undef HPAK_RemoveLump
 #undef HPAK_ResourceForHash
 #undef HPAK_ResourceForIndex
@@ -10,6 +11,8 @@
 #define Mem_ZeroMalloc w38o_Mem_ZeroMalloc
 #undef HPAK_FindResource
 #define HPAK_FindResource w38o_HPAK_FindResource
+#undef COM_FileBase
+#define COM_FileBase w38o_COM_FileBase
 #undef HPAK_FlushHostQueue
 #define HPAK_FlushHostQueue w38o_HPAK_FlushHostQueue
 #undef Cmd_Argv

@@ -77,3 +77,16 @@ def _forhash(r, u):
     zero(u, OUT, 0x88)
     return [s.add(r.choice(['custom', 'CUSTOM', 'other'])), h, r.choice([0, OUT])]
 CASES.append(dict(orig=0x05A5E0, new='HPAK_ResourceForHash', args=_forhash, ret='eax', out=[(OUT, 0x88, 'bytes'), HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))
+def _list(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); Heap38(st, u); st.add(0x0596E0)
+    hashes = [rb(r, 16) for _ in range(r.choice([1, 2, 4]))]
+    fs = hpk_setup(r, u, st, s, hashes)
+    for nm, f in fs.files.items():   # readable names and types 0..6
+        b = bytearray(f); n = struct.unpack('<i', b[8:12])[0] if len(b) >= 12 else 0
+        q = n + 4
+        while q + 0x90 <= len(b):
+            b[q:q + 32] = (r.choice(['logo', 'sprays/a.bmp', 'x/y/z.wav', '']) + '\0').encode().ljust(32, b'\0'); b[q + 0x40:q + 0x44] = struct.pack('<i', r.choice([0, 1, 2, 3, 4, 5, 6, -1])); b[q + 0x48:q + 0x4C] = struct.pack('<i', r.choice([0, 1000, 12345, -7])); q += 0x90
+        fs.files[nm] = bytes(b)
+    wr(u, 0x748648, 'i', r.choice([1, 1, 1, 0])); wr(u, 0x4253E8, 'i', 2); wr(u, 0x4251A8 + 4, 'I', s.add(r.choice(['custom'] * 4 + ['other'])))
+    return []
+CASES.append(dict(orig=0x05A880, new='HPAK_List_f', args=_list, out=[HEAP_OUT(0x1000), PBUF_OUT, logout(0x30)], n=300))

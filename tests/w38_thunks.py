@@ -10,6 +10,7 @@ from w3_thunks import thunk
 T = [
     ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
     ('HPAK_FindResource', 0x059490, ['eax', 'edx', 's'], False),
+    ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
 ]
 # plain cdecl originals
 C = [

@@ -312,3 +312,66 @@ int HPAK_ResourceForHash(const char *pakname, const byte *hash, w34_resource_t *
     free(directory.p_rgEntries);
     return bFound;
 }
+
+/* 05A880: HPAK_List_f - "hpklist <pak>": the directory of a hash pak */
+void HPAK_List_f(void)
+{
+    char name[256], szFileName[256], type[32];
+    w34_hpakheader_t header;
+    w34_hpakdir_t directory;
+    w34_hpakentry_t *entry;
+    w20_FileHandle_t fp;
+    int i;
+
+    if (cmd_source != 1)
+        return;
+    HPAK_FlushHostQueue();
+    Q_snprintf(name, sizeof name, "%s", Cmd_Argv_w38(1));
+    COM_DefaultExtension(name, ".hpk");
+    Con_Printf("Contents for %s.\n", name);
+    fp = FS34_Open(name, "rb");
+    if (!fp) {
+        Con_Printf("ERROR: couldn't open %s.\n", name);
+        return;
+    }
+    FS34_Read(&header, sizeof header, fp);
+    if (HPAK_BadStamp_w38(header.szFileStamp)) {
+        Con_Printf("%s is not an HPAK file\n", name);
+        FS34_Close(fp);
+        return;
+    }
+    if (header.version != 1) {
+        Con_Printf("HPAK_List:  version mismatch\n");
+        FS34_Close(fp);
+        return;
+    }
+    FS34_Seek(fp, header.nDirectoryOffset, 0);
+    FS34_Read(&directory.nEntries, 4, fp);
+    if (directory.nEntries < 1 || directory.nEntries > W38_HPAK_MAX_ENTRIES) {
+        Con_Printf("ERROR: HPAK had bogus # of directory entries:  %i\n", directory.nEntries);
+        FS34_Close(fp);
+        return;
+    }
+    Con_Printf("# of Entries:  %i\n", directory.nEntries);
+    Con_Printf("# Type Size FileName : MD5 Hash\n");
+    directory.p_rgEntries = malloc(sizeof(w34_hpakentry_t) * directory.nEntries);
+    FS34_Read(directory.p_rgEntries, sizeof(w34_hpakentry_t) * directory.nEntries, fp);
+    for (i = 0; i < directory.nEntries; i++) {
+        entry = &directory.p_rgEntries[i];
+        COM_FileBase(entry->resource.szFileName, szFileName);
+        switch (entry->resource.type) {
+        case 0: sprintf(type, "sound"); break;
+        case 1: sprintf(type, "skin"); break;
+        case 2: sprintf(type, "model"); break;
+        case 3: sprintf(type, "decal"); break;
+        case 4: sprintf(type, "generic"); break;
+        case 5: sprintf(type, "event"); break;
+        default: sprintf(type, "?"); break;
+        }
+        Con_Printf("%i: %10s %.2fK %s\n  :  %s\n", i + 1, type,
+                   (double)((xreal)entry->resource.nDownloadSize * (1.0f / 1024)), szFileName,
+                   MD5_Print(entry->resource.rgucMD5_hash));
+    }
+    FS34_Close(fp);
+    free(directory.p_rgEntries);
+}
