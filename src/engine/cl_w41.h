@@ -137,4 +137,31 @@ xreal RandomFloat_x(float flLow, float flHigh); /* the original RandomFloat (w41
 #define RandomFloat_x RandomFloat
 #endif
 void R_StudioFxTransform(byte *ent, float transform[3][4]);
+/* ---- cl_main.c ---- */
+/* CL_ProcessFile: a finished download (custom files "!MD5<hash>" arrive in the channel's temp buffer) */
+GLOBAL(byte *, cls_netchan_tempbuffer);   /* 7833D0: cls.netchan.tempbuffer */
+GLOBAL(int, cls_netchan_tempbuffersize);  /* 7833D4 */
+#define T_GENERIC_W41 4
+void Con_Printf(const char *fmt, ...);    /* 040790 */
+void free(void *p);                       /* 22C609 */
+int strcmp(const char *a, const char *b);
+void CL_Disconnect(void);                 /* 028F20 */
+int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax = n) */
+void COM_HexConvert(const char *pszInput, int nInputLength, byte *pOutput); /* 03DE60 (ebx, edi, eax) */
+void *Mem_ZeroMalloc(int size);           /* 0C9170 (eax = size) */
+void Q_memcpy(void *dest, const void *src, int count); /* 03DAA0 (eax, ecx, edx) */
+void Q_memset(void *dest, int fill, int count); /* 03DA50 (edx, eax, ecx) */
+void MD5Init(MD5Context_t *ctx);          /* 0411F0 (eax = ctx) */
+void MD5Update(MD5Context_t *ctx, const byte *data, unsigned int len); /* 041220 (eax = data) */
+void MD5Final(byte digest[16], MD5Context_t *ctx); /* 041320 (eax = digest, ebx = ctx) */
+char *MD5_Print(byte hash[16]);           /* 041E30 (ebx = hash) */
+void HPAK_AddToQueue(const char *pakname, resource_t *pResource, void *pData, void *fpSource); /* 059500 (eax = pakname) */
+void CL_AddCustomization(resource_t *p);  /* 028570 (esi = p) */
+void CL_RemoveFromResourceList(resource_t *p); /* 02D500 (esi = p) */
+void CL_AddToResourceList(resource_t *p, resource_t *list); /* 02D490 (eax = p, ecx = list) */
+int CL_PrecacheResources(void);           /* 0282E0 */
+void CL_RegisterResources(sizebuf_t *msg); /* 02D350 (eax = msg) */
+void Netchan_CreateFragments_(void *chan, sizebuf_t *msg); /* 06A910 */
+void Netchan_FragSend(void *chan);        /* 06A880 (eax = chan) */
+void CL_ProcessFile(int successful_download, const char *filename);
 #endif

@@ -10,9 +10,25 @@ from w3_thunks import thunk
 T = [
     ("Draw_CustomCacheGet", 0x0438C0, ["s", "s", "s", "ecx"], False),
     ("R_CustomDecalShoot", 0x053FE0, ["s", "s", "ebx", "s", "ecx", "eax"], False),
+    ("Q_strncasecmp", 0x03DC30, ["ecx", "edx", "eax"], False),
+    ("COM_HexConvert", 0x03DE60, ["ebx", "edi", "eax"], False),
+    ("Mem_ZeroMalloc", 0x0C9170, ["eax"], False),
+    ("Q_memcpy", 0x03DAA0, ["eax", "ecx", "edx"], False),
+    ("Q_memset", 0x03DA50, ["edx", "eax", "ecx"], False),
+    ("MD5Init", 0x0411F0, ["eax"], False),
+    ("MD5Update", 0x041220, ["s", "eax", "s"], False),
+    ("MD5Final", 0x041320, ["eax", "ebx"], False),
+    ("MD5_Print", 0x041E30, ["ebx"], False),
+    ("HPAK_AddToQueue", 0x059500, ["eax", "s", "s", "s"], False),
+    ("CL_AddCustomization", 0x028570, ["esi"], False),
+    ("CL_RemoveFromResourceList", 0x02D500, ["esi"], False),
+    ("CL_AddToResourceList", 0x02D490, ["eax", "ecx"], False),
+    ("CL_RegisterResources", 0x02D350, ["eax"], False),
+    ("Netchan_FragSend", 0x06A880, ["eax"], False),
 ]
 CDECL = ['MSG_ReadCoord', 'MSG_ReadAngle', 'MSG_ReadByte', 'MSG_ReadShort', 'Sys_Error', 'R_DefaultSprite', 'R_ParticleLine',
-         'R_ParticleBox', 'CL_BloodEnabled', 'RandomLong', 'CL_ParseTextMessage', 'RandomFloat_x']
+         'R_ParticleBox', 'CL_BloodEnabled', 'RandomLong', 'CL_ParseTextMessage', 'RandomFloat_x',
+         'Con_Printf', 'free', 'CL_Disconnect', 'CL_PrecacheResources', 'Netchan_CreateFragments_']
 W27 = []
 OTHER = {'RandomFloat': 'w30o_', 'S_StartDynamicSound': 'w21o_'}
 if __name__ == '__main__':
