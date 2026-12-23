@@ -120,4 +120,8 @@ void R_RicochetSprite(float *pos, model_t *model, float duration, float scale);
 /* R_FunnelSprite, R_RocketFlare */
 void R_FunnelSprite(float *org, int modelIndex, int reverse);
 void R_RocketFlare(float *pos);
+/* R_BloodSprite */
+GLOBAL(byte *, host_basepal);             /* 6CE0A0: 8 bytes a color, the components at 0, 2, 4 */
+#define kRenderFxClampMinScale_W37 20
+void R_BloodSprite(float *org, int colorIndex, int modelIndex, int modelIndex2, float size);
 #endif

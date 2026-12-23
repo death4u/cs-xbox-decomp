@@ -152,6 +152,14 @@ CASES += [
     dict(orig=0x036F00, new='R_FunnelSprite', args=_fresh(funnel), out=TOUT, n=150),
     dict(orig=0x0373B0, new='R_RocketFlare', args=_fresh(rflare), out=TOUT, n=100),
 ]
+PAL = SCRATCH + 0x3000
+def blood(r, u):
+    s = base(r, u, r.choice([0, 2, 5, 12, 100])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3, 12]))
+    wr(u, 0x6CE0A0, 'I', PAL); u.mem_write(PAL, rnd(r, 0x800)); u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.randrange(1, 200), r.choice([0, 1, 5]), r.choice([0, 1, 5]), f2i(r.choice([0.0, -20.0, r.uniform(0, 30)]))]
+CASES += [
+    dict(orig=0x0374A0, new='R_BloodSprite', args=_fresh(blood), out=TOUT, n=300),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

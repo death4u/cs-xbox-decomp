@@ -946,3 +946,78 @@ void R_RocketFlare(float *pos)
     F32(t, TE_DIE) = (float)(cl_time + 0.01);
     F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
 }
+
+/* 0374A0: R_BloodSprite - blood: 2..16 (+ size) drops of modelIndex2 in a darker shade, then a splat of
+ * modelIndex, colored from the palette at colorIndex + 1..3 */
+void R_BloodSprite(float *org, int colorIndex, int modelIndex, int modelIndex2, float size)
+{
+    model_t *mod;
+    byte *t, *p, color[3], dark[3];
+    int frames, n, r1;
+    xreal fps;
+
+    p = host_basepal + (RandomLong(1, 3) + colorIndex) * 8;
+    color[0] = p[4];
+    color[1] = p[2];
+    color[2] = p[0];
+    dark[0] = p[-4];
+    dark[1] = p[-6];
+    dark[2] = p[-8];
+    if (modelIndex2 && (mod = CL_GetModelByIndex(modelIndex2)) != NULL) {
+        frames = w37_framecount(mod);
+        r1 = RandomLong(1, 8);
+        n = Q_ftol((r1 + RandomLong(1, 8)) + (xreal)size);
+        for (; n > 0; n--) {
+            t = efx_CL_TempEntAlloc(org, mod);
+            if (!t)
+                continue;
+            I32(t, TE_RENDERMODE) = 0;
+            I32(t, TE_RENDERFX) = kRenderFxClampMinScale_W37;
+            EF(t, TE_BASERENDERAMT, byte) = 250;
+            EF(t, TE_RENDERAMT, byte) = 250;
+            F32(t, TE_SCALE) = RandomFloat(size * 0.06666667f, size * 0.04f);
+            EF(t, TE_RENDERCOLOR, byte) = dark[0];
+            EF(t, TE_RENDERCOLOR + 1, byte) = dark[1];
+            EF(t, TE_RENDERCOLOR + 2, byte) = dark[2];
+            I32(t, TE_FLAGS) = FTENT_ROTATE | FTENT_SLOWGRAVITY | FTENT_COLLIDEWORLD;
+            F32(t, TE_VEL) = (float)w37_randf(-96.0f, 95.0f);
+            F32(t, TE_VEL + 4) = (float)w37_randf(-96.0f, 95.0f);
+            F32(t, TE_VEL + 8) = (float)w37_randf(-32.0f, 95.0f);
+            F32(t, TE_AVEL) = (float)w37_randf(-256.0f, -255.0f);
+            F32(t, TE_AVEL + 4) = (float)w37_randf(-256.0f, -255.0f);
+            I32(t, TE_FRAMERATE) = 0;
+            F32(t, TE_AVEL + 8) = (float)w37_randf(-256.0f, -255.0f);
+            F32(t, TE_DIE) = (float)(w37_randf(1.0f, 2.0f) + cl_time);
+            F32(t, TE_FRAME) = (float)RandomLong(1, frames - 1);
+            if (F32(t, TE_FRAME) > 8.0f)
+                F32(t, TE_FRAME) = (float)(frames - 1);
+            I32(t, TE_BOUNCEFACTOR) = 0;
+            F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 360);
+        }
+    }
+    if (modelIndex && (mod = CL_GetModelByIndex(modelIndex)) != NULL) {
+        frames = w37_framecount(mod);
+        t = efx_CL_TempEntAllocHigh(org, mod);
+        if (!t)
+            return;
+        I32(t, TE_RENDERMODE) = 0;
+        I32(t, TE_RENDERFX) = kRenderFxClampMinScale_W37;
+        EF(t, TE_BASERENDERAMT, byte) = 250;
+        EF(t, TE_RENDERAMT, byte) = 250;
+        F32(t, TE_SCALE) = RandomFloat(size * 0.04f, size * 0.028571429f);
+        EF(t, TE_RENDERCOLOR, byte) = color[0];
+        EF(t, TE_RENDERCOLOR + 1, byte) = color[1];
+        EF(t, TE_RENDERCOLOR + 2, byte) = color[2];
+        fps = frames * 4;
+        I32(t, TE_FLAGS) = FTENT_SPRANIMATE;
+        F32(t, TE_FRAMERATE) = (float)fps;
+        I32(t, TE_VEL) = 0;
+        I32(t, TE_VEL + 4) = 0;
+        I32(t, TE_VEL + 8) = 0;
+        F32(t, TE_DIE) = (float)(frames / fps + cl_time);
+        I32(t, TE_FRAME) = 0;
+        F32(t, TE_FRAMEMAX) = (float)frames;
+        I32(t, TE_BOUNCEFACTOR) = 0;
+        F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 360);
+    }
+}
