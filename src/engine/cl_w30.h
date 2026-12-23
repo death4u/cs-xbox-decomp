@@ -67,4 +67,15 @@ GLOBAL(cvar_t, cl_resend);                /* 371ADC */
 void COM_ExplainDisconnection(int print, const char *fmt, ...); /* 03DF70 */
 #define cls_multicastConnect cls_td_unk[0] /* 785788: set by CL_ConnectMulticast */
 void CL_CheckForResend(void);
+/* CL_Rcon_f */
+GLOBAL(cvar_t, rcon_address_cvar);        /* 371AB4: "rcon_address" (rcon_address is cl_w15.h's netadr_t) */
+GLOBAL(cvar_t, rcon_port);                /* 371AC8 */
+GLOBAL(int, net_old_config);              /* 448ABC: NET_Config's old_config */
+GLOBAL(int, net_first_config);            /* 378854: NET_Config's bFirst */
+GLOBAL(int, net_configured);              /* 551E6C */
+GLOBAL(int, noip);                        /* 551E1C */
+void NET_OpenIP(void);                    /* 06CFD0 */
+void NET_GetLocalAddress(void);           /* 06D150 */
+#define cmd_args_w30 g_listenAddress      /* 5518E0: Cmd_Args() */
+void CL_Rcon_f(void);
 #endif

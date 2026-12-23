@@ -161,3 +161,61 @@ void CL_CheckForResend(void)
     Q_snprintf(data, sizeof(data), COM_CheckParm("-steam") ? "%c%c%c%cgetchallenge steam\n" : "%c%c%c%cgetchallenge\n", 255, 255, 255, 255);
     NET_SendPacket(0, strlen(data), data, adr);
 }
+
+/* 02A280: CL_Rcon_f - "rcon <command>": asks the server (or rcon_address) for a challenge; CL_SendRcon sends the
+ * command when it comes */
+void CL_Rcon_f(void)
+{
+    netadr_t to;
+    int port;
+
+    if (!rcon_password.string) {
+        Con_Printf("You must set 'rcon_password' before\nissuing an rcon command.\n");
+        return;
+    }
+    if (!cmd_args_w30) {
+        Con_Printf("Rcon:  Empty rcon string\n");
+        return;
+    }
+    if (cls_state >= 3) {   /* ca_connected */
+        if (strlen(rcon_address_cvar.string)) {
+            if (!NET_StringToAdr(rcon_address_cvar.string, &to)) {
+                Con_Printf("Unable to resolve rcon address %s\n", rcon_address_cvar.string);
+                return;
+            }
+        } else
+            to = cls_netchan_remote_address;
+    } else {
+        if (net_old_config != 1) {   /* NET_Config(true) */
+            net_old_config = 1;
+            if (!noip)
+                NET_OpenIP();
+            if (net_first_config) {
+                net_first_config = 0;
+                NET_GetLocalAddress();
+            }
+            net_configured = 1;
+        }
+        if (!strlen(rcon_address_cvar.string)) {
+            Con_Printf("You must either be connected,\nor set the 'rcon_address' cvar\nto issue rcon commands\n");
+            return;
+        }
+        if (!NET_StringToAdr(rcon_address_cvar.string, &to)) {
+            Con_Printf("Unable to resolve rcon address %s\n", rcon_address_cvar.string);
+            return;
+        }
+    }
+    port = Q_ftol(rcon_port.value);
+    if (!(short)port) {
+        if (cls_state >= 3) {
+            port = cls_netchan_remote_address.port;
+            port = ((port & 0xFF) << 8) + ((port >> 8) & 0xFF);
+        } else
+            port = Q_atoi(PORT_SERVER);
+    }
+    to.port = (unsigned short)(((port & 0xFF) << 8) + ((port >> 8) & 0xFF));   /* BigShort */
+    Q_strncpyInline(rcon_message, cmd_args_w30, sizeof(rcon_message) - 1);
+    rcon_message[sizeof(rcon_message) - 1] = 0;
+    rcon_address = to;
+    Netchan_OutOfBandPrint(0, to, "challenge rcon\n");
+}

@@ -19,7 +19,7 @@ T = [
     ("Q_strncasecmp", 0x03DC30, ["ecx", "edx", "eax"], False),
     ("COM_BinPrintf", 0x03DEE0, ["s", "ebx"], False),
 ]
-CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors', 'Info_SetValueForStarKey', 'CL_GetCDKeyHash', 'CL_Disconnect_f']
+CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors', 'Info_SetValueForStarKey', 'CL_GetCDKeyHash', 'CL_Disconnect_f', 'NET_OpenIP', 'NET_GetLocalAddress']
 W27 = ['CL_FindEventHook', 'CL_QueueEvent', 'NET_StringToAdr']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

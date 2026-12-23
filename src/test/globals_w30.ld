@@ -14,3 +14,7 @@ g_connectStartTime = 0x551898;
 cls_steamkey = 0x78579C;
 cl_resend = 0x371ADC;
 w30o_CL_SendConnectPacket = 0x029310;
+rcon_address_cvar = 0x371AB4;
+rcon_port = 0x371AC8;
+w30o_NET_OpenIP = 0x06CFD0;
+w30o_NET_GetLocalAddress = 0x06D150;
