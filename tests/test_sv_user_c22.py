@@ -39,7 +39,7 @@ def _resp(e):
             for f in c: w.put(f2i(f), 32)
     w.put(0, 1); e.wu(NCONS, k + B(e, .1)); d = w.bytes(); msg(e, struct.pack('<h', len(d)) + d, cut=(len(d) + 1) * B(e, .05)); e.wu(0x5EF260, e.fn('InconsistentFile', 'i', 'psp', val=B(e, .8), cb=lambda e, a: e.u.mem_write(a[2], e.rs.choice([b'\0', b'changed\0'])))); return [h]
 def _force(e):
-    clients(e); [e.stub(n) for n in ('Netchan_FragSend',)]; e.stub('Netchan_CreateFragments', 0, lambda e, a: e.log.append(('sizebuf', [('s', e.cs(e.ru(a[1]))), ('i', e.ru(a[1] + 12)), ('i', e.ru(a[1] + 16))]))); e.stub('SV_FullClientUpdate', 0, lambda e, a: e.u.mem_write(a[1] + 16, struct.pack('<I', e.ru(a[1] + 16) + 5))); return []
+    clients(e); [e.stub(n) for n in ('Netchan_FragSend',)]; e.stub('Netchan_CreateFragments_', 0, lambda e, a: e.log.append(('sizebuf', [('s', e.cs(e.ru(a[1]))), ('i', e.ru(a[1] + 12)), ('i', e.ru(a[1] + 16))]))); e.stub('SV_FullClientUpdate', 0, lambda e, a: e.u.mem_write(a[1] + 16, struct.pack('<I', e.ru(a[1] + 16) + 5))); return []
 CMDS = ['status', 'GOD', 'say hi', 'fullupdate', 'setheadnumber 1', '', 'statu', 'buy', 'name bob', 'unpause']
 def _valid(e): return [e.cstr(e.r.choice(CMDS))]
 def frames(e, c, k=None):
