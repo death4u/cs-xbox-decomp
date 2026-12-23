@@ -105,7 +105,7 @@ extern int g_demoBufferSize;              /* 551860: number of directory entries
 #endif
 void Con_Printf(const char *fmt, ...);    /* 040790 */
 void Con_DPrintf(const char *fmt, ...);
-char *Cmd_Argv(int i);                    /* 03C5E0 */
+char *Cmd_Argv(int i) W5O(Cmd_Argv);      /* 03C5E0 */
 int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
 void COM_DefaultExtension(char *path, const char *ext) W5O(COM_DefaultExtension); /* 03EF20 (edx = path) */
 void COM_StripExtension(const char *in, char *out) W5O(COM_StripExtension);       /* 03EE10 (esi = in) */
@@ -135,7 +135,7 @@ typedef struct {
 struct IDemoPlayer_s { const IDemoPlayerVtbl *vtbl; };
 int COM_CheckParm(const char *parm) W5O(COM_CheckParm); /* 03F160 (edi = parm) */
 cvar_t *Cvar_FindVar(const char *name) W5O(Cvar_FindVar);   /* 041F20 (w8 decompiled it: w5 tests keep the original) */
-void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
+void Cvar_DirectSet(cvar_t *var, const char *value) W5O(Cvar_DirectSet); /* 041F90 */
 void FS_FPrintf(FileHandle_t f, const char *fmt, ...); /* 0468A0 */
 void Host_ShutdownServer(int crash);      /* 05C9D0 */
 void Q_memcpy(void *dest, const void *src, int count) W5O(Q_memcpy); /* 03DAA0 (eax, ecx, edx) */

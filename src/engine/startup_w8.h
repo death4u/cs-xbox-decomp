@@ -219,7 +219,7 @@ void Cvar_DirectSet(w8_cvar_t *var, const char *value);              /* 041F90 *
 void Cbuf_AddText(const char *text);                                  /* 03B970 (edi = text) */
 void Cbuf_Execute(void);                                              /* 03BB50 */
 double Sys_FloatTime(void);                                           /* 0AC240 */
-float Q_atof(const char *s);                                          /* 03DD30 (ecx = s) */
+xreal Q_atof(const char *s);                                          /* 03DD30 (ecx = s) */
 void Con_Printf(const char *fmt, ...);                                /* 040790 */
 
 /* host.c */
