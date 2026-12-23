@@ -4,7 +4,8 @@ The path from the C runtime to a running engine, in call order. Status: **done**
 (tests/test_startup_w8.py), **done (untested)**, **lib** = XAPI/CRT/XACT, called by its native name,
 **other** = another agent's range, **not yet** = still a stub (the Vita build stops there).
 
-The Vita build (src/platform/vita/main.c) calls `CS_main(0, 0, 0)`. The first stub it reaches today is
+The Vita build (src/platform/vita/main.c) calls `CS_main(0, 0, 0)`. (w13: CS_main's own callees are now all done or lib except
+Xbox_Startup108340/110280 (chat2 range); see the w13 section at the end for RunEngine and the frame.) The first stub it reaches today is
 **Xbox_Startup108340 (108340)**, the first call in CS_main. That function is in the 0x100000-0x1A0000 range, which belongs to the other chat.
 
 ## CS_main (0BF470) - src/engine/startup_w8.c
@@ -20,22 +21,22 @@ The Vita build (src/platform/vita/main.c) calls `CS_main(0, 0, 0)`. The first st
 | 20098D | GetSystemTimeAsFileTime | lib (Vita native) |
 | 0BF290 | Xbe_GetFileTime (CreateFile/GetFileTime/CloseHandle) | done (Vita natives added) |
 | 22D580 | srand | lib |
-| 0BA550 | Lang_Init (language table; C++/std::string) | not yet |
-| 0BABF0 | Lang_SetGame (edx = "cstrike"; C++/std::string, SEH) | not yet |
+| 0BA550 | Lang_Init (language id -> name map<int,string> at 553850) | done (w13) |
+| 0BABF0 | Lang_SetGame (edx = "cstrike"; -> 0BAD30 Lang_LoadFile, 0BAAA0 Lang_Clear, 0AE5E0 map operator[]) | done (w13); callees not yet |
 | 201E35 | XGetLaunchInfo | lib (Vita native: 0x490 = none) |
 | 0BEF10 | ReadReleaseMapFile | done |
 | 0BF010 | GetLaunchData | done |
 | 0C9F50 | Q_stristr | done |
 | 0BF340 | StartupCvars_Register | done |
-| 0C2710 | LinkEntityTable_Init (entity class table) | not yet |
+| 0C2710 | LinkEntityTable_Init (export table: name -> function, multimap at 5CFDE8; 0C25D0 ExportTable_Get, 0C2980 ExportTable_Insert) | done (w13); callees not yet |
 | 247A2D | DirectSoundCreate | lib (Vita native: fails, so 1066A0 is skipped) |
 | 1066A0 | SoundMgr_Init | lib range (XACT) |
-| 0BD7E0 | Input_Init (XInput/XPP 0x318xxx calls) | not yet (small glue over XInput) |
-| 019820 | Profile_LoadCurrent (T:\CurrentProfile.dat) | not yet |
-| 0191F0 | Profile_LoadData (data.bin; ebx) | not yet |
-| 0E4980 | XboxUI_InitLauncher (UI command table, big) | not yet (launcher path: g_bLauncherUI is always 1 from CS_main) |
+| 0BD7E0 | Input_Init (XBInput_CreateGamepads; XInitDevices/XGetDevices/XInputOpen/GetCapabilities/GetState) | done (w13); XInput Vita stand-in src/platform/vita/xapi_input.c |
+| 019820 | Profile_LoadCurrent (T:\CurrentProfile.dat) | done (w13) |
+| 0191F0 | Profile_LoadData (U:\<save "Profile: name">\data.bin; ebx) | done (w13); XCreateSaveGame/XCalculateSignature*/lstrcpynW Vita stand-ins in xapi_save.c |
+| 0E4980 | XboxUI_InitLauncher (54 front-end commands XUI_*, 0E18B0..0E4970) | done (w13); the XUI_* command functions not yet |
 | 105550 / 0E8610 | SoundMgr_105550 / XboxUI_InitGame | lib range / not yet (not reached: launcher path) |
-| 0AD8A0 | RunEngine (launcher: videomode, game->Init, eng->Load, frame loop; SEH + std::string) | not yet (1579 bytes) |
+| 0AD8A0 | RunEngine (launcher: videomode, game->Init, eng->Load, movies, menus, frame loop) | done (w13; the reboot path 108470 untested) |
 
 ## RunEngine (0AD8A0) -> engine
 Objects: `eng` = CEngine at 5535B0 (vtable 339E20: +04 Load 0AED30, +1C Frame 0AEDA0, +3C GetQuitting, +40 SetQuitting),
@@ -44,10 +45,10 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 
 | addr | function | status |
 |---|---|---|
-| 0AD250 | Sys_InitArgv | not yet |
-| 0C2960, 0AF8B0 | ? / VideoMode_Create | not yet |
-| 0AF820 | videomode->Init | not yet |
-| 0AFAF0 | game->Init | not yet |
+| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv not yet |
+| 0C2960, 0AF8B0 | Launcher_C2960 (empty) / VideoMode_Create | done (w13) |
+| 0AF820 | videomode->Init (vtable 339E68 +04) | not yet: **first stop on the Vita now** (called through the original vtable in xdata) |
+| 0AFAF0 | game->Init (CGame_Init) | done (w13) |
 | 0AED30 | CEngine_Load | done |
 | 0AD540 | Sys_InitGame | done |
 | 0AD190 | Sys_Init (-> 0AC360 Sys_InitFloatTime -> 0AC240 Sys_FloatTime) | done (Sys_FloatTime not yet) |
@@ -58,7 +59,7 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 0AD380 | Sys_InitAuthentication | done |
 | 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | done / not yet |
 | 065D20 | Key_SetBinding (-> 0C8E90 Z_Malloc, 0C8690 Mem_DPrintf) | done |
-| 0AEDA0 | CEngine_Frame (-> 05D5D0 Host_Frame) | not yet |
+| 0AEDA0 | CEngine_Frame (-> 05D5D0 Host_Frame -> 05D2E0 Host_RunFrame = _Host_Frame) | done (w13) |
 
 ## Host_Init (05D9E0), in call order - src/engine/host_init_w8.c, cmd_w8.c, cvar_w8.c
 | addr | function | status |
@@ -87,3 +88,31 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 0B6E40 | Host_ClearState_B6E40 | not yet |
 | 0C86F0 | X_AddBlockToListTail | done |
 | 05D710 | CheckGore | done |
+
+## The launcher path after w13 (src/engine/startup_w13.c, tests/test_startup_w13.py)
+RunEngine's remaining callees, in call order (all **not yet** unless marked):
+- 0AF820 videomode->Init: called through the ORIGINAL vtable 339E68 (VideoMode_Create stores &g_CVideoMode_vtbl, which on the
+  Vita is the xdata copy holding Xbox addresses). Same for CFileSystem's vtable 345A58 that RunEngine stores, and for the
+  CEngine/CGame vtables (339E20, 339FBC) that the static constructors set. These need C vtables before the Vita gets past here.
+- 0F2CF0, 0F1770, 0F07D0 (ReadMultiplayCvars-like), 0F0640, 0F04C0: the game session object g_GameSession (554208)
+- 0CA0B0 ClientUI_Init, 0CA6F0 ClientUI_Command (edx), 0D71E0 UI_FindDialog (edi)
+- 20179E XGetLanguage, 2017D8 XGetGameRegion, 2012E4 XQueryDriveD, 2016D6 WideCharToMultiByte: lib, Vita natives in xapi_sys.c
+- 0AE5E0 map<int,string>::operator[], 0AEBD0 MStr_ConcatCS (w12, done), 012BC0 MStr_Destroy (w12, done)
+- 0C6670 Cache_NeedsCopy, 0C6490 Cache_StartCopy, 0AD870 RunEngine_CacheIdle, 0C6F70 Movie_Play (.xmv), 0C5E70 Movie_Idle
+- 105CA0 SoundMgr_LoadBank, 1055D0 SoundMgr_LoadStreamBank: XACT range (lib)
+- 0ACFA0 Live_FindSignedInUser: done (w13); 041F90 Cvar_DirectSet; 0BEE90 Xbox_PlayMapAmbience; 02F420; 03B970 Cbuf_AddText (done w8)
+- 108470 Xbox_Reboot (jumped to, does not return; chat2 range)
+- CEngine vtable: +04 CEngine_Load (done w8), +08 Unload, +0C SetState, +1C CEngine_Frame (done w13), +3C GetQuitting, +40 SetQuitting
+- CGame vtable: +04 CGame_Init (done w13), +08 Shutdown, +10 SleepUntilInput, +28 IsActiveApp
+
+Host_Frame (05D5D0, done) -> 0E9C00 GameSession_Frame (thiscall), Host_RunFrame (05D2E0, done; GoldSrc _Host_Frame), Cbuf_Execute.
+Host_RunFrame's callees (GoldSrc names where the order of _Host_Frame makes them clear; all not yet unless marked):
+0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), **05CD00 Host_FilterTime** (520 bytes, x87),
+the Xbox file cache vtable +1C (fs_preload), 0269A0 CL_SignonComplete (done, w11), 01CC10 ClientDLL_UpdateClientData, 02AC80 CL_Move,
+0A1D20 SV_Frame, 0A1CC0, 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
+101FD0 Voice_Idle (done, chat2), 0264E0, 0298F0 CL_CheckForResend, 0297D0, 02E230 (loop until 0), 0269E0 CL_UpdateFade (done, w11),
+0B70D0, 05D280, the client DLL frame pointer 7D6CE8, 033B10 (S_Update?), 055E10 SCR_UpdateScreen (renderer), 02A7F0, 05D1E0,
+05CFF0 Host_Speeds (esi), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
+host_abortserver (6CE060) / host_enddemo (6CE000): setjmp targets. In the test image the original jmp_bufs and _setjmp3; on the Vita
+native jmp_bufs host_abortserver_native / host_enddemo_native (startup_w13.h HOST_ABORTSERVER / HOST_ENDDEMO): Host_Error /
+Host_EndGame must longjmp to those when decompiled.

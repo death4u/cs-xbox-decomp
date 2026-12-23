@@ -40,7 +40,6 @@ const char *xapi_path(const char *xbox_path, char *out, unsigned cap);
 /* 1FED71 */ BOOL WINAPI ReadFile(HANDLE h, void *buf, DWORD n, DWORD *got, void *ovl);
 /* 1FEE5E */ BOOL WINAPI WriteFile(HANDLE h, const void *buf, DWORD n, DWORD *put, void *ovl);
 /* 1FF2F2 */ BOOL WINAPI CloseHandle(HANDLE h);
-DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
 /* 1FF2B7 */ DWORD WINAPI GetFileSize(HANDLE h, DWORD *hi);
 /* 200193 */ DWORD WINAPI GetFileAttributesA(const char *name);
 BOOL WINAPI CreateDirectoryA(const char *name, void *sec);
@@ -82,4 +81,47 @@ void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
 /* 247A2D */ int WINAPI DirectSoundCreate(void *guid, void **ds, void *unk);
 typedef struct { DWORD dwLength, dwMemoryLoad, dwTotalPhys, dwAvailPhys, dwTotalPageFile, dwAvailPageFile, dwTotalVirtual, dwAvailVirtual; } MEMORYSTATUS;
 /* 200E51 */ void WINAPI GlobalMemoryStatus(MEMORYSTATUS *ms);
+
+/* input: XInput / XPP (the game's copy at 0x318200-0x319800; agent w13). The Vita stand-in is xapi_input.c. */
+typedef struct { DWORD reserved[4]; } XPP_DEVICE_TYPE;                /* XPP's device type descriptor */
+extern XPP_DEVICE_TYPE XDEVICE_TYPE_GAMEPAD_TABLE;                    /* 31823C */
+#define XDEVICE_TYPE_GAMEPAD (&XDEVICE_TYPE_GAMEPAD_TABLE)
+#define XDEVICE_NO_SLOT 0
+typedef struct { XPP_DEVICE_TYPE *DeviceType; DWORD dwPreallocCount; } XDEVICE_PREALLOC_TYPE;
+typedef struct { uint8_t fAutoPoll_fInterruptOut; uint8_t bInputInterval, bOutputInterval, ReservedMBZ2; } XINPUT_POLLING_PARAMETERS;
+typedef struct { uint16_t wButtons; uint8_t bAnalogButtons[8]; int16_t sThumbLX, sThumbLY, sThumbRX, sThumbRY; } XINPUT_GAMEPAD;
+typedef struct __attribute__((packed)) { DWORD dwPacketNumber; XINPUT_GAMEPAD Gamepad; } XINPUT_STATE;   /* 0x16 */
+typedef struct { uint16_t wLeftMotorSpeed, wRightMotorSpeed; } XINPUT_RUMBLE;
+typedef struct { uint8_t SubType; uint16_t Reserved; union { XINPUT_GAMEPAD Gamepad; } In; union { XINPUT_RUMBLE Rumble; } Out; } XINPUT_CAPABILITIES;
+#define XINPUT_GAMEPAD_DPAD_UP 0x01
+#define XINPUT_GAMEPAD_DPAD_DOWN 0x02
+#define XINPUT_GAMEPAD_DPAD_LEFT 0x04
+#define XINPUT_GAMEPAD_DPAD_RIGHT 0x08
+#define XINPUT_GAMEPAD_START 0x10
+#define XINPUT_GAMEPAD_BACK 0x20
+#define XINPUT_GAMEPAD_LEFT_THUMB 0x40
+#define XINPUT_GAMEPAD_RIGHT_THUMB 0x80
+enum { XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B, XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y, XINPUT_GAMEPAD_BLACK, XINPUT_GAMEPAD_WHITE,
+       XINPUT_GAMEPAD_LEFT_TRIGGER, XINPUT_GAMEPAD_RIGHT_TRIGGER };
+#define XINPUT_GAMEPAD_MAX_CROSSTALK 30
+/* 3193A2 */ void WINAPI XInitDevices(DWORD count, const XDEVICE_PREALLOC_TYPE *types);
+/* 3193A7 */ DWORD WINAPI XGetDevices(XPP_DEVICE_TYPE *type);
+/* 319436 */ HANDLE WINAPI XInputOpen(XPP_DEVICE_TYPE *type, DWORD port, DWORD slot, XINPUT_POLLING_PARAMETERS *poll);
+/* 319498 */ DWORD WINAPI XInputGetCapabilities(HANDLE h, XINPUT_CAPABILITIES *caps);
+/* 319670 */ DWORD WINAPI XInputGetState(HANDLE h, XINPUT_STATE *state);
+
+/* save games and signatures (agent w13; the Vita stand-in is xapi_save.c) */
+typedef uint16_t WCHAR;
+typedef struct { uint8_t Signature[20]; } XCALCSIG_SIGNATURE;
+/* 1FFCB5 */ WCHAR *WINAPI lstrcpynW(WCHAR *dst, const WCHAR *src, int n);
+/* 1FF75E */ DWORD WINAPI XCreateSaveGame(const char *root, const WCHAR *name, DWORD disposition, DWORD flags, char *path, unsigned pathsize);
+/* 200046 */ HANDLE WINAPI XCalculateSignatureBegin(DWORD flags);
+/* 20005A */ DWORD WINAPI XCalculateSignatureUpdate(HANDLE h, const void *data, DWORD size);
+/* 2000A8 */ DWORD WINAPI XCalculateSignatureEnd(HANDLE h, XCALCSIG_SIGNATURE *sig);
+/* 1FEFB8 */ DWORD WINAPI SetFilePointer(HANDLE h, int32_t dist, int32_t *dist_hi, DWORD method);
+/* (agent w13) */
+/* 20179E */ DWORD WINAPI XGetLanguage(void);
+/* 2017D8 */ DWORD WINAPI XGetGameRegion(void);
+/* 2012E4 */ DWORD WINAPI XQueryDriveD(void);      /* queries the D: symbolic link (NtOpen/QuerySymbolicLinkObject); result unused */
+/* 2016D6 */ int WINAPI WideCharToMultiByte(unsigned cp, DWORD flags, const WCHAR *w, int nw, char *m, int nm, const char *def, BOOL *useddef);
 #endif
