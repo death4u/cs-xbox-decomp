@@ -27,6 +27,15 @@ print('accounted for (decompiled or recorded as fragment/library): %d of %d func
 if os.path.exists('port/gen/stubs.c'):
     ns = re.findall(r'__attribute__\(\(weak\)\) void (\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]{6})\)', open('port/gen/stubs.c').read())
     tn = re.compile(r'^[a-z]+\d*o_')   # test thunk names (w18o_X, c2o_X, p4o_X): the test image's originals, not called by the Vita build's C
+    # names defined through macros (STL template instantiations, GetClassPtr_*) are invisible to gen_skeleton's scan and
+    # still get a weak stub; the linked Vita ELF tells: a symbol still weak ('W') there is the stub
+    elf = 'port/vita/build/csx.elf'
+    if os.path.exists(elf) and os.path.getmtime(elf) >= os.path.getmtime('port/gen/stubs.c'):
+        import subprocess
+        weak = set(l.split()[-1] for l in subprocess.run([os.environ.get('VITASDK', '/home/claude/vitasdk') + '/bin/arm-vita-eabi-nm', elf], capture_output=True, text=True).stdout.split('\n') if ' W ' in l)
+        ns = [(n, a) for n, a in ns if n in weak]
+        src = 'weak in port/vita/build/csx.elf'
+    else: src = 'port/gen/stubs.c; link the Vita build for the exact count'
     byad = {}
     for n, a in ns:
         if is_game(int(a, 16)): byad.setdefault(a, []).append(n)
@@ -34,8 +43,11 @@ if os.path.exists('port/gen/stubs.c'):
     ghid = set(r['addr'] for r in game)
     nfrag = [x for x in ng if x[0] in ghid]
     ng = [x for x in ng if x[0] not in ghid]
-    print('named stubs left in Ghidra\'s list but recorded as fragment/library (still stubs on the Vita): %d' % len(nfrag))
-    print('named stubs left (game range, not in Ghidra\'s list, port/gen/stubs.c, distinct addresses): %d%s' % (len(ng), (': ' + ' '.join('%s %s' % x for x in ng[:12]) + (' ...' if len(ng) > 12 else '')) if ng else ''))
+    nlog = [x for x in ng if re.match(r'log[A-Z]', x[1])]   # the qgl logging layer (gl_log 1 only): 07BEE0..
+    ng = [x for x in ng if not re.match(r'log[A-Z]', x[1])]
+    print('named stubs left in the qgl logging layer (log*, reached only with GL logging on): %d' % len(nlog))
+    print('named stubs left in Ghidra\'s list but recorded as fragment/library (still stubs on the Vita, %s): %d%s' % (src, len(nfrag), (': ' + ' '.join('%s %s' % x for x in nfrag[:12]) + (' ...' if len(nfrag) > 12 else '')) if nfrag else ''))
+    print('named stubs left (game range, not in Ghidra\'s list, %s, distinct addresses): %d%s' % (src, len(ng), (': ' + ' '.join('%s %s' % x for x in ng[:12]) + (' ...' if len(ng) > 12 else '')) if ng else ''))
     if os.path.exists('port/gen/relocs_stats.txt'):
         m = re.search(r'static ctor missing \(not decompiled\)\s+(\d+)', open('port/gen/relocs_stats.txt').read())
         print('static constructors not decompiled (port/gen/relocs_stats.txt): %s' % (m.group(1) if m else 0))
