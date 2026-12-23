@@ -15,3 +15,9 @@ def _col(r, u):
     wr(u, 0x372A14, '3f', 9.0, 9.0, 9.0)
     return []
 CASES += [dict(orig=0x046F40, new='Draw_UpdateConColor', args=_col, out=[(0x372A14, 12, 'bytes'), (0x438C30, 8, 'bytes')], n=100)]
+from w22env import qgl
+from w3lib import logout
+def _fill(r, u):
+    s = Stubs(u); qgl(s, u, ['glDisable', 'glEnable', 'glTexEnvf', 'glBlendFunc', 'glColor4f', 'glBegin', 'glVertex2f', 'glEnd', 'glColor3f'])
+    return [r.randrange(-100, 700) for _ in range(4)] + [r.choice([0, 255, r.randrange(-10, 300)]) for _ in range(4)]
+CASES += [dict(orig=0x0476C0, new='Draw_FillRGBA', args=_fill, out=[logout(0x10)], n=200)]

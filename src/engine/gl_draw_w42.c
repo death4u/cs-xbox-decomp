@@ -47,3 +47,23 @@ void Draw_UpdateConColor(void)
         c = 1.0;
     draw_defaultColor[2] = c;
 }
+
+#undef Draw_FillRGBA          /* (w36's CDECL list redirects it unconditionally) */
+/* 0476C0: Draw_FillRGBA: an untextured rectangle blended additively (SRC_ALPHA, ONE) in colour r g b a (0..255) */
+void Draw_FillRGBA(int x, int y, int w, int h, int r, int g, int b, int a)
+{
+    qglDisable(GL_TEXTURE_2D);
+    qglEnable(GL_BLEND);
+    qglTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    qglBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    qglColor4f(r * (double)(1.0 / 255), g * (double)(1.0 / 255), b * (double)(1.0 / 255), a * (double)(1.0 / 255));
+    qglBegin(GL_QUADS);
+    qglVertex2f(x, y);
+    qglVertex2f(x + w, y);
+    qglVertex2f(x + w, y + h);
+    qglVertex2f(x, y + h);
+    qglEnd();
+    qglColor3f(1.0f, 1.0f, 1.0f);
+    qglEnable(GL_TEXTURE_2D);
+    qglDisable(GL_BLEND);
+}
