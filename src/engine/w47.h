@@ -74,7 +74,111 @@ void *Draw_CacheGet(w20_cachewad_t *wad, int index);          /* 043790 (ecx = i
 void *Draw_CustomCacheGet(w20_cachewad_t *wad, void *raw, int rawsize, int index);   /* 0438C0 (ecx = index) */
 void Draw_FreeWad(w20_cachewad_t *wad);                       /* 043050 (esi = wad) */
 void Draw_MiptexTexture(w20_cachewad_t *wad, byte *data);     /* 048BD0 */
+int Draw_CacheReload(w20_cachewad_t *wad, w34_lumpinfo_t *pLump, w20_FileHandle_t hFile, w34_cachepic_t *pic, const char *name);
+                                                              /* 043970 (ebx = pLump) */
+void COM_FileBase(const char *in, char *out);                 /* 03EED0 (edi = in, ebx = out) */
+int Q_atoi(const char *str);                                  /* 03DC80 (edx) */
+void X_AddBlockToListTail(xblock_t *block, xblocklist_t *list);   /* 0C86F0 (esi, edi) */
+void *Cache_Check(void *c);                                   /* 0C9080 */
+void Cache_MakeRoom(int size);                                /* 0C89E0 */
+GLOBAL(int, gfCustomBuild);                 /* 55192C: building a player's custom decal */
+GLOBAL(char, szCustName[16]);               /* 743FC0 */
+int Draw_ValidateCustomLogo(w20_cachewad_t *wad, byte *data, w34_lumpinfo_t *lump);
+int Draw_CacheLoadFromCustom(const char *clean, w20_cachewad_t *wad, void *raw, w34_cachepic_t *pic);
 int Draw_CustomCacheWadInit(int cacheMax, w20_cachewad_t *wad, void *raw, int nFileSize);
 int Draw_CacheByIndex(w20_cachewad_t *wad, int nIndex, int playernum);
 int CustomDecal_Init(w20_cachewad_t *wad, void *raw, int nFileSize, int playernum);
+
+/* sprites and client effects (r_sprite / r_efx; w25's cl_entity_t: offsets here) */
+#define W47_ENT_SIZE        0x74C
+#define W47_ENT_RENDERMODE  0x226   /* curstate.rendermode (unaligned) */
+#define W47_ENT_RENDERCOLOR 0x25A   /* curstate.rendercolor r, g, b */
+#define W47_ENT_ORIGIN      0x6C0
+#define W47_ENT_ATTACHMENT  0x6D8   /* vec3_t attachment[4] */
+typedef struct { int type; void *frameptr; } w47_spriteframedesc_t;
+typedef struct { int ident, version, type, numframes; int pad[3]; w47_spriteframedesc_t frames[1]; } w47_msprite_t;   /* numframes +0C, frames +1C */
+typedef struct { int r, g, b; } w47_colorVec;
+typedef byte *(*w47_tentallocfn_t)(float *org, void *model);
+typedef byte *(*w47_allocdlightfn_t)(int key);
+typedef void (*w47_explodefn_t)(byte *pTemp, float scale, int flags);
+typedef void (*w47_vecfn_t)(float *pos);
+GLOBAL(byte *, cl_entities);                       /* 551890 */
+GLOBAL(w47_tentallocfn_t, efx_CL_TempEntAlloc);    /* 371550 */
+GLOBAL(w47_tentallocfn_t, efx_CL_TempEntAllocHigh);   /* 371558 */
+GLOBAL(w47_allocdlightfn_t, efx_CL_AllocDlight);   /* 371548 */
+GLOBAL(w47_explodefn_t, efx_R_Sprite_Explode);     /* 3714DC */
+GLOBAL(w47_vecfn_t, efx_R_FlickerParticles);       /* 37147C */
+GLOBAL(void *, cl_sfx_r_exp1);                     /* 74868C */
+GLOBAL(void *, cl_sfx_r_exp2);                     /* 748708 */
+GLOBAL(void *, cl_sfx_r_exp3);                     /* 7486AC */
+byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate);   /* 037A50 */
+int RandomLong(int lLow, int lHigh);                                  /* 07AB40 */
+void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
+
+/* customizations and the server PVS */
+void R_DecalRemoveAll(int textureIndex);                   /* 053160 (esi) */
+void Cache_Free(void *c);                                  /* 0C9020 (eax) */
+
+/* gl_draw.c leftovers */
+typedef struct { short startoffset, charwidth; } w47_charinfo_t;
+typedef struct { int width, height, rowcount, rowheight; w47_charinfo_t fontinfo[256]; } w47_qfont_t;   /* qfont_t head */
+#ifdef DECOMP_TEST
+#define W47_QGLAPI __attribute__((stdcall))   /* the GL entry points pop their arguments (qgl_w22.h) */
+#else
+#define W47_QGLAPI
+#endif
+typedef void (W47_QGLAPI *w47_selecttexfn_t)(int target);
+GLOBAL(w47_qfont_t *, draw_fonts[4]);       /* 741EE0 */
+GLOBAL(float, draw_color[3]);               /* 372A08 */
+GLOBAL(int, gl_mtexable);                   /* 37778C */
+GLOBAL(int, gl_texture0);                   /* 377790: TEXTURE0_SGIS */
+GLOBAL(int, oldtarget);                     /* 3729B8 */
+GLOBAL(int, cnttextures[2]);                /* 372A28 */
+GLOBAL(int, currenttexture);                /* 372A24 */
+GLOBAL(w47_selecttexfn_t, qglSelectTextureSGIS);   /* 5519AC */
+GLOBAL(int, gl_texturememory);              /* 741F3C */
+GLOBAL(w8_cvar_t, gl_nobind);               /* 372948 */
+GLOBAL(w8_cvar_t, gl_max_size);             /* 37295C */
+GLOBAL(w8_cvar_t, gl_round_down);           /* 372970 */
+GLOBAL(w8_cvar_t, gl_picmip);               /* 372984 */
+GLOBAL(w8_cvar_t, gl_palette_tex);          /* 372998 */
+GLOBAL(int, xpr_numtextures);               /* 377788 (w10's name; Draw_Init uses it as the next texture number) */
+GLOBAL(int, r_filterTexture);               /* 741F24 */
+GLOBAL(int, draw_741F28);                   /* 741F28, 741F18, 741F1C: set by Draw_Init only */
+GLOBAL(int, draw_741F18);
+GLOBAL(void *, draw_741F1C);
+void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
+void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
+int FileSystem_SetGameDirectory(const char *basedir, const char *game);   /* 046770 (edi, esi) */
+void GL_ResetPaletteSlots(void);                           /* 0487B0 */
+void Draw_UpdateConColor(void);                            /* 046F40 */
+void Draw_TextureMode_f(void);
+void Draw_CacheWadInit(const char *name, int cacheMax, w20_cachewad_t *wad);
+void Draw_Texels_f(void);
+
+void *Mem_ZeroMalloc(int size);                            /* 0C9170 (eax = size) */
+int HPAK_GetDataPointer(const char *pakname, w34_resource_t *pResource, byte **pbuffer, int *bufsize);   /* 0590B0 */
+int CustomDecal_Validate(void *raw, int nFileSize);
+
+int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax) */
+typedef void (W47_QGLAPI *w47_colortablefn_t)(int target, int internalformat, int width, int format, int type, const void *data);
+GLOBAL(w47_colortablefn_t, qglColorTableEXT);   /* 6A88D8 (extension) */
+typedef struct { const char *name; int minimize, maximize; } w47_glmode_t;
+GLOBAL(w47_glmode_t, gl_texturemodes[6]);   /* 3729C0: GL_NEAREST ... GL_LINEAR_MIPMAP_LINEAR */
+GLOBAL(int, gl_texture_filter_min);         /* 3729B0 */
+GLOBAL(int, gl_texture_filter);             /* 3729B4: the mag filter */
+GLOBAL(int, numgltextures);                 /* 723268 */
+GLOBAL(byte, gltextures[]);                 /* 723280: gltexture_t, 0x54 each (texnum +0, mipmap +10) */
+GLOBAL(int, gl_defaulttexnum);              /* 741F30 */
+GLOBAL(int, gl_currentpalette);             /* 372A20 */
+GLOBAL(byte, gl_paletteslots[]);            /* 741F40: 12 bytes each, the palette at +8 */
+GLOBAL(float, gl_nobind_value);             /* 372954 */
+GLOBAL(char *, g_pszEmptyString);           /* 3720A8 */
+
+void GL_Bind(int texnum);                                  /* 046900 (ecx) */
+void GL_SelectTexture(int target);
+GLOBAL(int, mtexenabled);                   /* 377630 */
+GLOBAL(float, draw_msg_sscale);             /* 741EC0, 741ED8: the message font's texture scales (only read) */
+GLOBAL(float, draw_msg_tscale);
+GLOBAL(int, draw_msg_texture);              /* 742FA8 (only read) */
 #endif
