@@ -1,0 +1,12 @@
+/* w19 */
+g_dlightChanged = 0x6E88BC;
+g_dlightActive = 0x6E88C0;
+cl_oldtime = 0x74A298;
+cl_nextpacketlosscheck = 0x785620;
+cl_packet_loss = 0x785618;
+cl_interp_amount = 0x371CEC;
+cl_updaterate = 0x371C30;
+w19o_Cvar_FindVar = 0x041F20;
+w19o_Cvar_DirectSet = 0x041F90;
+w19o_va = 0x03F300;
+w19o_Con_Printf = 0x040790;
