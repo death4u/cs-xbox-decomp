@@ -40,3 +40,4 @@ def cent(e, i=1, **kw):
     a = e.alloc(0x730); e.randomize(a, 0x730 // 4); e.wi(a, i, 0); e.wi(a + 0x2FC, e.r.randrange(32)); return a
 CUR, PRV, BAS = 0x1FE, 0x103, 8            # entity_state_t inside cl_entity_t
 def cvarp(e, v): a = e.alloc(20); e.f(a + 12, v); return a
+def libc(e): e.stub_addr(0x22D86A, 'malloc', 'p', 'c', [('s', 'i')], lambda a: e.alloc(a[0])); e.stub_addr(0x22C609, 'free', 'v', 'c', [('s', 'p')])

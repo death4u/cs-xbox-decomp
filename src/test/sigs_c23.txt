@@ -704,3 +704,102 @@
 1A7560 stub_NameForFunction s c s:i:function
 1141E0 CBaseEntity_SUB_DoNothing v c
 1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+18F920 IN_BreakDown v c
+18F930 IN_BreakUp v c
+18F940 IN_KLookDown v c
+18F950 IN_KLookUp v c
+18F960 IN_JLookDown v c
+18F970 IN_JLookUp v c
+18F980 IN_MLookDown v c
+18FE70 IN_MLookUp v c
+18F990 IN_UpDown v c
+18F9A0 IN_UpUp v c
+18F9B0 IN_DownDown v c
+18F9C0 IN_DownUp v c
+18F9D0 IN_LeftDown v c
+18F9E0 IN_LeftUp v c
+18F9F0 IN_RightDown v c
+18FA00 IN_RightUp v c
+18FA10 IN_ForwardDown v c
+18FA30 IN_ForwardUp v c
+18FA60 IN_BackDown v c
+18FA80 IN_BackUp v c
+18FAB0 IN_LookupDown v c
+18FAC0 IN_LookupUp v c
+18FAD0 IN_LookdownDown v c
+18FAE0 IN_LookdownUp v c
+18FAF0 IN_MoveleftDown v c
+18FB10 IN_MoveleftUp v c
+18FB40 IN_MoverightDown v c
+18FB60 IN_MoverightUp v c
+18FB90 IN_SpeedDown v c
+18FBA0 IN_SpeedUp v c
+18FBB0 IN_StrafeDown v c
+18FBC0 IN_StrafeUp v c
+18FBD0 IN_Attack2Down v c
+18FBF0 IN_Attack2Up v c
+18FC00 IN_UseDown v c
+18FC20 IN_UseUp v c
+18FC30 IN_JumpDown v c
+18FC50 IN_JumpUp v c
+18FC60 IN_DuckDown v c
+18FC80 IN_DuckUp v c
+18FCA0 IN_FastLookDown v c
+18FC90 IN_FastLookUp v c
+18FD20 IN_ReloadDown v c
+18FD30 IN_ReloadUp v c
+18FD40 IN_Alt1Down v c
+18FD50 IN_Alt1Up v c
+18FD60 IN_GraphDown v c
+18FD70 IN_GraphUp v c
+18FD80 IN_AttackDown v c
+18FDA0 IN_AttackUp v c
+18FDE0 IN_ScoreDown v c
+18FE20 IN_ScoreUp v c
+18FCD0 IN_BuyMenuDown v c
+18FCB0 IN_BuyMenuUp v c
+18F600 UTIL_ReplaceKeyBindings i c ecx:s:pszText s:p:ppszResult
+18F750 KB_Find p c s:s:name
+18F790 KB_Add v c edi:s:name s:p:pkb
+18F7F0 KB_Shutdown v c
+18F8F0 HUD_Key_Event i c s:i:down s:i:keynum s:s:pszCurrentBinding
+18FDC0 IN_Impulse v c
+18FE80 IN_SetForwardAxis v c
+18FEC0 IN_SetLookAxis v c
+18FF00 IN_SetSideAxis v c
+18FF40 IN_SetTurnAxis v c
+18FF80 CL_KeyState f c esi:p:key
+18FFF0 CL_AdjustAngles v c s:f:frametime edi:p:viewangles
+190150 CL_CreateMove v c s:f:frametime s:p:cmd s:i:active
+190400 CL_UseButtons i c
+190550 CL_ButtonBits i c s:i:bResetState
+190690 InitInput v c
+190CA0 ShutdownInput v c
+19E160 IN_Move v c s:f:frametime edi:p:cmd
+19E660 IN_Init v c
+19DE80 IN_SetSensitivityLevel v c eax:b:level
+1A0F50 V_Init v c
+1A7F70 ForceFeedback_Init v c
+1B6670 JoystickConfig_Init v c
+1B6850 JoystickConfig_Load v c s:i:stickLayout ebx:b:buttonLayout
+1B6B30 JoystickConfig_SetForwardAxis v c edi:p:self esi:s:axis
+1B6BA0 JoystickConfig_SetLookAxis v c edi:p:self esi:s:axis
+1B6C10 JoystickConfig_SetSideAxis v c edi:p:self esi:s:axis
+1B6C80 JoystickConfig_SetTurnAxis v c edi:p:self esi:s:axis
+1A9330 CHudSpectator_HandleButtonsDown v c esi:p:self ebx:i:ButtonPressed
+1B4FB0 CounterStrikeViewport_KeyInput i r s:p:self s:i:down s:i:keynum eax:s:pszCurrentBinding
+1BA710 ScorePanel_Open v c eax:p:self
+0E62C0 BuyMenu_ButtonUp v c
+03CA10 Cmd_ExecuteString v c s:s:text eax:i:src
+200E2C QueryPerformanceCounter i r s:o:count
+190CF0 XGBuffer_Release i c esi:p:self
+190D20 CStudioModelRenderer_dtor v c eax:p:self
+190D30 CGameStudioModelRenderer_ctor p c eax:p:self
+190D50 CGameStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1CF590 CStudioModelRenderer_ctor p c eax:p:self
+202F3A XMemFree v r s:p:p s:i:dwAllocAttributes
+18F570 RenderFog v c
+18F5D0 HUD_DrawNormalTriangles v c
+18F5E0 HUD_DrawTransparentTriangles v c
+1AA5F0 CHudSpectator_DrawOverview v c eax:p:self
+1CD830 CEnvironment_Update v c eax:p:self

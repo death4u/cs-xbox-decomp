@@ -577,3 +577,27 @@ virtual CBasePlayerItem 68 i CanDeployClient
 virtual CBasePlayerItem 71 i DeployClient
 virtual CBasePlayerItem 79 v ItemPostFrameClient
 virtual IParticleMan 2 v Update
+class CHudSpectator
+  0x1038 float m_zoomDelta
+  0x103C float m_moveDelta
+class CHud
+  0x18EC unsigned char m_bUseIconActive   # the icon of the thing the use button would do (Xbox)
+  0x19A0 int m_iUseAction
+class CounterStrikeViewport
+  0xA5C void *m_pScoreBoard
+  0xA60 void *m_pSpectatorPanel
+class CVoiceStatus
+  0x7C40 void *m_pHelper
+  0x7CAC unsigned char m_bInSquelchMode
+class ProfileOptions                 # controller options of the player profile
+  0x0 unsigned char aimAssist
+  0x1 unsigned char sensitivity
+  0x24 unsigned char stickLayout
+  0x25 unsigned char buttonLayout
+class Panel
+virtual Panel 9 v setVisible i
+virtual Panel 10 b isVisible
+class IVoiceStatusHelper
+virtual IVoiceStatusHelper 2 v UpdateCursorState
+class Deletable
+virtual Deletable 0 p ScalarDeletingDtor i
