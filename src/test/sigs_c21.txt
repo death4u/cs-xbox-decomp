@@ -1215,7 +1215,7 @@
 019950 Profile_MakeCurrent v c
 019820 Profile_LoadCurrent i c
 0196D0 Profile_Delete i c s:p:profile
-03ED90 MSG_WriteString v c ecx:p:buffer edi:s:text
+03ED90 SZ_Print v c ecx:p:buffer edi:s:text
 2001DE GetFileAttributesExA i r s:s:name s:i:level s:o:data
 200EA0 GetDiskFreeSpaceExA i r s:s:root s:o:available s:i:total s:i:free
 2024B3 XFindFirstContent p r s:s:root s:i:type s:o:data
@@ -1503,3 +1503,227 @@
 0E0810 LiveSkin_EndRender i c
 22D3B4 wcscpy p c s:p:to s:p:from
 0ACFA0 Live_FindSignedInUser p c edx:p:online
+
+# engine, round 3: the server (0x094090-0x0A0000)
+094090 Log_Printf v c s:s:format ...
+094240 Log_PrintServerVars v c
+0942A0 Log_Close v c
+0942E0 Log_Open v c
+094D50 SV_LookupDelta p c s:s:name
+094DE0 SV_PrintSecurityDownload v c
+094F00 SV_GatherStatistics v c
+095140 SV_ReallocateDynamicData v c
+0951E0 SV_AllocClientFrames v c
+095250 SV_ClearPacketEntities v c ebx:p:frame
+0952D0 SV_AllocPacketEntities v c eax:p:frame s:i:numents ecx:p:states
+0956E0 SV_ClearFrames v c s:p:frames
+095A60 SV_Users_f v c
+095B10 SV_CountPlayers v c edx:p:clients
+095B50 SV_CountProxies v c edx:p:proxies
+095BA0 SV_FindModelNumbers v c
+095BE0 SV_StartParticle v c eax:p:org edi:p:dir s:i:color s:i:count
+095CF0 SV_StartSound v c s:i:recipients esi:p:entity eax:i:channel s:s:sample s:i:volume s:f:attenuation ebx:i:fFlags ecx:i:pitch
+095E10 SV_BuildSoundMsg i c s:p:entity s:i:channel ecx:s:sample s:i:volume s:f:attenuation eax:i:fFlags s:i:pitch s:v:origin s:p:buffer
+096050 SV_HashString i c eax:s:string s:i:iBounds
+096090 SV_LookupSoundIndex i c eax:s:sample
+0961C0 SV_BuildHashedSoundLookupTable v c
+096220 SV_AddSampleToHashedLookupTable v c eax:s:pszSample ebx:i:iSampleIndex
+096280 SV_ValidClientMulticast i c s:p:client eax:i:soundLeaf edx:i:to
+096330 SV_Multicast v c s:p:ent ecx:p:origin s:i:to s:i:reliable
+# engine functions of other ranges
+03CF30 Mod_LeafPVS p c eax:p:leaf edx:p:model
+03D000 CM_LeafPVS p c s:i:leafnum
+03D020 CM_LeafPAS p c s:i:leafnum
+03D040 CM_CalcPAS v c s:s:filename
+03D470 CM_HeadnodeVisible i c s:p:node s:p:visbits s:p:pLeafnum
+03DB20 Q_strcpy v c ecx:p:dest edx:s:src
+03DB70 Q_strlen i c ecx:s:str
+03DBD0 Q_strcmp i c ecx:s:s1 edx:s:s2
+03DC30 Q_strncasecmp i c ecx:s:s1 edx:s:s2 eax:i:n
+03E030 MSG_WriteString v c ecx:p:sb esi:s:s
+03E1D0 MSG_EndBitWriting v c
+03E220 MSG_WriteBits v c eax:i:data ecx:i:numbits
+03E7F0 MSG_WriteBitVec3Coord v c s:v:fa
+03E920 MSG_ReadByte i c
+03E9F0 MSG_ReadLong i c
+03EA90 MSG_ReadString s c
+03EB10 MSG_ReadStringLine s c
+03ECE0 SZ_GetSpace p c s:p:buf s:i:length
+03EE10 COM_StripExtension v c esi:s:in s:p:out
+03EED0 COM_FileBase v c edi:s:in ebx:p:out
+03EF20 COM_DefaultExtension v c edx:p:path s:s:extension
+03EF80 eng_COM_Parse p c eax:s:data
+03F160 COM_CheckParm i c edi:s:parm
+03F300 va s c s:s:format ...
+03F450 COM_CreatePath v c edi:p:path
+03FF60 Auth_Init v c
+0411F0 MD5Init p c eax:p:context
+041220 MD5Update v c s:p:context s:p:buf s:i:len
+041320 MD5Final v c eax:p:digest ebx:p:context
+041E30 MD5_Print s c ebx:p:hash
+041F20 Cvar_FindVar p c s:s:name
+0421F0 Cvar_SetValue v c s:s:name s:f:value
+043F80 DELTA_TestDelta i c s:p:from s:p:to s:p:delta
+044230 DELTA_MarkSendFields v c s:p:from s:p:to s:p:delta
+0444B0 DELTA_SetSendFlagBits v c s:p:delta ebx:p:bits s:p:bytecount
+044530 DELTA_WriteMarkedFields v c s:p:from s:p:to s:p:delta
+044800 DELTA_CheckDelta i c s:p:from s:p:to esi:p:delta
+044840 DELTA_WriteDelta v c s:p:from s:p:to s:i:force esi:p:delta eax:p:callback
+0468A0 FS_FPrintf v c s:p:file s:s:format ...
+048DB0 Mod_PointInLeaf p c esi:v:p edi:p:model
+048E40 Mod_FindName p c eax:s:name s:i:trackCRC
+048F30 Mod_LoadModel p c eax:p:mod s:i:crash s:i:trackCRC
+05C460 SV_BroadcastPrintf v c s:s:format ...
+05C600 SV_DropClient v c s:p:cl s:i:crash s:s:format ...
+065290 Info_ValueForKey s c s:s:s s:s:key
+065390 Info_RemoveKey v c s:p:s s:s:key
+065760 Info_SetValueForStarKey v c s:p:s s:s:key s:s:value s:i:maxsize
+0A2B90 SV_GetClientIDString s c ebx:p:cl
+094530 SV_SetLogAddress_f v c
+094740 SV_AddLogAddress_f v c
+0949E0 SV_DelLogAddress_f v c
+094C20 SV_ServerLog_f v c
+095740 SV_Serverinfo_f v c
+095860 SV_Localinfo_f v c
+095930 SV_User_f v c
+098B20 SV_GetFragmentSize i c s:p:state
+09D170 SV_PointLeafnum i c esi:v:p
+09F900 SV_BroadcastCommand v c s:s:format ...
+0659E0 Info_Print v c ecx:s:s
+0654B0 Info_RemovePrefixedKeys v c esi:p:s ebx:b:prefix
+06B520 NET_AdrToString s c s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port
+06B7F0 NET_StringToAdr i c ecx:s:s s:p:a
+0694C0 Netchan_OutOfBandPrint v c s:i:sock s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port s:s:format ...
+0C9170 Mem_ZeroMalloc p c eax:i:size
+0C8E60 Z_Free v c s:p:p
+03C1E0 CopyString s c s:s:in
+03DD30 Q_atof f c ecx:s:str
+096500 SV_WriteMovevarsToClient v c edi:p:message
+096980 SV_WriteDeltaDescriptionsToClient v c s:p:msg
+096C30 SV_SetMoveVars v c
+096DA0 SV_QueryMovevarsChanged v c
+097060 SV_SendServerinfo v c s:p:msg s:p:client
+097490 SV_SendResources v c ecx:p:msg
+0976F0 SV_WriteClientdataToMessage v c s:p:client ecx:p:msg
+097B60 SV_WriteSpawn v c s:p:msg
+098120 SV_SendUserReg v c edi:p:sb
+098200 SV_New_f v c
+098520 SV_SendRes_f v c
+098610 SV_Spawn_f v c
+098800 SV_CheckUpdateRate v c esi:p:rate
+098910 SV_RejectConnection v c edi:p:adr s:s:fmt ...
+098A40 SV_RejectConnectionForPassword v c edi:p:adr
+098B90 SV_FilterUser i c s:p:userid
+098C60 SV_CheckProtocol i c eax:p:adr edx:i:nProtocol
+098CE0 SV_CheckIPRestrictions i c esi:p:adr
+098DD0 SV_FinishCertificateCheck i c ecx:p:adr eax:i:nAuthProtocol edx:p:szRawCertificate s:i:clientUserid
+098E70 SV_CheckKeyInfo i c s:p:adr s:p:protinfo s:p:port s:p:pAuthProtocol s:p:pUserid s:p:pszRawCertificate eax:p:cdkey
+099000 SV_FindClientByWonID i c edi:i:wonid
+099060 SV_CheckForDuplicateNames i c s:p:userinfo s:i:bIsReconnecting s:i:nExcludeSlot
+0991D0 SV_CheckUserInfo i c s:p:adr s:p:userinfo s:i:bIsReconnecting s:i:iReconnectSlot ecx:p:name
+099470 SV_FindEmptySlot i c s:p:adr s:p:pslot s:p:ppClient
+0994D0 SV_ConnectClient v c
+099D10 SVC_Ping v c
+099D90 SVC_GetChallenge v c
+09A150 SVC_ServiceChallenge v c
+09A3A0 SV_GetModInfo i c edx:p:pszInfo ecx:p:pszDL eax:p:pszHLVersion s:p:version s:p:size s:p:svonly edi:p:cldll
+09A480 SVC_InfoString v c
+09AA80 SVC_Info v c s:i:bDetailed
+09AFB0 SVC_PlayerInfo v c
+09B230 SVC_RuleInfo v c
+09B3C0 SVC_HeartbeatChallenge v c
+09B480 SVC_GameDllQuery i c s:s:s
+09B570 SV_FlushRedirect v c
+09B6B0 SV_AddFailedRcon v c s:p:adr
+09B9F0 SV_CheckRconFailure i c edi:p:adr
+09BA70 SV_Rcon_Validate i c
+09BBC0 SV_Rcon v c edi:p:net_from_
+09BE50 SV_ConnectionlessPacket v c
+09C1E0 SV_CheckRate v c ecx:p:cl
+09C280 SV_ProcessFile v c s:p:cl s:s:filename
+09C4D0 SV_FilterPacket i c
+09C590 SV_SendBan v c
+09C680 SV_ReadPackets v c
+09C860 SV_CheckTimeouts v c
+09C900 SV_CalcPing i c s:p:cl
+09CAC0 SV_FullClientUpdate v c s:p:cl edi:p:sb
+09CC20 SV_EmitEvents v c s:p:cl s:p:pack eax:p:msg
+09CF10 SV_AddToFatPVS v c s:p:org s:p:node
+09CFC0 SV_FatPVS p c s:p:org
+09D030 SV_AddToFatPAS v c s:p:org s:p:node
+09D100 SV_FatPAS p c s:p:org
+09D1B0 SV_WriteDeltaHeader v c edi:i:num s:i:remove s:i:custom ebx:p:numbase s:i:newbl s:i:newblindex s:i:full s:i:offset
+09D2B0 SV_InvokeCallback v c
+09D300 SV_FindBestBaseline i c eax:i:index s:p:baseline ebx:p:to s:i:num s:i:custom
+09D3F0 SV_CreatePacketEntities i c eax:i:type ecx:p:client s:p:to s:p:msg
+09D9F0 SV_ShouldUpdatePing i c esi:p:cl
+09DA40 SV_GetNetInfo v c edi:p:client s:p:ping s:p:packet_loss
+09DAC0 SV_CheckVisibility i c s:p:entity s:p:pset
+09DBE0 SV_EmitPings v c eax:p:msg
+09DCE0 SV_WriteEntitiesToClient v c ecx:p:client s:p:msg
+09DF30 SV_SendClientDatagram i c ecx:p:client
+09E080 SV_UpdateToReliableMessages v c
+09E390 SV_SkipUpdates v c
+09E3F0 SV_SendClientMessages v c
+09E6C0 SV_ExtractFromUserinfo v c s:p:cl
+09EB30 SV_ModelIndex i c edi:s:name
+09EB90 SV_AddResource v c s:i:type edi:s:name s:i:size s:i:flags s:i:index
+09EC20 SV_CreateGenericResources v c
+09F070 SV_CreateResourceList v c
+09F270 SV_PropagateCustomizations v c
+09F450 SV_CreateBaseline v c
+09FA30 SV_ReconnectClients v c
+09FC00 SV_ActivateServer v c s:i:runPhysics
+09FEC0 SV_ServerDeactivate v c
+09FEF0 SV_SpawnServer i c s:s:server s:s:startspot
+# more engine functions of other ranges
+01B8A0 Sequence_ParseFile v c esi:s:fileName s:i:isGlobal
+01BAC0 Sequence_PurgeEntries v c s:i:purgeGlobals
+01BDE0 build_number i c
+03C620 Cmd_TokenizeString v c eax:p:text
+03D620 COM_CreateCustomization i c s:p:pListHead s:p:pResource s:i:playernumber s:i:flags s:p:pCustomization s:p:nLumps
+03DE60 COM_HexConvert v c ebx:s:pszInput edi:i:nInputLength eax:p:pOutput
+040330 COM_UnMunge2 v c s:p:data eax:i:len s:i:seq
+040430 COM_Munge3 v c s:p:data eax:i:len s:i:seq
+059500 HPAK_AddToQueue v c eax:p:pResource s:p:pData s:p:fpSource
+0596E0 HPAK_FlushHostQueue v c
+05BAB0 HPAK_CheckSize v c s:s:pakname
+05CC60 Host_ClearMemory v c s:i:bQuiet
+05CF10 Host_IsServerActive_5CF10 i c
+069630 Netchan_Clear v c esi:p:chan
+0696A0 Netchan_Setup v c s:i:sock ebx:p:chan s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port s:i:player_slot s:p:connection_status s:p:pfnBlocksize
+0698D0 Netchan_Transmit v c s:p:chan s:i:length s:p:data
+06A2C0 Netchan_Process i c s:p:chan
+06A880 Netchan_FragSend v c eax:p:chan
+06A910 Netchan_CreateFragments v c s:p:chan s:p:msg
+06AD60 Netchan_CopyNormalFragments i c s:p:chan
+06AE40 Netchan_CopyFileFragments i c s:p:chan
+06B3C0 NET_CompareAdr i c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4 s:i:bt s:i:b1 s:i:b2 s:i:b3 s:i:b4
+06B430 NET_CompareClassBAdr i c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4 s:i:bt s:i:b1 s:i:b2 s:i:b3 s:i:b4
+06B470 NET_IsReservedAdr i c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4
+06B4C0 NET_CompareBaseAdr i c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4 s:i:bt s:i:b1 s:i:b2 s:i:b3 s:i:b4
+06B610 NET_BaseAdrToString s c s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4
+06C7C0 NET_GetPacket i c s:i:sock
+06CC70 NET_SendPacket v c ebx:i:sock s:i:length ecx:p:data s:i:at s:i:a1 s:i:a2 s:i:a3 s:i:a4
+06D380 NET_Config v c edi:i:multiplayer
+078FC0 PF_precache_generic_I v c s:s:s
+0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
+0A6470 SV_Physics v c
+0A73E0 CRC_MapFileMD5_A73E0 v c s:p:digest s:s:filename
+0A7760 SV_ClearResourceLists v c esi:p:cl
+0A7AE0 SV_MoveToOnHandList v c eax:p:pResource
+0A8710 SV_TransferConsistencyInfo i c
+0A8900 SV_SendConsistencyList v c
+0ABEC0 SV_ExecuteClientMessage v c esi:p:cl
+0B0740 COM_TrimSpace v c edx:s:source eax:p:strbuf
+0B2890 CL_Packet_N v c
+0B68C0 Auth_IsAuthPacket i c eax:b:c
+0B68E0 Auth_CheckCertificate i c edx:p:certificate ecx:p:adr s:p:pUserid
+0B69F0 Auth_FindSession i c s:i:type s:p:adr
+0B6B90 Auth_ServerPacket v c s:i:c
+0B6ED0 Auth_ClearState v c ebx:p:p
+0B72C0 SV_InitBoxHull v c
+0C3E90 XPR_LoadMapTextures v c eax:s:mapname
+0C4FD0 PrecacheLog_Add v r edx:p:self s:s:name
+0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
+0E9120 GameSession_WaitForAddress p c

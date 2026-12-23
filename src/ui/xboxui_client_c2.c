@@ -430,7 +430,7 @@ GLOBAL(UINetBuffer, cls_netchan_message);       /* 781344 */
 GLOBAL(char, cls_userinfo[256]);                /* 785148 */
 GLOBAL(int, g_iGameMode);
 void *SZ_GetSpace(void *buffer, int length);
-void MSG_WriteString(void *buffer, const char *text);
+void SZ_Print(void *buffer, const char *text);
 void Info_SetValueForStarKey(char *info, const char *key, const char *value, int size);
 char *va(const char *format, ...);
 CBaseEntity *CBaseEntity_InstanceEdict(edict_t *pent);
@@ -455,7 +455,7 @@ void UI_SendShowHints(void)
     player = UI_LocalPlayer();
     if (player) player->m_bShowHints = show;
     Info_SetValueForStarKey(cls_userinfo, "_ah", show ? "1" : "0", 256);
-    MSG_WriteString(&cls_netchan_message, va(show ? "setinfo \"_ah\" \"1\"\n" : "setinfo \"_ah\" \"0\"\n"));
+    SZ_Print(&cls_netchan_message, va(show ? "setinfo \"_ah\" \"1\"\n" : "setinfo \"_ah\" \"0\"\n"));
 }
 
 /* 0DEB20: UIFont_ConstructNamed */
