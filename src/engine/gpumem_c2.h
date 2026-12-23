@@ -55,7 +55,7 @@ GpuMemNode *GpuMemMap_BuyNode(GpuMemNode *left, GpuMemNode *parent, GpuMemNode *
 GpuMemNode *GpuMemMap_BuyHead(void);
 void GpuMemMap_Decrement(GpuMemNode **it);
 /* the methods in the next range (the linker folded them with those of the other maps from pointer to pointer) */
-GpuMemNode **GpuMemMap_InsertAt(GpuMemMap *self, GpuMemNode **result, byte addLeft, GpuMemNode *where, const GpuMemPair *value);   /* 0C55E0 */
-GpuMemNode **GpuMemMap_Erase(GpuMemMap *self, GpuMemNode **result, GpuMemNode *node);                                           /* 0C52E0 */
-void GpuMemMap_Increment(GpuMemNode **it);                                                                                  /* 0C5900 */
+GpuMemNode **NameMap_InsertAt(GpuMemMap *self, GpuMemNode **result, byte addLeft, GpuMemNode *where, const GpuMemPair *value);   /* 0C55E0 */
+GpuMemNode **NameMap_Erase(GpuMemMap *self, GpuMemNode **result, GpuMemNode *node);                                           /* 0C52E0 */
+void NameMap_Increment(GpuMemNode **it);                                                                                  /* 0C5900 */
 #endif

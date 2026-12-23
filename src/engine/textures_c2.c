@@ -40,7 +40,7 @@ int FindMiptex(const char *name)
     for (i = 0; i < tex_nummiptex; i++)
         if (Q_strncasecmp(name, tex_miptex[i], 99999) == 0) return i;
     if (tex_nummiptex == MAX_MAP_TEXTURES) Sys_Error("Exceeded MAX_MAP_TEXTURES");
-    Q_strncpy(tex_miptex[i], name, 63);
+    eng_Q_strncpy(tex_miptex[i], name, 63);
     tex_miptex[i][63] = 0;
     tex_nummiptex++;
     return i;
@@ -53,7 +53,7 @@ void TEX_AddAnimatingTextures(void)
     char name[32];
     for (int i = 0; i < base; i++) {
         if (tex_miptex[i][0] != '+' && tex_miptex[i][0] != '-') continue;
-        Q_strncpy(name, tex_miptex[i], 31);
+        eng_Q_strncpy(name, tex_miptex[i], 31);
         name[31] = 0;
         for (int j = 0; j < 20; j++) {
             name[1] = j < 10 ? '0' + j : 'A' + j - 10;

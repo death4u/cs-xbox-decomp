@@ -1417,11 +1417,11 @@
 0B1CB0 GpuMemMap_RotateLeft v r s:p:self ecx:p:node
 0B1D10 GpuMemMap_BuyNode p r s:p:left s:p:parent s:p:right esi:p:value s:b:color
 0B1D50 GpuMemMap_Decrement v c edx:p:it
-0C55E0 GpuMemMap_InsertAt p r edi:p:self s:p:result s:b:addLeft s:p:where s:p:value
-0C52E0 GpuMemMap_Erase p r s:p:self s:p:result s:p:node
-0C5900 GpuMemMap_Increment v c edx:p:it
+0C55E0 NameMap_InsertAt p r edi:p:self s:p:result s:b:addLeft s:p:where s:p:value
+0C52E0 NameMap_Erase p r s:p:self s:p:result s:p:node
+0C5900 NameMap_Increment v c edx:p:it
 0BD040 GpuMemMap_BuyHead p c
-03DB40 Q_strncpy v c edx:o:dest ecx:s:src eax:i:count
+03DB40 eng_Q_strncpy v c edx:p:dest ecx:s:src eax:i:count
 03E000 MSG_WriteLong v c eax:p:sb ecx:i:c
 03E220 MSG_WriteBits v c eax:i:data ecx:i:numbits
 03E4D0 MSG_ReadOneBit i c
@@ -1429,7 +1429,7 @@
 03EA50 MSG_ReadBuf i c edx:i:size s:p:buf
 03EDF0 COM_SkipPath s c edx:s:pathname
 03F340 COM_WriteFile v c s:s:filename s:p:data s:i:len
-040330 COM_UnMunge v c s:p:data eax:i:len s:i:seq
+040330 COM_UnMunge2 v c s:p:data eax:i:len s:i:seq
 06C7C0 NET_GetPacket i c s:i:sock
 0B1DB0 Secure_NextMaster v c
 0B1DF0 Secure_AddMaster v c s:p:adr
@@ -1448,7 +1448,7 @@
 06CC70 NET_SendPacket v c ebx:i:sock s:i:length ecx:p:data s:i:type s:i:ip s:i:ipx0 s:i:ipx1 s:i:port
 0AC240 Sys_FloatTime f c
 03E030 MSG_WriteString v c ecx:p:sb esi:s:s
-03EF80 eng_COM_Parse p c eax:p:data
+03EF80 eng_COM_Parse p c eax:s:data
 041220 MD5Update v c s:p:ctx eax:p:data s:i:len
 0B3540 EngineSurface_Destruct v c eax:p:self
 0B3560 EngineSurface_DeletingDestruct p r ecx:p:self s:i:flags
@@ -1541,7 +1541,7 @@
 04EF00 R_RenderView v c
 0B6860 W_CleanupName v c s:p:in eax:p:out
 0B68C0 Auth_IsAuthPacket i c eax:b:c
-0B68E0 Auth_CheckTicket i c ecx:p:adr edx:s:ticket s:o:userid
+0B68E0 Auth_CheckTicket i c edx:p:ticket ecx:p:adr s:p:userid
 0B69F0 Auth_FindClient i c s:i:create s:p:adr
 0B6B90 Auth_HandleClientPacket v c s:b:c
 0B6D00 Auth_HandlePacket v c eax:b:c

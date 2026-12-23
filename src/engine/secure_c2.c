@@ -14,7 +14,7 @@ const char *COM_SkipPath(const char *pathname);             /* 03EDF0 */
 void COM_WriteFile(const char *filename, const void *data, int len);     /* 03F340 */
 byte *COM_LoadFile(const char *path, int usehunk, int *length);          /* 03F540 */
 char *eng_COM_Parse(char *data);                                /* 03EF80 */
-void COM_UnMunge(void *data, int len, int seq);             /* 040330 */
+void COM_UnMunge2(void *data, int len, int seq);             /* 040330 */
 int NET_GetPacket(int sock);                                /* 06C7C0 */
 int RandomLong(int low, int high);                          /* 07AB40 */
 void Sleep_xb(int milliseconds);
@@ -211,7 +211,7 @@ void CL_Packet_N(void)
         received = g_secure.received;
         block = g_secure.buffer + received;
         MSG_ReadBuf(size, block);         /* sic: the size is not checked */
-        COM_UnMunge(block, size, g_secure.challenge);
+        COM_UnMunge2(block, size, g_secure.challenge);
         g_secure.received = received + size;
     } else if (strncmp(command, "FINISH", 6) == 0) {
         if (g_secure.state == SECURE_NEXT) g_secure.state = SECURE_COMPLETE;

@@ -14,7 +14,7 @@ def _is(e): return [e.r.randrange(0x30, 0x3A)]
 def _find(e): setup(e, full=flip(e, .1)); a = e.alloc(20); e.w(a, pick(e)); return [flip(e, .7), a]
 def _ticket(e):
     setup(e, 6); a = e.alloc(20); e.w(a, pick(e)); n = e.r.choice([0, 1, 8]); b = bytes(e.r.randrange(256) for _ in range(n)); h = b.hex(); h = h.upper() if flip(e) else h; h = h + '0' if flip(e, .1) else h; c = b if flip(e, .7) else b[:-1] + b'\1'; m = n if flip(e, .9) else n + 1
-    e.wu(0x5EF134, e.fn('Decode', 'i', 'poo', val=int(flip(e, .9)), cb=lambda e, a: (e.u.mem_write(a[1], c + b'\0'), e.u.mem_write(a[2], struct.pack('<I', m))))); return [a, e.cstr(h), e.alloc(4)]
+    e.wu(0x5EF134, e.fn('Decode', 'i', 'poo', val=int(flip(e, .9)), cb=lambda e, a: (e.u.mem_write(a[1], c + b'\0'), e.u.mem_write(a[2], struct.pack('<I', m))))); return [e.cstr(h), a, e.alloc(4)]
 def lib(e, *at):
     for a in at: e.wu(a, e.fn('auth%X' % a, 'i', 'pip', val=e.r.choice([2, 2, 1, 0, 3])) if flip(e, .95) else 0)
 def _srv(e): setup(e, 6); lib(e, 0x5EF144, 0x5EF14C); netmsg(e, b'\xff\xff\xff\xff3hello'); e.w(0x6BA5E0, pick(e)); [e.wu(SV + 0x38 * i + 0x24, 0x35) for i in range(6) if flip(e)]; return [e.r.choice([0x33, 0x33, 0x35, 0x35, 0x34, 0x36])]

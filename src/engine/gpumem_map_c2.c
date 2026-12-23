@@ -34,27 +34,27 @@ GpuMemNode **GpuMemMap_InsertHint(GpuMemMap *self, GpuMemNode **result, GpuMemNo
 {
     GpuMemNode *head = self->head, *next;
     GpuMemMapResult inserted;
-    if (self->size == 0) return GpuMemMap_InsertAt(self, result, 1, head, value), result;
+    if (self->size == 0) return NameMap_InsertAt(self, result, 1, head, value), result;
     if (hint == head->left) {
-        if (value->memory < hint->memory) return GpuMemMap_InsertAt(self, result, 1, hint, value), result;
+        if (value->memory < hint->memory) return NameMap_InsertAt(self, result, 1, hint, value), result;
     } else if (hint == head) {
-        if (head->right->memory < value->memory) return GpuMemMap_InsertAt(self, result, 0, head->right, value), result;
+        if (head->right->memory < value->memory) return NameMap_InsertAt(self, result, 0, head->right, value), result;
     } else {
         if (value->memory < hint->memory) {
             next = hint;
             GpuMemMap_Decrement(&next);
             if (next->memory < value->memory) {
-                if (next->right->isnil) GpuMemMap_InsertAt(self, result, 0, next, value);
-                else GpuMemMap_InsertAt(self, result, 1, hint, value);
+                if (next->right->isnil) NameMap_InsertAt(self, result, 0, next, value);
+                else NameMap_InsertAt(self, result, 1, hint, value);
                 return result;
             }
         }
         if (hint->memory < value->memory) {
             next = hint;
-            GpuMemMap_Increment(&next);
+            NameMap_Increment(&next);
             if (next == self->head || value->memory < next->memory) {
-                if (hint->right->isnil) GpuMemMap_InsertAt(self, result, 0, hint, value);
-                else GpuMemMap_InsertAt(self, result, 1, next, value);
+                if (hint->right->isnil) NameMap_InsertAt(self, result, 0, hint, value);
+                else NameMap_InsertAt(self, result, 1, next, value);
                 return result;
             }
         }
@@ -78,8 +78,8 @@ GpuMemNode **GpuMemMap_EraseRange(GpuMemMap *self, GpuMemNode **result, GpuMemNo
     }
     while (first != last) {
         GpuMemNode *node = first, *unused;
-        GpuMemMap_Increment(&first);
-        GpuMemMap_Erase(self, &unused, node);
+        NameMap_Increment(&first);
+        NameMap_Erase(self, &unused, node);
     }
     *result = first;
     return result;
@@ -98,7 +98,7 @@ GpuMemMapResult *GpuMemMap_Insert(GpuMemMap *self, GpuMemMapResult *result, cons
     before = where;
     if (addLeft && where != self->head->left) GpuMemMap_Decrement(&before);
     if ((addLeft && where == self->head->left) || before->memory < value->memory) {
-        GpuMemMap_InsertAt(self, &added, addLeft, where, value);
+        NameMap_InsertAt(self, &added, addLeft, where, value);
         result->node = added;
         result->inserted = 1;
     } else {

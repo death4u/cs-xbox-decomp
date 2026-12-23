@@ -8,7 +8,7 @@
 #define MSGFILE_NAME 0
 #define MSGFILE_TEXT 1
 #define NAME_COMPARE_LENGTH 99999
-void Q_strncpy(char *dest, const char *src, int count);          /* 03DB40 */
+void eng_Q_strncpy(char *dest, const char *src, int count);          /* 03DB40 */
 w8_size_t strlen(const char *s);
 char *strcpy(char *d, const char *s);
 static inline int IsWhiteSpace(char space) { return space == ' ' || space == '\t' || space == '\r' || space == '\n'; }
@@ -58,7 +58,7 @@ void TrimSpace(const char *source, char *dest)
     while (end > 0 && IsWhiteSpace(source[end])) end--;
     length = end - start + 1;
     if (length > 0) {
-        Q_strncpy(dest, source + start, length);
+        eng_Q_strncpy(dest, source + start, length);
         dest[length] = 0;
     } else
         dest[0] = 0;
@@ -124,7 +124,7 @@ void TextMessageParse(byte *pMemFile, int fileSize)
                 } else if (trim[0] == '}')
                     return;                                   /* unexpected '}' */
                 else {
-                    Q_strncpy(currentName, trim, sizeof(currentName) - 1);
+                    eng_Q_strncpy(currentName, trim, sizeof(currentName) - 1);
                     currentName[sizeof(currentName) - 1] = 0;
                 }
             }

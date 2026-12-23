@@ -53,7 +53,7 @@ int Auth_IsAuthPacket(int c) { return (byte)c >= '3' && (byte)c <= '6'; }
 
 /* 0B68E0: Auth_CheckTicket - whether the ticket (in hex digits) that a client connects with is the one it has proved; the client is
  * forgotten in any case */
-int Auth_CheckTicket(const netadr_t *adr, const char *ticket, int *userid)
+int Auth_CheckTicket(const char *ticket, const netadr_t *adr, int *userid)
 {
     byte decoded[1024], expected[1024];
     int index, length = 0, result = 0;

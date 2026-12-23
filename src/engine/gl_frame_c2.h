@@ -3,7 +3,7 @@
 /* gl_frame_c2.h - beginning and end of a picture (Quake's gl_vidnt.c) */
 typedef struct { int left, top, right, bottom; } WindowRect;
 GLOBAL(WindowRect, window_rect);                /* 6CE210 */
-GLOBAL(int, glx); GLOBAL(int, gly); GLOBAL(int, glwidth); GLOBAL(int, glheight);     /* 6CE27C, 6CE528, 6CE3C8, 6CE274 */
+GLOBAL(int, glx); GLOBAL(int, gly); GLOBAL(int, glwidth); GLOBAL(int, glheight);     /* 6CE528, 6CE27C, 6CE3C8, 6CE274 */
 GLOBAL(int, vid_width); GLOBAL(int, vid_height);                                     /* 6CE2BC, 6CE2C0 */
 GLOBAL(int, vid_conwidth); GLOBAL(int, vid_conheight);                               /* 6CE2D8, 6CE2DC */
 typedef void (STDCALL *qglViewport_t)(int x, int y, int width, int height);
