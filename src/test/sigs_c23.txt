@@ -1422,3 +1422,31 @@
 0C5900 GpuMemMap_Increment v c edx:p:it
 0BD040 GpuMemMap_BuyHead p c
 03DB40 Q_strncpy v c edx:o:dest ecx:s:src eax:i:count
+03E000 MSG_WriteLong v c eax:p:sb ecx:i:c
+03E220 MSG_WriteBits v c eax:i:data ecx:i:numbits
+03E4D0 MSG_ReadOneBit i c
+03E960 MSG_ReadShort i c
+03EA50 MSG_ReadBuf i c edx:i:size s:p:buf
+03EDF0 COM_SkipPath s c edx:s:pathname
+03F340 COM_WriteFile v c s:s:filename s:p:data s:i:len
+040330 COM_UnMunge v c s:p:data eax:i:len s:i:seq
+06C7C0 NET_GetPacket i c s:i:sock
+0B1DB0 Secure_NextMaster v c
+0B1DF0 Secure_AddMaster v c s:p:adr
+0B1F30 Secure_LoadMasters v c
+0B2490 Secure_PickMaster v c
+0B24E0 Secure_VerifyModule v c ecx:p:md5
+0B2690 Secure_ReadUpdateAddress i c ecx:p:adr
+0B2890 CL_Packet_N v c
+0B2C80 Secure_IsDownloading i c
+0B2CA0 Secure_FinishDownload v c
+0B2E10 Secure_SendRequest v c
+0B3200 Secure_DownloadFile p c ecx:s:filename s:i:writeFile
+0B33A0 Secure_BeginDownload v c s:s:filename s:p:cached eax:p:result
+0B3440 Secure_DownloadModule i c ecx:s:filename ebx:p:result
+06B7F0 NET_StringToAdr i c ecx:s:s s:p:a
+06CC70 NET_SendPacket v c ebx:i:sock s:i:length ecx:p:data s:i:type s:i:ip s:i:ipx0 s:i:ipx1 s:i:port
+0AC240 Sys_FloatTime f c
+03E030 MSG_WriteString v c ecx:p:sb esi:s:s
+03EF80 eng_COM_Parse p c eax:p:data
+041220 MD5Update v c s:p:ctx eax:p:data s:i:len
