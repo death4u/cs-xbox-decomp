@@ -90,3 +90,40 @@ CASES += [
     dict(orig=0x1FCB50, new='SXWad_New', args=_new, orig_regs={'esi': 0}, ret='eax', out=[(S, 4, 'bytes')] + HEAPOUT, n=10),
     dict(orig=0x1FCBB0, new='SXWad_NewOpen', args=_newopen, orig_regs={'esi': 0}, ret='eax', out=[(S, 4, 'bytes')] + HEAPOUT + XOUT, n=30),
 ]
+from w3lib import fake
+def _cb(r, u, s, off, glob, args):
+    """the archive's callback at off (or the default at glob) -> a logging stub"""
+    k = r.randrange(3)
+    if k == 0: wr(u, OBJ + off, 'II', fake(1), 0x1111)
+    elif k == 1: wr(u, glob, 'II', fake(1), 0x2222)
+    s.add(fake(1), args)
+def _fatal(r, u):
+    _reading(r, u); s = Stubs.__new__(Stubs); s.u = u; s.n = 20
+    _cb(r, u, s, 0x2AC, 0x552CEC, ['s0', 's1$']); return [OBJ]
+def _warn(r, u):
+    _reading(r, u); s = Stubs.__new__(Stubs); s.u = u; s.n = 20
+    _cb(r, u, s, 0x2B4, 0x552CF4, ['s0', 's1$'])
+    u.mem_write(S, b'x %d y %s z %x\n\0'); u.mem_write(S + 0x40, b'hello\0')
+    return [OBJ, S, r.randrange(-1000, 1000), S + 0x40, r.randrange(1 << 32)]
+def _wait(r, u):
+    _reading(r, u); s = Stubs.__new__(Stubs); s.u = u; s.n = 20
+    _cb(r, u, s, 0x2BC, 0x552CFC, ['s0'])
+    cnt = [r.randrange(4)]
+    def w(uc, regs, sp):
+        cnt[0] -= 1; return 0x102 if cnt[0] >= 0 else 0
+    s.add(0x200AF2, ['s0', 's1'], retn=8, fn=w)
+    return [OBJ, OBJ + 0x298, S + 0x80]
+def _next(r, u):
+    _reading(r, u)
+    if r.random() < 0.3: wr(u, ST + 0xC, 'I', 1 << rd(u, ST + 0x10))   # the next read fails
+    wr(u, ST + 8, 'I', r.choice([997, 5]))
+    return [OBJ]
+def _readat(r, u):
+    a = _next(r, u); return [OBJ, r.choice([0, 0x800, 0x20000, r.randrange(0x200000) & ~0x7FF])]
+CASES += [
+    dict(orig=0x1FC160, new='SXWad_Fatal', args=_fatal, orig_regs={'eax': 0}, out=XOUT, n=30),
+    dict(orig=0x1FC410, new='SXWad_Warning', args=_warn, orig_regs={'esi': 0}, out=XOUT, n=30),
+    dict(orig=0x1FC1B0, new='SXWad_WaitIO', args=_wait, orig_regs={'esi': 0, 'edi': 1}, out=XOUT + OBJOUT + [(S + 0x80, 4, 'bytes')], n=40),
+    dict(orig=0x1FC230, new='SXWad_NextBuffer', args=_next, orig_regs={'eax': 0}, out=READOUT, n=40),
+    dict(orig=0x1FC2E0, new='SXWad_ReadAt', args=_readat, orig_regs={'eax': 0, 'ebx': 1}, out=READOUT, n=40),
+]
