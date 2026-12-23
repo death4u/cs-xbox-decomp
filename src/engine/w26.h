@@ -172,6 +172,18 @@ GLOBAL(int, cls_demoplayback);                             /* 785458 */
 GLOBAL(int, host_6CE278);                                  /* 6CE278 scr_disabled_for_loading */
 GLOBAL(int, g_bVoiceRecording);                            /* 5526F0 */
 GLOBAL(byte, g_bInTweakMode);                              /* 5526B8 */
+typedef struct {                   /* soundfade_t cls.soundfade */
+    int nStartPercent;              /* 785630 */
+    int nClientSoundFadePercent;
+    double soundFadeStartTime;      /* 785638 */
+    int soundFadeOutTime;           /* 785640 */
+    int soundFadeHoldTime;          /* 785644 */
+    int soundFadeInTime;            /* 785648 */
+} w26_soundfade_t;
+GLOBAL(int, cl_fade_maxalpha);                             /* 785630 (w11's name) */
+#define cls_soundfade (*(w26_soundfade_t *)&cl_fade_maxalpha)
+GLOBAL(double, realtime);                                  /* 6CE040 */
+GLOBAL(w8_cvar_t, motdfile);                               /* 379808 */
 typedef int (*w26_intfn_t)(void);
 GLOBAL(w26_intfn_t, g_pfn5EF15C);                      /* 5EF15C (WON authentication) */
 GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
@@ -272,5 +284,8 @@ int Voice_RecordStop(void);                                /* 102350 */
 int stricmp(const char *a, const char *b);
 int Q_snprintf(char *buf, w8_size_t n, const char *fmt, ...);
 void Host_NextDemo(void);                                  /* 0644E0 */
+void NET_Config(int multiplayer);                          /* 06D380 (edi = multiplayer) */
+char *strchr(const char *s, int c);
+int build_number(void);                                    /* 01BDE0 */
 int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
 #endif

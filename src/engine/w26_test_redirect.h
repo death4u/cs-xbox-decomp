@@ -17,6 +17,8 @@
 #define Q_atoi w26o_Q_atoi
 #undef Cbuf_InsertText
 #define Cbuf_InsertText w26o_Cbuf_InsertText
+#undef NET_Config
+#define NET_Config w26o_NET_Config
 #undef Voice_RecordStart
 #define Voice_RecordStart w26o_Voice_RecordStart
 #undef Cmd_AddCommand
@@ -45,4 +47,6 @@
 #define CL_AddVoiceToDatagram w26o_CL_AddVoiceToDatagram
 #undef Voice_RecordStop
 #define Voice_RecordStop w26o_Voice_RecordStop
+#undef build_number
+#define build_number w26o_build_number
 #endif

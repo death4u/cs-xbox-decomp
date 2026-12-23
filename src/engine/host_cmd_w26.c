@@ -446,3 +446,90 @@ void Host_SetVideoMode_f(void)
     if (Cmd_Argc() == 4)
         Cmd_Argv(3);
 }
+
+/* 0647F0: Host_SoundFade_f (soundfade <percent> <hold> [<out> <in>]) */
+void Host_SoundFade_f(void)
+{
+    int percent, holdTime, outTime = 0, inTime = 0;
+    if (Cmd_Argc() != 3 && Cmd_Argc() != 5) {
+        Con_Printf("soundfade <percent> <hold> [<out> <int>]\n");
+        return;
+    }
+    percent = Q_atoi(Cmd_Argv(1));
+    if (percent > 100)
+        percent = 100;
+    if (percent < 0)
+        percent = 0;
+    holdTime = Q_atoi(Cmd_Argv(2));
+    if (holdTime > 255)
+        holdTime = 255;
+    if (Cmd_Argc() == 5) {
+        outTime = Q_atoi(Cmd_Argv(3));
+        if (outTime > 255)
+            outTime = 255;
+        inTime = Q_atoi(Cmd_Argv(4));
+        if (inTime > 255)
+            inTime = 255;
+    }
+    cls_soundfade.soundFadeOutTime = outTime;
+    cls_soundfade.soundFadeStartTime = realtime;
+    cls_soundfade.soundFadeInTime = inTime;
+    cls_soundfade.nStartPercent = percent;
+    cls_soundfade.soundFadeHoldTime = holdTime;
+}
+
+/* 064980: Host_ShutdownServer_f (shutdownserver) */
+void Host_ShutdownServer_f(void)
+{
+    if (cls_state) {
+        CL_Disconnect();
+        if (sv_active)
+            Host_ShutdownServer(0);
+        return;
+    }
+    if (sv_active) {
+        Host_ShutdownServer(0);
+        if (cls_state)
+            NET_Config(0);
+    }
+}
+
+/* 063500: Host_Version_f (version) */
+void Host_Version_f(void)
+{
+    Con_Printf("Protocol version %i\nExe version %s\n", 46, gpszVersionString);
+    Con_Printf("Exe build: 14:46:16 Oct 21 2003 (%i)\n", build_number());
+}
+
+/* 05E1E0: Host_Motd_f (prints the message of the day file) */
+void Host_Motd_f(void)
+{
+    w20_FileHandle_t fh;
+    int length;
+    char *buf, *now, *next;
+    fh = FS20(Open, motdfile.string, "rb", 0);
+    if (!fh) {
+        Con_Printf("Unable to open %s\n", motdfile.string);
+        return;
+    }
+    length = FS20(Size, fh);
+    if (length) {
+        buf = malloc(length + 1);
+        if (buf) {
+            FS20(Read, buf, length, fh);
+            buf[length] = 0;
+            Con_Printf("motd:");
+            now = buf;
+            while (strchr(now, '\n')) {
+                next = strchr(now, '\n');
+                *next = 0;
+                Con_Printf("%s\n", now);
+                now = next + 1;
+            }
+            if (now)
+                Con_Printf("%s\n", now);
+            free(buf);
+        }
+    }
+    FS20(Close, fh);
+}

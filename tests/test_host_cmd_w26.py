@@ -157,3 +157,44 @@ def _rend(r, u):
     return []
 CASES.append(dict(orig=0x064BD0, new='Host_SetRenderer_f', args=_rend, out=[logout(0x20)], n=80))
 CASES.append(dict(orig=0x064D00, new='Host_SetVideoMode_f', args=_rend, out=[logout(0x20)], n=80))
+def _fade(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    nums = ['0', '50', '100', '101', '-5', '255', '256', '1000', 'x', '-300']
+    argv(r, u, s, ['soundfade'] + [r.choice(nums) for _ in range(r.choice([0, 1, 2, 2, 3, 4, 4, 5]))])
+    u.mem_write(0x785630, b'\x77' * 0x20); wr(u, 0x6CE040, 'd', r.uniform(0, 1e4))
+    return []
+CASES.append(dict(orig=0x0647F0, new='Host_SoundFade_f', args=_fade, out=[(0x785630, 0x20, 'bytes'), PBUF_OUT], n=200))
+def _shut(r, u):
+    st = W8Stubs(u); st.add(0x028F20, []).add(0x06D380, ['edi'])
+    st.add(0x05C9D0, ['s0'], fn=lambda uc, rg, esp: uc.mem_write(0x7812E0, struct.pack('<i', r.choice([0, 1]))))
+    wr(u, 0x7812E0, 'i', r.choice([0, 1])); wr(u, 0x5EF7C0, 'i', r.choice([0, 1]))
+    return []
+CASES.append(dict(orig=0x064980, new='Host_ShutdownServer_f', args=_shut, out=[logout(4)], n=40))
+def _ver(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x040790); st.add(0x01BDE0, [], eax=r.randrange(5000))
+    u.mem_write(0x7481C0, b'1.1.2.5/2.0.0.0\0')
+    return []
+CASES.append(dict(orig=0x063500, new='Host_Version_f', args=_ver, out=[PBUF_OUT], n=5))
+BIG = SCRATCH + 0x100000
+FS = OUT + 0x3000
+def fakefs(r, u, st, data, fh):
+    vt = FS + 0x10; wr(u, FS, 'I', vt)
+    for k in range(0x34): wr(u, vt + 4 * k, 'I', fake(16 + k))
+    def rd(uc, rg, esp):
+        p, n = struct.unpack('<II', uc.mem_read(esp + 4, 8)); uc.mem_write(p, data[:n]); return min(n, len(data))
+    st.add(fake(16 + 0x2C // 4), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=fh).add(fake(16 + 0x30 // 4), ['ecx', 's0'], retn=4)
+    st.add(fake(16 + 0x3C // 4), ['ecx', 's0'], retn=4, eax=len(data))
+    st.add(fake(16 + 0x54 // 4), ['ecx', 's1', 's2'], retn=12, fn=rd)
+    wr(u, 0x438C28, 'I', FS)
+def heap(st, u, size=0x10000):
+    u.mem_write(BIG, b'\xAB' * size); p = [BIG]
+    def m(uc, rg, esp):
+        n = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; a = p[0]; p[0] = (a + n + 15) & ~15; return a
+    st.add(0x22D86A, ['s0'], fn=m).add(0x22C609, ['s0'])
+def _motd(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); heap(st, u)
+    data = r.choice([b'', b'hello', b'line1\nline2\n', b'\n\n\nx', b'a\nb\nc' * 20]).replace(b'\0', b'')
+    fakefs(r, u, st, data, r.choice([0, 0x4444, 0x4444]))
+    wr(u, 0x379808 + 4, 'I', s.add('motd.txt'))
+    return []
+CASES.append(dict(orig=0x05E1E0, new='Host_Motd_f', args=_motd, out=[PBUF_OUT, logout(12), (BIG, 0x400, 'bytes')], n=60))

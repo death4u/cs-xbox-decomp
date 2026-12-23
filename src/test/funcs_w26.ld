@@ -15,6 +15,7 @@ w26o_CL_StopPlayback = 0x020C70;
 w26o_CL_AddVoiceToDatagram = 0x05D120;
 w26o_Voice_RecordStop = 0x102350;
 w26o_Host_NextDemo = 0x0644E0;
+w26o_build_number = 0x01BDE0;
 w26o_Host_GetCertificate_f = 0x064B90;
 w26o_Host_BGetMod_f = 0x064A50;
 w26o_Host_ShutdownServer_f = 0x064980;
