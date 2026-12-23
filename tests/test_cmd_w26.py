@@ -120,3 +120,19 @@ def _ruc(r, u):
     u.mem_write(0x42FFF8, b'\x99' * 0x18)
     return [OUT + 0x200, OUT + 0x300]
 CASES.append(dict(orig=0x03EC30, new='MSG_ReadUsercmd', args=_ruc, orig_regs={'edi': 0}, out=[(0x42FFF8, 0x18, 'bytes'), (0x748404, 4, 'bytes'), (0x748524, 4, 'bytes'), logout(4)], n=100))
+# ---- hex helpers, disconnect reason
+def _hex(r, u):
+    s = Strs(u); o = OUT + 0x400; u.mem_write(o, b'\x55' * 0x40)
+    t = ''.join(r.choice('0123456789abcdefABCDEFxyz /') for _ in range(r.randrange(0, 60)))
+    return [s.add(t), r.randrange(0, 61), o]
+CASES.append(dict(orig=0x03DE60, new='COM_HexConvert', args=_hex, orig_regs={'ebx': 0, 'edi': 1, 'eax': 2}, out=[(OUT + 0x400, 0x40, 'bytes')], n=200))
+def _bin(r, u):
+    st = W8Stubs(u); snprintf_stub(st, u); b = OUT + 0x600; u.mem_write(b, bytes(r.randrange(256) for _ in range(0x900)))
+    u.mem_write(0x430810, b'\x66' * 0x1000)
+    return [b, r.choice([0, 1, 16, 100, 2047, 2048, 2100])]
+CASES.append(dict(orig=0x03DEE0, new='COM_BinPrintf', args=_bin, orig_regs={'ebx': 1}, ret='eax', out=[(0x430810, 0x1000, 'bytes')], n=40))
+def _explain(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    u.mem_write(0x5EF6A0, b'\x77' * 256); wr(u, 0x551F9C, 'i', 0)
+    return [r.choice([0, 1]), s.add(r.choice(['#Valve_Reject_Server_Full', 'Kicked %s', 'z' * 300, '', '%s%s'])), s.add(r.choice(['you', 'q' * 200])), s.add('b')]
+CASES.append(dict(orig=0x03DF70, new='COM_ExplainDisconnection', args=_explain, out=[(0x5EF6A0, 256, 'bytes'), (0x551F9C, 4, 'bytes'), (0x42FBF8, 0x400, 'bytes'), PBUF_OUT], n=100))

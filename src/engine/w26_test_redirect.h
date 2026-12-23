@@ -40,6 +40,8 @@
 #define DELTA_WriteDelta w26o_DELTA_WriteDelta
 #undef NormalizeAngles
 #define NormalizeAngles w26o_NormalizeAngles
+#undef Q_strncasecmp
+#define Q_strncasecmp w26o_Q_strncasecmp
 #undef MSG_ReadBits
 #define MSG_ReadBits w26o_MSG_ReadBits
 #undef MSG_WriteBits

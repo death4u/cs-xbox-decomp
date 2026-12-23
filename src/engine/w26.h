@@ -401,6 +401,15 @@ char *COM_SkipPath(char *pathname);                        /* 03EDF0 (edx = path
 void COM_StripExtension(const char *in, char *out);        /* 03EE10 (esi = in) */
 const char *COM_FileExtension(const char *in);             /* 03EE80 (eax = in) */
 void COM_DefaultExtension(char *path, const char *extension);   /* 03EF20 (edx = path) */
+/* hex / disconnect helpers of common.c, build_number */
+void COM_HexConvert(const char *pszInput, int nInputLength, byte *pOutput);   /* 03DE60 (ebx = pszInput, edi = nInputLength, eax = pOutput) */
+char *COM_BinPrintf(const byte *buf, int nLen);            /* 03DEE0 (ebx = nLen) */
+void COM_ExplainDisconnection(qboolean bPrint, const char *fmt, ...);   /* 03DF70 */
+GLOBAL(char, com_binprintf_szReturn[4096]);                /* 430810 */
+GLOBAL(char, com_explain_string[1024]);                    /* 42FBF8 */
+GLOBAL(char, gszDisconnectReason[256]);                    /* 5EF6A0 */
+GLOBAL(int, g_551F9C);                                     /* 551F9C gfExtendedError (w15's name) */
+#define gfExtendedError g_551F9C
 /* the bit coords and usercmds of common.c */
 typedef struct delta_s w26_delta_t;
 w26_delta_t **DELTA_LookupRegistration(const char *name);  /* 046070 (ecx = name) */

@@ -171,7 +171,7 @@ def _shut(r, u):
     return []
 CASES.append(dict(orig=0x064980, new='Host_ShutdownServer_f', args=_shut, out=[logout(4)], n=40))
 def _ver(r, u):
-    st = W8Stubs(u); printf_stub(st, u, 0x040790); st.add(0x01BDE0, [], eax=r.randrange(5000))
+    st = W8Stubs(u); printf_stub(st, u, 0x040790); st.own(0x01BDE0, [], 'build_number', eax=r.randrange(5000))
     u.mem_write(0x7481C0, b'1.1.2.5/2.0.0.0\0')
     return []
 CASES.append(dict(orig=0x063500, new='Host_Version_f', args=_ver, out=[PBUF_OUT], n=5))

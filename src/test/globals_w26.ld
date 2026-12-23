@@ -17,3 +17,6 @@ keynames = 0x378138;
 key_tinystr = 0x43EB20;
 s_pInterfaceRegs = 0x551DE0;
 com_exten = 0x4339D0;
+com_binprintf_szReturn = 0x430810;
+com_explain_string = 0x42FBF8;
+gszDisconnectReason = 0x5EF6A0;

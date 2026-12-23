@@ -1,6 +1,61 @@
 /* common_w26.c - common.c leftovers (agent w26): path helpers, MSG coords / usercmds, hex helpers */
 #include "w26.h"
 
+static byte COM_Nibble(char c)
+{
+    if (c >= '0' && c <= '9')
+        return (byte)(c - '0');
+    if (c >= 'A' && c <= 'F')
+        return (byte)(c - 'A' + 10);
+    if (c >= 'a' && c <= 'f')
+        return (byte)(c - 'a' + 10);
+    return '0';
+}
+
+/* 03DE60: COM_HexConvert (ebx = pszInput, edi = nInputLength, eax = pOutput: two hex digits per byte) */
+void COM_HexConvert(const char *pszInput, int nInputLength, byte *pOutput)
+{
+    int i;
+    for (i = 0; i < nInputLength; i += 2)
+        *pOutput++ = (byte)(COM_Nibble(pszInput[i]) << 4 | COM_Nibble(pszInput[i + 1]));
+}
+
+/* 03DEE0: COM_BinPrintf (ebx = nLen: the bytes as hex text in a static buffer) */
+char *COM_BinPrintf(const byte *buf, int nLen)
+{
+    char szChunk[10];
+    int i;
+    memset(com_binprintf_szReturn, 0, sizeof com_binprintf_szReturn);
+    for (i = 0; i < nLen; i++) {
+        Q_snprintf(szChunk, sizeof szChunk, "%02x", buf[i]);
+        strncat(com_binprintf_szReturn, szChunk, sizeof com_binprintf_szReturn - 1 - strlen(com_binprintf_szReturn));
+    }
+    return com_binprintf_szReturn;
+}
+
+/* 03DF70: COM_ExplainDisconnection (the reason shown for a dropped connection) */
+void COM_ExplainDisconnection(qboolean bPrint, const char *fmt, ...)
+{
+    __builtin_va_list ap;
+    const char *src;
+    char *dst;
+    int count;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(com_explain_string, sizeof com_explain_string, fmt, ap);
+    __builtin_va_end(ap);
+    src = com_explain_string;   /* Q_strncpy(gszDisconnectReason, string, 255), inlined */
+    dst = gszDisconnectReason;
+    count = 255;
+    while (*src && count--)
+        *dst++ = *src++;
+    if (count > 0)
+        *dst = 0;
+    gszDisconnectReason[255] = 0;
+    gfExtendedError = 1;
+    if (bPrint && gszDisconnectReason[0] != '#')
+        Con_Printf("%s\n", gszDisconnectReason);
+}
+
 /* 03EDF0: COM_SkipPath (edx = pathname: the part after the last / or \) */
 char *COM_SkipPath(char *pathname)
 {
