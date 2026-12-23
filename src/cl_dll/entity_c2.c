@@ -5,7 +5,7 @@ GLOBAL(vec3_t, cam_ofs);
 GLOBAL(void *, g_pParticleMan);              /* 552B8C */
 GLOBAL(int, gTempEntFrame);                  /* 5BDA5C */
 GLOBAL(char, g_ClientVoiceMgr[]);              /* 56D6E8 */
-int CHudSpectator_AddOverviewEntity(CHudSpectator *self, int type, cl_entity_t *ent, const char *modelname);
+byte CHudSpectator_AddOverviewEntity(CHudSpectator *self, int type, cl_entity_t *ent, const char *modelname);
 void CVoiceStatus_CreateEntities(void *self);
 float VectorNormalize(float *v); float Length(const float *v);
 void VectorMA(const float *veca, float scale, const float *vecb, float *vecc);
