@@ -174,7 +174,7 @@ void COM_ExplainDisconnection(int print, const char *fmt, ...); /* 03DF70 */
 void Host_EndGame(const char *fmt, ...);  /* 05BC40 */
 void SCR_CenterPrint(const char *str);    /* 055180 (esi = str) */
 void Cbuf_AddText(const char *text);      /* 03B970 (edi = text) */
-float MSG_ReadHiresAngle(void);           /* 03EBD0 */
+xreal MSG_ReadHiresAngle(void);           /* 03EBD0 */
 void CL_ParseServerInfo(void);            /* 02E780 */
 void CL_ParsePacketEntities(int delta, int *playerbits); /* 0242F0 */
 void CL_25BF0(void);                      /* 025BF0 */

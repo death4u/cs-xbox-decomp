@@ -16,7 +16,7 @@ typedef struct w50_glpoly_s {
 typedef struct { char _x0[0x24]; w50_glpoly_t *polys; } w50_msurface_t;   /* polys at +24 */
 GLOBAL(int, r_frameSeq17);                    /* 55182C (r_w25.h) */
 GLOBAL(float, r_refdef_vieworg[3]);           /* 6E7A90 (r_w22.h) */
-float VectorNormalize(float *v);              /* 1BA870 (ecx) */
+xreal VectorNormalize(float *v);              /* 1BA870 (ecx) */
 
 #ifdef DECOMP_TEST
 /* tools/gen_c2.py's entry points of library functions (no weak alias) */

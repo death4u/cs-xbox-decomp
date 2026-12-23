@@ -47,7 +47,7 @@ void D3DDevice_SetRenderState_Simple(int method, int value);
 GLOBAL(int, D3D__RenderState[]);
 float *Vector_Normalize(const float *v, float *result);
 float Vector_Length(const float *v);
-float VectorNormalize(float *v);
+xreal VectorNormalize(float *v);
 enum { GL_MODELVIEW_MATRIX = 0xBA6, GL_PROJECTION_MATRIX = 0xBA7 };
 static inline int IsZero(const float *v) { return v[0] == 0 && v[1] == 0 && v[2] == 0; }
 

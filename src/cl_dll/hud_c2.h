@@ -38,7 +38,7 @@ _Static_assert(__builtin_offsetof(PlayerStatsSummary, accuracy) == 0x38 && __bui
 #ifndef VectorSubtract
 #define VectorSubtract(a, b, c) ((c)[0] = (a)[0] - (b)[0], (c)[1] = (a)[1] - (b)[1], (c)[2] = (a)[2] - (b)[2])
 #endif
-float VectorNormalize(float *v);
+xreal VectorNormalize(float *v);
 /* parsemsg.cpp, inlined parts: past the end of the message everything reads as -1 */
 static inline void BEGIN_READ(void *buf, int size) { giRead = 0; giBadRead = 0; giSize = size; gpBuf = buf; }
 static inline int READ_BYTE(void)

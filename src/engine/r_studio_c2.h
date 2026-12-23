@@ -161,12 +161,12 @@ int ScreenTransform(const float *point, float *screen); void WorldTransform(cons
 void D3D_SetStateVB(D3DDevice *device, int vertexBase);          /* 310500 */
 void S_Play2D(const char *name, int isMusic); void *S_FindName(const char *name, int *pfInCache);   /* 0C5A00, 100CF0 */
 void Q_memcpy(void *dest, const void *src, int count);
-float VectorNormalize(float *v);
+xreal VectorNormalize(float *v);
 /* the studio renderer before 0907C0 */
 void StudioCalcBonePosition(int frame, float s, const mstudiobone_t *bone, const mstudioanim_t *anim, float *adj, float *pos);        /* 08ACD0 */
 void BuildNormalIndexTable(void); void BuildGlowShellVerts(const vec3_t *pstudioverts, vec3_t *paux);          /* 08C3A0, 08C440 */
-float R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);         /* 08C9F0 */
-float CL_StudioEstimateFrame(cl_entity_t *ent);                     /* 08CAF0: the frame an entity's sequence has reached */
+xreal R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);         /* 08C9F0 */
+xreal CL_StudioEstimateFrame(cl_entity_t *ent);                     /* 08CAF0: the frame an entity's sequence has reached */
 void R_StudioDrawHulls(void); void R_StudioDrawBones(void);      /* 08D600, 08E060 */
 void R_LightStrength(int bone, const float *vert, vec4_t *light);     /* 08E7A0 */
 void R_StudioChrome(int *pchrome, int bone, const float *normal);     /* 08EAE0 */
