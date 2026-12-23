@@ -45,3 +45,4 @@ water_envTextureName = 0x3711D0;
 water_bumpTextureName = 0x3711D4;
 water_envDesc = 0x3A98C8;
 water_bumpDesc = 0x3A9824;
+dt_defaultCreated = 0x5BD960;
