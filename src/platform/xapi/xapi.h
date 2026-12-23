@@ -141,4 +141,12 @@ typedef struct { short sin_family; unsigned short sin_port; uint32_t sin_addr; c
 /* 26310B */ int WINAPI ws_recvfrom(int s, char *buf, int len, int flags, void *from, int *fromlen);
 /* 263134 */ int WINAPI ws_sendto(int s, const char *buf, int len, int flags, const void *to, int tolen);
 /* 263F75 */ unsigned short WINAPI ws_htons(unsigned short v);   /* also the game's ntohs */
+/* (agent w29) */
+typedef struct { uint32_t ina; uint32_t inaOnline; unsigned short wPortOnline; unsigned char abEnet[6]; unsigned char abOnline[20]; } XNADDR;
+#define XNET_GET_XNADDR_PENDING 0
+#define XNET_GET_XNADDR_NONE 1
+/* 26304B */ DWORD WINAPI XNetGetTitleXnAddr(XNADDR *p);
+/* 263091 */ int WINAPI ws_getsockname(int s, void *name, int *namelen);
+/* 2630C8 */ int WINAPI ws_select(int nfds, void *readfds, void *writefds, void *exceptfds, const void *timeout);
+/* 263E18 */ uint32_t WINAPI ws_inet_addr(const char *cp);
 #endif
