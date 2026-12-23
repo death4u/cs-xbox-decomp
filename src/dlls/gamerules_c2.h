@@ -287,7 +287,7 @@ int SENTENCEG_PlaySequentialSz(edict_t *entity, const char *szgroupname, float v
 void SENTENCEG_Init(void);
 void EMIT_SOUND_SUIT(edict_t *entity, const char *sample);
 void EMIT_GROUPID_SUIT(edict_t *entity, int isentenceg);
-char *memfgets(byte *pMemFile, int fileSize, int *filePos, char *pBuffer, int bufferSize);
+char *memfgets_dll(byte *pMemFile, int fileSize, int *filePos, char *pBuffer, int bufferSize);
 void TEXTURETYPE_Init(void);
 float TEXTURETYPE_PlaySound(TraceResult *ptr, float srcx, float srcy, float srcz, float endx, float endy, float endz, int iBulletType);
 enum { CHAN_AUTO, CHAN_WEAPON, CHAN_VOICE, CHAN_ITEM, CHAN_BODY, CHAN_STREAM, CHAN_STATIC };

@@ -39,3 +39,4 @@ address	function	name	reason	evidence
 1EA6DE	1EA500	EV_FireMAC10	rest of the function	straight-line code; no caller of its own
 0F2AC0	0FCAB0	XLiveMatch_Destruct	thunk	jmp 0FCAB0: the destructor of the whole browser object, whose other members need none
 0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py
+1AF724	1AF710	MapButton_IsNotValid	tail	the same function, cut in two by Ghidra; written and tested as part of 1AF710 (test_viewport_c23.py)

@@ -390,7 +390,7 @@
 1525B0 SENTENCEG_Init v c
 152A00 EMIT_SOUND_SUIT v c s:p:entity esi:s:sample
 152A70 EMIT_GROUPID_SUIT v c s:p:entity s:i:isentenceg
-152AE0 memfgets p c eax:p:pMemFile ecx:i:fileSize s:p:filePos s:p:pBuffer s:i:bufferSize
+152AE0 memfgets_dll p c eax:p:pMemFile ecx:i:fileSize s:p:filePos s:p:pBuffer s:i:bufferSize
 152B80 TEXTURETYPE_Init v c
 152DD0 TEXTURETYPE_PlaySound f c s:p:ptr s:f:srcx s:f:srcy s:f:srcz s:f:endx s:f:endy s:f:endz s:i:iBulletType
 1532C0 speaker v c s:p:pev

@@ -145,7 +145,7 @@ void SENTENCEG_Init(void)
     byte *pMemFile = g_engfuncs.pfnLoadFileForMe("sound/sentences.txt", &fileSize);
     if (!pMemFile) return;
     /* for each line in the file... */
-    while (memfgets(pMemFile, fileSize, &filePos, buffer, 511)) {
+    while (memfgets_dll(pMemFile, fileSize, &filePos, buffer, 511)) {
         /* skip whitespace */
         int i = 0;
         while (buffer[i] && buffer[i] == ' ') i++;
@@ -243,8 +243,8 @@ void EMIT_GROUPID_SUIT(edict_t *entity, int isentenceg)
     if (fvol > 0.05) SENTENCEG_PlayRndI(entity, isentenceg, fvol, 0.8f, 0, pitch);
 }
 
-/* 152AE0: memfgets (reads a line of a file in memory; NULL at its end) */
-char *memfgets(byte *pMemFile, int fileSize, int *filePos, char *pBuffer, int bufferSize)
+/* 152AE0: memfgets_dll (reads a line of a file in memory; NULL at its end) */
+char *memfgets_dll(byte *pMemFile, int fileSize, int *filePos, char *pBuffer, int bufferSize)
 {
     if (!pMemFile || !pBuffer) return NULL;
     int start = *filePos, last = fileSize, i;
@@ -277,7 +277,7 @@ void TEXTURETYPE_Init(void)
     byte *pMemFile = g_engfuncs.pfnLoadFileForMe("sound/materials.txt", &fileSize);
     if (!pMemFile) return;
     /* for each line in the file... */
-    while (memfgets(pMemFile, fileSize, &filePos, buffer, 511) && gcTextures < CTEXTURESMAX) {
+    while (memfgets_dll(pMemFile, fileSize, &filePos, buffer, 511) && gcTextures < CTEXTURESMAX) {
         /* skip whitespace */
         int i = 0;
         while (buffer[i] && isspace(buffer[i])) i++;
