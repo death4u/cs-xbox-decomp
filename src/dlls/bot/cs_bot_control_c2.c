@@ -327,7 +327,7 @@ void MaintainBotQuota(void)
 void MonitorBotCVars(void)
 {
     if (cv_bot_nav_edit.value != 0) {
-        Xbox_Error("Attempting to edit navigation areas\n", 1);
+        Sys_Error("Attempting to edit navigation areas\n", 1);
         m_editCmd = EDIT_NONE;
     }
     if (gpGlobals->time < m_flNextCVarCheck) return;

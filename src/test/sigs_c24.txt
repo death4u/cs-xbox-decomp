@@ -418,3 +418,49 @@
 163230 CCSBotManager_ResetRadioMessageTimestamps v c edx:p:self
 163270 CreateBot p c s:s:name
 1632F0 GetClassPtr_CCSBot p c ecx:p:pev
+181110 PtrVector_Buy b c esi:p:self eax:i:count
+181150 Ptr_FillN p c edi:p:dest esi:i:count edx:p:value
+182E00 Ptr_UninitFill v c eax:p:dest ecx:i:count edx:p:value s:i:unused
+182FF0 Ptr_UninitCopy p c ecx:p:first edx:p:last eax:p:dest s:i:unused
+1831A0 Ptr_UninitCopy2 p c s:p:first s:p:last eax:p:dest
+1819B0 PtrVector_EraseRange p r ebx:p:self eax:p:result s:p:first s:p:last
+181170 SpotVector_Buy b c esi:p:self eax:i:count
+182EB0 SpotOrder_Copy p c ecx:p:first edx:p:last eax:p:dest
+182ED0 SpotOrder_UninitCopy p c s:p:first s:p:last eax:p:dest s:i:unused
+181DB0 SpotEncounter_CopyConstruct p c esi:p:self eax:p:from
+1811B0 SpotEncounterVector_Size i c ecx:p:self
+181240 SpotEncounterVector_Buy b c esi:p:self eax:i:count
+181280 SpotEncounter_DestroyRange v c eax:p:first edi:p:last
+1824D0 SpotEncounter_Fill v c eax:p:first s:p:last edi:p:value
+182CA0 SpotEncounter_UninitFill v c s:p:dest s:i:count s:i:unused ecx:p:value
+182F00 SpotEncounter_UninitCopy p c ecx:p:first s:p:last s:p:dest s:i:unused
+1830B0 SpotEncounter_UninitCopy2 p c s:p:first s:p:last s:p:dest
+1831D0 SpotEncounter_Copy p c ecx:p:first ebx:p:last eax:p:dest
+182D90 SpotEncounter_CopyBackward p c ebx:p:first ecx:p:last eax:p:destEnd
+1816C0 SpotEncounterVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+1811D0 SpotEncounterVector_Insert p r edi:p:self s:p:result s:p:pos s:p:value
+181440 NavAreaVector_Size i c ecx:p:self
+181A60 CNavArea_DestroyRange v c eax:p:first edi:p:last
+181470 NavAreaVector_Destroy v c ebx:p:self
+182540 CNavArea_Fill v c ecx:p:first ebx:p:last eax:p:value
+182570 CNavArea_CopyBackward p c ebx:p:first eax:p:last ecx:p:destEnd
+182E20 CNavArea_UninitFill v c s:p:dest ecx:i:count s:p:value s:i:unused
+183010 CNavArea_UninitCopy p c ecx:p:first s:p:last s:p:dest s:i:unused
+1819F0 NavAreaVector_EraseRange p r s:p:self s:p:result s:p:first s:p:last
+181A80 NavAreaVector_InsertN v r s:p:self s:p:pos s:i:count s:p:value
+161200 SaveGame_FindDirectory b c s:s:name s:p:directory
+161300 SaveGame_LoadData p c s:s:directory
+1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:p:path s:i:pathSize
+1FFA91 XFindFirstSaveGame p r s:s:root s:p:data
+1FFB9B XFindNextSaveGame i r s:p:find s:p:data
+1FFBE2 XFindClose i r s:p:find
+200046 XCalculateSignatureBegin p r s:i:flags
+20005A XCalculateSignatureUpdate i r s:p:signature s:p:data s:i:size
+2000A8 XCalculateSignatureEnd i r s:p:signature s:p:result
+1FE8E5 CreateFile_xb p r s:s:name s:i:access s:i:share s:p:security s:i:disposition s:i:flags s:p:templateFile
+1FEE5E WriteFile_xb i r s:p:file s:p:data s:i:size s:p:written s:p:overlapped
+1FED71 ReadFile_xb i r s:p:file s:p:data s:i:size s:p:read s:p:overlapped
+1FF2B7 GetFileSize_xb i r s:p:file s:p:high
+1FEF34 SetEndOfFile_xb i r s:p:file
+1FED52 CopyFile_xb i r s:s:from s:s:to s:i:failIfExists
+22E4B4 wcscmp_xb i c s:p:a s:p:b

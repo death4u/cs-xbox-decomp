@@ -5,7 +5,7 @@ GLOBAL(int, m_nextHidingSpotID);                  /* 380710 */
 GLOBAL(int, m_nextAreaID);                        /* 380708: CNavArea::m_nextID */
 GLOBAL(bool, m_isReset);                          /* 552B54: CNavArea::m_isReset, areas are being destroyed on purpose */
 GLOBAL(char, s_bspFilename[256]);                 /* 5BE0A0 */
-void Xbox_Error(const char *message, int fatal);
+void Sys_Error(const char *format, ...);
 enum { at_console = 1 };
 enum { NAV_MAGIC_NUMBER = 0xFEEDFACE, NAV_VERSION = 5 };
 
@@ -141,23 +141,7 @@ void SpotVector_Reserve(SpotVector *self, unsigned count)
 }
 
 /* --- std::vector<SpotEncounter> (the rest is in nav_analysis_c2.c) */
-static inline unsigned SpotEncounterVector_Size(const SpotEncounterVector *v) { return v->begin ? v->end - v->begin : 0; }
-static inline void CopyEncounterData(SpotEncounter *self, const SpotEncounter *from)
-{
-    self->m_from = from->m_from;
-    self->m_to = from->m_to;
-    self->m_fromDir = from->m_fromDir;
-    self->m_toDir = from->m_toDir;
-    VectorCopy(from->m_pathFrom, self->m_pathFrom);
-    VectorCopy(from->m_pathTo, self->m_pathTo);
-}
-static void ConstructEncounters(SpotEncounter *to, const SpotEncounter *from, const SpotEncounter *end)
-{
-    for (; from != end; from++, to++) {
-        CopyEncounterData(to, from);
-        SpotVector_CopyConstruct(SpotOrders(to), SpotOrders(from));
-    }
-}
+#define ConstructEncounters(to, from, end) SpotEncounter_UninitCopy(from, end, to, 0)
 
 /* 182220: SpotEncounterVector_CopyConstruct */
 SpotEncounterVector *SpotEncounterVector_CopyConstruct(SpotEncounterVector *self, const SpotEncounterVector *from)
@@ -187,10 +171,7 @@ SpotEncounterVector *SpotEncounterVector_Assign(SpotEncounterVector *self, const
         self->cap = self->begin + count;
         size = 0;
     }
-    for (unsigned i = 0; i < count && i < size; i++) {
-        CopyEncounterData(&self->begin[i], &from->begin[i]);
-        SpotVector_Assign(SpotOrders(&self->begin[i]), SpotOrders(&from->begin[i]));
-    }
+    SpotEncounter_Copy(from->begin, from->begin + (count < size ? count : size), self->begin);
     if (count > size) ConstructEncounters(self->begin + size, from->begin + size, from->end);
     for (unsigned i = count; i < size; i++) SpotEncounter_Destroy(&self->begin[i]);
     self->end = self->begin + count;
@@ -222,7 +203,7 @@ CNavArea *CNavArea_Construct(CNavArea *self)
 /* 17B270: CNavArea_Destruct */
 void CNavArea_Destruct(CNavArea *self)
 {
-    if (!m_isReset) Xbox_Error("Destroying a nav area!!\n", 1);
+    if (!m_isReset) Sys_Error("Destroying a nav area!!\n", 1);
     PtrVector_Destroy(Overlaps(self));
     LadderList_Destroy(Ladders(self, LADDER_DOWN));
     LadderList_Destroy(Ladders(self, LADDER_UP));
@@ -289,31 +270,11 @@ CNavArea *CNavArea_Assign(CNavArea *self, const CNavArea *from)
 /* 1810E0: NavAreaVector_Resize - new areas are copies of a default one */
 void NavAreaVector_Resize(NavAreaVector *self, unsigned count)
 {
-    CNavArea value, copy;                                   /* what CNavArea_Construct leaves alone stays undefined, as in the original */
-    unsigned size = self->begin ? self->end - self->begin : 0, cap = self->begin ? self->cap - self->begin : 0;
+    CNavArea value, *result;                                /* what CNavArea_Construct leaves alone stays undefined, as in the original */
+    unsigned size = NavAreaVector_Size(self);
     CNavArea_Construct(&value);
-    if (count > size) {
-        CNavArea_CopyConstruct(&copy, &value);
-        if (cap < count) {
-            cap += cap / 2;
-            if (cap < count) cap = count;
-            CNavArea *block = malloc(cap * sizeof(CNavArea));
-            for (unsigned i = 0; i < size; i++) CNavArea_CopyConstruct(&block[i], &self->begin[i]);
-            for (unsigned i = size; i < count; i++) CNavArea_CopyConstruct(&block[i], &copy);
-            if (self->begin) {
-                for (unsigned i = 0; i < size; i++) CNavArea_Destruct(&self->begin[i]);
-                free(self->begin);
-            }
-            self->begin = block;
-            self->cap = block + cap;
-        } else
-            for (unsigned i = size; i < count; i++) CNavArea_CopyConstruct(&self->begin[i], &copy);
-        self->end = self->begin + count;
-        CNavArea_Destruct(&copy);
-    } else if (self->begin && count < size) {
-        for (unsigned i = count; i < size; i++) CNavArea_Destruct(&self->begin[i]);
-        self->end = self->begin + count;
-    }
+    if (count > size) NavAreaVector_InsertN(self, self->end, count - size, &value);
+    else if (self->begin && count < size) NavAreaVector_EraseRange(self, &result, self->begin + count, self->end);
     CNavArea_Destruct(&value);
 }
 

@@ -205,6 +205,39 @@ SpotEncounterVector *SpotEncounterVector_Assign(SpotEncounterVector *self, const
 void NavAreaVector_Resize(NavAreaVector *self, unsigned count);
 void NavAreaVector_Erase(NavAreaVector *self, CNavArea **result, CNavArea *pos);
 
+/* --- building blocks of the vectors (nav_containers_c2.c) */
+bool PtrVector_Buy(PtrVector *self, unsigned count);
+void **Ptr_FillN(void **dest, unsigned count, void *const *value);
+void Ptr_UninitFill(void **dest, unsigned count, void *const *value, int unused);
+void **Ptr_UninitCopy(void **first, void **last, void **dest, int unused);
+void **Ptr_UninitCopy2(void **first, void **last, void **dest);
+void **PtrVector_EraseRange(PtrVector *self, void ***result, void **first, void **last);
+bool SpotVector_Buy(SpotVector *self, unsigned count);
+void SpotPair_UninitializedFill(void *dest, int count, const void *value, int unused);
+SpotOrder *SpotOrder_Copy(const SpotOrder *first, const SpotOrder *last, SpotOrder *dest);
+SpotOrder *SpotOrder_UninitCopy(const SpotOrder *first, const SpotOrder *last, SpotOrder *dest, int unused);
+SpotEncounter *SpotEncounter_CopyConstruct(SpotEncounter *self, const SpotEncounter *from);
+int SpotEncounterVector_Size(const SpotEncounterVector *self);
+bool SpotEncounterVector_Buy(SpotEncounterVector *self, unsigned count);
+void SpotEncounter_DestroyRange(SpotEncounter *first, SpotEncounter *last);
+void SpotEncounter_Fill(SpotEncounter *first, SpotEncounter *last, const SpotEncounter *value);
+void SpotEncounter_UninitFill(SpotEncounter *dest, unsigned count, int unused, const SpotEncounter *value);
+SpotEncounter *SpotEncounter_UninitCopy(const SpotEncounter *first, const SpotEncounter *last, SpotEncounter *dest, int unused);
+SpotEncounter *SpotEncounter_UninitCopy2(const SpotEncounter *first, const SpotEncounter *last, SpotEncounter *dest);
+SpotEncounter *SpotEncounter_Copy(const SpotEncounter *first, const SpotEncounter *last, SpotEncounter *dest);
+SpotEncounter *SpotEncounter_CopyBackward(const SpotEncounter *first, const SpotEncounter *last, SpotEncounter *destEnd);
+void SpotEncounterVector_InsertN(SpotEncounterVector *self, SpotEncounter *pos, unsigned count, const SpotEncounter *value);
+SpotEncounter **SpotEncounterVector_Insert(SpotEncounterVector *self, SpotEncounter **result, SpotEncounter *pos, const SpotEncounter *value);
+int NavAreaVector_Size(const NavAreaVector *self);
+void CNavArea_DestroyRange(CNavArea *first, CNavArea *last);
+void NavAreaVector_Destroy(NavAreaVector *self);
+void CNavArea_Fill(CNavArea *first, CNavArea *last, const CNavArea *value);
+CNavArea *CNavArea_CopyBackward(const CNavArea *first, const CNavArea *last, CNavArea *destEnd);
+void CNavArea_UninitFill(CNavArea *dest, unsigned count, const CNavArea *value, int unused);
+CNavArea *CNavArea_UninitCopy(const CNavArea *first, const CNavArea *last, CNavArea *dest, int unused);
+CNavArea **NavAreaVector_EraseRange(NavAreaVector *self, CNavArea **result, CNavArea *first, CNavArea *last);
+void NavAreaVector_InsertN(NavAreaVector *self, CNavArea *pos, unsigned count, const CNavArea *value);
+
 /* --- analysis of the map (nav_area.cpp) */
 HidingSpot *HidingSpot_Construct(HidingSpot *self);
 HidingSpot *HidingSpot_ConstructAt(HidingSpot *self, const float *pos, byte flags);

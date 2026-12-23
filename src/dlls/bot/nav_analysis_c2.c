@@ -325,22 +325,6 @@ void CNavArea_DrawConnectedAreas(CNavArea *self)
 }
 
 /* --- std::vector<SpotEncounter>; an encounter owns its list of spots */
-static void SpotEncounter_CopyConstruct(SpotEncounter *self, const SpotEncounter *from)
-{
-    self->m_from = from->m_from;
-    self->m_to = from->m_to;
-    self->m_fromDir = from->m_fromDir;
-    self->m_toDir = from->m_toDir;
-    VectorCopy(from->m_pathFrom, self->m_pathFrom);
-    VectorCopy(from->m_pathTo, self->m_pathTo);
-    int count = from->m_spotListBegin ? from->m_spotListEnd - from->m_spotListBegin : 0;
-    self->m_spotListBegin = self->m_spotListEnd = self->m_spotListCap = NULL;
-    if (!count) return;
-    self->m_spotListBegin = malloc(count * sizeof(SpotOrder));
-    self->m_spotListEnd = self->m_spotListCap = self->m_spotListBegin + count;
-    for (int i = 0; i < count; i++) self->m_spotListBegin[i] = from->m_spotListBegin[i];
-}
-
 /* 17BB90: SpotEncounter_Destroy */
 void SpotEncounter_Destroy(SpotEncounter *self)
 {
@@ -358,13 +342,6 @@ void SpotEncounterVector_Clear(SpotEncounterVector *self)
     self->begin = self->end = self->cap = NULL;
 }
 
-/* copies the elements to a new block of the given size */
-static SpotEncounter *MoveTo(SpotEncounterVector *self, SpotEncounter *block)
-{
-    SpotEncounter *to = block;
-    for (SpotEncounter *e = self->begin; e != self->end; e++) SpotEncounter_CopyConstruct(to++, e);
-    return to;
-}
 static void FreeElements(SpotEncounterVector *self)
 {
     if (!self->begin) return;
@@ -376,7 +353,7 @@ static void FreeElements(SpotEncounterVector *self)
 void SpotEncounterVector_Reserve(SpotEncounterVector *self, unsigned count)
 {
     if ((unsigned)(self->begin ? self->cap - self->begin : 0) >= count) return;
-    SpotEncounter *block = malloc(count * sizeof(SpotEncounter)), *end = MoveTo(self, block);
+    SpotEncounter *block = malloc(count * sizeof(SpotEncounter)), *end = SpotEncounter_UninitCopy(self->begin, self->end, block, 0);
     FreeElements(self);
     self->begin = block;
     self->end = end;
@@ -386,20 +363,8 @@ void SpotEncounterVector_Reserve(SpotEncounterVector *self, unsigned count)
 /* 181060: SpotEncounterVector_PushBack */
 void SpotEncounterVector_PushBack(SpotEncounterVector *self, const SpotEncounter *value)
 {
-    int size = self->begin ? self->end - self->begin : 0, cap = self->begin ? self->cap - self->begin : 0;
-    if (size < cap) {
-        SpotEncounter_CopyConstruct(self->end++, value);
-        return;
-    }
-    SpotEncounter copy;
-    SpotEncounter_CopyConstruct(&copy, value);
-    cap += cap / 2;
-    if (cap < size + 1) cap = size + 1;
-    SpotEncounter *block = malloc(cap * sizeof(SpotEncounter)), *end = MoveTo(self, block);
-    SpotEncounter_CopyConstruct(end, &copy);
-    FreeElements(self);
-    self->begin = block;
-    self->end = end + 1;
-    self->cap = block + cap;
-    SpotEncounter_Destroy(&copy);
+    unsigned size = SpotEncounterVector_Size(self), cap = self->begin ? self->cap - self->begin : 0;
+    SpotEncounter *result;
+    if (size < cap) SpotEncounter_CopyConstruct(self->end++, value);
+    else SpotEncounterVector_Insert(self, &result, self->end, value);
 }

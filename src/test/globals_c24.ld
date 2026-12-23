@@ -117,3 +117,6 @@ PROVIDE(BotNames = 0x37FDC8);
 PROVIDE(s_botName = 0x3A4BA0);
 PROVIDE(CBotManager_vtbl = 0x3526F8);
 PROVIDE(CCSBotManager_vtbl = 0x354210);
+PROVIDE(g_saveFileName = 0x37FDB8);
+PROVIDE(g_titleImage = 0x37FDBC);
+PROVIDE(g_saveImageName = 0x37FDC0);

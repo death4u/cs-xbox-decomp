@@ -64,7 +64,7 @@ def areas(e, k=None, spare=0):
         n = len(L); p = e.alloc(0x238 * (n + spare)); e.u.mem_write(p, bytes(e.u.mem_read(L[0], 0x238 * n))); e.wu(p + 0x238 * n, *[0] * (0x8E * spare)); e.wu(0x56237C, p, p + 0x238 * n, p + 0x238 * (n + spare)); L = [p + 0x238 * i for i in range(n)]
     else: e.wu(0x562384, e.ru(0x562380))
     return 0x562378, L
-def _dtor(e): v, L = areas(e, 1); e.b(0x552B54, flip(e, 0.8) * 1); e.stub('Xbox_Error'); return [L[0]]
+def _dtor(e): v, L = areas(e, 1); e.b(0x552B54, flip(e, 0.8) * 1); e.stub('Sys_Error'); return [L[0]]
 def _copy(e): v, L = areas(e, 1); return [blank(e), L[0]]
 def _assign(e): v, L = areas(e, 2); return L
 def _resize(e):

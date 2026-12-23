@@ -76,7 +76,7 @@ void MaintainBotQuota(void);
 bool BotAddCommand(int team);
 char *GetRandomBotName(int skill);
 bool UTIL_IsNameTaken(const char *name);
-void Xbox_Error(const char *message, int fatal);
+void Sys_Error(const char *format, ...);
 
 /* --- cs_bot_manager.cpp */
 void CCSBotManager_DetermineMapScenario(CCSBotManager *self);

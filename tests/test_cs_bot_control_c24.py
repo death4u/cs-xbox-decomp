@@ -35,7 +35,7 @@ def _add(e): mgr(e); e.b(0x552B10, flip(e, 0.1) * 1); args(e, *([e.r.choice(['Bo
 def _quota(e):
     mgr(e); rules(e); e.b(0x552B10, flip(e, 0.05) * 1); [e.f(a, e.r.choice(v)) for a, v in ((0x37772C, [0.0, 1.0]), (0x37BF9C, [0.0, 2.0, 5.9, 40.0]), (0x37BFB0, [0.0, 0.0, 1.0]), (0x37C0A0, [0.0, 1.0]), (0x37C0B4, [0.0, 1.0]))]; e.wi(e.globals + 0x90, e.r.choice([4, 32]))
     h = e.r.choice([0, 1, 2]); e.stub('UTIL_HumansInGame', h); e.stub('UTIL_BotsInGame', e.r.choice([0, 1, 2, 3, 30])); e.stub('UTIL_KickBotFromTeam', lambda a: int(e.rs.random() < 0.3)); e.stub('AddBot', 1); e.stub('GetRandomBotName', e.cstr('Joe')); return []
-def _monitor(e): e.stub('Xbox_Error'); e.stub('DrawDanger'); e.stub('MaintainBotQuota'); e.f(0x37BF24, e.r.choice([0.0, 1.0])); e.f(0x37BF10, e.r.choice([0.0, 1.0])); e.f(0x552B18, now(e) + e.r.choice([-1, 0, 1])); return []
+def _monitor(e): e.stub('Sys_Error'); e.stub('DrawDanger'); e.stub('MaintainBotQuota'); e.f(0x37BF24, e.r.choice([0.0, 1.0])); e.f(0x37BF10, e.r.choice([0.0, 1.0])); e.f(0x552B18, now(e) + e.r.choice([-1, 0, 1])); return []
 def _scenario(e):
     L = mesh(e, 3, 3); m = mgr(e); e.wu(0x56237C, L[0], L[0] + 0x238 * len(L)); e.b(0x552B12, flip(e, 0.05) * 1); e.set(e.globals, 'globalvars_t', mapname=e.string('de_dust')); e.stub('LoadNavigationMap', flip(e, 0.05) * 2); e.stub('BuildLadders'); z = ['func_bomb_target', 'info_bomb_target', 'func_hostage_rescue', 'info_hostage_rescue', 'func_vip_safetyzone', 'x']
     for _ in range(e.r.choice([0, 1, 2, 5, 7])): p = vec(e, 300); e.ent(classname=e.r.choice(z), origin=p, absmin=[x - uni(e, 0, 200) for x in p], absmax=[x + uni(e, 0, 200) for x in p])
