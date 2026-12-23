@@ -134,3 +134,30 @@ Other calls of the w31 functions (game code, not D3D): R_DrawSkyChain 058970 (sk
 EmitWaterPolys 057660 (water), BrushMesh_Draw 196240 (jcab_render_brush: brush models as prebuilt meshes; result 2 = only water/sky
 left for the GL path), BrushMesh_Precache 196160 (GL_BuildLightmaps, every non-world brush model), R_BuildLightMap 04FD80 (lightmap
 texels from surf->samples), GL_LoadXboxTexture 0725E0 (the .xpr lightmap pages), DT_ClearRenderState 014430 (detail texture stage off).
+
+Agent w36 (decal clipping and drawing: R_DecalPoly, R_DecalMPoly, R_DrawDecals; R_BuildLightMap; EmitWaterPolys; screen texts):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glTexEnvf | 6A8608 | 071920 | R_DecalPoly, R_DecalMPoly: GL_MODULATE |
+| glBegin / glEnd | 6A8C6C / 6A8990 | 06FF60 / 070ED0 | R_DecalPoly, R_DecalMPoly (GL_POLYGON); EmitWaterPolys (GL_LINE_LOOP, gl_wireframe only) |
+| glTexCoord2f / glVertex3fv | 6A8870 / 6A86C4 | 071890 / 071E00 | R_DecalPoly: decal s t (verts[3], [4]) and position; EmitWaterPolys: warped positions |
+| glMTexCoord2fSGIS | 6A8B30 (extension) | 072F80 | R_DecalMPoly: stage 0 decal s t, stage 1 lightmap ls lt * XGL_GetTexCoordScale / 128 |
+| glSelectTextureSGIS | 5519AC (extension) | - | R_DecalMPoly: GL_SelectTexture(TEXTURE0) inlined |
+| glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | R_DrawDecals: GL_BLEND, GL_ALPHA_TEST, GL_DEPTH_TEST on, then blend / alpha test off; R_DecalMPoly: GL_TEXTURE_2D on stage 1; EmitWaterPolys (gl_wireframe 2): GL_DEPTH_TEST off/on |
+| glAlphaFunc | 6A8BA4 | 06F870 | R_DrawDecals: GREATER 0.05 |
+| glBlendFunc | 6A86D8 | 070070 | R_DrawDecals: SRC_ALPHA, ONE_MINUS_SRC_ALPHA |
+| glDepthMask | 6A8898 | 0707B0 | R_DrawDecals: off while drawing, on after |
+| glColor3f | 6A8A84 | 070260 | EmitWaterPolys: white |
+
+Direct D3D8 / XGL calls, w36:
+
+| function | address | used by / for |
+|---|---|---|
+| XGL_SetRenderState(81 D3DRS_SOLIDOFFSETENABLE, 1/0), (78 POLYGONOFFSETZSLOPESCALE, -5000.0f/0), (77 POLYGONOFFSETZOFFSET, 0) | 06ECA0 inlined -> D3DDevice_SetRenderState_Simple 3042E0 (methods 0x40338, 0x40388, 0x40384) | R_DrawDecals: the decals are pulled towards the viewer with a solid polygon offset (slope scale -5000) in place of HL's glPolygonOffset; the GXM layer needs a depth bias (sceGxmSetFrontDepthBias) for decals |
+| D3DDevice_SetPixelShader | 304F70 (eax) | R_DecalMPoly: the brush program 328FD8 (texture x lightmap) through R_SetBrushPixelShader(0), NULL after |
+| XGL_GetTexCoordScale | 072F30 (inlined) | R_DecalMPoly: the lightmap page's texel scale |
+
+Not D3D: R_BuildLightMap 04FD80 writes the lightmap texels (GL_RGBA through lineargammatable, gl_monolights in alpha; GL_LUMINANCE /
+GL_INTENSITY inverted); the uploads stay in R_RenderBrushPoly / R_BlendLightmaps (w28/w31).  The screen texts (centre print, radio,
+chat) are drawn by the UI's XFont_DrawText 0BCBC0 (second chat), not through qgl.
