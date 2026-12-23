@@ -150,5 +150,67 @@ CASES += [
     dict(orig=0x048E40, new='Mod_FindName', args=_findname, orig_regs={'eax': 0}, ret='eax', out=KN_OUT, n=300, run=run),
 ]
 
+def bsp(r, u, base=BUF, version=30, nsub=None):
+    """a small consistent BSP v30 file at base (no textures: the textures lump is empty)"""
+    L = {}
+    np_, nv, ne, nse, nti, nf, nl, nn = 8, 20, 30, 60, 6, 10, 8, 7
+    L[1] = b''.join(struct.pack('<4fi', *[r.uniform(-1, 1) for _ in range(3)], rf(r, -500, 500), r.randrange(6)) for _ in range(np_))
+    L[3] = struct.pack('<%df' % (3 * nv), *[rf(r, -1000, 1000) for _ in range(3 * nv)])
+    L[12] = b''.join(struct.pack('<HH', r.randrange(nv), r.randrange(nv)) for _ in range(ne))
+    L[13] = b''.join(struct.pack('<i', r.choice([1, -1]) * r.randrange(1, ne)) for _ in range(nse))
+    L[6] = b''.join(struct.pack('<8fii', *[r.uniform(-1, 1) for _ in range(3)], rf(r, -50, 50), *[r.uniform(-1, 1) for _ in range(3)], rf(r, -50, 50), r.randrange(4), r.choice([0, 1])) for _ in range(nti))
+    L[7] = b''.join(struct.pack('<hhihhBBBBi', r.randrange(np_), r.randrange(2), r.randrange(0, 50), r.randrange(0, 10), r.randrange(nti), 0, 255, 255, 255, r.choice([-1, r.randrange(0, 290)])) for _ in range(nf))
+    L[8] = bytes(r.randrange(256) for _ in range(r.choice([0, 300])))
+    L[11] = struct.pack('<15h', *[r.randrange(nf) for _ in range(15)])
+    L[4] = bytes(r.randrange(256) for _ in range(r.choice([0, 50, 51])))
+    L[10] = b''.join(struct.pack('<ii6hHH4B', -1 - (i % 2), r.choice([-1, r.randrange(0, 40)]), *[r.randrange(-4096, 4096) for _ in range(6)], r.randrange(10), r.randrange(5), 1, 2, 3, 4) for i in range(nl))
+    L[5] = b''.join(struct.pack('<ihh6hHH', r.randrange(np_), 2 * i + 1 if 2 * i + 1 < nn else -1 - r.randrange(nl), 2 * i + 2 if 2 * i + 2 < nn else -1 - r.randrange(nl), *[r.randrange(-4096, 4096) for _ in range(6)], r.randrange(nf), r.randrange(3)) for i in range(nn))
+    L[9] = b''.join(struct.pack('<ihh', r.randrange(np_), r.randrange(-2, 10), r.randrange(-2, 10)) for _ in range(10))
+    ns = nsub if nsub is not None else r.randrange(1, 4)
+    L[14] = b''.join(struct.pack('<9f7i', *[rf(r, -1000, 0) for _ in range(3)], *[rf(r, 0, 1000) for _ in range(3)], *[rf(r) for _ in range(3)], *[r.randrange(8) for _ in range(4)], r.randrange(8), r.randrange(10), r.randrange(10)) for _ in range(ns))
+    L[0] = r.choice([b'{\n"classname" "worldspawn"\n"wad" "x.wad"\n}\n\0', b''])
+    L[2] = b''
+    ofs = 4 + 8 * 15; hdr = struct.pack('<i', version); data = b''
+    for i in range(15):
+        d = L.get(i, b'')
+        hdr += struct.pack('<ii', ofs + len(data), len(d)); data += d + b'\0' * ((-len(d)) % 4)
+    u.mem_write(base, hdr + data)
+    return base
+def _world(r, u, n=3):
+    s = _base(r, u, n); s.add(0x057480, ['s0']); s.add(0x0AC240, []); s.add(0x049120, []); s.add(0x22C609, ['s0'])
+    wr(u, 0x6E7FC0, 'I', TEX); u.mem_write(TEX, b'notexture\0')
+    wr(u, G_MOD_NUMKNOWN, 'i', 2)
+    return s
+def _brush(r, u):
+    _world(r, u); bsp(r, u, version=r.choice([30, 30, 30, 29, 31]))
+    return [MOD, BUF]
+BR_OUT = [(MOD, 0x188, 'bytes'), (HEAP, 0x10000, 'bytes'), logout(8), (0x552324, 8, 'bytes'), (G_MOD_KNOWN, 0x188 * 6, 'bytes'), (G_MOD_NUMKNOWN, 4, 'bytes'), (G_LOADMODEL, 4, 'bytes'), (0x723264, 4, 'bytes')]
+CASES += [
+    dict(orig=0x04ABE0, new='Mod_LoadBrushModel', args=_brush, orig_regs={'ecx': 1}, out=BR_OUT, n=100, run=run),
+]
+FSCFG = SCRATCH + 0x8F00
+def _loadmodel(r, u, nerr=1):
+    s = _world(r, u, nerr); wr(u, 0x438C28, 'I', sym('w10_test_fs'))
+    s.add(0x0C9080, ['s0'], eax=r.choice([0, 0, AUX + 0x500]))
+    tmp = SCRATCH + 0x50000; s.add(0x0C8FA0, ['s0'], eax=r.choice([tmp, tmp, tmp, 0]))
+    s.add(0x04B2E0, ['s0', 's1']); s.add(0x0668A0, ['s0', 's1'])
+    i = r.randrange(0, 4); m = G_MOD_KNOWN + 0x188 * i
+    u.mem_write(m, b'\0' * 0x188); u.mem_write(m, r.choice([b'models/x.mdl', b'sprites/y.spr', b'maps/z.bsp']) + b'\0')
+    wr(u, m + 0x40, 'ii', r.randrange(4), r.randrange(4)); wr(u, G_MOD_NUMKNOWN, 'i', 4)
+    wr(u, G_MOD_INFO + 12 * i, 'iiI', r.choice([0, 1]), r.choice([0, 1]), r.choice([0, 0x12345678, 0x9F3D3F5B]))
+    kind = r.choice(['IDPO', 'IDSP', 'IDST', 'bsp'])
+    if kind == 'bsp': bsp(r, u, AUX + 0x10000); data = bytes(u.mem_read(AUX + 0x10000, 0x1000))
+    else: data = kind.encode() + bytes(r.randrange(256) for _ in range(60))
+    rb = AUX + 0x10000; u.mem_write(rb, data)
+    wr(u, FSCFG, 'IIIII', r.choice([0, 0x777, 0x777, 0x777]), r.choice([0, rb]), len(data), len(data), rb)
+    return [m, r.choice([0, 1]), r.choice([0, 1, 1])]
+LM_OUT = BR_OUT + [(FSCFG, 0x100, 'bytes'), (G_MOD_INFO, 48, 'bytes'), (G_LOADNAME, 32, 'bytes'), (SCRATCH + 0x50000, 0x1000, 'bytes')]
+def _extradata(r, u):
+    a = _loadmodel(r, u, 0); return [r.choice([a[0], a[0], 0])]
+CASES += [
+    dict(orig=0x048F30, new='Mod_LoadModel', args=_loadmodel, orig_regs={'eax': 0}, ret='eax', out=LM_OUT, n=300, run=run),
+    dict(orig=0x048D60, new='Mod_Extradata', args=_extradata, ret='eax', out=LM_OUT, n=200, run=run),
+]
+
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

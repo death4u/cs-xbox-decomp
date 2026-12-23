@@ -93,8 +93,8 @@ model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC)
     f = FS_Open(mod->name, "rb", 0);
     if (f) {
         buf = FS_GetReadBuffer(f, &len, 1);
-        if (buf) {
-            if (buf[0] == IDSTUDIOHEADER) goto loaded;
+        if (buf) {   /* the file system's own buffer, except for studio models (they keep a copy) */
+            if (buf[0] != IDSTUDIOHEADER) goto loaded;
             FS_ReleaseReadBuffer(f, buf);
         }
         len = FS_Size(f);
