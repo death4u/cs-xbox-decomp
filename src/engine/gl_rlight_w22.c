@@ -62,3 +62,129 @@ void R_RenderDlights(void)
     qglBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     qglDepthMask(1);
 }
+
+/* 04BA10: R_PushDlights: marks the world surfaces each live dynamic light reaches (not with gl_flashblend) */
+void R_PushDlights(void)
+{
+    int i;
+    dlight_t *l;
+
+    if (gl_flashblend_value != 0)
+        return;
+    r_dlightframecount = r_framecount + 1;   /* because the count hasn't advanced yet for this frame */
+    l = cl_dlights;
+    for (i = 0; i < MAX_DLIGHTS; i++, l++) {
+        if (l->die < cl_time || l->radius == 0)
+            continue;
+        R_MarkLights(l, 1 << i, cl_worldmodel->nodes);
+    }
+}
+
+/* 04BA90: RecursiveLightPoint: the light at the first world surface the line start..end hits */
+RETAGG colorVec RecursiveLightPoint(mnode_t *node, const vec3_t start, const vec3_t end)
+{
+    colorVec c;
+    xreal front, frac;
+    float back;
+    int side, i, s, t, ds, dt, maps, size;
+    mplane_t *plane;
+    vec3_t mid;
+    msurface_t *surf;
+    mtexinfo_t *tex;
+    color24 *lightmap;
+    unsigned r, g, b;
+
+    if (node->contents < 0) {
+        c.r = c.g = c.b = c.a = 0;   /* didn't hit anything */
+        return c;
+    }
+    /* calculate mid point */
+    plane = node->plane;
+    front = (xreal)plane->normal[2] * start[2] + (xreal)plane->normal[1] * start[1] + (xreal)plane->normal[0] * start[0] - plane->dist;
+    back = (xreal)plane->normal[0] * end[0] + (xreal)plane->normal[2] * end[2] + (xreal)plane->normal[1] * end[1] - plane->dist;
+    side = front < 0;
+    if ((back < 0) == side)
+        return RecursiveLightPoint(node->children[side], start, end);
+    frac = front / (front - back);
+    mid[0] = (end[0] - start[0]) * frac + start[0];
+    mid[1] = (end[1] - start[1]) * frac + start[1];
+    mid[2] = (end[2] - start[2]) * frac + start[2];
+
+    /* go down front side */
+    c = RecursiveLightPoint(node->children[side], start, mid);
+    if (c.r || c.g || c.b)
+        return c;   /* hit something */
+    if ((back < 0) == side)
+        return c;   /* didn't hit anything */
+
+    /* check for impact on this node */
+    VectorCopy(mid, lightspot);
+    lightplane = plane;
+    surf = cl_worldmodel->surfaces + node->firstsurface;
+    for (i = 0; i < node->numsurfaces; i++, surf++) {
+        if (surf->flags & SURF_DRAWTILED)
+            continue;   /* no lightmaps */
+        tex = surf->texinfo;
+        s = Q_ftol((xreal)mid[2] * tex->vecs[0][2] + (xreal)mid[1] * tex->vecs[0][1] + (xreal)mid[0] * tex->vecs[0][0] + tex->vecs[0][3]);
+        t = Q_ftol((xreal)mid[2] * tex->vecs[1][2] + (xreal)mid[1] * tex->vecs[1][1] + (xreal)mid[0] * tex->vecs[1][0] + tex->vecs[1][3]);
+        if (s < surf->texturemins[0] || t < surf->texturemins[1])
+            continue;
+        ds = s - surf->texturemins[0];
+        dt = t - surf->texturemins[1];
+        if (ds > surf->extents[0] || dt > surf->extents[1])
+            continue;
+        if (!surf->samples)
+            return c;
+        ds >>= 4;
+        dt >>= 4;
+        size = (surf->extents[0] >> 4) + 1;
+        lightmap = (color24 *)surf->samples + dt * size + ds;
+        r = c.r; g = c.g; b = c.b;
+        for (maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; maps++) {
+            int scale = d_lightstylevalue[surf->styles[maps]];
+            r += lightmap->r * scale;
+            g += lightmap->g * scale;
+            b += lightmap->b * scale;
+            lightmap += ((surf->extents[1] >> 4) + 1) * size;
+        }
+        c.r = r >> 8;
+        c.g = g >> 8;
+        c.b = b >> 8;
+        if (!c.r)
+            c.r = 1;
+        return c;
+    }
+    /* go down back side */
+    return RecursiveLightPoint(node->children[!side], mid, end);
+}
+
+/* 04BE50: R_LightVec (edi = result): the light along start..end plus the ambient light, 255 without light data */
+RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end)
+{
+    colorVec c;
+
+    if (!cl_worldmodel->lightdata) {
+        c.r = c.g = c.b = 255;
+        c.a = 0;
+        return c;
+    }
+    c = RecursiveLightPoint(cl_worldmodel->nodes, start, end);
+    c.r += r_refdef_ambientlight.r;
+    c.g += r_refdef_ambientlight.g;
+    c.b += r_refdef_ambientlight.b;
+    if (c.r > 255) c.r = 255;
+    if (c.g > 255) c.g = 255;
+    if (c.b > 255) c.b = 255;
+    return c;
+}
+
+/* 04BF10: R_LightPoint (eax = p, esi = result): the light on the floor below p */
+RETAGG colorVec R_LightPoint(const vec3_t p)
+{
+    vec3_t end;
+
+    end[0] = p[0];
+    end[1] = p[1];
+    end[2] = p[2] - 2048;
+    return R_LightVec(p, end);
+}

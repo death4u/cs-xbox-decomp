@@ -29,3 +29,32 @@ CASES = [
     dict(orig=0x04B620, new='R_RenderDlight', args=_one, orig_regs={'esi': 0}, out=OUT, n=300),
     dict(orig=0x04B790, new='R_RenderDlights', args=_all, out=[(G_DLFRAME, 4, 'bytes'), logout(0x60)], n=60),
 ]
+from w22env import world, styles, NODES
+G_SPOT, G_LPLANE, G_AMB = 0x6E88B0, 0x6E88A8, 0x6E7AA8
+RES = SCRATCH + 0x200
+def ray(r, u):
+    a = [rf(r, -600, 600) for _ in range(3)]
+    b = [x + rf(r, -1500, 1500) for x in a] if r.random() < 0.7 else [a[0], a[1], a[2] - 2048]
+    vec(u, SCRATCH + 0x300, *a); vec(u, SCRATCH + 0x310, *b)
+def _push(r, u):
+    s = Stubs(u); s.add(0x04B870, ['s0', 's1', 's2']); world(r, u)
+    wr(u, G_FLASH, 'f', r.choice([0.0, 0.0, 1.0])); wr(u, G_TIME, 'd', 10.0); wr(u, G_FRAME, 'i', r.randrange(1000))
+    for i in range(32): dlight(r, u, G_DL + 0x28 * i)
+    return []
+def _rlp(r, u):
+    world(r, u, depth=r.choice([1, 3, 5])); styles(r, u); ray(r, u)
+    u.mem_write(RES, b'\xcc' * 16)
+    return [RES, NODES, SCRATCH + 0x300, SCRATCH + 0x310]
+def _lvec(r, u):
+    world(r, u, depth=r.choice([1, 3, 5]), light=r.random() < 0.85); styles(r, u); ray(r, u)
+    u.mem_write(G_AMB, bytes(r.choice([0, 10, 200, 255]) for _ in range(3)))
+    return [RES, SCRATCH + 0x300, SCRATCH + 0x310]
+def _lpt(r, u):
+    a = _lvec(r, u); return [RES, SCRATCH + 0x300]
+LOUT = [(RES, 16, 'bytes'), (G_SPOT, 12, 'bytes'), (G_LPLANE, 4, 'bytes')]
+CASES += [
+    dict(orig=0x04BA10, new='R_PushDlights', args=_push, out=[(G_DLFRAME, 4, 'bytes'), logout(0x30)], n=60),
+    dict(orig=0x04BA90, new='RecursiveLightPoint', args=_rlp, ret='eax', out=LOUT, n=1500),
+    dict(orig=0x04BE50, new='R_LightVec', args=_lvec, orig_regs={'edi': 0}, ret='eax', out=LOUT, n=800),
+    dict(orig=0x04BF10, new='R_LightPoint', args=_lpt, orig_regs={'esi': 0, 'eax': 1}, ret='eax', out=LOUT, n=800),
+]

@@ -9,7 +9,7 @@ from w3_thunks import thunk
 T = [
 ]
 # cdecl originals (addresses in src/test/globals_w22.ld as w22o_NAME)
-CDECL = ['AddLightBlend']
+CDECL = ['AddLightBlend', 'R_MarkLights']
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

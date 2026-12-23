@@ -6,6 +6,10 @@ PROVIDE(vup = 0x6E7FE0);
 PROVIDE(cl_dlights = 0x780DE0);
 PROVIDE(gl_flashblend_value = 0x37746C);
 w22o_AddLightBlend = 0x04B5B0;
+PROVIDE(lightspot = 0x6E88B0);
+PROVIDE(lightplane = 0x6E88A8);
+PROVIDE(r_refdef_ambientlight = 0x6E7AA8);
+w22o_R_MarkLights = 0x04B870;
 /* end of hand-written part */
 /* qgl begin */
 PROVIDE(qglAccum = 0x6A89C4);

@@ -2,4 +2,6 @@
 #ifdef DECOMP_TEST
 #undef AddLightBlend
 #define AddLightBlend w22o_AddLightBlend
+#undef R_MarkLights
+#define R_MarkLights w22o_R_MarkLights
 #endif
