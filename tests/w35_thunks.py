@@ -11,7 +11,7 @@ T = [
     ("CL_WriteDemoSound", 0x0205F0, ["s", "esi", "s", "s", "s", "s"], False),
     ("ClientDLL_PostRunCmd", 0x01C8A0, ["s", "s", "s", "edx", "s", "s", "ecx"], False),
 ]
-CDECL = ['CL_SetUpPlayerPrediction', 'CL_SetSolidPlayers', 'CL_SetIdealPitch', 'CL_PushPMStates', 'CL_PopPMStates', 'Cvar_DirectSet']
+CDECL = ['CL_SetUpPlayerPrediction', 'CL_SetSolidPlayers', 'CL_SetIdealPitch', 'CL_PushPMStates', 'CL_PopPMStates', 'Cvar_DirectSet', 'PVSNode']
 W27 = []
 OTHER = {}
 if __name__ == '__main__':

@@ -1,0 +1,203 @@
+/* cl_tent_w35.c - client temp entities (cl_tent.c 0x033DE0..0x03B260), agent w35 */
+#include <stddef.h>
+#include "cl_w35.h"
+
+#define I32(p, o) EF(p, o, int)
+#define F32(p, o) EF(p, o, float)
+
+/* 03A8A0: CL_TempEntInit - clears the temp entity pool and links its free list */
+void CL_TempEntInit(void)
+{
+    int i;
+
+    memset(gTempEnts, 0, sizeof(gTempEnts));
+    for (i = 0; i < MAX_TEMP_ENTITIES_W35 - 1; i++)
+        EF(gTempEnts + i * TE_SIZE, TE_NEXT, byte *) = gTempEnts + (i + 1) * TE_SIZE;
+    EF(gTempEnts + i * TE_SIZE, TE_NEXT, byte *) = NULL;
+    gpTempEntFree = gTempEnts;
+    gpTempEntActive = NULL;
+}
+
+/* 03A8F0: CL_PrepareTEnt (esi = ent) - a fresh temp entity showing model */
+void CL_PrepareTEnt(byte *ent, model_t *model)
+{
+    memset(ent + TE_ENTITY, 0, ENT_SIZE_W35);
+    I32(ent, TE_FLAGS) = 0;
+    EF(ent, 0x252, short) = 0;
+    EF(ent, TE_ENTITY + ENT_MODEL_W35, model_t *) = model;
+    F32(ent, TE_DIE) = (float)(cl_time + 0.75);
+    I32(ent, 0x26A) = 0;
+    I32(ent, 0x26E) = 0;
+    F32(ent, TE_FADESPEED) = 0.5f;
+    I32(ent, TE_HITSOUND) = 0;
+    EF(ent, TE_CLIENTINDEX, short) = -1;
+    F32(ent, TE_BOUNCEFACTOR) = 1.0f;
+    EF(ent, TE_HITCALLBACK, void *) = NULL;
+    EF(ent, TE_CALLBACK, void *) = NULL;
+}
+
+/* 03A950: CL_TempEntAlloc - a temp entity at org from the free list (NULL when none is free or without model) */
+byte *CL_TempEntAlloc(const float *org, model_t *model)
+{
+    byte *ent = gpTempEntFree;
+
+    if (!ent || !model)
+        return NULL;
+    gpTempEntFree = EF(ent, TE_NEXT, byte *);
+    CL_PrepareTEnt(ent, model);
+    I32(ent, TE_PRIORITY) = 0;
+    memcpy(ent + TE_ENTITY + ENT_ORIGIN_W35, org, 12);
+    EF(ent, TE_NEXT, byte *) = gpTempEntActive;
+    gpTempEntActive = ent;
+    return ent;
+}
+
+/* 03A9C0: CL_TempEntAllocNoModel - the same without a model (FTENT_NOMODEL) */
+byte *CL_TempEntAllocNoModel(const float *org)
+{
+    byte *ent = gpTempEntFree;
+
+    if (!ent)
+        return NULL;
+    gpTempEntFree = EF(ent, TE_NEXT, byte *);
+    CL_PrepareTEnt(ent, NULL);
+    I32(ent, TE_FLAGS) |= FTENT_NOMODEL;
+    I32(ent, TE_PRIORITY) = 0;
+    memcpy(ent + TE_ENTITY + ENT_ORIGIN_W35, org, 12);
+    EF(ent, TE_NEXT, byte *) = gpTempEntActive;
+    gpTempEntActive = ent;
+    return ent;
+}
+
+/* 03AA30: CL_TempEntAllocHigh - a high priority temp entity: when none is free, it takes over the first active
+ * low priority one */
+byte *CL_TempEntAllocHigh(const float *org, model_t *model)
+{
+    byte *ent;
+
+    if (!model)
+        return NULL;
+    ent = gpTempEntFree;
+    if (!ent) {
+        for (ent = gpTempEntActive; ent; ent = EF(ent, TE_NEXT, byte *))
+            if (!I32(ent, TE_PRIORITY))
+                break;
+        if (!ent)
+            return NULL;
+    } else {
+        gpTempEntFree = EF(ent, TE_NEXT, byte *);
+        EF(ent, TE_NEXT, byte *) = gpTempEntActive;
+        gpTempEntActive = ent;
+    }
+    CL_PrepareTEnt(ent, model);
+    I32(ent, TE_PRIORITY) = TENTPRIORITY_HIGH;
+    memcpy(ent + TE_ENTITY + ENT_ORIGIN_W35, org, 12);
+    return ent;
+}
+
+/* 03AAB0: CL_TempEntPlaySound - the bounce sound of a temp entity hitting something (hitSound: the material) */
+void CL_TempEntPlaySound(byte *pTemp, float damp)
+{
+    void *sounds[6] = { 0 };
+    int n, zvel, isshell = 0, pitch;
+    float fvol;
+    xreal x;
+
+    switch (I32(pTemp, TE_HITSOUND)) {
+    case 1:     /* BOUNCE_GLASS */
+        sounds[0] = TRES(0x74872C); sounds[1] = TRES(0x7486DC); sounds[2] = TRES(0x74871C);
+        n = 3; fvol = 0.8f;
+        break;
+    case 2:     /* BOUNCE_METAL */
+        sounds[0] = TRES(0x7486FC); sounds[1] = TRES(0x7486D8); sounds[2] = TRES(0x748734);
+        n = 3; fvol = 0.8f;
+        break;
+    case 4:     /* BOUNCE_FLESH */
+        sounds[0] = TRES(0x748718); sounds[1] = TRES(0x7486A0); sounds[2] = TRES(0x748694);
+        sounds[3] = TRES(0x7486B8); sounds[4] = TRES(0x748720); sounds[5] = TRES(0x748684);
+        n = 6; fvol = 0.8f;
+        break;
+    case 8:     /* BOUNCE_WOOD */
+        sounds[0] = TRES(0x7486E0); sounds[1] = TRES(0x748680); sounds[2] = TRES(0x7486B0);
+        n = 3; fvol = 0.8f;
+        break;
+    case 0x10:  /* BOUNCE_SHRAP: ricochets */
+        sounds[0] = TRES(0x7486A4); sounds[1] = TRES(0x7486CC); sounds[2] = TRES(0x748700);
+        sounds[3] = TRES(0x7486BC); sounds[4] = TRES(0x748724);
+        n = 5; fvol = 0.8f;
+        break;
+    case 0x20:  /* BOUNCE_SHELL */
+        isshell = 1;
+        sounds[0] = TRES(0x748674); sounds[1] = TRES(0x7486A8); sounds[2] = TRES(0x74870C);
+        n = 3; fvol = 0.8f;
+        break;
+    case 0x40:  /* BOUNCE_CONCRETE */
+        sounds[0] = TRES(0x748688); sounds[1] = TRES(0x7486C4); sounds[2] = TRES(0x748710);
+        n = 3; fvol = 0.8f;
+        break;
+    case 0x80:  /* BOUNCE_SHOTSHELL */
+        sounds[0] = TRES(0x74869C); sounds[1] = TRES(0x748730); sounds[2] = TRES(0x748714);
+        n = 3; fvol = 0.5f; isshell = 1;
+        break;
+    default:
+        return;
+    }
+
+    zvel = Q_ftol(F32(pTemp, TE_ENTITY + ENT_BASEVEL + 8));
+    if (zvel < 0)
+        zvel = -zvel;
+    if (isshell) {
+        /* the first bounce, then one in four */
+        if (zvel < 200 && RandomLong(0, 3))
+            return;
+    } else if (RandomLong(0, 5)) {
+        return;
+    }
+    if (n <= 0 || !(damp > 0.0))
+        return;
+    x = zvel * (isshell ? (double)(1.0 / 350.0) : (double)(1.0 / 450.0));
+    if (1.0 < x)
+        x = 1.0;
+    fvol = (float)(fvol * x);
+    if (RandomLong(0, 3) == 0 && !isshell)
+        pitch = RandomLong(90, 124);
+    else
+        pitch = 100;
+    S_StartDynamicSound(-1, 0, (const char *)sounds[RandomLong(0, n - 1)], (float *)(pTemp + TE_ENTITY + ENT_ORIGIN_W35),
+                        fvol, 1.0f, pitch, 1);
+}
+
+/* 03AE00: CL_AddVisibleEntity - a temp entity's cl_entity_t into the visible list when its box is in the PVS and the
+ * client dll wants it */
+int CL_AddVisibleEntity(byte *ent)
+{
+    float mins[3], maxs[3];
+    byte *model = EF(ent, ENT_MODEL_W35, byte *);
+    int i;
+
+    if (!model)
+        return 0;
+    for (i = 0; i < 3; i++) {
+        mins[i] = F32(model, MOD_MINS_W35 + 4 * i) + F32(ent, ENT_ORIGIN_W35 + 4 * i);
+        maxs[i] = F32(model, MOD_MAXS_W35 + 4 * i) + F32(ent, ENT_ORIGIN_W35 + 4 * i);
+    }
+    if (!PVSNode(EF(cl_worldmodel, MOD_NODES_W35, void *), mins, maxs))
+        return 0;
+    memcpy(ent + ENT_CURANGLES, ent + ENT_ANGLES_W35, 12);
+    memcpy(ent + ENT_PREVANGLES, ent + ENT_ANGLES_W35, 12);
+    model = EF(ent, ENT_MODEL_W35, byte *);   /* model->name */
+    if (cl_funcs_pAddEntity && cl_funcs_pAddEntity(ET_TEMPENTITY, ent, model ? (const char *)model : g_szEmpty)) {
+        g_pfnHook378620();
+        if (cl_numvisedicts < MAX_VISEDICTS)
+            g_worldEntities[cl_numvisedicts++] = ent;
+    }
+    return 1;
+}
+
+/* 03AF20: CL_TempEntUpdate - the client dll moves, animates and adds the temp entities */
+void CL_TempEntUpdate(void)
+{
+    if (cl_worldmodel && cl_funcs_pTempEntUpdate)
+        cl_funcs_pTempEntUpdate(cl_time - cl_oldtime, cl_time, movevars.gravity, &gpTempEntFree, &gpTempEntActive,
+                                (int (*)(byte *))W35FN(CL_AddVisibleEntity), (void (*)(byte *, float))W35FN(CL_TempEntPlaySound));
+}

@@ -39,3 +39,23 @@ void w35_runusercmd(unsigned char *from, unsigned char *to, unsigned char *cmd, 
     *pfElapsed += 0.015;
 }
 #endif
+#ifdef DECOMP_TEST
+/* PVSNode (0779E0): logs the node and the box, returns the value at SCRATCH+0x7F08 */
+int w35_pvsnode(void *node, const unsigned *mins, const unsigned *maxs)
+{
+    w5_printf_log("PV%x,%x,%x,%x,%x,%x,%x|", (unsigned)node, mins[0], mins[1], mins[2], maxs[0], maxs[1], maxs[2]);
+    return *(int *)W35_SCR(0x7F08);
+}
+/* the client dll's HUD_AddEntity (7D6CF0): logs, returns the value at SCRATCH+0x7F0C */
+int w35_addentity(int type, void *ent, const char *name)
+{
+    w5_printf_log("AE%d,%x,%x|", type, (unsigned)ent, (unsigned)name);
+    return *(int *)W35_SCR(0x7F0C);
+}
+/* the client dll's HUD_TempEntUpdate (7D6D2C): logs its arguments */
+void w35_tentupdate(double ft, double t, double g, void *pfree, void *pactive, void *add, void *snd)
+{
+    unsigned *a = (unsigned *)&ft, *b = (unsigned *)&t, *c = (unsigned *)&g;
+    w5_printf_log("TU%x%x,%x%x,%x%x,%x,%x,%x,%x|", a[1], a[0], b[1], b[0], c[1], c[0], (unsigned)pfree, (unsigned)pactive, (unsigned)add, (unsigned)snd);
+}
+#endif

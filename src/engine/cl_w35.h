@@ -19,6 +19,7 @@ void CL_SetSolidPlayers(int playernum);   /* 026000 */
 void CL_SetIdealPitch(void);              /* 032CA0 */
 void CL_PushPMStates(void);               /* 033550 */
 void CL_PopPMStates(void);                /* 033590 */
+int PVSNode(void *node, const float *mins, const float *maxs); /* 0779E0 */
 void CL_WriteDemoSound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 0205F0 (esi = sample) */
 void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 01C8A0 (edx = runfuncs, ecx = random_seed) */
 void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
@@ -106,4 +107,60 @@ GLOBAL(cvar_t, violence_ablood);          /* 3796DC */
 void CL_PredictSpectator(void);
 void V_RefApplyOverview(void *refdef);
 int CL_BloodEnabled(void);
+
+/* ---- cl_tent.c ---- */
+/* TEMPENTITY (0x790): the HL SDK's, with the Xbox's cl_entity_t (0x74C) */
+#define TE_FLAGS 0x00
+#define TE_DIE 0x04                       /* float */
+#define TE_FRAMEMAX 0x08
+#define TE_X 0x0C
+#define TE_Y 0x10
+#define TE_Z 0x14
+#define TE_FADESPEED 0x18
+#define TE_BOUNCEFACTOR 0x1C
+#define TE_HITSOUND 0x20
+#define TE_HITCALLBACK 0x24
+#define TE_CALLBACK 0x28
+#define TE_NEXT 0x2C
+#define TE_PRIORITY 0x30
+#define TE_CLIENTINDEX 0x34               /* short */
+#define TE_TENTOFFSET 0x38
+#define TE_ENTITY 0x44                    /* cl_entity_t */
+#define TE_SIZE 0x790
+#define MAX_TEMP_ENTITIES_W35 250
+/* cl_entity_t (0x74C) fields used here */
+#define ENT_SIZE_W35 0x74C
+#define ENT_BASEVEL 0x4C                  /* baseline.origin: the temp entity velocity */
+#define ENT_CURANGLES 0x24E               /* curstate.angles */
+#define ENT_PREVANGLES 0x6A0              /* latched.prevangles */
+#define ENT_ORIGIN_W35 0x6C0
+#define ENT_ANGLES_W35 0x6CC
+#define ENT_MODEL_W35 0x70C
+#define MOD_MINS_W35 0x54
+#define MOD_MAXS_W35 0x60
+#define MOD_NODES_W35 0xA4
+#define FTENT_NOMODEL 0x40000
+#define TENTPRIORITY_HIGH 1
+#define ET_TEMPENTITY 2
+GLOBAL(byte, gTempEnts[MAX_TEMP_ENTITIES_W35 * TE_SIZE]); /* 3AEF00 */
+GLOBAL(byte *, gpTempEntFree);            /* 4251A0 */
+GLOBAL(byte *, gpTempEntActive);          /* 4251A4 */
+/* the temp entities' sounds and models (CL_InitTEnts) */
+GLOBAL(void *, cl_tentres[49]);           /* 748674 */
+#define TRES(a) cl_tentres[((a) - 0x748674) / 4]
+typedef int (*w35_tempentupdatefn_t)(double frametime, double client_time, double cl_gravity, byte **ppTempEntFree,
+                                     byte **ppTempEntActive, int (*addvisible)(byte *), void (*playsound)(byte *, float));
+GLOBAL(w35_tempentupdatefn_t, cl_funcs_pTempEntUpdate); /* 7D6D2C: the client dll's HUD_TempEntUpdate */
+GLOBAL(double, cl_oldtime);               /* 74A298 */
+int RandomLong(int lLow, int lHigh);      /* 07AB40 */
+#ifdef DECOMP_TEST
+extern char w35o_CL_AddVisibleEntity[], w35o_CL_TempEntPlaySound[];
+#endif
+void CL_TempEntInit(void);
+void CL_PrepareTEnt(byte *ent, model_t *model);
+byte *CL_TempEntAlloc(const float *org, model_t *model);
+byte *CL_TempEntAllocNoModel(const float *org);
+byte *CL_TempEntAllocHigh(const float *org, model_t *model);
+void CL_TempEntPlaySound(byte *pTemp, float damp);
+int CL_AddVisibleEntity(byte *ent);
 #endif
