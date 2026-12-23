@@ -29,3 +29,5 @@ PROVIDE(gDecalTexture = 0x43CD74);
 PROVIDE(gDecalFlags = 0x43DF10);
 PROVIDE(gDecalIndex = 0x43A908);
 PROVIDE(gDecalEntity = 0x43DF14);
+w31o_RandomFloat = 0x07AAF0;
+w31o_R_DecalNode = 0x053230;

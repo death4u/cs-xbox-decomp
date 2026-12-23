@@ -117,3 +117,24 @@ def _getpos(r, u):
     wr(u, 0x620110, '4I', 0, DMODEL, 0, DMODEL)
     return [d, SCRATCH]
 CASES += [dict(orig=0x053770, new='R_DecalGetPosition', args=_getpos, orig_regs={'eax': 0, 'edi': 1}, ret='eax', out=[(SCRATCH, 12, 'bytes')], n=3000)]
+ENTS = SCRATCH + 0x8000; SMODEL = SCRATCH + 0x3000; STEX = SCRATCH + 0x3400; SPOS = SCRATCH + 0x3500
+def _shoot(r, u):
+    s = Stubs(u); s.add(0x02C200, ['edi'], eax=r.choice([0, SMODEL])); s.add(0x053230, ['s0', 's1']); s.add(0x07AAF0, ['s0', 's1'], st0=0.125)
+    ent = r.randrange(3)
+    u.mem_write(ENTS, b'\0' * 0x74C * 3)
+    for e in range(3):
+        a = ENTS + 0x74C * e
+        vec(u, a + 0x6C0, *[rf(r, -300, 300) for _ in range(3)]); vec(u, a + 0x6CC, *[r.choice([0.0, 0.0, rf(r, -180, 180)]) for _ in range(3)])
+        wr(u, a + 0x70C, 'I', r.choice([0, SMODEL, SMODEL]))
+    wr(u, 0x551890, 'I', ENTS)
+    u.mem_write(SMODEL, b'\0' * 0x188); wr(u, SMODEL + 0x44, 'i', r.choice([0, 0, 0, 3])); wr(u, SMODEL + 0x70, 'i', r.choice([0, 4]))
+    wr(u, SMODEL + 0xA4, 'I', 0x200000); wr(u, SMODEL + 0xD8, 'i', r.randrange(5)); vec(u, SMODEL + 0xE0, *[rf(r, -16, 16) for _ in range(3)])
+    wr(u, 0x5EF7C0, 'i', r.choice([0, 1])); u.mem_write(EDICTS, b'\0' * 0x318 * 3); wr(u, 0x62B420, 'I', EDICTS)
+    for e in range(3): wr(u, EDICTS + 0x318 * e + 0x134, 'i', r.choice([0, 1]))
+    wr(u, 0x620110, '2I', 0, r.choice([0, SMODEL]))
+    u.mem_write(STEX, b'\0' * 0x48); u.mem_write(STEX, r.choice([b'{bigshot', b'}z_blood1', b'{scorch']))
+    wr(u, STEX + 0x10, 'II', r.choice([8, 32, 64, 0x80000010]), r.choice([8, 32, 64, 0x80000020]))
+    vec(u, SPOS, *[rf(r, -500, 500) for _ in range(3)])
+    return [r.choice([STEX, STEX, 0]), r.randrange(50), ent, r.choice([0, 0, 7]), SPOS, r.choice([0, 1, 4, 5, 0x24])]
+CASES += [dict(orig=0x053A70, new='R_DecalShoot_', args=_shoot, orig_regs={'ebx': 2, 'eax': 3},
+               out=[(0x43CD64, 0x14, 'bytes'), (0x43A904, 8, 'bytes'), (0x43DF10, 8, 'bytes'), logout(4)], n=3000)]

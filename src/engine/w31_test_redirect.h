@@ -32,6 +32,8 @@
 #define Sys_FloatTime w31o_Sys_FloatTime
 #undef BrushMesh_Precache
 #define BrushMesh_Precache w31o_BrushMesh_Precache
+#undef RandomFloat
+#define RandomFloat w31o_RandomFloat
 #ifndef W31_DEFINES_R_RenderBrushPolyTexSort
 #undef R_RenderBrushPolyTexSort
 #define R_RenderBrushPolyTexSort w31o_R_RenderBrushPolyTexSort
@@ -71,5 +73,13 @@
 #ifndef W31_DEFINES_DecalListAdd
 #undef DecalListAdd
 #define DecalListAdd w31o_DecalListAdd
+#endif
+#ifndef W31_DEFINES_R_DecalNode
+#undef R_DecalNode
+#define R_DecalNode w31o_R_DecalNode
+#endif
+#ifndef W31_DEFINES_R_DecalShoot_
+#undef R_DecalShoot_
+#define R_DecalShoot_ w31o_R_DecalShoot_
 #endif
 #endif

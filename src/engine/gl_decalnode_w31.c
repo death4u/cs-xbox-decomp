@@ -1,5 +1,6 @@
 /* gl_decalnode_w31.c - R_DecalNode (GoldSrc r_decal.c), agent w31: a file of its own so that its test calls the
  * original R_DecalCreate (tests/w31_thunks.py FORCE) */
+#define W31_DEFINES_R_DecalNode
 #include "r_w31.h"
 
 /* 053230: R_DecalNode: the decal (gDecalPos, gDecalSize, gDecalTexture...) put on every surface of the model's nodes

@@ -28,12 +28,14 @@ T = [
     ('R_DecalGetPosition', 0x053770, ['eax', 'edi'], False),
     ('DecalListAdd', 0x053640, ['eax', 'esi'], False),
     ('AngleVectorsTranspose', 0x067460, ['eax', 'ecx', 'edx', 'esi'], False),
+    ('R_DecalShoot_', 0x053A70, ['s', 's', 'ebx', 'eax', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
 CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw', 'GL_LoadXboxTexture', 'LoadScreen_Progress', 'Sys_FloatTime',
-         'BrushMesh_Precache']
+         'BrushMesh_Precache', 'RandomFloat', 'R_DecalNode']
 FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode', 'AllocBlock', 'BuildSurfaceDisplayList', 'R_DecalCreate',
-         'R_DecalUnlink', 'R_DecalAlloc', 'R_DecalGetPosition', 'DecalListAdd']
+         'R_DecalUnlink', 'R_DecalAlloc', 'R_DecalGetPosition', 'DecalListAdd', 'R_DecalNode',
+         'R_DecalShoot_']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w31.c', 'w') as f:

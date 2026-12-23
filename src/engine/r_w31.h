@@ -97,6 +97,8 @@ typedef struct {
 #define FDECAL_DONTSAVE 0x04
 GLOBAL(byte *, sv_edicts);                  /* 62B420: sv.edicts (edict_t, 0x318 bytes; entvars at +0x80) */
 GLOBAL(model_t *, sv_models[512]);          /* 620110: sv.models */
+GLOBAL(int, sv_active);                     /* 5EF7C0: sv.active */
+#define FDECAL_NOCLIP 0x20                  /* set unless FDECAL_CUSTOM */
 #define EDICT_SIZE 0x318
 #define EDICT_ORIGIN 0x88
 #define EDICT_ANGLES 0xD0
@@ -120,6 +122,7 @@ void CrossProduct(const float *v1, const float *v2, float *cross);   /* 067830 (
 void *Draw_DecalTexture(int index);                   /* 0431C0 (ecx = index) */
 int R_DecalGetPosition(decal_t *pdecal, float *position);   /* 053770 (eax = pdecal, edi = position): world position, returns the entity */
 void AngleVectorsTranspose(const float *angles, float *forward, float *right, float *up);   /* 067460 (eax, ecx, edx, esi; pm_math_w2.c) */
+float RandomFloat(float flLow, float flHigh);         /* 07AAF0 (pr_cmds_w6.c) */
 void qsort(void *base, unsigned n, unsigned size, int (*cmp)(const void *, const void *));
 void R_DecalCreate(msurface_t *psurface, int textureIndex, float scale, float x, float y);   /* 0541E0 (esi = psurface) */
 
@@ -136,6 +139,7 @@ void R_DecalNode(mnode_t *node, float flScale);
 int DecalListAdd(decallist_t *pList, int count);
 int DecalDepthCompare(const void *a, const void *b);
 int DecalListCreate(decallist_t *pList);
+void R_DecalShoot_(texture_t *ptexture, int index, int entity, int modelIndex, float *position, int flags);
 void R_BlendLightmaps(void);
 void R_RenderBrushPolyTexSort(msurface_t *fa);
 void R_DrawWaterChain(msurface_t *s);
