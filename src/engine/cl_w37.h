@@ -130,4 +130,18 @@ byte *R_DefaultSprite(float *pos, int spriteIndex, float framerate);
 void R_Sprite_Smoke(byte *pTemp, float scale);
 void R_Sprite_Explode(byte *pTemp, float scale, int flags);
 void R_Sprite_WallPuff(byte *pTemp, float scale);
+/* R_MultiGunshot */
+typedef void (*w37_vecfn_t)(float *pos);
+typedef int (*w37_decalindexfn_t)(int id);
+typedef void (*w37_decalshootfn_t)(int textureIndex, int entity, int modelIndex, float *pos, int flags);
+GLOBAL(w37_vecfn_t, efx_R_RicochetSound);           /* 3714B4: R_RicochetSound (034740) */
+GLOBAL(w37_vecfn_t, efx_R_BulletImpactParticles);   /* 371468: R_BulletImpactParticles (084150) */
+GLOBAL(w37_decalindexfn_t, efx_Draw_DecalIndex);    /* 371514: Draw_DecalIndex (043110) */
+GLOBAL(w37_decalshootfn_t, efx_R_DecalShoot);       /* 37151C: R_DecalShoot (053D30) */
+GLOBAL(cvar_t, r_decals);                 /* 3772F8 */
+void AngleVectors(const float *angles, float *forward, float *right, float *up); /* 067330 */
+#define PM_NUMPHYSENT_W37 0x240
+#define PM_PHYSENTS_W37 0x244
+#define PE_INFO_W37 0x50
+void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCount, int *decalIndices);
 #endif

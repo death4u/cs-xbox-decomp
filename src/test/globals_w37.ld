@@ -4,3 +4,7 @@ efx_CL_TempEntAllocHigh = 0x371558;
 efx_CL_TempEntAllocNoModel = 0x371554;
 efx_R_SparkStreaks = 0x3714D4;
 efx_R_RicochetSprite = 0x3714B8;
+efx_R_RicochetSound = 0x3714B4;
+efx_R_BulletImpactParticles = 0x371468;
+efx_Draw_DecalIndex = 0x371514;
+efx_R_DecalShoot = 0x37151C;

@@ -171,6 +171,22 @@ CASES += [
     dict(orig=0x037BA0, new='R_Sprite_Explode', args=_fresh(onetent), out=TOUT, n=50),
     dict(orig=0x037C10, new='R_Sprite_WallPuff', args=_fresh(onetent), out=TOUT, n=50),
 ]
+from w4util import jmp, sym
+PM = SCRATCH + 0x40000
+def mgun(r, u):
+    s = base(r, u); jmp(u, 0x0756D0, sym('w33_tracext')); u.mem_write(SCRATCH + 0x5FFC, I(0))
+    s.add(0x034740, ['s0*12']); s.add(0x084150, ['s0*12']); s.add(0x043110, ['s0'], eax=r.randrange(100)); s.add(0x053D30, ['s0', 's1', 's2', 's3*12', 's4'])
+    u.mem_write(0x552C34, I(PM)); u.mem_write(PM + 0x240, I(r.randrange(600)))
+    for k in range(8): u.mem_write(PM + 0x244 + 0xD4 * k + 0x50, I(r.randrange(1000)))
+    for k in range(8):
+        tr = bytearray(rnd(r, 0x44)); tr[0x10:0x14] = F(r.choice([1.0, 1.0, 0.5, r.random()])); tr[0x30:0x34] = I(r.randrange(8)); u.mem_write(SCRATCH + 0x6000 + 0x44 * k, bytes(tr))
+    wr(u, 0x377304, 'f', r.choice([0.0, 1.0]))
+    for k in range(3): u.mem_write(SCRATCH + 0x100 + 12 * k, F(*vec(r, 1)))
+    u.mem_write(SCRATCH + 0x200, rnd(r, 0x40))
+    return [SCRATCH + 0x100, SCRATCH + 0x10C, SCRATCH + 0x118, r.choice([0, 1, 3, 6]), r.choice([1, 2, 5]), SCRATCH + 0x200]
+CASES += [
+    dict(orig=0x037C90, new='R_MultiGunshot', args=_fresh(mgun), out=TOUT + [(PM + 0xBC, 4, 'bytes')], n=300),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

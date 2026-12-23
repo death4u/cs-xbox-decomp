@@ -1106,3 +1106,61 @@ void R_Sprite_WallPuff(byte *pTemp, float scale)
     I32(pTemp, TE_FRAME) = 0;
     F32(pTemp, TE_ANGLES + 8) = (float)RandomLong(0, 359);
 }
+
+/* 037C90: R_MultiGunshot - count shotgun pellets from org along dir, spread by noise (circular gaussian): ricochet
+ * sounds, impact particles and decals (one of decalIndices) where they hit */
+void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCount, int *decalIndices)
+{
+    float angles[3], right[3], up[3], end[3];
+    float lo1, hi1, lo2, hi2, x, y, fa, r1A, r2A, u0B, u1B, u2B, S2, D0;
+    xreal fl, A, B, r0A, S0, S1, D1, D2;
+    w33_pmtrace_t trace;
+    int i, r, info;
+
+    VectorAngles(dir, angles);
+    AngleVectors(angles, NULL, right, up);
+    for (i = 0; i < count; i++) {
+        do {
+            lo1 = -0.5f; hi1 = 0.5f;
+            fa = (float)w37_ranf(&lo1, &hi1);
+            lo2 = -0.5f; hi2 = 0.5f;
+            fl = w37_ranf(&lo2, &hi2);
+            x = (float)(((xreal)hi2 - lo2) * fl + ((xreal)hi1 - lo1) * fa + lo2 + lo1);
+            lo1 = -0.5f; hi1 = 0.5f;
+            fa = (float)w37_ranf(&lo1, &hi1);
+            lo2 = -0.5f; hi2 = 0.5f;
+            fl = w37_ranf(&lo2, &hi2);
+            y = (float)(((xreal)hi2 - lo2) * fl + ((xreal)hi1 - lo1) * fa + lo2 + lo1);
+        } while ((xreal)x * x + (xreal)y * y > 1.0f);
+        r = RandomLong(0, decalCount - 1);
+        A = x * (xreal)noise[0];
+        r0A = right[0] * A;
+        r1A = (float)(right[1] * A);
+        r2A = (float)(right[2] * A);
+        B = y * (xreal)noise[1];
+        u0B = (float)(up[0] * B);
+        u1B = (float)(up[1] * B);
+        u2B = (float)(up[2] * B);
+        S0 = u0B + r0A;
+        S1 = u1B + (xreal)r1A;
+        S2 = (float)(u2B + (xreal)r2A);
+        D0 = (float)(S0 + dir[0]);
+        D1 = S1 + dir[1];
+        D2 = S2 + (xreal)dir[2];
+        end[0] = (float)((float)(D0 * 4096.0f) + (xreal)org[0]);
+        end[1] = (float)((float)(D1 * 4096.0f) + (xreal)org[1]);
+        end[2] = (float)(D2 * 4096.0f + org[2]);
+        EF(pmove, PM_USEHULL, int) = 2;
+        trace = PM_PlayerTraceExt(org, end, 1, EF(pmove, PM_NUMPHYSENT_W37, int), (byte *)pmove + PM_PHYSENTS_W37, -1,
+                                  NULL);
+        if (trace.fraction != 1.0) {
+            if (i & 2)
+                efx_R_RicochetSound(trace.endpos);
+            efx_R_BulletImpactParticles(trace.endpos);
+            if (r_decals.value != 0.0f) {
+                info = EF((byte *)pmove + PM_PHYSENTS_W37 + trace.ent * PE_SIZE, PE_INFO_W37, int);
+                efx_R_DecalShoot(efx_Draw_DecalIndex(decalIndices[r]), info, 0, trace.endpos, 0);
+            }
+        }
+    }
+}
