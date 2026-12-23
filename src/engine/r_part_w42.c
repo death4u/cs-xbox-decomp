@@ -1,6 +1,7 @@
 /* r_part_w42.c - particles (GoldSrc r_part.c), agent w42 */
 #define W42_DEFINES_R_RunParticleEffect
 #define W42_DEFINES_R_SparkStreaks
+#define W42_DEFINES_R_FreeDeadParticles
 #include "r_w42.h"
 
 /* 082E60: R_InitBeams: the MAX_BEAMS beams, one zeroed hunk block */
@@ -148,7 +149,7 @@ void R_RunParticleEffect(const float *org, const float *dir, int color, int coun
         active_particles = p;
         if (count == 1024) {
             p->die = cl_time + 5.0;
-            p->color = r_ramp1_0;
+            p->color = (short)ramp1[0];
             p->packedColor = 0;
             p->ramp = RandomLong(0, 3);
             if (i & 1) {
@@ -191,7 +192,7 @@ void R_ParticleExplosion(const float *org)
         p->next = active_particles;
         active_particles = p;
         p->die = cl_time + 5.0;
-        p->color = r_ramp1_0;
+        p->color = (short)ramp1[0];
         p->packedColor = 0;
         p->ramp = RandomLong(0, 3);
         p->type = (i & 1) ? pt_explode : pt_explode2;

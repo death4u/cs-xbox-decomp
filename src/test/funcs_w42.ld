@@ -2,3 +2,5 @@
 w42o_Con_Printf = 0x040790;
 w42o_R_RunParticleEffect = 0x0833D0;
 w42o_R_SparkStreaks = 0x083FE0;
+w42o_R_DrawTracers = 0x086AD0;
+w42o_R_DrawBeams = 0x089C60;

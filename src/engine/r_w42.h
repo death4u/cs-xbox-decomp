@@ -29,7 +29,9 @@ GLOBAL(particle_t *, r_particles);          /* 6A81A4 */
 GLOBAL(float, r_avelocities[162][3]);       /* 6A7A00: R_EntityParticles' angular velocities */
 GLOBAL(float, r_avertexnormals[162][3]);    /* 372A30 */
 GLOBAL(float, r_beamlength);                /* 378A70: R_EntityParticles' radius (16) */
-GLOBAL(short, r_ramp1_0);                   /* 3789C8: ramp1[0] (111) */
+GLOBAL(int, ramp1[8]);                      /* 3789C8: the explosion colours */
+GLOBAL(int, ramp2[8]);                      /* 3789E8 */
+GLOBAL(int, ramp_blob[]);                   /* 378A28 (8 entries; R_DrawParticles may read [8], [9]) */
 GLOBAL(cvar_t, tracerlength);               /* 372030 */
 
 /* ---- beams (hlsdk BEAM, 0x7C) ---- */
@@ -70,6 +72,11 @@ GLOBAL(vec3_t, vec3_origin);                /* 551DFC */
 void VectorVectors(const float *forward, float *right, float *up);   /* 067860 (edx = forward, ecx = right, esi = up) */
 GLOBAL(int, ramp3[6]);                      /* 378A08: the rocket trail's fire colours */
 GLOBAL(int, r_tracercount);                 /* 49F684 */
+typedef struct { float gravity; } w42_movevars_t;   /* (the head of movevars_t) */
+GLOBAL(w42_movevars_t, movevars);           /* 6A9500 */
+GLOBAL(int, particletexture);               /* 6E88A4 */
+GLOBAL(byte *, host_basepal);               /* 6CE0A0: 8 bytes a colour, the components at 0, 2, 4 */
+#define GL_TRIANGLES 4
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
@@ -119,4 +126,6 @@ void R_ShowLine(float *start, const float *end);
 void R_BloodStream(const float *org, float *ndir, int pcolor, int speed);
 void R_Blood(const float *org, float *ndir, int pcolor, int speed);
 void R_RocketTrail(float *start, const float *end, int type);
+void R_DrawTracers(void);                   /* 086AD0 */
+void R_DrawBeams(void);                     /* 089C60 */
 #endif

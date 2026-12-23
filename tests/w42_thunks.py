@@ -8,11 +8,13 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('GL_Bind', 0x046900, ['ecx'], False),
+    ('R_FreeDeadParticles', 0x083170, ['eax'], False),
     ('VectorVectors', 0x067860, ['edx', 'ecx', 'esi'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w42.ld as w42o_NAME)
-CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0}
-FORCE = ['R_RunParticleEffect', 'R_SparkStreaks']
+CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0, 'R_DrawTracers': 0x086AD0, 'R_DrawBeams': 0x089C60}
+FORCE = ['R_RunParticleEffect', 'R_SparkStreaks', 'R_FreeDeadParticles']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w42.c', 'w') as f:
