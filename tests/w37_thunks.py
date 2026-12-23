@@ -8,6 +8,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ("R_AddTEntity", 0x093520, ["esi"], False),
 ]
 CDECL = []
 W27 = []

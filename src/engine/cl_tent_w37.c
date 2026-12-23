@@ -1164,3 +1164,42 @@ void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCo
         }
     }
 }
+
+/* 038090: R_MuzzleFlash - a muzzle flash sprite at pos for one frame; type: the sprite (one of three, % 10) and
+ * the scale (/ 10, tenths; 0 = 0.5) */
+void R_MuzzleFlash(float *pos, int type)
+{
+    model_t *mod;
+    byte *t;
+    int idx, frames;
+    float scale;
+
+    idx = (type % 10) % 3;
+    scale = (float)((type / 10) * 0.1);
+    if (scale == 0.0f)
+        scale = 0.5f;
+    mod = (model_t *)cl_tentres[(0x7486F0 - 0x748674) / 4 + idx];   /* sprites/muzzleflash1..3.spr */
+    frames = mod ? w37_framecount(mod) : 1;
+    t = efx_CL_TempEntAlloc(pos, (model_t *)cl_tentres[(0x7486F0 - 0x748674) / 4 + idx]);
+    if (!t)
+        return;
+    I32(t, TE_RENDERMODE) = kRenderTransAdd_W37;
+    EF(t, TE_RENDERAMT, byte) = 255;
+    I32(t, TE_RENDERFX) = 0;
+    EF(t, TE_RENDERCOLOR, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 1, byte) = 255;
+    EF(t, TE_RENDERCOLOR + 2, byte) = 255;
+    F32(t, TE_SCALE) = scale;
+    memcpy(t + TE_ORIGIN, pos, 12);
+    F32(t, TE_DIE) = (float)(cl_time + 0.01);
+    F32(t, TE_FRAME) = (float)RandomLong(0, frames - 1);
+    I32(t, TE_ANGLES) = 0;
+    I32(t, TE_ANGLES + 4) = 0;
+    I32(t, TE_ANGLES + 8) = 0;
+    F32(t, TE_FRAMEMAX) = (float)frames;
+    if (idx == 0)
+        F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 20);   /* rifle flash */
+    else
+        F32(t, TE_ANGLES + 8) = (float)RandomLong(0, 359);
+    R_AddTEntity(t + TE_ENTITY);
+}

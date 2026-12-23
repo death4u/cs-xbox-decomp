@@ -144,4 +144,7 @@ void AngleVectors(const float *angles, float *forward, float *right, float *up);
 #define PM_PHYSENTS_W37 0x244
 #define PE_INFO_W37 0x50
 void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCount, int *decalIndices);
+/* R_MuzzleFlash */
+void R_AddTEntity(byte *ent);             /* 093520 (esi = ent): into the sorted transparent entity list */
+void R_MuzzleFlash(float *pos, int type);
 #endif

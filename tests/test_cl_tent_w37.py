@@ -187,6 +187,14 @@ def mgun(r, u):
 CASES += [
     dict(orig=0x037C90, new='R_MultiGunshot', args=_fresh(mgun), out=TOUT + [(PM + 0xBC, 4, 'bytes')], n=300),
 ]
+def muzzle(r, u):
+    s = base(r, u, r.choice([0, 2, 5])); models(r, u); s.add(0x08B9E0, ['eax'], eax=r.choice([0, 1, 3])); s.add(0x093520, ['esi'])
+    for k in range(-3, 6): wr(u, 0x7486F0 + 4 * k, 'I', r.choice([0, TMOD, TMOD]))
+    u.mem_write(SCRATCH + 0x100, F(*vec(r)))
+    return [SCRATCH + 0x100, r.choice([0, 1, 2, 3, 10, 12, 21, 35, -1, -12, r.randrange(-100, 100)])]
+CASES += [
+    dict(orig=0x038090, new='R_MuzzleFlash', args=_fresh(muzzle), out=TOUT, n=300),
+]
 # --- end of cases ---
 import os
 if os.environ.get('W37ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W37ONLY'].split(',')]

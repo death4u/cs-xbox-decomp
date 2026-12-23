@@ -2,20 +2,29 @@
 #ifdef DECOMP_TEST
 #undef R_AttachTentToPlayer
 #undef R_AttachTentToPlayer2
+#undef R_BloodSprite
 #undef R_BreakModel
 #undef R_BubbleTrail
 #undef R_Bubbles
+#undef R_DefaultSprite
 #undef R_FireField
 #undef R_FizzEffect
+#undef R_FunnelSprite
 #undef R_KillAttachedTents
+#undef R_MultiGunshot
+#undef R_MuzzleFlash
 #undef R_PlayerSprites
 #undef R_Projectile
 #undef R_RicochetSprite
+#undef R_RocketFlare
 #undef R_SparkEffect
 #undef R_SparkShower
 #undef R_Spray
+#undef R_Sprite_Explode
+#undef R_Sprite_Smoke
 #undef R_Sprite_Spray
 #undef R_Sprite_Trail
+#undef R_Sprite_WallPuff
 #undef R_TempModel
 #undef R_TempSphereModel
 #undef R_TempSprite
@@ -25,6 +34,8 @@
 #undef w37_ranf
 #undef w37_spraynoise
 #undef w37_sprayvel
+#undef R_AddTEntity
+#define R_AddTEntity w37o_R_AddTEntity
 #undef CL_GetModelByIndex
 #define CL_GetModelByIndex w5o_CL_GetModelByIndex
 #undef RandomFloat
