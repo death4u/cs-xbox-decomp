@@ -51,5 +51,12 @@ def _towards(e):
     # the normal is a pointer to the stack or NULL, the height is always one
     e.stub('CCSBot_GetSimpleGroundHeightWithFloor', lambda a: int(e.rs.random() < .85), floor); e.stub('CCSBot_DiscontinuityJump', lambda a: int(e.rs.random() < .4))
     d = e.r.choice([0, 0, 0, 1]); w = math.radians(y + e.r.choice([0, 90, 180, -90, 45, -135, 75.5, 76, 104, 284])); r = e.r.choice([5, 100, 900]); return [b, V3(e, v=[o[0] + r * math.cos(w), o[1] + r * math.sin(w), o[2] + 9] if d == 0 else list(o) if flip(e, .3) else None)]
-CASES = [case('DirtyDisc_ShowScreen', _screen, n=60), case('SpotVector_ThrowTooLong', _throw, n=3), case('NavAreaVector_ResizeWith', _resize, n=250), case('CCSBot_MoveTowardsPosition', _towards, n=600)]
-c2lib.fsize(0); c2lib._fsize[0x108470] = 0x108990 - 0x108470
+# instructions of the fragments in docs/fragments_c2.tsv that the tests of their functions did not reach
+import test_nav_area_c24 as na, test_player_client_c21 as pc
+_getn = next(c for c in na.CASES if c['new'] == 'CNavAreaGrid_GetNavArea')['setup']; _ucd = next(c for c in pc.CASES if c['new'] == 'CBasePlayer_UpdateClientData')['setup']
+def _outside(e): g, p, b = _getn(e); v = [x + e.r.choice([0, 0, -5000, 5000]) for x in e.rv(p)[:2]]; e.f(p, *v); return [g, p, b]     # beyond the grid: the cells at its edge
+def _noareas(e): e.wu(0x56237C, 0, 0, 0); return [V3(e)]
+def _dying(e): a = _ucd(e); e.set(e.pev(a[0]), 'entvars_t', health=e.r.choice([-20.0, 0.0, .5])); return a
+CASES = [case('DirtyDisc_ShowScreen', _screen, n=60), case('SpotVector_ThrowTooLong', _throw, n=3), case('NavAreaVector_ResizeWith', _resize, n=250), case('CCSBot_MoveTowardsPosition', _towards, n=600), case('CNavAreaGrid_GetNavArea', _outside, n=200), case('FindMinimumCostArea_FarAway', _noareas, n=3, mincov=10, note='only the branch for an empty list; the rest is in test_cs_bot_states_c24.py'),
+    case('CBasePlayer_UpdateClientData', _dying, n=60, mincov=50, note='only the health of the dead; the rest is in test_player_client_c21.py')]
+c2lib.fsize(0); c2lib._fsize[0x180B60], c2lib._fsize[0x187990], c2lib._fsize[0x121DE0], c2lib._fsize[0x108470] = 0x180CB0 - 0x180B60, 0x187C59 - 0x187990, 0x122840 - 0x121DE0, 0x108990 - 0x108470
