@@ -16,3 +16,5 @@ net_message_cursize = 0x6BA590;
 ramp3 = 0x378A08;
 r_tracercount = 0x49F684;
 cl_funcs_pGetUserEntity = 0x7D6D30;
+draw_fonts = 0x741EE0;
+con_color_lastupdate = 0x438C30;

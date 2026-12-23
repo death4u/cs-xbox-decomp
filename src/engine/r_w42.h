@@ -83,6 +83,13 @@ typedef cl_entity_t *(*w42_getuserentfn_t)(int index);
 GLOBAL(w42_getuserentfn_t, cl_funcs_pGetUserEntity);   /* 7D6D30: the client dll's HUD_GetUserEntity */
 GLOBAL(float, cl_simorg[3]);                /* 74A144 */
 float RandomFloat(float flLow, float flHigh);   /* 07AAF0 (returns st0) */
+/* ---- 2D drawing ---- */
+typedef struct { short startoffset, charwidth; } w42_charinfo_t;
+typedef struct { int width, height, rowcount, rowheight; w42_charinfo_t fontinfo[256]; } w42_qfont_t;   /* (the head of qfont_t) */
+GLOBAL(w42_qfont_t *, draw_fonts[]);        /* 741EE0: the console fonts, draw_font picks one */
+GLOBAL(double, con_color_lastupdate);       /* 438C30: Draw_UpdateConColor's last update (realtime) */
+GLOBAL(cvar_t, con_color);                  /* 372154: "255 155 50" */
+int sscanf(const char *s, const char *fmt, ...);
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
