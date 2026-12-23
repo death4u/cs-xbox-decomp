@@ -1370,3 +1370,25 @@
 0E6370 XUI_SystemLinkEndSession v c
 2016D6 WideCharToMultiByte i r s:i:codePage s:i:flags s:o:wide s:i:length s:o:text s:i:size s:s:fallback s:p:used
 20A4A6 XOnlineTaskClose_2 i r s:p:task
+# --- the menus over the game
+0CA550 UI_PopScreen v c
+0E8790 WString_Append p c edx:p:self ecx:p:text eax:i:length
+1B6490 PlayerStats_Get v c esi:p:stats
+1B92F0 ScorePanel_Simulate v c eax:p:panel
+0ECB10 GameSession_SendHostQuit v r s:p:self s:b:quit
+0ECBA0 GameSession_SendLeaving v r s:p:self
+0E5000 XUI_ScoreboardSimulate v c
+0E5370 XUI_TeamSelectRootSimulate v c
+0E5770 XUI_TeamSelectRootSinglePlayerSimulate v c
+0E59E0 XUI_TeamSelectStartSimulate v c
+0E5DE0 XUI_TeamSelectStartSinglePlayerSimulate v c
+0E6160 XUI_AllowInputPolling v c
+0E6280 XUI_BuyButtonDown v c
+0E6430 XUI_SystemLinkHostEndSession v c
+0E6440 XUI_SystemLinkClientEndSession v c
+0E6480 XUI_InGameStatsDisplayInit v c
+0E6FE0 XUI_SetNextMap v c
+0E7220 XUI_ChangeMapsOnEntry v c
+0E7BA0 XUI_SetNextTeam v c
+0E7C00 XUI_ChangeTeamsConfirmed v c
+0E7C90 XUI_VoteMapOnEntry v c
