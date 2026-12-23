@@ -49,3 +49,6 @@ r_boneq = 0x4C04D8;
 r_bonepos = 0x4C12E8;
 r_boneq2 = 0x4BE2D8;
 r_bonepos2 = 0x4A48D0;
+gfCustomBuild = 0x55192C;
+szCustName = 0x743FC0;
+w16o_GL_LoadTexture = 0x048880;

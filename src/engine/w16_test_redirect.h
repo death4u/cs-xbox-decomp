@@ -18,6 +18,14 @@
 #define AngleMatrix w16o_AngleMatrix
 #undef R_ConcatTransforms
 #define R_ConcatTransforms w16o_R_ConcatTransforms
+#undef W_CleanupName
+#define W_CleanupName w16o_W_CleanupName
+#undef Draw_CacheReload
+#define Draw_CacheReload w16o_Draw_CacheReload
+#undef COM_FileBase
+#define COM_FileBase w16o_COM_FileBase
+#undef GL_UnloadTexture
+#define GL_UnloadTexture w16o_GL_UnloadTexture
 #undef SV_HullForEntity
 #define SV_HullForEntity w16o_SV_HullForEntity
 #undef Mod_Extradata

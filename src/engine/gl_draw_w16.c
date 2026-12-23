@@ -148,3 +148,4 @@ retry:
     if (glt->paletteslot < 0) return glt->texnum;
     return (glt->paletteslot + 1) << 16 | glt->texnum;
 }
+
