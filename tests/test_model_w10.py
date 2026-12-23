@@ -276,5 +276,15 @@ CASES += [
     dict(orig=0x0668A0, new='Mod_LoadStudioModel', args=_studio, out=[(MOD, 0x188, 'bytes'), (HEAP, 0x8000, 'bytes'), logout(8), (0x55232C, 8, 'bytes'), (BUF, 0x2000, 'bytes')], n=200, run=run),
 ]
 
+def _adinit(r, u):
+    s = Stubs(u); i = r.choice([0, 1, 3])
+    s.add(0x03F160, ['edi$'], eax=i); s.add(0x03F500, ['s0$'], eax=r.choice([0, -1, 100]))
+    s.add(0x040790, ['s0$']); s.add(0x042DC0, ['edi$', 's0', 's1'])
+    argv = AUX; wr(u, 0x7482E4, 'I', argv)
+    for k in range(6): wr(u, argv + 4 * k, 'I', r.choice([0, AUX + 0x100, AUX + 0x200]))
+    u.mem_write(AUX + 0x100, b'ads.wad\0'); u.mem_write(AUX + 0x200, b'\0')
+    return []
+CASES += [dict(orig=0x049120, new='Mod_AdInit', args=_adinit, out=[(0x723240, 0x2C, 'bytes'), (0x551988, 8, 'bytes'), logout(4)], n=100, run=run)]
+
 import os
 if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]

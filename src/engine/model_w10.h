@@ -200,7 +200,25 @@ _Static_assert(sizeof(studiohdr_t) == 0xF4, "studiohdr_t");
 typedef struct memblock_s { int size; cache_user_t *user; struct memblock_s *next, *prev; } memblock_t;
 typedef struct { memblock_t *head, *tail; } memlist_t;
 
+/* ---- wad caches (only what model loading touches) ---- */
+typedef struct cachewad_s {
+    char *name;
+    void *cache;
+    int cacheCount, cacheMax;
+    void *lumps;
+    int lumpCount;
+    int cacheExtra;                 /* +18 */
+    void (*pfnCacheCallback)(struct cachewad_s *wad, byte *data);   /* +1C */
+    int numpaths;
+    char **basedirs;
+    int *lumppathindices;
+} cachewad_t;
+
 /* ---- globals of the original ---- */
+GLOBAL(int, ad_inited);                     /* 551988 */
+GLOBAL(int, ad_enabled);                    /* 55198C */
+GLOBAL(cachewad_t, ad_wad);                 /* 723240 */
+GLOBAL(char **, com_argv);                  /* 7482E4 */
 GLOBAL(memlist_t, mem_cachelist);           /* 55232C: blocks of the model cache */
 GLOBAL(byte *, pspritepal);                 /* 723220: palette of the sprite being loaded */
 GLOBAL(int, gSpriteTextureFormat);          /* 43A8E8 */
@@ -228,6 +246,11 @@ char *CopyString(const char *s);                            /* 0C91D0 (eax = s) 
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in, ebx = out) */
 void CRC32_ProcessBuffer(unsigned *crc, const void *p, int len);   /* 040F20 */
 void GL_SubdivideSurface(msurface_t *fa);                   /* 057480 */
+int COM_CheckParm(const char *parm);                        /* 03F160 (edi = parm) */
+int COM_FileSize(const char *filename);                     /* 03F500 */
+void Con_Printf(const char *fmt, ...);                      /* 040790 */
+void Draw_CacheWadInit(const char *name, int cacheMax, cachewad_t *wad);   /* 042DC0 (edi = name) */
+void Draw_MiptexTexture(cachewad_t *wad, byte *data);       /* 048BD0 */
 void X_AddBlockToListTail(memblock_t *block, memlist_t *list);   /* 0C86F0 (esi = block, edi = list) */
 void Cache_MakeRoom(int size);                              /* 0C89E0: frees cache blocks until size fits */
 void Q_memset(void *dest, int fill, int count);             /* 03DA50 (edx, eax, ecx) */
@@ -255,6 +278,7 @@ model_t *Mod_FindName(const char *name, int trackCRC);
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 void Mod_LoadBrushModel(model_t *mod, void *buffer);
 void Mod_LoadSpriteModel(model_t *mod, void *buffer);
+void Mod_AdInit(void);
 void Mod_LoadStudioModel(model_t *mod, void *buffer);
 void *Mod_LoadSpriteFrame(void *pin, mspriteframe_t **ppframe, int framenum);
 void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum);

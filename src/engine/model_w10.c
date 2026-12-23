@@ -140,6 +140,28 @@ loaded:
 
 /* ===================== brush models ===================== */
 
+/* 049120: Mod_AdInit: "-ad <wad>" adds a wad of advertisement textures */
+void Mod_AdInit(void)
+{
+    int i;
+    char *s;
+    char filename[260];
+    ad_inited = 1;
+    i = COM_CheckParm("-ad");
+    if (!i) return;
+    s = com_argv[i + 1];
+    if (!s || !*s) return;
+    snprintf(filename, sizeof(filename), "%s", s);
+    if (COM_FileSize(filename) <= 0) {
+        Con_Printf("No -ad file specified, skipping\n");
+        return;
+    }
+    Draw_CacheWadInit(filename, 16, &ad_wad);
+    ad_wad.pfnCacheCallback = Draw_MiptexTexture;   /* Draw_CacheWadHandler, inlined */
+    ad_wad.cacheExtra = 32;
+    ad_enabled = 1;
+}
+
 /* 049900: Mod_LoadEntities (also picks up the worldspawn "wad" key) */
 void Mod_LoadEntities(lump_t *l)
 {

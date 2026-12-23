@@ -7,6 +7,8 @@
 #define COM_FileBase w10o_COM_FileBase
 #define Mod_LoadTextures w10o_Mod_LoadTextures
 #define GL_UnloadTexture w10o_GL_UnloadTexture
+#define COM_CheckParm w10o_COM_CheckParm
+#define Draw_CacheWadInit w10o_Draw_CacheWadInit
 #define X_AddBlockToListTail w10o_X_AddBlockToListTail
 #define Q_memset w10o_Q_memset
 #define Q_strncasecmp w10o_Q_strncasecmp
@@ -18,4 +20,7 @@
 #define GL_LoadTexture w10o_GL_LoadTexture
 #define Cache_MakeRoom w10o_Cache_MakeRoom
 #define R_StudioSetupViewModel w10o_R_StudioSetupViewModel
+#define COM_FileSize w10o_COM_FileSize
+#define Con_Printf w10o_Con_Printf
+#define Draw_MiptexTexture w10o_Draw_MiptexTexture
 #endif
