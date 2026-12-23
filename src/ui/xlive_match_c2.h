@@ -36,17 +36,13 @@ typedef struct {                          /* a session on the server of Live */
 } MatchSession;
 typedef struct {                          /* the answer of a search */
     long long friendlyFire, dedicated, trackStats;       /* 00 */
-    long long m_x18[4];
-    long long roundLimit;                 /* 38 */
-    long long timeLimit;
-    long long timeLeft_[2];               /* 48 */
-    long long m_x58[2];
-    long long roundsLeft, secondsLeft;    /* 68 */
-    long long m_x78[2];
+    long long maxPlayers, players;        /* 18 */
+    long long gameType, timeLimit, maxRounds, winLimit, roundTime, freezeTime, startMoney;   /* 28 */
+    long long timeLeft, roundsLeft, secondsLeft;         /* 60 */
+    long long buyTime, playerVoting;      /* 78 */
     wchar16 hostName[16];                 /* 88 */
     long long map, bombMap;               /* A8 */
-    long long m_xB8[3];
-    long long difficulty;                 /* D0 */
+    long long botQuota, botDifficulty, m_xC8, difficulty;
     XNetId id;                            /* D8 */
     XNetKey key;
     XNetAddr address;                     /* F0 */

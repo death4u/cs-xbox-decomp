@@ -117,9 +117,11 @@ int LiveEngine_GetNotifications(LiveEngine *engine, int user, int x, unsigned *n
 int LiveEngine_GetExitInfo(LiveEngine *engine, LiveExitInfo *info);
 int LiveEngine_Reboot(LiveEngine *engine, int x);
 int LiveEngine_LogOff(LiveEngine *engine);
-int LiveEngine_StartLogOffTask(LiveEngine *engine, int user, void **task);
-int LiveEngineTask_Continue(void *task);
-int LiveEngineTask_Close(void *task);
+int LiveEngine_OpenFriends(LiveEngine *engine, int user, void **friends);     /* the list of friends, loaded in the background */
+int XFriends_IsReady(void *friends);
+int XFriends_HasChanged(void *friends);
+int XFriends_Refresh(void *friends);
+int XFriends_Close(void *friends);
 typedef struct { XUID_ xuid; char name[16]; char m_x1C[0x70 - 0x1C]; } LiveUserInfo;   /* XONLINE_USER */
 enum { LIVE_USERS_STORED = 16, LIVE_LOGON_USERS = 4 };
 int XOnlineStartup(const void *params);
@@ -165,8 +167,8 @@ struct XOnline_s {                        /* derived from the CXBApplication of 
     byte m_x300, m_x301;
     void *task;                           /* 304 */
     LiveDownload download;                /* 308 */
-    byte inputBlocked, silent, hasInvite, m_x317;   /* 314: silent: signs in without the screens of UIX */
-    struct { char friend_[0x6C]; XUID_ player[LIVE_LOGON_USERS]; } invite;   /* 318 */
+    byte inputBlocked, silent, hasInvite, inviteShown;   /* 314: silent: signs in without the screens of UIX */
+    struct { char friend_[0x58]; XUID_ acceptedBy; char m_x64[8]; XUID_ player[LIVE_LOGON_USERS]; } invite;   /* 318 */
     char invitedName[16];                 /* 3B4 */
     byte rebootPending;                   /* 3C4 */
     int signedOn;                         /* 3C8 */

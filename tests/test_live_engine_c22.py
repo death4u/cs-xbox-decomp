@@ -11,7 +11,7 @@ def online(e, at=None):
     for i in range(4): e.w(s + 0x24C + 40 * i, b'Tag%d' % i); e.wu(s + 0x25C + 40 * i, 0x70 + i, i, r.choice([0, 0, 0, 0x10000, 1])); e.wu(s + 0x268 + 40 * i, B(e, .7), B(e), B(e, .2))
     e.wu(s + 0x2EC, r.randrange(16), r.randrange(16)); e.wi(0x3852F8, r.randrange(4)); return s
 def _online(e): return [online(e)]
-def ui(e): quiet(e, 'UI_CloseAll', 'ClientUI_Command', 'S_Play2D', 'LiveMatch_ResetAll', 'LiveEngine_SetProperty', 'LiveEngine_Reboot', 'LiveEngineTask_Close', 'XOnlineTaskClose', 'LiveEngine_LogOff'); e.stub('UI_Localize', lambda a: wide(e, e.cs(a[0]).decode() if a[0] else '-')); e.stub('UI_LocalizeText', lambda a: wide(e, e.cs(a[0]).decode()))
+def ui(e): quiet(e, 'UI_CloseAll', 'ClientUI_Command', 'S_Play2D', 'LiveMatch_ResetAll', 'LiveEngine_SetProperty', 'LiveEngine_Reboot', 'XFriends_Close', 'XOnlineTaskClose', 'LiveEngine_LogOff'); e.stub('UI_Localize', lambda a: wide(e, e.cs(a[0]).decode() if a[0] else '-')); e.stub('UI_LocalizeText', lambda a: wide(e, e.cs(a[0]).decode()))
 def wide(e, t): k = 'W' + t; x = e.on.get(k) or e.on.setdefault(k, e.alloc(64)); e.h(x, *[ord(c) for c in t], 0); return x
 def _tasks(e): ui(e); a = e.alloc(0x400); e.wu(a, B(e) * 5, B(e) * 6, 3); e.wu(a + 0x308, B(e) * 5, B(e) * 6, 3); e.stub('XBFont_Destroy'); return [a]
 def _app(e): a = e.alloc(0x400); e.w(a, b'\xAA' * 0x3D8); return [a]
@@ -40,7 +40,7 @@ def _init(e):
 def B2(e, p): return int(e.rs.random() < p)
 def flags4(e, a): e.log.append(('flags', [('i', e.rd(a[i], 1)[0] if a[i] else 7) for i in range(4)] + [('s', e.rd(a[6], 8).hex() if a[6] else '-')]))
 def _logoff(e): s = online(e); ui(e); e.wu(0x5616AC, B(e) * 0x88); e.stub('Live_SetPresence', 0, flags4); return [s]
-def _shutdown(e): s = online(e); ui(e); e.stub('LiveEngine_StartLogOffTask', e.r.choice([0, 0, -1]), lambda e, a: e.wu(a[2], 0x55)); e.stub('LiveEngineTask_Continue', [0] * e.r.choice([0, 1, 3, 120]) + [1]); quiet(e, 'Live_Frame', 'Live_Render', 'Sleep_xb', 'LiveEngine_Release'); return [s]
+def _shutdown(e): s = online(e); ui(e); e.stub('LiveEngine_OpenFriends', e.r.choice([0, 0, -1]), lambda e, a: e.wu(a[2], 0x55)); e.stub('XFriends_IsReady', [0] * e.r.choice([0, 1, 3, 120]) + [1]); quiet(e, 'Live_Frame', 'Live_Render', 'Sleep_xb', 'LiveEngine_Release'); return [s]
 def _status(e):
     s = online(e); ui(e); e.wu(s + 0x3D4, e.r.randrange(8)); e.stub('Live_FindSignedInUser', e.cstr('Tag')); e.stub('WString_Assign', 5, lambda e, a: e.log.append(('t', [('s', e.rd(a[1], 2 * a[2]).hex())])))
     def ctor(e, a): t = b''; [t := t + e.rd(a[1] + 2 * i, 2) for i in range(40) if t[-2:] != b'\0\0']; e.log.append(('c', [('s', t.hex())]))

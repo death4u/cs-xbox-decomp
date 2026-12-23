@@ -1258,9 +1258,9 @@
 207C56 LiveEngine_GetExitInfo i r s:p:engine s:o:info
 207C5B LiveEngine_Reboot i r s:p:engine s:i:x
 207C60 LiveEngine_LogOff i r s:p:engine
-207C4C LiveEngine_StartLogOffTask i r s:p:engine s:i:user s:o:task
-20991E LiveEngineTask_Continue i r s:p:task
-20A4A6 LiveEngineTask_Close i r s:p:task
+207C4C LiveEngine_OpenFriends i r s:p:engine s:i:user s:o:task
+20991E XFriends_IsReady i r s:p:task
+20A4A6 XFriends_Close i r s:p:task
 275E94 XOnlineStartup i r s:p:params
 275876 XOnlineGetUsers i r s:o:users s:o:count
 275A81 XOnlineFriendsGetAcceptedGameInvite i r s:p:invite
@@ -1325,3 +1325,33 @@
 275B3F XOnlineStatLeaderEnumerate i r s:p:pivot s:i:rank s:i:pageSize s:i:board s:i:statCount s:p:ids s:p:event s:p:task
 275B4E XOnlineStatLeaderEnumerateGetResults i r s:p:task s:i:userCount s:p:users s:i:statCount s:p:stats s:p:total s:p:returned s:p:size s:p:extra
 275B5D XOnlineStatReset i r s:i:id0 s:i:id1 s:i:id2 s:i:board s:p:event s:p:task
+0F4840 LiveBrowse_ClearRows v c eax:p:table
+0F48C0 LiveBrowse_AddRow v c edx:p:table ecx:p:row
+0F47F0 LiveQuickMatch_Start v c
+0F48E0 LiveBrowse_Start v c
+0F4BD0 LiveBrowse_Search v c eax:i:f0 ecx:i:f1 esi:i:f2 edi:i:f3 s:i:f4 s:i:f5 s:i:f6
+0F5890 LiveHost_Start v c
+0F5EC0 LiveBrowse_ShowDetails v c
+0F6550 LiveBrowse_Join v c s:b:fromList
+0F6690 LiveBrowse_Connect v c s:b:fromList s:b:rejoin
+0F6A70 LiveFriend_Connect v c
+0F6DE0 Live_ShowAcceptedInvite v c
+0F6E90 Cmd_LiveAcceptedGameInviteJoin v c
+0F6EB0 Cmd_LiveAcceptedGameInviteDecline v c
+0F7070 Map_TitleFromIndex p c eax:i:index esi:p:title
+0F4B90 Cmd_LiveQuickMatch v c
+0F4BA0 Cmd_LiveQuickMatchCancel v c
+0F71A0 Cmd_LiveOptiMatch v c
+0F71B0 Cmd_LiveOptiMatchHostSession v c
+0F73A0 Cmd_LiveOptiMatchPingSession v c
+0F73B0 Cmd_LiveOptiMatchJoinSession v c
+0F73D0 Cmd_LiveOptiMatchBrowseStop v c
+0F73F0 Cmd_LiveOptiMatchJoinCancel v c
+0F7440 Cmd_LiveOptiMatchJoinFailed v c
+0F7450 Cmd_LiveJoinFriendVerify v c
+0F7480 Cmd_LiveJoinFriendCancel v c
+0F74B0 LiveOptiMatch_LoadOptions v c
+20993C XFriends_HasChanged i r s:p:friends
+2098FA XFriends_Refresh i r s:p:friends
+05FCE0 MapCycle_PickRandom v c eax:s:notThis s:o:name
+0E2B20 UI_AddMaxPlayers v c s:p:command

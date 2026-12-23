@@ -45,20 +45,6 @@ GLOBAL(int, g_LastDead);                             /* 5D352C */
 GLOBAL(int, g_bLastDeadSet);                         /* 5D3530 */
 GLOBAL(byte, g_bWasOnlineRanked);                    /* 561690 */
 
-/* what a host tells Live about the game; each value is 64 bits wide */
-typedef struct {
-    long long friendlyFire, dedicated, trackStats, maxPlayers;   /* 00 */
-    long long players;                    /* 20: 1: somebody plays on the host */
-    long long friendSlots;                /* 28 */
-    long long gameType, timeLimit, maxRounds, winLimit, roundTime, freezeTime, startMoney;   /* 30 */
-    long long timeLeft, roundsLeft, secondsLeft;   /* 68 */
-    long long buyTime, playerVoting;      /* 80 */
-    wchar16 hostName[16];                 /* 90 */
-    long long map, bombMap;               /* B0 */
-    long long botQuota, botDifficulty;    /* C0 */
-    long long m_xD0, difficulty;          /* D0 */
-} MatchSetup;
-_Static_assert(sizeof(MatchSetup) == 0xE0 && __builtin_offsetof(MatchSetup, hostName) == 0x90, "MatchSetup");
 void Live_HostMatch(const MatchSetup *setup);        /* 0F5BB0 */
 
 static inline void ClearId(XNetId *id) { id->low = id->high = 0; }

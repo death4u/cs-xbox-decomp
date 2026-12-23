@@ -1,13 +1,12 @@
 /* live_engine_c2.c - the connection to Xbox Live: signing in, the ready-made screens of UIX, headsets and what friends see (decompiled
  * from default.xbe).  Based on the CXBApplication of the Xbox samples. */
-#include "net_session_c2.h"
+#include "live_browser_c2.h"
 enum { LOGON_TIMEOUT = 10000, SHUTDOWN_TRIES = 100, FRIENDS_CELL = 2, E_FAIL_ = 0x80004005 };
 enum { LOGON_NORMAL, LOGON_SILENT, LOGON_FROM_LAUNCH };
 enum { LOGON_E_KICKED = 0x80151005, LOGON_E_NO_USER = 0x80151080, LOGON_E_STATUS_5, LOGON_E_WRONG_PASSCODE };   /* names after what is shown */
 void UI_CloseAll(void);
 void LiveMatch_ResetAll(void);                       /* 0F7570 */
 void LiveMatch_RegisterCommands(void);               /* 0F7640 */
-void Live_JoinFriend(const void *friend_, int slotType);   /* 0F6CC0 */
 void Live_UpdateFriends(void *list, int x);          /* 0FE880 */
 void RecentPlayers_Open(void *self, const char *gamertag, int x);   /* 0FE380 */
 LaunchData *GetLaunchData(void);
@@ -53,7 +52,6 @@ GLOBAL(const void *const, LiveFont_vtbl[]);          /* 340E2C */
 GLOBAL(const void *const, LiveFontPlugin_vtbl[]);    /* 33E868 */
 GLOBAL(void *, g_pD3D);                              /* 553614 */
 GLOBAL(void *, g_pd3dDevice);                        /* 553618 */
-GLOBAL(XBFont *, g_pMenuFont);                       /* 5523E8 */
 GLOBAL(byte, g_552495);                              /* 552495: Live is not available in this program start */
 GLOBAL(byte, g_553ED8[]);                            /* 553ED8: the sound engine */
 GLOBAL(byte, g_bLastInputBlocked);                   /* 5BD9F8 */
@@ -103,7 +101,7 @@ static void CloseTask(void **task)
 static void CloseEngineTask(void **task)
 {
     if (!*task) return;
-    LiveEngineTask_Close(*task);
+    XFriends_Close(*task);
     *task = NULL;
 }
 
@@ -279,12 +277,12 @@ void Cmd_AddFriend(void)
 }
 
 /* CXBFont, as far as it is used here: the height of a line and the scale */
-typedef struct { int m_x0[3]; float lineHeight, scaleX, scaleY; } FontScale;
+typedef struct { int m_x0[3]; float lineHeight, scaleX, scaleY; } FontMetrics;
 
 /* 0F2FC0: LiveFont_SetHeight */
 int LiveFont_SetHeight(LiveFont *self, unsigned height)
 {
-    FontScale *font = (FontScale *)self->font;
+    FontMetrics *font = (FontMetrics *)self->font;
     font->scaleX = font->scaleY = (xreal)height / font->lineHeight;
     return 0;
 }
@@ -366,7 +364,7 @@ static void Live_ReadInvite(XOnline *self)
     unsigned count;
     XOnlineGetUsers(users, &count);
     self->hasInvite = XOnlineFriendsGetAcceptedGameInvite(&self->invite) == 0;
-    self->m_x317 = FALSE;
+    self->inviteShown = FALSE;
     self->invitedName[0] = '?';
     self->invitedName[1] = 0;
     if (!self->hasInvite) return;
@@ -402,7 +400,7 @@ int Live_Init(XOnline *self)
     self->fromLauncher = g_bLauncherUI != 0;
     self->silent = FALSE;
     UI_GetLanguageName(&language);                      /* not used */
-    self->font = *g_pMenuFont;
+    self->font = *(const XBFont *)g_pUIFont;
     while (XGetDeviceEnumerationStatus_xb() == XDEVICE_ENUMERATION_BUSY) ;
     XOnlineStartup(NULL);
     Live_ReadInvite(self);
@@ -464,13 +462,13 @@ void Live_Shutdown(XOnline *self)
     if (!self->engine) return;
     if (self->signedOn) {
         void *task = NULL;
-        if (LiveEngine_StartLogOffTask(self->engine, Live_SignedInUserIndex(self), &task) >= 0) {
-            for (int i = 0; !LiveEngineTask_Continue(task) && i < SHUTDOWN_TRIES; i++) {
+        if (LiveEngine_OpenFriends(self->engine, Live_SignedInUserIndex(self), &task) >= 0) {
+            for (int i = 0; !XFriends_IsReady(task) && i < SHUTDOWN_TRIES; i++) {
                 self->vtbl->Frame(self);
                 self->vtbl->Render(self);
                 Sleep_xb(16);
             }
-            LiveEngineTask_Close(task);
+            XFriends_Close(task);
         }
     }
     LiveEngine_Release(self->engine);
