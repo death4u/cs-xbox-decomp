@@ -51,3 +51,4 @@ address	function	name	reason	evidence
 0AFC77	0AFC00	Sys_CheckMMX	exception handler	only referred to by the SEH scope table at 366074, with the common end of 0AFC00
 0B53DE	0B53A0	VGui_LoadBMP	part of the function	straight-line code after the test of the file type (0B53DC jumps over it to 0B5498); covered by test_vgui_surface_c23.py; the call Ghidra saw at 0C89F1 is the middle of another instruction
 0B85C9	0B8240	SV_SingleClipMoveToEntity	second part of the function	0B8240 runs without a break into 0B85C9 (its 905 bytes end there) and the ret at 0B871E ends it; no call goes to 0B85C9 (1326DC is the middle of an instruction); part of SV_SingleClipMoveToEntity in src/engine/world_w1.c
+08FDF1	08FDA0	R_StudioDynamicLightEngine	tail	08FDB6 jp 0x8fdf1 jumps past the r_fullbright early return into 08FDF1 (push ebx); one function ending at the ret at 0907B9; decompiled whole in src/engine/r_dlight_w52.c, test_r_studio_w52.py runs both parts (r_fullbright 0 / 1)

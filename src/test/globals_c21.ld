@@ -671,7 +671,5 @@ PROVIDE(g_vsDeclarations = 0x3791A4);
 PROVIDE(g_vsFunctions = 0x37919C);
 PROVIDE(g_psDefinitions = 0x3791AC);
 PROVIDE(xgl_vertexShaders = 0x4DF16C);
-PROVIDE(xgl_vertexShader = 0x4DF174);
 PROVIDE(xgl_pixelShaders = 0x4DF178);
-PROVIDE(xgl_pixelShader = 0x4DF184);
 PROVIDE(g_worldToClip = 0x553160);
