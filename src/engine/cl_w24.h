@@ -135,4 +135,19 @@ int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, e
 void CL_Disconnect(void);                 /* 028F20 */
 void Host_ShutdownServer(int crash);      /* 05C9D0 */
 void CL_CheckGameDirectory(const char *gamedir);
+/* CL_BuildMapPreloadList */
+GLOBAL(const char *, g_szPreloadsName);   /* 371FA4: "multiplayer_preloads" */
+GLOBAL(const char *, g_szReslistsDir);    /* 371FA8: "reslists" */
+GLOBAL(const char *, g_szReslistExt);     /* 371FAC: ".lst" */
+extern char eng_com_token[];              /* 747DC0: the engine's com_token (w10's name) */
+char *COM_Parse(char *data);              /* 03EF80 (eax = data) */
+int COM_TokenWaiting(const char *buffer); /* 03F110 (eax = buffer) */
+int CL_MapFileExists(const char *mapname); /* 0790D0: maps/<name>.bsp is in the file system */
+int sprintf(char *buf, const char *fmt, ...);
+void *realloc(void *p, size_t n);
+size_t strlen(const char *s);
+char *strcpy(char *d, const char *s);
+int strcmp(const char *a, const char *b);
+char *strncpy(char *d, const char *s, size_t n);
+int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap);
 #endif

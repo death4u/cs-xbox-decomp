@@ -182,3 +182,16 @@ def gamedir(r, u):
 CASES += [
     dict(orig=0x02E3A0, new='CL_CheckGameDirectory', args=_fresh(gamedir), orig_regs={'esi': 0}, out=PRINTOUT + TRACEOUT, n=200),
 ]
+def preload(r, u):
+    clear_trace(u); patch_printf(u); patch_heap(u); stub(u, 0x22E1E7, 'w24_realloc')
+    w18util.stub(u, 0x0790D0, 1, logs=('z0',), rets=[r.choice([0, 1, 1]) for _ in range(30)])
+    u.mem_write(0x7481E0, r.choice([b'D:\\cstrike', b'cstrike']) + b'\0')
+    maps = [b'de_dust', b'cs_office', b'de_aztec', b'as_oilrig', b'x' * 40]
+    cyc = b' '.join(r.choice(maps) + r.choice([b'', b'\n', b'\r\n', b' ', b'//c\n']) for _ in range(r.randrange(0, 8)))
+    if r.random() < 0.1: cyc = b''
+    u.mem_write(SCRATCH + 0x200, cyc + b'\0'); u.mem_write(SCRATCH + 0x100, r.choice(maps) + b'\0')
+    u.mem_write(SCRATCH + 0x80, I(0x5555))
+    return [SCRATCH + 0x80, SCRATCH + 0x200, SCRATCH + 0x100]
+CASES += [
+    dict(orig=0x02E440, new='CL_BuildMapPreloadList', args=_fresh(preload), ret='eax', out=PRINTOUT + TRACEOUT + [(0x0C00C000, 0x2000, 'bytes'), (0x0C00FFFC, 4, 'bytes'), (SCRATCH + 0x80, 4, 'bytes'), (0x747DC0, 64, 'bytes')], n=300),
+]

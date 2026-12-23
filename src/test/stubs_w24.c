@@ -32,3 +32,14 @@ void w24_frag(void *chan, w24_sb_t *msg)
     w5_printf_log("|");
 }
 #endif
+#ifdef DECOMP_TEST
+/* realloc (22E1E7) for the bump allocator: a new block with the old one's bytes (old size unknown: copies n bytes) */
+void *w4_test_malloc(unsigned n);
+void *w24_realloc(void *p, unsigned n)
+{
+    unsigned char *q = w4_test_malloc(n);
+    for (unsigned i = 0; p && i < n; i++) q[i] = ((unsigned char *)p)[i];
+    w5_printf_log("R%x,%d|", (unsigned)p, n);
+    return q;
+}
+#endif

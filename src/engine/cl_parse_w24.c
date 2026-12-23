@@ -412,3 +412,45 @@ void CL_CheckGameDirectory(const char *gamedir)
             Host_ShutdownServer(0);
     }
 }
+
+/* 02E440: CL_BuildMapPreloadList - *ppList = the reslist files to preload (Xbox): the multiplayer preloads, the
+ * current map, every other existing map of the map cycle, then mp_maps.txt; 0 if out of memory */
+int CL_BuildMapPreloadList(char **ppList, char *mapcycle, const char *curmap)
+{
+    char szLine[0x20C];
+    char szGameDir[260];
+    char szMap[0x200];
+    char *data;
+    int len = strlen(mapcycle), n;
+
+    COM_FileBase(com_gamedir, szGameDir);
+    if (!mapcycle || !len)
+        return 1;
+    sprintf(szLine, "%s\\%s\\%s%s\r\n%s\\%s\\%s%s\r\n", g_szReslistsDir, szGameDir, g_szPreloadsName, g_szReslistExt,
+        g_szReslistsDir, szGameDir, curmap, g_szReslistExt);
+    n = strlen(szLine) + 1;
+    *ppList = malloc(n);
+    memset(*ppList, 0, n);
+    if (!*ppList)
+        return 0;
+    strcpy(*ppList, szLine);
+    data = COM_Parse(mapcycle);
+    while (strlen(eng_com_token)) {
+        strncpy(szLine, eng_com_token, 0x20B);
+        szLine[0x20B] = 0;
+        if (COM_TokenWaiting(data))
+            data = COM_Parse(data);
+        if (CL_MapFileExists(szLine) && strcmp(curmap, szLine)) {
+            sprintf(szMap, "%s\\%s\\%s%s\r\n", g_szReslistsDir, szGameDir, szLine, g_szReslistExt);
+            *ppList = realloc(*ppList, strlen(*ppList) + strlen(szMap) + 2);
+            if (!*ppList)
+                return 0;
+            strcpy(*ppList + strlen(*ppList), szMap);
+        }
+        data = COM_Parse(data);
+    }
+    sprintf(szLine, "%s\\%s\\mp_maps.txt\r\n", g_szReslistsDir, szGameDir);
+    *ppList = realloc(*ppList, strlen(*ppList) + strlen(szLine) + 2);
+    strcpy(*ppList + strlen(*ppList), szLine);
+    return 1;
+}
