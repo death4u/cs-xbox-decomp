@@ -105,6 +105,13 @@ GLOBAL(int, shadelight);                    /* 6E7B04 */
 GLOBAL(float *, plightvec);                 /* 6E7B14 */
 #define GL_MODULATE_F 8448.0f
 
+typedef struct { float fadeSpeed, fadeEnd, fadeTotalEnd, fadeReset; byte fader, fadeg, fadeb, fadealpha; int fadeFlags; } screenfade_t;
+GLOBAL(screenfade_t, cl_sf);                /* 74A244: cl.sf, the screen fade */
+#define FFADE_MODULATE 2
+GLOBAL(int, g_iWhiteTexture);               /* 37A5B4 */
+#define GL_SRC_COLOR 0x300
+#define GL_ZERO 0
+
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
 void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range: D3D device's view x projection, inverted, into 553160) */
@@ -115,6 +122,8 @@ void R_AddTEntity(cl_entity_t *e);                /* 093340 (edi = e; second cha
 void R_DrawBrushModel(cl_entity_t *e);            /* 051900 */
 void R_DrawSpriteModel(cl_entity_t *e);           /* 04C570 */
 void R_DrawWorld(void);
+int V_FadeAlpha(void);                            /* 0B6630 */
+void GL_Bind(int texnum);                         /* 046900 (ecx = texnum; gl_draw_w16.c) */
 void R_DrawAliasModel(cl_entity_t *e);            /* 04CBD0 */
 xreal Length(const float *v);                     /* 1BA770 (eax = v; pm_math_w2.c) */                           /* 0521B0 */
 void R_DrawEntitiesOnList(void);                  /* 04D0D0 */
@@ -136,6 +145,7 @@ void Con_Printf(const char *fmt, ...);            /* 040790 */
 void R_SetupGL(void);
 void R_RenderScene(void);
 void R_RenderView(void);
+void R_PolyBlend(void);
 
 /* GL_SelectTexture and GL_DisableMultitexture as the renderer inlines them */
 static inline void GL_SelectTexture_inline(int target)

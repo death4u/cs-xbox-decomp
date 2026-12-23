@@ -7,7 +7,7 @@
 #define GL_LINE 0x1B01
 #define GL_FILL 0x1B02
 #define NV097_SET_DEPTH_MASK 0x4035C   /* push-buffer method: one dword, depth writes on/off */
-#define GL_ZERO 0
+
 
 /* 04EC60: R_RenderScene: the world, the entities, the client's normal triangles, translucent entities, glows and
  * particles; with the Xbox edgeAA the opaque part is drawn twice, the second time as antialiased wireframe edges */

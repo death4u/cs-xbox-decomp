@@ -62,3 +62,5 @@ PROVIDE(cl_funcs_CL_IsThirdPerson = 0x7D6CDC);
 PROVIDE(ambientlight = 0x6E7B00);
 PROVIDE(shadelight = 0x6E7B04);
 PROVIDE(plightvec = 0x6E7B14);
+w25o_V_FadeAlpha = 0x0B6630;
+PROVIDE(cl_sf = 0x74A244);

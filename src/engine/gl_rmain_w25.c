@@ -257,3 +257,56 @@ void R_PreDrawViewModel(void)
     }
     pStudioAPI->StudioDrawModel(STUDIO_EVENTS);
 }
+
+/* 04D860: R_PolyBlend: the screen fade (V_FadeAlpha) as a full-screen quad, blended or modulating */
+void R_PolyBlend(void)
+{
+    int alpha;
+    byte color[4];
+
+    alpha = V_FadeAlpha();
+    if (!alpha)
+        return;
+    qglDisable(GL_ALPHA_TEST);
+    qglEnable(GL_BLEND);
+    qglDisable(GL_DEPTH_TEST);
+    qglColor4f(1, 1, 1, 1);
+    GL_Bind(g_iWhiteTexture);
+    if (cl_sf.fadeFlags & FFADE_MODULATE) {
+        qglBlendFunc(GL_ZERO, GL_SRC_COLOR);
+        color[0] = ((cl_sf.fader - 255) * alpha + 65025) >> 8;
+        color[1] = ((cl_sf.fadeg - 255) * alpha + 65025) >> 8;
+        color[2] = ((cl_sf.fadeb - 255) * alpha + 65025) >> 8;
+        color[3] = 255;
+    } else {
+        qglBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        color[0] = cl_sf.fader;
+        color[1] = cl_sf.fadeg;
+        color[2] = cl_sf.fadeb;
+        color[3] = alpha;
+    }
+    qglViewport(glx, gly, glwidth, glheight);
+    qglMatrixMode(GL_PROJECTION);
+    qglPushMatrix();
+    qglLoadIdentity();
+    qglOrtho(0, glwidth, glheight, 0, -99999, 99999);
+    qglMatrixMode(GL_MODELVIEW);
+    qglPushMatrix();
+    qglLoadIdentity();
+    qglDisable(GL_CULL_FACE);
+    qglColor4ubv(color);
+    qglBegin(GL_QUADS);
+    qglTexCoord2f(0.5f, 0.5f);
+    qglVertex2f(0, 0);
+    qglVertex2f(0, glheight);
+    qglVertex2f(glwidth, glheight);
+    qglVertex2f(glwidth, 0);
+    qglEnd();
+    qglPopMatrix();
+    qglMatrixMode(GL_PROJECTION);
+    qglPopMatrix();
+    qglEnable(GL_ALPHA_TEST);
+    qglEnable(GL_DEPTH_TEST);
+    qglEnable(GL_TEXTURE_2D);
+    qglEnable(GL_CULL_FACE);
+}

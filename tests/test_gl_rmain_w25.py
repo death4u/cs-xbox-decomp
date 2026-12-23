@@ -144,3 +144,14 @@ def _predvm(r, u):
     wr(u, VIEWENT, 'i', r.randrange(8))
     return []
 CASES += [dict(orig=0x04D650, new='R_PreDrawViewModel', args=_predvm, out=VMOUT + [(VIEWENT + 0x6D8, 0x30, 'bytes')], n=1000)]
+PB_QGL = ['glDisable', 'glEnable', 'glColor4f', 'glBlendFunc', 'glViewport', 'glMatrixMode', 'glPushMatrix', 'glLoadIdentity', 'glOrtho',
+          'glColor4ubv', 'glBegin', 'glTexCoord2f', 'glVertex2f', 'glEnd', 'glPopMatrix']
+def _polyblend(r, u):
+    s = Stubs(u); qgl(s, u, PB_QGL)
+    s.add(0x0B6630, eax=r.choice([0, 255, 1, r.randrange(256)])); s.add(0x046900, ['ecx'])
+    wr(u, 0x37A5B4, 'i', r.randrange(100)); wr(u, 0x74A254, '4Bi', *[r.randrange(256) for _ in range(4)], r.choice([0, 1, 2, 3, 6]))
+    wr(u, 0x6CE3C8, 'i', r.choice([640, 960])); wr(u, 0x6CE274, 'i', r.choice([480, 544])); wr(u, 0x6CE528, 'i', r.randrange(10)); wr(u, 0x6CE27C, 'i', r.randrange(10))
+    return []
+CASES += [dict(orig=0x04D860, new='R_PolyBlend', args=_polyblend, out=[logout(0x30)], n=500)]
+import os
+if os.environ.get('W25ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W25ONLY'].split(',')]

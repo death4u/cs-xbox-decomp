@@ -16,6 +16,8 @@
 #define R_AddTEntity w25o_R_AddTEntity
 #undef R_LightPoint
 #define R_LightPoint w25o_R_LightPoint
+#undef GL_Bind
+#define GL_Bind w25o_GL_Bind
 #undef D3D_UpdateViewProjInverse
 #define D3D_UpdateViewProjInverse w25o_D3D_UpdateViewProjInverse
 #undef R_SetupFrame
@@ -30,6 +32,8 @@
 #define R_RenderDlights w25o_R_RenderDlights
 #undef R_Clear
 #define R_Clear w25o_R_Clear
+#undef V_FadeAlpha
+#define V_FadeAlpha w25o_V_FadeAlpha
 #ifndef W25_DEFINES_R_SetupGL
 #undef R_SetupGL
 #define R_SetupGL w25o_R_SetupGL
