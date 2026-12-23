@@ -46,3 +46,6 @@ water_bumpTextureName = 0x3711D4;
 water_envDesc = 0x3A98C8;
 water_bumpDesc = 0x3A9824;
 dt_defaultCreated = 0x5BD960;
+g_detailTextures = 0x552F68;
+dt_whitespace = 0x371168;
+dt_tokenChars = 0x37116C;
