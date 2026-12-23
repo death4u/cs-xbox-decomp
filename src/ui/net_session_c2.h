@@ -228,7 +228,7 @@ typedef struct {
 _Static_assert(sizeof(LaunchData) == 0xC00 && __builtin_offsetof(LaunchData, oldSessionId) == 0x335, "LaunchData");
 #define g_LaunchInfo (*(LaunchData *)&g_iGameMode)
 GLOBAL(int, g_iGameMode);                        /* 5259E0 */
-GLOBAL(char, g_szNextMap[]);                     /* 5265E0 */
+GLOBAL(char, g_szLaunchMap[]);                     /* 5265E0 */
 GLOBAL(int, g_fOnlineGame);                      /* 552084 */
 GLOBAL(int, g_fLinkGame);                        /* 552080 */
 static inline int Launch_HasData(void) { return !g_fOnlineGame && !g_fLinkGame; }

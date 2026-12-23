@@ -1025,7 +1025,7 @@ void GameSession_ConnectSelected(GameSession *self)
         return;
     }
     WString_ToString(&map, table->rows.begin[table->selection].cells.begin[2].labels.begin);
-    strcpy_(g_szNextMap, CString_Text(&map));
+    strcpy_(g_szLaunchMap, CString_Text(&map));
     unlink_xb("T:\\releasemap.txt");
     file = fopen("Z:\\releasemap.txt", "wb");
     sprintf(command, "+connect 0.0.0.0\n");
