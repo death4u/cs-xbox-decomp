@@ -17,7 +17,7 @@ void R_RenderBrushPolyTexSort(msurface_t *fa)
         return;
     GL_Bind(R_TextureAnimation(fa)->gl_texturenum);
     if (fa->flags & SURF_DRAWTURB) {
-        R_DrawSurfaceVerticesUP(fa);
+        R_DrawSurfaceVerticesUP(fa, 0);
         EmitWaterPolys(fa, 0);
         return;
     }
@@ -63,7 +63,7 @@ void R_DrawWaterChain(msurface_t *s)
     qglColor4ub(255, 255, 255, 255);
     for (; s; s = s->texturechain) {
         GL_Bind_inline(s->texinfo->texture->gl_texturenum);
-        R_DrawSurfaceVerticesUP(s);
+        R_DrawSurfaceVerticesUP(s, 0);
         EmitWaterPolys(s, 0);
     }
 }

@@ -8,6 +8,7 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('D3DDevice_SetPixelShaderConstant', 0x305180, ['ecx', 's', 'eax'], True),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w50o_NAME = 0xADDR in src/test/funcs_w50.ld
 CDECL = {}
