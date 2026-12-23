@@ -595,7 +595,7 @@ class ProfileOptions                 # controller options of the player profile
   0x24 unsigned char stickLayout
   0x25 unsigned char buttonLayout
 class Panel
-virtual Panel 9 v setVisible i
+virtual Panel 9 v setVisible b
 virtual Panel 10 b isVisible
 class IVoiceStatusHelper
 virtual IVoiceStatusHelper 2 v UpdateCursorState

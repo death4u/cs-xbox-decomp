@@ -115,7 +115,7 @@
 126790 CCareerTaskManager_HandleEvent v r ebx:p:self s:i:event
 139440 CWeaponBox_Kill v r ecx:p:self
 16FC80 CHostage_RePosition v c esi:p:self
-1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:h:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
+1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
 102DB0 CVoiceGameMgr_Init b c esi:p:self ecx:p:pHelper eax:i:maxClients
 # Xbox parts outside the game DLL (names are descriptive)
 014EA0 Xbox_IsSinglePlayer i c
@@ -702,7 +702,7 @@
 1AB0B0 WeaponsResource_GetNextActivePos p c edx:i:iSlot ecx:i:iSlotPos
 1A7550 stub_PrecacheModel i c s:s:s
 1A7560 stub_NameForFunction s c s:i:function
-1141E0 CBaseEntity_SUB_DoNothing v c
+1141E0 CBaseEntity_SUB_DoNothing v r ecx:p:self
 1A74B0 CLIENT_PlaybackEvent v c s:i:flags s:p:invoker s:i:eventindex s:f:delay s:v:origin s:v:angles s:f:f1 s:f:f2 s:i:i1 s:i:i2 s:i:b1 s:i:b2
 18F920 IN_BreakDown v c
 18F930 IN_BreakUp v c
@@ -797,7 +797,7 @@
 190D30 CGameStudioModelRenderer_ctor p c eax:p:self
 190D50 CGameStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
 1CF590 CStudioModelRenderer_ctor p c eax:p:self
-202F3A XMemFree v r s:p:p s:i:dwAllocAttributes
+202F3A XMemFree i r s:p:memory s:i:attributes
 18F570 RenderFog v c
 18F5D0 HUD_DrawNormalTriangles v c
 18F5E0 HUD_DrawTransparentTriangles v c
