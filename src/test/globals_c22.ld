@@ -219,3 +219,5 @@ PROVIDE(CTriggerChangeTarget_m_SaveData = 0x380628);
 PROVIDE(CTriggerCamera_m_SaveData = 0x380638);
 PROVIDE(st_szNextMap = 0x542C98);
 PROVIDE(st_szNextSpot = 0x542CB8);
+PROVIDE(spectator_pGoal = 0x5BDA58);
+PROVIDE(g_pszHostageModel = 0x5520C4);

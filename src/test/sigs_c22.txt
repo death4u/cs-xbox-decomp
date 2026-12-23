@@ -858,3 +858,28 @@ BB6A0 Str_ToWide p c ebx:s:str
 16DF00 CTriggerCamera_Move v c eax:p:self
 16E170 CRandomWeather_Spawn v r ecx:p:self
 16E1E0 CRandomWeather_ChangeThink v r ecx:p:self
+# spectator.cpp, hostage.cpp
+16EF70 CBaseSpectator_SpectatorImpulseCommand v c ebx:p:self
+16F100 hostage_entity v c s:p:pev
+16F110 CHostage_Spawn v r ecx:p:self
+16F510 CHostage_Precache v r ecx:p:self
+16F600 CHostage_SetActivity v c esi:p:self ebx:i:act
+16F670 CHostage_IdleThink v r ecx:p:self
+16FC00 CHostage_Remove v r ecx:p:self
+16FEC0 CHostage_TakeDamage i r ecx:p:self s:p:pevInflictor s:p:pevAttacker s:f:flDamage s:i:bitsDamageType
+170130 CHostage_GetModifiedDamage f r eax:i:nHitGroup s:f:flDamage
+1701A0 CHostage_PlayPainSound v c eax:p:self
+1702E0 CHostage_SetFlinchActivity v c eax:p:self
+1703D0 CHostage_SetDeathActivity v c eax:p:self
+1704A0 CHostage_AnnounceDeath v r s:p:self esi:p:pAttacker
+170630 CHostage_Use v r ecx:p:self s:p:pActivator s:p:pCaller s:i:useType s:f:value
+170830 CHostage_PlayFollowRescueSound v c eax:p:self
+170930 CHostage_GiveCTTouchBonus v c eax:p:self ecx:p:pPlayer
+1709A0 CHostage_ObjectCaps i r ecx:p:self
+1709B0 CHostage_Touch v r ecx:p:self s:p:pOther
+170B10 CHostage_DoFollow v c eax:p:self
+170E30 CHostage_PointAt v c esi:p:self ecx:v:vecLoc
+170E90 CHostage_MoveToward v c ecx:p:self eax:v:vecLoc
+1712E0 CHostage_SendHostagePositionMsg v c edi:p:self
+171420 CHostage_SendHostageEventMsg v c edi:p:self
+171530 CHostage_Wiggle v c eax:p:self
