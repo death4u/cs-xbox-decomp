@@ -108,3 +108,62 @@ def _ld(r, u):
     u.mem_write(NAMEBUF, nm)
     return [NAMEBUF, r.randrange(1, 4000)]
 CASES.append(dict(orig=0x014040, new='DT_LoadDetailTexture', args=_ld, out=[(0x552F50, 0x28, 'bytes'), (0x723268, 4, 'bytes'), (0x377788, 4, 'bytes'), (ENT, 0x200, 'bytes'), (HEADS, 0x80, 'bytes'), (NODES2, 0x100, 'bytes'), logout(8)] + HEAPOUT, n=400))
+import w3lib
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ESP, UC_X86_REG_ECX
+def silent(u, addr, retn, fn):
+    """addr -> ret(n) with fn(u, ecx, esp) giving eax; not logged (the stream calls only the original makes)"""
+    if addr not in w3lib._patched: w3lib._patched[addr] = bytes(u.mem_read(addr, 5))
+    u.mem_write(addr, (b'\xc2' + struct.pack('<H', retn)) if retn else b'\xc3'); w3lib.flush(u, addr, 5)
+    def cb(uc, a, size, ud):
+        e = fn(uc, {'ecx': uc.reg_read(UC_X86_REG_ECX)}, uc.reg_read(UC_X86_REG_ESP))
+        if e is not None: uc.reg_write(UC_X86_REG_EAX, e)
+    w3lib._hooks.append(u.hook_add(UC_HOOK_CODE, cb, begin=addr, end=addr))
+FSO = S + 0x49000; FVT = S + 0x49100; HDRS = S + 0x49400; BITS = 0x0C800000
+def _bump(r, u):
+    heap(u); s = Stubs(u)
+    failAt = r.choice([99, 99, 0, 5, 16]); memFail = r.choice([99, 99, 99, 3, 8])
+    wr(u, 0x438C28, 'I', FSO); wr(u, FSO, 'I', FVT)
+    for k, a in ((0x2C, 0x0C3F8100), (0x54, 0x0C3F8200), (0x30, 0x0C3F8300)): wr(u, FVT + k, 'I', a)
+    st = {'o': 0, 'rd': 0, 'x': 0}
+    def op(uc, regs, sp):
+        k = st['o']; st['o'] += 1; return 0 if k == failAt else 0x7000 + k
+    s.add(0x0C3F8100, ['ecx', 's0$', 's1$', 's2'], retn=12, fn=op)
+    def rd_(uc, regs, sp):
+        buf, n, f = struct.unpack('<III', uc.mem_read(sp + 4, 12)); st['rd'] += 1
+        uc.mem_write(buf, bytes((st['rd'] * 7 + j) & 0xFF for j in range(min(n, 0x8000)))); return n
+    s.add(0x0C3F8200, ['ecx', 's1', 's2'], retn=12, fn=rd_)
+    s.add(0x0C3F8300, ['ecx', 's0'], retn=4)
+    def enc(uc, regs, sp):
+        fo, so = rd(uc, sp + 4 + 4 * 6), rd(uc, sp + 4 + 4 * 7)
+        wr(uc, fo, 'I', 0x1234); wr(uc, so, 'I', 0x5678); return 0xAAAA
+    s.add(0x30D310, ['eax', 'edx', 's0', 's1', 's2', 's3', 's4', 's5'], retn=32, fn=enc)
+    def xa(uc, regs, sp):
+        k = st['x']; st['x'] += 1
+        if k // 2 == memFail and k % 2 == 1: return 0
+        return HDRS + 0x20 * (k // 2) if k % 2 == 0 else 0x8C000000 | (BITS + 0x100 * k)
+    s.add(0x202E9A, ['s0', 's1'], retn=8, fn=xa); s.add(0x202F3A, ['s0', 's1'], retn=8)
+    s.add(0x0B17C0, ['eax', 's0$', 's1'])
+    def gdesc(uc, regs, sp):
+        lv = regs['ebx']; wr(uc, regs['esi'], 'IIIIIII', 0x28, 0, 0, 0, 0, 128 >> lv, 128 >> lv)
+    s.add(0x30CFA0, ['edi', 'ebx'], fn=gdesc); s.add(0x30A3E0, ['eax'])
+    def gld(uc, regs, sp):
+        lv = rd(uc, sp + 12); wr(uc, rd(uc, sp + 16), 'I', BITS + 0x10000 * lv); wr(uc, rd(uc, sp + 20), 'I', 256 >> lv)
+    s.add(0x30D040, ['s0', 's1', 's2'], retn=32, fn=gld); s.add(0x2D0C85, ['s0'], retn=4, eax=2)
+    s.add(0x107E30, ['ebx*28', 's0*8'])
+    s.add(0x2D0D01, ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's0*16'], retn=32)
+    # the original's ostringstream (library code, replaced by sprintf in the C): stubs that build the same name
+    sb = {'b': b''}
+    def cat(uc, regs, sp):
+        sb['b'] += bytes(uc.mem_read(rd(uc, sp + 8), 64)).split(b'\0')[0]; return rd(uc, sp + 4)
+    def cati(uc, regs, sp):
+        sb['b'] += str(struct.unpack('<i', uc.mem_read(sp + 8, 4))[0]).encode(); return rd(uc, sp + 4)
+    def strf(uc, regs, sp):
+        b = sb['b']; sb['b'] = b''; uc.mem_write(NAMEOUT, b + b'\0')
+        wr(uc, regs['ecx'], 'II', 0, NAMEOUT); wr(uc, regs['ecx'] + 0x14, 'II', len(b), max(len(b), 16)); return regs['ecx']
+    silent(u, 0x016730, 8, lambda uc, regs, sp: rd(uc, sp + 4)); silent(u, 0x018B10, 0, cat); silent(u, 0x016300, 8, cati)
+    silent(u, 0x016870, 0, strf); silent(u, 0x016800, 0, lambda *a: None); silent(u, 0x22B60A, 0, lambda *a: None)
+    u.mem_write(0x3A97D8, b'\0' * 0x44); u.mem_write(HDRS, b'\0' * 0x240); u.mem_write(BITS, b'\0' * 0x30000)
+    return []
+CASES.append(dict(orig=0x015EC0, new='Water_LoadBumpMap', args=_bump, ret='eax', out=[(0x3A97D8, 0x44, 'bytes'), (HDRS, 0x240, 'bytes'), (BITS, 0x30000, 'bytes'), logout(0x60), HEAPOUT[0]], n=60))
+NAMEOUT = S + 0x49800

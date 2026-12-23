@@ -1,5 +1,6 @@
 /* detail_load_w50.c - DetailTexture.cpp, loading (agent w50): the default detail texture, the map's detail list
- * (maps/<map>_detail.txt) and the detail textures of the world textures */
+ * (d:\shared\<map>_detail.txt), and NewWater.cpp's bump map loader and the detail textures of the world textures */
+#define W46_DEFINES_Water_LoadBumpMap
 #include "xgl_w49.h"
 #include "sxwad_w9.h"
 #include "detail_w50.h"
@@ -343,4 +344,84 @@ void DT_LoadDetailTexture(const char *name, int texnum)
         break;
     }
     if (detail.res >= 16 && detail.bx.ptr) free(detail.bx.ptr);
+}
+
+/* ---- NewWater.cpp: the animated bump maps */
+#include "filesystem_w4.h"
+typedef FileHandle_t (FS_THISCALL *w50_fs_open_t)(IFileSystem *fs, const char *name, const char *mode, const char *pathID);
+#define W50_FS_OPEN(name, mode) ((w50_fs_open_t)g_pFileSystem->vtbl->pad0[11])(g_pFileSystem, (name), (mode), 0)
+GLOBAL(void *, water_normalMaps[17]);         /* 3A97D8 */
+typedef struct { DWORD Pitch; void *pBits; } w50_D3DLOCKED_RECT;
+void SwizzleLevel(const w46_D3DSURFACE_DESC *desc, const w50_D3DLOCKED_RECT *locked);   /* 107E30 (ebx, stack) */
+int sprintf(char *buf, const char *fmt, ...);
+#define D3DFMT_V8U8 0x28
+#define E_FAIL ((int)0x80004005)
+int Water_LoadBumpMap(void);
+
+/* 015EC0: Water_LoadBumpMap - the 17 frames of the water's normal map, D:\Media\textures\water\<i>.bum: 128 x 128
+ * V8U8 with 3 levels, each level stored linear (level 0 0x8000 bytes, swizzled by SwizzleLevel; levels 1 and 2 copied
+ * aside and swizzled with XGSwizzleRect).  0, E_OUTOFMEMORY, or E_FAIL for a missing file.
+ * Deviation: the original builds the file name with a std::ostringstream (<< string << int << string); here sprintf
+ * with %d gives the same name. */
+int Water_LoadBumpMap(void)
+{
+    char name[64];
+    w46_D3DSURFACE_DESC desc;
+    w50_D3DLOCKED_RECT locked;
+    DWORD format, size, bytes, pitch, a5, a6, a7;
+    w49_D3DTexture *tex;
+    void *bits, *copy;
+    FileHandle_t f;
+    int hr = 0, i, level, w, h, bpp;
+    unsigned n;
+    for (i = 0; i < 17; i++) {
+        w = h = 0x80;
+        sprintf(name, "D:\\Media\\textures\\water\\%d.bum", i);
+        f = W50_FS_OPEN(name, "rb");
+        if (!f) return E_FAIL;
+        bytes = D3D_EncodeTextureFormat(0x80, 0x80, 1, 3, D3DFMT_V8U8, 0, 0, 0, &format, &size);
+        tex = XMemAlloc(sizeof(w49_D3DTexture), XALLOC_D3D_HEADER);
+        if (tex) {
+            bits = XMemAlloc(bytes, XALLOC_D3D_TEXTURE);
+            if (!bits) {
+                XMemFree(tex, XALLOC_D3D_HEADER_FREE);
+                tex = 0;
+            } else {
+                tex->Data = (DWORD)bits & 0x0FFFFFFF;
+                tex->Common = W49_D3DCOMMON_TEXTURE;
+                tex->Format = format;
+                tex->Size = size;
+                tex->Lock = 0;
+            }
+        }
+        water_normalMaps[i] = tex;
+        hr = tex ? 0 : E_OUTOFMEMORY;
+        if (hr < 0) return hr;
+        TexMem_TrackAll(water_normalMaps[i], "\\Counter-Strike XBox\\GOLDSRC-XBOX\\engine\\NewWater.cpp", 0x20C);
+        D3DTexture_GetLevelDesc(water_normalMaps[i], 0, &desc);
+        tex = water_normalMaps[i];
+        D3DResource_BlockUntilNotBusy(tex);
+        D3DTexture_GetLevelData(tex, 0, 0, &bits, &pitch, &a5, &a6, &a7);
+        locked.Pitch = pitch;
+        locked.pBits = bits;
+        g_pFileSystem->vtbl->Read(g_pFileSystem, bits, 0x8000, f);
+        SwizzleLevel(&desc, &locked);
+        for (level = 1; level < 3; level++) {
+            h >>= 1;
+            w >>= 1;
+            D3DTexture_GetLevelDesc(water_normalMaps[i], level, &desc);
+            tex = water_normalMaps[i];
+            D3DResource_BlockUntilNotBusy(tex);
+            D3DTexture_GetLevelData(tex, 0, level, &bits, &pitch, &a5, &a6, &a7);
+            g_pFileSystem->vtbl->Read(g_pFileSystem, bits, w * h * 2, f);
+            bpp = XGBytesPerPixelFromFormat(desc.Format);
+            n = desc.Height * desc.Width * bpp;
+            copy = malloc(n);
+            memcpy(copy, bits, n);
+            XGSwizzleRect(copy, 0, 0, bits, desc.Width, desc.Height, 0, bpp);
+            if (copy) free(copy);
+        }
+        g_pFileSystem->vtbl->Close(g_pFileSystem, f);
+    }
+    return hr;
 }
