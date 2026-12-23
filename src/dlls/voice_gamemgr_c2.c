@@ -35,6 +35,9 @@ void CBitVecAccessor_Set(const CBitVecAccessor *self, int value)
     else self->m_pDWords[self->m_iBit >> 5] &= ~(1 << (self->m_iBit & 31));
 }
 
+/* 102CE0: ENTINDEX_short */
+int ENTINDEX_short(void *entity) { return g_engfuncs.pfnIndexOfEdict(ENT(((CBaseEntity *)entity)->pev)); }
+
 /* 102D00: VoiceServerDebug */
 void VoiceServerDebug(const char *pFmt, ...)
 {
