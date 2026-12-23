@@ -107,12 +107,12 @@ RunEngine's remaining callees, in call order (all **not yet** unless marked):
 
 Host_Frame (05D5D0, done) -> 0E9C00 GameSession_Frame (thiscall), Host_RunFrame (05D2E0, done; GoldSrc _Host_Frame), Cbuf_Execute.
 Host_RunFrame's callees (GoldSrc names where the order of _Host_Frame makes them clear; all not yet unless marked):
-0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), **05CD00 Host_FilterTime** (520 bytes, x87),
+0C84D0 X_C84D0, 0F3840 Live_Frame (ecx), 0F4CD0 Scr_F4CD0, 0F79F0 Session_F79F0 (ecx), 05CD00 Host_FilterTime (done w18),
 the Xbox file cache vtable +1C (fs_preload), 0269A0 CL_SignonComplete (done, w11), 01CC10 ClientDLL_UpdateClientData, 02AC80 CL_Move,
-0A1D20 SV_Frame, 0A1CC0, 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
+0A1D20 SV_Frame (done w18), 0A1CC0 SV_ReadPacketsIdle (done w18), 01CBD0 ClientDLL_Frame, 028A40 CL_ReadPackets (done w18), 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError,
 101FD0 Voice_Idle (done, chat2), 0264E0, 0298F0 CL_CheckForResend, 0297D0, 02E230 (loop until 0), 0269E0 CL_UpdateFade (done, w11),
 0B70D0, 05D280, the client DLL frame pointer 7D6CE8, 033B10 (S_Update?), 055E10 SCR_UpdateScreen (renderer), 02A7F0, 05D1E0,
-05CFF0 Host_Speeds (esi), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
+05CFF0 Host_Speeds (esi; done w18), 030700, 05E410 Host_UpdateStats, 05E740 Host_Quit_f.
 host_abortserver (6CE060) / host_enddemo (6CE000): setjmp targets. In the test image the original jmp_bufs and _setjmp3; on the Vita
 native jmp_bufs host_abortserver_native / host_enddemo_native (startup_w13.h HOST_ABORTSERVER / HOST_ENDDEMO): Host_Error /
 Host_EndGame must longjmp to those when decompiled.
@@ -125,3 +125,24 @@ done: 041F90 Cvar_DirectSet, 0421D0 Cvar_Set (eax = name), 042400 Cvar_RemoveHud
 03DC30 Q_strncasecmp, 03DC80 Q_atoi, 03DD30 Q_atof.
 not yet: 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f, 03CCD0 Cmd_CmdList_f, 042700 Cvar_CvarList_f(?),
 042BF0, 05D7B0 Host_Version, 0A2090 SV_Init, 0433B0 Decal_Init, 064D80 Host_InitCommands.
+
+## w18: the host frame (src/engine/host_w18.c, sv_main_w18.c, cl_main_w18.c, net_chan_w18.c; tests/test_host_w18.py, test_sv_main_w18.py, test_cl_main_w18.py)
+done (all difftest-verified):
+- host: 05CD00 Host_FilterTime, 05CFF0 Host_Speeds
+- server frame: 0A1D20 SV_Frame, 0A1CC0 SV_ReadPacketsIdle (drains the server socket while nothing runs), 0A1B00 SV_ConnectionlessPacketIdle
+  (getchallenge / challenge / rcon only), 0A1BD0 SV_CheckCmdTimes, 09C680 SV_ReadPackets, 09C4D0 SV_FilterPacket, 09C590 SV_SendBan,
+  09C860 SV_CheckTimeouts
+- client frame: 028A40 CL_ReadPackets
+- net_api / net_chan / net_ws: 067DA0 NetAPI_TimeoutRequest, 067E60 NetAPI_CheckTimeouts, 069730 Netchan_CanPacket, 06A160 Netchan_FindBufferById,
+  06A1D0 Netchan_CheckForCompletion, 06A240 Netchan_Validate, 06A880 Netchan_FragSend, 06A8D0 Netchan_AddBufferToList,
+  06AD10 Netchan_FlushIncoming, 06AD60 Netchan_CopyNormalFragments, 06B190 Netchan_IncomingReady, 06B1B0 Netchan_UpdateProgress,
+  06B370 NetadrToSockadr, 06B3C0 NET_CompareAdr, 06B430 NET_CompareClassBAdr, 06B470 NET_IsReservedAdr, 06B4C0 NET_CompareBaseAdr
+SV_Frame's callees, in order (0x09xxxx-0x0Dxxxx now belongs to the second chat): 0A1BD0 SV_CheckCmdTimes (done), 09C680 SV_ReadPackets (done),
+0A6470 SV_Physics (w1), 096DA0 (SV_QueryMovevarsChanged?), 0A7C50 SV_RequestMissingResourcesFromClients(?), 0B6F20 (?), 09C860 SV_CheckTimeouts (done),
+0A6FF0 (?), 09E3F0 SV_SendClientMessages, then the 5-second stats stamp (551F70), 094F00 (?); a Sys_FloatTime between each (profiler remains).
+SV_ReadPackets: 0ABEC0 SV_ExecuteClientMessage (esi = cl), 09BE50 SV_ConnectionlessPacket, 09C280 SV_ProcessFile.
+CL_ReadPackets: 022940 CL_GetDemoMessage (w5), 027CE0 CL_ConnectionlessPacket (w15), 06A2C0 Netchan_Process, 030260 CL_ParseServerMessage,
+025BF0 (?), 06AE40 Netchan_CopyFileFragments, 0285F0 CL_ProcessFile, 028F20 CL_Disconnect (w15): not yet unless marked.
+not yet in w18's range: 02AC80 CL_Move (1578 bytes), 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError, 06A2C0 Netchan_Process (1459),
+0698D0 Netchan_TransmitBits (2181), 06AE40 Netchan_CopyFileFragments, 06A910/06AAC0 (fragment creation), 06C7C0 NET_GetPacket, 06CC70 NET_SendPacket,
+the delta code 0x044000-0x047000. Renderer (055E10 SCR_UpdateScreen) and sound (033B10) skipped.
