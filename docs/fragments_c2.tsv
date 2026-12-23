@@ -32,3 +32,4 @@ address	function	name	reason	evidence
 0DD5C1	0DD570	VecStr_InsertN	part of the function	straight-line code from 0DD570 (mstring_w12.c)
 0DE680	0DE610	UIRowVector_UninitializedFillN	catch block	ends with CxxThrowException(0, 0)
 0F2AC0	0FCAB0	XLiveMatch_Destruct	thunk	jmp 0FCAB0: the destructor of the whole browser object, whose other members need none
+0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py
