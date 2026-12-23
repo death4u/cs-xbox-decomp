@@ -27,7 +27,7 @@ void Cmd_SystemLinkSendBrowseRequest(void);
 void Cmd_SystemLinkConnect(void);
 void Cmd_SystemLinkSetup(void);
 void Cmd_HostRestart(void);
-void Live_ProcessHost(XOnline *online);              /* 0F4400 */
+
 int MapTitle_IndexFromName(const char *name);        /* 0F7130 */
 int unlink_xb(const char *name);
 typedef struct w_file FILE;
@@ -937,7 +937,7 @@ static void Session_LiveHostFrame(void)
     Live_Frame(&g_XOnline);
     Scr_F4CD0();
     Session_F79F0(g_XObj5590A8);
-    Live_ProcessHost(&g_XOnline);
+    Live_Render(&g_XOnline);
 }
 static void GameSession_HostLiveMatch(GameSession *self)
 {

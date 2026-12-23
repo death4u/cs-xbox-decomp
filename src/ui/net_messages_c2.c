@@ -214,7 +214,7 @@ void GameSession_SendJoinApproved(GameSession *self, const SockAddr *to, int pla
     if (gamertag) lstrcpyn_xb(approved->hostName, gamertag, 16);
     approved->openSlots = GameSession_HasOpenSlots(self);
     approved->playerVoting = g_bMatchRegistered && g_MatchAttributes[MATCH_PLAYER_VOTING].value != 0;
-    approved->dedicated = g_bLiveHost && g_MatchAttributes[MATCH_DEDICATED].value != 0;
+    approved->dedicated = g_bLiveSignedOn && g_MatchAttributes[MATCH_DEDICATED].value != 0;
     approved->ranked = g_bMatchRegistered && g_MatchAttributes[MATCH_GAME_TYPE].value == 1;
     for (int i = 0; self->m_players.begin + i != self->m_players.end; i++) approved->player[i] = self->m_players.begin[i].info;
     GameSession_Send(to, &message, self, TRUE, FALSE);
@@ -300,10 +300,10 @@ void GameSession_SendPlayerLeft(GameSession *self, int id, int kicked)
     GameSession_Send(NULL, &message, self, TRUE, FALSE);
 }
 
-/* the results are written before the console restarts, unless this is a dedicated Live server */
+/* the results are written before the console restarts, unless this is a dedicated server */
 static inline void Session_SaveStats(void)
 {
-    if (!g_bLiveHost || g_MatchAttributes[MATCH_DEDICATED].value == 0) Xbox_StatsFlush(TRUE);
+    if (!g_bLiveSignedOn || g_MatchAttributes[MATCH_DEDICATED].value == 0) Xbox_StatsFlush(TRUE);
 }
 
 /* 0ECA00: NetGame_ChangeMap - every map starts in a fresh program */

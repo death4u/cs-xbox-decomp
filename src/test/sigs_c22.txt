@@ -1064,7 +1064,7 @@
 275A9B XOnlineMutelistStartup i r s:p:event s:p:task
 275AA6 XOnlineMutelistAdd i r s:i:user s:i:id0 s:i:id1 s:i:id2
 275AC8 XOnlineMutelistRemove i r s:i:user s:i:id0 s:i:id1 s:i:id2
-20842F XOnlineNotificationSetState i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
+20842F LiveEngine_SetPresence i r s:p:task s:i:user s:i:state s:i:session0 s:i:session1 s:p:data s:i:size
 1FFCB5 lstrcpynW_xb i r s:p:to s:p:from s:i:count
 1FFC7D lstrcpyW_xb i r s:p:to s:p:from
 2016D6 WideCharToMultiByte_xb i r s:i:codePage s:i:flags s:p:wide s:i:length s:p:text s:i:size s:p:unknown s:p:used
@@ -1188,7 +1188,89 @@
 0F0640 GameSession_F0640 v r s:p:self
 0F07D0 GameSession_ReadCvars v r s:p:self
 0F5BB0 Live_HostMatch v c eax:p:setup
-0F4400 Live_ProcessHost v r ecx:p:online
+0F4400 Live_Render v r ecx:p:online
 0F7130 MapTitle_IndexFromName i c s:s:name
 202064 lstrlenA_xb i r s:s:text
 1FF252 FlushFileBuffers_xb i r s:p:file
+
+# --- Xbox Live: UIX, signing in (0x0F29C0-0x0F48E0)
+0F29C0 XOnline_Destruct v c eax:p:self
+0F2A10 LiveDownload_Stop v c esi:p:self
+0F4770 XBApplication_Construct p c edx:p:self
+0F2AD0 Cmd_EnterLive v c
+0F2B60 Cmd_SilentLogon v c
+0F2B80 Cmd_DownloadContent v c
+0F2BB0 Cmd_LogoffLive v c
+0F2BD0 Cmd_ManageFriends v c
+0F2BE0 Cmd_LaunchCSWithLive v c
+0F2CA0 Cmd_LaunchLauncherWithLive v c
+0F2CF0 GameSession_F2CF0 b c
+0F2E50 Live_AddFriend v c edx:p:player
+0F2EA0 Cmd_PrintUserInfo v c
+0F2EE0 Cmd_AddFriend v c
+0F2FC0 LiveFont_SetHeight i r s:p:self s:i:height
+0F2FF0 LiveFont_SetColor i r s:p:self s:i:color
+0F3000 LiveFont_DrawText i r s:p:self s:p:text s:i:x s:i:y s:i:maxWidth
+0F3070 LiveFont_GetTextExtent i r s:p:self s:p:text s:p:width s:p:height
+0F30B0 Cmd_LiveUIXReboot v c
+0F30C0 Cmd_LiveUIXRebootCancel v c
+0F30F0 XOnline_Construct p r s:p:self
+0F3250 Live_Init i c ecx:p:self
+0F3500 Live_LogOff v r s:p:self
+0F3610 Live_Shutdown v c esi:p:self
+0F36B0 Live_GetStatusText v r eax:p:status s:p:name
+0F3820 Live_OpenMainScreen v c eax:p:self
+0F3B30 Live_SetFriendsLabel v r eax:p:text s:p:self
+0F3CE0 Live_HandleExit v r s:p:self
+0F4190 Live_StartLogon v r esi:p:self s:i:mode s:p:state
+0F42B0 Live_LaunchDownloader v r s:p:online
+0F4340 Live_ManageFriends v c eax:p:self
+0F4530 Live_UpdateHeadsets v r s:p:self
+0F7570 LiveMatch_ResetAll v c
+0F7640 LiveMatch_RegisterCommands v c
+0F6CC0 Live_JoinFriend v c eax:p:friend s:i:slotType
+0FE880 Live_UpdateFriends v r s:p:list s:i:x
+0FE380 RecentPlayers_Open v r esi:p:self ecx:s:gamertag s:i:x
+0BF010 GetLaunchData p c
+201F56 lstrcmpiA_xb i r s:s:a s:s:b
+0B9180 XBFont_Construct p r s:p:self
+0B92B0 XBFont_Destroy v r s:p:self
+0B96A0 XBFont_GetTextExtent v r eax:p:text s:p:self s:o:width s:o:height s:i:x
+0B9B20 XBFont_DrawText i r ecx:p:self s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
+0BA870 UI_LocalizeWide p c s:i:t0 s:i:t1 s:i:t2 s:i:t3 s:i:t4 s:i:t5 s:i:t6
+0BA690 UI_LocalizeText p c s:s:text
+0D74E0 UI_LanguageName p c esi:p:result
+0DC2D0 UIRow_Destroy v c eax:p:self
+0E1770 LiveDownload_Start v c edi:p:self
+0E17D0 LiveDownload_Continue i c eax:p:self
+0E16C0 Xbox_LaunchDownloader v r ecx:p:launchData edx:i:size s:i:pad
+106E30 SoundEngine_CreateUIXPlugin i r s:p:engine s:p:plugin
+306B20 D3DDevice_PersistDisplay v r
+307F90 D3DResource_AddRef i r s:p:resource
+0CA0B0 ClientUI_Init v c
+208817 UIXCreateLiveEngine i r s:s:file s:i:language s:p:engine
+208812 LiveEngine_Release i r s:p:engine
+207C38 LiveEngine_SetFontPlugin i r s:p:engine s:p:plugin
+207C3D LiveEngine_SetAudioPlugin i r s:p:engine s:p:plugin
+208425 LiveEngine_EnableFeature i r s:p:engine s:p:feature
+20842A LiveEngine_StartFeature i r s:p:engine s:p:feature s:p:params
+208B7B LiveEngine_SetProperty i r s:p:engine s:i:property s:i:value
+207C47 LiveEngine_SetInput i r s:p:engine s:i:port s:p:gamepad
+208420 LiveEngine_DoWork i r s:p:engine s:p:flags
+207C42 LiveEngine_Render i r s:p:engine s:p:surface
+207C51 LiveEngine_GetNotifications i r s:p:engine s:i:user s:i:x s:o:notifications
+207C56 LiveEngine_GetExitInfo i r s:p:engine s:o:info
+207C5B LiveEngine_Reboot i r s:p:engine s:i:x
+207C60 LiveEngine_LogOff i r s:p:engine
+207C4C LiveEngine_StartLogOffTask i r s:p:engine s:i:user s:o:task
+20991E LiveEngineTask_Continue i r s:p:task
+20A4A6 LiveEngineTask_Close i r s:p:task
+275E94 XOnlineStartup i r s:p:params
+275876 XOnlineGetUsers i r s:o:users s:o:count
+275A81 XOnlineFriendsGetAcceptedGameInvite i r s:p:invite
+2759FC XOnlineFriendsRequest i r s:i:user s:i:id0 s:i:id1 s:i:id2
+27589B XOnlineGetServiceInfo i r s:i:service s:o:info
+2758B1 XOnlineGetLogonState i r s:o:state
+3193A7 XGetDevices_xb i r s:p:type
+3193C9 XGetDeviceChanges_xb i r s:p:type s:o:inserted s:o:removed
+319A26 XGetDeviceEnumerationStatus_xb i r

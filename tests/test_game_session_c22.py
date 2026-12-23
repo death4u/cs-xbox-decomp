@@ -87,7 +87,7 @@ def _cvars(e):
     cmd(e, ('+map ' + m + ' ' if B(e, .95) or e.rd(s + O['live'], 1)[0] else '') + ' '.join('+%s %s' % (k, e.r.choice(['0', '1', '2', '12', '-1'])) for k in KEYS if k not in opt or B(e)))
     for n in ('XNetCreateKey', 'XNetRegisterKey'): e.stub(n, e.r.choice([0, 0, 0, 0x99]), (lambda e, a: e.wu(a[0], 1, 2)) if n[4] == 'C' else None)
     e.stub_addr(0x22D313, 'swprintf', 'i', 'c', [('s', 'o'), ('s', 'p'), ('s', 'p')], 4, lambda e, a: e.h(a[0], *[e.r.randrange(65, 80) for _ in range(16)])); e.stub('MapTitle_IndexFromName', 5)
-    quiet(e, 'GameSession_LogError', 'lstrcpyW_xb', 'Live_Frame', 'Scr_F4CD0', 'Session_F79F0', 'Live_ProcessHost', 'BusyLoop_Tick'); f = [e.r.randrange(3)]; e.wu(0x559008, f[0] == 0)
+    quiet(e, 'GameSession_LogError', 'lstrcpyW_xb', 'Live_Frame', 'Scr_F4CD0', 'Session_F79F0', 'Live_Render', 'BusyLoop_Tick'); f = [e.r.randrange(3)]; e.wu(0x559008, f[0] == 0)
     def sl(e, a):
         f[0] -= 1
         if f[0] == 0: e.wu(0x559008, 1)

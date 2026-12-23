@@ -209,7 +209,8 @@ enum { LAUNCH_MODE_TRAINING = 2, LAUNCH_MODE_SINGLE_PLAYER, LAUNCH_MODE_SYSTEM_L
 #pragma pack(push, 1)
 typedef struct {
     int mode, previousMode, pad;
-    char m_xC[0x204 - 0xC];
+    byte logonState[0x1F4];               /* 00C */
+    int signedOn;                         /* 200 */
     int hasHost;                          /* 204 */
     byte slotType;                        /* 208 */
     char m_x209[0x2E9 - 0x209];
@@ -280,7 +281,7 @@ GLOBAL(MatchAttribute, g_MatchAttributes[]);     /* 556E50 */
 GLOBAL(XNetKey, g_MatchKey);                     /* 556E38 */
 GLOBAL(XNetId, g_MatchId);                       /* 556E48 */
 GLOBAL(int, g_bMatchRegistered);                 /* 559008 */
-GLOBAL(int, g_bLiveHost);                        /* 561A98 */
+GLOBAL(int, g_bLiveSignedOn);                    /* 561A98: g_XOnline.signedOn */
 
 /* net_messages_c2.c */
 int NetMessage_BaseSize(const NetMessage *self);

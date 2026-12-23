@@ -93,22 +93,100 @@ int XOnlineMutelistStartup(void *event, void **task);
 int XOnlineMutelistGet(int user, int maxUsers, void *event, void **task, LiveMute *users, unsigned *count);
 int XOnlineMutelistAdd(int user, XUID_ player);
 int XOnlineMutelistRemove(int user, XUID_ player);
-int XOnlineNotificationSetState(void *task, int user, int state, XNetId session, const void *data, int size);
+int LiveEngine_SetPresence(struct LiveEngine_s *engine, int user, int state, XNetId session, const void *data, int size);
+/* UIX: the ready-made user interface of Xbox Live (sign-in, friends) */
+typedef struct LiveEngine_s LiveEngine;
+typedef struct { const void *feature; int reason, result; void *data; } LiveExitInfo;
+enum { UIX_DOWORK_RENDER = 1, UIX_DOWORK_REBOOT = 4, UIX_DOWORK_EXIT = 8, UIX_DOWORK_INPUT = 0x10 };
+enum { UIX_EXIT_LOGON_SUCCEEDED = 1, UIX_EXIT_LOGON_FAILED, UIX_EXIT_LOGON_REBOOT, UIX_EXIT_CANCELLED, UIX_EXIT_JOIN_FRIEND, UIX_EXIT_QUIT_GAME, UIX_EXIT_SIGNED_OUT };
+enum { UIX_PROPERTY_SHOW = 0, UIX_PROPERTY_IN_LIVE_GAME = 2 };
+enum { UIX_NOTIFY_FRIEND_REQUEST = 0x10000, UIX_NOTIFY_GAME_INVITE = 0x20000 };
+GLOBAL(const void *const, UIX_LOGON_FEATURE);        /* 321F04 */
+GLOBAL(const void *const, UIX_FRIENDS_FEATURE);      /* 321EC8 */
+int UIXCreateLiveEngine(const char *file, int language, LiveEngine **engine);
+int LiveEngine_Release(LiveEngine *engine);
+int LiveEngine_SetFontPlugin(LiveEngine *engine, void *plugin);
+int LiveEngine_SetAudioPlugin(LiveEngine *engine, void *plugin);
+int LiveEngine_EnableFeature(LiveEngine *engine, const void *feature);
+int LiveEngine_StartFeature(LiveEngine *engine, const void *feature, const void *params);
+int LiveEngine_SetProperty(LiveEngine *engine, int property, int value);
+int LiveEngine_SetInput(LiveEngine *engine, int port, const void *gamepad);
+int LiveEngine_DoWork(LiveEngine *engine, unsigned *flags);
+int LiveEngine_Render(LiveEngine *engine, void *surface);
+int LiveEngine_GetNotifications(LiveEngine *engine, int user, int x, unsigned *notifications);
+int LiveEngine_GetExitInfo(LiveEngine *engine, LiveExitInfo *info);
+int LiveEngine_Reboot(LiveEngine *engine, int x);
+int LiveEngine_LogOff(LiveEngine *engine);
+int LiveEngine_StartLogOffTask(LiveEngine *engine, int user, void **task);
+int LiveEngineTask_Continue(void *task);
+int LiveEngineTask_Close(void *task);
+typedef struct { XUID_ xuid; char name[16]; char m_x1C[0x70 - 0x1C]; } LiveUserInfo;   /* XONLINE_USER */
+enum { LIVE_USERS_STORED = 16, LIVE_LOGON_USERS = 4 };
+int XOnlineStartup(const void *params);
+int XOnlineGetUsers(LiveUserInfo *users, unsigned *count);
+int XOnlineFriendsGetAcceptedGameInvite(void *invite);
+int XOnlineFriendsRequest(int user, XUID_ player);
+int XOnlineGetServiceInfo(int service, void *info);
+int XOnlineGetLogonState(void *state);
+int XGetDevices_xb(const void *type);
+int XGetDeviceChanges_xb(const void *type, unsigned *inserted, unsigned *removed);
+GLOBAL(const byte, XDEVICE_TYPE_VOICE_MICROPHONE_[]);   /* 318374 */
+GLOBAL(const byte, XDEVICE_TYPE_VOICE_HEADPHONE_[]);    /* 318380 */
+
 /* the state of the Live connection; LiveAccount: one for each controller */
-typedef struct { char name[16]; XUID_ xuid; int signedIn; int m_x20; int guest; } LiveAccount;
+typedef struct { char name[16]; XUID_ xuid; int signedIn, headset, guest; } LiveAccount;
+typedef struct XBFont_s { char m_x0[0xB8]; } XBFont;
+typedef struct { void *task, *task2; int state; } LiveDownload;
+typedef struct XOnline_s XOnline;
 typedef struct {
-    char m_x0[0x188];
-    void *notificationTask;               /* 188 */
-    char m_x18C[0x24C - 0x18C];
-    LiveAccount accounts[4];              /* 24C */
-} XOnline;
-_Static_assert(sizeof(LiveAccount) == 0x28 && __builtin_offsetof(XOnline, accounts) == 0x24C, "XOnline");
+    int (THISCALL *Initialize)(XOnline *);
+    int (THISCALL *Frame)(XOnline *);
+    int (THISCALL *Render)(XOnline *);
+} XOnlineVtbl;
+enum { LIVE_SIGNING_IN, LIVE_SIGNED_IN, LIVE_SIGN_IN_FAILED, LIVE_NOT_SIGNED_IN, LIVE_NEEDS_PASSCODE, LIVE_STATUS_5 };
+struct XOnline_s {                        /* derived from the CXBApplication of the Xbox samples */
+    const XOnlineVtbl *vtbl;
+    struct { int width, height, format, backBuffers, multiSample, swapEffect; int m_x1C[2]; int autoDepthStencil, depthFormat; int m_x2C[7]; } display;   /* 04 */
+    void *d3d, *device, *backBuffer;      /* 48 */
+    int m_x54[7];
+    short m_x70;
+    char m_x72[0x9C - 0x72];
+    int m_x9C, m_xA0;
+    char m_xA4[0x188 - 0xA4];
+    LiveEngine *engine;                   /* 188 */
+    char m_x18C[4];
+    XBFont font;                          /* 190 */
+    unsigned workFlags;                   /* 248 */
+    LiveAccount accounts[LIVE_LOGON_USERS];   /* 24C */
+    unsigned microphones, headphones;     /* 2EC: a bit for each controller */
+    int hasServiceInfo;                   /* 2F4 */
+    byte fromLauncher, m_x2F9;            /* 2F8 */
+    const wchar16 *friendsLabel;          /* 2FC */
+    byte m_x300, m_x301;
+    void *task;                           /* 304 */
+    LiveDownload download;                /* 308 */
+    byte inputBlocked, silent, hasInvite, m_x317;   /* 314: silent: signs in without the screens of UIX */
+    struct { char friend_[0x6C]; XUID_ player[LIVE_LOGON_USERS]; } invite;   /* 318 */
+    char invitedName[16];                 /* 3B4 */
+    byte rebootPending;                   /* 3C4 */
+    int signedOn;                         /* 3C8 */
+    int inLiveGame;                       /* 3CC */
+    byte busy;                            /* 3D0: a feature of UIX runs */
+    int status;                           /* 3D4 */
+};
+_Static_assert(sizeof(LiveAccount) == 0x28 && __builtin_offsetof(XOnline, engine) == 0x188 && __builtin_offsetof(XOnline, accounts) == 0x24C && __builtin_offsetof(XOnline, friendsLabel) == 0x2FC
+    && __builtin_offsetof(XOnline, invitedName) == 0x3B4 && sizeof(XOnline) == 0x3D8, "XOnline");
 #define g_XOnline (*(XOnline *)g_XOnline5616D0)
 GLOBAL(byte, g_XOnline5616D0[]);                     /* 5616D0 */
 const char *Live_FindSignedInUser(const XOnline *online);
 const XUID_ *Live_SignedInXuid(const XOnline *online);
 byte Live_SignedInUserIndex(const XOnline *online);
-void Live_Frame(XOnline *online);
+int Live_Frame(XOnline *online);
+int Live_Init(XOnline *online);
+int Live_Render(XOnline *online);
+void Live_LogOff(XOnline *online);
+void Live_StartLogon(XOnline *online, int mode, void *state);
+void Live_ManageFriends(XOnline *online);
 void Scr_F4CD0(void);
 void Session_F79F0(void *leaderboard);
 void Live_SetOnlineStatus(int online);
@@ -129,6 +207,6 @@ static inline void Live_SendPresence(XOnline *live, int user)
     if (g_bPresenceVoice) state |= FRIENDSTATE_FLAG_VOICE;
     if (g_PresenceState == state) return;
     g_PresenceState = state;
-    XOnlineNotificationSetState(live->notificationTask, user, state, g_PresenceSession, NULL, 0);
+    LiveEngine_SetPresence(live->engine, user, state, g_PresenceSession, NULL, 0);
 }
 #endif

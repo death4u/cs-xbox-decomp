@@ -15,7 +15,7 @@ def mutes(e, s, full=True):
 def _apply(e): s = session(e); mutes(e, s, False); st(e, s, muteGet=B(e, .2)); e.stub('GameSession_SetPlayerMuted'); return [s]
 def _setmuted(e): s = session(e); mutes(e, s); e.stub('GameSession_SetPlayerMuted'); x = e.alloc(12); e.wu(x, *e.r.choice(XU + [(9, 9)]), 0); return [s, x, B(e)]
 def _plmuted(e): s = session(e, players=e.r.randint(1, 4)); mutes(e, s); e.stub('GameSession_SendVoiceState'); e.stub('GameSession_UpdateVoices'); return [s, e.ru(s + 0x3C), B(e), B(e)]
-def presence(e): e.b(0x5BD9EC, B(e), B(e), B(e), B(e)); e.wu(0x5BD9F0, 0x61, 0x62); e.wu(0x3A402C, e.r.choice([0xFFFFFFFF, *range(0x1C)])); e.stub('XOnlineNotificationSetState'); e.wu(0x561858, 0x66)
+def presence(e): e.b(0x5BD9EC, B(e), B(e), B(e), B(e)); e.wu(0x5BD9F0, 0x61, 0x62); e.wu(0x3A402C, e.r.choice([0xFFFFFFFF, *range(0x1C)])); e.stub('LiveEngine_SetPresence'); e.wu(0x561858, 0x66)
 def _online(e): session(e); accounts(e); presence(e); e.stub('GameSession_SendVoiceState'); return [B(e)]
 def _register(e):
     s = session(e, players=1); voice(e); e.wi(0x3852F8, e.r.randrange(4)); e.stub('RecentPlayers_Add'); e.wu(0x552084, B(e, .2)); e.wu(0x552080, B(e, .2)); e.wi(0x5259E0, e.r.choice([5, 5, 4])); return [s, e.ru(s + 0x3C)]
