@@ -1,0 +1,23 @@
+address	function	name	reason	evidence
+1000C7	0FFFD0	(no C yet)	middle of a menu function outside the game-DLL range	NOT COVERED: 0FFFD0 runs without a break into 1000C7 (1000C5 mov eax, ebx / 1000C7 mov ecx, edi) and ends with the ret at 1001B7; no call or jump goes to 1000C7. 0FFFD0 is below 0x100000, nobody has decompiled it; it belongs to the next agent of the menu code
+1086C0	108470	DirtyDisc_ShowScreen	second half	straight-line code (1086BB call 303D20 / 1086C0 push ebx); all instructions run in test_leftovers_c21.py except 108781 and 1087A9 (unsigned -> float correction for a texture size of 2^31, cannot happen); no caller of its own (103449 is the middle of another instruction)
+10B0E5	10B0C0	Panel_internalCursorExited	tail	jle after the test at 10B0E3; run by test_vgui_panel_c21.py except 10B0F8 (index check of the inlined Dar::operator[], cannot fail inside the loop; Dar_get has it)
+1219EA	1219E0	CBasePlayer_RemovePlayerItem	tail	push esi between cmp and je; 62 of 62 instructions run in test_player_inventory_c21.py
+121DED	121DE0	CBasePlayer_UpdateClientData	tail	push esi between cmp and jne; run by test_player_client_c21.py and test_leftovers_c21.py (122189, health of the dead: the C was wrong there and is corrected) except 12265A-12265E (signed "& 7" of a negative count, cannot happen)
+1273D3	1273B0	Career_AddCharacter_f	tail	122 of 131 instructions run in test_career_manager_c22.py; not run: 127404-12740E, 1274D2-1274DC, 12750D-127517 = Cmd_Argv() of an index beyond Cmd_Argc(), which was checked to be 7; the C calls Cmd_Argv, which has that check
+12A65A	12A640	CBaseEntity_IsInWorld	tail	the fcomp of the fld at 12A657; 58 of 58 instructions run in test_cbase_c22.py
+140192	13F2F0	ClientCommand	tail	shared epilogue (140191 pop edi / 140192 pop esi ... ret); 7 of 7 instructions run in test_client_command_c23.py
+1494F6	149130	CHalfLifeMultiplay_PlayerKilled	tail	push eax of the value loaded at 1494F0; 136 of 144 instructions run in test_multiplay2_c23.py; not run: 1495CF-1495D3 (signed "& 7" of a negative count, cannot happen), 14968A-149696 (killer without an edict: the NULL case of CBaseEntity_InstanceEdict)
+16CFEA	16CFD0	CHostageRescue_Spawn	no code	one int3 of the padding between CHostageRescue_Spawn (ends 16CFE2) and 16CFF0
+180B63	180B60	CNavAreaGrid_GetNavArea	tail	comes after sub esp, 18h; all instructions run in test_nav_area_c24.py and test_leftovers_c21.py (points outside the grid)
+180EF5	180E40	SpotVector_Reserve	catch block	reached only through the exception table (369490): catch (...) { free(block); throw; } of the inlined copy of the elements; copying two words cannot throw, the C has no exceptions and leaves it out
+182D40	182CA0	SpotEncounter_UninitFill	catch block	reached only through the exception table (36AA94): catch (...) { destroy what was copied; throw; } of std::uninitialized_fill_n; malloc of this game does not throw, the C has no exceptions and leaves it out
+185FE4	185FE0	MoveToState_OnUpdate	tail	115 of 115 reachable instructions run in test_cs_bot_states_c24.py; 18616B-186175 is case 3 of the switch at 186164 (runs too: the whole function has 100 %)
+18618F	185FE0	MoveToState_OnUpdate	tail	a case of the switch at 186164 and what follows; 85 of 85 instructions run in test_cs_bot_states_c24.py
+187B35	187990	FindMinimumCostArea_FarAway	tail	run by test_cs_bot_states_c24.py and test_leftovers_c21.py (187C03: no areas); 187B6D is alignment (lea ecx,[ecx] after a jmp)
+18801D	187F80	CCSBot_UpdateSaveProcess	tail	shared epilogue; 4 of 4 instructions run in test_cs_bot_states_c24.py
+18F437	18F410	ClientSide_RetireWeapon	tail	98 of 98 instructions run in test_hl_weapons_c23.py
+108470	108470	DirtyDisc_ShowScreen	a function	decompiled in src/cl_dll/xbox_util_c2.c, tested
+125A60	125A60	SpotVector_ThrowTooLong	a function	called from every vector type; decompiled in src/dlls/utl/vector_throw_c2.c, tested
+177D50	177D50	CCSBot_MoveTowardsPosition	a function	five callers; 177CF0 before it ends with ret at 177D4D; decompiled in src/dlls/bot/cs_bot_nav_c2.c, tested
+181360	181360	NavAreaVector_ResizeWith	a function	called at 1810FD; decompiled in src/dlls/bot/nav_file_c2.c, tested

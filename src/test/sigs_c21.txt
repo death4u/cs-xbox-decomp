@@ -924,3 +924,62 @@
 30A3E0 D3D_BlockOnResource v c eax:p:resource
 307FD0 D3DResource_Release i r s:p:resource
 307E80 D3D_DestroyResource v c edi:p:resource
+# client DLL: inputw32.cpp, demo.cpp, view.cpp
+19DEF0 Force_CenterView_f v c
+19DF20 IN_StartupJoystick v c
+19DF70 Joy_AdvancedUpdate_f v c
+19DFD0 IN_Commands v c s:b:bActive
+0CB170 UI_ButtonsDown v c s:i:buttons
+0CB540 UI_ButtonsUp v c s:i:buttons
+0CA670 UI_SetLeftStick v c s:f:x s:f:y
+1B6CF0 JoystickConfig_GetForward f c eax:p:self edx:p:pad
+1B6D30 JoystickConfig_GetLook f c eax:p:self edx:p:pad
+1B6D70 JoystickConfig_GetSide f c eax:p:self edx:p:pad
+1B6DB0 JoystickConfig_GetTurn f c eax:p:self edx:p:pad
+0C8230 CStopwatch_Construct v c esi:p:self
+0C8260 CStopwatch_Start v c esi:p:self
+0C82E0 CStopwatch_GetSeconds f c esi:p:self
+19EAB0 Demo_WriteBuffer v c ecx:i:type s:i:size edx:p:buffer
+19EB20 Demo_ReadBuffer v c s:i:size s:p:buffer
+19EBA0 V_CalcBob f c edi:p:pparams
+19ECC0 V_CalcRoll f c s:f:pitch s:f:yaw s:f:roll s:f:vx s:f:vy s:f:vz s:f:rollangle s:f:rollspeed
+19ED60 V_CalcGunAngle v c esi:p:pparams
+19EE60 V_AddIdle v c eax:p:pparams
+19EEC0 V_CalcViewRoll v c esi:p:pparams
+19EF50 V_CalcIntermissionRefdef v c esi:p:pparams
+19F080 V_CalcNormalRefdef v c eax:p:pparams
+19FA90 V_SmoothInterpolateAngles v c ecx:p:startAngle eax:p:endAngle ebx:p:finalAngle s:f:degreesPerSec
+19FB90 V_GetChaseOrigin v c ecx:p:angles s:p:origin s:f:distance s:p:returnvec
+19FD50 V_GetDeathCam v c ecx:p:ent1 edx:p:ent2 eax:p:angle s:p:origin
+19FE90 V_GetSingleTargetCam v c ecx:p:ent1 s:p:angle s:p:origin
+# leftovers of the list: the dirty disc screen and the Direct3D functions it uses, vector::_Xlen, CNavArea vector
+108470 DirtyDisc_ShowScreen v c
+200B4A SetThreadPriority_xb i r s:p:thread s:i:priority
+200B04 Sleep_xb v r s:i:milliseconds
+30A510 D3D_CreateDevice i r eax:i:behaviorFlags s:p:params ecx:o:ppDevice
+305980 D3DDevice_Reset i c ebx:p:params
+309810 D3DDevice_Clear v r s:i:count s:p:rects s:i:flags s:i:color s:f:z s:i:stencil
+3042E0 D3DDevice_SetRenderState_Simple v c ecx:i:method edx:i:value
+304190 D3DDevice_SetRenderState_FillMode v r s:i:value
+303B00 D3DDevice_SetRenderState_ZEnable v r s:i:value
+303BA0 D3DDevice_SetRenderState_StencilEnable v r s:i:value
+3039E0 D3DDevice_SetRenderState_CullMode v r s:i:value
+303CB0 D3DDevice_SetRenderState_TextureFactor v r s:i:value
+303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
+304130 D3DDevice_SetRenderState_LogicOp v r s:i:value
+303900 D3DDevice_SetRenderState_EdgeAntiAlias v r s:i:value
+3040B0 D3DDevice_SetRenderState_MultiSampleAntiAlias v r s:i:value
+303940 D3DDevice_SetRenderState_ShadowFunc v r s:i:value
+303D20 D3DDevice_SetRenderState_LineWidth v r s:i:value
+303D90 D3DDevice_SetRenderState_Dxt1NoiseEnable v r s:i:value
+303E20 D3DDevice_SetRenderState_YuvEnable v r s:i:value
+307AD0 D3DDevice_SetVertexShader v r s:i:handle
+304F70 D3DDevice_SetPixelShader v c eax:i:handle
+306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
+304310 D3DDevice_SetTextureState_TexCoordIndex v r esi:i:stage s:i:value
+308200 D3DDevice_DrawVerticesUP v r s:i:primitiveType s:i:vertexCount s:p:vertices s:i:stride
+309660 D3DDevice_Swap v c eax:i:flags
+012FB0 StdString_Assign p r ecx:p:self s:p:text s:i:length
+0122F0 StdLogicError_Construct p r ecx:p:self s:p:message
+23048F CxxThrowException v r s:p:object s:p:throwInfo
+181360 NavAreaVector_ResizeWith v r edi:p:self ecx:i:count s:i:v0 s:i:v1 s:i:v2 s:i:v3 s:i:v4 s:i:v5 s:i:v6 s:i:v7 s:i:v8 s:i:v9 s:i:v10 s:i:v11 s:i:v12 s:i:v13 s:i:v14 s:i:v15 s:i:v16 s:i:v17 s:i:v18 s:i:v19 s:i:v20 s:i:v21 s:i:v22 s:i:v23 s:i:v24 s:i:v25 s:i:v26 s:i:v27 s:i:v28 s:i:v29 s:i:v30 s:i:v31 s:i:v32 s:i:v33 s:i:v34 s:i:v35 s:i:v36 s:i:v37 s:i:v38 s:i:v39 s:i:v40 s:i:v41 s:i:v42 s:i:v43 s:i:v44 s:i:v45 s:i:v46 s:i:v47 s:i:v48 s:i:v49 s:i:v50 s:i:v51 s:i:v52 s:i:v53 s:i:v54 s:i:v55 s:i:v56 s:i:v57 s:i:v58 s:i:v59 s:i:v60 s:i:v61 s:i:v62 s:i:v63 s:i:v64 s:i:v65 s:i:v66 s:i:v67 s:i:v68 s:i:v69 s:i:v70 s:i:v71 s:i:v72 s:i:v73 s:i:v74 s:i:v75 s:i:v76 s:i:v77 s:i:v78 s:i:v79 s:i:v80 s:i:v81 s:i:v82 s:i:v83 s:i:v84 s:i:v85 s:i:v86 s:i:v87 s:i:v88 s:i:v89 s:i:v90 s:i:v91 s:i:v92 s:i:v93 s:i:v94 s:i:v95 s:i:v96 s:i:v97 s:i:v98 s:i:v99 s:i:v100 s:i:v101 s:i:v102 s:i:v103 s:i:v104 s:i:v105 s:i:v106 s:i:v107 s:i:v108 s:i:v109 s:i:v110 s:i:v111 s:i:v112 s:i:v113 s:i:v114 s:i:v115 s:i:v116 s:i:v117 s:i:v118 s:i:v119 s:i:v120 s:i:v121 s:i:v122 s:i:v123 s:i:v124 s:i:v125 s:i:v126 s:i:v127 s:i:v128 s:i:v129 s:i:v130 s:i:v131 s:i:v132 s:i:v133 s:i:v134 s:i:v135 s:i:v136 s:i:v137 s:i:v138 s:i:v139 s:i:v140 s:i:v141

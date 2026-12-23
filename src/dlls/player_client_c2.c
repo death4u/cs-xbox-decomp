@@ -166,7 +166,7 @@ void CBasePlayer_UpdateClientData(CBasePlayer *self)
     }
     if (pev->health != self->m_iClientHealth) {
         MESSAGE_BEGIN(MSG_ONE, gmsgHealth, NULL, ENT(pev));
-        WRITE_BYTE((int)pev->health);
+        WRITE_BYTE(pev->health > 0 ? (int)pev->health : 0);
         MESSAGE_END();
         self->m_iClientHealth = (int)pev->health;
     }
