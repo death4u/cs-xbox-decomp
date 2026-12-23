@@ -51,3 +51,26 @@ void LinkEntityTable_Init(void)
     p.name = "info_target"; p.fn = (void *)info_target; ExportTable_Insert(ExportTable_Get(), &p, &r);
     p.name = "env_beam"; p.fn = (void *)env_lightning; ExportTable_Insert(ExportTable_Get(), &p, &r);
 }
+
+/* 0BD7E0: Input_Init (XBInput_CreateGamepads of the XDK samples, with XInitDevices: open the inserted controllers
+ * and take their first state; stdcall) */
+void Input_Init(void *state)
+{
+    XBInput *in = state;
+    DWORD mask, i, b;
+    XInitDevices(in->ntypes, in->types);
+    mask = XGetDevices(XDEVICE_TYPE_GAMEPAD);
+    for (i = 0; i < 4; i++) {
+        XBGAMEPAD *g = &in->gamepads[i];
+        memset(&in->states[i], 0, sizeof(XINPUT_STATE));
+        memset(g, 0, sizeof(XBGAMEPAD));
+        if (!(mask & (1u << i))) continue;
+        g->hDevice = XInputOpen(XDEVICE_TYPE_GAMEPAD, i, XDEVICE_NO_SLOT, &in->poll);
+        if (!g->hDevice) continue;
+        XInputGetCapabilities(g->hDevice, &g->caps);
+        XInputGetState(g->hDevice, &in->states[i]);
+        g->wLastButtons = in->states[i].Gamepad.wButtons;
+        for (b = 0; b < 8; b++)
+            g->bLastAnalogButtons[b] = in->states[i].Gamepad.bAnalogButtons[b] > XINPUT_GAMEPAD_MAX_CROSSTALK;
+    }
+}

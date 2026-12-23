@@ -37,4 +37,30 @@ void func_door(void);                    /* 134880 */
 void cycler_sprite(void);                /* 130D40 */
 void info_target(void);                  /* 16CE90 */
 void env_lightning(void);                /* 12C4E0 (env_beam) */
+
+/* the controllers: XBInput of the XDK samples (XBGAMEPAD with the game's additions), state at 384E70 */
+typedef struct {
+    XINPUT_GAMEPAD pad;                 /* 00: the current state */
+    float fX1, fY1, fX2, fY2;           /* 14: thumb sticks, -1..1 */
+    unsigned short wLastButtons;        /* 24 */
+    int bLastAnalogButtons[8];          /* 28 */
+    unsigned short wPressedButtons;     /* 48 */
+    int bPressedAnalogButtons[8];       /* 4C */
+    byte m_x6C[0xB8 - 0x6C];
+    XINPUT_CAPABILITIES caps;           /* B8 */
+    HANDLE hDevice;                     /* D4 */
+    int bInserted, bRemoved;            /* D8 */
+} XBGAMEPAD;
+typedef struct {
+    XINPUT_POLLING_PARAMETERS poll;     /* 000 */
+    const XDEVICE_PREALLOC_TYPE *types; /* 004 */
+    DWORD ntypes;                       /* 008 */
+    byte m_x00C[0x108 - 0xC];
+    XBGAMEPAD gamepads[4];              /* 108 (g_Gamepads, 384F78) */
+    int activeGamepad;                  /* 488 (g_iActiveGamepad, 3852F8) */
+    XINPUT_STATE states[4];             /* 48C */
+} XBInput;
+_Static_assert(sizeof(XBGAMEPAD) == 0xE0, "XBGAMEPAD");
+_Static_assert(__builtin_offsetof(XBInput, states) == 0x48C, "XBInput");
+void Input_Init(void *state);                                   /* 0BD7E0 (stdcall) */
 #endif

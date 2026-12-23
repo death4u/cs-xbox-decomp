@@ -151,7 +151,7 @@ void Xbox_Startup110280(void);                                        /* 110280 
 void FUN_000bf330(void);                                             /* 0BF330 (jmp 108470) */
 void Con_DPrintf(const char *fmt, ...);                               /* 1141E0 */
 void Lang_Init(void);                                                 /* 0BA550 */
-void Lang_SetGame(const char *game);                                  /* 0BABF0 (edx = game) */
+int Lang_SetGame(const char *game);                                   /* 0BABF0 (edx = game) */
 void LinkEntityTable_Init(void);                                      /* 0C2710 */
 void SoundMgr_Init(void *snd);                                       /* 1066A0 (stdcall) */
 void Input_Init(void *state);                                         /* 0BD7E0 */

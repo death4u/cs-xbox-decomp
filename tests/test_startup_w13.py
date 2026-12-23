@@ -62,3 +62,21 @@ def _linkents(r, u):
     st.add(0x0C2980, ['eax'], retn=4, fn=ins)
     return []
 CASES.append(dict(orig=0x0C2710, new='LinkEntityTable_Init', args=_linkents, out=[(OUT, 0x50, 'bytes'), logout(20)], n=3))
+# ---- input
+INP = 0x384E70
+def _input(r, u):
+    st = W8Stubs(u)
+    u.mem_write(INP, bytes(r.randrange(256) for _ in range(0x4F0)))
+    hs = [r.choice([0, fake(5 + i)]) for i in range(4)]
+    seed = r.randrange(1 << 30)
+    def fill(n):
+        def f(uc, rg, esp):
+            p = struct.unpack('<I', uc.mem_read(esp + 8, 4))[0]
+            import random; rr = random.Random(seed + p)
+            uc.mem_write(p, bytes(rr.choice([0, 10, 30, 31, 200, 255, rr.randrange(256)]) for _ in range(n))); return 0
+        return f
+    st.add(0x3193A2, ['s0', 's1'], retn=8).add(0x3193A7, ['s0'], retn=4, eax=r.randrange(16))
+    st.add(0x319436, ['s0', 's1', 's2', 's3'], retn=0x10, fn=lambda uc, rg, esp: hs[struct.unpack('<I', uc.mem_read(esp + 8, 4))[0] & 3])
+    st.add(0x319498, ['s0', 's1'], retn=8, fn=fill(0x1A)).add(0x319670, ['s0', 's1'], retn=8, fn=fill(0x16))
+    return [INP]
+CASES.append(dict(orig=0x0BD7E0, new='Input_Init', args=_input, out=[(INP, 0x4F0, 'bytes'), logout(20)], n=200))

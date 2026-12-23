@@ -39,3 +39,9 @@ XGetLaunchInfo
 GetSystemTimeAsFileTime
 DirectSoundCreate
 GlobalMemoryStatus
+XDEVICE_TYPE_GAMEPAD_TABLE
+XInitDevices
+XGetDevices
+XInputOpen
+XInputGetCapabilities
+XInputGetState
