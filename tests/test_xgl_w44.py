@@ -40,3 +40,27 @@ CASES.append(dict(orig=0x06EBC0, new='glAreTexturesResident', args=lambda r, u: 
 CASES.append(dict(orig=0x06EC40, new='XGL_Unsupported1', args=lambda r, u: [1], ret='eax', n=2))
 for a, n, k in ((0x06EBE0, 'XGL_Unsupported4', 4), (0x06EBF0, 'XGL_Unsupported8', 8), (0x06EC00, 'XGL_Unsupported5', 5)):
     CASES.append(dict(orig=a, new=n, args=lambda r, u, k=k: list(range(k)), n=2))
+import random as _r
+from w3lib import f2i
+PB = SCRATCH + 0x30000; PB2 = SCRATCH + 0x31000
+def pb(r, u, s):
+    """device push buffer at PB (full when the threshold is reached: D3D_MakeRequestedSpace returns PB2)"""
+    wr(u, DEV, 'II', PB, r.choice([PB, PB + 0x800]))
+    s.add(0x30A170, ['eax', 's0'], retn=4, eax=PB2)
+    wr(u, 0x3181A4, 'I', 0x4000)
+PBOUT = [(DEV, 4, 'bytes'), (PB, 0x40, 'bytes'), (PB2, 0x40, 'bytes'), (0x452830, 0x14, 'bytes')]
+def _flt(r): return r.choice([0.0, 1.0, 0.5, r.uniform(-1, 2), 300.0, -2.0])
+def _cc(r, u):
+    return [f2i(_flt(r)) for _ in range(4)]
+CASES.append(dict(orig=0x0701D0, new='glClearColor', args=_cc, out=[(0x452840, 4, 'bytes')], n=300))
+def _col(k, kind):
+    def g(r, u):
+        s = d3d_stubs(u); pb(r, u, s); s.add(0x308760, ['s0', 's1', 's2', 's3', 's4'], retn=20)
+        if kind == 'f': return [f2i(_flt(r)) for _ in range(k)]
+        if kind == 'b': return [r.randrange(256) for _ in range(k)]   # (the original passes glColor4ub's whole argument dwords on)
+        if kind == 'fv': u.mem_write(SCRATCH + 0x100, struct.pack('<4f', *[_flt(r) for _ in range(4)])); return [SCRATCH + 0x100]
+        u.mem_write(SCRATCH + 0x100, bytes(r.randrange(256) for _ in range(4))); return [SCRATCH + 0x100]
+    return g
+for a, n, k, kind in ((0x070260, 'glColor3f', 3, 'f'), (0x0702D0, 'glColor3ub', 3, 'b'), (0x070370, 'glColor3ubv', 3, 'bv'),
+                      (0x070430, 'glColor4ub', 4, 'b'), (0x0704C0, 'glColor4ubv', 4, 'bv'), (0x070550, 'glColor4f', 4, 'f'), (0x0705C0, 'glColor4fv', 4, 'fv')):
+    CASES.append(dict(orig=a, new=n, args=_col(k, kind), out=PBOUT + [logout(2)], n=100))

@@ -15,3 +15,5 @@ xgl_textureCache = 0x452DEC;
 xgl_renderStateValid = 0x551E78;
 xgl_textureStateValid = 0x551E98;
 xgl_textureValid = 0x551EA8;
+xgl_color = 0x452830;
+xgl_clearColor = 0x452840;

@@ -132,3 +132,111 @@ void XGL_SetTexture(int stage, void *texture)
     D3DDevice_SetTexture(stage, texture);
     xgl_textureValid |= 1u << (stage & 31);
 }
+
+/* 0701D0: glClearColor - only stored (as a D3DCOLOR, components rounded and clamped above at 255) for glClear */
+void XGLAPI glClearColor(float red, float green, float blue, float alpha)
+{
+    int a = XGL_Rint(alpha * 255.0f), b = XGL_Rint(blue * 255.0f), g = XGL_Rint(green * 255.0f), r = XGL_Rint(red * 255.0f);
+    if (a > 255) a = 255;
+    if (b > 255) b = 255;
+    if (g > 255) g = 255;
+    if (r > 255) r = 255;
+    xgl_clearColor = b | (g << 8) | ((r << 16) | (a << 24));
+}
+
+/* 070260: glColor3f - D3D: the diffuse vertex colour straight into the push buffer (NV097 SET_VERTEX_DATA4F diffuse,
+ * alpha 1); remembered in xgl_color */
+void XGLAPI glColor3f(float red, float green, float blue)
+{
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_DIFFUSE_COLOR4F;
+    ((float *)put)[1] = red;
+    ((float *)put)[2] = green;
+    ((float *)put)[3] = blue;
+    ((float *)put)[4] = 1.0f;
+    XGL_PushDone(put + 5);
+    xgl_color[0] = red;
+    xgl_color[1] = green;
+    xgl_color[2] = blue;
+    xgl_color[3] = 1.0f;
+}
+
+/* 0702D0: glColor3ub - D3D: NV097 SET_VERTEX_DATA4UB diffuse (alpha 255) in the push buffer */
+void XGLAPI glColor3ub(unsigned char red, unsigned char green, unsigned char blue)
+{
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_DIFFUSE_COLOR4UB;
+    put[1] = 0xFF000000u | ((DWORD)blue << 16) | ((DWORD)green << 8) | red;
+    XGL_PushDone(put + 2);
+    xgl_color[3] = 1.0f;
+    xgl_color[0] = red * XGL_INV255;
+    xgl_color[1] = green * XGL_INV255;
+    xgl_color[2] = blue * XGL_INV255;
+}
+
+/* 070370: glColor3ubv - as glColor3ub */
+void XGLAPI glColor3ubv(const unsigned char *v)
+{
+    unsigned char r = v[0], g = v[1], b = v[2];
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_DIFFUSE_COLOR4UB;
+    put[1] = 0xFF000000u | ((DWORD)b << 16) | ((DWORD)g << 8) | r;
+    XGL_PushDone(put + 2);
+    xgl_color[0] = v[0] * XGL_INV255;
+    xgl_color[1] = v[1] * XGL_INV255;
+    xgl_color[3] = 1.0f;
+    xgl_color[2] = v[2] * XGL_INV255;
+}
+
+/* 070430: glColor4ub - D3D: D3DDevice_SetVertexData4ub(D3DVSDE_DIFFUSE, r, g, b, a) */
+void XGLAPI glColor4ub(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
+{
+    D3DDevice_SetVertexData4ub(D3DVSDE_DIFFUSE, red, green, blue, alpha);
+    xgl_color[0] = red * XGL_INV255;
+    xgl_color[1] = green * XGL_INV255;
+    xgl_color[2] = blue * XGL_INV255;
+    xgl_color[3] = alpha * XGL_INV255;
+}
+
+/* 0704C0: glColor4ubv - D3D: D3DDevice_SetVertexData4ub(D3DVSDE_DIFFUSE, v[0..3]) */
+void XGLAPI glColor4ubv(const unsigned char *v)
+{
+    D3DDevice_SetVertexData4ub(D3DVSDE_DIFFUSE, v[0], v[1], v[2], v[3]);
+    xgl_color[0] = v[0] * XGL_INV255;
+    xgl_color[1] = v[1] * XGL_INV255;
+    xgl_color[2] = v[2] * XGL_INV255;
+    xgl_color[3] = v[3] * XGL_INV255;
+}
+
+/* 070550: glColor4f - D3D: NV097 SET_VERTEX_DATA4F diffuse in the push buffer */
+void XGLAPI glColor4f(float red, float green, float blue, float alpha)
+{
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_DIFFUSE_COLOR4F;
+    ((float *)put)[1] = red;
+    ((float *)put)[2] = green;
+    ((float *)put)[3] = blue;
+    ((float *)put)[4] = alpha;
+    XGL_PushDone(put + 5);
+    xgl_color[0] = red;
+    xgl_color[1] = green;
+    xgl_color[2] = blue;
+    xgl_color[3] = alpha;
+}
+
+/* 0705C0: glColor4fv - as glColor4f */
+void XGLAPI glColor4fv(const float *v)
+{
+    float r = v[0], g = v[1], b = v[2], a = v[3];
+    DWORD *put = XGL_PushReserve();
+    put[0] = NV097_SET_DIFFUSE_COLOR4F;
+    ((float *)put)[1] = r;
+    ((float *)put)[2] = g;
+    ((float *)put)[3] = b;
+    ((float *)put)[4] = a;
+    XGL_PushDone(put + 5);
+    xgl_color[0] = v[0];
+    xgl_color[1] = v[1];
+    xgl_color[2] = v[2];
+    xgl_color[3] = v[3];
+}

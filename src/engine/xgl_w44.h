@@ -70,7 +70,37 @@ void D3DDevice_SetTextureState_ColorKeyColor(int stage, int value);    /* 3044E0
 void D3DDevice_SetTextureState_BumpEnv(int stage, int type, int value);   /* 304420 (eax = stage, stack type, value) */
 void D3DDevice_SetTexture(int stage, void *texture);                   /* 306460 (eax = stage, stack texture) */
 
+/* the push buffer (D3DDevice's first two members) */
+typedef struct { DWORD *m_pPut, *m_pThreshold; } w44_D3DPushDevice;
+GLOBAL(DWORD, D3D__PushBufferSegmentSize);         /* 3181A4 */
+DWORD *D3D_MakeRequestedSpace(DWORD requested, DWORD minimum);         /* 30A170 (eax = requested, stack minimum) */
+void D3DDevice_SetVertexData4ub(int reg, int a, int b, int c, int d);  /* 308760 (stdcall) */
+/* the XDK's inline push-buffer reservation: room for a few methods */
+static inline DWORD *XGL_PushReserve(void)
+{
+    w44_D3DPushDevice *dev = (w44_D3DPushDevice *)D3D__pDevice;
+    DWORD *put = dev->m_pPut;
+    if (put >= dev->m_pThreshold)
+        put = D3D_MakeRequestedSpace(D3D__PushBufferSegmentSize, D3D__PushBufferSegmentSize >> 1);
+    return put;
+}
+#define XGL_PushDone(put) (((w44_D3DPushDevice *)D3D__pDevice)->m_pPut = (put))
+/* NV2A (NV097) methods the layer writes directly */
+#define NV097_SET_DIFFUSE_COLOR4F 0x101A30      /* SET_VERTEX_DATA4F_M(3), 4 floats: the current diffuse colour */
+#define NV097_SET_DIFFUSE_COLOR4UB 0x4194C      /* SET_VERTEX_DATA4UB(3), 1 dword (A B G R from the top) */
+#define D3DVSDE_DIFFUSE 3
+/* fistp in the current rounding mode (round to nearest) */
+#ifdef XREAL_X87
+static inline int XGL_Rint(xreal x) { int n; __asm__("fistpl %0" : "=m"(n) : "t"(x) : "st"); return n; }
+#else
+long lrint(double x);
+#define XGL_Rint(x) ((int)lrint(x))
+#endif
+#define XGL_INV255 ((float)(1.0f / 255))
+
 /* ---- the layer's state */
+GLOBAL(float, xgl_color[4]);                       /* 452830: the current colour (glColor*) */
+GLOBAL(DWORD, xgl_clearColor);                     /* 452840: glClearColor as a D3DCOLOR (A R G B from the top) */
 #define XGL_MAX_RENDERSTATES 0xA6
 GLOBAL(DWORD, xgl_renderStateCache[256]);          /* 45286C: last value set per D3D render state */
 GLOBAL(DWORD, xgl_textureStateCache[4][24]);       /* 452C6C: per stage and texture stage state */

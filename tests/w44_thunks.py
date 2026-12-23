@@ -47,6 +47,8 @@ T = [
     ('D3DDevice_SetTextureState_ColorKeyColor', 0x3044E0, ['eax', 'ebx'], False),
     ('D3DDevice_SetTextureState_BumpEnv', 0x304420, ['eax', 's', 's'], True),
     ('D3DDevice_SetTexture', 0x306460, ['eax', 's'], True),
+    ('D3D_MakeRequestedSpace', 0x30A170, ['eax', 's'], True),
+    ('D3DDevice_SetVertexData4ub', 0x308760, ['s', 's', 's', 's', 's'], True),
 ]
 # cdecl originals (addresses in src/test/funcs_w44.ld as w44o_NAME)
 CDECL = {'FS_FPrintf': 0x0468A0, 'Con_Printf': 0x040790, 'Sys_Error': 0x0AC090}
