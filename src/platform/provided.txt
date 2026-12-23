@@ -189,3 +189,4 @@ D3DXMatrixTranspose
 D3DXMatrixInverse
 D3DXVec3Transform
 D3DXVec4Transform
+XACTSoundBank_GetSoundCueIndexFromFriendlyName

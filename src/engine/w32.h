@@ -150,7 +150,7 @@ GLOBAL(int, host_connectfailframes);                       /* 377E4C (5) */
 GLOBAL(vec3_t, player_mins[4]);                            /* 378890 */
 GLOBAL(vec3_t, player_maxs[4]);                            /* 3788C0 */
 xreal VectorNormalize(float *v);                           /* 1BA870 (ecx = v) */
-void S_SetListener(const float *origin, const float *forward, const float *up);   /* 0C59A0 (edx = origin, ecx = forward, eax = up) */
+void S_SetListener(const float *forward, const float *origin, const float *up);   /* 0C59A0 (ecx = forward, edx = origin, eax = up): the order of its C in xbox_sound_cues_c2.c */
 void S_ExtraUpdate(void *soundmgr);                        /* 1045B0 (stdcall) */
 void Host_UpdateSounds(void);                              /* 05D1E0 */
 void Host_CheckConnectionFailure(void);                    /* 05D280 */
