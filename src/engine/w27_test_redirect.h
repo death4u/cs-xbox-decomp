@@ -3,11 +3,15 @@
 #undef CL_AddFrameMessageData
 #undef CL_AdjustClock
 #undef CL_DumpMessageLoad_f
+#undef CL_FindEventHook
+#undef CL_FreeEventHooks
+#undef CL_HookEvent
 #undef CL_MsgName
 #undef CL_ParseCDTrack
 #undef CL_ParseCrosshairAngle
 #undef CL_ParseDecalName
 #undef CL_ParseDeltaDescription
+#undef CL_ParseFileTxferFailed
 #undef CL_ParseHLTV
 #undef CL_ParseLightStyle
 #undef CL_ParseMovevars
@@ -36,6 +40,8 @@
 #undef CL_Parse_TempEntity
 #undef CL_Parse_UpdateUserinfo
 #undef CL_Parse_VoiceInit
+#undef CL_PlaybackEvent
+#undef CL_QueueEvent
 #undef CL_ResetFrame
 #undef CL_Restore
 #undef CL_StartQueuedStaticSounds
@@ -65,6 +71,10 @@
 #define DispatchUserMsg w27o_DispatchUserMsg
 #undef COM_AddDefaultDir
 #define COM_AddDefaultDir w27o_COM_AddDefaultDir
+#undef Mem_ZeroMalloc
+#define Mem_ZeroMalloc w27o_Mem_ZeroMalloc
+#undef X_StrDup
+#define X_StrDup w27o_X_StrDup
 #undef Draw_DecalTexture
 #define Draw_DecalTexture w27o_Draw_DecalTexture
 #undef R_DecalShoot
@@ -117,4 +127,6 @@
 #define Draw_DecalIndexFromName w27o_Draw_DecalIndexFromName
 #undef Draw_DecalIndex
 #define Draw_DecalIndex w27o_Draw_DecalIndex
+#undef CL_ProcessFile
+#define CL_ProcessFile w27o_CL_ProcessFile
 #endif

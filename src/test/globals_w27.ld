@@ -56,3 +56,7 @@ tent_textmessageText = 0x5E6460;
 w27o_DispatchDirectUserMsg = 0x02C5E0;
 w27o_Draw_DecalIndexFromName = 0x043310;
 w27o_Draw_DecalIndex = 0x043110;
+cl_events = 0x77F7C4;
+g_pEventHooks = 0x5518C0;
+g_pfnHookEventHook = 0x3785D4;
+w27o_CL_ProcessFile = 0x0285F0;

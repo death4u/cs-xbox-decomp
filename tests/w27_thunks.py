@@ -21,6 +21,10 @@ T = [
     ("CL_WriteDemoMessage", 0x020D20, ["s", "ebx"], False),
     ("DispatchUserMsg", 0x02C510, ["eax"], False),
     ("COM_AddDefaultDir", 0x046770, ["esi"], False),
+    ("Mem_ZeroMalloc", 0x0C9170, ["eax"], False),
+    ("X_StrDup", 0x0C91D0, ["eax"], False),
+    ("CL_QueueEvent", 0x031390, ["ebx", "s", "s", "s"], False),
+    ("CL_FindEventHook", 0x031CC0, ["ecx"], False),
     ("Draw_DecalTexture", 0x0431C0, ["ecx"], False),
     ("R_DecalShoot", 0x053A70, ["eax", "ebx", "s", "s", "s", "s"], False),
     ("Draw_DecalSetName", 0x0430C0, ["eax", "ecx"], False),
@@ -28,7 +32,7 @@ T = [
 ]
 CDECL = ['CL_ClearState', 'CL_FreeEntities', 'CL_CheckCRCs', 'CL_BuildMapPreloadList', 'ClientDLL_HudVidInit', 'Cvar_SetValue', 'MSG_ReadByte',
          'COM_ClearCustomizationList', 'CL_SignonReply', 'MSG_ReadWord', 'CL_ParseClientdata', 'R_ParseParticleEffect', 'CL_ParseTEnt',
-         'CL_ParseNewUserMsg', 'CL_UpdateUserinfo', 'CL_ParseResourceList', 'CL_SendResourceListBlock', 'CL_ParseCustomization', 'CL_ParseBaseline', 'DispatchDirectUserMsg', 'Draw_DecalIndexFromName', 'Draw_DecalIndex']
+         'CL_ParseNewUserMsg', 'CL_UpdateUserinfo', 'CL_ParseResourceList', 'CL_SendResourceListBlock', 'CL_ParseCustomization', 'CL_ParseBaseline', 'DispatchDirectUserMsg', 'Draw_DecalIndexFromName', 'Draw_DecalIndex', 'CL_ProcessFile']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w27.c', 'w') as f:

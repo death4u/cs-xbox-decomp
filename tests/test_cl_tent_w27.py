@@ -42,3 +42,47 @@ def restore(r, u):
 CASES += [
     dict(orig=0x02FCC0, new='CL_Restore', args=_fresh(restore), orig_regs={'edx': 0}, out=PRINTOUT + MSGOUT + TRACEOUT, n=300),
 ]
+FB = lambda v: struct.unpack('<I', struct.pack('<f', v))[0]
+EVOUT = [(0x77F7C4, 0x58 * 64, 'bytes')]
+def events(r, u):
+    full = r.random() < 0.5
+    for i in range(64):
+        a = 0x77F7C4 + 0x58 * i
+        u.mem_write(a, rnd(r, 0x58))
+        u.mem_write(a, I(r.choice([0, 0, 5, 7] if not full else [5, 7, 300]))[:2]); u.mem_write(a + 0x54, I(r.choice([0, 2, 3, 1])))
+    u.mem_write(0x74A290, struct.pack('<d', r.uniform(0, 1000)))
+    u.mem_write(SCRATCH + 0x100, rnd(r, 0x48))
+def queue(r, u):
+    events(r, u)
+    return [r.choice([0, 2, 3, 0x22, 1]), r.choice([1, 300, 0x12345]), FB(r.choice([0.0, 0.0, 0.5, r.uniform(0, 3)])), SCRATCH + 0x100]
+HOOKS = [b'events/ak47.sc', b'EVENTS/AK47.SC', b'events/usp.sc', b'', b'a']
+def hooks(r, u):
+    n = r.randrange(0, 5); base = SCRATCH + 0x3000
+    u.mem_write(0x5518C0, I(base if n else 0))
+    for i in range(n):
+        a = base + 0x40 * i; u.mem_write(a + 0x10, s0(r.choice(HOOKS))); u.mem_write(a, I(a + 0x40 if i + 1 < n else 0, a + 0x10, 0x1000 + i))
+    u.mem_write(SCRATCH + 0x200, s0(r.choice(HOOKS + [b'events/m4a1.sc'])))
+def findhook(r, u):
+    hooks(r, u); return [r.choice([SCRATCH + 0x200] * 5 + [0])]
+def hookevent(r, u):
+    clear_trace(u); patch_printf(u); patch_heap(u); hooks(r, u)
+    st(u, SCRATCH + 0x7000, 1, logs=('z0',)); u.mem_write(0x3785D4, I(SCRATCH + 0x7000))
+    return [r.choice([SCRATCH + 0x200] * 5 + [0]), r.choice([0x5555, 0x5555, 0])]
+def freehooks(r, u):
+    clear_trace(u); hooks(r, u); st(u, 0x22C609, 1, logs=('s0',)); return []
+def txfer(r, u):
+    clear_trace(u); patch_printf(u, 0x05BD30); st(u, 0x0285F0, 1, logs=('s0', 'z1'))
+    set_msg(u, r.choice([b'file.wad\0', b'\0', b'']), bitreading=False); return []
+def playback(r, u):
+    events(r, u)
+    u.mem_write(SCRATCH + 0x200, F(*[r.uniform(-1e3, 1e3) for _ in range(6)]))
+    return [r.choice([0, 2, 0x20, 0x22, 3]), 0x1234, r.choice([1, 300]), FB(r.choice([0.0, 0.25])), SCRATCH + 0x200, SCRATCH + 0x20C,
+            FB(r.uniform(-9, 9)), FB(r.uniform(-9, 9)), r.randrange(1 << 31), r.randrange(-5, 5), r.choice([0, 1]), r.choice([0, 1, 7])]
+CASES += [
+    dict(orig=0x031390, new='CL_QueueEvent', args=_fresh(queue), orig_regs={'ebx': 0}, out=EVOUT, n=300),
+    dict(orig=0x031CC0, new='CL_FindEventHook', args=_fresh(findhook), orig_regs={'ecx': 0}, ret='eax', out=[], n=300),
+    dict(orig=0x031D40, new='CL_HookEvent', args=_fresh(hookevent), out=PRINTOUT + TRACEOUT + HEAPOUT + [(SCRATCH + 0x3000, 0x140, 'bytes'), (0x5518C0, 4, 'bytes')], n=300),
+    dict(orig=0x031DD0, new='CL_FreeEventHooks', args=_fresh(freehooks), out=TRACEOUT + [(0x5518C0, 4, 'bytes')], n=50),
+    dict(orig=0x031E10, new='CL_ParseFileTxferFailed', args=_fresh(txfer), out=PRINTOUT + TRACEOUT + MSGOUT, n=30),
+    dict(orig=0x031E40, new='CL_PlaybackEvent', args=_fresh(playback), out=EVOUT, n=300),
+]

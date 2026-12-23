@@ -22,6 +22,8 @@ void CL_UpdateUserinfo(void);             /* 02CA00 */
 void CL_ParseResourceList(void);          /* 02DC00 */
 void CL_SendResourceListBlock(void);      /* 02B5E0 */
 void CL_ParseCustomization(void);         /* 02DFE0 */
+void CL_ProcessFile(int successful_download, const char *filename); /* 0285F0 */
+char *X_StrDup(const char *s);            /* 0C91D0 (eax = s) */
 int DispatchDirectUserMsg(const char *name, int size, void *buf); /* 02C5E0 */
 /* CL_ParseServerInfo */
 void HPAK_CheckSize(const char *pakname);  /* 05BAB0 (ecx = pakname) */
@@ -212,4 +214,36 @@ static inline int MSG_ReadWordInline(void)
     return c;
 }
 void CL_ParseTextMessage(void);
+/* events (cl_events.c): event_info_t (hlsdk, Xbox 0x58), cl.events[64] at 77F7C4 */
+typedef struct {
+    int flags, entindex;                  /* 00 */
+    float origin[3], angles[3], velocity[3]; /* 08 */
+    int ducking;                          /* 2C */
+    float fparam1, fparam2;               /* 30 */
+    int iparam1, iparam2, bparam1, bparam2; /* 38 */
+} event_args_t;                           /* 0x48 */
+typedef struct {
+    unsigned short index;                 /* 00 */
+    short packet_index;                   /* 02 */
+    short entindex;                       /* 04 */
+    float fire_time;                      /* 08 */
+    event_args_t args;                    /* 0C */
+    int flags;                            /* 54 */
+} event_info_t;                           /* 0x58 */
+#define MAX_EVENT_QUEUE 64
+#define FEV_RELIABLE 2
+#define FEV_SERVER 0x20
+GLOBAL(event_info_t, cl_events[MAX_EVENT_QUEUE]); /* 77F7C4 */
+typedef struct event_hook_s { struct event_hook_s *next; char *name; void (*pfnEvent)(event_args_t *args); } event_hook_t;
+GLOBAL(event_hook_t *, g_pEventHooks);    /* 5518C0 (startup_w8.h: g_5518C0) */
+typedef void (*w27_hookeventhook_t)(const char **name, void (**pfn)(event_args_t *));
+GLOBAL(w27_hookeventhook_t, g_pfnHookEventHook); /* 3785D4 */
+void *Mem_ZeroMalloc(int size);           /* 0C9170 (eax = size) */
+void CL_QueueEvent(int flags, int index, float delay, event_args_t *pargs);
+event_hook_t *CL_FindEventHook(const char *name);
+void CL_HookEvent(const char *name, void (*pfnEvent)(event_args_t *args));
+void CL_FreeEventHooks(void);
+void CL_ParseFileTxferFailed(void);
+void CL_PlaybackEvent(int flags, const void *pInvoker, unsigned short eventindex, float delay, float *origin, float *angles,
+    float fparam1, float fparam2, int iparam1, int iparam2, int bparam1, int bparam2);
 #endif
