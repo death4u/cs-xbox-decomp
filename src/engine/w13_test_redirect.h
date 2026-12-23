@@ -158,8 +158,8 @@
 #define CL_2E230 w13o_CL_2E230
 #undef CL_UpdateFade
 #define CL_UpdateFade w13o_CL_UpdateFade
-#undef CL_B70D0
-#define CL_B70D0 w13o_CL_B70D0
+#undef Auth_ClientFrame
+#define Auth_ClientFrame w13o_Auth_ClientFrame
 #undef Host_5D280
 #define Host_5D280 w13o_Host_5D280
 #undef S_Update_33B10

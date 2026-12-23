@@ -541,7 +541,7 @@ void Host_RunFrame(float time)
     Sys_FloatTime();
     CL_UpdateFade();
     Sys_FloatTime();
-    CL_B70D0();
+    Auth_ClientFrame();
     Sys_FloatTime();
     Host_5D280();
     Sys_FloatTime();

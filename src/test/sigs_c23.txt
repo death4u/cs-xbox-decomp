@@ -1539,3 +1539,18 @@
 01DC00 Chase_Update v c
 04BA10 R_PushDlights v c
 04EF00 R_RenderView v c
+0B6860 W_CleanupName v c s:p:in eax:p:out
+0B68C0 Auth_IsAuthPacket i c eax:b:c
+0B68E0 Auth_CheckTicket i c ecx:p:adr edx:s:ticket s:o:userid
+0B69F0 Auth_FindClient i c s:i:create s:p:adr
+0B6B90 Auth_HandleClientPacket v c s:b:c
+0B6D00 Auth_HandlePacket v c eax:b:c
+0B6ED0 Auth_ClearState v c ebx:p:auth
+0B6F20 Auth_ServerFrame v c
+0B70D0 Auth_ClientFrame v c
+0B7220 Auth_Begin v c esi:p:adr
+03DE60 COM_HexConvert v c ebx:s:input edi:i:length eax:p:output
+03DAF0 Q_memcmp i c edx:p:a s:p:b ecx:i:count
+029310 CL_SendConnectPacket v c
+028F20 CL_Disconnect v c
+05C9D0 Host_ShutdownServer v c s:i:crash
