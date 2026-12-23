@@ -148,7 +148,7 @@ void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCo
 void R_AddTEntity(byte *ent);             /* 093520 (esi = ent): into the sorted transparent entity list */
 void R_MuzzleFlash(float *pos, int type);
 /* R_ParticleLine, R_ParticleBox */
-short R_LookupColor(int r, int g, int b); /* 089E20: the palette index nearest r, g, b */
+short R_LookupColor(int r, int g, int b); /* 089E20 (the palette index nearest r, g, b) */
 void PM_ParticleLine(float *start, float *end, int pcolor, float life, float vert); /* 074A70 (esi = start, eax = end) */
 void PM_DrawBBox(float *mins, float *maxs, float *origin, int pcolor, float life); /* 074B30 (edx = mins, ecx = maxs, eax = origin) */
 void R_ParticleLine(float *start, float *end, int r, int g, int b, float life);
