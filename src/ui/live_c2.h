@@ -5,9 +5,11 @@
 #include "net_session_c2.h"
 typedef struct { int signedIn; int m_x4; int guest; int m_xC[7]; } LiveUser;           /* only the fields the menus read */
 typedef struct { const wchar16 *lpStringParam; } FeedbackParams;
-typedef struct { char m_x0[88]; } LiveFriend;
+typedef struct { XUID_ user; char name[16]; int state; char m_x20[56]; } LiveFriend;     /* XONLINE_FRIEND; state: FRIENDSTATE_ bits */
+_Static_assert(sizeof(LiveFriend) == 88, "LiveFriend");
 enum { XONLINE_E_FRIENDS_LIST_FULL = 0x80152002 };
-enum { FRIENDSTATE_SENTREQUEST = 0x40000000 };
+#define FRIENDSTATE_SENTREQUEST 0x40000000u
+#define FRIENDSTATE_RECEIVEDREQUEST 0x80000000u
 typedef enum {
     FEEDBACK_NEG_NICKNAME, FEEDBACK_NEG_GAMEPLAY, FEEDBACK_NEG_SCREAMING, FEEDBACK_NEG_HARASSMENT, FEEDBACK_NEG_LEWDNESS,
     FEEDBACK_POS_ATTITUDE, FEEDBACK_POS_SESSION, FEEDBACK_NEG_STAFF
@@ -40,4 +42,15 @@ int XFriends_Find(void *friends, XUID_ player, LiveFriend *result);
 int XFriends_Remove(void *friends, const LiveFriend *entry);
 int wsprintfA(char *, const char *, ...);
 int MultiByteToWideChar(int codePage, int flags, const char *text, int length, wchar16 *wide, int size);
+static inline void LiveOptions_ShowFriendRequest(UIDialog *dialog, int sent)
+{
+    if (sent) {
+        dialog->table->rows.begin[1].flags |= UIROW_DISABLED;
+        dialog->table->rows.begin[2].flags &= ~UIROW_DISABLED;
+    } else {
+        dialog->table->rows.begin[1].flags &= ~UIROW_DISABLED;
+        dialog->table->rows.begin[2].flags |= UIROW_DISABLED;
+    }
+}
+static inline UIDialog *LiveOptions_FindDialog(void) { return UI_FindDialog(LiveUI_Name(g_bSessionHost ? LIVEUI_HOST_OPTIONS : LIVEUI_PLAYER_OPTIONS)); }
 #endif

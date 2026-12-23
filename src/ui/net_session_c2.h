@@ -437,7 +437,7 @@ void Live_UpdateSlots(int privateFilled, int publicFilled, int publicOpen, int p
 void Live_LeaveForNextMap(void);
 void Xbox_StatsFlush(int wait);
 void RecentPlayers_Add(void *self, const NetPlayerInfo *player);
-void LivePlayersList_Update(const char *list);
+void LivePlayersList_Update(void *list);
 GLOBAL(byte, g_RecentPlayers[]);                 /* 561B88 */
 GLOBAL(char, g_LivePlayerName[16]);              /* 561AA8 */
 GLOBAL(byte, g_XObj5590A8[]);                    /* 5590A8 */

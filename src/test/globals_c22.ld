@@ -388,3 +388,6 @@ PROVIDE(g_PlayerStats = 0x527058);
 PROVIDE(g_flRoundEndFadeTime = 0x5BD9D8);
 PROVIDE(g_RoundEndFadeTimer = 0x5C9640);
 PROVIDE(g_RoundEndFadeTimerGuard = 0x5C9660);
+PROVIDE(g_PlayerColumns = 0x37B0CC);
+PROVIDE(g_LivePlayerText = 0x385594);
+PROVIDE(g_LivePlayerBack = 0x552EA8);

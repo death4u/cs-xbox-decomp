@@ -84,7 +84,7 @@ void JoystickConfig_Load(int stickLayout, byte buttonLayout);
 int XOnlineTaskClose_2(void *task);              /* a second copy of XOnlineTaskClose in the library section of the statistics */
 const char *Live_FindSignedInUser(void *online);
 /* the network session and Xbox Live, 0E8000-0FFFFF */
-void LiveAware_GetStatusText(WString *title, WString *message);
+void Live_GetStatusText(WString *title, WString *message);
 void NetGame_ChangeMap(void *session, int isNewMap, const char *map);
 void GameSession_SendPlayerName(void *session, const char *name);
 void GameSession_SetVoiceMask(void *session, int mask);
@@ -95,6 +95,6 @@ void LiveBrowse_Search(int maxPlayers, int minPlayers, int choice2, int choice3,
 void LiveOptiMatch_LoadOptions(void);
 void Leaderboard_LoadOptions(void);
 void Leaderboard_Request(int pageUp, int pageDown, int first, int findMe);
-void Leaderboard_ShowDetails(UIDialog *screen);
+void Leaderboard_ShowDetails(void);
 void Leaderboard_Think(void);
 #endif

@@ -7,8 +7,8 @@ enum { LOGON_E_KICKED = 0x80151005, LOGON_E_NO_USER = 0x80151080, LOGON_E_STATUS
 void UI_CloseAll(void);
 void LiveMatch_ResetAll(void);                       /* 0F7570 */
 void LiveMatch_RegisterCommands(void);               /* 0F7640 */
-void Live_UpdateFriends(void *list, int x);          /* 0FE880 */
-void RecentPlayers_Open(void *self, const char *gamertag, int x);   /* 0FE380 */
+void Live_UpdateFriends(void *list, byte force);
+void RecentPlayers_Open(void *self, const char *gamertag, int empty);
 LaunchData *GetLaunchData(void);
 void DirtyDisc_ShowScreen(void);                     /* does not return */
 void Cmd_AddCommand(const char *name, void (*function)(void));

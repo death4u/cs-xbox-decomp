@@ -1226,7 +1226,7 @@
 0F7570 LiveMatch_ResetAll v c
 0F7640 LiveMatch_RegisterCommands v c
 0F6CC0 Live_JoinFriend v c eax:p:friend s:i:slotType
-0FE880 Live_UpdateFriends v r s:p:list s:i:x
+0FE880 Live_UpdateFriends v r s:p:self s:b:force
 0FE380 RecentPlayers_Open v r esi:p:self ecx:s:gamertag s:i:x
 0BF010 GetLaunchData p c
 201F56 lstrcmpiA i r s:s:a s:s:b
@@ -1291,7 +1291,7 @@
 0E08F0 LiveSession_Reset v c eax:p:self
 0E0DD0 LiveSession_SetQosData v r eax:p:self s:h:size s:p:data
 0E0D30 LiveSession_Listen v r ecx:p:self eax:i:enable s:i:bitsPerSecond
-0E0F60 LiveOldIdList_Remove v r s:p:oldIds ebx:p:id
+0E0F60 LiveOldIdList_Remove v r ebx:p:id s:p:self
 0E0FC0 LiveSearch_Reset v c esi:p:self
 0E1020 LiveSearch_Start i r esi:p:self s:i:value0 s:i:value0h s:i:value1 s:i:value1h s:i:value2 s:i:value2h s:i:value3 s:i:value3h s:i:value4 s:i:value4h s:i:value5 s:i:value5h s:i:value6 s:i:value6h s:i:value7 s:i:value7h
 0E11E0 LiveSearch_Measure i c esi:p:self
@@ -1398,3 +1398,19 @@
 1141E0 XUI_InGameDoNothing v c
 0E8610 XboxUI_InitGame v c
 0F2A40 LiveBrowser_Construct p r s:p:self
+0FE0A0 RecentQueue_PushFront b c eax:p:self edx:i:index
+0FE100 RecentQueue_PopFront h c edx:p:self
+0FE150 RecentQueue_PopBack h c edx:p:self
+0FE1B0 RecentQueue_Remove b c eax:i:index edx:p:self
+0FE250 RecentPlayers_Construct p c esi:p:self
+0FE2D0 RecentPlayers_Destruct v c esi:p:self
+0FE300 RecentPlayers_Reset v c edx:p:self
+0FE680 LivePlayersList_Destruct v c eax:p:self
+0FE6C0 LivePlayersList_Construct p r s:p:self
+0FE860 LivePlayers_Column i c eax:i:column
+0FFAD0 LivePlayersList_PickSelected b c ebx:p:self
+0FFD10 PlayersList_Startup v c
+0FFE20 PlayersList_Shutdown v c
+0FFE50 PlayersList_Select v c
+0FFFD0 PlayerOptions_Show v c
+20D9C1 XHVEngine_IsTalking i r s:p:engine s:i:id0 s:i:id1 s:i:id2
