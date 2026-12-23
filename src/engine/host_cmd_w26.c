@@ -205,3 +205,106 @@ void Host_Unpause_f(void)
     *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = 24;
     *(byte *)SZ_GetSpace(&sv_reliable_datagram, 1) = (byte)sv_paused;
 }
+
+/* 0641C0: FindViewthing (the "viewthing" entity of the map) */
+w26_edict_t *FindViewthing(void)
+{
+    int i;
+    for (i = 0; i < sv_num_edicts; i++) {
+        w26_edict_t *e = &sv_edicts[i];
+        if (!Q_strcmp_w26(pr_strings + e->v.classname, "viewthing"))
+            return e;
+    }
+    Con_Printf("No viewthing on map\n");
+    return 0;
+}
+
+/* 064230: Host_Viewmodel_f */
+void Host_Viewmodel_f(void)
+{
+    w26_edict_t *e = FindViewthing();
+    w26_model_t *m;
+    if (!e)
+        return;
+    m = Mod_LoadModel(Mod_FindName(Cmd_Argv(1), 0), 0, 0);   /* Mod_ForName */
+    if (!m) {
+        Con_Printf("Can't load %s\n", Cmd_Argv(1));
+        return;
+    }
+    e->v.frame = 0;
+    cl_model_precache[e->v.modelindex] = m;
+}
+
+/* 064300: Host_Viewframe_f */
+void Host_Viewframe_f(void)
+{
+    w26_edict_t *e = FindViewthing();
+    w26_model_t *m;
+    int f;
+    if (!e)
+        return;
+    m = CL_GetModelByIndex(e->v.modelindex);
+    f = Q_atoi(Cmd_Argv(1));
+    if (f >= m->numframes)
+        f = m->numframes - 1;
+    e->v.frame = (float)f;
+}
+
+/* 064380: PrintFrameName (edi = m, ebx = frame) */
+void PrintFrameName(w26_model_t *m, int frame)
+{
+    byte *hdr;
+    if (!m)
+        return;
+    hdr = Cache_Check(&m->cache_data);   /* Mod_Extradata */
+    if (!hdr) {
+        Mod_LoadModel(m, 1, 0);
+        if (!m->cache_data)
+            Sys_Error("Mod_Extradata: caching failed");
+        hdr = m->cache_data;
+    }
+    if (hdr)
+        Con_Printf("frame %i: %s\n", frame, (char *)(hdr + 0xFC + frame * 40));   /* aliashdr frames[frame].name */
+}
+
+/* 0643E0: Host_Viewnext_f */
+void Host_Viewnext_f(void)
+{
+    w26_edict_t *e = FindViewthing();
+    w26_model_t *m;
+    xreal f;
+    if (!e)
+        return;
+    m = CL_GetModelByIndex(e->v.modelindex);
+    f = e->v.frame + 1.0f;
+    e->v.frame = (float)f;
+    if (!(f < (xreal)m->numframes))
+        e->v.frame = (float)(m->numframes - 1);
+    PrintFrameName(m, Q_ftol(e->v.frame));
+}
+
+/* 064450: Host_Viewprev_f */
+void Host_Viewprev_f(void)
+{
+    w26_edict_t *e = FindViewthing();
+    w26_model_t *m;
+    xreal f;
+    if (!e)
+        return;
+    m = CL_GetModelByIndex(e->v.modelindex);
+    f = e->v.frame - 1.0f;
+    e->v.frame = (float)f;
+    if (f < 0)
+        e->v.frame = 0;
+    PrintFrameName(m, Q_ftol(e->v.frame));
+}
+
+/* 0644B0: Host_Interp_f */
+void Host_Interp_f(void)
+{
+    r_dointerp = !r_dointerp;
+    if (r_dointerp)
+        Con_Printf("Frame Interpolation ON\n");
+    else
+        Con_Printf("Frame Interpolation OFF\n");
+}

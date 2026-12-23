@@ -7,6 +7,14 @@
 #define MSG_WriteString w26o_MSG_WriteString
 #undef SV_TestEntityPosition
 #define SV_TestEntityPosition w26o_SV_TestEntityPosition
+#undef Mod_FindName
+#define Mod_FindName w26o_Mod_FindName
+#undef Mod_LoadModel
+#define Mod_LoadModel w26o_Mod_LoadModel
+#undef CL_GetModelByIndex
+#define CL_GetModelByIndex w26o_CL_GetModelByIndex
+#undef Q_atoi
+#define Q_atoi w26o_Q_atoi
 #undef Cmd_AddCommand
 #define Cmd_AddCommand w26o_Cmd_AddCommand
 #undef Cvar_RegisterVariable
@@ -19,4 +27,10 @@
 #define Host_ShutdownServer w26o_Host_ShutdownServer
 #undef CL_Disconnect
 #define CL_Disconnect w26o_CL_Disconnect
+#undef Cache_Check
+#define Cache_Check w26o_Cache_Check
+#undef Sys_Error
+#define Sys_Error w26o_Sys_Error
+#undef Con_Printf
+#define Con_Printf w26o_Con_Printf
 #endif

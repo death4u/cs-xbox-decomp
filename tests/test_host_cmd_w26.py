@@ -4,6 +4,7 @@ from difftest import SCRATCH
 from w3lib import wr, logout, fake, f2i, cstr, sym
 from w8util import W8Stubs
 from w14util import Strs
+from w26util import printf_stub, PBUF_OUT
 OUT = SCRATCH + 0x20000
 CASES = []
 def _initcmds(r, u):
@@ -83,3 +84,37 @@ def _pause(r, u):
 PAUSE = CLOUT + [(0x5EF7C4, 4, 'bytes'), (0x63B000, 4, 'bytes'), (0x62C3E4, 0x14, 'bytes'), (RD, 0x100, 'bytes'), logout(8)]
 for a, n in ((0x063B20, 'Host_Kill_f'), (0x063B80, 'Host_TogglePause_f'), (0x063C30, 'Host_Pause_f'), (0x063CA0, 'Host_Unpause_f')):
     CASES.append(dict(orig=a, new=n, args=_pause, out=PAUSE, n=80))
+# ---- the viewthing commands
+EDS = SCRATCH + 0x50000
+MODEL = SCRATCH + 0x58000
+HDR = SCRATCH + 0x59000
+def _view(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    n = r.choice([0, 1, 3, 5]); base = s.add('worldspawn\0viewthing\0viewthingx\0view')
+    wr(u, 0x3791EC, 'I', base)
+    u.mem_write(EDS, b'\0' * 0x318 * 6)
+    for i in range(6):
+        wr(u, EDS + 0x318 * i + 0x80, 'i', r.choice([0, 0, 11, 21, 32]) if i else 0)
+        wr(u, EDS + 0x318 * i + 0x134, 'i', r.randrange(0, 4))
+        wr(u, EDS + 0x318 * i + 0x1B0, 'f', r.choice([0.0, 1.0, 2.5, -0.5, 7.0, 3.0, r.uniform(-3, 9)]))
+    wr(u, 0x62B418, 'i', n); wr(u, 0x62B420, 'I', EDS)
+    u.mem_write(MODEL, b'\0' * 0x200); wr(u, MODEL + 0x48, 'i', r.choice([1, 4, 8])); wr(u, MODEL + 0x184, 'I', r.choice([0, HDR]))
+    u.mem_write(HDR, bytes(r.randrange(32, 127) if (k % 40) < 30 else 0 for k in range(0x200)))
+    for i in range(4): wr(u, 0x772228 + 4 * i, 'I', 0x5555)
+    argv = OUT + 0x100; words = ['viewmodel', r.choice(['models/x.mdl', '3', '0', '-2', '100'])][:r.choice([1, 2, 2])]
+    for i, w in enumerate(words): wr(u, argv + 4 * i, 'I', s.add(w))
+    u.mem_write(0x4251A8, struct.pack('<%dI' % len(words), *[struct.unpack('<I', u.mem_read(argv + 4 * i, 4))[0] for i in range(len(words))]))
+    wr(u, 0x4253E8, 'i', len(words))
+    hit = r.choice([0, MODEL, MODEL])
+    printf_stub(st, u, 0x040790); st.add(0x0AC090, ['s0$'])
+    st.add(0x048E40, ['eax$', 's0'], eax=hit).add(0x048F30, ['eax', 's0', 's1'], fn=lambda uc, rg, esp: rg['eax'])
+    st.add(0x02C200, ['edi'], eax=MODEL).add(0x0C9080, ['s0'], fn=lambda uc, rg, esp: struct.unpack('<I', uc.mem_read(MODEL + 0x184, 4))[0] if r.random() < 0.5 else 0)
+    wr(u, 0x378AC4, 'i', r.choice([0, 1, 5]))
+    return []
+VIEW = [(EDS, 0x318 * 6, 'bytes'), (0x772228, 16, 'bytes'), (0x378AC4, 4, 'bytes'), logout(8), PBUF_OUT]
+CASES.append(dict(orig=0x0641C0, new='FindViewthing', args=_view, ret='eax', out=VIEW, n=60))
+for a, n in ((0x064230, 'Host_Viewmodel_f'), (0x064300, 'Host_Viewframe_f'), (0x0643E0, 'Host_Viewnext_f'), (0x064450, 'Host_Viewprev_f'), (0x0644B0, 'Host_Interp_f')):
+    CASES.append(dict(orig=a, new=n, args=_view, out=VIEW, n=150))
+def _pfn(r, u):
+    _view(r, u); return [r.choice([0, MODEL, MODEL]), r.randrange(0, 5)]
+CASES.append(dict(orig=0x064380, new='PrintFrameName', args=_pfn, orig_regs={'edi': 0, 'ebx': 1}, out=VIEW, n=60))

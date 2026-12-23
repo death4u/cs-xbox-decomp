@@ -9,6 +9,9 @@
 /* callees, declared again after the test redirect (which may have renamed them) */
 void Cmd_AddCommand(const char *name, void (*fn)(void));   /* 03C760 */
 void Cvar_RegisterVariable(w8_cvar_t *var);                /* 0422A0 */
+void Con_Printf(const char *fmt, ...);                     /* 040790 */
+void Con_DPrintf(const char *fmt, ...);                    /* 1141E0 */
+void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
 
 /* ---- server-side types (w6's sv_game_w6.h / w18's sv_w18.h conflict with the w8/w14/w20 headers: these are the same
  * layouts under w26_ names; they belong in one shared engine header) */
@@ -148,9 +151,32 @@ GLOBAL(w8_sizebuf_t, sv_reliable_datagram);                /* 62C3E4 */
 GLOBAL(char *, pr_strings);                                /* 3791EC */
 GLOBAL(char, cl_levelname[40]);                            /* 778A34 */
 GLOBAL(w8_cvar_t, pausable);                               /* 377E30 */
+GLOBAL(int, sv_num_edicts);                                /* 62B418 */
+GLOBAL(w26_edict_t *, sv_edicts);                          /* 62B420 */
+typedef struct w26_model_s {       /* model_t (model_w10.h) */
+    char name[64];
+    qboolean needload;
+    int type;
+    int numframes;                  /* +48 */
+    W26_PADTO(0x4C, 0x184);
+    void *cache_data;               /* +184 cache.data */
+} w26_model_t;
+_Static_assert(__builtin_offsetof(w26_model_t, cache_data) == 0x184, "w26 model");
+GLOBAL(w26_model_t *, cl_model_precache[512]);             /* 772228 cl.model_precache */
+GLOBAL(int, r_dointerp);                                   /* 378AC4 */
 GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
 GLOBAL(int, noclip_anglehack);                             /* 551D9C */
 GLOBAL(int, giStateInfo);                                  /* 551F98 */
+
+static inline int Q_strcmp_w26(const char *s1, const char *s2)   /* strcmp as the compiler inlines it: 0 when equal */
+{
+    while (*s1 == *s2) {
+        if (!*s1)
+            return 0;
+        s1++, s2++;
+    }
+    return 1;
+}
 
 /* ---- host_cmd.c: the console commands Host_InitCommands registers (Mod_Print is model.c's) */
 void Host_GetCertificate_f(void);                   /* 064B90 (getcertificate) */
@@ -220,5 +246,12 @@ char *Cmd_Argv(unsigned int arg);                          /* 03C5E0 */
 char *Cmd_Args(void);                                      /* 03C610 */
 void AngleVectors(const float *angles, float *forward, float *right, float *up);   /* 067330 */
 int SV_TestEntityPosition(w26_edict_t *ent);               /* 0B7E10 (eax = ent) */
+w26_edict_t *FindViewthing(void);                          /* 0641C0 */
+void PrintFrameName(w26_model_t *m, int frame);            /* 064380 (edi = m, ebx = frame) */
+w26_model_t *Mod_FindName(const char *name, int trackCRC); /* 048E40 (eax = name) */
+w26_model_t *Mod_LoadModel(w26_model_t *mod, int crash, int trackCRC);   /* 048F30 (eax = mod) */
+w26_model_t *CL_GetModelByIndex(int index);                /* 02C200 (edi = index) */
+void *Cache_Check(void *c);                                /* 0C9080 */
+int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
 int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
 #endif

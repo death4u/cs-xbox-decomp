@@ -15,11 +15,17 @@ T = [
     ('MSG_WriteString', 0x03E030, ['ecx', 'esi'], False),
     ('SV_TestEntityPosition', 0x0B7E10, ['eax'], False),
     ('FindPassableSpace', 0x05F200, ['esi', 'edi', 's'], False),
+    ('PrintFrameName', 0x064380, ['edi', 'ebx'], False),
+    ('Mod_FindName', 0x048E40, ['eax', 's'], False),
+    ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
+    ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
+    ('Q_atoi', 0x03DC80, ['edx'], False),
 ]
 # plain cdecl originals
 C = [
     ('Cmd_AddCommand', 0x03C760), ('Cvar_RegisterVariable', 0x0422A0), ('SZ_GetSpace', 0x03ECE0), ('AngleVectors', 0x067330),
     ('Host_ShutdownServer', 0x05C9D0), ('CL_Disconnect', 0x028F20), ('SV_ClientPrintf', 0x05C3E0),
+    ('Cache_Check', 0x0C9080), ('Sys_Error', 0x0AC090), ('Con_Printf', 0x040790), ('FindViewthing', 0x0641C0),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),

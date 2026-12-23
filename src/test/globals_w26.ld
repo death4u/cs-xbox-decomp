@@ -3,3 +3,4 @@ host_map = 0x378028;
 voice_recordtofile = 0x377E50;
 voice_inputfromfile = 0x377E64;
 noclip_anglehack = 0x551D9C;
+r_dointerp = 0x378AC4;
