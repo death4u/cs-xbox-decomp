@@ -68,3 +68,79 @@ CASES = [
     dict(orig=0x0131C0, new='DequePtr_Growmap', args=_grow, orig_regs={'ebx': 0}, out=OUT, n=400),
     dict(orig=0x0134F0, new='Vec16_Ufill', args=_ufill, orig_regs={'eax': 0, 'ecx': 1, 'edx': 2}, out=OUT, n=100),
 ]
+NODES = S + 0x34000; TREE = S + 0x31400; IT = S + 0x31600
+def rtree(r, u, c, nsz=0x30, nil=0x2D, strkey=True, k=None):
+    """a random binary tree (heads nil); returns (head, [nodes in order])"""
+    k = r.choice([0, 1, 2, 3, 6, r.randrange(25)]) if k is None else k
+    head = NODES; nodes = [NODES + nsz * (i + 1) for i in range(k)]
+    for a in [head] + nodes:
+        u.mem_write(a, rnd(r, nsz)); u.mem_write(a + nil, bytes([0]))
+    u.mem_write(head + nil, b'\1')
+    def build(lst, parent):
+        if not lst: return head
+        i = r.randrange(len(lst)); n = lst[i]
+        wr(u, n + 4, 'I', parent)
+        wr(u, n, 'I', build(lst[:i], n)); wr(u, n + 8, 'I', build(lst[i + 1:], n))
+        if strkey: mstr(c, n + 0xC)
+        return n
+    root = build(nodes, head)
+    wr(u, head, 'III', nodes[0] if nodes else head, root, nodes[-1] if nodes else head)
+    wr(u, TREE, 'III', r.randrange(1 << 32), head, k)
+    return head, nodes
+TOUT = [(NODES, 0x30 * 30, 'bytes'), (TREE, 0x10, 'bytes'), (IT, 4, 'bytes'), (LONG, 0x2000, 'bytes'), (OBJ, 0x80, 'bytes')] + HEAPOUT
+def _cstr2(r, u):
+    c = setup(r, u); b = rstr(r, 50).replace(b'\0', b'q'); u.mem_write(VAL, b + b'\0'); return [OBJ, VAL]
+def _sp4(r, u):
+    c = setup(r, u); mstr(c, A); mstr(c, B); return [OBJ, A, r.choice([A, B])] + [r.randrange(1 << 32) for _ in range(4)]
+def _ccopy2(r, u):
+    c = setup(r, u); mstr(c, A); mstr(c, A + 0x1C); return [OBJ, A]
+def _pairc(r, u):
+    c = setup(r, u); mstr(c, A); return [OBJ, A, VAL]
+def _erasei(r, u):
+    c = setup(r, u); head, ns = rtree(r, u, c, 0x18, 0x15, False)
+    return [TREE, r.choice(ns + [head])]
+def _erases(r, u):
+    c = setup(r, u); head, ns = rtree(r, u, c)
+    return [TREE, r.choice(ns + [head])]
+def _appsub(r, u):
+    c = setup(r, u); a = mstr(c, OBJ); src = OBJ if r.random() < 0.2 else A
+    s = mstr(c, A) if src == A else a
+    return [OBJ, src, r.randrange(len(s) + 1), r.choice([0, 1, 0xFFFFFFFF, r.randrange(len(s) + 2)])]
+def _rrot(r, u):
+    c = setup(r, u)
+    while True:
+        head, ns = rtree(r, u, c, k=r.randrange(2, 25))
+        ns = [n for n in ns if struct.unpack('<I', u.mem_read(n, 4))[0] != head]
+        if ns: return [r.choice(ns), TREE]
+def _buynode(r, u):
+    c = setup(r, u); mstr(c, A); wr(u, A + 0x1C, 'I', r.randrange(1 << 32))
+    return [r.randrange(1 << 32), r.randrange(1 << 32), r.randrange(1 << 32), A, r.choice([0, 1])]
+def _buyhead(r, u): setup(r, u); return []
+def _dec(r, u):
+    c = setup(r, u); head, ns = rtree(r, u, c, k=r.randrange(1, 25)); wr(u, IT, 'I', r.choice(ns + [head])); return [IT]
+def _concat(r, u):
+    c = setup(r, u); mstr(c, A); mstr(c, B); return [OBJ, A, r.choice([A, B])]
+def _pcopy(r, u):
+    c = setup(r, u); mstr(c, A); wr(u, A + 0x1C, 'I', r.randrange(1 << 32)); return [OBJ, A]
+def _vcopy(r, u):
+    setup(r, u); u.mem_write(BLK, rnd(r, 0x100)); i = r.randrange(20); j = r.randrange(i, 21)
+    return [BLK + 4 * i, BLK + 4 * j, BLK + 4 * r.randrange(0, 40)]
+def _dval(r, u): c = setup(r, u); mstr(c, OBJ + 0xC); return [OBJ]
+CASES += [
+    dict(orig=0x0134B0, new='MStr_ConstructCStr', args=_cstr2, orig_regs={'ecx': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x013530, new='StrPair4_Construct', args=_sp4, ret='eax', out=TOUT, n=100),
+    dict(orig=0x0135C0, new='MStr_ConstructCopyEsi', args=_ccopy2, orig_regs={'esi': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x0135F0, new='MStr_ConstructSecond', args=_ccopy2, orig_regs={'esi': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x014850, new='MapSI_PairConstruct', args=_pairc, orig_regs={'esi': 0}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x014880, new='TreeI_EraseSub', args=_erasei, orig_regs={'ecx': 0}, out=TOUT, n=100),
+    dict(orig=0x0148C0, new='MapSI_EraseSub', args=_erases, orig_regs={'ecx': 0}, out=TOUT, n=100),
+    dict(orig=0x014930, new='MStr_AppendSub', args=_appsub, orig_regs={'ebx': 0, 'ecx': 1, 'eax': 3}, ret='eax', out=TOUT, n=300),
+    dict(orig=0x014B20, new='MapSI_Rrotate', args=_rrot, orig_regs={'ecx': 0}, out=TOUT, n=150),
+    dict(orig=0x014B80, new='MapSI_BuyNode', args=_buynode, ret='eax', out=TOUT, n=100),
+    dict(orig=0x014C30, new='MapSI_BuyHead', args=_buyhead, ret='eax', out=TOUT, n=10),
+    dict(orig=0x014C70, new='MapSI_Dec', args=_dec, orig_regs={'edx': 0}, out=TOUT, n=200),
+    dict(orig=0x014CF0, new='MStr_Concat', args=_concat, orig_regs={'esi': 0}, ret='eax', out=TOUT, n=200),
+    dict(orig=0x014D90, new='MapSI_PairCopy', args=_pcopy, orig_regs={'esi': 0, 'edi': 1}, ret='eax', out=TOUT, n=100),
+    dict(orig=0x014DC0, new='VecPtr_Copy', args=_vcopy, orig_regs={'ecx': 0, 'eax': 1}, ret='eax', out=OUT, n=100),
+    dict(orig=0x014DF0, new='MapSI_DestroyVal', args=_dval, orig_regs={'esi': 0}, out=TOUT, n=50),
+]

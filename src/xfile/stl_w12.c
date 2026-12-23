@@ -137,7 +137,7 @@ void DequePtr_Growmap(msvc_ptrdeque *d, unsigned count)
 {
     unsigned inc, boff;
     void ***nmap, ***p;
-    if (0x0FFFFFFFu - d->mapsize < count) Sys_Error("deque<T> too long");
+    if (0x0FFFFFFFu - d->mapsize < count) DequePtr_Xlen();
     inc = d->mapsize / 2;
     if (inc < 8) inc = 8;
     if (count < inc && d->mapsize <= 0x0FFFFFFFu - inc) count = inc;
@@ -176,4 +176,211 @@ void Vec16_Ufill(void *dest, unsigned n, const void *val)
             d[2] = v[2];
             d[3] = v[3];
         }
+}
+
+/* 0133D0: DequePtr_Xlen (untested: throws length_error) - deque<T>::_Xlen() */
+void DequePtr_Xlen(void)
+{
+    Sys_Error("deque<T> too long");
+}
+
+/* 0134B0: MStr_ConstructCStr (ecx = s) - basic_string(const char *) */
+msvc_string *MStr_ConstructCStr(msvc_string *s, const char *p)
+{
+    const char *e = p;
+    s->res = 15;
+    s->size = 0;
+    s->bx.buf[0] = 0;
+    while (*e++) ;
+    MStr_AssignPtr(s, p, e - (p + 1));
+    return s;
+}
+
+/* 013530: StrPair4_Construct (stdcall) - two strings copied, four ints */
+strpair4 *StrPair4_Construct(strpair4 *o, const msvc_string *a, const msvc_string *b, int i0, int i1, int i2, int i3)
+{
+    MSTR_INIT(&o->a);
+    MStr_AssignSub(&o->a, a, 0, MSTR_NPOS);
+    MSTR_INIT(&o->b);
+    MStr_AssignSub(&o->b, b, 0, MSTR_NPOS);
+    o->i[0] = i0;
+    o->i[3] = i3;
+    o->i[1] = i1;
+    o->i[2] = i2;
+    return o;
+}
+
+/* 0135C0: MStr_ConstructCopyEsi (esi = s) - basic_string(const basic_string &src) */
+msvc_string *MStr_ConstructCopyEsi(msvc_string *s, const msvc_string *src)
+{
+    s->size = 0;
+    s->res = 15;
+    s->bx.buf[0] = 0;
+    MStr_AssignSub(s, src, 0, MSTR_NPOS);
+    return s;
+}
+
+/* 0135F0: MStr_ConstructSecond (esi = s) - a copy of the second string of a pair<string, string> */
+msvc_string *MStr_ConstructSecond(msvc_string *s, const msvc_string *pair)
+{
+    s->size = 0;
+    s->res = 15;
+    s->bx.buf[0] = 0;
+    MStr_AssignSub(s, &pair[1], 0, MSTR_NPOS);
+    return s;
+}
+
+/* 014850: MapSI_PairConstruct (esi = p) - pair<const string, int>(key, val) */
+mapsi_pair *MapSI_PairConstruct(mapsi_pair *p, const msvc_string *key, const int *val)
+{
+    p->key.size = 0;
+    p->key.res = 15;
+    p->key.bx.buf[0] = 0;
+    MStr_AssignSub(&p->key, key, 0, MSTR_NPOS);
+    p->val = *val;
+    return p;
+}
+
+/* 014880: TreeI_EraseSub (ecx = tree) - _Tree::_Erase(n): frees a subtree of 0x18-byte nodes */
+void TreeI_EraseSub(void *tree, treei_node *n)
+{
+    while (!n->isnil) {
+        treei_node *l;
+        TreeI_EraseSub(tree, n->right);
+        l = n->left;
+        if (n) free(n);
+        n = l;
+    }
+}
+
+/* 0148C0: MapSI_EraseSub (ecx = m) - _Tree::_Erase(n) of map<string, int> */
+void MapSI_EraseSub(mapsi_map *m, mapsi_node *n)
+{
+    while (!n->isnil) {
+        mapsi_node *l;
+        MapSI_EraseSub(m, n->right);
+        l = n->left;
+        MapSI_DestroyVal(n);
+        if (n) free(n);
+        n = l;
+    }
+}
+
+/* 014930: MStr_AppendSub (ebx = s, ecx = src, eax = n) - basic_string::append(const basic_string &src, pos, n) */
+msvc_string *MStr_AppendSub(msvc_string *s, const msvc_string *src, unsigned pos, unsigned n)
+{
+    unsigned num;
+    if (src->size < pos) Sys_Error("invalid string position");
+    if (src->size - pos < n) n = src->size - pos;
+    if (MSTR_NPOS - s->size <= n) Sys_Error("string too long");
+    if (n) {
+        num = s->size + n;
+        if (MStr_Grow(s, num, 0)) {
+            memmove(MSTR(s) + s->size, MSTR(src) + pos, n);
+            s->size = num;
+            MSTR(s)[num] = 0;
+        }
+    }
+    return s;
+}
+
+/* 014B20: MapSI_Rrotate (ecx = where) - _Tree::_Rrotate */
+void MapSI_Rrotate(mapsi_node *where, mapsi_map *m)
+{
+    mapsi_node *y = where->left;
+    where->left = y->right;
+    if (!y->right->isnil) y->right->parent = where;
+    y->parent = where->parent;
+    if (where == m->head->parent) m->head->parent = y;
+    else if (where == where->parent->right) where->parent->right = y;
+    else where->parent->left = y;
+    y->right = where;
+    where->parent = y;
+}
+
+/* 014B80: MapSI_BuyNode (stdcall) - _Tree::_Buynode(left, parent, right, val, color) */
+mapsi_node *MapSI_BuyNode(mapsi_node *l, mapsi_node *p, mapsi_node *r, const mapsi_pair *val, char color)
+{
+    mapsi_node *n = malloc(sizeof(mapsi_node));
+    if (n) {
+        n->left = l;
+        n->parent = p;
+        n->right = r;
+        MSTR_INIT(&n->key);
+        MStr_AssignSub(&n->key, &val->key, 0, MSTR_NPOS);
+        n->val = val->val;
+        n->color = color;
+        n->isnil = 0;
+    }
+    return n;
+}
+
+/* 014C30: MapSI_BuyHead - _Tree::_Buynode(): the head node (black, not nil) */
+mapsi_node *MapSI_BuyHead(void)
+{
+    mapsi_node *n = malloc(sizeof(mapsi_node));
+    if (n) n->left = 0;
+    if (&n->parent) n->parent = 0;
+    if (&n->right) n->right = 0;
+    n->color = 1;
+    n->isnil = 0;
+    return n;
+}
+
+/* 014C70: MapSI_Dec (edx = it) - _Tree::iterator::_Dec() */
+void MapSI_Dec(mapsi_node **it)
+{
+    mapsi_node *n = *it, *p;
+    if (n->isnil) {
+        *it = n->right;
+        return;
+    }
+    if (!n->left->isnil) {
+        n = n->left;
+        while (!n->right->isnil) n = n->right;
+        *it = n;
+        return;
+    }
+    p = n->parent;
+    while (!p->isnil && *it == p->left) {
+        *it = p;
+        p = p->parent;
+    }
+    if (!p->isnil) *it = p;
+}
+
+/* 014CF0: MStr_Concat (esi = out) - operator+(const string &a, const string &b) */
+msvc_string *MStr_Concat(msvc_string *out, const msvc_string *a, const msvc_string *b)
+{
+    msvc_string tmp;
+    MSTR_INIT(&tmp);
+    MStr_AssignSub(&tmp, a, 0, MSTR_NPOS);
+    MStr_AppendSub(&tmp, b, 0, MSTR_NPOS);
+    MSTR_INIT(out);
+    MStr_AssignSub(out, &tmp, 0, MSTR_NPOS);
+    if (tmp.res >= 16 && tmp.bx.ptr) free(tmp.bx.ptr);
+    return out;
+}
+
+/* 014D90: MapSI_PairCopy (esi = dst, edi = src) - pair<const string, int> copy constructor */
+mapsi_pair *MapSI_PairCopy(mapsi_pair *dst, const mapsi_pair *src)
+{
+    MSTR_INIT(&dst->key);
+    MStr_AssignSub(&dst->key, &src->key, 0, MSTR_NPOS);
+    dst->val = src->val;
+    return dst;
+}
+
+/* 014DC0: VecPtr_Copy (ecx = first, eax = last) - std::copy of pointers; returns the end of dest */
+void **VecPtr_Copy(void **first, void **last, void **dest)
+{
+    unsigned n = last - first;
+    memmove(dest, first, n * sizeof(void *));
+    return dest + n;
+}
+
+/* 014DF0: MapSI_DestroyVal (esi = n) - destroys the node's key string */
+void MapSI_DestroyVal(mapsi_node *n)
+{
+    MStr_Destroy(&n->key);
 }
