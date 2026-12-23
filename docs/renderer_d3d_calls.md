@@ -349,3 +349,8 @@ Agent w49: the rest of the Xbox GL layer (src/engine/xgl_w49.c, xgl_w49.h): text
 | glIsEnabled / glIsList / glIsTexture | 06EC10 (w49) | none: GL_FALSE |
 | glBitmap, glCopyTexImage1D, glReadPixels, glTexSubImage1D | 06EBD0 (w49) | none (no-op, 7 dwords). NOTE: glReadPixels is a no-op on the Xbox, so VID_WriteBuffer / SCR_ScreenShot_f write garbage there |
 | glMap2d / glMap2f, glMapGrid2d | 06EC20 / 06EC30 (w49) | none |
+
+Net graph (w49, src/engine/netgraph_w49.c): no qgl.  Every rectangle is NetGraph_DrawRect 06D770 -> Draw_FilledQuad 06F550
+(untextured 2D quad, D3DCOLOR alpha << 24 | r g b); text is NetGraph_DrawString 06D7E0 -> Draw_String 047060 (draw_color /
+draw_font); SCR_DrawFPS 06EB60 ("%i fps" at 42, 42) uses the same.  For the GXM layer: one untextured alpha-blended quad per
+rectangle (the hatches and data segments are 1-pixel-high rectangles: batch them).
