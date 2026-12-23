@@ -21,11 +21,16 @@ T = [
     ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
     ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
+    ('CrossProduct', 0x067830, ['ecx', 'eax', 'edx'], False),
+    ('R_DecalCreate', 0x0541E0, ['esi', 's', 's', 's', 's'], False),
+    ('R_DecalUnlink', 0x053060, ['edi'], False),
+    ('R_DecalAlloc', 0x0530F0, ['eax'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w31.ld as w31o_NAME)
 CDECL = ['R_RenderBrushPolyTexSort', 'BrushMesh_Draw', 'GL_LoadXboxTexture', 'LoadScreen_Progress', 'Sys_FloatTime',
          'BrushMesh_Precache']
-FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode', 'AllocBlock', 'BuildSurfaceDisplayList']
+FORCE = ['R_RenderBrushPolyTexSort', 'R_DrawWaterChain', 'R_SetRenderMode', 'AllocBlock', 'BuildSurfaceDisplayList', 'R_DecalCreate',
+         'R_DecalUnlink', 'R_DecalAlloc']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w31.c', 'w') as f:

@@ -59,6 +59,35 @@ GLOBAL(memlist_t, g_surfacePolyBlocks);   /* 552324: the blocks holding the surf
 #define GL_CLAMP_F 10496.0f
 #define TEX_SPECIAL 1
 
+/* ---- decals (gl_rsurf.c / r_decal.c) ---- */
+#define MAX_DECALS 300
+#define DECAL_CACHEENTRY 256
+#define FDECAL_PERMANENT 0x01
+#define FDECAL_CUSTOM 0x04
+#define FDECAL_HFLIP 0x08
+#define FDECAL_VFLIP 0x10
+typedef struct decal_s {
+    struct decal_s *pnext;          /* 00 */
+    msurface_t *psurface;           /* 04 */
+    float dx, dy;                   /* 08: the decal's position on the surface */
+    float scale;                    /* 10 */
+    short texture;                  /* 14 */
+    short flags;                    /* 16 */
+    short entityIndex;              /* 18 */
+} decal_t;                          /* 0x1C */
+typedef struct { int decalIndex; float decalVert[4][VERTEXSIZE]; } decalcache_t;   /* 0x74 */
+GLOBAL(decal_t, gDecalPool[MAX_DECALS]);    /* 43AC90 */
+GLOBAL(int, gDecalCount);                   /* 43CD78: the last slot taken */
+GLOBAL(decalcache_t, gDecalCache[DECAL_CACHEENTRY]);   /* 6CE540 */
+GLOBAL(cvar_t, r_decals);                   /* 3772F8 */
+GLOBAL(vec3_t, gDecalPos);                  /* 43CD68 */
+GLOBAL(int, gDecalSize);                    /* 43A904 */
+GLOBAL(model_t *, gDecalModel);             /* 43CD64 */
+GLOBAL(texture_t *, gDecalTexture);         /* 43CD74 */
+GLOBAL(int, gDecalFlags);                   /* 43DF10 */
+GLOBAL(int, gDecalIndex);                   /* 43A908 */
+GLOBAL(int, gDecalEntity);                  /* 43DF14 */
+
 /* ---- original functions called ---- */
 void R_BuildLightMap(msurface_t *surf, byte *dest, int stride);   /* 04FD80 (eax = dest) */
 void R_DrawSkyChain(msurface_t *s);                   /* 058970 (ecx = s) */
@@ -73,11 +102,19 @@ void free(void *p);
 void *memset(void *d, int c, unsigned n);
 int sprintf(char *s, const char *fmt, ...);
 char *strstr(const char *s, const char *find);
+void CrossProduct(const float *v1, const float *v2, float *cross);   /* 067830 (ecx = v1, eax = v2, edx = cross) */
+void R_DecalCreate(msurface_t *psurface, int textureIndex, float scale, float x, float y);   /* 0541E0 (esi = psurface) */
 
 /* ---- this module ---- */
 int AllocBlock(int w, int h, int *x, int *y);
 void BuildSurfaceDisplayList(msurface_t *fa, byte **cursor);
 void GL_BuildLightmaps(void);
+void R_DecalInit(void);
+void R_DecalUnlink(decal_t *pdecal);
+decal_t *R_DecalAlloc(decal_t *pdecal);
+void R_DecalRemoveAll(int textureIndex);
+void R_DecalRemoveNonPermanent(int textureIndex);
+void R_DecalNode(mnode_t *node, float flScale);
 void R_BlendLightmaps(void);
 void R_RenderBrushPolyTexSort(msurface_t *fa);
 void R_DrawWaterChain(msurface_t *s);

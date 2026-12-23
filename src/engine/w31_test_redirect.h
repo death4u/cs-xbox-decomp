@@ -18,6 +18,8 @@
 #define CL_GetModelByIndex w31o_CL_GetModelByIndex
 #undef X_AddBlockToListTail
 #define X_AddBlockToListTail w31o_X_AddBlockToListTail
+#undef CrossProduct
+#define CrossProduct w31o_CrossProduct
 #undef BrushMesh_Draw
 #define BrushMesh_Draw w31o_BrushMesh_Draw
 #undef GL_LoadXboxTexture
@@ -47,5 +49,17 @@
 #ifndef W31_DEFINES_BuildSurfaceDisplayList
 #undef BuildSurfaceDisplayList
 #define BuildSurfaceDisplayList w31o_BuildSurfaceDisplayList
+#endif
+#ifndef W31_DEFINES_R_DecalCreate
+#undef R_DecalCreate
+#define R_DecalCreate w31o_R_DecalCreate
+#endif
+#ifndef W31_DEFINES_R_DecalUnlink
+#undef R_DecalUnlink
+#define R_DecalUnlink w31o_R_DecalUnlink
+#endif
+#ifndef W31_DEFINES_R_DecalAlloc
+#undef R_DecalAlloc
+#define R_DecalAlloc w31o_R_DecalAlloc
 #endif
 #endif
