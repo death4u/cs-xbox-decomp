@@ -1,6 +1,8 @@
 """p4: ClientUserInfoChanged (src/dlls/client_engine_c2.c).  Names of 32 characters or more leave szName unterminated
 (MSVC _snprintf), on both sides: the stack garbage after it differs, so the cases stay below 32"""
 from c23lib import *
+def uni(e, a, b): return e.r.uniform(a, b)
+def vec(e, r=2000.0): return [e.r.uniform(-r, r) for _ in range(3)]
 NAMES = ['Player', 'Player2', 'a%b%%c', '', 'x' * 31, 'Gordon']
 def _uic(e):
     p = e.player(); ed = e.edict(p)
@@ -29,3 +31,9 @@ def _bve(e):
     e.set(prev, 'CBaseEntity', m_pLink=0)
     return [m]
 CASES += [case('CBaseMonster_BestVisibleEnemy', _bve, n=200)]
+def _swing(e):
+    o = e.ent('CPendulum', spawnflags=e.r.choice([0, 0x40, 0x80, 0xC0, 1]), angles=vec(e, 90), speed=uni(e, -300, 300), movedir=[e.r.choice([0.0, 1.0, -1.0]) for _ in range(3)], ltime=uni(e, 0, 50), avelocity=vec(e, 10))
+    e.set(o, 'CPendulum', m_accel=e.r.choice([0.0, uni(e, -50, 50), uni(e, 0, 100)]), m_time=uni(e, 0, 10), m_damp=e.r.choice([0.0, 0.0, uni(e, 0, 2)]), m_maxSpeed=uni(e, 10, 400),
+          m_dampSpeed=e.r.choice([uni(e, 0, 40), uni(e, 20, 400)]), m_center=vec(e, 90))
+    e.wu(o + 0x10, 0x1234); e.f(e.globals, uni(e, 10, 20)); return [o]
+CASES += [case('CPendulum_Swing', _swing, n=300)]
