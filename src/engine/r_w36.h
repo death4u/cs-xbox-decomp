@@ -20,7 +20,7 @@ GLOBAL(float, g_DecalClipVerts2[MAX_DECALCLIPVERT][VERTEXSIZE]);   /* 43D3C0 */
 #define BLOCKLIGHTS_SIZE (18 * 18)
 GLOBAL(int, blocklights[BLOCKLIGHTS_SIZE][4]);  /* 6E63A0: r g b sums per luxel (the 4th unused) */
 GLOBAL(unsigned, g_dlightActive);           /* 6E88C0: mask of the dynamic lights that are lit (cl_w19.h) */
-GLOBAL(int, lineargammatable[1024]);        /* 5E4340 (w20.h) */
+GLOBAL(int, lightgammatable[1024]);         /* 5E4340 (globals_w20.ld; w52: was named lineargammatable, which is 5E5340) */
 GLOBAL(cvar_t, v_lightgamma);               /* 37A1AC (lightgamma) */
 GLOBAL(float, filterColor[3]);              /* 3775E0 */
 GLOBAL(float, filterBrightness);            /* 3775EC */

@@ -42,13 +42,14 @@ GLOBAL(matrix3x4_t, rgCachedLightTransform[MAXSTUDIOBONES]);   /* 69E000 */
 GLOBAL(vec3_t, mb_pos[MAXSTUDIOBONES]);     /* 4CA958: R_StudioMergeBones' statics */
 GLOBAL(vec4_t, mb_q[MAXSTUDIOBONES]);       /* 4D9F68 */
 void *memcpy(void *d, const void *s, unsigned int n);
-/* lighting (the second chat's names: r_shadelight is the base illumination, r_ambientlight the directional part) */
-GLOBAL(float, r_shadelight);                /* 6A384C (globals_c22.ld) */
-GLOBAL(float, r_ambientlight);              /* 69DFC0 (globals_c22.ld) */
-GLOBAL(vec3_t, r_colormix);                 /* 6E7AE0 (globals_c22.ld); also the light direction of bone -1 */
+/* lighting (globals_c22.ld; w52: the second chat swapped its names to GoldSrc's meaning after w48, the w48 C follows):
+ * r_ambientlight is the base illumination, r_shadelight the directional part */
+GLOBAL(float, r_ambientlight);              /* 6A384C (globals_c22.ld) */
+GLOBAL(float, r_shadelight);                /* 69DFC0 (globals_c22.ld) */
+GLOBAL(vec3_t, r_plightvec);                /* 6E7AE0 (globals_c22.ld): the light direction (also of bone -1) */
 GLOBAL(vec3_t, r_blightvec[MAXSTUDIOBONES]);   /* 6A5B80: the light direction in each bone's space */
 GLOBAL(float, v_lambert1);                  /* 37A11C: the hemispherical lighting wrap (v_lambert) */
-GLOBAL(int, lineargammatable[1024]);        /* 5E4340 (w20.h; GoldSrc's lightgammatable here) */
+GLOBAL(int, lightgammatable[1024]);         /* 5E4340 (globals_w20.ld; w52: was named lineargammatable, which is 5E5340) */
 GLOBAL(model_t *, cl_sprite_white);         /* 748728: sprites/white.spr */
 GLOBAL(float, hullcolor[8][3]);             /* 378B70: hit box colours by group */
 GLOBAL(int, boxpnt[6][4]);                  /* 378B10: the corners of the six box faces */
@@ -77,8 +78,7 @@ model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC); /* 048F30 (eax = 
 void *Cache_Check(cache_user_t *c);                            /* 0C9080 */
 void GL_Bind(int texnum);                                      /* 046900 (ecx = texnum; gl_draw_w16.c) */
 GLOBAL(int, g_ForcedFaceFlags);             /* 69DFC4 (globals_c22.ld): 2 = no texture binds */
-GLOBAL(vec3_t, r_plightvec);                /* 69DFE0 (globals_c22.ld); R_StudioSetupLighting stores the light colour
-                                             * here and the light direction in r_colormix: the c22 names are swapped */
+GLOBAL(vec3_t, r_colormix);                 /* 69DFE0 (globals_c22.ld): the light colour */
 GLOBAL(int, r_lightcolorfixed[3]);          /* 69DFB0: colour * 49407 & 0xFF00 */
 GLOBAL(int, r_lightcolorint[3]);            /* 6A3890: colour * 255 */
 typedef struct { char name[64]; int nummodels, base, modelindex; } w48_mstudiobodyparts_t;   /* 0x4C */
@@ -106,6 +106,7 @@ void R_StudioMergeBones(model_t *psubmodel);                 /* 08D310 */
 void R_StudioDrawHulls(void);                                /* 08D600 */
 void R_StudioCalcHitboxBounds(void);                         /* 08D920 */
 void R_StudioDrawAbsBBox(void);                              /* 08DDD0 */
+void R_StudioDrawBones(void);                                /* 08E060 (w52) */
 void R_LightStrength(int bone, const float *vert, float (*light)[4]);   /* 08E7A0 (edi = bone) */
 void R_StudioSetupChrome(int *pchrome, int bone, const float *normal);  /* 08EAE0 (eax = bone, edi = normal) */
 studiohdr_full_t *R_LoadTextures(model_t *psubmodel);        /* 08ED70 (ecx = psubmodel) */
