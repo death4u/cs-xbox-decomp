@@ -30,6 +30,8 @@ T = [
     ('Info_Print', 0x0659E0, ['ecx'], False),
     ('Q_strlen', 0x03DB70, ['ecx'], False),
     ('Q_strcat', 0x03DB90, ['ecx', 'edx'], False),
+    ('PrintHostKicked', 0x11D8E0, ['esi'], False),
+    ('eng_COM_Parse', 0x03EF80, ['eax'], False),
     ('COM_Log', 0x03FCA0, ['ecx', 's', 's', 's'], False),
     ('SV_GetClientIDString', 0x0A2B90, ['ebx'], False),
     ('SV_CountPlayers', 0x095B10, ['edx'], False),

@@ -295,3 +295,20 @@ def _say(r, u):
     return []
 for a, n in ((0x063800, 'Host_SayEngine'), (0x063990, 'Host_Say_f')):
     CASES.append(dict(orig=a, new=n, args=_say, out=[PBUF_OUT, (SCRATCH + 0x5800, 0x80, 'bytes'), (0x6CDFEC, 4, 'bytes'), logout(0x10)], n=100))
+def _kick(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u); printf_stub(st, u, 0x040790); printf_stub(st, u, 0x05C3E0)
+    st.add(0x03CB30, ['ebx']).add(0x11D8E0, ['esi$'])
+    st.own(0x05C600, ['s0', 's1', 's2$'], 'SV_DropClient')
+    n = r.choice([0, 1, 3]); clients(r, u, n)
+    for i in range(n):
+        c = CL + 0x5010 * i; wr(u, c + 0x4BA4, 'i', i + 2); u.mem_write(c + 0x4D10, r.choice([b'Bob\0', b'bob\0', b'Al\0']))
+    me = SCRATCH + 0x9800; u.mem_write(me, b'\0' * 0x40); wr(u, me + 0x24, 'i', r.choice([1, 1, 3]))
+    wr(u, 0x6CDFEC, 'I', r.choice([me, CL]) if n else me)
+    wr(u, 0x748648, 'i', r.choice([0, 1, 1])); wr(u, 0x5EF7C0, 'i', r.choice([0, 1, 1, 1]))
+    w = r.choice([['kick'], ['kick', 'Bob'], ['kick', 'Al', 'go', 'away'], ['kick', '#3'], ['kick', '#', '2', 'bye'], ['kick', '#9']])
+    argv(u, s, w)
+    a = SCRATCH + 0x5800; u.mem_write(a, (' '.join(w[1:]) + '\0').encode()); wr(u, 0x5518E0, 'I', a)
+    return []
+KICK = [PBUF_OUT, (0x6CDFEC, 4, 'bytes'), logout(0x20)]
+CASES.append(dict(orig=0x063D10, new='Host_Kick_f', args=_kick, out=KICK, n=200))
+CASES.append(dict(orig=0x063F70, new='Host_BotKick_f', args=_kick, out=KICK, n=200))

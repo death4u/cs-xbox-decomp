@@ -487,3 +487,76 @@ void Host_Say_f(void)
 {
     Host_SayEngine(0);
 }
+
+/* the body of Host_Kick_f / Host_BotKick_f (the compiler made two copies; the kick message is parsed but unused) */
+static void Host_KickCommon_w32(qboolean printKicked)
+{
+    w32_client_t *save;
+    const char *p;
+    char *message;
+    int i, uid;
+    qboolean byNumber;
+    if (Cmd_Argc() <= 1) {
+        Con_Printf("usage:  kick < name > | < # userid >\n");
+        return;
+    }
+    if (cmd_source == 1) {
+        if (!sv_active) {
+            Cmd_ForwardToServerInternal(&cls_netchan_message);
+            return;
+        }
+    } else if (W32_HOST_CLIENT->netchan.remote_address.type != 1) {   /* NA_LOOPBACK */
+        SV_ClientPrintf("You can't 'kick' because you are not a server operator\n");
+        return;
+    }
+    save = W32_HOST_CLIENT;
+    p = Cmd_Argv(1);
+    if (p && *p == '#') {
+        uid = Q_atoi(Cmd_Argc() > 2 ? Cmd_Argv(2) : p + 1);
+        for (i = 0, W32_HOST_CLIENT = W32_CL(0); i < svs_maxclients; i++, W32_HOST_CLIENT++) {
+            if ((W32_HOST_CLIENT->active || W32_HOST_CLIENT->connected) && W32_HOST_CLIENT->userid == uid)
+                break;
+        }
+        byNumber = 1;
+    } else {
+        for (i = 0, W32_HOST_CLIENT = W32_CL(0); i < svs_maxclients; i++, W32_HOST_CLIENT++) {
+            if ((W32_HOST_CLIENT->active || W32_HOST_CLIENT->connected)
+                && !Q_strncasecmp(W32_HOST_CLIENT->name, Cmd_Argv(1), 99999))
+                break;
+        }
+        byNumber = 0;
+    }
+    if (i < svs_maxclients) {
+        if (W32_HOST_CLIENT->netchan.remote_address.type == 1) {
+            Con_Printf("The local player cannot be kicked!\n");
+            return;   /* host_client is not restored */
+        }
+        if (Cmd_Argc() > 2) {
+            message = eng_COM_Parse(cmd_args);
+            if (byNumber) {
+                message++;
+                while (*message == ' ')
+                    message++;
+                message += strlen(Cmd_Argv(2));
+            }
+            while (*message && *message == ' ')
+                message++;
+        }
+        if (printKicked)
+            PrintHostKicked(W32_HOST_CLIENT->name);
+        SV_DropClient(host_client, 0, "Kicked");
+    }
+    W32_HOST_CLIENT = save;
+}
+
+/* 063D10: Host_Kick_f - "kick <name> | # <userid>" */
+void Host_Kick_f(void)
+{
+    Host_KickCommon_w32(1);
+}
+
+/* 063F70: Host_BotKick_f - "botkick": kick without the game's "was kicked" message */
+void Host_BotKick_f(void)
+{
+    Host_KickCommon_w32(0);
+}

@@ -119,6 +119,10 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+void Host_Kick_f(void);                                    /* 063D10 */
+void Host_BotKick_f(void);                                 /* 063F70 */
+void PrintHostKicked(const char *playerName);              /* 11D8E0 (esi = playerName; game DLL) */
+char *eng_COM_Parse(char *data);                           /* 03EF80 (eax = data) */
 void Host_SayEngine(qboolean teamonly);                        /* 063800 */
 void Host_Say_f(void);                                     /* 063990 (jmp Host_SayEngine) */
 int Q_strlen(const char *str);                             /* 03DB70 (ecx = str) */
