@@ -16,7 +16,7 @@ T = [
     ('CL_AddVisibleEntity', 0x01C910, ['edi', 'esi'], False),
     ('AngleMatrix', 0x067540, ['ecx', 'eax'], False),
     ('R_ConcatTransforms', 0x067AC0, ['eax', 'ecx', 'edx'], False),
-    ('W_CleanupName', 0x0B6860, ['edx', 'eax'], False),
+    ('W_CleanupName', 0x0B6860, ['s', 'eax'], False),
     ('Draw_CacheReload', 0x043970, ['s', 's', 's', 's', 'ebx'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('GL_UnloadTexture', 0x048740, ['eax'], False),

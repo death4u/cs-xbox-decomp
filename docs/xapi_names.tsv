@@ -17,3 +17,7 @@ addr	name	note
 200B04	Sleep	(SleepEx)
 2019E9	GetOverlappedResult
 20197C	GetLastError
+26304B	XNetGetTitleXnAddr	(w29)
+263091	ws_getsockname	(getsockname, w29)
+2630C8	ws_select	(select, w29)
+263E18	ws_inet_addr	(inet_addr, w29)

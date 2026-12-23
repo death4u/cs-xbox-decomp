@@ -37,6 +37,10 @@
 #define Cvar_RegisterVariable w6o_Cvar_RegisterVariable
 #define Mod_Extradata w6o_Mod_Extradata
 #define Cvar_DirectSet w6o_Cvar_DirectSet
+#define Info_ValueForKey w6o_Info_ValueForKey
+#define Info_RemoveKey w6o_Info_RemoveKey
+#define Info_SetValueForStarKey w6o_Info_SetValueForStarKey
+#define Host_Error w6o_Host_Error
 #define GetDispatch w6o_GetDispatch
 #define Log_Printf w6o_Log_Printf
 #define SV_ClearFrames w6o_SV_ClearFrames

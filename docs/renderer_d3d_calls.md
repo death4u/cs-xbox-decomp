@@ -77,3 +77,31 @@ Direct D3D8 / XGRAPHICS calls (not through qgl), w25:
 For the GXM layer: the edgeAA pass (r_edgeAA_allowed[0..1] == 1 and edgeAA != 0) needs line rasterisation with smoothing, or
 can be dropped (draw the opaque scene once). Earlier note (w22): the second chat's
 src/cl_dll/d3d8_xbox_c2.h lists those the vertex-buffer model renderers use.
+
+Agent w28 (gl_rsurf.c: R_TextureAnimation, GL_Enable/DisableMultitexture, R_SetBrushPixelShader, DrawGLWaterPoly(Lightmap),
+DrawGLPoly, DrawGLPolyScroll, DrawGLSolidPoly, R_RenderBrushPoly, R_RecursiveWorldNode, R_DrawWorldNodes, R_DrawWorld):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glBegin / glEnd | 6A8C6C / 6A8990 | 06FF60 / 070ED0 | DrawGLPoly, DrawGLPolyScroll, DrawGLSolidPoly, R_RenderBrushPoly (GL_POLYGON 9); DrawGLWaterPoly(Lightmap) (GL_TRIANGLE_FAN 6); gl_wireframe outlines (GL_LINE_LOOP 2) |
+| glTexCoord2f | 6A8870 | 071890 | DrawGLPoly / DrawGLPolyScroll (s t, s + scroll offset), DrawGLWaterPoly (s t), DrawGLWaterPolyLightmap and the non-multitexture lightmap pass (ls lt) |
+| glMTexCoord2fSGIS | 6A8B30 (extension, set by 056340; Xbox 072F80) | 072F80 | R_RenderBrushPoly: stage 0 texture s t (+ conveyor scroll), stage 1 lightmap ls lt scaled by XGL_GetTexCoordScale / 128 (linear lightmap textures take texel coordinates) |
+| glVertex3fv | 6A86C4 | 071E00 | every polygon vertex (the water ones warped: x,y + 8 sin sin) |
+| glColor4f | 6A8DE0 | 070550 | DrawGLSolidPoly: rendercolor / 256 and r_blend (kRenderTransColor brushes); R_DrawWorld: 0,0,0,1 (GL_INTENSITY lightmaps) |
+| glColor3f | 6A8A84 | 070260 | wireframe white; R_DrawWorld: white |
+| glTexEnvf | 6A8608 | 071920 | R_RenderBrushPoly (both stages GL_MODULATE), R_DrawWorld (GL_INTENSITY / GL_RGBA lightmap formats) |
+| glTexSubImage2D | 6A8924 | (see qgl_w22.tsv) | R_RenderBrushPoly: re-uploads the changed rows of a lightmap page (rows t..t+h, width 128, gl_lightmap_format, GL_UNSIGNED_BYTE) before drawing with it |
+| glAlphaFunc | 6A8BA4 | 06F870 | R_RenderBrushPoly: GREATER 0.01 (transcolor / transalpha) or 0.5; R_DrawWorld: GREATER gl_alphamin |
+| glBlendFunc | 6A86D8 | 070070 | R_RenderBrushPoly (SRC_ALPHA, ONE_MINUS_SRC_ALPHA), R_DrawWorld (ZERO, ONE_MINUS_SRC_COLOR for GL_LUMINANCE lightmaps; SRC_ALPHA, ONE_MINUS_SRC_ALPHA for GL_INTENSITY) |
+| glEnable / glDisable | 6A89E8 / 6A862C | 070C20 / 070870 | GL_TEXTURE_2D (multitexture stage 1 on/off, untextured transcolor and wireframe), GL_BLEND, GL_ALPHA_TEST, GL_DEPTH_TEST (gl_wireframe 2) |
+
+Direct D3D8 / XGL calls, w28:
+
+| function | address | used by / for |
+|---|---|---|
+| D3DDevice_SetPixelShader(handle) | 304F70 (eax) | R_SetBrushPixelShader: the device's embedded shader object (D3D__pDevice+0x924: {1, 0, definition}) with the brush program 3290C8 (texture x lightmap x detail texture) or 328FD8 (texture x lightmap); R_RenderBrushPoly passes NULL after the polygon (back to the emulated texture environment, xgl_useTextureStages = 1). The GXM layer needs these two fragment programs. |
+| XGL_GetTexCoordScale(&w, &h) | 072F30 (edx, ecx) | R_RenderBrushPoly: of the bound lightmap: 1,1 or its size (linear textures take texel coordinates) |
+| XGL_SetRenderState(0x3B, 0) | 06ECA0 (esi, edi) | R_RenderBrushPoly: D3DRS_ALPHABLENDENABLE off after a kRenderTransAlpha surface |
+| DT_SetRenderState / DT_SetTextureCoordinates / DT_ClearRenderState | 014750 / 014340 / 014430 | detail textures (r_detailtextures): stage 2 texture, its texture coordinate per vertex (writes NV097 push-buffer method 0x818D8 directly), off. The GXM layer needs the third texture stage. |
+| R_DrawSurfaceVerticesUP | 015BC0 (eax = surf) | R_RenderBrushPoly: water surfaces through DrawVerticesUP |
+| WorldMesh_* (second chat) | 196AC0-1986E0 | R_DrawWorldNodes with jcab_render_bsp: the world as one prebuilt mesh (built on the first frame from every leaf surface) |
