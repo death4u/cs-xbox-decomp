@@ -43,8 +43,15 @@
 #define ID3D_ODDFIELD 0x1DF8
 #define ID3D_OVERLAYUPDATED 0x2410
 
+#if defined(DECOMP_TEST) || defined(INLINE_D3D_IMPL)
+/* ---------------- the original's inline code: static inline in the test build; compiled once, out of line, by
+ * src/platform/vita/gxm/inline_d3d.c on the Vita, where the backend (p1, gxm_d3d.c / gxm_push.c) keeps the XDK's device
+ * layout and interprets the NV2A methods it receives (the backend may replace any of these with a direct path) */
 #ifdef DECOMP_TEST
-/* ---------------- test build: the original's inline code */
+#define ID3D_FN static inline
+#else
+#define ID3D_FN
+#endif
 extern unsigned char *ID3D__pDevice __asm__("D3D__pDevice");
 extern unsigned int ID3D__PushBufferSegmentSize __asm__("D3D__PushBufferSegmentSize");
 extern unsigned int ID3D__DirtyFlags __asm__("D3D__DirtyFlags");
@@ -67,7 +74,7 @@ static inline unsigned int *ID3D_Reserve(void)
 static inline unsigned int ID3D_Bits(float f) { union { float f; unsigned int d; } u; u.f = f; return u.d; }
 
 /* D3DDevice_SetVertexData2f inline: NV097 SET_VERTEX_DATA2F_M(reg) */
-static inline void D3DDevice_SetVertexData2f_X(int reg, float a, float b)
+ID3D_FN void D3DDevice_SetVertexData2f_X(int reg, float a, float b)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x81880 + 8 * reg;
@@ -76,7 +83,7 @@ static inline void D3DDevice_SetVertexData2f_X(int reg, float a, float b)
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 3;
 }
 /* D3DDevice_SetVertexData4f inline: NV097 SET_VERTEX4F (D3DVSDE_VERTEX) or SET_VERTEX_DATA4F_M(reg) */
-static inline void D3DDevice_SetVertexData4f_X(int reg, float a, float b, float c, float d)
+ID3D_FN void D3DDevice_SetVertexData4f_X(int reg, float a, float b, float c, float d)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = reg == D3DVSDE_VERTEX ? 0x101518 : 0x101A00 + 16 * reg;
@@ -87,7 +94,7 @@ static inline void D3DDevice_SetVertexData4f_X(int reg, float a, float b, float 
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 5;
 }
 /* D3DDevice_SetVertexData4ub inline: NV097 SET_VERTEX_DATA4UB(reg); packed = a | b << 8 | c << 16 | d << 24 */
-static inline void D3DDevice_SetVertexData4ub_X(int reg, unsigned int packed)
+ID3D_FN void D3DDevice_SetVertexData4ub_X(int reg, unsigned int packed)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x41940 + 4 * reg;
@@ -95,7 +102,7 @@ static inline void D3DDevice_SetVertexData4ub_X(int reg, unsigned int packed)
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 2;
 }
 /* D3DDevice_SetVertexDataColor inline: a D3DCOLOR (A R G B from the top) as SET_VERTEX_DATA4UB (A B G R) */
-static inline void D3DDevice_SetVertexDataColor_X(int reg, unsigned int color)
+ID3D_FN void D3DDevice_SetVertexDataColor_X(int reg, unsigned int color)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x41940 + 4 * reg;
@@ -103,7 +110,7 @@ static inline void D3DDevice_SetVertexDataColor_X(int reg, unsigned int color)
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 2;
 }
 /* D3DDevice_Begin inline: the deferred states, NV097 SET_BEGIN_END = primitive, the device is inside Begin */
-static inline void D3DDevice_Begin_X(int primitive)
+ID3D_FN void D3DDevice_Begin_X(int primitive)
 {
     unsigned int *put;
     D3D_LazySetState();
@@ -116,7 +123,7 @@ static inline void D3DDevice_Begin_X(int primitive)
 /* D3DDevice_DrawVerticesUP inline, as R_StudioDrawMesh writes it: SET_BEGIN_END, then an inline array of count vertices of
  * dwords words each written by the caller at the returned pointer; D3DDevice_EndInlineArray_X(end) closes it.
  * The caller has called D3D_SetStateVB first. */
-static inline unsigned int *D3DDevice_BeginInlineArray_X(int primitive, int count, int dwords)
+ID3D_FN unsigned int *D3DDevice_BeginInlineArray_X(int primitive, int count, int dwords)
 {
     unsigned int *put = ID3D_FIELD(unsigned int *, ID3D_PUT), size = count * dwords + 6;
     if (put + size >= ID3D_FIELD(unsigned int *, ID3D_THRESHOLD) + 0x80) {
@@ -128,14 +135,14 @@ static inline unsigned int *D3DDevice_BeginInlineArray_X(int primitive, int coun
     put[2] = 0x40001818 + (count * dwords << 18);
     return put + 3;
 }
-static inline void D3DDevice_EndInlineArray_X(unsigned int *put)
+ID3D_FN void D3DDevice_EndInlineArray_X(unsigned int *put)
 {
     put[0] = 1 << 18 | 0x17FC;
     put[1] = 0;
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 2;
 }
 /* D3DDevice_SetTextureStageState(stage, D3DTSS_BORDERCOLOR / D3DTSS_COLORKEYCOLOR) inline */
-static inline void D3DDevice_SetTextureState_BorderColor_X(int stage, unsigned int value)
+ID3D_FN void D3DDevice_SetTextureState_BorderColor_X(int stage, unsigned int value)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x41B24 + 0x40 * stage;
@@ -143,7 +150,7 @@ static inline void D3DDevice_SetTextureState_BorderColor_X(int stage, unsigned i
     ID3D_FIELD(unsigned int *, ID3D_PUT) = put + 2;
     ID3D__TextureState[stage][0x1D] = value;
 }
-static inline void D3DDevice_SetTextureState_ColorKeyColor_X(int stage, unsigned int value)
+ID3D_FN void D3DDevice_SetTextureState_ColorKeyColor_X(int stage, unsigned int value)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x40AE0 + 4 * stage;
@@ -152,14 +159,14 @@ static inline void D3DDevice_SetTextureState_ColorKeyColor_X(int stage, unsigned
     ID3D__TextureState[stage][0x1E] = value;
 }
 /* D3DDevice_SetRenderState(D3DRS_PSTEXTUREMODES) inline */
-static inline void D3DDevice_SetRenderState_PSTextureModes_X(unsigned int value)
+ID3D_FN void D3DDevice_SetRenderState_PSTextureModes_X(unsigned int value)
 {
     ID3D__DirtyFlags |= 0x4000;
     ID3D_FIELD(unsigned int, ID3D_PSTEXTUREMODES) = value;
     ID3D__RenderState[0x88] = value;
 }
 /* D3DDevice_SetTexture(stage, NULL) inline: the old texture is released once the GPU is past it, the stage is off */
-static inline void D3DDevice_SetTextureNull_X(int stage)
+ID3D_FN void D3DDevice_SetTextureNull_X(int stage)
 {
     unsigned int *old = ID3D_FIELD(unsigned int *, ID3D_TEXTURES + 4 * stage), *put;
     if (old) {
@@ -176,7 +183,7 @@ static inline void D3DDevice_SetTextureNull_X(int stage)
     ID3D__DirtyFlags |= 0x4800;
 }
 /* IDirect3DVertexBuffer8::Lock inline: NV097 BREAK_VERTEX_BUFFER_CACHE, then wait until the GPU is done with it */
-static inline void *D3DVertexBuffer_Lock_X(unsigned int *vb)
+ID3D_FN void *D3DVertexBuffer_Lock_X(unsigned int *vb)
 {
     unsigned int *put = ID3D_Reserve();
     put[0] = 0x41710;
@@ -191,7 +198,7 @@ static inline void *D3DVertexBuffer_Lock_X(unsigned int *vb)
     return (void *)(vb[1] | 0x80000000);
 }
 /* D3DDevice_SetPixelShaderProgram inline: the device's own shader object gets the definition */
-static inline void D3DDevice_SetPixelShaderProgram_X(const void *def)
+ID3D_FN void D3DDevice_SetPixelShaderProgram_X(const void *def)
 {
     ID3D_FIELD(unsigned int, ID3D_PSOBJECT + 4) = 0;
     ID3D_FIELD(unsigned int, ID3D_PSOBJECT) = 1;
@@ -199,26 +206,26 @@ static inline void D3DDevice_SetPixelShaderProgram_X(const void *def)
     D3DDevice_SetPixelShader(ID3D__pDevice + ID3D_PSOBJECT);
 }
 /* reads of the device (the XDK's inline Get* without the reference counting, which stays in the game code) */
-static inline float *D3DDevice_TransformPtr_X(int state) { return (float *)(ID3D__pDevice + ID3D_TRANSFORMS + 0x40 * state); }
-static inline void *D3DDevice_ViewportPtr_X(void) { return ID3D__pDevice + ID3D_VIEWPORT; }
-static inline void *D3DDevice_PeekTexture_X(int stage) { return ID3D_FIELD(void *, ID3D_TEXTURES + 4 * stage); }
-static inline unsigned int D3DDevice_GetVertexShader_X(void) { return ID3D_FIELD(unsigned int, ID3D_VERTEXSHADER); }
-static inline unsigned int D3DDevice_GetPixelShader_X(void) { return ID3D_FIELD(unsigned int, ID3D_PIXELSHADER); }
-static inline unsigned int D3DDevice_GetFlags_X(void) { return ID3D_FIELD(unsigned int, ID3D_FLAGS); }
+ID3D_FN float *D3DDevice_TransformPtr_X(int state) { return (float *)(ID3D__pDevice + ID3D_TRANSFORMS + 0x40 * state); }
+ID3D_FN void *D3DDevice_ViewportPtr_X(void) { return ID3D__pDevice + ID3D_VIEWPORT; }
+ID3D_FN void *D3DDevice_PeekTexture_X(int stage) { return ID3D_FIELD(void *, ID3D_TEXTURES + 4 * stage); }
+ID3D_FN unsigned int D3DDevice_GetVertexShader_X(void) { return ID3D_FIELD(unsigned int, ID3D_VERTEXSHADER); }
+ID3D_FN unsigned int D3DDevice_GetPixelShader_X(void) { return ID3D_FIELD(unsigned int, ID3D_PIXELSHADER); }
+ID3D_FN unsigned int D3DDevice_GetFlags_X(void) { return ID3D_FIELD(unsigned int, ID3D_FLAGS); }
 /* the same field of the static device D3D__Device (314B40) that the library reads directly (0x10: pure device) */
 extern unsigned int ID3D__DeviceFlags __asm__("D3D__DeviceFlags");
-static inline unsigned int D3D_GetDeviceFlags_X(void) { return ID3D__DeviceFlags; }
-static inline void *D3DDevice_PeekRenderTarget_X(void) { return ID3D_FIELD(void *, ID3D_RENDERTARGET); }
-static inline void *D3DDevice_PeekDepthStencil_X(void) { return ID3D_FIELD(void *, ID3D_DEPTHSTENCIL); }
-static inline void *D3DDevice_PeekFrameBuffer_X(void) { return ID3D_FIELD(void *, ID3D_FRAMEBUFFER); }
-static inline unsigned int D3DDevice_GetPresentFlags_X(void) { return ID3D_FIELD(unsigned int, ID3D_PRESENTFLAGS); }
-static inline int D3DDevice_GetOddField_X(void) { return ID3D_FIELD(int, ID3D_ODDFIELD); }
-static inline unsigned int D3DDevice_GetCpuTime_X(void) { return ID3D_FIELD(unsigned int, ID3D_CPUTIME); }
-static inline int D3DDevice_GetOverlayUpdateStatus_X(void) { return ID3D_FIELD(int, ID3D_OVERLAYUPDATED) != ID3D_FIELD(int, ID3D_OVERLAYSHOWN); }
+ID3D_FN unsigned int D3D_GetDeviceFlags_X(void) { return ID3D__DeviceFlags; }
+ID3D_FN void *D3DDevice_PeekRenderTarget_X(void) { return ID3D_FIELD(void *, ID3D_RENDERTARGET); }
+ID3D_FN void *D3DDevice_PeekDepthStencil_X(void) { return ID3D_FIELD(void *, ID3D_DEPTHSTENCIL); }
+ID3D_FN void *D3DDevice_PeekFrameBuffer_X(void) { return ID3D_FIELD(void *, ID3D_FRAMEBUFFER); }
+ID3D_FN unsigned int D3DDevice_GetPresentFlags_X(void) { return ID3D_FIELD(unsigned int, ID3D_PRESENTFLAGS); }
+ID3D_FN int D3DDevice_GetOddField_X(void) { return ID3D_FIELD(int, ID3D_ODDFIELD); }
+ID3D_FN unsigned int D3DDevice_GetCpuTime_X(void) { return ID3D_FIELD(unsigned int, ID3D_CPUTIME); }
+ID3D_FN int D3DDevice_GetOverlayUpdateStatus_X(void) { return ID3D_FIELD(int, ID3D_OVERLAYUPDATED) != ID3D_FIELD(int, ID3D_OVERLAYSHOWN); }
 /* D3DDevice_SetGammaRamp inline (as the game uses it): the ramp goes into the buffer of the next flip, only when it
  * differs from the current one (device: two 768-byte ramps at 1E04, their dirty flags at 2404, current 240C, swaps 2478) */
 int memcmp();
-static inline void D3DDevice_SetGammaRamp_X(const void *ramp)
+ID3D_FN void D3DDevice_SetGammaRamp_X(const void *ramp)
 {
     unsigned int next = ID3D_FIELD(unsigned int, 0x2478) & 1, i;
     if (!memcmp(ID3D__pDevice + 0x1E04 + 0x300 * ID3D_FIELD(int, 0x240C), ramp, 0x300)) return;
@@ -226,14 +233,14 @@ static inline void D3DDevice_SetGammaRamp_X(const void *ramp)
     ID3D_FIELD(int, 0x240C) = next;
     ID3D_FIELD(int, 0x2404 + 4 * next) = 1;
 }
-static inline int D3DDevice_IsFencePending_X(unsigned int fence)
+ID3D_FN int D3DDevice_IsFencePending_X(unsigned int fence)
 {
     unsigned int gpuTime = *ID3D_FIELD(unsigned int *, ID3D_GPUTIME), cpuTime = ID3D_FIELD(unsigned int, ID3D_CPUTIME);
     return cpuTime - fence < cpuTime - gpuTime;
 }
 
 #else
-/* ---------------- Vita build: src/platform/vita/gxm/inline_d3d.c */
+/* ---------------- Vita build: defined in src/platform/vita/gxm/inline_d3d.c */
 void D3DDevice_SetVertexData2f_X(int reg, float a, float b);
 void D3DDevice_SetVertexData4f_X(int reg, float a, float b, float c, float d);
 void D3DDevice_SetVertexData4ub_X(int reg, unsigned int packed);

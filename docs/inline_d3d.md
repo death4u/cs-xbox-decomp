@@ -6,13 +6,16 @@ D3D code: they read `D3D__pDevice` (316FE8) and write NV2A push-buffer methods (
 push buffer and no XDK device, so every such place now calls a named function of `src/common/inline_d3d.h`:
 
 - test build (`DECOMP_TEST`): `static inline`, the original's exact effect on memory (difftests unchanged);
-- Vita build: `src/platform/vita/gxm/inline_d3d.c` (immediate-mode vertices, the CPU-side device `g_xd3d`,
-  `src/platform/vita/gxm/inline_d3d_state.h`).
+- Vita build: out of line in `src/platform/vita/gxm/inline_d3d.c` (the same code compiled once with `INLINE_D3D_IMPL`):
+  the GXM backend (p1, gxm_d3d.c) keeps the XDK's device layout at `D3D__pDevice` and the library's data block at the
+  original addresses' layout, and interprets the NV2A methods put into its push buffer (gxm_push.c).  Every inline
+  site is now one call, so a direct path (e.g. immediate-mode vertices straight into a vertex ring, no method
+  encoding) can replace any of these functions in inline_d3d.c without touching game code.
 
 Grep check: `grep -rnE "m_pPut|D3D__pDevice->|DEVICE_(FIELD|WORD|AT)" src --include=*.c --include=*.h` finds only
 `src/common/inline_d3d.h` and the `m_pPut` member of `d3d8_xbox_c2.h`'s struct.  The only remaining uses of
 `D3D__pDevice` pass it back to the library (`D3DDevice_KickOff(D3D__pDevice)`, `D3D_SetStateVB(D3D__pDevice, 0)`) or
-test it for NULL (DirtyDisc_ShowScreen); on the Vita it is `&g_xd3d`.
+test it for NULL (DirtyDisc_ShowScreen); on the Vita it is the backend's device.
 
 ## Named functions (src/common/inline_d3d.h)
 
@@ -98,12 +101,13 @@ The XDK's inline SetRenderState / SetTextureStageState / SetVertexShaderConstant
 set dirty bits; D3D_LazySetState (310470) sends them at the next draw.  Game code does this in particleman_c2.c,
 world_mesh_c2.c, xbox_util_c2.c, live_skin_c2.c, postfx_c2.c, dynamicgamma_c2.c, loadscreen_draw_c2.c, movie_c2.c,
 vid_d3d_c2.c, detail_w50.c, water_w50.c, xbfont_c2.c, d3dstate_w50.c (and reads them to save / restore states).
-These writes stay: on the Vita `D3D__RenderState[256+2]`, `D3D__TextureState[4][32]`, `D3D__DirtyFlags`,
-`D3D__VertexShaderConstants[192][4]`, `D3D__IndexData`, `D3D__PushBufferSize / SegmentSize` and `D3D__pDevice` are
-real variables defined in src/platform/vita/gxm/inline_d3d.c (listed in src/platform/provided.txt), and the GXM
-backend's D3D_LazySetState must apply them by the dirty flags (bit per texture stage 0..3, 0x400 texture transform
-flags, 0x800 / 0x4000 combiners and PS texture modes, 0x1000.. 0x3000 fixed-function lighting / fog, as the
-D3D__DirtyFlagsRenderState 3282F8 and D3D__DirtyFlagsTextureState 3282D0 tables in xdata say).
+These writes stay.  On the Vita the backend (p1, gxm_d3d.c) defines `D3D__RenderState`, `D3D__TextureState`,
+`D3D__DirtyFlags`, `D3D__VertexShaderConstants`, `D3D__IndexData`, `D3D__PushBufferSize / SegmentSize`,
+`D3D__Device(Flags)` and `D3D__pDevice` as one block with the original layout and applies the arrays lazily by the
+dirty flags (bit per texture stage 0..3, 0x400 texture transform flags, 0x800 / 0x4000 combiners and PS texture modes,
+0x1000..0x3000 fixed-function lighting / fog, per the D3D__DirtyFlagsRenderState 3282F8 / D3D__DirtyFlagsTextureState
+3282D0 tables in xdata).  Note: XGL_CreateContext copies 255 render states from D3D__RenderState[1] (past the 0xA6
+used ones), so the block must keep the original layout behind the array (it does).
 
 Not D3D device access (left as they are): resource headers (`Common`, `Data`, `Lock` reference counts of textures,
 surfaces, vertex buffers) are game memory with the XDK layout (the .xpr bundles contain them); the inline

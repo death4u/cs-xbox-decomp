@@ -69,11 +69,3 @@ ws_bind
 ws_recvfrom
 ws_sendto
 ws_htons
-D3D__RenderState
-D3D__TextureState
-D3D__DirtyFlags
-D3D__VertexShaderConstants
-D3D__IndexData
-D3D__pDevice
-D3D__PushBufferSize
-D3D__PushBufferSegmentSize
