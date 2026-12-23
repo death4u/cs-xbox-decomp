@@ -125,7 +125,7 @@ def _event(e): m = manager(e); e.wi(e.globals + 0xC, e.string('de_dust')); retur
 def _savemaps(e): m = manager(e); r = e.alloc(4); e.wi(r, 900); return [m, e.alloc(1000), r]
 def _find(e): m = manager(e); return [m, e.cstr(e.r.choice(e.maps * 3 + ['DE_DUST', 'zz'])), e.r.choice([0, 1, 1])]
 def files(e, ok=0.8):
-    e.stub('Cvar_DirectSet'); e.stub('Str_ToWide', 0x5150)
+    e.stub('Cvar_DirectSet'); e.stub('UI_Localize', 0x5150)
     def write(e, a): e.log.append(('save file', [('s', e.rd(a[1], a[2]))]))
     e.stub('SaveGame_WriteFile', chance(e, ok), fn=write)
 def _save(e): m = manager(e); files(e); return [m, e.cstr('mygame')]

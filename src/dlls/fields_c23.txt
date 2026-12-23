@@ -522,3 +522,29 @@ class CBaseEntity
 virtual CBaseEntity 62 i FVisible p
 virtual CBaseMonster 72 i IRelationship p
 virtual CBaseMonster 80 i FInViewConeEntity p
+class CGrenade : CBaseMonster
+  0x194 CBasePlayer *m_pBombDefuser
+  0x1B8 float m_fNextDefuse
+  0x1C0 int m_iTeam
+  0x1C4 int m_iCurWave
+  0x1D0 int m_angle
+  0x1D7 unsigned char m_bDetonated
+  0x1D8 vec3_t m_vSmokeDetonate
+  0x1E4 BOOL m_fRegisteredSound
+virtual CGrenade 81 v BounceSound
+# bmodels.cpp
+class CFuncRotating : CBaseEntity
+  0x94 float m_flFanFriction
+  0x98 float m_flAttenuation
+  0x9C float m_flVolume
+  0xA0 float m_pitch
+  0xA4 int m_sounds
+class CPendulum : CBaseEntity
+  0x94 float m_accel
+  0x98 float m_distance
+  0x9C float m_time
+  0xA0 float m_damp
+  0xA4 float m_maxSpeed
+  0xA8 float m_dampSpeed
+  0xAC vec3_t m_center
+  0xB8 vec3_t m_start

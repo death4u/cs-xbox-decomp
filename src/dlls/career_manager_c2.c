@@ -163,7 +163,7 @@ unsigned char CCareerTaskManager_Save(CCareerTaskManager *self, const char *name
     for (CCareerTask **task = self->m_tasks.begin; task != self->m_tasks.end; task++)
         end = BufPrintf(end, &remaining, "settask %s %s %d\r\n", (*task)->m_szMapName, (*task)->m_pszName, (*task)->m_bComplete);
     CCareerTaskManager_SaveMaps(self, end, &remaining);
-    return SaveGame_WriteFile(Str_ToWide(name), buffer, strlen_(buffer) + 1) != 0;
+    return SaveGame_WriteFile(UI_Localize(name), buffer, strlen_(buffer) + 1) != 0;
 }
 
 /* 126C60: CCareerTaskManager_FireAll (the whole team becomes available again) */

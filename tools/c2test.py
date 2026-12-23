@@ -14,7 +14,9 @@ def main():
     fs = sorted(f for f in os.listdir(ROOT + '/tests') if f.startswith('test_') and '_c2' in f and f.endswith('.py'))
     sel = [f for f in fs if f in pat]; names = [p for p in pat if p not in fs]; tot = ok = 0; t0 = time.time()
     for f in (sel or fs):
-        sp = importlib.util.spec_from_file_location(f[:-3], ROOT + '/tests/' + f); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
+        sp = importlib.util.spec_from_file_location(f[:-3], ROOT + '/tests/' + f); mod = importlib.util.module_from_spec(sp)
+        try: sp.loader.exec_module(mod)
+        except Exception as e: tot += 1; print('%s does not load: %s: %s  BAD' % (f, type(e).__name__, e)); continue
         for c in mod.CASES:
             if names and not any(x == c['new'] or x.upper() == '%06X' % c['orig'] for x in names): continue
             if sys.stdout.isatty() or v: print('%06X %s' % (c['orig'], c['new']))

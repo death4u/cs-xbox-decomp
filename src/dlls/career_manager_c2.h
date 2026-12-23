@@ -38,7 +38,7 @@ void Cvar_DirectSet(cvar_t *var, const char *value);
 const char *Engine_CmdArgv(int index);
 int Q_atoi(const char *str);
 void Sys_RelaunchGame(void *launchData);
-const unsigned short *Str_ToWide(const char *str);
+const unsigned short *UI_Localize(const char *str);
 int SaveGame_WriteFile(const unsigned short *name, const void *data, int size);
 char *SaveGame_ReadFile(const char *name);        /* the contents in a malloc block, or NULL */
 int remove(const char *path);
