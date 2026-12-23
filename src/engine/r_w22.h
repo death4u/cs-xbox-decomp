@@ -38,6 +38,7 @@ static inline xreal R_sqrt(xreal x) { xreal r; __asm__("fsqrt" : "=t"(r) : "0"(x
 static inline xreal R_tan(xreal x) { xreal r, one; __asm__("fptan" : "=t"(one), "=u"(r) : "0"(x)); (void)one; return r; }
 static inline xreal R_atan(xreal y) { xreal r; __asm__("fld1\n\tfpatan" : "=t"(r) : "0"(y)); return r; }
 #else
+double tan(double); double atan(double);
 #define R_tan tan
 #define R_atan atan
 #define R_sin sin
