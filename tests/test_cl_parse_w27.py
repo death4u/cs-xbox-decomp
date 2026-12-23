@@ -52,3 +52,22 @@ CASES = [
         (0x778A34, 40, 'bytes'), (0x7812E0, 4, 'bytes'), (0x785798, 4, 'bytes'), (0x5518A8, 1, 'bytes'), (0x7493E0, 16, 'bytes'), (0x37A5B8, 4, 'bytes'),
         (0x526AE8, 64, 'bytes'), (0x785474, 4, 'bytes')], n=400),
 ]
+def statsnd(r, u, replay=False):
+    patch_printf(u); stub(u, 0x1011C0, 'w21_statsound')
+    for k in range(4): u.mem_write(SCRATCH + 0x400 + 16 * k, b'snd%d\0' % k)
+    for k in range(-1, 4): u.mem_write(0x772A2C + 4 * k, I(SCRATCH + 0x400 + 16 * (k % 4)))
+    for k in range(-1, 0x600, 7): u.mem_write(0x5DF780 + 4 * k, I(SCRATCH + 0x400 + 16 * (k % 4)))
+    u.mem_write(0x5518A4, I(r.choice([0, 0, 1]))); n = r.choice([0, 3, 49, 50]); u.mem_write(0x5518B0, I(n))
+    u.mem_write(0x749400, bytes(r.randrange(256) for _ in range(0x24 * 51)))
+    for i in range(51):
+        u.mem_write(0x749400 + 0x24 * i + 0xC, I(r.choice([0, 1, 2, 3, 7, 14])))
+        u.mem_write(0x749400 + 0x24 * i + 0x10, F(r.uniform(0, 1), r.uniform(0, 4)))
+    data = b''.join(I(r.randrange(65536))[:2] for _ in range(3)) + bytes([r.choice([0, 1, 2, 3, 7, 14]), 0, r.randrange(256), r.randrange(256)])
+    data += I(r.randrange(65536))[:2] + bytes([r.randrange(256), r.choice([0, 0x10, r.randrange(256)])])
+    if r.random() < 0.1: data = data[:r.randrange(len(data))]
+    set_msg(u, data, bitreading=False)
+    return []
+CASES += [
+    dict(orig=0x02F160, new='CL_ParseStaticSound', args=_fresh(statsnd), out=PRINTOUT + MSGOUT + [(0x749400, 0x24 * 51, 'bytes'), (0x5518B0, 4, 'bytes')], n=400),
+    dict(orig=0x02F420, new='CL_StartQueuedStaticSounds', args=_fresh(statsnd), out=PRINTOUT + MSGOUT + [(0x749400, 0x24 * 51, 'bytes'), (0x5518B0, 4, 'bytes')], n=100),
+]

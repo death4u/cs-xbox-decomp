@@ -150,3 +150,66 @@ void CL_ParseServerInfo(void)
     if (fs_startup_timings.value != 0.0f)
         Sys_FloatTime();
 }
+
+/* 02F160: CL_ParseStaticSound - svc_spawnstaticsound: queued while the level's sounds are not loaded yet */
+void CL_ParseStaticSound(void)
+{
+    vec3_t org;
+    int sound_num, ent, pitch, flags;
+    float vol, atten;
+    char name[64];
+    const char *sfx;
+    queuedstatic_t *q;
+
+    org[0] = MSG_ReadCoordInline();
+    org[1] = MSG_ReadCoordInline();
+    org[2] = MSG_ReadCoordInline();
+    sound_num = MSG_ReadShortInline();
+    vol = (float)((xreal)MSG_ReadByteInline() * (double)(1.0 / 255));
+    atten = (float)((xreal)MSG_ReadByteInline() * (1.0 / 64));
+    ent = MSG_ReadShortInline();
+    pitch = MSG_ReadByteInline();
+    flags = MSG_ReadByteInline();
+    if (flags & SND_SENTENCE) {
+        Q_snprintf(name, sizeof(name), "!%s", g_sentenceNames[sound_num]);
+        sfx = name;
+    } else
+        sfx = cl_sound_precache[sound_num];
+    if (!g_bLevelSoundsLoaded5518A4 && cl_numQueuedStatic < 50) {
+        q = &cl_queuedStatic[cl_numQueuedStatic++];
+        q->origin[0] = org[0];
+        q->origin[1] = org[1];
+        q->origin[2] = org[2];
+        q->sound_num = sound_num;
+        q->vol = vol;
+        q->atten = atten;
+        q->ent = ent;
+        q->pitch = pitch;
+        q->flags = flags;
+        return;
+    }
+    S_StartStaticSound(ent, 6, sfx, org, vol, atten, flags, pitch);   /* CHAN_STATIC */
+}
+
+/* 02F420: CL_StartQueuedStaticSounds - starts the static sounds queued by CL_ParseStaticSound */
+void CL_StartQueuedStaticSounds(void)
+{
+    int i;
+    vec3_t org;
+    char name[64];
+    const char *sfx;
+    queuedstatic_t *q;
+
+    for (i = 0; i < cl_numQueuedStatic; i++) {
+        q = &cl_queuedStatic[i];
+        org[0] = q->origin[0];
+        org[1] = q->origin[1];
+        org[2] = q->origin[2];
+        if (q->flags & SND_SENTENCE) {
+            Q_snprintf(name, sizeof(name), "!%s", g_sentenceNames[q->sound_num]);
+            sfx = name;
+        } else
+            sfx = cl_sound_precache[q->sound_num];
+        S_StartStaticSound(q->ent, 6, sfx, org, q->vol, q->atten, q->flags, q->pitch);
+    }
+}

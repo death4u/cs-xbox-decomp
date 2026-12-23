@@ -37,4 +37,18 @@ typedef void (FS_THISCALL *xobj_strfn_t)(xobject_t *o, const char *s);
 typedef void (FS_THISCALL *fs_str2fn_t)(IFileSystem *fs, const char *s, int n);
 typedef void (FS_THISCALL *fs_ptrfn_t)(IFileSystem *fs, void *p);
 void CL_ParseServerInfo(void);
+/* static sounds (svc_spawnstaticsound): queued until the level's sounds are loaded */
+#define SND_SENTENCE 0x10
+typedef struct {
+    vec3_t origin;                        /* 00 */
+    int sound_num;                        /* 0C */
+    float vol, atten;                     /* 10 */
+    int ent, pitch, flags;                /* 18 */
+} queuedstatic_t;                         /* 0x24 */
+GLOBAL(queuedstatic_t, cl_queuedStatic[50]); /* 749400 */
+GLOBAL(int, cl_numQueuedStatic);          /* 5518B0 */
+GLOBAL(int, g_bLevelSoundsLoaded5518A4);  /* 5518A4 */
+static inline float MSG_ReadCoordInline(void) { return (float)((xreal)MSG_ReadShortInline() * 0.125); }
+void CL_ParseStaticSound(void);
+void CL_StartQueuedStaticSounds(void);
 #endif

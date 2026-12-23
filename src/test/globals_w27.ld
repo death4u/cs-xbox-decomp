@@ -14,3 +14,5 @@ cl_gametype = 0x778A60;
 cl_liveReceipt = 0x785798;
 cl_moduleHash = 0x7493E0;
 g_pfnMakeReceipt = 0x5EF184;
+cl_queuedStatic = 0x749400;
+cl_numQueuedStatic = 0x5518B0;
