@@ -177,3 +177,17 @@ not yet (net_ws, in the order the offline loop needs them): 06C340 NET_QueuePack
 06BD50 NET_AdjustLag, 06BF20 NET_LagPacket (ecx = sock, eax = data), 06CAB0 NET_SendLong (ecx = sock, edx = buf), 06B8B0 NET_ErrorString (eax),
 06CDE0 NET_IPSocket, 06CFD0 NET_OpenIP, 06D150 NET_GetLocalAddress, 06D380 NET_Config(?), 06B520 NET_AdrToString, 06B610 NET_BaseAdrToString,
 06B6F0 NET_StringToSockaddr, 06B7F0 NET_StringToAdr (ecx = s), 06C530 / 06C5D0 the network thread (select 2630C8), 06C740, 06C950, 06CA20.
+## w29: net_ws.c / delta.c (src/engine/net_ws_w29.c, net_lag_w29.c, delta_w29.c, net_w29.h, delta_w29.h; tests/test_net_w29.py)
+done (difftest-verified): 06B8B0 NET_ErrorString, 06B520 NET_AdrToString, 06B610 NET_BaseAdrToString, 06B6F0 NET_StringToSockaddr (ecx, ebx),
+06B7F0 NET_StringToAdr (ecx), 06BC20 NET_ClearLagData (ebx; own file: w5 declares it with a W5O label), 06BC80 NET_AddToLagged (ecx = list,
+eax = packet, edi = from; sizebuf_t by value), 06BD50 NET_AdjustLag (fakelag + fakebw), 06BF20 NET_LagPacket, 06C1A0 NET_GetLong, 06C340 NET_QueuePacket,
+06C530 NET_Sleep (select), 06C740 NET_AllocMsg (ebx), 06CA20 NET_FlushQueues, 06CAB0 NET_SendLong, 06CDE0 NET_IPSocket, 06CFD0 NET_OpenIP,
+06D150 NET_GetLocalAddress, 06D380 NET_Config (edi), 06D710 NET_Shutdown; 044200 DELTA_CountSendFields (edx), 044230 DELTA_MarkSendFields,
+0444B0 DELTA_SetSendFlagBits (ebx), 044530 DELTA_WriteMarkedFields (to, pFields), 044800 DELTA_CheckDelta (esi), 044840 DELTA_WriteDelta (esi = pFields,
+eax = callback), 0448F0 DELTA_ParseDelta, 046070 DELTA_LookupRegistration (ecx). untested: 06C5D0 NET_ThreadMain (endless loop).
+New natives (xapi.h, Vita stand-ins in xapi_net.c): XNetGetTitleXnAddr 26304B (Vita: NONE, so NET_GetLocalAddress does not spin), ws_getsockname 263091,
+ws_select 2630C8, ws_inet_addr 263E18. On the Vita NET_Config(1) -> NET_OpenIP: every socket fails (WSAENETDOWN, a warning each), then
+NET_GetLocalAddress sets noip = 1; the loopback path stays the only one.
+not yet in delta.c: 044F60, 044FA0, 045020 (BuildFromLinks?), 045140 DELTA_FindOffset, 0451E0 DELTA_ParseType, 045440 DELTA_ParseField, 045670,
+045770, 0457B0, 045840 DELTA_SkipDescription, 0458D0 DELTA_ParseOneField, 0459F0 DELTA_ParseDescription, 045DA0 DELTA_Load, 045F70 DELTA_RegisterDescription,
+046000 DELTA_ClearRegistrations, 046150 DELTA_PrintStats. Prediction (02AC80 CL_Move, 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError): not started.
