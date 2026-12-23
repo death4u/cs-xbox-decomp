@@ -113,3 +113,47 @@ CASES += [
     dict(orig=0x06B470, new='NET_IsReservedAdr', args=lambda r, u: list(adrw(r)), ret='eax', n=1000),
     dict(orig=0x06B4C0, new='NET_CompareBaseAdr', args=twoadr, ret='eax', n=1000),
 ]
+NODES = SCRATCH + 0xA000
+def fragsend(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0'])
+    u.mem_write(CHAN + 0x1FA4, b'\0' * 0x28)
+    for i in range(2):
+        if r.random() < 0.7:
+            u.mem_write(CHAN + 0x1FBC + 4 * i, I(r.choice([0, 0, 0x1234])))
+        if r.random() < 0.7:
+            w = NODES + 0x20 * i
+            u.mem_write(w, I(r.choice([0, NODES + 0x100]), r.randrange(50), r.randrange(1, 1 << 30)))
+            u.mem_write(CHAN + 0x1FA4 + 4 * i, I(w))
+    return [CHAN if r.random() < 0.95 else 0]
+def frag_list(r, u, n):
+    ids = sorted(r.randrange(1, 10) for _ in range(n))
+    for j in range(n):
+        u.mem_write(NODES + 0x20 * j, I(NODES + 0x20 * (j + 1) if j + 1 < n else 0, (ids[j] << 16) | r.choice([3, n])))
+    return ids
+def addbuf(r, u):
+    n = r.randrange(0, 5); frag_list(r, u, n)
+    u.mem_write(SCRATCH + 0x100, I(NODES if n else 0))
+    u.mem_write(SCRATCH + 0x200, I(0x55555555, (r.randrange(0, 11) << 16) | 3))
+    return [r.choice([SCRATCH + 0x100] * 9 + [0]), SCRATCH + 0x200]
+def findbuf(r, u):
+    clear_trace(u); stub(u, 0x22D86A, 1, ['s0'], [SCRATCH + 0xC000])
+    u.mem_write(SCRATCH + 0xC000, b'\xaa' * 0x648)
+    n = r.randrange(0, 5); ids = frag_list(r, u, n)
+    u.mem_write(SCRATCH + 0x100, I(NODES if n else 0))
+    want = struct.unpack('<i', bytes(u.mem_read(NODES, 8))[4:])[0] if n and r.random() < 0.4 else (r.randrange(1, 10) << 16) | 3
+    return [SCRATCH + 0x100, want, r.choice([0, 1])]
+def flushin(r, u):
+    clear_trace(u); stub(u, 0x22C609, 1, ['s0'])
+    n = r.randrange(0, 4); frag_list(r, u, n)
+    st = r.randrange(2)
+    u.mem_write(CHAN + 0x1FD4, I(r.randrange(1 << 20), r.randrange(1 << 20), 1, 1)); u.mem_write(CHAN + 0x1FD4 + 4 * st, I(NODES if n else 0))
+    u.mem_write(0x6BA584, I(r.choice([0, 2, 3]))); u.mem_write(0x6BA590, I(77)); u.mem_write(0x748404, I(5))
+    return [CHAN, st]
+NODEOUT = [(NODES, 0xA0, 'bytes')]
+CASES += [
+    dict(orig=0x06A880, new='Netchan_FragSend', args=fragsend, orig_regs={'eax': 0}, out=TRACEOUT + [(CHAN + 0x1FA4, 0x28, 'bytes'), (NODES, 0x40, 'bytes')], n=500),
+    dict(orig=0x06A8D0, new='Netchan_AddBufferToList', args=addbuf, orig_regs={'ecx': 0, 'edx': 1}, out=NODEOUT + [(SCRATCH + 0x100, 4, 'bytes'), (SCRATCH + 0x200, 8, 'bytes')], n=1000),
+    dict(orig=0x06A160, new='Netchan_FindBufferById', args=findbuf, orig_regs={'ebx': 0, 'esi': 1}, ret='eax',
+         out=TRACEOUT + NODEOUT + [(SCRATCH + 0x100, 4, 'bytes'), (SCRATCH + 0xC000, 8, 'bytes'), (SCRATCH + 0xC00C, 0x648 - 0xC, 'bytes')], n=1000),
+    dict(orig=0x06AD10, new='Netchan_FlushIncoming', args=flushin, orig_regs={'ebx': 0, 'edi': 1}, out=TRACEOUT + [(CHAN + 0x1FD4, 16, 'bytes'), (0x6BA584, 16, 'bytes'), (0x748404, 4, 'bytes')], n=300),
+]

@@ -174,3 +174,90 @@ int NET_CompareBaseAdr(netadr_t a, netadr_t b)
         return 1;
     return 0;
 }
+
+/* 06A880: Netchan_FragSend (eax = chan) - a stream with no fragments in flight takes the next waiting set */
+void Netchan_FragSend(void *chan)
+{
+    int i;
+    w18_fragbufwaiting_t *wait;
+    if (!chan)
+        return;
+    for (i = 0; i < 2; i++) {
+        if (NETCHAN_FRAGBUFS(chan)[i])
+            continue;
+        wait = NETCHAN_WAITLIST(chan)[i];
+        if (!wait)
+            continue;
+        NETCHAN_WAITLIST(chan)[i] = wait->next;
+        wait->next = 0;
+        NETCHAN_FRAGBUFS(chan)[i] = wait->fragbufs;
+        NETCHAN_FRAGBUFCOUNT(chan)[i] = wait->fragbufcount;
+        free(wait);
+    }
+}
+
+/* 06A8D0: Netchan_AddBufferToList (ecx = pplist, edx = pbuf) - inserts by fragment number.  As in GoldSrc, an
+ * insertion in the middle drops the buffer that follows (pbuf->next = pprev->next->next). */
+void Netchan_AddBufferToList(w18_fragbuf_t **pplist, w18_fragbuf_t *pbuf)
+{
+    w18_fragbuf_t *pprev;
+    unsigned id;
+    pbuf->next = 0;
+    if (!pplist)
+        return;
+    if (!*pplist) {
+        pbuf->next = *pplist;
+        *pplist = pbuf;
+        return;
+    }
+    pprev = *pplist;
+    id = FRAG_GETID(pbuf->bufferid);
+    while (pprev->next) {
+        if (FRAG_GETID(pprev->next->bufferid) > id) {
+            pbuf->next = pprev->next->next;
+            pprev->next = pbuf;
+            return;
+        }
+        pprev = pprev->next;
+    }
+    pprev->next = pbuf;
+}
+
+/* 06A160: Netchan_FindBufferById (ebx = pplist, esi = id) - the buffer with this id, or (allocate) a new empty one
+ * added to the list */
+w18_fragbuf_t *Netchan_FindBufferById(w18_fragbuf_t **pplist, int id, int allocate)
+{
+    w18_fragbuf_t *p;
+    int i;
+    for (p = *pplist; p; p = p->next)
+        if (p->bufferid == id)
+            return p;
+    if (!allocate)
+        return 0;
+    p = malloc(sizeof(w18_fragbuf_t));
+    for (i = 0; i < (int)(sizeof(w18_fragbuf_t) / 4); i++)
+        ((int *)p)[i] = 0;
+    p->frag_message_cursize = 0;
+    p->bufferid = id;
+    p->frag_message_data = p->frag_message_buf;
+    p->frag_message_maxsize = sizeof(p->frag_message_buf);
+    p->frag_message_buffername = "Frag Buffer";
+    p->frag_message_flags = 1;
+    Netchan_AddBufferToList(pplist, p);
+    return p;
+}
+
+/* 06AD10: Netchan_FlushIncoming (ebx = chan, edi = stream) */
+void Netchan_FlushIncoming(void *chan, int stream)
+{
+    w18_fragbuf_t *p, *n;
+    net_message.flags &= ~2;
+    net_message.cursize = 0;
+    msg_readcount = 0;
+    for (p = NETCHAN_INCOMINGBUFS(chan)[stream]; p; p = n) {
+        n = p->next;
+        free(p);
+    }
+    NETCHAN_INCOMINGBUFS(chan)[stream] = 0;
+    NETCHAN_INCOMINGREADY(chan)[stream] = 0;
+}

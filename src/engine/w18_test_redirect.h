@@ -10,6 +10,10 @@
 #undef NetAPI_CheckTimeouts
 #undef NetAPI_TimeoutRequest
 #undef NetadrToSockadr
+#undef Netchan_AddBufferToList
+#undef Netchan_FindBufferById
+#undef Netchan_FlushIncoming
+#undef Netchan_FragSend
 #undef Netchan_IncomingReady
 #undef Netchan_UpdateProgress
 #undef SV_CheckCmdTimes
@@ -32,6 +36,8 @@
 #define SV_Rcon w18o_SV_Rcon
 #undef SV_ExecuteClientMessage
 #define SV_ExecuteClientMessage w18o_SV_ExecuteClientMessage
+#undef malloc
+#define malloc w18o_malloc
 #undef CL_GetDemoMessage
 #define CL_GetDemoMessage w18o_CL_GetDemoMessage
 #undef CL_ConnectionlessPacket

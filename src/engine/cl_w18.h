@@ -28,15 +28,33 @@ void CL_25BF0(void);                        /* 025BF0 */
 /* net_chan.c: netchan_t by offset (cls.netchan 7812E8; a server client's at client_t +20) */
 typedef struct w18_fragbuf_s {
     struct w18_fragbuf_s *next;             /* +00 */
-    int bufferid;                           /* +04 (low 16 bits: the count of the set) */
-    byte _x08[8];
-    byte *frag_message_data;                /* +10 frag_message.data */
+    int bufferid;                           /* +04 (low 16 bits: the count of the set, high 16: its number) */
+    const char *frag_message_buffername;    /* +08 frag_message (sizebuf_t) */
+    short frag_message_flags;               /* +0C */
+    byte *frag_message_data;                /* +10 */
+    int frag_message_maxsize;               /* +14 */
+    int frag_message_cursize;               /* +18 */
+    byte frag_message_buf[0x518];           /* +1C */
+    byte _x534[0x648 - 0x534];              /* isfile, isbuffer, foffset, size, filename ... */
 } w18_fragbuf_t;
+_Static_assert(sizeof(w18_fragbuf_t) == 0x648, "w18_fragbuf_t");
+typedef struct w18_fragbufwaiting_s {
+    struct w18_fragbufwaiting_s *next;      /* +00 */
+    int fragbufcount;                       /* +04 */
+    w18_fragbuf_t *fragbufs;                /* +08 */
+} w18_fragbufwaiting_t;
+#define FRAG_GETID(id) ((unsigned short)((unsigned)(id) >> 16))
+#define NETCHAN_WAITLIST(chan)      ((w18_fragbufwaiting_t **)((byte *)(chan) + 0x1FA4))   /* [2] */
 #define NETCHAN_FRAGBUFS(chan)      ((w18_fragbuf_t **)((byte *)(chan) + 0x1FBC))   /* [2] */
 #define NETCHAN_FRAGBUFCOUNT(chan)  ((int *)((byte *)(chan) + 0x1FC4))             /* [2] */
 #define NETCHAN_INCOMINGBUFS(chan)  ((w18_fragbuf_t **)((byte *)(chan) + 0x1FD4))   /* [2] */
 #define NETCHAN_INCOMINGREADY(chan) ((int *)((byte *)(chan) + 0x1FDC))             /* [2] */
 #define FRAG_FILE_STREAM 1
+void *malloc(unsigned int n);               /* 22D86A */
+void Netchan_FragSend(void *chan);          /* 06A880 (eax = chan) */
+void Netchan_AddBufferToList(w18_fragbuf_t **pplist, w18_fragbuf_t *pbuf);   /* 06A8D0 (ecx, edx) */
+void Netchan_FlushIncoming(void *chan, int stream);   /* 06AD10 (ebx = chan, edi = stream) */
+w18_fragbuf_t *Netchan_FindBufferById(w18_fragbuf_t **pplist, int id, int allocate);   /* 06A160 (ebx, esi, stack) */
 GLOBAL(cvar_t, scr_downloading);            /* 3776D0 */
 GLOBAL(cvar_t, net_drawslider);             /* 3786C0 */
 GLOBAL(char, gDownloadFile[256]);           /* 6CA620 */

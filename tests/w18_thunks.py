@@ -17,6 +17,7 @@ T = [
 ]
 # plain cdecl originals
 C = [
+    ('malloc', 0x22D86A),
     ('CL_GetDemoMessage', 0x022940), ('CL_ConnectionlessPacket', 0x027CE0), ('NET_CompareAdr', 0x06B3C0),
     ('NET_AdrToString', 0x06B520), ('CL_ParseServerMessage', 0x030260), ('CL_ProcessFile', 0x0285F0),
     ('CL_25BF0', 0x025BF0), ('NetAPI_CheckTimeouts', 0x067E60), ('NetAPI_TimeoutRequest', 0x067DA0), ('free', 0x22C609), ('CL_Disconnect', 0x028F20),
