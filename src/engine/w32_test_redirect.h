@@ -4,6 +4,7 @@
 #undef Host_ClearClients
 #undef Host_EndGame
 #undef Host_Error
+#undef Host_Map
 #undef Host_ShutdownServer
 #undef Host_Stats_f
 #undef Host_Status_Formatted_f
@@ -34,6 +35,18 @@
 #define Q_memcpy w32o_Q_memcpy
 #undef Cbuf_AddText
 #define Cbuf_AddText w32o_Cbuf_AddText
+#undef LoadScreen_SetText
+#define LoadScreen_SetText w32o_LoadScreen_SetText
+#undef Unk_0C3E90
+#define Unk_0C3E90 w32o_Unk_0C3E90
+#undef S_StopAllSounds
+#define S_StopAllSounds w32o_S_StopAllSounds
+#undef LoadGamestate
+#define LoadGamestate w32o_LoadGamestate
+#undef ED_LoadFromFile
+#define ED_LoadFromFile w32o_ED_LoadFromFile
+#undef Cmd_ExecuteString
+#define Cmd_ExecuteString w32o_Cmd_ExecuteString
 #undef COM_Log
 #define COM_Log w32o_COM_Log
 #undef SV_GetClientIDString
@@ -86,6 +99,14 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef LoadScreen_Init
+#define LoadScreen_Init w32o_LoadScreen_Init
+#undef SV_SpawnServer
+#define SV_SpawnServer w32o_SV_SpawnServer
+#undef SV_ActivateServer
+#define SV_ActivateServer w32o_SV_ActivateServer
+#undef SV_InactivateClients
+#define SV_InactivateClients w32o_SV_InactivateClients
 #undef PF_IsMapValid_I
 #define PF_IsMapValid_I w32o_PF_IsMapValid_I
 #undef Sys_RelaunchGame

@@ -59,3 +59,72 @@ void Host_WriteReleaseMap(const char *mapname)
     ld.x204 = 0;
     Sys_RelaunchGame(&ld);
 }
+
+/* 05F520: Host_Map - shuts the server down and spawns mapName (loadGame: from the saved state) */
+void Host_Map(qboolean bIsDemo, const char *mapstring, const char *mapName, qboolean loadGame)
+{
+    char *d;
+    const char *s;
+    int n, i;
+    (void)bIsDemo;
+    Host_ShutdownServer(0);
+    key_dest = 0;   /* key_game */
+    SCR_BeginLoadingPlaque();
+    LoadScreen_SetText(mapName, 1);
+    LoadScreen_Init();
+    Unk_0C3E90(mapName);
+    if (!loadGame) {
+        S_StopAllSounds(g_553ED8);   /* Host_ClearGameState */
+        ((void (*)(void))gEntityInterface.pfnResetGlobalState)();
+        SV_InactivateClients();
+        svs_serverflags = 0;
+    }
+    d = cls_mapstring;   /* Q_strncpy(cls.mapstring, mapstring, 63), inlined */
+    s = mapstring;
+    n = 63;
+    if (*s) {
+        do {
+            if (n-- == 0)
+                break;
+            *d++ = *s++;
+        } while (*s);
+        if (n > 0)
+            *d = 0;
+    } else
+        *d = 0;
+    cls_mapstring[63] = 0;
+    if (!SV_SpawnServer(mapName, NULL))
+        return;
+    if (loadGame) {
+        if (!LoadGamestate(mapName, 1))
+            ED_LoadFromFile(*(char **)((byte *)sv_worldmodel + 0x180));   /* SV_LoadEntities */
+        sv_paused = 1;
+        sv_loadgame = 1;
+        SV_ActivateServer(0);
+    } else {
+        ED_LoadFromFile(*(char **)((byte *)sv_worldmodel + 0x180));
+        SV_ActivateServer(1);
+        if (!sv_active)
+            return;
+        if (cls_state) {
+            cls_spawnparms[0] = 0;
+            for (i = 2; i < Cmd_Argc(); i++) {
+                strncat(cls_spawnparms, Cmd_Argv(i), sizeof cls_spawnparms - 1 - strlen(cls_spawnparms));
+                strncat(cls_spawnparms, " ", sizeof cls_spawnparms - 1 - strlen(cls_spawnparms));
+            }
+        }
+    }
+    if (sv_gpNewUserMsgs) {
+        if (!sv_gpUserMsgs)
+            sv_gpUserMsgs = sv_gpNewUserMsgs;
+        else {
+            w32_usermsg_t *p = sv_gpUserMsgs;
+            while (p->next)
+                p = p->next;
+            p->next = sv_gpNewUserMsgs;
+        }
+        sv_gpNewUserMsgs = NULL;
+    }
+    if (cls_state)
+        Cmd_ExecuteString(1, "connect local");
+}

@@ -189,3 +189,21 @@ def _relmap(r, u):
     st.add(0x22D6C6, ['s0$', 's1', 's2', 's3']).add(0x22D75E, ['s0']).add(0x0BF0E0, ['s0*0x7C', 's0+0x200*8'])
     return [s.add(r.choice(['de_dust', 'x' * 300]))]
 CASES.append(dict(orig=0x05F750, new='Host_WriteReleaseMap', args=_relmap, orig_regs={'ecx': 0}, out=[logout(8)], n=20))
+def _hostmap(r, u):
+    s = Strs(u); st = W8Stubs(u); hooks(st, u)
+    st.own(0x05C9D0, ['s0'], 'Host_ShutdownServer')
+    st.add(0x055CB0, []).add(0x0C3D00, ['ebx$', 'edi']).add(0x0C2AC0, []).add(0x0C3E90, ['eax$']).add(0x106380, ['ebx'])
+    st.add(fake(7), []); wr(u, 0x5EF1D8, 'I', fake(7))
+    st.add(0x0A18A0, []).add(0x09FEF0, ['s0$', 's1'], eax=r.choice([0, 1, 1, 1])).add(0x0625A0, ['ecx$', 's0'], eax=r.choice([0, 1]))
+    st.add(0x07B930, ['eax']).add(0x09FC00, ['s0'], fn=lambda uc, rg, esp: uc.mem_write(0x5EF7C0, struct.pack('<i', r.choice([0, 1, 1]))))
+    st.add(0x03CA10, ['eax', 's0$'])
+    wm = SCRATCH + 0x6000; wr(u, wm + 0x180, 'I', 0x5678); wr(u, 0x5EF8F0, 'I', wm)
+    wr(u, 0x7812E0, 'i', r.choice([0, 1])); u.mem_write(0x784908, b'\x55' * 64); u.mem_write(0x784948, b'\x66' * 0x800)
+    argv(u, s, ['map', 'de_dust'] + [r.choice(['a', 'bb', 'x' * 1500]) for _ in range(r.choice([0, 1, 3]))])
+    um = SCRATCH + 0x6800; u.mem_write(um, b'\0' * 0x100)
+    for k in range(3): wr(u, um + 0x20 * k + 0x18, 'I', um + 0x20 * (k + 1) if k < 2 else 0)
+    wr(u, 0x551F28, 'II', r.choice([0, um + 0x80]), r.choice([0, um]))
+    wr(u, 0x551DF0, 'i', 3)
+    return [r.choice([0, 1]), s.add(r.choice(['', 'de_dust', 'm' * 80, 'n' * 63, 'o' * 62])), s.add('de_dust'), r.choice([0, 1])]
+CASES.append(dict(orig=0x05F520, new='Host_Map', args=_hostmap, orig_regs={'eax': 1},
+                  out=[(0x784908, 64, 'bytes'), (0x784948, 0x800, 'bytes'), (0x5EF7C4, 8, 'bytes'), (0x551F28, 8, 'bytes'), (SCRATCH + 0x6800, 0x100, 'bytes'), (0x551DF0, 4, 'bytes'), (0x636CF4, 4, 'bytes'), logout(0x30)], n=200))

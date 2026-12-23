@@ -119,6 +119,26 @@ int Map_IndexForName(const char *name);                    /* 05F830 (esi = name
 void Map_NameForIndex(char *out, int index);               /* 05FA20 (eax = out, ecx = index) */
 void Map_PickRandom(const char *current, char *out);       /* 05FCE0 (eax = current) */
 int rand(void);
+GLOBAL(char, cls_mapstring[64]);                           /* 784908 */
+GLOBAL(char, cls_spawnparms[2048]);                        /* 784948 */
+GLOBAL(int, svs_serverflags);                              /* 636CF4 */
+GLOBAL(w26_model_t *, sv_worldmodel);                      /* 5EF8F0 (model_t: entities at +180) */
+GLOBAL(int, sv_loadgame);                                  /* 5EF7C8 */
+typedef struct w32_usermsg_s { int iMsg, iSize; char szName[16]; struct w32_usermsg_s *next; } w32_usermsg_t;
+GLOBAL(w32_usermsg_t *, sv_gpNewUserMsgs);                 /* 551F28 */
+GLOBAL(w32_usermsg_t *, sv_gpUserMsgs);                    /* 551F2C */
+void Host_Map(qboolean bIsDemo, const char *mapstring, const char *mapName, qboolean loadGame);   /* 05F520 (eax = mapstring) */
+void LoadScreen_SetText(const char *mapname, int line);    /* 0C3D00 (ebx = mapname, edi = line) */
+void LoadScreen_Init(void);                                /* 0C2AC0 */
+void Unk_0C3E90(const char *mapname);                      /* 0C3E90 (eax = mapname): map loading screen setup */
+void S_StopAllSounds(void *p);                             /* 106380 (ebx = 553ED8) */
+GLOBAL(byte, g_553ED8[1]);                                 /* 553ED8: the sound manager */
+int SV_SpawnServer(const char *mapName, const char *startspot);   /* 09FEF0 */
+int LoadGamestate(const char *level, int createPlayers);   /* 0625A0 (ecx = level) */
+void ED_LoadFromFile(const char *data);                    /* 07B930 (eax = data) */
+void SV_ActivateServer(int runPhysics);                    /* 09FC00 */
+void SV_InactivateClients(void);                           /* 0A18A0 */
+void Cmd_ExecuteString(int src, char *text);               /* 03CA10 (eax = src) */
 void Host_WriteReleaseMap(const char *mapname);            /* 05F750 (ecx = mapname) */
 int PF_IsMapValid_I(const char *filename);                 /* 0790D0 */
 void Sys_RelaunchGame(void *launchData);                   /* 0BF0E0 */
