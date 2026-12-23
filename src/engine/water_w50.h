@@ -77,6 +77,29 @@ GLOBAL(float, water_psConst0[4]);             /* 3711E8 */
 GLOBAL(float, water_psConst1[4]);             /* 3711F8 */
 GLOBAL(float, water_verts[][5]);              /* 3A98E8: x y z s t of one polygon */
 
+/* loading */
+typedef struct { DWORD Format, Type, Usage, Size, MultiSampleType, Width, Height; } w50_D3DSURFACE_DESC;
+typedef struct { char _x0[8]; DWORD baseAddress; } w50_xprbundle;            /* CXBPackedResource: +8 the GPU data's address */
+GLOBAL(unsigned char, water_initialized);     /* 5BD970 */
+GLOBAL(long long, water_startTime);           /* 552D10 */
+GLOBAL(int, water_time[2]);                   /* 552D18 */
+GLOBAL(int, water_timeValid);                 /* 552D20 */
+GLOBAL(w50_cvar_t, r_watertime);              /* 371178 */
+GLOBAL(w50_cvar_t, r_waterscale);             /* 37118C */
+GLOBAL(int, g_ExportPrecacheList[]);          /* 553E78: the CXBPackedResource of waterplain.xpr */
+GLOBAL(const char *, water_envTextureName);   /* 3711D0 */
+GLOBAL(const char *, water_bumpTextureName);  /* 3711D4 */
+GLOBAL(w50_D3DSURFACE_DESC, water_envDesc);   /* 3A98C8 */
+GLOBAL(w50_D3DSURFACE_DESC, water_bumpDesc);  /* 3A9824 */
+int QueryPerformanceCounter(long long *count);                                    /* 200E2C (stdcall) */
+void Cvar_RegisterVariable(w50_cvar_t *var);                                      /* 0422A0 */
+int XBUtil_CreateNormalizationCubeMap(void **cubeMap, int size);                  /* 107EA0 (stack, ebx = size) */
+w50_xprbundle *ExportPrecacheList_Load(void *self, const char *fileName, void *buffer, unsigned bufferSize);   /* 0C4E80 (stdcall): CXBPackedResource::Create */
+DWORD *CXBPackedResource_GetData(const w50_xprbundle *self, const char *name);   /* 0C7510 (esi, stack) */
+void Sys_Error(const char *fmt, ...);
+int Water_LoadBumpMap(void);                                                      /* 015EC0 (not decompiled yet) */
+DWORD *XPR_GetTexture(w50_xprbundle *bundle, const char *name);                  /* 015290 */
+void Water_Init(void);                                                            /* 0152D0 */
 void Water_SaveState(void);                                                       /* 015400 */
 void Water_RestoreState(void);                                                    /* 015540 */
 void Water_SetTextureStages(void);                                                /* 0159F0 */

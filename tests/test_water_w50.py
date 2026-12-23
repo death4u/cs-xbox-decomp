@@ -72,3 +72,39 @@ def _draw(r, u):
     return [SURF, r.choice([0, 1])]
 CASES.append(dict(orig=0x015BC0, new='R_DrawSurfaceVerticesUP', args=_draw, orig_regs={'eax': 0, 'edi': 1},
                   out=STATE + [(0x3A98E8, 14 * 20, 'bytes')], n=300))
+BUNDLE = S + 0x37000; TEXR = S + 0x37100; NAME = S + 0x37200
+def xpr_stubs(u, r, fail=0):
+    s = Stubs(u)
+    res = [TEXR if not (fail >> k) & 1 else 0 for k in range(2)]
+    st = {'k': 0}
+    def gd(uc, regs, sp):
+        k = st['k']; st['k'] += 1; return res[k] if k < 2 else 0
+    s.add(0x0C7510, ['esi', 's0$'], retn=4, fn=gd)
+    return s
+def _xpr(r, u):
+    xpr_stubs(u, r, r.choice([0, 0, 1]))
+    wr(u, TEXR, 'II', r.choice([0x00040001, 0x00020001, 0x00040002, 0x00020000, 0x12340001]), r.getrandbits(32))
+    wr(u, BUNDLE, 'III', 0, 0, r.getrandbits(32)); u.mem_write(NAME, b'water\0')
+    return [BUNDLE, NAME]
+CASES.append(dict(orig=0x015290, new='XPR_GetTexture', args=_xpr, orig_regs={'ecx': 0, 'eax': 1}, ret='eax', out=[(TEXR, 8, 'bytes'), logout(4)], n=100))
+def _init(r, u):
+    s = Stubs(u)
+    fail = r.choice([0, 0, 1, 2, 4, 8])
+    def qpc(uc, regs, sp):
+        p = struct.unpack('<I', uc.mem_read(sp + 4, 4))[0]; uc.mem_write(p, struct.pack('<Q', 0x123456789A)); return 1
+    s.add(0x200E2C, [], retn=4, fn=qpc)
+    s.add(0x0422A0, ['s0']); s.add(0x0AC090, ['s0$'])
+    s.add(0x107EA0, ['s0', 'ebx'])
+    s.add(0x0C4E80, ['s0', 's1$', 's2', 's3'], retn=16, eax=0 if fail & 1 else BUNDLE)
+    st = {'k': 0}
+    def gd(uc, regs, sp):
+        k = st['k']; st['k'] += 1; return 0 if (fail >> (k + 1)) & 1 else TEXR + 8 * k
+    s.add(0x0C7510, ['esi', 's0'], retn=4, fn=gd)
+    s.add(0x30CFA0, ['edi', 'ebx', 'esi'])
+    s.add(0x015EC0, [], eax=0xFFFFFFFF if fail & 8 else 0)
+    wr(u, 0x5BD970, 'B', r.choice([0, 0, 0, 1])); u.mem_write(0x552D10, rnd(r, 0x14))
+    wr(u, TEXR, 'IIII', 0x40001, 0x100, 0x40001, 0x200); wr(u, BUNDLE + 8, 'I', 0x80000)
+    wr(u, 0x3711D0, 'II', NAME, NAME + 8)
+    for a in (0x551824, 0x551828): wr(u, a, 'I', r.getrandbits(32))
+    return []
+CASES.append(dict(orig=0x0152D0, new='Water_Init', args=_init, out=[(0x5BD970, 1, 'bytes'), (0x552D10, 0x14, 'bytes'), (0x551824, 8, 'bytes'), (TEXR, 16, 'bytes'), logout(16)], n=200))

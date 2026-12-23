@@ -8,6 +8,10 @@ import os, sys, re, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 T = [
+    ('XBUtil_CreateNormalizationCubeMap', 0x107EA0, ['s', 'ebx'], False),
+    ('ExportPrecacheList_Load', 0x0C4E80, ['s', 's', 's', 's'], True),
+    ('CXBPackedResource_GetData', 0x0C7510, ['esi', 's'], True),
+    ('QueryPerformanceCounter', 0x200E2C, ['s'], True),
     ('Lockit_Construct', 0x22BC6B, ['ecx', 's'], True),
     ('Lockit_Destruct', 0x22BC8C, ['ecx'], False),
     ('Locinfo_Construct', 0x22BAD0, ['ecx', 's'], True),
@@ -20,7 +24,7 @@ T = [
     ('D3DDevice_GetPixelShaderConstant', 0x305450, ['s', 'eax', 'ecx'], True),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w50o_NAME = 0xADDR in src/test/funcs_w50.ld
-CDECL = {'Locinfo_Getctype': 0x22BD1E, 'CRT_Tolower': 0x22BCE2, 'CRT_Toupper': 0x22BD8F}
+CDECL = {'Cvar_RegisterVariable': 0x0422A0, 'Sys_Error': 0x0AC090, 'Water_LoadBumpMap': 0x015EC0, 'Locinfo_Getctype': 0x22BD1E, 'CRT_Tolower': 0x22BCE2, 'CRT_Toupper': 0x22BD8F}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

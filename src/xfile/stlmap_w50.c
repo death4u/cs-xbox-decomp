@@ -77,3 +77,13 @@ void MapSI_Destruct(mapsi_map *m)
     m->head = 0;
     m->size = 0;
 }
+
+msvc_string *MStr_ConstructEmpty(msvc_string *s);                                                       /* 0147D0 */
+/* 0147D0: MStr_ConstructEmpty (ecx = s) - basic_string() */
+msvc_string *MStr_ConstructEmpty(msvc_string *s)
+{
+    s->res = 15;
+    s->size = 0;
+    s->bx.buf[0] = 0;
+    return s;
+}

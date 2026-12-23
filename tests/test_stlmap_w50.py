@@ -17,3 +17,5 @@ CASES = [
     dict(orig=0x013620, new='TreeI_Destruct', args=_di, orig_regs={'eax': 0}, out=TOUT, n=200),
     dict(orig=0x013660, new='MapSI_Destruct', args=_ds, orig_regs={'eax': 0}, out=TOUT, n=200),
 ]
+def _ce(r, u): setup(r, u); return [OBJ]
+CASES.append(dict(orig=0x0147D0, new='MStr_ConstructEmpty', args=_ce, orig_regs={'ecx': 0}, ret='eax', out=TOUT, n=10))
