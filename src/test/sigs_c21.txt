@@ -1433,3 +1433,68 @@
 0E16C0 Xbox_LaunchDownloader v r ecx:p:launchData edx:i:size s:i:pad
 0E1770 LiveDownload_Start v c edi:p:self
 0E17D0 LiveDownload_Continue i c eax:p:self
+# --- the plug-in that draws the screens of UIX (Xbox Live)
+207C65 UIXSkin_GetStyle i r s:p:uix s:h:id s:h:variant s:p:style
+207CA5 UIXSkin_GetPicture i r s:p:uix s:h:id s:i:picture s:p:texture
+207C87 UIXSkin_GetIcon i r s:p:uix s:i:picture s:p:texture
+208450 UIX_FindLineBreak i r s:p:uix s:p:text s:p:length
+30CFA0 D3DTexture_GetLevelDesc v c edi:p:texture ebx:i:level esi:o:desc
+200DFA OutputDebugStringA v r s:s:text
+1FFD21 lstrlenW i r s:p:text
+22CE73 ceil f c s:d:x
+22CF46 floor f c s:d:x
+310470 D3D_LazySetState v c
+3087C0 D3DDevice_SetVertexDataColor v r s:i:vertexRegister s:i:color
+308820 D3DDevice_End v r
+305A30 D3DDevice_SetRenderTarget v r s:p:surface s:p:depthStencil
+305880 D3DDevice_GetDisplayMode v r s:o:mode
+306240 D3DDevice_SetViewport v r s:o:viewport
+306CF0 D3DDevice_SetScreenSpaceOffset v r s:f:x s:f:y
+304200 D3DDevice_SetRenderState_TwoSidedLighting v r s:i:value
+304260 D3DDevice_SetRenderState_VertexBlend v r s:i:value
+303AB0 D3DDevice_SetRenderState_NormalizeNormals v r s:i:value
+304080 D3DDevice_SetRenderState_MultiSampleMode v r s:i:value
+307F90 D3DResource_AddRef i r s:p:resource
+0CE480 WString_FromText p c ecx:p:self eax:p:text
+0D99C0 WStringList_Append p r esi:p:self s:p:text
+0DECB0 LiveVisual_Init i r ecx:p:self
+0DECC0 LiveVisual_Property i r ecx:p:self s:i:item s:i:property s:i:value
+0DECD0 LiveVisual_RemoveItems i r ecx:p:self s:i:resetSelection
+0DECE0 LiveVisual_InsertItem i r ecx:p:self s:i:index s:p:inserted
+0DECF0 LivePicture_Init i r ecx:p:self
+0DED30 LivePicture_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DEF40 LiveText_Init i r ecx:p:self
+0DEF60 LiveText_Free v r ecx:p:self
+0DEFA0 LiveText_SetValue i r ecx:p:self s:i:item s:i:property s:i:value
+0DEFC0 LiveText_SetText i r ecx:p:self s:i:item s:p:text s:i:iconCount s:p:icons
+0DF100 LiveText_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DF620 LiveList_Init i r ecx:p:self
+0DF660 LiveList_Free v r ecx:p:self
+0DF680 LiveList_RemoveAll i r s:p:self
+0DF6E0 LiveVisual_Destruct v c eax:p:self
+0DF6F0 LiveList_InsertItem i r ecx:p:self s:i:index s:p:inserted
+0DF7A0 LiveList_RemoveItems i r ecx:p:self s:i:resetSelection
+0DF7C0 LiveList_SetValue i r ecx:p:self s:i:item s:i:property s:i:value
+0DF830 LiveList_GetValue i r ecx:p:self s:i:item s:i:property s:p:value
+0DF880 LiveList_SetText i r ecx:p:self s:i:item s:p:text s:i:iconCount s:p:icons
+0DF8C0 LiveList_Key i r ecx:p:self s:i:key
+0DF940 LiveList_Render i r ecx:p:self s:f:x s:f:y s:i:selected
+0DFBB0 LiveText_WrapLines v r s:p:self
+0DFCB0 LiveSkin_DrawPicture v r eax:p:texture s:f:x s:f:y s:f:width s:f:height
+0DFFD0 LiveSkin_LoadPicture i r eax:p:self ecx:i:picture s:p:to
+0E0030 LiveSkin_Release i r s:p:self
+0E0060 LiveSkin_Init i r s:p:self s:p:uix
+0E00B0 LiveSkin_CreateVisual i r s:p:self s:i:kind s:i:group s:i:id s:i:variant s:p:index
+0E01B0 LiveSkin_DestroyVisual i r s:p:self s:i:index
+0E0200 LiveSkin_DestroyGroup i r s:p:self s:i:group
+0E0250 LiveSkin_RenderVisual i r s:p:self s:i:index
+0E02A0 LiveSkin_RemoveItems i r s:p:self s:i:index s:i:resetSelection
+0E02D0 LiveSkin_SetText i r s:p:self s:i:index s:i:item s:p:text s:i:iconCount s:p:icons
+0E0310 LiveSkin_InsertItem i r s:p:self s:i:index s:i:item s:p:inserted
+0E0340 LiveSkin_GetValue i r s:p:self s:i:index s:i:item s:i:property s:p:value
+0E0380 LiveSkin_SetValue i r s:p:self s:i:index s:i:item s:i:property s:i:value
+0E03C0 LiveSkin_Key i r s:p:self s:i:index s:i:key
+0E03F0 LiveSkin_Render i r s:p:self s:p:surface
+0E0410 LiveSkin_BeginRender i r s:p:surface
+0E0810 LiveSkin_EndRender i c
+22D3B4 wcscpy p c s:p:to s:p:from

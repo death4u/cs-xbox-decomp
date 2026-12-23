@@ -36,7 +36,7 @@ def maps(n):
     def f(e): a, b = B(e), B(e); e.wi(0x5523B8, a, b); link(e, screen(e, n, 'x', table(e, 21 if B(e, .3) else 19 + a + b, cells=1))); e.h(0x5548D0, *[ord(c) for c in e.r.choice(MAPS)], 0)
     return f
 def _team(e): e.stub_addr(0x3B970, 'Cbuf_AddText', 'v', 'c', [('edi', 's')]); e.w(0x526DC0, e.r.choice([b'Auto', b'CT', b'T', b'Spectator', b'X']) + b'\0')
-CASES = [U('XUI_TeamSelectRootSimulate', teams('TeamSelect_Root'), n=60), U('XUI_TeamSelectStartSimulate', teams('TeamSelect_StartMenu'), n=60), U('XUI_TeamSelectRootSinglePlayerSimulate', teams('TeamSelect_RootSinglePlayer'), n=60),
-    U('XUI_TeamSelectStartSinglePlayerSimulate', teams('TeamSelect_StartMenuSinglePlayer'), n=60), U('XUI_InGameStatsDisplayInit', _stats, n=60), U('XUI_ScoreboardSimulate', _score), U('XUI_BuyButtonDown', _down, n=3), U('BuyMenu_ButtonUp', _up),
-    U('XUI_AllowInputPolling', _set, n=3), U('XUI_SystemLinkHostEndSession', _leave, n=3), U('XUI_SystemLinkClientEndSession', _leave, n=60), U('XUI_SetNextMap', _set, n=10), U('XUI_SetNextTeam', _set, n=10), U('XUI_ChangeTeamsConfirmed', _team, n=20),
+CASES = [U('XUI_TeamSelectRootSimulate', teams('TeamSelect_Root'), n=100), U('XUI_TeamSelectStartSimulate', teams('TeamSelect_StartMenu'), n=100), U('XUI_TeamSelectRootSinglePlayerSimulate', teams('TeamSelect_RootSinglePlayer'), n=100),
+    U('XUI_TeamSelectStartSinglePlayerSimulate', teams('TeamSelect_StartMenuSinglePlayer'), n=100), U('XUI_InGameStatsDisplayInit', _stats, n=100), U('XUI_ScoreboardSimulate', _score), U('XUI_BuyButtonDown', _down, n=3), U('BuyMenu_ButtonUp', _up),
+    U('XUI_AllowInputPolling', _set, n=3), U('XUI_SystemLinkHostEndSession', _leave, n=3), U('XUI_SystemLinkClientEndSession', _leave, n=100), U('XUI_SetNextMap', _set, n=10), U('XUI_SetNextTeam', _set, n=10), U('XUI_ChangeTeamsConfirmed', _team, n=20),
     U('XUI_ChangeMapsOnEntry', maps('ChangeMaps'), n=400), U('XUI_VoteMapOnEntry', maps('PlayerMapVoting'), n=400)]

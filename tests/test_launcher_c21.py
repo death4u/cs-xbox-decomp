@@ -102,7 +102,7 @@ def _tut(e): cr(e); e.wu(0x55209C, e.cstr(e.r.choice(['cs_training', 'de_trainin
 def _size(e): v = e.alloc(16); e.wu(v + 4, *(e.r.choice([(0, 0), (0x1000, 0x1000 + 0x7C * e.r.randrange(9))]))); return [v]
 def _back(e): cr(e); e.wi(0x74A27C, B(e))
 def _pname(e):
-    e.b(0x554EA8, B(e)); e.stub('GameSession_SendPlayerName'); e.stub_addr(0xACFA0, 'Live_FindSignedInUser', 's', 'c', [('edx', 'p')], e.r.choice([0, e.cstr('Gamer')])); e.h(0x552F78, 77, 101, 0)
+    e.b(0x554EA8, B(e)); e.stub('GameSession_SendPlayerName'); e.stub('Live_FindSignedInUser', e.r.choice([0, e.cstr('Gamer')])); e.h(0x552F78, 77, 101, 0)
     e.stub('WideCharToMultiByte', 3, fn=lambda e, a: e.u.mem_write(a[4], bytes(c for c in e.rd(a[2], 6)[::2])))
 def _loadmap(e): launch(e); e.wu(0x552068, e.cstr('+x 1 +map de_aztec' + e.r.choice([' ', 'x ']) + '+mp_timelimit 60 +a 3')); e.stub('NetGame_ChangeMap'); m = e.alloc(64); e.w(m, e.r.choice([b'de_dust', b'random', b'random_', b'random_de_aztec']) + b'\0'); return [m]
 O = 'XUI_SinglePlayerMatch'
