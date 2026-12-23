@@ -123,6 +123,39 @@ void CL_SendConnectPacket(void);          /* 029310 */
 void Host_ShutdownServer(int crash);
 void CL_Disconnect_f(void);
 void CL_ConnectionlessPacket(void);
+/* resource_t (hlsdk) */
+typedef struct resource_s {
+    char szFileName[64];                  /* 00 */
+    int type;                             /* 40: t_sound 0, t_skin, t_model, t_decal, t_generic, t_eventscript */
+    int nIndex;                           /* 44 */
+    int nDownloadSize;                    /* 48 */
+    byte ucFlags;                         /* 4C: RES_* */
+    byte rgucMD5_hash[16];                /* 4D */
+    byte playernum;                       /* 5D */
+    byte rguc_reserved[32];               /* 5E */
+    struct resource_s *pNext;             /* 80 */
+    struct resource_s *pPrev;             /* 84 */
+} resource_t;
+#define RES_FATALIFMISSING 1
+#define RES_WASMISSING 2
+#define RES_CUSTOM 4
+#define RES_PRECACHED 0x10
+typedef struct { unsigned short index; const char *filename; int filesize; const char *pszScript; } event_t;
+GLOBAL(resource_t, cl_resourcesneeded);   /* 749D44 */
+GLOBAL(void *, cl_sound_precache[512]);   /* 772A2C */
+GLOBAL(int, cl_nummodels);                /* 772A28 */
+GLOBAL(model_t *, cl_model_precache[512]);/* 772228 */
+GLOBAL(int, cl_playermodel);              /* 785BA8: model index of models/player.mdl */
+GLOBAL(event_t, cl_event_precache[256]);  /* 771228 */
+GLOBAL(char, g_progressText[256]);        /* 526AE8 */
+GLOBAL(cvar_t, fs_lazy_precache);         /* 371C94 */
+int sprintf(char *buf, const char *fmt, ...);
+void *S_PrecacheSound(const char *name);  /* 100EE0 (ecx = name) */
+void Draw_DecalSetName(int decal, const char *name); /* 0430C0 (eax = decal, ecx = name) */
+char *CopyString(const char *s);          /* 0C91D0 (eax = s) */
+model_t *Mod_FindName(const char *name, int trackCRC);
+model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
+int CL_PrecacheResources(void);
 static inline void MSG_WriteByteInline(sizebuf_t *sb, int c) { byte *buf = SZ_GetSpace(sb, 1); buf[0] = c; }
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)

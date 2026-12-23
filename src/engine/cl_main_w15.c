@@ -476,3 +476,73 @@ void CL_ConnectionlessPacket(void)
     if (!n)
         Con_Printf("Unknown command:\n%c\n", c);
 }
+
+/* 0282E0: CL_PrecacheResources - sounds, models, decal names and event scripts the server listed; 0 (and disconnected)
+ * if a resource marked fatal is missing */
+int CL_PrecacheResources(void)
+{
+    resource_t *p, *next;
+
+    if (g_37A5B8 < 0)
+        g_37A5B8 = 0;
+    sprintf(g_progressText, "PROGRESS BAR: changed status text to %s\n", "#GameUI_PrecacheResources");
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    for (p = cl_resourcesneeded.pNext; p && p != &cl_resourcesneeded; p = next) {
+        next = p->pNext;
+        if (p->ucFlags & RES_PRECACHED)
+            continue;
+        switch (p->type) {
+        case 0:                           /* t_sound */
+            if (p->ucFlags & RES_WASMISSING) {
+                cl_sound_precache[p->nIndex] = 0;
+                break;
+            }
+            cl_sound_precache[p->nIndex] = S_PrecacheSound(p->szFileName);
+            if (!cl_sound_precache[p->nIndex] && (p->ucFlags & RES_FATALIFMISSING)) {
+                COM_ExplainDisconnection(1, "Cannot continue without sound %s, disconnecting.", p->szFileName);
+                CL_Disconnect();
+                return 0;
+            }
+            break;
+        case 2:                           /* t_model */
+            if (p->nIndex >= cl_nummodels) {
+                cl_nummodels = p->nIndex + 1;
+                if (cl_nummodels > 512)
+                    cl_nummodels = 512;
+            }
+            if (p->szFileName[0] == '*')
+                break;
+            if (fs_lazy_precache.value != 0.0f && Q_strncasecmp("maps", p->szFileName, 4))
+                cl_model_precache[p->nIndex] = Mod_FindName(p->szFileName, 1);
+            else
+                cl_model_precache[p->nIndex] = Mod_LoadModel(Mod_FindName(p->szFileName, 1), 0, 1);
+            if (!cl_model_precache[p->nIndex]) {
+                if (p->ucFlags)
+                    Con_Printf("Model %s not found and not available from server\n", p->szFileName);
+                if (p->ucFlags & RES_FATALIFMISSING) {
+                    COM_ExplainDisconnection(1, "Cannot continue without model %s, disconnecting.", p->szFileName);
+                    CL_Disconnect();
+                    return 0;
+                }
+            }
+            if (!Q_strcasecmp("models/player.mdl", p->szFileName))
+                cl_playermodel = p->nIndex;
+            break;
+        case 3:                           /* t_decal */
+            if (!(p->ucFlags & RES_CUSTOM))
+                Draw_DecalSetName(p->nIndex, p->szFileName);
+            break;
+        case 5:                           /* t_eventscript: the scripts are not loaded on the Xbox */
+            cl_event_precache[p->nIndex].filename = CopyString(p->szFileName);
+            cl_event_precache[p->nIndex].pszScript = 0;
+            if (!cl_event_precache[p->nIndex].pszScript)
+                cl_event_precache[p->nIndex].pszScript = "// Hi :+)\n\r";
+            break;
+        }
+        p->ucFlags |= RES_PRECACHED;
+    }
+    if (fs_startup_timings.value != 0.0f)
+        Sys_FloatTime();
+    return 1;
+}

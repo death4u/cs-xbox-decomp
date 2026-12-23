@@ -12,6 +12,7 @@
 #undef CL_ParseRconChallenge
 #undef CL_ParseServerList
 #undef CL_ParseUserList
+#undef CL_PrecacheResources
 #undef CL_SendCvarValue
 #undef CL_SendRcon
 #define NET_SendPacket w15o_NET_SendPacket
@@ -20,7 +21,11 @@
 #define Auth_IsAuthPacket w15o_Auth_IsAuthPacket
 #define Auth_HandlePacket w15o_Auth_HandlePacket
 #define Auth_Begin w15o_Auth_Begin
+#define S_PrecacheSound w15o_S_PrecacheSound
+#define Draw_DecalSetName w15o_Draw_DecalSetName
+#define CopyString w15o_CopyString
 #define Auth_ClearState w15o_Auth_ClearState
+#define sprintf w15o_sprintf
 #define Host_ShutdownServer w15o_Host_ShutdownServer
 #define MSG_ReadStringLine w15o_MSG_ReadStringLine
 #define MSG_ReadByte w15o_MSG_ReadByte

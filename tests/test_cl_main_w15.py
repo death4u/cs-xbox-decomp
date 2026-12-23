@@ -184,3 +184,25 @@ def disconnect_f(r, u):
     patch_printf(u); patch_reglog(u, 0x028F20, 0); patch_reglog(u, 0x05C9D0, 1)
     return []
 CASES += [dict(orig=0x0290D0, new='CL_Disconnect_f', args=disconnect_f, out=PRINTOUT, n=20)]
+RES = SCRATCH + 0x6000
+def precache(r, u):
+    n = r.randrange(0, 8)
+    names = [b'sound/a.wav', b'models/player.mdl', b'MAPS/de_dust.bsp', b'*3', b'models/x.mdl', b'decal1', b'events/ak47.sc']
+    nodes = [RES + 0x100 * i for i in range(n)]
+    for i, a in enumerate(nodes):
+        nm = r.choice(names)
+        nxt = nodes[i + 1] if i + 1 < n else (0x749D44 if r.random() < 0.8 else 0)
+        u.mem_write(a, nm + bytes(64 - len(nm)) + I(r.choice([0, 1, 2, 3, 4, 5, 6, -1]), r.randrange(16), 0) + bytes([r.choice([0, 1, 2, 4, 0x10, 3, 5])]) + bytes(0x33) + I(nxt, 0))
+    u.mem_write(0x749D44 + 0x80, I(nodes[0] if n else r.choice([0, 0x749D44])))
+    u.mem_write(0x772A28, I(r.choice([0, 5, 20, 512, 600])))
+    u.mem_write(0x371CA0, struct.pack('<f', r.choice([0.0, 1.0])))
+    u.mem_write(0x37A5B8, I(r.randrange(-3, 3)))
+    u.mem_write(0x0AC240, b'\xd9\xe8\xc3')
+    ret = r.choice([0, 0x1234])
+    patch_printf(u); clear_log(u); stub(u, 0x03DF70, 'w15_explain')
+    for a, k, regs in [(0x100EE0, 0, 'ecx'), (0x048E40, 1, 'eax'), (0x048F30, 2, 'eax'), (0x0430C0, 0, 'eax,ecx'), (0x0C91D0, 0, 'eax'), (0x028F20, 0, '')]:
+        patch_reglog(u, a, k, regs, ret)
+    return []
+CASES += [dict(orig=0x0282E0, new='CL_PrecacheResources', args=precache, ret='eax', n=400,
+    out=PRINTOUT + LOGOUT + [(RES, 0x800, 'bytes'), (0x772A2C, 64, 'bytes'), (0x772A28, 4, 'bytes'), (0x772228, 64, 'bytes'), (0x785BA8, 4, 'bytes'),
+         (0x526AE8, 64, 'bytes'), (0x37A5B8, 4, 'bytes')] + [(0x771228 + 16 * i + 4, 4, 'bytes') for i in range(16)])]

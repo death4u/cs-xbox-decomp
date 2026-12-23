@@ -13,9 +13,12 @@ T = [
     ('Auth_IsAuthPacket', 0x0B68C0, ['eax'], False),
     ('Auth_HandlePacket', 0x0B6D00, ['eax'], False),
     ('Auth_Begin', 0x0B7220, ['esi'], False),
+    ('S_PrecacheSound', 0x100EE0, ['ecx'], False),
+    ('Draw_DecalSetName', 0x0430C0, ['eax', 'ecx'], False),
+    ('CopyString', 0x0C91D0, ['eax'], False),
     ('Auth_ClearState', 0x0B6ED0, ['ebx'], False),
 ]
-CDECL = ['Host_ShutdownServer', 'MSG_ReadStringLine', 'MSG_ReadByte', 'COM_ExplainDisconnection', 'Auth_Init', 'NET_ServerBrowserPacket', 'CL_Packet_N', 'CL_SendConnectPacket', 'CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
+CDECL = ['sprintf', 'Host_ShutdownServer', 'MSG_ReadStringLine', 'MSG_ReadByte', 'COM_ExplainDisconnection', 'Auth_Init', 'NET_ServerBrowserPacket', 'CL_Packet_N', 'CL_SendConnectPacket', 'CL_StopPlayback', 'CL_Disconnect', 'Info_ValueForKey', 'Info_SetValueForStarKey', 'NET_CompareAdr', 'Netchan_OutOfBandPrint', 'MSG_ReadString', 'MSG_ReadLong', 'NET_AdrToString']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w15.c', 'w') as f:
