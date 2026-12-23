@@ -38,3 +38,26 @@ def xform(e):
             v = list(e.rv(a[1], n)) + [1.0] * (4 - n); m = e.rv(a[2], 16); e.u.mem_write(a[0], struct.pack('<4f', *[sum(v[i] * m[4 * i + j] for i in range(4)) for j in range(4)]))
         return f
     e.stub('D3DXVec3Transform', lambda a: a[0], tr(3)); e.stub('D3DXVec4Transform', lambda a: a[0], tr(4))
+def logva(e, raw, fmtarg=-1):
+    """append the variable arguments that the format string asks for to the last log entry"""
+    sp = e.u.reg_read(UC_X86_REG_ESP); a = sp + 4 + 4 * len(raw); rec = e.log[-1][1]
+    for m in re.finditer(rb'%[-+0 #]*\d*(?:\.\d+)?([a-zA-Z%])', e.cs(raw[fmtarg])):
+        c = m.group(1)
+        if c == b'%': continue
+        if c in b'fgeE': rec.append(('f', struct.unpack('<d', e.u.mem_read(a, 8))[0])); a += 8
+        else: x = e.ru(a); rec.append(('s', e.cs(x)) if c == b's' else ('i', x)); a += 4
+def stdio(e, fail=False):
+    e.stub_addr(0x22D56D, 'fopen', 'p', 'c', [('s', 's'), ('s', 's')], 0 if fail else 0x7770); e.stub_addr(0x22DF0D, 'fprintf', 'i', 'c', [('s', 'p'), ('s', 's')], 5, logva); e.stub_addr(0x22D75E, 'fclose', 'i', 'c', [('s', 'p')])
+def parser(e, files={}):
+    """COM_ParseFile and COM_LoadFile over in-memory text"""
+    def pf(a):
+        s = e.cs(a[0]) if a[0] else b''; m = re.match(rb'\s*(?:"([^"]*)"|(\S+))', s)
+        if not m: e.u.mem_write(a[1], b'\0'); return 0
+        e.u.mem_write(a[1], (m.group(1) if m.group(1) is not None else m.group(2)) + b'\0'); return a[0] + m.end()
+    clset(e, 'COM_ParseFile', pf); cache = {}
+    def lf(a):
+        n = e.cs(a[0]).decode('latin1'); t = files.get(n)
+        if t is None: return 0
+        if n not in cache: cache[n] = e.cstr(t) if isinstance(t, str) else t
+        return cache[n]
+    clset(e, 'COM_LoadFile', lf)

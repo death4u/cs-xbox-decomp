@@ -641,3 +641,24 @@
 1F9240 CParticleMan_CoreCalculateVelocity v r ecx:p:self s:p:particle s:f:time
 1F9260 CParticleMan_CoreCheckCollision v r ecx:p:self s:p:particle s:f:time
 1F9280 CParticleMan_CoreCheckVisibility b r ecx:p:self s:p:particle
+# --- materials (src/cl_dll/materials_c2.c)
+1A70E0 COM_FileBase_cl v c edi:s:in ebx:o:out
+1A1380 PM_FindTextureType b c s:s:name
+1DB8B0 Material_GuessType s c esi:s:texture
+1DB9F0 MaterialList_Add b r s:p:self ebx:s:name
+1DBAC0 MaterialList_Clear v c edi:p:self
+1DBF20 MaterialList_Merge v r eax:p:from s:p:to
+1DBB40 Material_FromTrace i r edx:p:tr ecx:v:start s:v:end
+1DBC60 IsVisibleTexture b c esi:s:name
+1F68B0 IsMapTexture b c s:s:name
+1F6920 LoadMapTextureNames v c eax:p:lump
+1DBC10 Material_IsMissing b c eax:s:texture
+1DD1D0 Material_Error v c s:s:material s:s:format ...
+1DC2B0 Material_TypeFromName i c esi:s:name
+1DC3D0 RenderModeFromName i c esi:s:name
+1DC470 Material_LoadDefaults b c ecx:i:type s:p:info
+1DD2A0 Material_Load b r s:p:list s:s:name
+1DBDF0 Materials_ParseScript v c
+1DBFE0 Materials_CreateScript v c s:s:map
+1DC0C0 Materials_LoadMap v c
+1DBDB0 Mat_Reload_f v c

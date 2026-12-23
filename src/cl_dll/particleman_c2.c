@@ -436,7 +436,7 @@ void CFrustum_CalculateFrustum(frustum_t planes)
 }
 
 /* 1F9920: CFrustum_PointInFrustum */
-int CFrustum_PointInFrustum(frustum_t planes, float x, float y, float z)
+bool_t CFrustum_PointInFrustum(frustum_t planes, float x, float y, float z)
 {
     int i;
 
@@ -447,7 +447,7 @@ int CFrustum_PointInFrustum(frustum_t planes, float x, float y, float z)
 }
 
 /* 1F9960: CFrustum_SphereInFrustum */
-int CFrustum_SphereInFrustum(frustum_t planes, float x, float y, float z, float radius)
+bool_t CFrustum_SphereInFrustum(frustum_t planes, float x, float y, float z, float radius)
 {
     int i;
 
@@ -458,7 +458,7 @@ int CFrustum_SphereInFrustum(frustum_t planes, float x, float y, float z, float 
 }
 
 /* 1F99B0: CFrustum_CubeInFrustum - a cube is out when all its corners are behind one plane */
-int CFrustum_CubeInFrustum(frustum_t planes, float x, float y, float z, float size)
+bool_t CFrustum_CubeInFrustum(frustum_t planes, float x, float y, float z, float size)
 {
     int i, corner;
 
@@ -530,7 +530,7 @@ void CCoreTriangleEffect_InitializeSprite(CBaseParticle *self, float x, float y,
 }
 
 /* 1FA8B0: CCoreTriangleEffect_CheckVisibility */
-int CCoreTriangleEffect_CheckVisibility(CBaseParticle *self)
+bool_t CCoreTriangleEffect_CheckVisibility(CBaseParticle *self)
 {
     float size = self->m_flSize;
     vec3_t mins, maxs;
@@ -1003,4 +1003,4 @@ void CParticleMan_CoreCalculateVelocity(particleman_t *self, CBaseParticle *part
 /* 1F9260: CParticleMan_CoreCheckCollision */
 void CParticleMan_CoreCheckCollision(particleman_t *self, CBaseParticle *particle, float time) { CCoreTriangleEffect_CheckCollision(particle, time); }
 /* 1F9280: CParticleMan_CoreCheckVisibility */
-int CParticleMan_CoreCheckVisibility(particleman_t *self, CBaseParticle *particle) { return CCoreTriangleEffect_CheckVisibility(particle); }
+bool_t CParticleMan_CoreCheckVisibility(particleman_t *self, CBaseParticle *particle) { return CCoreTriangleEffect_CheckVisibility(particle); }

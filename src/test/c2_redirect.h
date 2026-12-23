@@ -71,6 +71,7 @@
 #define GetTickCount c2o_GetTickCount
 #define Length c2o_Length
 #define MultiByteToWideChar c2o_MultiByteToWideChar
+#define PM_FindTextureType c2o_PM_FindTextureType
 #define Q_atoi c2o_Q_atoi
 #define QuaternionMatrix c2o_QuaternionMatrix
 #define QueryPerformanceCounter c2o_QueryPerformanceCounter
