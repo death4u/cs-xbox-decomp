@@ -16,6 +16,9 @@ T = [
     ('R_AddTEntity', 0x093340, ['edi'], False),
     ('R_LightPoint', 0x04BF10, ['esi', 'eax'], False),
     ('GL_Bind', 0x046900, ['ecx'], False),
+    ('R_SpriteColor', 0x03B670, ['esi', 'ecx', 's'], False),
+    ('R_GetSpriteAxes', 0x03B3F0, ['ecx', 's', 'edi', 'edx', 'esi'], False),
+    ('GL_SelectTexture', 0x046970, ['esi'], False),
 ]
 # cdecl originals (addresses in src/test/globals_w25.ld as w25o_NAME)
 CDECL = ['D3D_UpdateViewProjInverse', 'R_SetupFrame', 'R_SetFrustum', 'R_RenderFinalFog',

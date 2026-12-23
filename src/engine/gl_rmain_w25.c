@@ -191,8 +191,8 @@ void R_DrawViewModel(void)
         j = (c.r + c.g + c.b) / 3;
         if (j < 24)
             j = 24;   /* always give some light on gun */
-        ambientlight = j;
-        shadelight = j;
+        r_viewlighting.ambientlight = j;
+        r_viewlighting.shadelight = j;
         /* add dynamic lights */
         for (lnum = 0; lnum < MAX_DLIGHTS; lnum++) {
             dl = &cl_dlights[lnum];
@@ -203,13 +203,13 @@ void R_DrawViewModel(void)
             dist[2] = r_currententity->origin[2] - dl->origin[2];
             add = dl->radius - Length(dist);
             if (add > 0)
-                ambientlight = Q_ftol(ambientlight + add);
+                r_viewlighting.ambientlight = Q_ftol(r_viewlighting.ambientlight + add);
         }
-        if (ambientlight > 128)
-            ambientlight = 128;
-        if (ambientlight + j > 192)
-            shadelight = 192 - ambientlight;
-        plightvec = lightvec;
+        if (r_viewlighting.ambientlight > 128)
+            r_viewlighting.ambientlight = 128;
+        if (r_viewlighting.ambientlight + j > 192)
+            r_viewlighting.shadelight = 192 - r_viewlighting.ambientlight;
+        r_viewlighting.plightvec = lightvec;
         R_DrawAliasModel(r_currententity);
         break;
     case mod_studio:

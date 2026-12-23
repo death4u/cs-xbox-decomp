@@ -18,6 +18,12 @@
 #define R_LightPoint w25o_R_LightPoint
 #undef GL_Bind
 #define GL_Bind w25o_GL_Bind
+#undef R_SpriteColor
+#define R_SpriteColor w25o_R_SpriteColor
+#undef R_GetSpriteAxes
+#define R_GetSpriteAxes w25o_R_GetSpriteAxes
+#undef GL_SelectTexture
+#define GL_SelectTexture w25o_GL_SelectTexture
 #undef D3D_UpdateViewProjInverse
 #define D3D_UpdateViewProjInverse w25o_D3D_UpdateViewProjInverse
 #undef R_SetupFrame

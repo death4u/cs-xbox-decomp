@@ -100,9 +100,8 @@ GLOBAL(byte, cl_playerinfo[]);              /* 7791F0: player_info_t (0x24C; top
 #define PLAYERINFO_SIZE 0x24C
 typedef int (*intfunc_t)(void);
 GLOBAL(intfunc_t, cl_funcs_CL_IsThirdPerson);   /* 7D6CDC */
-GLOBAL(int, ambientlight);                  /* 6E7B00 */
-GLOBAL(int, shadelight);                    /* 6E7B04 */
-GLOBAL(float *, plightvec);                 /* 6E7B14 */
+typedef struct { int ambientlight, shadelight; vec3_t color; float *plightvec; } alight_t;
+GLOBAL(alight_t, r_viewlighting);           /* 6E7B00: the view model's lighting (alias models) */
 #define GL_MODULATE_F 8448.0f
 
 typedef struct { float fadeSpeed, fadeEnd, fadeTotalEnd, fadeReset; byte fader, fadeg, fadeb, fadealpha; int fadeFlags; } screenfade_t;
@@ -111,6 +110,24 @@ GLOBAL(screenfade_t, cl_sf);                /* 74A244: cl.sf, the screen fade */
 GLOBAL(int, g_iWhiteTexture);               /* 37A5B4 */
 #define GL_SRC_COLOR 0x300
 #define GL_ZERO 0
+
+/* sprites (Xbox msprite_t: the frame table starts at +1C) */
+typedef struct { int width, height; float up, down, left, right; int gl_texturenum; } mspriteframe_w25_t;
+typedef struct { int type; mspriteframe_w25_t *frameptr; } mspriteframedesc_w25_t;
+typedef struct {
+    short type, texFormat;
+    int maxwidth, maxheight, numframes;   /* 04, 08, 0C */
+    int beamlength;                       /* 10 */
+    void *cachespot;                      /* 14 */
+    int _x18;
+    mspriteframedesc_w25_t frames[1];     /* 1C */
+} msprite_w25_t;
+#define SPR_SINGLE 0
+GLOBAL(float, gl_spriteblend_value);        /* 3774F8: gl_spriteblend.value */
+enum { kRenderTransColor = 1, kRenderTransTexture, kRenderGlow, kRenderTransAlpha, kRenderTransAdd };
+#define GL_GREATER 0x204
+#define GL_ALPHA 0x1906
+#define GL_REPLACE_F 7681.0f
 
 /* ---- original functions called ---- */
 void InvertMatrix(const float *in, float *out);   /* 066CB0 (eax = in, ebx = out): 4x4 inverse */
@@ -121,11 +138,15 @@ void R_MarkLeaves(void);                          /* 052380 */
 void R_AddTEntity(cl_entity_t *e);                /* 093340 (edi = e; second chat's range) */
 void R_DrawBrushModel(cl_entity_t *e);            /* 051900 */
 void R_DrawSpriteModel(cl_entity_t *e);           /* 04C570 */
-void R_DrawWorld(void);
+void R_SpriteColor(colorVec *color, cl_entity_t *e, int alpha);   /* 03B670 (esi = color, ecx = e) */
+void R_GetSpriteAxes(cl_entity_t *e, int type, float *forward, float *right, float *up);   /* 03B3F0 (ecx = e, edi, edx, esi) */
+void GL_SelectTexture(int target);                /* 046970 (esi = target) */
+xreal VectorNormalize(float *v);                  /* 1BA870 (ecx = v; pm_math_w2.c) */
+void R_DrawWorld(void);                           /* 0521B0 */
 int V_FadeAlpha(void);                            /* 0B6630 */
 void GL_Bind(int texnum);                         /* 046900 (ecx = texnum; gl_draw_w16.c) */
 void R_DrawAliasModel(cl_entity_t *e);            /* 04CBD0 */
-xreal Length(const float *v);                     /* 1BA770 (eax = v; pm_math_w2.c) */                           /* 0521B0 */
+xreal Length(const float *v);                     /* 1BA770 (eax = v; pm_math_w2.c) */
 void R_DrawEntitiesOnList(void);                  /* 04D0D0 */
 void R_DrawViewModel(void);                       /* 04D300 */
 void R_PreDrawViewModel(void);                    /* 04D650 */
