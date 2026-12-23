@@ -2,4 +2,8 @@
 #ifdef DECOMP_TEST
 #undef NET_SendPacket
 #define NET_SendPacket w53o_NET_SendPacket
+#undef R_ParticlePoint
+#define R_ParticlePoint w53o_R_ParticlePoint
+#undef Sys_FloatTime
+#define Sys_FloatTime w53o_Sys_FloatTime
 #endif

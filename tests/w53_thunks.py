@@ -11,7 +11,7 @@ T = [
     ('NET_SendPacket', 0x06CC70, ['ebx', 's', 'ecx', 's', 's', 's', 's', 's'], False),
 ]
 # originals called with their own convention (cdecl or stdcall declared in C): w53o_NAME = 0xADDR in src/test/funcs_w53.ld
-CDECL = {}
+CDECL = {'R_ParticlePoint': 0x024A90, 'Sys_FloatTime': 0x0AC240}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
