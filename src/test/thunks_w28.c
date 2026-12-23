@@ -80,6 +80,7 @@ __asm__(
 " pushl %edi\n"
 " pushl %ebp\n"
 " movl 20(%esp), %eax\n"
+" movl 24(%esp), %edi\n"
 " movl $0x15BC0, %ebp\n"
 " call *%ebp\n"
 " popl %ebp\n"
