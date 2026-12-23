@@ -115,3 +115,16 @@ def _wb(r, u):
     u.mem_write(S1, b'shots/cs0001.bmp\0')
     return [S1]
 CASES += [dict(orig=0x056B30, new='VID_WriteBuffer', args=_wb, orig_regs={'edx': 0}, out=[WBUF_OUT, logout(0x10)], n=100)]
+def _shot(r, u):
+    s = Stubs(u); m = r.choice(['de_dust', 'cs_italy'])
+    k = r.choice([0, 1, 5, 99, 100, 100])
+    files = {'screens\\%s\\HalfLife%02d.tga' % (m, i): b'x' for i in range(k)}
+    fs = FakeFS(s, u, files); Heap(s, u); s.add(0x03F450, ['edi$']); s.add(0x03F340, ['s0$', 's1*0x60', 's2']); s.add(0x040790, ['s0$'])
+    w, h = r.choice([(4, 3), (10, 7), (1, 1), (0, 5), (20, 1)]); wr(u, 0x6CE3C8, 'i', w); wr(u, 0x6CE274, 'i', h)
+    wr(u, 0x6CE528, 'i', r.randrange(10)); wr(u, 0x6CE27C, 'i', r.randrange(10))
+    def rp(uc, regs, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 28, 4))[0]; uc.mem_write(p, bytes((i * 7 + 3) & 255 for i in range(w * h * 3)))
+    s.add(fake(8), ['s%d' % i for i in range(6)], retn=28, fn=rp); wr(u, 0x6A89AC, 'I', fake(8))
+    u.mem_write(S1, m.encode() + b'\0'); wr(u, 0x3791EC, 'I', S1 - 0x100); wr(u, 0x63B00C, 'I', 0x100)
+    return []
+CASES += [dict(orig=0x055A90, new='SCR_ScreenShot_f', args=_shot, out=[logout(0x60)], n=60)]

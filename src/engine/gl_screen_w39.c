@@ -1,4 +1,5 @@
 /* gl_screen_w39.c - SCR_UpdateScreen (GoldSrc gl_screen.c), agent w39 */
+#define W36_DEFINES_SCR_ScreenShot_f
 #include "r_w39.h"
 #undef SCR_UpdateScreen                     /* (w36 redirects it to the original) */
 
@@ -66,4 +67,54 @@ ui:
         scr_postUpdateHook();
     ((void (*)(void))g_pfnLauncher5EF674)();
     scr_lastUpdateTime = Sys_FloatTime();
+}
+
+/* 055A90: SCR_ScreenShot_f: the view as screens/<map>/HalfLifeNN.tga (the first free NN of 00..99; uncompressed
+ * 24-bit TGA, bottom-up BGR) */
+void SCR_ScreenShot_f(void)
+{
+    char pcxname[80];
+    char checkname[0x104];
+    const char *map = pr_strings + gGlobalVariables.mapname;
+    char *p;
+    byte *buffer, t;
+    void *f;
+    int i, c;
+
+    strcpy(pcxname, "HalfLife__.tga");
+    for (i = 0; i <= 99; i++) {
+        pcxname[8] = i / 10 + '0';
+        pcxname[9] = i % 10 + '0';
+        Q_snprintf(checkname, sizeof(checkname), "screens/%s/%s", map, pcxname);
+        for (p = checkname; *p; p++)
+            if (*p == '/')
+                *p = '\\';
+        COM_CreatePath(checkname);
+        f = W39_FS->vtbl->Open(W39_FS, checkname, "r", 0);
+        if (!f)
+            break;
+        W39_FS->vtbl->Close(W39_FS, f);
+    }
+    if (i == 100) {
+        Con_Printf("SCR_ScreenShot_f: Couldn't create a PCX file\n");
+        return;
+    }
+    buffer = malloc((glheight * glwidth + 6) * 3);
+    memset(buffer, 0, 18);
+    buffer[2] = 2;                          /* uncompressed true colour */
+    buffer[12] = glwidth & 255;
+    buffer[13] = glwidth >> 8;
+    buffer[14] = glheight & 255;
+    buffer[15] = glheight >> 8;
+    buffer[16] = 24;
+    qglReadPixels(glx, gly, glwidth, glheight, 0x1907, 0x1401, buffer + 18);    /* GL_RGB, GL_UNSIGNED_BYTE */
+    c = (glheight * glwidth + 6) * 3;
+    for (i = 18; i < c; i += 3) {
+        t = buffer[i];
+        buffer[i] = buffer[i + 2];
+        buffer[i + 2] = t;
+    }
+    COM_WriteFile(checkname, buffer, (glheight * glwidth + 6) * 3);
+    free(buffer);
+    Con_Printf("Wrote %s\n", pcxname);
 }

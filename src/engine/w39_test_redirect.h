@@ -14,6 +14,8 @@
 #define Cbuf_InsertText w39o_Cbuf_InsertText
 #undef XGL_CreateContext
 #define XGL_CreateContext w39o_XGL_CreateContext
+#undef COM_CreatePath
+#define COM_CreatePath w39o_COM_CreatePath
 #undef V_CheckGamma
 #define V_CheckGamma w39o_V_CheckGamma
 #undef V_UpdatePalette
@@ -58,6 +60,8 @@
 #define QGL_Init w39o_QGL_Init
 #undef Sys_Error
 #define Sys_Error w39o_Sys_Error
+#undef COM_WriteFile
+#define COM_WriteFile w39o_COM_WriteFile
 #ifndef W39_DEFINES_GL_BeginRendering
 #undef GL_BeginRendering
 #define GL_BeginRendering w39o_GL_BeginRendering

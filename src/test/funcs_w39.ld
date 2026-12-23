@@ -27,3 +27,4 @@ w39o_GL_Config = 0x056480;
 w39o_D3D_InitDevice = 0x093F70;
 w39o_QGL_Init = 0x07ED30;
 w39o_Sys_Error = 0x0AC090;
+w39o_COM_WriteFile = 0x03F340;

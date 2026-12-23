@@ -98,6 +98,14 @@ typedef struct {
 struct w39_IFileSystem { const w39_IFileSystemVtbl *vtbl; };
 #define W39_FS ((w39_IFileSystem *)g_pFileSystem)   /* 438C28 (model_w10.h's IFileSystem has no Write slot) */
 void *malloc(unsigned n);
+void *memset(void *d, int c, unsigned n);
+char *strcpy(char *to, const char *from);
+int Q_snprintf(char *buf, int size, const char *fmt, ...);  /* 22CB64 (CRT _snprintf) */
+void COM_CreatePath(const char *path);              /* 03F450 (edi = path) */
+void COM_WriteFile(const char *filename, void *data, int len);   /* 03F340 */
+GLOBAL(char *, pr_strings);                 /* 3791EC */
+typedef struct { float time, frametime, force_retouch; int mapname; } w39_globalvars_t;   /* (the head of globalvars_t) */
+GLOBAL(w39_globalvars_t, gGlobalVariables); /* 63B000 */
 void free(void *p);
 
 /* ---- this module ---- */
