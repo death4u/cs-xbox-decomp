@@ -85,3 +85,79 @@ void CL_SendConnectPacket(void)
     }
     NET_SendPacket(0, len, data, adr);   /* NS_CLIENT */
 }
+
+#ifdef DECOMP_TEST   /* the callers' tests stub the original */
+void w30o_CL_SendConnectPacket(void);
+#define CL_SendConnectPacket w30o_CL_SendConnectPacket
+#endif
+
+/* 0298F0: CL_CheckForResend - resends the challenge request (or the connect to the local server) */
+void CL_CheckForResend(void)
+{
+    char szServerName[260];
+    char data[2048];
+    netadr_t adr;
+    int port;
+
+    if (cls_state == 1) {   /* ca_disconnected: a local game connects at once */
+        if (!sv_active)
+            return;
+        cls_state = 2;   /* ca_connecting */
+        g_551F9C = 0;
+        Q_strncpyInline(cls_servername, "localhost", 0x103);
+        cls_servername[0x103] = 0;
+        cls_authprotocol = 2;
+        CL_SendConnectPacket();
+        return;
+    }
+    if (cls_state != 2)
+        return;
+    if (cls_multicastConnect) {
+        if (!(realtime - cls_connect_time > 30.0))
+            return;
+        if (cls_challenge) {
+            Con_Printf("Multicast failed. Falling back to unicast...\n");
+            cls_multicastConnect = 0;
+            CL_SendConnectPacket();
+            return;
+        }
+        COM_ExplainDisconnection(1, "Joining multicast group failed after %.0f seconds.", 30.0);
+        cls_connect_time = -99999;
+        cls_7847C8 = 0;
+        cls_state = 1;
+        cls_multicastConnect = 0;
+        return;
+    }
+    if (cl_resend.value < 1.5f)
+        Cvar_SetValue("cl_resend", 1.5f);
+    else if (cl_resend.value > 20.0f)
+        Cvar_SetValue("cl_resend", 20.0f);
+    if ((xreal)cl_resend.value > realtime - cls_connect_time)
+        return;
+    Q_strncpyInline(szServerName, cls_servername, sizeof(szServerName));
+    szServerName[sizeof(szServerName) - 1] = 0;
+    if (!Q_strcasecmp("local", cls_servername))
+        Q_snprintf(szServerName, sizeof(szServerName), "%s", "localhost");
+    if (!NET_StringToAdr(szServerName, &adr)) {
+        Con_Printf("Bad server address\n");
+        cls_state = 1;
+        return;
+    }
+    if (adr.port == 0) {
+        port = Q_atoi(PORT_SERVER);
+        adr.port = (unsigned short)(((port & 0xFF) << 8) + ((port >> 8) & 0xFF));   /* BigShort */
+    }
+    if (cls_7847C8 >= 4) {   /* the connect retries */
+        COM_ExplainDisconnection(1, "#GameUI_ConnectionFailed");
+        cls_connect_time = -99999;
+        cls_7847C8 = 0;
+        cls_state = 1;
+        return;
+    }
+    cls_connect_time = realtime;
+    if (Q_strcasecmp("localhost", szServerName))
+        Con_Printf(cls_7847C8 == 0 ? "Connecting to %s...\n" : "Retrying %s...\n", szServerName);
+    cls_7847C8++;
+    Q_snprintf(data, sizeof(data), COM_CheckParm("-steam") ? "%c%c%c%cgetchallenge steam\n" : "%c%c%c%cgetchallenge\n", 255, 255, 255, 255);
+    NET_SendPacket(0, strlen(data), data, adr);
+}

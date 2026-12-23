@@ -12,3 +12,5 @@ g_pfnGetAuthData = 0x5EF13C;
 g_pfnGetUniqueId = 0x5EF154;
 g_connectStartTime = 0x551898;
 cls_steamkey = 0x78579C;
+cl_resend = 0x371ADC;
+w30o_CL_SendConnectPacket = 0x029310;

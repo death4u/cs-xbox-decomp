@@ -28,3 +28,20 @@ def connect(r, u):
 CASES = [
     dict(orig=0x029310, new='CL_SendConnectPacket', args=_fresh(connect), out=PRINTOUT + LOGOUT + TRACEOUT + [(0x7847C0, 12, 'bytes'), (0x7812E0, 4, 'bytes'), (0x7847D0, 1, 'bytes'), (0x551898, 8, 'bytes')], n=400),
 ]
+def resend(r, u):
+    clear_trace(u); clear_log(u); patch_printf(u)
+    stub(u, 0x06CC70, 'w15_sendpacket'); jmp(u, 0x06B7F0, sym('w30_strtoadr'))
+    st(u, 0x03F160, 1, logs=('r:edi',), rets=(r.choice([0, 1]),)); st(u, 0x029310, 2); st(u, 0x0421F0, 3, logs=('z0', 's1'))
+    st(u, 0x03DF70, 4, logs=('s0', 'z1'))
+    u.mem_write(0x7812E0, I(r.choice([0, 1, 2, 2, 2, 3]))); u.mem_write(0x5EF7C0, I(r.choice([0, 1])))
+    u.mem_write(0x785788, I(r.choice([0, 0, 1]))); u.mem_write(0x7847CC, I(r.choice([0, 5])))
+    u.mem_write(0x6CE040, struct.pack('<d', rt := r.uniform(0, 1e4)))
+    u.mem_write(0x7847C0, struct.pack('<d', rt - r.choice([0.0, 1.0, 1.5, 5.0, 25.0, 30.0, 31.0, 100.0])))
+    u.mem_write(0x371AE8, F(r.choice([0.5, 1.5, 3.0, 20.0, 25.0, float('nan')])))
+    u.mem_write(0x7847C8, I(r.choice([0, 1, 3, 4, 7])))
+    u.mem_write(0x784804, s0(r.choice([b'local', b'localhost', b'192.168.0.1:27015', b'xbox', b'x' * 300, b'host'])))
+    return []
+CASES += [
+    dict(orig=0x0298F0, new='CL_CheckForResend', args=_fresh(resend), out=PRINTOUT + LOGOUT + TRACEOUT + [(0x7847C0, 12, 'bytes'), (0x7812E0, 4, 'bytes'), (0x7847D0, 1, 'bytes'),
+         (0x784804, 260, 'bytes'), (0x785788, 4, 'bytes'), (0x551F9C, 4, 'bytes')], n=500),
+]

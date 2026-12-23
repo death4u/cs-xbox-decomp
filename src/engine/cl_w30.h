@@ -62,4 +62,9 @@ void Host_ShutdownServer(int crash);      /* 05C9D0 */
 void NET_SendPacket(int sock, int length, void *data, netadr_t to); /* 06CC70 (ebx = sock, ecx = data) */
 int Q_strncasecmp(const char *s1, const char *s2, int n); /* 03DC30 (ecx, edx, eax = n) */
 void CL_SendConnectPacket(void);
+/* CL_CheckForResend */
+GLOBAL(cvar_t, cl_resend);                /* 371ADC */
+void COM_ExplainDisconnection(int print, const char *fmt, ...); /* 03DF70 */
+#define cls_multicastConnect cls_td_unk[0] /* 785788: set by CL_ConnectMulticast */
+void CL_CheckForResend(void);
 #endif
