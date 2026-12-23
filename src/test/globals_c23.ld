@@ -773,3 +773,5 @@ PROVIDE(g_szMoneyNumber = 0x5C4BD4);
 PROVIDE(g_bFontsLoaded = 0x552049);
 PROVIDE(g_FontMap = 0x553920);
 PROVIDE(g_iLocalMoney = 0x552C74);
+PROVIDE(CM249_vtable = 0x359F10);
+PROVIDE(CFiveSeven_vtable = 0x35A930);
