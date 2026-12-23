@@ -255,3 +255,143 @@ void NetAPI_ParseDetails(char *info)
     Info_SetValueForStarKey(info, "svonly", w53_ReadByte() ? "Y" : "N", NETAPI_INFO_SIZE);
     Info_SetValueForStarKey(info, "cldll", w53_ReadByte() ? "Y" : "N", NETAPI_INFO_SIZE);
 }
+
+/* 068930: NetAPI_ParseServerList - a master server's list (-1 'f' '\n', the next batch's id, then 6 bytes per
+ * server: ip and big endian port) onto the response list; with more to come, asks for the next batch and returns 0 */
+int NetAPI_ParseServerList(void)
+{
+    char address[128];
+    unsigned char data[1024];
+    netadr_t adr;
+    sizebuf_t msg;
+    int next, n, ip0, ip1, ip2, ip3, port;
+    w53_server_t *p;
+
+    memset(address, 0, sizeof(address));
+    w53_BeginReading();
+    MSG_ReadLong();
+    w53_ReadByte();
+    w53_ReadByte();
+    next = MSG_ReadLong();
+    for (n = (net_message.cursize - msg_readcount) / 6; n > 0; n--) {
+        memset(address, 0, sizeof(address));
+        ip0 = w53_ReadByte();
+        ip1 = w53_ReadByte();
+        ip2 = w53_ReadByte();
+        ip3 = w53_ReadByte();
+        port = w53_ReadShort();
+        Q_snprintf(address, sizeof(address), "%i.%i.%i.%i:%i", ip0 & 0xFF, ip1 & 0xFF, ip2 & 0xFF, ip3 & 0xFF,
+                   (unsigned short)(((port & 0xFF) << 8) + ((port >> 8) & 0xFF)));
+        if (NET_StringToAdr(address, &adr)) {
+            p = malloc(sizeof(*p));
+            memset(p, 0, sizeof(*p));
+            p->adr = adr;
+            p->next = (w53_server_t *)g_netapi_responses;
+            g_netapi_responses = (w18_net_request_t *)p;
+        }
+    }
+    if (!next)
+        return 1;
+
+    memset(&msg, 0, sizeof(msg));
+    msg.buffername = "NET_ParseServerList";
+    msg.data = data;
+    msg.maxsize = sizeof(data);
+    msg.cursize = 0;
+    NetAPI_WriteGetServersBatch(next, &msg);
+    if (msg.cursize)
+        NET_SendPacket(0, msg.cursize, msg.data, net_from);
+    return 0;
+}
+
+/* w53_Respond (helper, inlined in the original): the answer to req, passed to its response callback */
+static void w53_Respond(w18_net_request_t *req, void *response, int with_address)
+{
+    w18_net_response_t r;
+    if (with_address)
+        r.remote_address = net_from;
+    r.error = 0;
+    r.context = req->context;
+    r.type = req->request;
+    r.ping = realtime - req->timesent;
+    r.response = response;
+    req->response(&r);
+}
+
+/* 068D60: Net_APIProcess - a connectionless reply to a NetAPI request ('f' server list, 'j' ping, 'D' players,
+ * 'E' rules, 'm' details): the matching request's callback gets it (with the round trip time); requests without
+ * flag 1 are then removed.  Returns 1 when a request took it */
+int Net_APIProcess(void)
+{
+    char info[2052];
+    w18_net_request_t *req;
+    w18_net_response_t r;
+    int c, ret = 0;
+
+    info[0] = 0;
+    w53_BeginReading();
+    MSG_ReadLong();
+    c = w53_ReadChar();
+    switch (c) {
+    case 'f':
+        if (!NetAPI_ParseServerList())
+            return 0;
+        req = NetAPI_FindRequest(NETAPI_REQUEST_SERVERLIST, &net_from);
+        if (req) {
+            if (req->response) {
+                Q_memset(&r, 0, sizeof(r));
+                r.context = req->context;
+                r.type = req->request;
+                r.error = 0;
+                r.response = g_netapi_responses;
+                r.ping = realtime - req->timesent;
+                req->response(&r);
+            }
+            if (!(req->_x0C & 1))
+                NetAPI_RemoveRequest(req);
+            ret = 1;
+        }
+        NetAPI_ClearResponses();
+        return ret;
+    case 'm':
+        req = NetAPI_FindRequest(NETAPI_REQUEST_DETAILS, &net_from);
+        if (!req)
+            return 0;
+        if (req->response) {
+            NetAPI_ParseDetails(info);
+            w53_Respond(req, info, 1);
+        }
+        break;
+    case 'j':
+        req = NetAPI_FindRequest(NETAPI_REQUEST_PING, &net_from);
+        if (!req)
+            return 0;
+        if (req->response)
+            w53_Respond(req, info, 1);
+        break;
+    case 'D':
+        req = NetAPI_FindRequest(NETAPI_REQUEST_PLAYERS, &net_from);
+        if (!req)
+            return 0;
+        if (req->response) {
+            NetAPI_ParsePlayers(info);
+            w53_Respond(req, info, 1);
+        }
+        break;
+    case 'E':
+        req = NetAPI_FindRequest(NETAPI_REQUEST_RULES, &net_from);
+        if (!req)
+            return 0;
+        if (req->response) {
+            NetAPI_ParseRules(info);
+            w53_Respond(req, info, 1);
+        }
+        break;
+    default:
+        Con_Printf("Net_APIProcess: Unknown message type %i\n", c);
+        return 0;
+    }
+    if (!(req->_x0C & 1))
+        NetAPI_RemoveRequest(req);
+    return 1;
+}

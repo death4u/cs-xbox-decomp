@@ -1,7 +1,7 @@
 """w53: net_api.c - NetAPI_FindRequest, NetAPI_SendRequest and friends"""
 import struct
 from difftest import SCRATCH
-from w3lib import Stubs, logout, wr
+from w3lib import Stubs, logout, wr, post
 CASES = []
 REQ = SCRATCH + 0x1000; ADR = SCRATCH + 0x200; BLK = SCRATCH + 0x3000; MSGB = SCRATCH + 0x400; PKT = SCRATCH + 0x5000
 def adr(r):
@@ -62,3 +62,47 @@ def _details(r, u):
 CASES += [dict(orig=0x0680F0, new='NetAPI_ParsePlayers', args=_players, out=PARSEOUT, n=300),
           dict(orig=0x068380, new='NetAPI_ParseRules', args=_rules, out=PARSEOUT, n=300),
           dict(orig=0x068510, new='NetAPI_ParseDetails', args=_details, orig_regs={'esi': 0}, out=PARSEOUT, n=300)]
+RESP = SCRATCH + 0x9000; HEAP = SCRATCH + 0x20000
+def bump(s, u):
+    st = [HEAP]
+    def fn(uc, rg, esp):
+        n = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; a = st[0]; st[0] += (n + 15) & ~15; return a
+    s.add(0x22D86A, ['s0'], fn=fn); u.mem_write(HEAP, b'\x66' * 0x2000)
+def srvlist(r, u, more=None):
+    n = r.choice([0, 1, 3, 7]); b = b'f\n' + struct.pack('<i', r.choice([0, 0, 1234, -7]) if more is None else more)
+    for i in range(n): b += bytes([r.choice([10, 192, 1, 255]), r.randrange(256), r.randrange(256), r.randrange(256)]) + struct.pack('>H', r.choice([27015, 1, 65535]))
+    b += bytes(r.randrange(6))
+    net(r, u, b); s = Stubs(u); s.add(0x040790, ['s0$']); snprintf_stub(s, u); bump(s, u); s.add(0x22C609, ['s0'])
+    pk = SCRATCH + 0x5000
+    def pkt(uc, rg, esp):
+        m = struct.unpack('<i', uc.mem_read(esp + 4, 4))[0]; uc.mem_write(pk, bytes(uc.mem_read(rg['ecx'], m)) if 0 < m < 64 else b'')
+    u.mem_write(pk, bytes(64)); s.add(0x06CC70, ['ebx', 's0', 's1', 's2', 's3', 's4', 's5'], fn=pkt)
+    wr(u, 0x6BA5E0, 'I4s10sH', 3, b'\1\2\3\4', bytes(10), 27015); wr(u, 0x551E10, 'I', 0)
+    return s
+SLOUT = [(0x551E10, 4, 'bytes'), (HEAP, 0x200, 'bytes'), (SCRATCH + 0x5000, 64, 'bytes'), (0x748404, 8, 'bytes'), logout(16)]
+def canon_heap(u):
+    # the server nodes' ipx bytes are whatever the uninitialised local netadr held
+    for a in range(HEAP, HEAP + 0x2000, 0x20): u.mem_write(a + 0xC, bytes(10))
+CASES.append(dict(orig=0x068930, new='NetAPI_ParseServerList', args=lambda r, u: (srvlist(r, u), post(canon_heap), [])[2], ret='eax', out=SLOUT, n=300))
+def _proc(r, u):
+    post(canon_heap); k = r.choice(b'fjDEmfx')
+    if k == ord('f'): s = srvlist(r, u)
+    else:
+        if k == ord('D'): _players(r, u)
+        elif k == ord('E'): _rules(r, u)
+        elif k == ord('m'): _details(r, u)
+        else: net(r, u, b'j')
+        u.mem_write(NETBUF + 4, bytes([k])); s = Stubs(u); s.add(0x040790, ['s0$']); snprintf_stub(s, u); bump(s, u); s.add(0x22C609, ['s0'])
+        wr(u, 0x551E10, 'I', 0)
+    reqs(r, u); wr(u, 0x6BA5E0, 'I4s10sH', r.choice([1, 2, 3]), b'\1\2\3\4', bytes(10), 27015)
+    for i in range(6): wr(u, REQ + 0x40 * i + 0x10, 'dd', r.uniform(0, 100), 5.0); wr(u, REQ + 0x40 * i + 0x34, 'I', r.choice([0, CB, CB])); wr(u, REQ + 0x40 * i + 0xC, 'I', r.randrange(3))
+    wr(u, 0x6CE040, 'd', r.uniform(100, 200))
+    def cb(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]; q = struct.unpack('<I', uc.mem_read(p + 0x28, 4))[0]
+        t = bytes(uc.mem_read(q, 0x100)); t = t[:t.index(0) + 1] if 0 in t else t
+        uc.mem_write(RESP, bytes(uc.mem_read(p, 0x28)) + t)
+    u.mem_write(RESP, bytes(0x128)); s.add(CB, [], fn=cb)
+    return []
+CB = SCRATCH + 0xA0F00
+PROCOUT = [(RESP, 0x128, 'bytes'), (0x551E0C, 8, 'bytes'), (REQ, 0x180, 'bytes'), (0x748404, 8, 'bytes'), logout(16)]
+CASES.append(dict(orig=0x068D60, new='Net_APIProcess', args=_proc, ret='eax', out=PROCOUT, n=600))

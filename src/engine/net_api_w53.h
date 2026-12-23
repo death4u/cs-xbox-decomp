@@ -25,4 +25,8 @@ int Q_snprintf(char *buf, unsigned n, const char *fmt, ...);   /* 22CB64 */
 void NetAPI_ParsePlayers(char *info);
 void NetAPI_ParseRules(char *info);
 void NetAPI_ParseDetails(char *info);
+typedef struct w53_server_s { struct w53_server_s *next; netadr_t adr; } w53_server_t;   /* 0x18: the server list (g_netapi_responses) */
+void Q_memset(void *dest, int fill, int count);   /* 03DA50 (edx, eax, ecx) */
+int NetAPI_ParseServerList(void);
+int Net_APIProcess(void);
 #endif
