@@ -220,3 +220,33 @@ gTriAPI 3713F8 RenderMode / CullFace / Begin(QUADS) / Color4ub / Brightness / Te
 and R_DrawBeams (089C60, triangle API) between glEnd and the final glDisables; both not decompiled yet.
 PORT (docs/CARRYOVER.md): pt_blob particles are never drawn; every other particle is one alpha-blended triangle with the same state,
 so the GXM layer can batch the whole glBegin / glEnd block into one draw.
+
+Agent w43 (R_DrawTracers, R_DrawBeams, R_DrawCustomBeams, R_DrawBeam, R_BeamCull, R_DrawShadowQuad, ScreenTransform /
+ScreenToWorld, R_AllocParticle, R_GetPackedColor, R_LookupColor):
+
+| entry point | qgl pointer | Xbox implementation | used by / for |
+|---|---|---|---|
+| glDisable | 6A862C | 070870 | R_DrawBeams: GL_ALPHA_TEST off for the beams |
+| glDepthMask | 6A8898 | 0707B0 | R_DrawBeams: no depth writes while drawing beams, on after |
+
+Triangle API (gTriAPI 3713F8; the layout is w43_triapi_t in src/engine/r_w43.h), w43:
+
+| member | implementation | used by / for |
+|---|---|---|
+| RenderMode | 093D00 | R_DrawTracers: kRenderTransAdd, back to normal; R_DrawBeam: normal (FBEAM_SOLID) or additive; R_DrawBeams: normal at the end; R_DrawShadowQuad: r_shadowRenderMode (378AB0, kRenderTransAlpha), normal after |
+| CullFace | 093E00 | R_DrawTracers, R_DrawBeams: TRI_NONE while drawing, TRI_FRONT after |
+| SpriteTexture | 093E30 | R_DrawTracers: sprites/dot.spr (cl_sprite_dot 7486D4) frame 0; R_DrawBeam: the beam sprite, frame (frameRate * cl.time + frame) % frameCount; R_DrawShadowQuad: the shadow sprite frame r_shadowSpriteFrame (551ED4, never written: 0) |
+| Begin / End | 093A80 / 093AA0 | R_DrawTracers: TRI_QUADS per tracer; R_DrawBeam: TRI_QUADS (points, follow) or TRI_QUAD_STRIP (torus, disk, cylinder, ring) around the shape drawers; R_DrawShadowQuad: TRI_QUADS |
+| Color4ub | 093C20 | R_DrawTracers: gTracerColors[color] (378A4C; [4] = tracerred/green/blue * traceralpha), alpha = packedColor |
+| Color4f | 093B00 | R_DrawBeam: r g b and brightness (times t with FBEAM_FADEIN, 1 - t with FBEAM_FADEOUT); R_DrawShadowQuad: r_shadowColor (378AB4: black, alpha 1) |
+| Brightness | 093CB0 | R_DrawTracers: 0 at the tail, 1 at the head |
+| TexCoord2f / Vertex3f | 093AB0 / 093AE0 | R_DrawTracers: the quad start +- normal, end +- normal |
+| TexCoord2f / Vertex3fv | 093AB0 / 093AD0 | R_DrawShadowQuad: p1..p4 |
+
+Not D3D: ScreenTransform (087D20) / ScreenToWorld (087DD0) multiply by gWorldToScreen / gScreenToWorld (R_SetupGL keeps
+them).  The beam shapes R_DrawSegs 087EA0 (edi = source), R_DrawTorus 0884B0 (ebx), R_DrawDisk 0887D0 (esi, ecx = delta,
+eax = segments; no width / scale), R_DrawCylinder 088950 (esi; no scale), R_DrawBeamFollow 088B00 (edi = beam),
+R_DrawRing 088F70 (ecx, eax = delta) are not decompiled yet (they draw through TexCoord2f / Brightness / Vertex3fv).
+R_DrawShadowQuad is the blob shadow the client's StudioDrawPlayer / hostage rendering draws (second chat's
+StudioModelRenderer_c2.c / GameStudioModelRenderer_c2.c call it).
+PORT: tracers and beams are few per frame; each Begin / End block is one small additive draw, so no batching is needed.
