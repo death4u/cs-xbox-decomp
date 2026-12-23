@@ -7,6 +7,8 @@
 #undef FileCopy
 #undef Host_AutoSave_f
 #undef Host_FindRecentSave
+#undef Host_Load
+#undef Host_Loadgame_f
 #undef Host_SaveAgeList
 #undef Host_SaveGameDirectory
 #undef Host_SavegameComment
@@ -15,9 +17,12 @@
 #undef SaveExit
 #undef SaveGameSlot
 #undef SaveInit
+#undef SaveReadHeader
 #undef Sys_FindClose_w34
 #undef Sys_FindFirst_w34
 #undef Sys_FindNext_w34
 #undef TextMessageGet
 #define TextMessageGet w34o_TextMessageGet
+#undef Mem_Calloc
+#define Mem_Calloc w34o_Mem_Calloc
 #endif

@@ -148,3 +148,45 @@ def _autof(r, u):
     st.own(0x060D20, ['s0$', 'ecx$'], 'SaveGameSlot', cargs=['s0$', 's1$'])
     return []
 CASES.append(dict(orig=0x0611E0, new='Host_AutoSave_f', args=_autof, out=[logout(0x10)], n=10))
+# ---- loading
+def savefile(r, tag=None, ver=None, ntok=None, exact=False):
+    toks = [r.choice([b'', b'classname', b'info_player_start', b'x' * 20]) for _ in range(ntok if ntok is not None else r.choice([0, 3, 10]))]
+    tl = b''.join(t + b'\0' for t in toks)
+    body = bytes(r.randrange(256) for _ in range(r.choice([0, 16, 300])))
+    hdr = struct.pack('<iiiii', tag if tag is not None else r.choice([0x5641534A] * 5 + [0x12345678]), ver if ver is not None else r.choice([0x71] * 5 + [0x70]),
+                      len(body), len(toks), len(tl) if exact else r.choice([len(tl), len(tl), 0]))
+    return hdr + tl + body
+def hdrstubs(st, u, r):
+    def rf(uc, rg, esp):
+        p = struct.unpack('<I', uc.mem_read(esp + 12, 4))[0]; uc.mem_write(p, b'c1a0\0'.ljust(32, b'\0') + b'comment\0'.ljust(80, b'\0') + struct.pack('<i', r.choice([0, 1, 2])))
+    st.add(fake(9), ['s0', 's1$', 's3', 's4'], fn=rf).add(fake(10), ['s0']); wr(u, 0x5EF1CC, 'I', fake(9)); wr(u, 0x5EF1D4, 'I', fake(10))
+def _readhdr(r, u):
+    st = W8Stubs(u); Heap(st, u); hdrstubs(st, u, r)
+    fs = FakeFS(st, u, files={'s.sav': savefile(r)}); fs.h[0x201] = ['s.sav', 0]
+    zero(u, BUF, 0x80)
+    return [0x201, BUF, r.choice([0, 1])]
+CASES.append(dict(orig=0x061220, new='SaveReadHeader', args=_readhdr, orig_regs={'ebx': 0}, ret='eax',
+                  out=[HEAP_OUT(0x1000), (BUF, 0x80, 'bytes'), (0x63B09C, 4, 'bytes'), logout(0x20)], n=100))
+def _loadf(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    st.own(0x061450, ['ecx$'], 'Host_Load', cargs=['s0$'], eax=r.choice([0, 1]))
+    st.add(fake(7), []); st.add(fake(8), ['s0*4']); wr(u, 0x378558, 'II', fake(7), fake(8))
+    wr(u, 0x748648, 'i', r.choice([1, 1, 0]))
+    cmdline(u, s, r.choice([['load'], ['load', 'quick'], ['load', 'a', 'b']]))
+    return []
+CASES.append(dict(orig=0x0613E0, new='Host_Loadgame_f', args=_loadf, out=[PBUF_OUT, logout(0x10)], n=40))
+def _load(r, u):
+    s = Strs(u); st = W8Stubs(u); Heap(st, u); hdrstubs(st, u, r); printf_stub(st, u, 0x040790)
+    f = savefile(r, ntok=2, exact=True)
+    for i in range(3): f += ('c%d.HL1' % i).encode().ljust(0x104, b'\0') + struct.pack('<i', 5) + b'abcde'
+    names = ['SAVE\\quick.sav', 'SAVE\\Half-Life-3.sav', 'SAVE\\Half-Life-12.sav', 'SAVE\\x.sav']
+    FakeFS(st, u, files={n: f for n in names if r.random() < 0.8})
+    st.add(0x106380, ['ebx']).add(fake(11), []); wr(u, 0x5EF1D8, 'I', fake(11))
+    own(st, 0x05E0A0, [], 'Host_InitializeGameDLL')
+    st.add(0x03B970, ['edi$']); own(st, 0x0A18A0, [], 'SV_InactivateClients'); own(st, 0x055CB0, [], 'SCR_BeginLoadingPlaque')
+    st.own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue'); own(st, 0x028F20, [], 'CL_Disconnect')
+    st.own(0x05F520, ['s0', 'eax$', 's1$', 's2'], 'Host_Map', cargs=['s0', 's1$', 's2$', 's3'])
+    wr(u, 0x636CE0, 'i', r.choice([0, 1])); wr(u, 0x785250, 'i', 5); wr(u, 0x551F98, 'i', 0)
+    return [r.choice([0, s.add(''), s.add('quick'), s.add('_3'), s.add('_12'), s.add('_13'), s.add('_0'), s.add('_x'), s.add('_000003'), s.add('x.sav'), s.add('_3abc')])]
+CASES.append(dict(orig=0x061450, new='Host_Load', args=_load, orig_regs={'ecx': 0}, ret='eax',
+                  out=[(0x785250, 4, 'bytes'), (0x551F98, 4, 'bytes'), WBUF_OUT, PBUF_OUT, logout(0x40)], n=150))

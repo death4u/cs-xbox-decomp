@@ -58,11 +58,18 @@ GLOBAL(byte, gGameHeaderDescription[1]);                   /* 377E78 (TYPEDESCRI
 GLOBAL(int, cl_intermission);                              /* 74A27C */
 typedef void (*w34_savewritefields_t)(void *pSaveData, const char *pname, void *pBaseData, void *pFields, int fieldCount);
 #define gEntityInterface_SaveWriteFields ((w34_savewritefields_t)gEntityInterface.pfnSaveWriteFields)
+#define gEntityInterface_SaveReadFields ((w34_savewritefields_t)gEntityInterface.pfnSaveReadFields)
+#define gEntityInterface_RestoreGlobalState ((void (*)(void *))gEntityInterface.pfnRestoreGlobalState)
+#define gEntityInterface_ResetGlobalState ((void (*)(void))gEntityInterface.pfnResetGlobalState)
 #define gEntityInterface_SaveGlobalState ((void (*)(void *))gEntityInterface.pfnSaveGlobalState)
 typedef struct { byte pad[0x28]; const char *pMessage; } w34_textmessage_t;   /* client_textmessage_t */
 w34_textmessage_t *TextMessageGet(const char *pName);      /* 0B0E40 */
 void CL_HudMessage(const char *name);                      /* 02B710 (ecx = name) */
 double fmod(double x, double y);
+int isdigit(int c);
+void *Mem_Calloc(int num, int size);                       /* 0C91A0 */
+void SCR_BeginLoadingPlaque(void);                         /* 055CB0 */
+void Cvar_SetValue(const char *name, float value);         /* 0421F0 */
 int rename(const char *from, const char *to);
 int sprintf(char *b, const char *fmt, ...);
 
@@ -79,4 +86,7 @@ void FileCopy(w20_FileHandle_t pOutput, w20_FileHandle_t pInput, int fileSize); 
 void DirectoryCopy(const char *pPath, w20_FileHandle_t pFile);   /* 062F20 */
 void DirectoryExtract(w20_FileHandle_t pFile, int fileCount);   /* 063100 (ecx = pFile) */
 int DirectoryCount(const char *pPath);                     /* 063220 */
+int SaveReadHeader(w20_FileHandle_t pFile, w34_gameheader_t *pHeader, int readGlobalState);   /* 061220 (ebx = pFile) */
+void Host_Loadgame_f(void);                                /* 0613E0 */
+int Host_Load(const char *pName);                          /* 061450 (ecx = pName) */
 #endif

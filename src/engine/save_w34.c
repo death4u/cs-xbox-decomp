@@ -385,3 +385,122 @@ int DirectoryCount(const char *pPath)
     Sys_FindClose_w34();
     return count;
 }
+
+/* 061220: SaveReadHeader (ebx = pFile) - checks the tag and version, reads the token table and the game header
+ * (and the global state); closes pFile when the file is no save game */
+int SaveReadHeader(w20_FileHandle_t pFile, w34_gameheader_t *pHeader, int readGlobalState)
+{
+    int i, tag, size, tokenCount, tokenSize;
+    char *pszTokenList;
+    w34_saverestore_t *pSaveData;
+
+    FS34_Read(&tag, sizeof(int), pFile);
+    if (tag != W34_SAVEFILE_TAG) {
+        FS34_Close(pFile);
+        return 0;
+    }
+    FS34_Read(&tag, sizeof(int), pFile);
+    if (tag != W34_SAVEGAME_VERSION) {
+        FS34_Close(pFile);
+        return 0;
+    }
+    FS34_Read(&size, sizeof(int), pFile);
+    FS34_Read(&tokenCount, sizeof(int), pFile);
+    FS34_Read(&tokenSize, sizeof(int), pFile);
+    pSaveData = malloc(sizeof(w34_saverestore_t) + tokenSize + size);
+    memset(pSaveData, 0, sizeof(w34_saverestore_t) + tokenSize + size);
+    pSaveData->tableCount = 0;
+    pSaveData->pTable = NULL;
+    pSaveData->connectionCount = 0;
+    pszTokenList = (char *)(pSaveData + 1);
+    if (tokenSize > 0) {
+        pSaveData->tokenCount = tokenCount;
+        pSaveData->tokenSize = tokenSize;
+        FS34_Read(pszTokenList, tokenSize, pFile);
+        if (!pSaveData->pTokens)
+            pSaveData->pTokens = Mem_Calloc(tokenCount, sizeof(char *));
+        for (i = 0; i < tokenCount; i++) {
+            pSaveData->pTokens[i] = *pszTokenList ? pszTokenList : NULL;
+            while (*pszTokenList++)
+                ;
+        }
+    }
+    pSaveData->size = 0;
+    pSaveData->bufferSize = size;
+    pSaveData->fUseLandmark = 0;
+    pSaveData->time = 0.0f;
+    pSaveData->pCurrentData = pszTokenList;
+    pSaveData->pBaseData = pszTokenList;
+    FS34_Read(pSaveData->pBaseData, size, pFile);
+    gEntityInterface_SaveReadFields(pSaveData, "GameHeader", pHeader, gGameHeaderDescription, 3);
+    if (readGlobalState)
+        gEntityInterface_RestoreGlobalState(pSaveData);
+    SaveExit(pSaveData);
+    return 1;
+}
+
+/* 0613E0: Host_Loadgame_f - "load <savename>" */
+void Host_Loadgame_f(void)
+{
+    if (cmd_source != 1)
+        return;
+    if (Cmd_Argc() != 2) {
+        Con_Printf("load <savename> : load a game\n");
+        return;
+    }
+    if (!Host_Load(Cmd_Argv(1)))
+        Con_Printf("Error loading saved game\n");
+}
+
+/* 061450: Host_Load (ecx = pName) - "_<n>": the slot SAVE/Half-Life-<n> (1..12); extracts the level files of the
+ * save game and starts its map */
+int Host_Load(const char *pName)
+{
+    w20_FileHandle_t pFile;
+    w34_gameheader_t gameHeader;
+    char name[256];
+    char slot[8];
+    int i, nSlot;
+
+    if (!pName || !pName[0])
+        return 0;
+    if (pName[0] == '_') {
+        pName++;
+        i = 0;
+        while (*pName && isdigit(*pName) && i < 5)
+            slot[i++] = *pName++;
+        slot[i] = 0;
+        nSlot = Q_atoi(slot);
+        if (nSlot < 1 || nSlot > 12)
+            return 0;
+        Q_snprintf(name, 252, "%sHalf-Life-%i", Host_SaveGameDirectory(), nSlot);
+    } else {
+        Q_snprintf(name, 252, "%s%s", Host_SaveGameDirectory(), pName);
+    }
+    if (!svs_dll_initialized)
+        Host_InitializeGameDLL();
+    COM_DefaultExtension(name, ".sav");
+    COM_FixSlashes_w34(name);
+    Con_Printf("Loading game from %s...\n", name);
+    pFile = FS34_Open(name, "rb");
+    if (!pFile)
+        return 0;
+    S_StopAllSounds(g_553ED8);
+    gEntityInterface_ResetGlobalState();
+    if (!SaveReadHeader(pFile, &gameHeader, 1)) {
+        giStateInfo = 1;
+        Cbuf_AddText("\ndisconnect\n");
+        return 0;
+    }
+    cls_demonum = -1;
+    SV_InactivateClients();
+    SCR_BeginLoadingPlaque();
+    DirectoryExtract(pFile, gameHeader.mapCount);
+    FS34_Close(pFile);
+    Cvar_SetValue("deathmatch", 0);
+    Cvar_SetValue("coop", 0);
+    Q_snprintf(name, sizeof name, "map %s\n", gameHeader.mapName);
+    CL_Disconnect();
+    Host_Map(0, name, gameHeader.mapName, 1);
+    return 1;
+}
