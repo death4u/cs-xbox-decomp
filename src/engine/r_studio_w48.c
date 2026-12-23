@@ -1,5 +1,10 @@
 /* r_studio_w48.c - the engine's client studio renderer (GoldSrc r_studio.c), continued: transform, frame estimate,
  * bone set-up, drawing (agent w48) */
+#define W48_DEFINES_R_StudioSetUpTransform
+#define W48_DEFINES_R_StudioMergeBones
+#define W48_DEFINES_R_StudioSetupBonesClient
+#define W48_DEFINES_R_StudioSaveBones
+#define W48_DEFINES_R_StudioSetupLighting
 #include "r_w48.h"
 
 /* 08C590: R_StudioSetUpTransform: rotationmatrix from the entity's angles (pitch negated) and origin; MOVETYPE_STEP

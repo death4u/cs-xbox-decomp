@@ -12,8 +12,11 @@ T = [
     ('R_StudioFxTransform', 0x03B2A0, ['ecx', 'eax'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w48.ld as w48o_NAME)
-CDECL = {}
-FORCE = []
+CDECL = {'R_StudioCheckBBox': 0x08BF60, 'R_StudioCalcAttachments': 0x090B10, 'R_StudioClientEvents': 0x090BE0,
+         'R_StudioEntityLight': 0x0907C0, 'R_StudioRenderModel': 0x090D50, 'R_StudioDynamicLight': 0x08FDA0,
+         'R_StudioDrawPlayerEngine': 0x08F830, 'R_StudioSetUpTransform': 0x08C590, 'R_StudioMergeBones': 0x08D310,
+         'R_StudioSetupBonesClient': 0x08CB50, 'R_StudioSaveBones': 0x08D1A0, 'R_StudioSetupLighting': 0x08EED0}
+FORCE = ['R_StudioSetUpTransform', 'R_StudioMergeBones', 'R_StudioSetupBonesClient', 'R_StudioSaveBones', 'R_StudioSetupLighting']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w48.c', 'w') as f:

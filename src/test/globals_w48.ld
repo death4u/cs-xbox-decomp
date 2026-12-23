@@ -30,3 +30,6 @@ g_chromeup = 0x49FC98;
 g_chromeright = 0x4DA768;
 r_lightcolorfixed = 0x69DFB0;
 r_lightcolorint = 0x6A3890;
+r_amodels_drawn = 0x6A6180;
+r_topcolor = 0x4CCF5C;
+r_bottomcolor = 0x4C7548;

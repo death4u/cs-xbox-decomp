@@ -83,6 +83,15 @@ GLOBAL(int, r_lightcolorfixed[3]);          /* 69DFB0: colour * 49407 & 0xFF00 *
 GLOBAL(int, r_lightcolorint[3]);            /* 6A3890: colour * 255 */
 typedef struct { char name[64]; int nummodels, base, modelindex; } w48_mstudiobodyparts_t;   /* 0x4C */
 GLOBAL(w48_mstudiobodyparts_t *, r_pbodypart);   /* 4D2F60 (globals_c22.ld) */
+/* the rest of the engine's studio renderer (second chat's range 0x090000+, not decompiled here) */
+void R_StudioCalcAttachments(void);         /* 090B10 */
+void R_StudioClientEvents(void);            /* 090BE0 */
+void R_StudioEntityLight(alight_t *plight); /* 0907C0 */
+void R_StudioRenderModel(void);             /* 090D50 */
+GLOBAL(int, r_amodels_drawn);               /* 6A6180 */
+GLOBAL(int, r_topcolor);                    /* 4CCF5C */
+GLOBAL(int, r_bottomcolor);                 /* 4C7548 */
+#define kRenderFxDeadPlayer 17
 
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
@@ -103,4 +112,7 @@ studiohdr_full_t *R_LoadTextures(model_t *psubmodel);        /* 08ED70 (ecx = ps
 void R_StudioSetupSkin(studiohdr_full_t *ptexturehdr, int index);   /* 08EEA0 */
 void R_StudioSetupLighting(alight_t *plighting);             /* 08EED0 */
 void R_StudioSetupModel(int bodypart);                       /* 08F050 (eax = bodypart) */
+int R_StudioDrawModelEngine(int flags);                            /* 08F0A0 */
+int R_StudioDrawPlayerEngine(int flags, entity_state_t *pplayer);  /* 08F830 */
+void R_StudioDynamicLight(cl_entity_t *ent, alight_t *plight);   /* 08FDA0 */
 #endif
