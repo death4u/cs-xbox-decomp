@@ -64,7 +64,7 @@ def load_classes():
             m = re.fullmatch(r'\s+0x([0-9A-Fa-f]+)\s+(.+?);?', l)
             if not m or not cur: die(w, 'bad field line: ' + l)
             nm = re.search(r'(\w+)\s*(?:\[[^\]]*\]\s*)*$', m.group(2)) or re.search(r'\(\s*\*\s*(\w+)', m.group(2))
-            nm = nm.group(1); f = (int(m.group(1), 16), re.sub(r'^(?:bool|byte) ', 'unsigned char ', re.sub(r'\s+', ' ', m.group(2))))
+            nm = nm.group(1); f = (int(m.group(1), 16), re.sub(r'^double ', 'double_a4 ', re.sub(r'^(?:bool|byte) ', 'unsigned char ', re.sub(r'\s+', ' ', m.group(2)))))
             o = C[cur][1].get(nm)
             if o and o[0] == f[0] and o != f and '*' in o[1] and '*' in f[1]:      # void * / int * and a real pointer type: keep the real one
                 if o[1].startswith(('void', 'int')) or f[1].startswith(('void', 'int')): f = f if o[1].startswith(('void', 'int')) else o; C[cur][1][nm] = f

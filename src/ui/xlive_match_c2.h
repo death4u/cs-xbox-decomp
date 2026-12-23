@@ -35,14 +35,14 @@ typedef struct {                          /* a session on the server of Live */
     int state, m_x1F4, m_x1F8;            /* 1F0 */
 } MatchSession;
 typedef struct {                          /* the answer of a search */
-    long long friendlyFire, dedicated, trackStats;       /* 00 */
-    long long maxPlayers, players;        /* 18 */
-    long long gameType, timeLimit, maxRounds, winLimit, roundTime, freezeTime, startMoney;   /* 28 */
-    long long timeLeft, roundsLeft, secondsLeft;         /* 60 */
-    long long buyTime, playerVoting;      /* 78 */
+    int64_a4 friendlyFire, dedicated, trackStats;       /* 00 */
+    int64_a4 maxPlayers, players;        /* 18 */
+    int64_a4 gameType, timeLimit, maxRounds, winLimit, roundTime, freezeTime, startMoney;   /* 28 */
+    int64_a4 timeLeft, roundsLeft, secondsLeft;         /* 60 */
+    int64_a4 buyTime, playerVoting;      /* 78 */
     wchar16 hostName[16];                 /* 88 */
-    long long map, bombMap;               /* A8 */
-    long long botQuota, botDifficulty, m_xC8, difficulty;
+    int64_a4 map, bombMap;               /* A8 */
+    int64_a4 botQuota, botDifficulty, m_xC8, difficulty;
     XNetId id;                            /* D8 */
     XNetKey key;
     XNetAddr address;                     /* F0 */

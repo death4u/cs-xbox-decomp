@@ -6,7 +6,7 @@
 typedef struct { int down[2]; int state; } kbutton_t;       /* key numbers holding the button down; bit 0 down, 1 impulse down, 2 impulse up */
 typedef unsigned char bool_t;
 typedef struct kblist_s { struct kblist_s *next; kbutton_t *pkey; char name[32]; } kblist_t;
-typedef struct { float secondsPerTick; int _x4; long long start, elapsed; int running; } stopwatch_t;   /* CStopwatch */
+typedef struct { float secondsPerTick; int _x4; int64_a4 start, elapsed; int running; } stopwatch_t;   /* CStopwatch */
 typedef struct { byte mouthopen, sndcount; int sndavg; } mouth_t;
 typedef struct { float animtime; vec3_t origin, angles; } position_history_t;
 typedef struct {

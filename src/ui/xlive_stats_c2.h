@@ -22,9 +22,9 @@ typedef struct {
     char name[16];                        /* 10 */
     int board;                            /* 20 */
     int stat[9];                          /* 24: STAT_ID_FIRST ... */
-    long long stat10;                     /* 48 */
+    int64_a4 stat10;                     /* 48 */
     int stat11, stat12, count, m_x5C;     /* 50 */
-    long long rating;                     /* 60 */
+    int64_a4 rating;                     /* 60 */
     int m_x68;
 } LiveRecord;
 _Static_assert(__builtin_offsetof(LiveRecord, stat10) == 0x48 && __builtin_offsetof(LiveRecord, rating) == 0x60, "LiveRecord");

@@ -14,6 +14,10 @@ typedef double xreal;
 #else
 #define GLOBAL(t, d) extern t d   /* original globals live in the original data image (port/gen/symbols.ld) */
 #endif
+/* 64-bit members of structures laid out like the original where they are only 4-byte aligned: ARM would align them to 8 and
+ * move everything behind them (tools/layout_check.py compares all layouts) */
+typedef long long __attribute__((aligned(4))) int64_a4;
+typedef double __attribute__((aligned(4))) double_a4;
 typedef float vec3_t[3];
 typedef float vec4_t[4];
 typedef struct mplane_s { float normal[3]; float dist; unsigned char type, signbits, pad[2]; } mplane_t;

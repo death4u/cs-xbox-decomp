@@ -5,7 +5,7 @@ typedef struct { int type; byte ip[4], ipx[10]; unsigned short port; } netadr_t;
 typedef struct {
     int error, context, type;
     netadr_t remote_address;                 /* 0C */
-    double ping;                             /* 20: in seconds */
+    double_a4 ping;                             /* 20: in seconds */
     void *response;
 } net_response_t;
 typedef struct {
