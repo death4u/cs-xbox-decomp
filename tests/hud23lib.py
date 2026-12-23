@@ -28,7 +28,7 @@ def infos(e):
     for i in range(18): rbytes(e, XINFO + 0x4C * i, 0x4C); xinfo(e, i, teamnumber=e.r.choice([0, 1, 1, 2, 2, 3]), frags=e.r.randrange(-3, 30), deaths=e.r.randrange(30), has_c4=B(e, .2), vip=B(e, .2))
 def pinfos(e, p=.8):
     """g_PlayerInfoList: names of some players"""
-    for i in range(1, 17):
+    for i in range(1, 18):
         if B(e, p): e.wu(PINFO + 0x14 * i, e.cstr('Player%d' % i)); e.h(PINFO + 0x14 * i + 4, e.r.randrange(300)); e.b(PINFO + 0x14 * i + 6, i == 1, 0, 0)
 def weapons(e, n=.6, slots=.5):
     """rgWeapons, their slots, the ammunition counts"""

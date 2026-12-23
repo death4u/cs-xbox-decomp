@@ -630,14 +630,18 @@ static inline void V_ClampMapPitch(float *angles) { angles[0] = (xreal)angles[0]
 void V_GetMapFreePosition(float *cl_angles, float *origin, float *angles)
 {
     vec3_t forward, mapFocus;
+    xreal pitch = (xreal)cl_angles[0] * INV_90 * 38.75f + 51.25f, distance;         /* between 12.5 and 90 degrees */
     VectorCopy(cl_angles, angles);
-    V_ClampMapPitch(angles);
+    angles[0] = pitch;
     mapFocus[0] = gHUD.m_Spectator.m_mapOrigin[0];
     mapFocus[1] = gHUD.m_Spectator.m_mapOrigin[1];
-    mapFocus[2] = gHUD.m_Spectator.m_mapOrigin[2] * (((xreal)90.0f - angles[0]) * INV_90);
+    mapFocus[2] = gHUD.m_Spectator.m_mapOrigin[2] * ((90.0f - pitch) * INV_90);
     gEngfuncs.pfnAngleVectors(angles, forward, NULL, NULL);
     VectorNormalize(forward);
-    V_VectorMA(mapFocus, -(4096.0f / gHUD.m_Spectator.m_mapZoom), forward, origin);
+    distance = -((xreal)4096.0f / gHUD.m_Spectator.m_mapZoom);
+    origin[0] = forward[0] * distance + mapFocus[0];
+    origin[1] = forward[1] * distance + mapFocus[1];
+    origin[2] = forward[2] * distance + mapFocus[2];
 }
 
 /* 1A0780: V_GetMapChasePosition */

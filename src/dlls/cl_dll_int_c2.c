@@ -9,11 +9,11 @@ GLOBAL(vec3_t, gHUD_m_vecAngles);                 /* 562454 */
 GLOBAL(float, gHUD_m_flTime);                     /* 562438 */
 GLOBAL(PlayerFlashInfo, g_PlayerFlash[]);         /* 57E994, 4C bytes each: a talking player flashes on the radar */
 GLOBAL(char, g_ClientVoiceMgr[]);                 /* 56D6E8 */
-GLOBAL(int, g_serversThinkActive);                /* 552CA8 */
+GLOBAL(CHudServers *, g_pServers);                /* 552CA8 */
 GLOBAL(void *, g_pForceFeedback);                  /* 552C70 */
 void *malloc(unsigned);
 IParticleMan *CParticleMan_CParticleMan(void *memory);
-void ServersThink_cl(double time);
+void CHudServers_Think(CHudServers *self, double time);
 void CVoiceStatus_Frame(void *self, double time);
 void ForceFeedbackSystem_Think(void *self);
 void CVoiceStatus_UpdateSpeakerStatus(void *self, int entindex, int bTalking);
@@ -47,7 +47,7 @@ void CL_LoadParticleMan(void)
 /* 18B8A0: HUD_Frame */
 void HUD_Frame(double time)
 {
-    if (g_serversThinkActive) ServersThink_cl(time);
+    if (g_pServers) CHudServers_Think(g_pServers, time);
     CVoiceStatus_Frame(g_ClientVoiceMgr, time);
     if (g_pForceFeedback) ForceFeedbackSystem_Think(g_pForceFeedback);
 }

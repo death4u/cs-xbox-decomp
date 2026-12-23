@@ -21,7 +21,7 @@ GLOBAL(CVoiceStatus, g_ClientVoiceMgr);
 GLOBAL(int, g_iPlayerClass);                 /* 54873C */
 void V_GetChasePos(int target, float *cl_angles, float *origin, float *angles);
 void V_GetInEyePos(int target, float *origin, float *angles);
-void ScorePanel_Open(void *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_EnableInsetView(void *self); void CImageLabel_LoadImage(void *self, const char *pImageName);
+void ScorePanel_Open(ScorePanel *self); void SpectatorPanel_ShowMenu(void *self, int isVisible); void SpectatorPanel_EnableInsetView(void *self); void CImageLabel_LoadImage(void *self, const char *pImageName);
 void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self); void CounterStrikeViewport_ShowVGUIMenu(CounterStrikeViewport *self, int iMenu); void CounterStrikeViewport_GetAllPlayersInfo(CounterStrikeViewport *self);
 void CounterStrikeViewport_ShowDuckMessage(const char *text);
 void SetLocalisedText(const char *msg, char *dst_buffer, int buffer_size); char *BufferedLocaliseText(const char *msg);
@@ -614,14 +614,14 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
                 else tri->SpriteTexture(dummySprite, 0);
                 tri->Begin(TRI_QUADS);
                 tri->TexCoord2f(0, 0); tri->Vertex3f(x, y, z);
-                tri->TexCoord2f(0, 1); tri->Vertex3f(x + yStep, y, z);
-                tri->TexCoord2f(1, 1); tri->Vertex3f(x + yStep, y + xStep, z);
-                tri->TexCoord2f(1, 0); tri->Vertex3f(x, y + xStep, z);
+                tri->TexCoord2f(0, 1); tri->Vertex3f(x + xStep, y, z);
+                tri->TexCoord2f(1, 1); tri->Vertex3f(x + xStep, y + yStep, z);
+                tri->TexCoord2f(1, 0); tri->Vertex3f(x, y + yStep, z);
                 tri->End();
                 frame++;
-                y += xStep;
+                y += yStep;
             }
-            x += yStep;
+            x += xStep;
         }
     }
 }

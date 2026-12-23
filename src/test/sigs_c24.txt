@@ -483,7 +483,7 @@
 18B8F0 HUD_VoiceStatus v c s:i:entindex s:i:bTalking
 18B990 SmoothYaw f c s:f:from s:f:to
 1F9290 CParticleMan_CParticleMan p c esi:p:memory
-1BABA0 ServersThink_cl v r s:d:time
+1BABA0 CHudServers_Think v r eax:p:self s:d:time
 1B8310 CVoiceStatus_Frame v r ebx:p:self s:d:time
 1A7B80 ForceFeedbackSystem_Think v c eax:p:self
 1B85F0 CVoiceStatus_UpdateSpeakerStatus v r ecx:p:self s:i:entindex s:i:bTalking
