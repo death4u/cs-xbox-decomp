@@ -579,3 +579,161 @@
 19BBE0 WorldMeshMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:color
 19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
+# --- round 2: particleman.cpp (src/cl_dll/particleman_c2.c)
+0AC090 Sys_Error v c s:s:format
+240220 D3DXVec3Transform p r s:o:out s:v:v s:p:m
+2402AB D3DXVec4Transform p r s:o:out s:v:v s:p:m
+1BA870 VectorNormalize f c ecx:p:v
+3042E0 D3DDevice_SetRenderState_Simple v c ecx:i:method edx:i:value
+116440 Vector_Normalize p c edx:v:vec ecx:o:result
+1F8B90 CForceList_AddForce p c esi:p:self
+1F8C40 CForceList_Clear v c esi:p:self
+1F8CA0 CForceList_Update v r ecx:p:self s:f:time
+1F9B30 MemoryBlock_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F9B60 MemList_Reset v c edx:p:list
+1F9B90 CMiniMem_CMiniMem p r s:p:self ecx:i:blockSize eax:i:poolSize
+1F9D10 CMiniMem_dtor v c ecx:p:self
+1F9CE0 CMiniMem_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F9DE0 CMiniMem_newBlock p c
+1F9E40 CMiniMem_deleteBlock v c eax:p:block
+1F9EC0 CMiniMem_Instance p c
+1F9F40 CompareParticleDistance i c s:p:a s:p:b
+1F9F80 CMiniMem_ProcessAll v c ebx:p:self
+1FA180 CMiniMem_ApplyForce i c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:radius s:f:strength
+1FA4E0 CMiniMem_Reset v c
+1F92D0 CFrustum_CalculateFrustum v c esi:p:planes
+1F9920 CFrustum_PointInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z
+1F9960 CFrustum_SphereInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z s:f:radius
+1F99B0 CFrustum_CubeInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z s:f:size
+1FA550 CCoreTriangleEffect_InitializeSprite v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1FA8B0 CCoreTriangleEffect_CheckVisibility b c ecx:p:self
+1FAA40 CCoreTriangleEffect_Draw v c ecx:p:self
+1FB1A0 CCoreTriangleEffect_Animate v r ecx:p:self s:f:time
+1FB210 CCoreTriangleEffect_AnimateAndDie v r ecx:p:self s:f:time
+1FB270 CCoreTriangleEffect_Fade v r ecx:p:self s:f:time
+1FB2E0 CCoreTriangleEffect_Spin v r ecx:p:self s:f:time
+1FB3E0 CCoreTriangleEffect_CalculateVelocity v r ecx:p:self s:f:time
+1FB510 CCoreTriangleEffect_CheckCollision v r ecx:p:self s:f:time
+1FB990 CCoreTriangleEffect_Think v r ecx:p:self s:f:time
+1F8DA0 IBaseInterface_dtor v c ecx:p:self
+1F8DB0 IParticleMan_GetGravity f c ecx:p:self
+1F92A0 IParticleMan_IParticleMan v c eax:p:self
+1F92B0 create_particleman p c
+1F8DC0 CParticleMan_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F8E00 CParticleMan_SetUp v r ecx:p:self s:p:pEnginefuncs
+1F8E40 CParticleMan_Update v c ecx:p:self
+1F8DF0 CParticleMan_GetGravity f c ecx:p:self
+1F8EF0 CParticleMan_SetVariables v r ecx:p:self s:f:gravity s:f:viewX s:f:viewY s:f:viewZ
+1F8F20 CParticleMan_ResetParticles v c ecx:p:self
+1F8F40 CParticleMan_CreateParticle p r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness s:s:classname
+1F8FE0 CParticleMan_ApplyForce v r ecx:p:self s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:radius s:f:strength s:f:duration
+1F9040 CParticleMan_AddCustomParticleClassSize v r ecx:p:self s:i:size
+1F9070 CParticleMan_RequestNewMemBlock p r ecx:p:self s:i:size
+1F90A0 CParticleMan_CoreInitializeSprite v r ecx:p:self s:p:particle s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1F90F0 CParticleMan_CoreThink v r ecx:p:self s:p:particle s:f:time
+1F9110 CParticleMan_CoreDraw v r ecx:p:self s:p:particle
+1F9120 CParticleMan_CoreAnimate v r ecx:p:self s:p:particle s:f:time
+1F9140 CParticleMan_CoreAnimateAndDie v r ecx:p:self s:p:particle s:f:time
+1F9160 CParticleMan_CoreExpand v r ecx:p:self s:p:particle s:f:time
+1F91B0 CParticleMan_CoreContract v r ecx:p:self s:p:particle s:f:time
+1F9200 CParticleMan_CoreFade v r ecx:p:self s:p:particle s:f:time
+1F9220 CParticleMan_CoreSpin v r ecx:p:self s:p:particle s:f:time
+1F9240 CParticleMan_CoreCalculateVelocity v r ecx:p:self s:p:particle s:f:time
+1F9260 CParticleMan_CoreCheckCollision v r ecx:p:self s:p:particle s:f:time
+1F9280 CParticleMan_CoreCheckVisibility b r ecx:p:self s:p:particle
+# --- materials (src/cl_dll/materials_c2.c)
+1A70E0 HUD_FileBase v c edi:s:in ebx:o:out
+1A1380 PM_FindTextureType b c s:s:name
+1DB8B0 Material_GuessType s c esi:s:texture
+1DB9F0 MaterialList_Add b r s:p:self ebx:s:name
+1DBAC0 MaterialList_Clear v c edi:p:self
+1DBF20 MaterialList_Merge v r eax:p:from s:p:to
+1DBB40 Material_FromTrace i r edx:p:tr ecx:v:start s:v:end
+1DBC60 IsVisibleTexture b c esi:s:name
+1F68B0 IsMapTexture b c s:s:name
+1F6920 LoadMapTextureNames v c eax:p:lump
+1DBC10 Material_IsMissing b c eax:s:texture
+1DD1D0 Material_Error v c s:s:material s:s:format ...
+1DC2B0 Material_TypeFromName i c esi:s:name
+1DC3D0 RenderModeFromName i c esi:s:name
+1DC470 Material_LoadDefaults b c ecx:i:type s:p:info
+1DD2A0 Material_Load b r s:p:list s:s:name
+1DBDF0 Materials_ParseScript v c
+1DBFE0 Materials_CreateScript v c s:s:map
+1DC0C0 Materials_LoadMap v c
+1DBDB0 Mat_Reload_f v c
+# --- environment.cpp (src/cl_dll/environment_c2.c)
+1BA790 VectorAngles v c ecx:v:forward edx:o:angles
+1CC8B0 CBaseParticle_Think v r ecx:p:self s:f:time
+1CC8D0 CBaseParticle_Draw v c ecx:p:self
+1CC8E0 CBaseParticle_Animate v r ecx:p:self s:f:time
+1CC900 CBaseParticle_AnimateAndDie v r ecx:p:self s:f:time
+1CC920 CBaseParticle_Expand v r ecx:p:self s:f:time
+1CC940 CBaseParticle_Contract v r ecx:p:self s:f:time
+1CC960 CBaseParticle_Fade v r ecx:p:self s:f:time
+1CC980 CBaseParticle_Spin v r ecx:p:self s:f:time
+1CC9A0 CBaseParticle_CalculateVelocity v r ecx:p:self s:f:time
+1CC9C0 CBaseParticle_CheckCollision v r ecx:p:self s:f:time
+1CC9E0 CBaseParticle_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CCA30 CBaseParticle_Die v c ecx:p:self
+1CCA40 CBaseParticle_Force v c ecx:p:self
+1CCA50 CBaseParticle_CheckVisibility b c ecx:p:self
+1CCA60 CBaseParticle_InitializeSprite v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1CCAC0 VecToYaw_cl f c s:f:x s:f:y s:f:z
+1CCB30 AngleMod_cl f c s:f:angle
+1CCBA0 CEnvironment_Reset v c eax:p:self
+1CCD50 CEnvironment_CheckGrass v c esi:p:self
+1CCD90 CEnvironment_CreateGrassField v r esi:p:self eax:i:count s:f:radius
+1CCF20 CEnvironment_CreateGrassRing v r esi:p:self eax:i:count s:f:minRadius s:f:maxRadius s:v:oldOrigin
+1CD140 CEnvironment_UpdateGrass v c eax:p:self
+1CD2C0 CPartGrass_Think v r ecx:p:self s:f:time
+1CD400 CEnvironment_CreateGrass v r eax:p:self edi:v:origin s:f:angleX s:f:angleY s:f:angleZ s:f:size
+1CD5D0 CEnvironment_UpdateWind v c esi:p:self
+1CD830 CEnvironment_Update v c eax:p:self
+1CD8F0 CEnvironment_UpdateSnow v c esi:p:self
+1CDAF0 CEnvironment_UpdateRain v c esi:p:self
+1CDE00 FindWaterSurface i c eax:v:start ebx:p:tr s:o:surface
+1CDF60 CPartRainDrop_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CE260 CPartRainDrop_Think v r ecx:p:self s:f:time
+1CE300 CEnvironment_CreateRainDrop v r edi:v:origin s:p:self
+1CE450 CPartSnowFlake_Think v r ecx:p:self s:f:time
+1CE580 CPartSnowFlake_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CE640 CEnvironment_CreateSnowFlake v r eax:v:origin s:p:self
+1CE870 CPartWindPuff_Touch v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1CEA50 CPartWindPuff_Think v r ecx:p:self s:f:time
+1CEB00 CEnvironment_CreateWindPuff v r eax:v:origin s:p:self
+# --- StudioModelRenderer.cpp
+194E80 StudioMesh_Draw b c ecx:i:bodypart eax:i:model s:p:header
+131E60 QuaternionMatrixZXY v c eax:p:quaternion ecx:o:matrix
+132540 ConcatTransforms v c s:p:in1 ecx:p:in2 edx:p:out
+1FDA38 Quaternion_Dot f r s:p:a s:p:b
+1FDA6E QuaternionRotationYawPitchRoll_xb v r ecx:o:quaternion s:f:yaw s:f:pitch s:f:roll
+1FDB46 QuaternionSlerp_xb v r s:o:out s:p:p s:p:q s:f:t
+1CF450 AngleMatrix_cl v c ecx:v:angles eax:o:matrix
+1CF510 CStudioModelRenderer_Init v r ecx:p:self
+1CF590 CStudioModelRenderer_ctor p c eax:p:self
+1CF5F0 CStudioModelRenderer_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1CF610 CStudioModelRenderer_StudioCalcBoneAdj v r ecx:p:self s:f:dadt s:p:adj s:p:pcontroller1 s:p:pcontroller2 s:i:mouthopen
+1CF820 CStudioModelRenderer_StudioCalcBoneQuaterionPacked v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:q
+1CFA80 CStudioModelRenderer_StudioCalcBoneQuaterion v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:q
+1CFC40 CStudioModelRenderer_StudioCalcBonePosition v r ecx:p:self s:i:frame s:f:s s:p:pbone s:p:panim s:p:adj s:p:pos
+1CFD80 CStudioModelRenderer_StudioSlerpBones v r ecx:p:self s:p:q1 s:p:pos1 s:p:q2 s:p:pos2 s:f:s
+1CFEA0 CStudioModelRenderer_StudioGetAnim p r ecx:p:self s:p:model s:p:pseqdesc
+1CFF40 CStudioModelRenderer_StudioPlayerBlend v r ecx:p:self s:p:pseqdesc s:p:pBlend s:p:pPitch
+1D0020 CStudioModelRenderer_StudioSetUpTransform v r ecx:p:self s:i:trivial_accept
+1D02D0 CStudioModelRenderer_StudioEstimateInterpolant f r ecx:p:self
+1D0330 CStudioModelRenderer_StudioCalcRotations v r ecx:p:self s:p:pos s:p:q s:p:pseqdesc s:p:panim s:f:f
+1D0540 CStudioModelRenderer_StudioFxTransform v r ecx:p:self s:p:ent s:p:transform
+1D0660 CStudioModelRenderer_StudioEstimateFrame f r ecx:p:self s:p:pseqdesc
+1D0760 CStudioModelRenderer_StudioSetupBones v r ecx:p:self
+1D0F20 CStudioModelRenderer_StudioSaveBones v r ecx:p:self
+1D0FD0 CStudioModelRenderer_StudioMergeBones v r ecx:p:self s:p:m_pSubModel
+1D1270 CStudioModelRenderer_StudioDrawModel i r ecx:p:self s:i:flags
+1D1AA0 CStudioModelRenderer_StudioEstimateGait v r ecx:p:self s:p:pplayer
+1D1D20 CStudioModelRenderer_StudioProcessGait v r ecx:p:self s:p:pplayer
+1D2000 CStudioModelRenderer_StudioDrawPlayer i r ecx:p:self s:i:flags s:p:pplayer
+1D2460 CStudioModelRenderer_StudioCalcAttachments v r ecx:p:self
+1D2530 CStudioModelRenderer_StudioRenderModel v r ecx:p:self
+1D25D0 CStudioModelRenderer_StudioRenderFinal_Software v r ecx:p:self
+1D26A0 CStudioModelRenderer_StudioRenderFinal_Hardware v r ecx:p:self
+1D27F0 CStudioModelRenderer_StudioRenderFinal v r ecx:p:self

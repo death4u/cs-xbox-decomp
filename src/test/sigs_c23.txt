@@ -1179,11 +1179,11 @@
 1B3AE0 CounterStrikeViewport_ShowScoreBoard v c esi:p:self
 1B3B10 CounterStrikeViewport_HideScoreBoard v c eax:p:self
 1BA8C0 LoadSprite i c ecx:s:pszName
-1DC0C0 DetailTexture_LoadMap v c
-1CCD50 CEnvironment_Reset v c esi:p:self
+1DC0C0 Materials_LoadMap v c
+1CCD50 CEnvironment_CheckGrass v c esi:p:self
 0BC900 LoadFonts v c
 0BCD60 FontMap_Index p c ecx:p:map eax:p:key
-0B96A0 XFont_GetTextExtent v r eax:p:text s:p:font s:o:w s:o:h s:i:bNoWrap
+0B96A0 Font_GetTextExtent i r s:p:font eax:p:text s:o:width s:o:height s:i:firstLineOnly
 0BCBC0 XFont_DrawText f c edi:p:text ebx:i:flags s:f:x s:f:y s:i:r s:i:g s:i:b s:i:a s:i:width s:i:bShadow
 1ADCC0 CHudAccountBalance_Init i r ecx:p:self
 1ADD60 CHudAccountBalance_VidInit i r ecx:p:self
