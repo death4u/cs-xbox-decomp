@@ -74,3 +74,16 @@ CASES += [
     dict(orig=0x09C4D0, new='SV_FilterPacket', args=filterpacket, ret='eax', out=[(0x6391A0, 4, 'bytes'), (0x6391C0, 0x90, 'bytes')], n=1000),
     dict(orig=0x09C590, new='SV_SendBan', args=sendban, out=TRACEOUT + [(0x6BA580, 0x20, 'bytes'), (0x6BA600, 0x60, 'bytes')], n=100),
 ]
+def timeouts(r, u):
+    clear_trace(u)
+    n = r.randrange(0, 6); clients(r, u, n)
+    rt = r.uniform(0, 1000); u.mem_write(0x6CE040, D(rt)); cvar(u, 0x379768, r.choice([60.0, 1.5]))
+    for i in range(n):
+        c = CLIENTS + CSIZE * i
+        u.mem_write(c, I(*[r.choice([0, 1, 1]) for _ in range(4)]))
+        u.mem_write(c + 0x2548, I(r.choice([0, 0, 1]))); u.mem_write(c + 0x4D10, b'pl%d\0' % i)
+        u.mem_write(c + 0x3C, F(rt - r.choice([0, 1, 1.5, 59, 61, 100])))
+    stub(u, 0x0EFD80, 1, ['s0'], [r.choice([0, 0, 1]) for _ in range(n)] + [0])
+    stub(u, 0x05C460, 2, ['z0', 's1']); stub(u, 0x05C600, 3, ['s0', 's1', 'z2'])
+    return []
+CASES += [dict(orig=0x09C860, new='SV_CheckTimeouts', args=timeouts, out=TRACEOUT, n=500)]

@@ -16,6 +16,7 @@ T = [
 ]
 # plain cdecl originals
 C = [
+    ('GameSession_HasPlayerName', 0x0EFD80), ('SV_BroadcastPrintf', 0x05C460), ('SV_DropClient', 0x05C600),
     ('Q_snprintf', 0x22CB64), ('SZ_GetSpace', 0x03ECE0),
     ('MSG_ReadLong', 0x03E9F0), ('MSG_ReadStringLine', 0x03EB10), ('SVC_GetChallenge', 0x099D90), ('SVC_Challenge_9A150', 0x09A150),
     ('Netchan_Process', 0x06A2C0), ('Netchan_CopyNormalFragments', 0x06AD60), ('Netchan_CopyFileFragments', 0x06AE40),

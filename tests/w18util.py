@@ -1,11 +1,11 @@
 """w18util.py: a call tracer for w18's tests.  stub(u, addr, id, logs, rets, pops, fpu) replaces the original function
 at addr with machine code that appends id and the logged values (dwords) to a transcript and returns the next value
-of rets (the last one repeats).  logs: 'eax'..'edi' = a register at entry, 's0', 's1'.. = a stack argument,
+of rets (the last one repeats).  logs: 'eax'..'edi' = a register at entry, 's0', 's1'.. = a stack argument, 'z0'.. = 16 bytes at the pointer in a stack argument,
 'm:0xADDR' = the dword at ADDR, 'd:0xADDR' = the double at ADDR (two dwords).  fpu: None, 'fld1' or 'fldz' (st0 result).
 The transcript is cleared by clear_trace (call it first in a test's setup)."""
 import struct
 from w4util import jmp, sym
-TBASE = 0x0C0C0000; TLEN = TBASE + 0xFFC; CODE = TBASE + 0x1000; CNT = TBASE + 0x5000; TAB = TBASE + 0x6000
+TBASE = 0x0C0C0000; TLEN = TBASE + 0xFFC; CODE = TBASE + 0x10000; CNT = TBASE + 0x5000; TAB = TBASE + 0x6000
 TRACEOUT = [(TBASE, 0x1000, 'bytes'), (TLEN, 4, 'bytes')]
 REGS = dict(eax=0, ecx=1, edx=2, ebx=3, esp=4, ebp=5, esi=6, edi=7)
 _slots = {}
@@ -26,6 +26,12 @@ def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
         if l in REGS:
             c += b'\x8b\x04\x24' if l == 'eax' else b'\x89' + bytes([0xC0 | (REGS[l] << 3)])
         elif l[0] == 's': c += b'\x8b\x44\x24' + bytes([8 + 4 * int(l[1:])])
+        elif l[0] == 'z':     # 'zN': the string the pointer in stack argument N points to (16 bytes, zero after its NUL)
+            c += b'\x56\x51\x52\x8b\x74\x24' + bytes([20 + 4 * int(l[1:])]) + b'\x8b\x0d' + P(TLEN) + b'\xb2\xff'
+            for j in range(16):
+                c += b'\x8a\x46' + bytes([j]) + b'\x20\xd0\x88\x81' + P(TBASE + j) + b'\xf6\xd8\x18\xe4\x20\xe2'
+            c += b'\x83\x05' + P(TLEN) + b'\x10\x5a\x59\x5e'
+            continue
         elif l[0] == 'm': c += b'\xa1' + P(int(l[2:], 16))
         elif l[0] == 'd':
             a = int(l[2:], 16); c += b'\xa1' + P(a) + _put() + b'\xa1' + P(a + 4)
@@ -35,11 +41,11 @@ def stub(u, addr, id, logs=(), rets=(0,), pops=0, fpu=None):
     if fpu == 'fld1': c += b'\xd9\xe8'
     elif fpu == 'fldz': c += b'\xd9\xee'
     c += (b'\xc2' + struct.pack('<H', pops)) if pops else b'\xc3'
-    assert len(c) <= 0x100
+    assert len(c) <= 0x400
     rets = list(rets) + [rets[-1]] * (64 - len(rets))
     u.mem_write(TAB + 0x100 * k, b''.join(P(v) for v in rets[:64]))
     if addr not in _saved: _saved[addr] = bytes(u.mem_read(addr, 5))
-    u.mem_write(CODE + 0x100 * k, c); jmp(u, addr, CODE + 0x100 * k)
+    u.mem_write(CODE + 0x400 * k, c); jmp(u, addr, CODE + 0x400 * k)
 def fld1(u, addr):
     """a st0-returning original -> fld1; ret (Sys_FloatTime)"""
     u.mem_write(addr, b'\xd9\xe8\xc3')

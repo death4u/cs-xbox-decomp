@@ -108,3 +108,24 @@ void SV_SendBan(void)
     NET_SendPacket(NS_SERVER, net_message.cursize, net_message.data, net_from);
     SZ_ClearInline(&net_message);
 }
+
+/* 09C860: SV_CheckTimeouts - drops the clients nothing was heard from for sv_timeout seconds (bots, and players
+ * the Xbox session still lists, are kept) */
+void SV_CheckTimeouts(void)
+{
+    int i;
+    float droptime = (xreal)realtime - sv_timeout.value;
+    for (i = 0; i < svs_maxclients; i++) {
+        w18_client_t *cl = SVS_CLIENT(i);
+        if (cl->fakeclient)
+            continue;
+        if (GameSession_HasPlayerName(cl->name))
+            continue;
+        if (!cl->connected && !cl->active && !cl->spawned)
+            continue;
+        if (cl->netchan_last_received < droptime) {
+            SV_BroadcastPrintf("%s timed out\n", cl->name);
+            SV_DropClient(cl, 0, "Timed out");
+        }
+    }
+}

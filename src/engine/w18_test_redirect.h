@@ -3,6 +3,7 @@
 #undef Host_FilterTime
 #undef Host_Speeds
 #undef SV_CheckCmdTimes
+#undef SV_CheckTimeouts
 #undef SV_ConnectionlessPacketIdle
 #undef SV_FilterPacket
 #undef SV_Frame
@@ -21,6 +22,12 @@
 #define SV_Rcon w18o_SV_Rcon
 #undef SV_ExecuteClientMessage
 #define SV_ExecuteClientMessage w18o_SV_ExecuteClientMessage
+#undef GameSession_HasPlayerName
+#define GameSession_HasPlayerName w18o_GameSession_HasPlayerName
+#undef SV_BroadcastPrintf
+#define SV_BroadcastPrintf w18o_SV_BroadcastPrintf
+#undef SV_DropClient
+#define SV_DropClient w18o_SV_DropClient
 #undef Q_snprintf
 #define Q_snprintf w18o_Q_snprintf
 #undef SZ_GetSpace
@@ -55,8 +62,6 @@
 #define SV_RequestMissingResourcesFromClients w18o_SV_RequestMissingResourcesFromClients
 #undef SV_0B6F20
 #define SV_0B6F20 w18o_SV_0B6F20
-#undef SV_CheckTimeouts
-#define SV_CheckTimeouts w18o_SV_CheckTimeouts
 #undef SV_0A6FF0
 #define SV_0A6FF0 w18o_SV_0A6FF0
 #undef SV_SendClientMessages

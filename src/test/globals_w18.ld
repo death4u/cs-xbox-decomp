@@ -10,3 +10,4 @@ host_client_w18 = 0x6CDFEC;
 numipfilters = 0x6391A0;
 ipfilters = 0x6391C0;
 sv_filterban = 0x379664;
+sv_timeout = 0x379768;

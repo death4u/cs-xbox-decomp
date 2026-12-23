@@ -32,7 +32,9 @@ typedef struct w18_client_s {
     PADTO(0x018, 0x020);
     int netchan_sock;               /* +020 netchan (netchan_t) */
     w18_netadr_t netchan_remote_address;   /* +024 */
-    PADTO(0x038, 0x05C);
+    PADTO(0x038, 0x03C);
+    float netchan_last_received;    /* +03C */
+    PADTO(0x040, 0x05C);
     int netchan_incoming_sequence;  /* +05C */
     PADTO(0x060, 0x07C);
     sizebuf_t netchan_message;      /* +07C netchan.message */
@@ -86,6 +88,11 @@ GLOBAL(w18_client_t *, host_client_w18);    /* 6CDFEC host_client */
 int NET_GetPacket(int sock);                /* 06C7C0 */
 int SV_FilterPacket(void);                  /* 09C4D0 */
 void SV_SendBan(void);                      /* 09C590 */
+GLOBAL(cvar_t, sv_timeout);                 /* 379768 */
+int GameSession_HasPlayerName(const char *name);   /* 0EFD80 (the session's player list, 554244..554248, 0x60 each) */
+void SV_BroadcastPrintf(const char *fmt, ...);     /* 05C460 */
+void SV_DropClient(w18_client_t *cl, qboolean crash, const char *fmt, ...);   /* 05C600 */
+void SV_CheckTimeouts(void);                /* 09C860 */
 void SV_ConnectionlessPacket(void);         /* 09BE50 */
 int Netchan_Process(void *chan);            /* 06A2C0 */
 int Netchan_CopyNormalFragments(void *chan);   /* 06AD60 */
@@ -116,4 +123,9 @@ static inline void MSG_WriteStringInline(sizebuf_t *sb, const char *s)
     Q_memcpy(SZ_GetSpace(sb, n + 1), s, n + 1);
 }
 void SV_SendBan(void);                      /* 09C590 */
+GLOBAL(cvar_t, sv_timeout);                 /* 379768 */
+int GameSession_HasPlayerName(const char *name);   /* 0EFD80 (the session's player list, 554244..554248, 0x60 each) */
+void SV_BroadcastPrintf(const char *fmt, ...);     /* 05C460 */
+void SV_DropClient(w18_client_t *cl, qboolean crash, const char *fmt, ...);   /* 05C600 */
+void SV_CheckTimeouts(void);                /* 09C860 */
 #endif
