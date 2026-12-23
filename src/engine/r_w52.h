@@ -62,10 +62,30 @@ RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end);   /* 04BE50 (e
 void GL_Bind(int texnum);                   /* 046900 (ecx = texnum) */
 GLOBAL(float, gl_spriteblend_value);        /* 3774F8: gl_spriteblend.value */
 
+/* gl_rmisc.c */
+GLOBAL(byte, dottexture[8][8]);             /* 3775F0: the particle dot */
+GLOBAL(int, gl_texture_filter);             /* 3729B4 (model_w10.h) */
+GLOBAL(int, xpr_numtextures);               /* 377788 (model_w10.h): texture_extension_number */
+void R_RenderView(void);                    /* 04EF00 (gl_rview_w25.c) */
+int GL_LoadTexture(const char *identifier, int textureType, int width, int height, byte *data, int mipmap, int iType,
+                   byte *pPal, int filter); /* 048880 */
+void Con_Printf(const char *fmt, ...);      /* 040790 */
+double Sys_FloatTime(void);                 /* 0AC240 */
+void R_DecalShoot_(texture_t *ptexture, int index, int entity, int modelIndex, float *position, int flags);   /* 053A70 (ebx, eax) */
+#ifndef GL_FRONT
+#define GL_FRONT 0x404
+#define GL_BACK 0x405
+#endif
+
 #define STUDIO_RENDER 1
 #define STUDIO_EVENTS 2
 
 /* ---- this module ---- */
+void R_InitEmptyTexture(void);              /* 04F1C0 */
+void R_InitParticleTexture(void);           /* 04F250 */
+void R_TimeRefresh_f(void);                 /* 04FA70 */
+void R_CustomDecalShoot(texture_t *ptexture, int playernum, int entity, int modelIndex, float *position, int flags);
+                                            /* 053FE0 (ebx = entity, ecx = position, eax = flags) */
 void AdjustSubRect(mspriteframe_t *pFrame, float *pfLeft, float *pfRight, float *pfTop, float *pfBottom, int *pw, int *ph,
                    const w42_wrect_t *prcSubRect);           /* 0473A0 (edi = pFrame, ebx = ph, eax = prcSubRect) */
 void Draw_SpriteFrame(mspriteframe_t *pFrame, const w42_wrect_t *prcSubRect, int x, int y);   /* 047470 (ecx, eax) */

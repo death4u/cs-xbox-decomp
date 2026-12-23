@@ -4,6 +4,7 @@ r_playerindex = 0x4C7144;
 w52_movevars_sky = 0x6A956C;
 glw_hinstOpenGL = 0x6A8E10;
 PROVIDE(asctime = 0x22D8C8);
+dottexture = 0x3775F0;
 /* qgl w52 { */
 qwglSwapBuffers = 0x4E50A4;
 qwglUseFontBitmapsA = 0x6A852C;

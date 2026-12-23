@@ -179,3 +179,40 @@ def _sprg(r, u):
     frame(r, u); sprstubs(r, u)
     return [FRM, r.choice([1, 16, 64]), r.choice([1, 16, 64]), r.randrange(-50, 700), r.randrange(-50, 500), r.choice([PRC, PRC, 0]), r.choice([1, 0x302]), r.choice([1, 0x303])]
 CASES += [dict(orig=0x047670, new='Draw_SpriteFrameGeneric', args=_sprg, orig_regs={'esi': 0, 'eax': 1, 'ecx': 2}, out=[logout(0x20), (FRM, 8, 'bytes')], n=N)]
+NOTEX = SCRATCH + 0x86000
+def _empty(r, u):
+    u.mem_write(NOTEX, rnd(r, 0x48 + 64)); wr(u, 0x6E7FC0, 'I', NOTEX); wr(u, 0x3729B4, 'i', r.randrange(5))
+    s = Stubs(u); s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*768', 's8'], eax=r.randrange(1000))
+    return []
+CASES += [dict(orig=0x04F1C0, new='R_InitEmptyTexture', args=_empty, out=[(NOTEX, 0x48, 'bytes'), logout(2)], n=20)]
+def _ptex(r, u):
+    wr(u, 0x377788, 'i', r.randrange(1000)); u.mem_write(0x3775F0, bytes(r.choice([0, 1, 0x80, 0xFF]) for _ in range(64)))
+    s = Stubs(u); qgl(s, u, ['glTexImage2D', 'glTexEnvf', 'glTexParameterf'], args={'glTexImage2D': ['s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8*256']})
+    s.add(0x046900, ['ecx'])
+    return []
+CASES += [dict(orig=0x04F250, new='R_InitParticleTexture', args=_ptex, out=[(0x377788, 4, 'bytes'), (0x6E88A4, 4, 'bytes'), logout(8)], n=50)]
+from w3lib import TRAMP
+VA = SCRATCH + 0x86F40
+def _tref(r, u):
+    s = Stubs(u); qgl(s, u, ['glDrawBuffer', 'glFinish'])
+    t0 = float(r.randrange(0, 5000)); ts = [t0, t0 + r.choice([0.5, 3.0, 0.125, 77.75])]
+    wr(u, VA, 'I', 0)
+    k = s.n
+    def ft(uc, regs, esp):
+        c = struct.unpack('<I', uc.mem_read(VA, 4))[0]; uc.mem_write(VA, struct.pack('<I', c + 1))
+        uc.mem_write(TRAMP + 0x20 * k + 0x18, struct.pack('<f', ts[c % 2]))
+    s.add(0x0AC240, [], st0=0.0, fn=ft)
+    def rv_(uc, regs, esp):
+        c = struct.unpack('<I', uc.mem_read(VA + 4, 4))[0]; uc.mem_write(VA + 4, struct.pack('<I', c + 1))
+        uc.mem_write(VA + 8 + 4 * (c % 128), bytes(uc.mem_read(0x6E7AA0, 4)))
+    wr(u, VA + 4, 'I', 0)
+    s.add(0x04EF00, [], fn=rv_)
+    s.add(0x040790, ['s0$', 's1', 's2', 's3', 's4'])
+    s.add(SCRATCH + 0x86F00, []); wr(u, 0x5EF674, 'I', SCRATCH + 0x86F00)
+    return []
+CASES += [dict(orig=0x04FA70, new='R_TimeRefresh_f', args=_tref, out=[(VA, 8 + 4 * 128, 'bytes'), logout(8)], n=20)]
+DT, DP = SCRATCH + 0x87000, SCRATCH + 0x87100
+def _cdecal(r, u):
+    s = Stubs(u); s.add(0x053A70, ['s0', 's1', 'ebx', 'eax', 's2', 's3'])
+    return [DT, r.randrange(-3, 40), r.randrange(0, 600), r.randrange(0, 600), DP, r.randrange(0, 4)]
+CASES += [dict(orig=0x053FE0, new='R_CustomDecalShoot', args=_cdecal, orig_regs={'ebx': 2, 'ecx': 4, 'eax': 5}, out=[logout(2)], n=50)]

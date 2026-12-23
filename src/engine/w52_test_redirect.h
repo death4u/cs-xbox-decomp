@@ -20,6 +20,8 @@
 #define Host_IsSinglePlayerGame w52o_Host_IsSinglePlayerGame
 #undef SurfaceAtPoint
 #define SurfaceAtPoint w52o_SurfaceAtPoint
+#undef R_RenderView
+#define R_RenderView w52o_R_RenderView
 #ifndef W52_DEFINES_R_StudioProcessGait
 #undef R_StudioProcessGait
 #define R_StudioProcessGait w52o_R_StudioProcessGait

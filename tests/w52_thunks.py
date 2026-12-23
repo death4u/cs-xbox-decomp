@@ -18,7 +18,8 @@ T = [
 ]
 # cdecl originals (addresses in src/test/funcs_w52.ld as w52o_NAME)
 CDECL = {'Mod_Extradata': 0x048D60, 'Host_IsSinglePlayerGame': 0x05D790, 'R_StudioProcessGait': 0x08F570,
-         'SurfaceAtPoint': 0x0770C0}
+         'SurfaceAtPoint': 0x0770C0,
+         'R_RenderView': 0x04EF00}
 FORCE = ['R_StudioProcessGait']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

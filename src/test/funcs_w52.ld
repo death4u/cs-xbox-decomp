@@ -3,3 +3,4 @@ w52o_Mod_Extradata = 0x048D60;
 w52o_Host_IsSinglePlayerGame = 0x05D790;
 w52o_R_StudioProcessGait = 0x08F570;
 w52o_SurfaceAtPoint = 0x0770C0;
+w52o_R_RenderView = 0x04EF00;
