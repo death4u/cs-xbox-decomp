@@ -85,3 +85,5 @@ your own test files, and do not print large outputs. Keep going until your conte
 - What the project knows about the front end is in the project doc claude/xbox-frontend.md (Projects tool, project_read), also
   claude/xbox-controls-buymenu.md.
 - Entries that turn out to be tails or catch blocks go into docs/fragments_c2.tsv with the evidence, after checking they are covered.
+- Float code needs n >= 100 cases: 1A9780 passed with n=20 and failed at case 59 (a sum kept on the x87 stack was rounded). Try every float function
+  once with `c2test.py -n 300 NAME` before you call it done.

@@ -16,7 +16,7 @@ float HUD_GetFOV(void); void ScorePanel_Open(void *self); void DrawSniperScope(v
 void CounterStrikeViewport_HideCommandMenu(CounterStrikeViewport *self); void CounterStrikeViewport_HideScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_ShowScoreBoard(CounterStrikeViewport *self); void CounterStrikeViewport_UpdateSpectatorPanel(CounterStrikeViewport *self);
 int LoadSprite(const char *pszName);
 void Materials_LoadMap(void); void CEnvironment_CheckGrass(void *self);
-const wchar16 *UI_Localize(const char *text); void LoadFonts(void); void **FontMap_Index(void *map, const int *key); int Font_GetTextExtent(void *font, const wchar16 *text, float *width, float *height, int firstLineOnly);
+const wchar16 *UI_Localize(const char *text); void LoadFonts(void); void **FontMap_Index(void *map, const int *key); int Font_GetTextExtent(void *font, const wchar16 *text, float *w, float *h, int bNoWrap);
 float XFont_DrawText(const wchar16 *text, int flags, float x, float y, int r, int g, int b, int a, int width, int bShadow);
 int CHud_DrawHudStringReverse(const char *szIt, int xpos, int ypos, int iMinX, int r, int g, int b);
 

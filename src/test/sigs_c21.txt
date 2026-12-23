@@ -1127,7 +1127,7 @@
 018560 MStr_AppendPtr p c edx:p:self ecx:s:text eax:i:length
 0DCC20 UITable_RunCommands v r s:p:self
 0DCD40 UITable_CollectValues p r ecx:p:self s:i:column s:b:all
-0B96A0 Font_GetTextExtent i r s:p:font eax:p:text s:p:width s:p:height s:i:firstLineOnly
+0B96A0 Font_GetTextExtent i r s:p:font eax:p:text s:o:width s:o:height s:i:firstLineOnly
 0B9B20 Font_DrawText v r ecx:p:font s:f:x s:f:y s:i:color s:p:text s:i:flags s:f:maxWidth
 0DEBC0 UI_DrawText v r ebx:p:text edi:p:font s:f:x s:f:y s:f:red s:f:green s:f:blue s:f:alpha s:f:scaleX s:f:scaleY s:i:flags s:f:maxWidth
 0CD310 UI_DrawFrame v c eax:v:color s:f:left s:f:top s:f:right s:f:bottom
