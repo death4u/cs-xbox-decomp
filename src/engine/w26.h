@@ -164,6 +164,16 @@ typedef struct w26_model_s {       /* model_t (model_w10.h) */
 _Static_assert(__builtin_offsetof(w26_model_t, cache_data) == 0x184, "w26 model");
 GLOBAL(w26_model_t *, cl_model_precache[512]);             /* 772228 cl.model_precache */
 GLOBAL(int, r_dointerp);                                   /* 378AC4 */
+/* client_static_t cls: the demo loop */
+#define MAX_DEMOS 32
+GLOBAL(int, cls_demonum);                                  /* 785250 */
+GLOBAL(char, cls_demos[MAX_DEMOS][16]);                    /* 785254 */
+GLOBAL(int, cls_demoplayback);                             /* 785458 */
+GLOBAL(int, host_6CE278);                                  /* 6CE278 scr_disabled_for_loading */
+GLOBAL(int, g_bVoiceRecording);                            /* 5526F0 */
+GLOBAL(byte, g_bInTweakMode);                              /* 5526B8 */
+typedef int (*w26_intfn_t)(void);
+GLOBAL(w26_intfn_t, g_pfn5EF15C);                      /* 5EF15C (WON authentication) */
 GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
 GLOBAL(int, noclip_anglehack);                             /* 551D9C */
 GLOBAL(int, giStateInfo);                                  /* 551F98 */
@@ -253,5 +263,14 @@ w26_model_t *Mod_LoadModel(w26_model_t *mod, int crash, int trackCRC);   /* 048F
 w26_model_t *CL_GetModelByIndex(int index);                /* 02C200 (edi = index) */
 void *Cache_Check(void *c);                                /* 0C9080 */
 int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
+void SCR_BeginLoadingPlaque(void);                         /* 055CB0 */
+void Cbuf_InsertText(const char *text);                    /* 03B9D0 (eax = text) */
+void CL_StopPlayback(void);                                /* 020C70 */
+void CL_AddVoiceToDatagram(int bFinal);                    /* 05D120 */
+int Voice_RecordStart(const char *pUncompressedFile, const char *pDecompressedFile, const char *pMicInputFile);   /* 102250 (eax = pMicInputFile) */
+int Voice_RecordStop(void);                                /* 102350 */
+int stricmp(const char *a, const char *b);
+int Q_snprintf(char *buf, w8_size_t n, const char *fmt, ...);
+void Host_NextDemo(void);                                  /* 0644E0 */
 int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
 #endif

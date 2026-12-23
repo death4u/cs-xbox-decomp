@@ -118,3 +118,42 @@ for a, n in ((0x064230, 'Host_Viewmodel_f'), (0x064300, 'Host_Viewframe_f'), (0x
 def _pfn(r, u):
     _view(r, u); return [r.choice([0, MODEL, MODEL]), r.randrange(0, 5)]
 CASES.append(dict(orig=0x064380, new='PrintFrameName', args=_pfn, orig_regs={'edi': 0, 'ebx': 1}, out=VIEW, n=60))
+# ---- demo loop, voice, misc
+def argv(r, u, s, words):
+    a = [s.add(w) for w in words]
+    u.mem_write(0x4251A8, struct.pack('<%dI' % len(a), *a)); wr(u, 0x4253E8, 'i', len(a))
+DEMOS = [(0x785250, 4 + 16 * 32, 'bytes'), (0x6CE278, 4, 'bytes'), logout(12), PBUF_OUT]
+def _demos(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    st.add(0x055CB0, []).add(0x03B9D0, ['eax$']).add(0x028F20, []).add(0x05C9D0, ['s0']).add(0x020C70, [])
+    u.mem_write(0x785254, bytes(r.choice([0, 0x41, 0x62]) for _ in range(16 * 32)))
+    for i in range(32):
+        if r.random() < 0.5: u.mem_write(0x785254 + 16 * i, b'demo%d\0' % i)
+    wr(u, 0x785250, 'i', r.choice([-1, 0, 1, 5, 31, 32]))
+    wr(u, 0x7812E0, 'i', r.choice([0, 1, 1, 5])); wr(u, 0x5EF7C0, 'i', r.choice([0, 0, 1])); wr(u, 0x785458, 'i', r.choice([0, 0, 1]))
+    wr(u, 0x6CE278, 'i', 7)
+    words = ['startdemos'] + [r.choice(['a', 'demo1', 'x' * 14, 'y' * 15, 'z' * 16, 'w' * 40, '']) for _ in range(r.choice([0, 1, 3, 31, 32, 33, 40]))]
+    argv(r, u, s, words)
+    return []
+for a, n in ((0x0644E0, 'Host_NextDemo'), (0x0645A0, 'Host_Startdemos_f'), (0x0646C0, 'Host_Demos_f'), (0x064700, 'Host_Stopdemo_f')):
+    CASES.append(dict(orig=a, new=n, args=_demos, out=DEMOS, n=200))
+def _voice(r, u):
+    st = W8Stubs(u); st.add(0x102250, ['s0$', 's1$', 'eax$']).add(0x102350, []).add(0x05D120, ['s0'])
+    wr(u, 0x7812E0, 'i', r.choice([0, 4, 5, 5])); wr(u, 0x377E5C, 'f', r.choice([0.0, 0.5, 1.0, -1.0, 2.0])); wr(u, 0x377E70, 'f', r.choice([0.0, 0.9, 1.0]))
+    wr(u, 0x5526F0, 'i', r.choice([0, 1, 1])); u.mem_write(0x5526B8, bytes([r.choice([0, 0, 1])]))
+    return []
+CASES.append(dict(orig=0x0649D0, new='Host_VoiceRecordStart_f', args=_voice, out=[logout(4)], n=60))
+CASES.append(dict(orig=0x064A20, new='Host_VoiceRecordStop_f', args=_voice, out=[logout(4)], n=60))
+def _cert(r, u):
+    st = W8Stubs(u); printf_stub(st, u, 0x040790); st.add(fake(1), [], eax=r.choice([0, 1])); wr(u, 0x5EF15C, 'I', fake(1))
+    return []
+CASES.append(dict(orig=0x064B90, new='Host_GetCertificate_f', args=_cert, out=[PBUF_OUT, logout(4)], n=10))
+def _rend(r, u):
+    s = Strs(u); st = W8Stubs(u)
+    st.add(0x22E14B, ['s0$', 's1$'], fn=lambda uc, rg, esp: r.choice([0, 1]))
+    st.add(fake(2), ['s0*4']); wr(u, 0x37855C, 'I', fake(2)); st.add(fake(3), []); wr(u, 0x378558, 'I', fake(3))
+    wr(u, 0x7812E0, 'i', r.choice([0, 1, 1]))
+    argv(r, u, s, ['x', 'gl', 'windowed', 'w', 'z'][:r.randrange(1, 6)])
+    return []
+CASES.append(dict(orig=0x064BD0, new='Host_SetRenderer_f', args=_rend, out=[logout(0x20)], n=80))
+CASES.append(dict(orig=0x064D00, new='Host_SetVideoMode_f', args=_rend, out=[logout(0x20)], n=80))

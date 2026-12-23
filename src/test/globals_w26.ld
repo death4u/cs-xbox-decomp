@@ -4,3 +4,5 @@ voice_recordtofile = 0x377E50;
 voice_inputfromfile = 0x377E64;
 noclip_anglehack = 0x551D9C;
 r_dointerp = 0x378AC4;
+g_pfn5EF15C = 0x5EF15C;
+cls_demos = 0x785254;

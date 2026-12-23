@@ -308,3 +308,141 @@ void Host_Interp_f(void)
     else
         Con_Printf("Frame Interpolation OFF\n");
 }
+
+/* 0644E0: Host_NextDemo (plays the next demo of the startdemos loop) */
+void Host_NextDemo(void)
+{
+    char str[1024];
+    if (cls_demonum == -1)
+        return;
+    SCR_BeginLoadingPlaque();
+    if (!cls_demos[cls_demonum][0] || cls_demonum == MAX_DEMOS) {
+        cls_demonum = 0;
+        if (!cls_demos[0][0]) {
+            host_6CE278 = 0;   /* scr_disabled_for_loading */
+            Con_Printf("No demos listed with startdemos\n");
+            cls_demonum = -1;
+            return;
+        }
+    }
+    Q_snprintf(str, sizeof str, "playdemo %s\n", cls_demos[cls_demonum]);
+    Cbuf_InsertText(str);
+    cls_demonum++;
+}
+
+/* 0645A0: Host_Startdemos_f */
+void Host_Startdemos_f(void)
+{
+    int i, c;
+    if (!cls_state) {
+        if (!sv_active)
+            Con_Printf("Cannot play demos on a dedicated server.\n");
+        return;
+    }
+    c = Cmd_Argc() - 1;
+    if (c > MAX_DEMOS) {
+        Con_Printf("Max %i demos in demoloop\n", MAX_DEMOS);
+        c = MAX_DEMOS;
+    }
+    Con_Printf("%i demo(s) in loop\n", c);
+    for (i = 1; i < c + 1; i++) {
+        const char *src = Cmd_Argv(i);
+        char *dst = cls_demos[i - 1];
+        int count = 15;
+        while (*src && count--)   /* Q_strncpy, inlined */
+            *dst++ = *src++;
+        if (count > 0)
+            *dst = 0;
+        cls_demos[i - 1][15] = 0;
+    }
+    if (!sv_active && cls_demonum != -1 && !cls_demoplayback) {
+        cls_demonum = 0;
+        Host_NextDemo();
+    } else {
+        cls_demonum = -1;
+    }
+}
+
+/* 0646C0: Host_Demos_f */
+void Host_Demos_f(void)
+{
+    if (!cls_state)
+        return;
+    if (cls_demonum == -1)
+        cls_demonum = 0;
+    CL_Disconnect();
+    if (sv_active)
+        Host_ShutdownServer(0);
+    Host_NextDemo();
+}
+
+/* 064700: Host_Stopdemo_f */
+void Host_Stopdemo_f(void)
+{
+    if (!cls_state || !cls_demoplayback)
+        return;
+    CL_StopPlayback();
+    CL_Disconnect();
+}
+
+/* 0649D0: Host_VoiceRecordStart_f (+voicerecord) */
+void Host_VoiceRecordStart_f(void)
+{
+    const char *pUncompressedFile = 0, *pDecompressedFile = 0, *pInputFile = 0;
+    if (cls_state != 5)   /* ca_active */
+        return;
+    if (Q_ftol(voice_recordtofile.value)) {
+        pUncompressedFile = "voice_micdata.wav";
+        pDecompressedFile = "voice_decompressed.wav";
+    }
+    if (Q_ftol(voice_inputfromfile.value))
+        pInputFile = "voice_input.wav";
+    Voice_RecordStart(pUncompressedFile, pDecompressedFile, pInputFile);
+}
+
+/* 064A20: Host_VoiceRecordStop_f (-voicerecord) */
+void Host_VoiceRecordStop_f(void)
+{
+    if (cls_state != 5)
+        return;
+    if (g_bVoiceRecording && !g_bInTweakMode) {   /* Voice_IsRecording */
+        CL_AddVoiceToDatagram(1);
+        Voice_RecordStop();
+    }
+}
+
+/* 064B90: Host_GetCertificate_f (getcertificate) */
+void Host_GetCertificate_f(void)
+{
+    Con_Printf("Trying to authenticate with WON servers\n");
+    if (!g_pfn5EF15C())
+        Con_Printf("Failed to authenticate\n");
+    else
+        Con_Printf("WON Authentication successful\n");
+}
+
+/* 064BD0: Host_SetRenderer_f (_setrenderer: the arguments are checked, nothing is done with them on the Xbox) */
+void Host_SetRenderer_f(void)
+{
+    if (!cls_state)
+        return;
+    if (Cmd_Argc() != 2 && Cmd_Argc() != 3)
+        return;
+    if (stricmp(Cmd_Argv(1), "software") && stricmp(Cmd_Argv(1), "gl"))
+        stricmp(Cmd_Argv(1), "d3d");
+    if (Cmd_Argc() == 3)
+        stricmp(Cmd_Argv(2), "windowed");
+}
+
+/* 064D00: Host_SetVideoMode_f (_setvideomode: likewise) */
+void Host_SetVideoMode_f(void)
+{
+    if (!cls_state)
+        return;
+    if (Cmd_Argc() != 3 && Cmd_Argc() != 4)
+        return;
+    Cmd_Argv(1);
+    Cmd_Argv(2);
+    if (Cmd_Argc() == 4)
+        Cmd_Argv(3);
+}

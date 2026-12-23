@@ -15,6 +15,10 @@
 #define CL_GetModelByIndex w26o_CL_GetModelByIndex
 #undef Q_atoi
 #define Q_atoi w26o_Q_atoi
+#undef Cbuf_InsertText
+#define Cbuf_InsertText w26o_Cbuf_InsertText
+#undef Voice_RecordStart
+#define Voice_RecordStart w26o_Voice_RecordStart
 #undef Cmd_AddCommand
 #define Cmd_AddCommand w26o_Cmd_AddCommand
 #undef Cvar_RegisterVariable
@@ -33,4 +37,12 @@
 #define Sys_Error w26o_Sys_Error
 #undef Con_Printf
 #define Con_Printf w26o_Con_Printf
+#undef SCR_BeginLoadingPlaque
+#define SCR_BeginLoadingPlaque w26o_SCR_BeginLoadingPlaque
+#undef CL_StopPlayback
+#define CL_StopPlayback w26o_CL_StopPlayback
+#undef CL_AddVoiceToDatagram
+#define CL_AddVoiceToDatagram w26o_CL_AddVoiceToDatagram
+#undef Voice_RecordStop
+#define Voice_RecordStop w26o_Voice_RecordStop
 #endif

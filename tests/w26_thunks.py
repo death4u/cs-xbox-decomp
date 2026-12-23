@@ -20,12 +20,16 @@ T = [
     ('Mod_LoadModel', 0x048F30, ['eax', 's', 's'], False),
     ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
     ('Q_atoi', 0x03DC80, ['edx'], False),
+    ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
+    ('Voice_RecordStart', 0x102250, ['s', 's', 'eax'], False),
 ]
 # plain cdecl originals
 C = [
     ('Cmd_AddCommand', 0x03C760), ('Cvar_RegisterVariable', 0x0422A0), ('SZ_GetSpace', 0x03ECE0), ('AngleVectors', 0x067330),
     ('Host_ShutdownServer', 0x05C9D0), ('CL_Disconnect', 0x028F20), ('SV_ClientPrintf', 0x05C3E0),
     ('Cache_Check', 0x0C9080), ('Sys_Error', 0x0AC090), ('Con_Printf', 0x040790), ('FindViewthing', 0x0641C0),
+    ('SCR_BeginLoadingPlaque', 0x055CB0), ('CL_StopPlayback', 0x020C70), ('CL_AddVoiceToDatagram', 0x05D120), ('Voice_RecordStop', 0x102350),
+    ('Host_NextDemo', 0x0644E0),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),
