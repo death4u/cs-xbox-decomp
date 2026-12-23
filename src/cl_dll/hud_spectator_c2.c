@@ -584,7 +584,7 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
     tri->Color4f(1, 1, 1, 1);
     frame = 0;
     if (o->rotated) {                        /* rotated view ? */
-        xStep = (8192.0f / o->zoom) / xTiles;
+        xStep = ((xreal)8192.0f / o->zoom) / xTiles;
         yStep = -(8192.0f * (1.0f / ((xreal)o->zoom * screenaspect)) / yTiles);
         y = (xreal)4096.0f * (1.0f / ((xreal)o->zoom * screenaspect)) + ys;
         for (iy = 0; iy < yTiles; iy++) {
@@ -604,7 +604,7 @@ void CHudSpectator_DrawOverviewLayer(CHudSpectator *self)
             y += yStep;
         }
     } else {
-        xStep = -((8192.0f / o->zoom) / xTiles);
+        xStep = -(((xreal)8192.0f / o->zoom) / xTiles);
         yStep = -(8192.0f * (1.0f / ((xreal)o->zoom * screenaspect)) / yTiles);
         x = (xreal)4096.0f * (1.0f / ((xreal)o->zoom * screenaspect)) + xs;
         for (ix = 0; ix < yTiles; ix++) {
