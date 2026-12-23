@@ -32,4 +32,28 @@
 #define LoadFonts w51o_LoadFonts
 #undef Cvar_RegisterVariable
 #define Cvar_RegisterVariable w51o_Cvar_RegisterVariable
+#undef CreateFileA
+#define CreateFileA w51o_CreateFileA
+#undef WriteFile
+#define WriteFile w51o_WriteFile
+#undef CloseHandle
+#define CloseHandle w51o_CloseHandle
+#undef lstrcpynW
+#define lstrcpynW w51o_lstrcpynW
+#undef XCreateSaveGame
+#define XCreateSaveGame w51o_XCreateSaveGame
+#undef XCalculateSignatureBegin
+#define XCalculateSignatureBegin w51o_XCalculateSignatureBegin
+#undef XCalculateSignatureUpdate
+#define XCalculateSignatureUpdate w51o_XCalculateSignatureUpdate
+#undef XCalculateSignatureEnd
+#define XCalculateSignatureEnd w51o_XCalculateSignatureEnd
+#undef XDeleteSaveGame
+#define XDeleteSaveGame w51o_XDeleteSaveGame
+#undef XFindFirstSaveGame
+#define XFindFirstSaveGame w51o_XFindFirstSaveGame
+#undef XFindNextSaveGame
+#define XFindNextSaveGame w51o_XFindNextSaveGame
+#undef XFindClose
+#define XFindClose w51o_XFindClose
 #endif

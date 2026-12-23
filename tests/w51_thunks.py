@@ -22,7 +22,11 @@ T = [
 ]
 # originals called with their own convention (cdecl): w51o_NAME = 0xADDR in src/test/funcs_w51.ld
 CDECL = {'S_FindName': 0x100CF0, 'HookServerMsg': 0x02C690, 'Info_ValueForKey': 0x065290, 'LoadFonts': 0x0BC900,
-         'Cvar_RegisterVariable': 0x0422A0}
+         'Cvar_RegisterVariable': 0x0422A0,
+         'CreateFileA': 0x1FE8E5, 'WriteFile': 0x1FEE5E, 'CloseHandle': 0x1FF2F2, 'lstrcpynW': 0x1FFCB5,
+         'XCreateSaveGame': 0x1FF75E, 'XCalculateSignatureBegin': 0x200046, 'XCalculateSignatureUpdate': 0x20005A,
+         'XCalculateSignatureEnd': 0x2000A8, 'XDeleteSaveGame': 0x1FF9C1, 'XFindFirstSaveGame': 0x1FFA91,
+         'XFindNextSaveGame': 0x1FFB9B, 'XFindClose': 0x1FFBE2}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
