@@ -348,3 +348,72 @@ void R_StudioMergeBones(model_t *psubmodel)
         }
     }
 }
+
+/* R_StudioLighting inlined in R_StudioDrawHulls / R_StudioDrawAbsBBox: the brightness 0..1 of a face with this normal
+ * (in the bone's space) through the light gamma table; v_lambert1 < 1 lights only the side facing the light */
+static xreal w48_StudioLighting(int bone, const float *normal)
+{
+    xreal illum = r_shadelight, lightcos, r;
+    int i;
+
+    if (bone == -1)
+        lightcos = (xreal)r_colormix[2] * normal[2] + (xreal)r_colormix[1] * normal[1] + (xreal)r_colormix[0] * normal[0];
+    else
+        lightcos = (xreal)normal[2] * r_blightvec[bone][2] + (xreal)normal[1] * r_blightvec[bone][1]
+                 + (xreal)normal[0] * r_blightvec[bone][0];
+    if (lightcos > 1.0f)
+        lightcos = 1.0f;
+    r = v_lambert1;
+    if (r < 1.0) {
+        lightcos = (r - lightcos) / (r + 1.0f);
+        if (lightcos > 0.0f)
+            illum = r_ambientlight * lightcos + illum;
+    } else {
+        illum = illum + r_ambientlight;
+        lightcos = (lightcos + (r - 1.0f)) / r;
+        if (lightcos > 0.0f)
+            illum = illum - r_ambientlight * lightcos;
+    }
+    if (illum <= 0.0f)
+        illum = 0.0f;
+    else if (illum > 255.0f)
+        illum = 255.0f;
+    i = w48_rint(illum * 4.0f);
+    return (xreal)(unsigned int)(lineargammatable[i] >> 2) * (float)(1.0f / 255);
+}
+
+/* 08D600: R_StudioDrawHulls (r_drawentities 3): every hit box as six lit quads in its group's colour */
+void R_StudioDrawHulls(void)
+{
+    mstudiobbox_t *pbbox = (mstudiobbox_t *)((byte *)pstudiohdr + pstudiohdr->hitboxindex);
+    vec3_t p[8], tmp;
+    float x, y, z, (*m)[4];
+    int i, j, g;
+
+    W43_TRI->SpriteTexture(cl_sprite_white, 0);
+    for (i = 0; i < pstudiohdr->numhitboxes; i++, pbbox++) {
+        for (j = 0; j < 8; j++) {
+            x = (j & 1) ? pbbox->bbmin[0] : pbbox->bbmax[0];
+            y = (j & 2) ? pbbox->bbmin[1] : pbbox->bbmax[1];
+            z = (j & 4) ? pbbox->bbmin[2] : pbbox->bbmax[2];
+            m = lighttransform[pbbox->bone];
+            p[j][0] = (xreal)z * m[0][2] + (xreal)y * m[0][1] + (xreal)x * m[0][0] + m[0][3];
+            p[j][1] = (xreal)z * m[1][2] + (xreal)y * m[1][1] + (xreal)x * m[1][0] + m[1][3];
+            p[j][2] = (xreal)z * m[2][2] + (xreal)y * m[2][1] + (xreal)x * m[2][0] + m[2][3];
+        }
+        W43_TRI->Begin(TRI_QUADS);
+        g = pbbox->group % 8;
+        W43_TRI->Color4f(hullcolor[g][0], hullcolor[g][1], hullcolor[g][2], 1.0f);
+        W43_TRI->TexCoord2f(0, 0);
+        for (j = 0; j < 6; j++) {
+            tmp[0] = tmp[1] = tmp[2] = 0;
+            tmp[j % 3] = j < 3 ? 1.0 : -1.0;
+            W43_TRI->Brightness(w48_StudioLighting(pbbox->bone, tmp));
+            W43_TRI->Vertex3fv(p[boxpnt[j][0]]);
+            W43_TRI->Vertex3fv(p[boxpnt[j][1]]);
+            W43_TRI->Vertex3fv(p[boxpnt[j][2]]);
+            W43_TRI->Vertex3fv(p[boxpnt[j][3]]);
+        }
+        W43_TRI->End();
+    }
+}

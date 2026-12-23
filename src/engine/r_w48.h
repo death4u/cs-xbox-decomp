@@ -38,6 +38,27 @@ GLOBAL(matrix3x4_t, rgCachedLightTransform[MAXSTUDIOBONES]);   /* 69E000 */
 GLOBAL(vec3_t, mb_pos[MAXSTUDIOBONES]);     /* 4CA958: R_StudioMergeBones' statics */
 GLOBAL(vec4_t, mb_q[MAXSTUDIOBONES]);       /* 4D9F68 */
 void *memcpy(void *d, const void *s, unsigned int n);
+/* lighting (the second chat's names: r_shadelight is the base illumination, r_ambientlight the directional part) */
+GLOBAL(float, r_shadelight);                /* 6A384C (globals_c22.ld) */
+GLOBAL(float, r_ambientlight);              /* 69DFC0 (globals_c22.ld) */
+GLOBAL(vec3_t, r_colormix);                 /* 6E7AE0 (globals_c22.ld); also the light direction of bone -1 */
+GLOBAL(vec3_t, r_blightvec[MAXSTUDIOBONES]);   /* 6A5B80: the light direction in each bone's space */
+GLOBAL(float, v_lambert1);                  /* 37A11C: the hemispherical lighting wrap (v_lambert) */
+GLOBAL(int, lineargammatable[1024]);        /* 5E4340 (w20.h; GoldSrc's lightgammatable here) */
+GLOBAL(model_t *, cl_sprite_white);         /* 748728: sprites/white.spr */
+GLOBAL(float, hullcolor[8][3]);             /* 378B70: hit box colours by group */
+GLOBAL(int, boxpnt[6][4]);                  /* 378B10: the corners of the six box faces */
+/* frndint + fistp of a float (the original's rounding of illum * 4) */
+static inline int w48_rint(float x)
+{
+#if defined(__i386__)
+    int i;
+    __asm__("fistpl %0" : "=m"(i) : "t"(x) : "st");
+    return i;
+#else
+    return (int)__builtin_lrintf(x);
+#endif
+}
 
 /* ---- this module ---- */
 void R_StudioSetUpTransform(void);                           /* 08C590 */
@@ -49,4 +70,5 @@ xreal CL_StudioEstimateFrame(cl_entity_t *ent);              /* 08CAF0 (eax = en
 void R_StudioSetupBonesClient(void);                         /* 08CB50 */
 void R_StudioSaveBones(void);                                /* 08D1A0 */
 void R_StudioMergeBones(model_t *psubmodel);                 /* 08D310 */
+void R_StudioDrawHulls(void);                                /* 08D600 */
 #endif

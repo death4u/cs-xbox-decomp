@@ -135,3 +135,24 @@ def _merge(r, u):
     return [SCRATCH + 0x5F000]
 CASES += [dict(orig=0x08D310, new='R_StudioMergeBones', args=_merge,
                out=[(BONEXF, 48 * 6, 'bytes'), (0x6A0820, 48 * 6, 'bytes'), (ENT + 0x203, 1, 'bytes'), logout(8)], n=N)]
+from w45util import big, bigout, bigreset
+def tri_stubs(u):
+    s = Stubs(u); bigreset(u)
+    big(s, 0x093E30, ['s0', 's1'], eax=1); big(s, 0x093A80, ['s0']); big(s, 0x093AA0, [])
+    big(s, 0x093B00, ['s0', 's1', 's2', 's3']); big(s, 0x093C20, ['s0', 's1', 's2', 's3']); big(s, 0x093AB0, ['s0', 's1'])
+    big(s, 0x093AD0, ['s0*12']); big(s, 0x093AE0, ['s0', 's1', 's2']); big(s, 0x093CB0, ['s0']); big(s, 0x093D00, ['s0'])
+    big(s, 0x093E00, ['s0'])
+    return s
+def lighting(r, u):
+    wr(u, 0x6A384C, 'f', r.uniform(-50, 200)); wr(u, 0x69DFC0, 'f', r.uniform(0, 200))
+    wr(u, 0x6E7AE0, '3f', *[r.uniform(-1, 1) for _ in range(3)])
+    wr(u, 0x6A5B80, '%df' % (3 * 16), *[r.uniform(-1.2, 1.2) for _ in range(48)])
+    wr(u, 0x37A11C, 'f', r.choice([1.0, 1.5, 0.5, r.uniform(0, 3)]))
+    wr(u, 0x5E4340, '1024i', *[r.randrange(-50, 1100) for _ in range(1024)])
+def _hulls(r, u):
+    u.mem_write(HDR, rnd(r, 0xF4)); wr(u, PSTUDIOHDR, 'I', HDR); nh = r.randrange(0, 5); wr(u, HDR + 0x9C, 'ii', nh, 0x400)
+    for i in range(nh): wr(u, HDR + 0x400 + 0x20 * i, 'ii6f', r.choice([-1, 0, 3, 7]), r.choice([0, 1, 5, 9, -3]), *[r.uniform(-20, 0) for _ in range(3)], *[r.uniform(0, 20) for _ in range(3)])
+    wr(u, 0x6A0820, '%df' % (12 * 8), *[r.uniform(-1, 1) if k % 4 != 3 else r.uniform(-500, 500) for k in range(12 * 8)])
+    wr(u, 0x6A0820 - 48, '12f', *[r.uniform(-1, 1) for k in range(12)])
+    lighting(r, u); tri_stubs(u); return []
+CASES += [dict(orig=0x08D600, new='R_StudioDrawHulls', args=_hulls, out=[bigout()], n=N)]
