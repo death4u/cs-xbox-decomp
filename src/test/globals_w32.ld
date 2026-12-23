@@ -11,3 +11,5 @@ host_stats_lasttime = 0x551DB0;
 host_stats_lastupdate = 0x551DB4;
 host_stats_lastbusy = 0x551DB8;
 host_stats_lastsystime = 0x551DC0;
+sv_name = 0x5EF7F0;
+svs_isSecure = 0x636DC8;

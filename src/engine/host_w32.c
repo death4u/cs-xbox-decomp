@@ -264,3 +264,100 @@ void Host_Stats_f(void)
     Con_Printf("%5.2f %5.2f %5.2f %7i %5i %7.2f %7i\n", host_cpu_percent * 100.0, (double)fin, (double)fout,
                Q_ftol(Sys_FloatTime() - host_stats_starttime) / 60, g_userid - 1, 1.0 / host_frametime, players);
 }
+
+/* 05E7C0: Host_Status_Printf - to the console or to the client asking, and to status.log */
+void Host_Status_Printf(qboolean conprint, qboolean log, const char *fmt, ...)
+{
+    char string[4096];
+    char szfile[260];
+    __builtin_va_list ap;
+    __builtin_va_start(ap, fmt);
+    vsnprintf(string, sizeof string, fmt, ap);
+    __builtin_va_end(ap);
+    if (conprint)
+        Con_Printf("%s", string);
+    else
+        SV_ClientPrintf("%s", string);
+    if (log) {
+        Q_snprintf(szfile, sizeof szfile, "%s", "status.log");
+        COM_Log(szfile, "%s", string);
+    }
+}
+
+/* 05E880: Host_Status_f - "status [log]": the server and its players */
+void Host_Status_f(void)
+{
+    w32_client_t *cl;
+    int j, nClients = 0, seconds, minutes, hours;
+    int hltv_specs = 0, hltv_slots = 0, hltv_delay = 0;
+    qboolean conprint = 1, log = 0;
+    w8_cvar_t *var;
+    const char *val;
+    char szfile[260];
+    if (cmd_source == 1) {
+        if (!sv_active) {
+            Cmd_ForwardToServerInternal(&cls_netchan_message);   /* Cmd_ForwardToServer */
+            return;
+        }
+    } else
+        conprint = 0;
+    if (Cmd_Argc() == 2 && !Q_strncasecmp(Cmd_Argv(1), "log", 99999)) {
+        Q_snprintf(szfile, sizeof szfile, "%s", "status.log");
+        remove(szfile);
+        log = 1;
+    }
+    var = Cvar_FindVar("hostname");
+    Host_Status_Printf(conprint, log, "hostname:  %s\n", var ? var->string : cvar_null_string);
+    Host_Status_Printf(conprint, log, "version :  %i/%s %d %s\n", 46, gpszVersionString, build_number(),
+                       svs_isSecure ? "secure" : "insecure");
+    if (!noip)
+        Host_Status_Printf(conprint, log, "tcp/ip  :  %s\n", NET_AdrToString(net_local_adr));
+    Host_Status_Printf(conprint, log, "map     :  %s at: %d x, %d y, %d z\n", sv_name,
+                       Q_ftol(r_origin[0]), Q_ftol(r_origin[1]), Q_ftol(r_origin[2]));
+    SV_CountPlayers(&nClients);
+    Host_Status_Printf(conprint, log, "players :  %i active (%i max)\n\n", nClients, svs_maxclients);
+    Host_Status_Printf(conprint, log, "#      name userid uniqueid frag time ping loss adr\n");
+    for (j = 0, cl = W32_CL(0); j < svs_maxclients; j++, cl++) {
+        if (!cl->active)
+            continue;
+        hours = 0;
+        seconds = Q_ftol(realtime - cl->netchan.connect_time);
+        minutes = seconds / 60;
+        if (minutes) {
+            seconds -= minutes * 60;
+            hours = minutes / 60;
+            if (hours)
+                minutes -= hours * 60;
+        }
+        {
+            const char *id = SV_GetClientIDString(cl);
+            Host_Status_Printf(conprint, log, "#%2i %8s %i %s", j + 1, va("\"%s\"", cl->name), cl->userid, id);
+        }
+        if (cl->proxy) {
+            val = Info_ValueForKey(cl->userinfo, "hltv_specs");
+            if (strlen(val))
+                hltv_specs = Q_atoi(val);
+            val = Info_ValueForKey(cl->userinfo, "hltv_slots");
+            if (strlen(val))
+                hltv_slots = Q_atoi(val);
+            val = Info_ValueForKey(cl->userinfo, "hltv_delay");
+            if (strlen(val))
+                hltv_delay = Q_atoi(val);
+            Host_Status_Printf(conprint, log, " hltv:%u/%u delay:%u", hltv_specs, hltv_slots, hltv_delay);
+        } else
+            Host_Status_Printf(conprint, log, " %3i", Q_ftol(cl->edict->v.frags));
+        if (hours)
+            Host_Status_Printf(conprint, log, " %2i:%02i:%02i", hours, minutes, seconds);
+        else
+            Host_Status_Printf(conprint, log, " %02i:%02i", minutes, seconds);
+        if (!cl->proxy) {
+            int loss = Q_ftol(*(float *)((byte *)cl + 0x25A4));   /* packet_loss */
+            Host_Status_Printf(conprint, log, " %4i  %3i", SV_CalcPing((w26_client_t *)cl), loss);
+        }
+        if (conprint || cl->proxy)
+            Host_Status_Printf(conprint, log, " %s\n", NET_AdrToString(cl->netchan.remote_address));
+        else
+            Host_Status_Printf(conprint, log, "\n");
+    }
+    Host_Status_Printf(conprint, log, "%i users\n", nClients);
+}

@@ -6,6 +6,8 @@
 #undef Host_Error
 #undef Host_ShutdownServer
 #undef Host_Stats_f
+#undef Host_Status_Printf
+#undef Host_Status_f
 #undef Host_UpdateStats
 #undef SV_ClearClientStates
 #undef SV_DropClient
@@ -27,6 +29,18 @@
 #define Q_memcpy w32o_Q_memcpy
 #undef Cbuf_AddText
 #define Cbuf_AddText w32o_Cbuf_AddText
+#undef COM_Log
+#define COM_Log w32o_COM_Log
+#undef SV_GetClientIDString
+#define SV_GetClientIDString w32o_SV_GetClientIDString
+#undef SV_CountPlayers
+#define SV_CountPlayers w32o_SV_CountPlayers
+#undef Q_atoi
+#define Q_atoi w32o_Q_atoi
+#undef Q_strncasecmp
+#define Q_strncasecmp w32o_Q_strncasecmp
+#undef Cmd_ForwardToServerInternal
+#define Cmd_ForwardToServerInternal w32o_Cmd_ForwardToServerInternal
 #undef Sys_Error
 #define Sys_Error w32o_Sys_Error
 #undef Con_Printf
@@ -67,4 +81,16 @@
 #define SV_GetFragmentSize w32o_SV_GetFragmentSize
 #undef Sys_FloatTime
 #define Sys_FloatTime w32o_Sys_FloatTime
+#undef Cvar_FindVar
+#define Cvar_FindVar w32o_Cvar_FindVar
+#undef va
+#define va w32o_va
+#undef NET_AdrToString
+#define NET_AdrToString w32o_NET_AdrToString
+#undef SV_CalcPing
+#define SV_CalcPing w32o_SV_CalcPing
+#undef Info_ValueForKey
+#define Info_ValueForKey w32o_Info_ValueForKey
+#undef SV_ClientPrintf
+#define SV_ClientPrintf w32o_SV_ClientPrintf
 #endif

@@ -104,12 +104,34 @@ GLOBAL(int, g_userid);                                     /* 3791E8 */
 void Host_UpdateStats(void);                               /* 05E410 */
 void Host_Stats_f(void);                                   /* 05E530 */
 
+/* host_cmd.c: status */
+GLOBAL(char, sv_name[64]);                                 /* 5EF7F0 sv.name */
+GLOBAL(int, svs_isSecure);                                 /* 636DC8 */
+GLOBAL(int, noip);                                         /* 551E1C */
+GLOBAL(w32_netadr_t, net_local_adr);                       /* 6CA600 */
+GLOBAL(vec3_t, r_origin);                                  /* 6E7FD0 */
+GLOBAL(w8_sizebuf_t, cls_netchan_message);                 /* 781344 */
+void Host_Status_Printf(qboolean conprint, qboolean log, const char *fmt, ...);   /* 05E7C0 */
+
 /* callees, declared again after the test redirect (which renames them) */
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
 void Sys_Error(const char *fmt, ...);                      /* 0AC090 */
 double Sys_FloatTime(void);                                /* 0AC240 */
+void COM_Log(const char *pszFile, const char *fmt, ...);   /* 03FCA0 (ecx = pszFile) */
+w8_cvar_t *Cvar_FindVar(const char *name);                 /* 041F20 */
+char *va(const char *fmt, ...);                            /* 03F300 */
+char *NET_AdrToString(w32_netadr_t a);                     /* 06B520 */
+const char *SV_GetClientIDString(w32_client_t *cl);       /* 0A2B90 (ebx = cl) */
+void SV_CountPlayers(int *clients);                        /* 095B10 (edx = clients) */
+int SV_CalcPing(w26_client_t *cl);                         /* 09C900 */
+const char *Info_ValueForKey(const char *s, const char *key);   /* 065290 */
+int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
+int Q_strncasecmp(const char *s1, const char *s2, int n);  /* 03DC30 (ecx, edx, eax = n) */
+qboolean Cmd_ForwardToServerInternal(w8_sizebuf_t *pBuf);  /* 03CB30 (ebx = pBuf) */
+void SV_ClientPrintf(const char *fmt, ...);                /* 05C3E0 */
+int remove(const char *path);
 void Con_Printf(const char *fmt, ...);                     /* 040790 */
 void CL_Disconnect(void);                                  /* 028F20 */
 void Host_NextDemo(void);                                  /* 0644E0 */

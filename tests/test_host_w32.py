@@ -133,3 +133,38 @@ def _stats(r, u):
     wr(u, 0x6CE0E0, 'd', r.choice([0.01, 0.033, 0.1]))
     return []
 CASES.append(dict(orig=0x05E530, new='Host_Stats_f', args=_stats, out=[PBUF_OUT, (0x6CDFEC, 4, 'bytes')], n=100))
+# ---- status
+def argv(u, s, words):
+    a = [s.add(w) for w in words]
+    if a: u.mem_write(0x4251A8, struct.pack('<%dI' % len(a), *a))
+    wr(u, 0x4253E8, 'i', len(a))
+def hooks(st, u):
+    st.add(fake(5), []).add(fake(6), ['s0*4']); wr(u, 0x378558, 'II', fake(5), fake(6))
+def _sprintf(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); printf_stub(st, u, 0x05C3E0)
+    st.add(0x03FCA0, ['ecx$', 's0$', 's1$'])
+    return [r.choice([0, 1]), r.choice([0, 1]), s.add(r.choice(['%s users\n', 'x' * 5000 + '%s', '#%2i %8s'])), s.add('abc'), 7]
+CASES.append(dict(orig=0x05E7C0, new='Host_Status_Printf', args=_sprintf, out=[PBUF_OUT, logout(8)], n=40))
+def _status(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790); printf_stub(st, u, 0x05C3E0); hooks(st, u)
+    st.add(0x03FCA0, ['ecx$', 's0$', 's1$']).add(0x03CB30, ['ebx']).add(0x238F72, ['s0$'])
+    cv = SCRATCH + 0x5000; wr(u, cv, 'II', 0, s.add('My Server'))
+    st.add(0x041F20, ['s0$'], eax=r.choice([0, cv])).add(0x01BDE0, [], eax=r.randrange(5000))
+    st.add(0x06B520, ['s0', 's1', 's4'], eax=s.add('1.2.3.4:27015'))
+    st.add(0x0A2B90, ['ebx'], eax=s.add('BOT')).add(0x09C900, ['s0'], fn=lambda uc, rg, esp: r.randrange(999))
+    n = r.choice([0, 1, 3, 5]); clients(r, u, n)
+    def cp(uc, rg, esp): uc.mem_write(rg['edx'], struct.pack('<i', n))
+    st.add(0x095B10, [], fn=cp)
+    ed = SCRATCH + 0x9000; wr(u, ed + 0x1E4, 'f', r.uniform(-50, 50))
+    for i in range(n):
+        c = CL + 0x5010 * i
+        wr(u, c + 0x254C, 'i', r.choice([0, 0, 1])); wr(u, c + 0x4B9C, 'I', ed); wr(u, c + 0x25A4, 'f', r.uniform(0, 100))
+        wr(u, c + 0x40, 'f', r.choice([0.0, 100.0, r.uniform(0, 9000)]))
+        u.mem_write(c + 0x4BC8, r.choice([b'\\hltv_specs\\5\\hltv_slots\\10\\hltv_delay\\30\0', b'\\name\\x\0', b'\\hltv_slots\\\0']))
+    wr(u, 0x6CE040, 'd', r.uniform(9000, 99999))
+    wr(u, 0x748648, 'i', r.choice([1, 1, 0])); wr(u, 0x5EF7C0, 'i', r.choice([1, 1, 0])); wr(u, 0x551E1C, 'i', r.choice([0, 1]))
+    wr(u, 0x636DC8, 'i', r.choice([0, 1])); u.mem_write(0x5EF7F0, b'de_dust2\0')
+    wr(u, 0x6E7FD0, 'fff', *[r.uniform(-4000, 4000) for _ in range(3)])
+    argv(u, s, ['status'] + [r.choice(['log', 'LOG', 'x'])][:r.choice([0, 1, 1])])
+    return []
+CASES.append(dict(orig=0x05E880, new='Host_Status_f', args=_status, out=[PBUF_OUT, logout(0x60)], n=150))
