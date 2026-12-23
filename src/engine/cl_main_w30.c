@@ -219,3 +219,174 @@ void CL_Rcon_f(void)
     rcon_address = to;
     Netchan_OutOfBandPrint(0, to, "challenge rcon\n");
 }
+
+/* the client's userinfo (Info_SetValueForKey as the compiler inlines it) */
+static inline void Info_SetValueForKeyW30(char *s, const char *key, const char *value, int maxsize)
+{
+    if (key[0] == '*') {
+        Con_Printf("Can't set * keys\n");
+        return;
+    }
+    Info_SetValueForStarKey(s, key, value, maxsize);
+}
+
+/* 1141E0: an empty function (the dgamma commands) */
+static void CL_Nop_f(void)
+{
+}
+
+/* 02BA10: CL_Init - the client's userinfo, cvars and commands; clears the client state */
+void CL_Init(void)
+{
+    int len;
+    byte *titles;
+
+    Info_SetValueForKeyW30(cls_userinfo, "name", "unnamed", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "topcolor", "0", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "bottomcolor", "0", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "rate", "2500", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "cl_updaterate", "20", MAX_INFO_STRING);
+    Info_SetValueForStarKey(cls_userinfo, "cl_lw", "1", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "cl_lc", "1", MAX_INFO_STRING);
+    Info_SetValueForKeyW30(cls_userinfo, "_ah", ((g_fOnlineGame || g_bLive || g_iGameMode != 2) && g_552FA8) ? "1" : "0", MAX_INFO_STRING);
+    g_netapi_requests = 0;
+    g_netapi_responses = 0;
+    CL_InitTEnts();
+    Cvar_RegisterVariable(&ex_interp);
+    Cvar_RegisterVariable(&ex_extrapmax);
+    if (cl_551FF8) {
+        free(cl_551FF8);
+        cl_551FF8 = 0;
+    }
+    titles = COM_LoadFile("titles.txt", 2, &len);
+    if (titles)
+        TextMessageParse(titles, len);
+    Sequence_ParseFile("global", 1);
+    XBUI_InitCommands();
+    Cvar_RegisterVariable(&cl_fixtimerate);
+    Cvar_RegisterVariable(&cv_cl_showmessages);
+    Cvar_RegisterVariable(&cl_name);
+    Cvar_RegisterVariable(&cv_password);
+    Cvar_RegisterVariable(&cv_team);
+    Cvar_RegisterVariable(&cv_model);
+    Cvar_RegisterVariable(&cv_skin);
+    Cvar_RegisterVariable(&cv_topcolor);
+    Cvar_RegisterVariable(&cv_bottomcolor);
+    Cvar_RegisterVariable(&rate_cvar);
+    Cvar_RegisterVariable(&cl_updaterate);
+    Cvar_RegisterVariable(&cv_cl_lw);
+    Cvar_RegisterVariable(&cv_cl_lc);
+    Cvar_RegisterVariable(&cl_dlmax);
+    Cvar_RegisterVariable(&fs_startup_timings);
+    Cvar_RegisterVariable(&fs_lazy_precache);
+    Cvar_RegisterVariable(&fs_precache_timings);
+    Cvar_RegisterVariable(&cv_fs_perf_warnings);
+    Cvar_RegisterVariable(&cv_cl_latency);
+    Cvar_RegisterVariable(&cl_clockreset);
+    Cvar_RegisterVariable(&cl_showevents);
+    Cvar_RegisterVariable(&cv_cl_himodels);
+    Cvar_RegisterVariable(&cv_cl_gaitestimation);
+    Cvar_RegisterVariable(&cv_cl_idealpitchscale);
+    Cvar_RegisterVariable(&cl_resend);
+    Cvar_RegisterVariable(&cl_timeout);
+    if (g_bTestMode)
+        cl_timeout.value = 300.0f;
+    Cvar_RegisterVariable(&cv_cl_cmdbackup);
+    Cvar_RegisterVariable(&cl_shownet);
+    Cvar_RegisterVariable(&rcon_address_cvar);
+    Cvar_RegisterVariable(&rcon_port);
+    Cvar_RegisterVariable(&cv_cl_solid_players);
+    Cvar_RegisterVariable(&cv_cl_slist);
+    Cvar_RegisterVariable(&cl_download_ingame);
+    Cvar_RegisterVariable(&cl_allowdownload);
+    Cvar_RegisterVariable(&cv_cl_allowupload);
+    Cvar_RegisterVariable(&cl_gg);
+    Cvar_RegisterVariable(&cv_cl_cmdrate);
+    Cvar_RegisterVariable(&cv_cl_lightmin);
+    Cvar_RegisterVariable(&cv_cl_aimrate);
+    Cvar_RegisterVariable(&cv_cl_logresources);
+    Cvar_RegisterVariable(&cv_cl_hdrbloom);
+    Cvar_RegisterVariable(&cv_cl_hdrblur);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_bias);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_darkclamp);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_lightclamp);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_darkadjustdt);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_lightadjustdt);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_contrastadjustdt);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_darkthreshold);
+    Cvar_RegisterVariable(&cv_cl_dynamicgamma_lightthreshold);
+    Cvar_RegisterVariable(&cv_brighten_minrange);
+    Cvar_RegisterVariable(&cv_brighten_maxrange);
+    Cvar_RegisterVariable(&cv_brighten_ambient);
+    Cvar_RegisterVariable(&cv_brighten_shade);
+    Cvar_RegisterVariable(&cv_brighten_maxambient);
+    Cvar_RegisterVariable(&cv_brighten_maxshade);
+    Cvar_RegisterVariable(&cv_brighten);
+    Cvar_RegisterVariable(&cv_r_shadows);
+    Cvar_RegisterVariable(&cv_cl_exportprecaches);
+    Cvar_RegisterVariable(&cv_cl_showfps);
+    Cvar_RegisterVariable(&cv_cl_needinstanced);
+    Cvar_RegisterVariable(&dev_overview);
+    Cvar_RegisterVariable(&cv_cl_logofile);
+    Cvar_RegisterVariable(&cv_cl_logocolor);
+    ClientDLL_HudInit();
+    Cmd_AddCommand("cl_rate", CL_Rate_f);
+    Cmd_AddCommand("gamedir", CL_GameDir_f);
+    Cmd_AddCommand("connect", CL_Connect_f);
+    Cmd_AddCommand("increaseSensitivity", CL_IncreaseSensitivity_f);
+    Cmd_AddCommand("decreaseSensitivity", CL_DecreaseSensitivity_f);
+    Cmd_AddCommand("setNormalJoystickMode", CL_SetNormalJoystickMode_f);
+    Cmd_AddCommand("setInvertedJoystickMode", CL_SetInvertedJoystickMode_f);
+    Cmd_AddCommand("fullserverinfo", CL_FullServerinfo_f);
+    Cmd_AddCommand("retry", CL_Retry_f);
+    Cmd_AddCommand("disconnect", CL_Disconnect_f);
+    Cmd_AddCommand("record", CL_Record_f);
+    Cmd_AddCommand("stop", CL_Stop_f);
+    Cmd_AddCommand("playdemo", CL_PlayDemo_f);
+    Cmd_AddCommand("viewdemo", CL_ViewDemo_f);
+    Cmd_AddCommand("dem_play", CL_DemPlay_f);
+    Cmd_AddCommand("dem_pause", CL_DemPause_f);
+    Cmd_AddCommand("dem_speed", CL_DemSpeed_f);
+    Cmd_AddCommand("dem_start", CL_DemStart_f);
+    Cmd_AddCommand("dem_back", CL_DemStart_f);
+    Cmd_AddCommand("timedemo", CL_TimeDemo_f);
+    Cmd_AddCommand("gg", CL_GG_f);
+    Cmd_AddCommand("listdemo", CL_ListDemo_f);
+    Cmd_AddCommand("appenddemo", CL_AppendDemo_f);
+    Cmd_AddCommand("removedemo", CL_RemoveDemo_f);
+    Cmd_AddCommand("swapdemo", CL_SwapDemo_f);
+    Cmd_AddCommand("setdemoinfo", CL_SetDemoInfo_f);
+    Cmd_AddCommand("listen", CL_Listen_f);
+    Cmd_AddCommand("commentator", CL_Commentator_f);
+    Cmd_AddCommand("snapshot", CL_TakeSnapshot_f);
+    Cmd_AddCommand("startmovie", CL_StartMovie_f);
+    Cmd_AddCommand("endmovie", CL_EndMovie_f);
+    Cmd_AddCommand("entities", CL_PrintEntities_f);
+    Cmd_AddCommand("rcon", CL_Rcon_f);
+    Cmd_AddCommand("cl_messages", CL_DumpMessageLoad_f);
+    Cmd_AddCommand("upload", CL_BeginUpload_f);
+    Cmd_AddCommand("dgamma", CL_Nop_f);
+    Cmd_AddCommand("dgamma_cleartargets", CL_Nop_f);
+    Cmd_AddCommand("dgamma_addtarget", CL_Nop_f);
+    Cvar_RegisterVariable(&cv_cl_smoothtime);
+    Cvar_RegisterVariable(&cv_cl_nosmooth);
+    Cvar_RegisterVariable(&cv_cl_showerror);
+    memset(cl_state, 0, sizeof(cl_state));
+    cl_resourcesneeded.pNext = cl_resourcesneeded.pPrev = &cl_resourcesneeded;
+    cl_resourcesonhand.pNext = cl_resourcesonhand.pPrev = &cl_resourcesonhand;
+    cls_datagram.buffername = "cls.datagram";
+    cls_datagram.data = cls_datagram_buf;
+    cls_datagram.maxsize = sizeof(cls_datagram_buf);
+    cls_datagram.cursize = 0;
+    *(short *)&cls_datagram.flags = 0;   /* a 16-bit store */
+    cls_785BA0 = 0;
+    cls_785BA4 = 0;
+    DELTA_RegisterDescription("clientdata_t");
+    DELTA_RegisterDescription("entity_state_t");
+    DELTA_RegisterDescription("entity_state_player_t");
+    DELTA_RegisterDescription("custom_entity_state_t");
+    DELTA_RegisterDescription("usercmd_t");
+    DELTA_RegisterDescription("weapon_data_t");
+    DELTA_RegisterDescription("event_t");
+}

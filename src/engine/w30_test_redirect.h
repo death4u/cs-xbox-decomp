@@ -3,12 +3,15 @@
 #undef CL_CheckForResend
 #undef CL_FireEvents
 #undef CL_GetEntityVelocity
+#undef CL_Init
+#undef CL_Nop_f
 #undef CL_ParseEvent
 #undef CL_ParseReliableEvent
 #undef CL_ParseVoiceData
 #undef CL_Rcon_f
 #undef CL_ResetEvent
 #undef CL_SendConnectPacket
+#undef Info_SetValueForKeyW30
 #undef PM_TraceTexture
 #undef NormalizeAngles
 #define NormalizeAngles w30o_NormalizeAngles
@@ -26,6 +29,10 @@
 #define Q_strncasecmp w30o_Q_strncasecmp
 #undef COM_BinPrintf
 #define COM_BinPrintf w30o_COM_BinPrintf
+#undef Sequence_ParseFile
+#define Sequence_ParseFile w30o_Sequence_ParseFile
+#undef DELTA_RegisterDescription
+#define DELTA_RegisterDescription w30o_DELTA_RegisterDescription
 #undef Con_NPrintf
 #define Con_NPrintf w30o_Con_NPrintf
 #undef Voice_LocalPlayerTalkingAck
@@ -46,6 +53,54 @@
 #define NET_OpenIP w30o_NET_OpenIP
 #undef NET_GetLocalAddress
 #define NET_GetLocalAddress w30o_NET_GetLocalAddress
+#undef Cvar_RegisterVariable
+#define Cvar_RegisterVariable w30o_Cvar_RegisterVariable
+#undef Cmd_AddCommand
+#define Cmd_AddCommand w30o_Cmd_AddCommand
+#undef COM_LoadFile
+#define COM_LoadFile w30o_COM_LoadFile
+#undef TextMessageParse
+#define TextMessageParse w30o_TextMessageParse
+#undef XBUI_InitCommands
+#define XBUI_InitCommands w30o_XBUI_InitCommands
+#undef CL_InitTEnts
+#define CL_InitTEnts w30o_CL_InitTEnts
+#undef ClientDLL_HudInit
+#define ClientDLL_HudInit w30o_ClientDLL_HudInit
+#undef CL_Rate_f
+#define CL_Rate_f w30o_CL_Rate_f
+#undef CL_GameDir_f
+#define CL_GameDir_f w30o_CL_GameDir_f
+#undef CL_Connect_f
+#define CL_Connect_f w30o_CL_Connect_f
+#undef CL_IncreaseSensitivity_f
+#define CL_IncreaseSensitivity_f w30o_CL_IncreaseSensitivity_f
+#undef CL_DecreaseSensitivity_f
+#define CL_DecreaseSensitivity_f w30o_CL_DecreaseSensitivity_f
+#undef CL_SetNormalJoystickMode_f
+#define CL_SetNormalJoystickMode_f w30o_CL_SetNormalJoystickMode_f
+#undef CL_SetInvertedJoystickMode_f
+#define CL_SetInvertedJoystickMode_f w30o_CL_SetInvertedJoystickMode_f
+#undef CL_FullServerinfo_f
+#define CL_FullServerinfo_f w30o_CL_FullServerinfo_f
+#undef CL_AppendDemo_f
+#define CL_AppendDemo_f w30o_CL_AppendDemo_f
+#undef CL_RemoveDemo_f
+#define CL_RemoveDemo_f w30o_CL_RemoveDemo_f
+#undef CL_SwapDemo_f
+#define CL_SwapDemo_f w30o_CL_SwapDemo_f
+#undef CL_SetDemoInfo_f
+#define CL_SetDemoInfo_f w30o_CL_SetDemoInfo_f
+#undef CL_TakeSnapshot_f
+#define CL_TakeSnapshot_f w30o_CL_TakeSnapshot_f
+#undef CL_StartMovie_f
+#define CL_StartMovie_f w30o_CL_StartMovie_f
+#undef CL_EndMovie_f
+#define CL_EndMovie_f w30o_CL_EndMovie_f
+#undef CL_PrintEntities_f
+#define CL_PrintEntities_f w30o_CL_PrintEntities_f
+#undef CL_BeginUpload_f
+#define CL_BeginUpload_f w30o_CL_BeginUpload_f
 #undef CL_FindEventHook
 #define CL_FindEventHook w27o_CL_FindEventHook
 #undef CL_QueueEvent

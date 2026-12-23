@@ -64,3 +64,16 @@ CASES += [
     dict(orig=0x02A280, new='CL_Rcon_f', args=_fresh(rcon), out=PRINTOUT + LOGOUT + TRACEOUT + [(0x3AE680, 0x400, 'bytes'), (0x3AEB88, 20, 'bytes'),
          (0x448ABC, 4, 'bytes'), (0x378854, 4, 'bytes'), (0x551E6C, 4, 'bytes')], n=400),
 ]
+def clinit(r, u):
+    clear_trace(u); patch_printf(u)
+    st(u, 0x0422A0, 1, logs=('s0',)); st(u, 0x03C760, 2, logs=('z0',)); st(u, 0x065760, 3, logs=('s0', 'z1', 'z2', 's3'))
+    st(u, 0x033DE0, 4); st(u, 0x22C609, 5, logs=('s0',)); st(u, 0x03F540, 6, logs=('z0', 's1'), rets=(r.choice([0, 0x1234]),))
+    st(u, 0x0B0A30, 7, logs=('s0',)); st(u, 0x01B8A0, 8, logs=('r:esi', 's0')); st(u, 0x0D7710, 9); st(u, 0x01CB40, 10); st(u, 0x045F70, 11, logs=('r:eax',))
+    u.mem_write(0x552084, I(r.choice([0, 1]))); u.mem_write(0x552080, I(r.choice([0, 1]))); u.mem_write(0x5259E0, I(r.choice([2, 2, 1])))
+    u.mem_write(0x552FA8, bytes([r.choice([0, 1])])); u.mem_write(0x551EFC, I(r.choice([0, 1]))); u.mem_write(0x551FF8, I(r.choice([0, 0x5000])))
+    u.mem_write(0x749D40, rnd(r, 0x400)); u.mem_write(0x783808, rnd(r, 0x14)); u.mem_write(0x371A48, F(30.0))
+    return []
+CASES += [
+    dict(orig=0x02BA10, new='CL_Init', args=_fresh(clinit), out=PRINTOUT + TRACEOUT + [(0x749D40, 0x37088, 'bytes'), (0x78380C, 0x10, 'bytes'), (0x785BA0, 8, 'bytes'),
+         (0x551E0C, 8, 'bytes'), (0x551FF8, 4, 'bytes'), (0x371A48, 4, 'bytes')], n=40),
+]

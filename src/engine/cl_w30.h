@@ -78,4 +78,128 @@ void NET_OpenIP(void);                    /* 06CFD0 */
 void NET_GetLocalAddress(void);           /* 06D150 */
 #define cmd_args_w30 g_listenAddress      /* 5518E0: Cmd_Args() */
 void CL_Rcon_f(void);
+/* CL_Init: the cvars it registers (names of other modules where they have one) */
+GLOBAL(cvar_t, ex_interp);                 /* 371938 */
+GLOBAL(cvar_t, ex_extrapmax);              /* 37194C */
+GLOBAL(cvar_t, cl_fixtimerate);            /* 371960 */
+GLOBAL(cvar_t, cv_cl_showmessages);        /* 371974 */
+GLOBAL(cvar_t, cl_name);                   /* 371B90 */
+GLOBAL(cvar_t, cv_password);               /* 371B7C */
+GLOBAL(cvar_t, cv_team);                   /* 371BB8 */
+GLOBAL(cvar_t, cv_model);                  /* 371BE0 */
+GLOBAL(cvar_t, cv_skin);                   /* 371BCC */
+GLOBAL(cvar_t, cv_topcolor);               /* 371BF4 */
+GLOBAL(cvar_t, cv_bottomcolor);            /* 371C08 */
+GLOBAL(cvar_t, rate_cvar);                 /* 371C1C */
+GLOBAL(cvar_t, cl_updaterate);             /* 371C30 */
+GLOBAL(cvar_t, cv_cl_lw);                  /* 371C44 */
+GLOBAL(cvar_t, cv_cl_lc);                  /* 371C58 */
+GLOBAL(cvar_t, cl_dlmax);                  /* 371C6C */
+GLOBAL(cvar_t, fs_startup_timings);        /* 371CD0 */
+GLOBAL(cvar_t, fs_lazy_precache);          /* 371C94 */
+GLOBAL(cvar_t, fs_precache_timings);       /* 371CA8 */
+GLOBAL(cvar_t, cv_fs_perf_warnings);       /* 371CBC */
+GLOBAL(cvar_t, cv_cl_latency);             /* 3719B0 */
+GLOBAL(cvar_t, cl_clockreset);             /* 371A00 */
+GLOBAL(cvar_t, cl_showevents);             /* 3719EC */
+GLOBAL(cvar_t, cv_cl_himodels);            /* 371A14 */
+GLOBAL(cvar_t, cv_cl_gaitestimation);      /* 371A28 */
+GLOBAL(cvar_t, cv_cl_idealpitchscale);     /* 371AA0 */
+GLOBAL(cvar_t, cl_resend);                 /* 371ADC */
+GLOBAL(cvar_t, cl_timeout);                /* 371A3C */
+GLOBAL(cvar_t, cv_cl_cmdbackup);           /* 3719D8 */
+GLOBAL(cvar_t, cl_shownet);                /* 371A50 */
+GLOBAL(cvar_t, rcon_address_cvar);         /* 371AB4 */
+GLOBAL(cvar_t, rcon_port);                 /* 371AC8 */
+GLOBAL(cvar_t, cv_cl_solid_players);       /* 371A78 */
+GLOBAL(cvar_t, cv_cl_slist);               /* 371AF0 */
+GLOBAL(cvar_t, cl_download_ingame);        /* 371B40 */
+GLOBAL(cvar_t, cl_allowdownload);          /* 371B04 */
+GLOBAL(cvar_t, cv_cl_allowupload);         /* 371B18 */
+GLOBAL(cvar_t, cl_gg);                     /* 3718F0 */
+GLOBAL(cvar_t, cv_cl_cmdrate);             /* 371B2C */
+GLOBAL(cvar_t, cv_cl_lightmin);            /* 371C80 */
+GLOBAL(cvar_t, cv_cl_aimrate);             /* 380938 */
+GLOBAL(cvar_t, cv_cl_logresources);        /* 37A5DC */
+GLOBAL(cvar_t, cv_cl_hdrbloom);            /* 37A588 */
+GLOBAL(cvar_t, cv_cl_hdrblur);             /* 37A59C */
+GLOBAL(cvar_t, cv_cl_dynamicgamma);        /* 37A2F0 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_bias);   /* 37A304 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_darkclamp); /* 37A318 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_lightclamp); /* 37A32C */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_darkadjustdt); /* 37A340 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_lightadjustdt); /* 37A354 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_contrastadjustdt); /* 37A368 */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_darkthreshold); /* 37A37C */
+GLOBAL(cvar_t, cv_cl_dynamicgamma_lightthreshold); /* 37A390 */
+GLOBAL(cvar_t, cv_brighten_minrange);      /* 380A20 */
+GLOBAL(cvar_t, cv_brighten_maxrange);      /* 380A34 */
+GLOBAL(cvar_t, cv_brighten_ambient);       /* 380A48 */
+GLOBAL(cvar_t, cv_brighten_shade);         /* 380A5C */
+GLOBAL(cvar_t, cv_brighten_maxambient);    /* 380A70 */
+GLOBAL(cvar_t, cv_brighten_maxshade);      /* 380A84 */
+GLOBAL(cvar_t, cv_brighten);               /* 380A98 */
+GLOBAL(cvar_t, cv_r_shadows);              /* 3808EC */
+GLOBAL(cvar_t, cv_cl_exportprecaches);     /* 37A5C8 */
+GLOBAL(cvar_t, cv_cl_showfps);             /* 3719C4 */
+GLOBAL(cvar_t, cv_cl_needinstanced);       /* 37199C */
+GLOBAL(cvar_t, dev_overview);              /* 371FF4 */
+GLOBAL(cvar_t, cv_cl_logofile);            /* 371B54 */
+GLOBAL(cvar_t, cv_cl_logocolor);           /* 371B68 */
+GLOBAL(cvar_t, cv_cl_smoothtime);          /* 371FD8 */
+GLOBAL(cvar_t, cv_cl_nosmooth);            /* 371FC4 */
+GLOBAL(cvar_t, cv_cl_showerror);           /* 371FB0 */
+void Cvar_RegisterVariable(cvar_t *var);  /* 0422A0 */
+void Cmd_AddCommand(const char *name, void (*fn)(void)); /* 03C760 */
+#define MAX_INFO_STRING 256
+GLOBAL(int, g_fOnlineGame);               /* 552084 */
+GLOBAL(int, g_bLive);                     /* 552080 */
+GLOBAL(int, g_iGameMode);                 /* 5259E0 */
+GLOBAL(byte, g_552FA8);                   /* 552FA8: "_ah" (auto-help?) */
+GLOBAL(void *, g_netapi_requests);        /* 551E0C */
+GLOBAL(void *, g_netapi_responses);       /* 551E10 */
+GLOBAL(int, g_bTestMode);                 /* 551EFC: cl_timeout is 300 */
+GLOBAL(sizebuf_t, cls_datagram);          /* 783808 */
+GLOBAL(byte, cls_datagram_buf[4000]);     /* 78381C */
+void *COM_LoadFile(const char *path, int usehunk, int *pLength); /* 03F540 */
+void TextMessageParse(byte *buf, int len); /* 0B0A30 */
+void Sequence_ParseFile(const char *fileName, int isGlobal); /* 01B8A0 (esi = fileName) */
+void XBUI_InitCommands(void);             /* 0D7710: the Xbox UI's commands and xbui_threshold */
+void CL_InitTEnts(void);                  /* 033DE0: the tracer cvars, the ricochet sounds */
+void ClientDLL_HudInit(void);             /* 01CB40: the client dll's HUD_Init */
+void DELTA_RegisterDescription(const char *name); /* 045F70 (eax = name) */
+/* the commands CL_Init adds */
+void CL_Rate_f(void);                     /* 02B950 */
+void CL_GameDir_f(void);                  /* 02B850 */
+void CL_Connect_f(void);                  /* 029CD0 */
+void CL_IncreaseSensitivity_f(void);      /* 029EA0 */
+void CL_DecreaseSensitivity_f(void);      /* 029ED0 */
+void CL_SetNormalJoystickMode_f(void);    /* 029F00 */
+void CL_SetInvertedJoystickMode_f(void);  /* 029F10 */
+void CL_FullServerinfo_f(void);           /* 02B740 */
+void CL_Retry_f(void);                    /* 029170 */
+void CL_Record_f(void);                   /* 0210D0 */
+void CL_Stop_f(void);                     /* 020E30 */
+void CL_PlayDemo_f(void);                 /* 021690 */
+void CL_ViewDemo_f(void);                 /* 021C10 */
+void CL_DemPlay_f(void);                  /* 021B00 */
+void CL_DemPause_f(void);                 /* 021B30 */
+void CL_DemSpeed_f(void);                 /* 021B60 */
+void CL_DemStart_f(void);                 /* 021BF0 */
+void CL_TimeDemo_f(void);                 /* 021E80 */
+void CL_GG_f(void);                       /* 021EE0 */
+void CL_ListDemo_f(void);                 /* 01FB60 */
+void CL_AppendDemo_f(void);               /* 01E2C0 */
+void CL_RemoveDemo_f(void);               /* 01F5B0 */
+void CL_SwapDemo_f(void);                 /* 01E8E0 */
+void CL_SetDemoInfo_f(void);              /* 01EE20 */
+void CL_Listen_f(void);                   /* 027BF0 */
+void CL_Commentator_f(void);              /* 027C30 */
+void CL_TakeSnapshot_f(void);             /* 02A0D0 */
+void CL_StartMovie_f(void);               /* 02A1C0 */
+void CL_EndMovie_f(void);                 /* 02A240 */
+void CL_PrintEntities_f(void);            /* 02A040 */
+void CL_DumpMessageLoad_f(void);          /* 02FEA0 */
+void CL_BeginUpload_f(void);              /* 02B2B0 */
+void CL_Init(void);
 #endif
