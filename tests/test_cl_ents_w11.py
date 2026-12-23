@@ -4,7 +4,7 @@ from w11util import *
 from w4util import sym
 I = lambda *v: struct.pack('<%di' % len(v), *v)
 V = SCRATCH + 0x2000          # int slots for pointer arguments
-def rbytes(r, n): return bytes(r.randrange(256) for _ in range(n))
+def rbytes(r, n): return r.getrandbits(8 * n).to_bytes(n, 'little') if n else b''
 def deltaheader(r, u):
     set_msg(u, rbytes(r, 16))
     u.mem_write(V, rbytes(r, 32)); u.mem_write(V, I(r.randrange(600)))
@@ -128,4 +128,74 @@ CASES += [
          (0x781320, 8, 'bytes'), (0x3AE3C8, 8, 'bytes'), (0x7492C0, 8, 'bytes'), (0x3719BC, 4, 'bytes'), (0x785614, 4, 'bytes'),
          (0x74A060, 8, 'bytes'), (0x74A068, 4, 'bytes'), (0x74A0E8, 4, 'bytes'), (0x74A270, 8, 'bytes'), (0x785650, 256, 'bytes'),
          (0x7D6D4C, 4, 'bytes')] + MSGOUT + LOGOUT, n=300),
+]
+OLDES = SCRATCH + 0x8000
+def packetents(r, u):
+    clear_log(u); patch_heap(u)
+    delta = r.random() < 0.7
+    inc = r.randrange(100, 1000); u.mem_write(0x781320, I(inc))
+    mod = inc % 16; u.mem_write(0x74A064, I(mod))
+    old = (inc - r.choice([1, 2, 3, 15, 16, 20])) & 0xFF
+    # the old packet: sorted entity numbers
+    oldnums = sorted(r.sample(range(1, 60), r.randrange(0, 16)))
+    es = bytearray(rbytes(r, 0xFB * 16))
+    for i, n in enumerate(oldnums): es[0xFB * i + 0xA:0xFB * i + 0xC] = struct.pack('<h', n)
+    u.mem_write(OLDES, bytes(es))
+    fr = bytearray(rbytes(r, 0x1B60 * 16))
+    for k in range(16):
+        fr[0x1B60 * k + 0x1B20:0x1B60 * k + 0x1B24] = I(r.randrange(20)); fr[0x1B60 * k + 0x1B44:0x1B60 * k + 0x1B48] = I(SCRATCH + 0xB800)
+    o = 0x1B60 * (old % 16)
+    if delta: fr[o + 0x1B20:o + 0x1B24] = I(len(oldnums)); fr[o + 0x1B44:o + 0x1B48] = I(OLDES)
+    u.mem_write(0x74A2A0, bytes(fr))
+    full = not delta
+    inst = r.randrange(2); u.mem_write(0x77F7BC, I(inst))
+    b = Bits(); base = 0; nents = 0
+    cands = sorted(set(oldnums + r.sample(range(1, 70), r.randrange(0, 12))))
+    for n in cands:
+        if r.random() < 0.3: continue
+        rem = r.random() < 0.15
+        if full:
+            if n == base + 1 and r.random() < 0.7: b.put(1, 1)
+            else:
+                b.put(0, 1)
+                if n - base < 64 and r.random() < 0.6: b.put(0, 1).put(n - base, 6)
+                else: b.put(1, 1).put(n, 11)
+            rem = False
+        else:
+            b.put(rem, 1)
+            if n - base < 64 and r.random() < 0.6: b.put(0, 1).put(n - base, 6)
+            else: b.put(1, 1).put(n, 11)
+        base = n
+        if not rem:
+            b.put(r.random() < 0.15, 1)
+            nb = 0
+            if inst:
+                nb = r.random() < 0.2; b.put(nb, 1)
+                if nb: b.put(r.randrange(64), 6)
+            if full and not nb:
+                if r.random() < 0.2 and nents: b.put(1, 1).put(r.randrange(1, nents + 1), 6)
+                else: b.put(0, 1)
+        nents += 1
+    b.put(0, 16)
+    head = struct.pack('<h', r.choice([40, 38])) + (bytes([old]) if delta else b'')
+    data = head + b.bytes()
+    set_msg(u, data, bitreading=False)
+    u.mem_write(0x784800, I(r.choice([1, 2]))); u.mem_write(0x785474, I(r.randrange(2)))
+    u.mem_write(0x749D40, I(r.choice([0, 900, 900, 900]))); u.mem_write(0x785788, I(r.randrange(2)))
+    u.mem_write(0x778A5C, I(r.choice([16, 32]))); u.mem_write(0x551884, I(r.randrange(100))); u.mem_write(0x551888, I(r.randrange(200)))
+    u.mem_write(0x77B8FC, rbytes(r, 0xFB * 64))
+    u.mem_write(0x551890, I(ENTS)); e = bytearray(rbytes(r, 0x74C * 72))
+    for k in range(72): e[0x74C * k + 0x2FC:0x74C * k + 0x300] = I(r.randrange(32))
+    u.mem_write(ENTS, bytes(e))
+    for a in (0x7D6D0C, 0x7D6D10): u.mem_write(a, I(0))
+    reglog(u, 0x023260, 0, 'esi'); reglog(u, 0x092430, 0, 'ebx,eax'); reglog(u, 0x0323B0, 0)
+    reglog(u, 0x029F20, 0); reglog(u, 0x02C270, 0, 'esi'); reglog(u, 0x087970, 1); reglog(u, 0x03E030, 0, 'ecx')
+    ret_imm(u, 0x03ECE0, SCRATCH + 0x2800)
+    ret_ecx(u, 0x046070); stub(u, 0x0448F0, 'w11_ParseDelta'); stub(u, 0x040790, 'w11_printf'); stub(u, 0x05BC40, 'w11_printf')
+    u.mem_write(V, I(r.randrange(100)))
+    return [delta, r.choice([0, V])]
+CASES += [
+    dict(orig=0x0242F0, new='CL_ParsePacketEntities', args=packetents, out=[(0x74A2A0, 0x1B60 * 16, 'bytes'), (0x0C00C000, 0x2000, 'bytes'),
+         (0x0C00B000, 0x10, 'bytes'), (0x0C00BFFC, 4, 'bytes'), (V, 4, 'bytes'), (0x551884, 8, 'bytes'), (0x74A05C, 4, 'bytes'),
+         (0x784800, 4, 'bytes'), (0x785474, 4, 'bytes'), (SCRATCH + 0x2800, 4, 'bytes'), (ENTS, 0x74C * 72, 'bytes')] + MSGOUT + LOGOUT + PRINTOUT, n=1000),
 ]

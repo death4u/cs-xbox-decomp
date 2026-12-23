@@ -24,3 +24,8 @@ def reglog(u, addr, nargs, regs='', ret=0):
     from w5util import patch_reglog
     u.mem_write(0x0C010000, b'\0' * 0x1000); u.mem_write(0x0C010FFC, b'\0' * 4)
     patch_reglog(u, addr, nargs, regs, ret)
+class Bits:
+    """an LSB-first bit writer (MSG_WriteBits order)"""
+    def __init__(self): self.v = 0; self.n = 0
+    def put(self, val, nbits): self.v |= (val & ((1 << nbits) - 1)) << self.n; self.n += nbits; return self
+    def bytes(self): return self.v.to_bytes((self.n + 7) // 8 + 1, 'little')

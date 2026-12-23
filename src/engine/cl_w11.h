@@ -4,6 +4,7 @@
 #define CL_W11_H
 #include "w11_test_redirect.h"
 #include "cl_ents_w5.h"
+GLOBAL(sizebuf_t, net_message);           /* 6BA580 */
 
 typedef int qboolean;
 void *memcpy(void *dst, const void *src, size_t n);
@@ -103,6 +104,7 @@ GLOBAL(int, cls_netchan_sequences[7]);
 #define cls_incoming_sequence cls_netchan_sequences[0]
 #define cls_incoming_acknowledged cls_netchan_sequences[1]
 GLOBAL(int, cl_update_backup);            /* 371CF0: CL_UPDATE_BACKUP (a variable on the Xbox) */
+GLOBAL(int, cl_update_mask);              /* 371CF4 */
 GLOBAL(int, cls_spectator);               /* 78578C */
 GLOBAL(char, cls_physinfo[256]);          /* 785650 */
 GLOBAL(int, cl_last_incoming_sequence);   /* 3AE3CC (static of CL_ParseClientdata) */
@@ -139,6 +141,49 @@ typedef void (*pfnTxferPredictionData_t)(void *ps, const void *pps, void *pcd, c
 GLOBAL(pfnTxferPredictionData_t, cl_funcs_pTxferPredictionData); /* 7D6D14 */
 void CL_CheckLatencyTimeout(float latency); /* 0E9660 */
 void CL_ParseClientdata(void);
+GLOBAL(int, cls_signon);                  /* 784800 */
+GLOBAL(sizebuf_t, cls_netchan_message);   /* 781344: cls.netchan.message */
+GLOBAL(int, cls_demowaiting);             /* 785474 */
+GLOBAL(int, cls_td_unk[2]);               /* 785788 (w5's name): [0] set: a full update does not flag its entities */
+GLOBAL(int, cl_max_edicts);               /* 749D40 */
+GLOBAL(int, cl_num_entities);             /* 778A70 */
+GLOBAL(int, cl_packetEntityStatesMax);    /* 551888 */
+GLOBAL(byte, cl_instanced_baseline[]);    /* 77B8FC: entity_state_t[] */
+#define ES_ENTITYTYPE 0x04                /* byte: 1 normal, 2 custom (beam) */
+#define MAX_PACKET_ENTITIES 256
+#define clc_stringcmd 3
+void CL_SignonReply(void);                /* 029F20 */
+byte *CL_EntityNum(int num);              /* 02C270 (esi = num) */
+void R_KillDeadBeams(int deadEntity);     /* 087970 */
+void *SZ_GetSpace(sizebuf_t *buf, int length); /* 03ECE0 */
+void MSG_WriteString(sizebuf_t *sb, const char *s); /* 03E030 (ecx = sb, esi = s) */
+void Con_Printf(const char *fmt, ...);    /* 040790 */
+void *malloc(size_t n);
+void free(void *p);
+/* MSG_ReadShort / MSG_ReadByte as the compiler inlines them */
+static inline int MSG_ReadShortInline(void)
+{
+    int c;
+    if (msg_readcount + 2 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = (short)(net_message.data[msg_readcount] + (net_message.data[msg_readcount + 1] << 8));
+    msg_readcount += 2;
+    return c;
+}
+static inline int MSG_ReadByteInline(void)
+{
+    int c;
+    if (msg_readcount + 1 > net_message.cursize) {
+        msg_badread = 1;
+        return -1;
+    }
+    c = net_message.data[msg_readcount];
+    msg_readcount++;
+    return c;
+}
+void CL_ParsePacketEntities(qboolean delta, int *playerbits);
 void CL_ClearPacket(packet_entities_t *pack);
 int CL_FindInterpolationUpdates(byte *ent, float targettime, position_history_t **ph0, position_history_t **ph1, int *ph0index);
 int CL_InterpolateModel(byte *ent);

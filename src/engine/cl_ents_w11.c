@@ -1,6 +1,5 @@
 /* cl_ents_w11.c - client entities: delta headers, packet entities (0x023400-0x026740), agent w11 */
 #include "cl_w11.h"
-GLOBAL(sizebuf_t, net_message);           /* 6BA580 */
 
 /* 023400: CL_ParseDeltaHeader (eax = numbase, ebx = remove) - the header of one entity in a packet: its number
  * (+1, +6 bits or absolute 11 bits), the remove, custom and instanced-baseline flags, and in a full update the
@@ -369,4 +368,176 @@ void CL_ParseClientdata(void)
     cl_weapons = EF(cd, CD_WEAPONS, int);
     *(int *)&cl_maxspeed = EF(cd, CD_MAXSPEED, int);
     cl_pushmsec = EF(cd, CD_PUSHMSEC, int);
+}
+
+/* 0242F0: CL_ParsePacketEntities - svc_packetentities / svc_deltapacketentities: the entities of the new frame, each
+ * a delta from the entity of the old packet, its baseline or an instanced baseline; entities the message skips are
+ * copied from the old packet. playerbits counts the bits of the players' deltas. */
+void CL_ParsePacketEntities(qboolean delta, int *playerbits)
+{
+    packet_entities_t *pack, *oldp, dummy;
+    qboolean remove = 0, custom = 0, newbl = 0, full;
+    int newblindex = 0, numbase = 0, offset = 0;
+    int oldpacket, newnum, oldnum, oldindex, newindex, count, bits;
+    delta_t **ppentity = DELTA_LookupRegistration("entity_state_t");
+    delta_t **ppplayer = DELTA_LookupRegistration("entity_state_player_t");
+    delta_t **ppcustom = DELTA_LookupRegistration("custom_entity_state_t");
+    byte *from, *to;
+    if (cls_signon == 1) {
+        cls_signon = 2;
+        CL_SignonReply();
+    }
+    pack = (packet_entities_t *)(FRAME(cl_parsecountmod) + FRAME_PACKET_ENTITIES);
+    *(int *)(FRAME(cl_parsecountmod) + FRAME_INVALID) = 0;
+    count = MSG_ReadShortInline();
+    if (pack->entities) {
+        cl_packetEntityStates -= pack->num_entities;
+        free(pack->entities);
+    }
+    cl_packetEntityStates += count;
+    if ((unsigned)cl_packetEntityStatesMax < (unsigned)cl_packetEntityStates)
+        cl_packetEntityStatesMax = cl_packetEntityStates;
+    pack->entities = malloc((count < 1 ? 1 : count) * ES_SIZE);
+    Q_memset(pack->entities, 0, (count < 1 ? 1 : count) * ES_SIZE);
+    pack->num_entities = count;
+    Q_memset(pack->flags, 0, sizeof(pack->flags));
+    if (delta)
+        oldpacket = (byte)MSG_ReadByteInline();
+    else {
+        oldpacket = -1;
+        if (cls_demowaiting) {
+            cls_demowaiting = 0;
+            *(byte *)SZ_GetSpace(&cls_netchan_message, 1) = clc_stringcmd;
+            MSG_WriteString(&cls_netchan_message, "fullupdate");
+        }
+    }
+    full = 0;
+    if (!cl_max_edicts) {
+        CL_FlushEntityPacket(1);
+        CL_ClearPacket(pack);
+        return;
+    }
+    if (oldpacket != -1) {
+        if (((cls_incoming_sequence - oldpacket) & 0xFF) >= cl_update_mask) {
+            /* the delta frame is too old */
+            CL_FlushEntityPacket(1);
+            CL_ClearPacket(pack);
+            return;
+        }
+        oldp = (packet_entities_t *)(FRAME(oldpacket % cl_update_backup) + FRAME_PACKET_ENTITIES);
+    } else {
+        /* a full update */
+        Q_memset(&dummy, 0, sizeof(dummy));
+        oldp = &dummy;
+        dummy.num_entities = 0;
+        full = 1;
+    }
+    cl_validsequence = cls_incoming_sequence;
+    newindex = 0;
+    oldindex = 0;
+    MSG_StartBitReading(&net_message);
+    for (;;) {
+        if (!MSG_PeekBits(16))
+            newnum = MSG_ReadBits(16);
+        else
+            newnum = CL_ParseDeltaHeader(&numbase, &remove, &custom, &newbl, &newblindex, full, &offset);
+        if (!newnum)
+            break;
+#define OLDNUM() (oldindex >= oldp->num_entities ? 9999 : EF(oldp->entities + oldindex * ES_SIZE, ES_NUMBER, short))
+        oldnum = OLDNUM();
+        if (newnum > oldnum) {
+            if (full) {
+                Con_Printf("WARNING: oldcopy invalid on non-delta compressed update\n");
+                CL_FlushEntityPacket(0);
+                CL_ClearPacket(pack);
+            } else {
+                /* one or more entities of the old packet unchanged */
+                do {
+                    if (newindex >= MAX_PACKET_ENTITIES)
+                        Host_EndGame("CL_ParsePacketEntities: newindex == MAX_PACKET_ENTITIES");
+                    memcpy(pack->entities + newindex * ES_SIZE, oldp->entities + oldindex * ES_SIZE, ES_SIZE);
+                    newindex++;
+                    oldindex++;
+                    oldnum = OLDNUM();
+                } while (newnum > oldnum);
+            }
+        }
+        if (newnum < oldnum) {
+            /* a new entity, from its baseline */
+            if (remove) {
+                if (full) {
+                    Con_Printf("WARNING: remove invalid on non-delta compressed update\n");
+                    CL_FlushEntityPacket(0);
+                    CL_ClearPacket(pack);
+                    goto done;
+                }
+                continue;
+            }
+            if (newindex >= MAX_PACKET_ENTITIES)
+                Host_EndGame("CL_ParsePacketEntities: newindex == MAX_PACKET_ENTITIES");
+            if (newbl)
+                from = cl_instanced_baseline + newblindex * ES_SIZE;
+            else if (offset)
+                from = pack->entities + (newindex - offset) * ES_SIZE;
+            else
+                from = cl_entities + newnum * CL_ENTITY_SIZE + ENT_BASELINE;
+            CL_EntityNum(newnum);
+            to = pack->entities + newindex * ES_SIZE;
+            if (custom) {
+                DELTA_ParseDelta(from, to, *ppcustom);
+                pack->entities[newindex * ES_SIZE + ES_ENTITYTYPE] = 2;
+            } else {
+                bits = DELTA_ParseDelta(from, to, newnum >= 1 && newnum <= cl_maxclients ? *ppplayer : *ppentity);
+                pack->entities[newindex * ES_SIZE + ES_ENTITYTYPE] = 1;
+                if (newnum >= 1 && newnum <= cl_maxclients && playerbits)
+                    *playerbits += bits;
+            }
+            EF(pack->entities + newindex * ES_SIZE, ES_NUMBER, short) = newnum;
+            if (!full || !cls_td_unk[0])
+                pack->flags[newindex >> 3] |= 1 << (newindex & 7);
+            newindex++;
+            continue;
+        }
+        if (newnum != oldnum)
+            continue;
+        /* a delta from the old packet */
+        if (full) {
+            cl_validsequence = 0;
+            Con_Printf("WARNING: delta on full update");
+        }
+        if (remove) {
+            R_KillDeadBeams(oldnum);
+            oldindex++;
+            continue;
+        }
+        from = oldp->entities + oldindex * ES_SIZE;
+        to = pack->entities + newindex * ES_SIZE;
+        if (custom) {
+            DELTA_ParseDelta(from, to, *ppcustom);
+            pack->entities[newindex * ES_SIZE + ES_ENTITYTYPE] = 2;
+        } else {
+            bits = DELTA_ParseDelta(from, to, newnum >= 1 && newnum <= cl_maxclients ? *ppplayer : *ppentity);
+            pack->entities[newindex * ES_SIZE + ES_ENTITYTYPE] = 1;
+            if (newnum >= 1 && newnum <= cl_maxclients && playerbits)
+                *playerbits += bits;
+        }
+        EF(pack->entities + newindex * ES_SIZE, ES_NUMBER, short) = newnum;
+        newindex++;
+        oldindex++;
+    }
+    /* the rest of the old packet, unchanged */
+    while (oldindex < oldp->num_entities) {
+        if (newindex >= MAX_PACKET_ENTITIES)
+            Host_EndGame("CL_ParsePacketEntities: newindex == MAX_PACKET_ENTITIES");
+        memcpy(pack->entities + newindex * ES_SIZE, oldp->entities + oldindex * ES_SIZE, ES_SIZE);
+        newindex++;
+        oldindex++;
+    }
+done:
+    MSG_EndBitReadingInline(&net_message);
+    if (msg_badread) {
+        Host_EndGame("msg_badread in packetentities\n");
+        return;
+    }
+    CL_ProcessPacket(FRAME(cl_parsecountmod));
 }

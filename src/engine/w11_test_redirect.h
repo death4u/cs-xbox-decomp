@@ -4,7 +4,13 @@
 #define MSG_StartBitReading w11o_MSG_StartBitReading
 #define MSG_ReadBits w11o_MSG_ReadBits
 #define CL_ProcessEntityUpdate w11o_CL_ProcessEntityUpdate
+#define CL_EntityNum w11o_CL_EntityNum
+#define MSG_WriteString w11o_MSG_WriteString
 #define R_ResetLatchedFull w11o_R_ResetLatchedFull
+#define CL_SignonReply w11o_CL_SignonReply
+#define R_KillDeadBeams w11o_R_KillDeadBeams
+#define SZ_GetSpace w11o_SZ_GetSpace
+#define Con_Printf w11o_Con_Printf
 #define CL_CheckLatencyTimeout w11o_CL_CheckLatencyTimeout
 #define CL_CheckPredictionError w11o_CL_CheckPredictionError
 #define Host_EndGame w11o_Host_EndGame
