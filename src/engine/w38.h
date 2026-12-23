@@ -115,10 +115,23 @@ void CM_CalcPAS(w38_model_t *pModel);                      /* 03D040 */
 
 /* delta.c: the lists freed at shutdown (own minimal views of delta_w29.h's types) */
 typedef struct w38_delta_encoder_s { struct w38_delta_encoder_s *next; char *name; void *conditionalencode; } w38_delta_encoder_t;
-typedef struct { int dynamic, fieldCount; char conditionalencodename[32]; void *conditionalencode; void *pdd; } w38_delta_t;
+typedef struct { int fieldType; char fieldName[32]; byte pad[0x14]; short flags; short pad2; int sendcount, receivedcount; } w38_delta_desc_t;   /* 0x44 */
+typedef struct { int dynamic, fieldCount; char conditionalencodename[32]; void *conditionalencode; w38_delta_desc_t *pdd; } w38_delta_t;
+#define W38_FDT_MARK 1
+w38_delta_desc_t *DELTA_FindField(w38_delta_t *pFields, const char *pszField);   /* 043DA0 (eax = pFields) */
+void DELTA_SetField(w38_delta_t *pFields, const char *fieldname);      /* 043F00 */
+void DELTA_UnsetField(w38_delta_t *pFields, const char *fieldname);    /* 043F20 */
+void DELTA_SetFieldByIndex(w38_delta_t *pFields, int fieldNumber);     /* 043F40 */
+void DELTA_UnsetFieldByIndex(w38_delta_t *pFields, int fieldNumber);   /* 043F60 */
 typedef struct w38_delta_registry_s { struct w38_delta_registry_s *next; char *name; w38_delta_t *pdesc; } w38_delta_registry_t;
 GLOBAL(w38_delta_encoder_t *, g_encoders);                 /* 551940 */
 GLOBAL(w38_delta_registry_t *, g_deltaregistry);           /* 551944 */
+
+/* crc.c */
+GLOBAL(const unsigned int, crc32table[256]);               /* 328BD8 */
+void CRC32_Init(unsigned int *pulCRC);                     /* 040EE0 */
+unsigned int CRC32_Final(unsigned int pulCRC);             /* 040EF0 */
+void CRC32_ProcessByte(unsigned int *pulCRC, unsigned char ch);   /* 040F00 */
 
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000

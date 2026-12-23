@@ -3,9 +3,17 @@
 #undef CM_CalcPAS
 #undef COM_CreatePath
 #undef COM_FixSlashes
+#undef CRC32_Final
+#undef CRC32_Init
+#undef CRC32_ProcessByte
 #undef DELTA_ClearDefinitions
 #undef DELTA_ClearEncoders
 #undef DELTA_ClearRegistrations
+#undef DELTA_FindField
+#undef DELTA_SetField
+#undef DELTA_SetFieldByIndex
+#undef DELTA_UnsetField
+#undef DELTA_UnsetFieldByIndex
 #undef HPAK_BadStamp_w38
 #undef HPAK_CreatePak
 #undef HPAK_Extract_f

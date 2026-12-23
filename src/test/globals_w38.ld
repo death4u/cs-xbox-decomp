@@ -10,3 +10,4 @@ crosshair_enable_37811C = 0x37811C;
 crosshair_drawn_6CE290 = 0x6CE290;
 scr_vrect_w38 = 0x6CE260;
 g_encoders = 0x551940;
+crc32table = 0x328BD8;

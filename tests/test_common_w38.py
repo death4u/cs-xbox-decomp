@@ -19,3 +19,8 @@ def _cpath(r, u):
     u.mem_write(B, bytes(r.choice(b'ab/\\.') for _ in range(r.randrange(0, 40))) + b'\0')
     return [B]
 CASES.append(dict(orig=0x03F450, new='COM_CreatePath', args=_cpath, orig_regs={'edi': 0}, out=[(B, 48, 'bytes'), (SCRATCH + 0xC000, 0x804, 'bytes')], n=200))
+def _crcinit(r, u): wr(u, B, 'I', r.randrange(1 << 32)); return [B]
+CASES.append(dict(orig=0x040EE0, new='CRC32_Init', args=_crcinit, out=[(B, 4, 'bytes')], n=10))
+CASES.append(dict(orig=0x040EF0, new='CRC32_Final', args=lambda r, u: [r.randrange(1 << 32)], ret='eax', n=50))
+def _crcbyte(r, u): wr(u, B, 'I', r.randrange(1 << 32)); return [B, r.randrange(1 << 32)]
+CASES.append(dict(orig=0x040F00, new='CRC32_ProcessByte', args=_crcbyte, out=[(B, 4, 'bytes')], n=200))
