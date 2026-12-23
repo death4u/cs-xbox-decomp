@@ -144,3 +144,9 @@ def _line(r, u):
     wr(u, 0x551DFC, '3f', 0, 0, 0)
     return [ORG, DIR]
 CASES += [dict(orig=0x085470, new='R_ShowLine', args=_line, out=OUT + [(ORG, 12, 'bytes')], n=100)]
+
+def _bstream(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40, 150, 300, 1000]))
+    vec(u, ORG, rv(r)); vec(u, DIR, rv(r, r.choice([1, 100])))
+    return [ORG, DIR, r.randrange(256), r.choice([0, 4, 5, 37, 100, 300, r.randrange(-50, 1000)])]
+CASES += [dict(orig=0x085590, new='R_BloodStream', args=_bstream, out=OUT + [(DIR, 12, 'bytes')], n=150)]

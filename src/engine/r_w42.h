@@ -113,4 +113,5 @@ void R_LavaSplash(const float *org);
 void R_LargeFunnel(const float *org, int reverse);
 void R_TeleportSplash(const float *org);
 void R_ShowLine(float *start, const float *end);
+void R_BloodStream(const float *org, float *ndir, int pcolor, int speed);
 #endif

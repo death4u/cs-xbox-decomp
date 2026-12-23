@@ -631,3 +631,90 @@ void R_ShowLine(float *start, const float *end)
         start[2] = dir[2] + start[2];
     }
 }
+
+/* 085590: R_BloodStream: a stream of 100 blood drops along ndir (normalised in place) bending down, then speed / 5
+ * clumps of three slower drops */
+void R_BloodStream(const float *org, float *ndir, int pcolor, int speed)
+{
+    int i, j, accel, count;
+    particle_t *p;
+    xreal arcx, num, v0, v1, v2, af;
+    float arc, t, a, numf, accelf, d0, d1, v0f;
+
+    VectorNormalize(ndir);
+    accel = speed;
+    arcx = 0.05f;
+    for (i = 0; i < 100; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        p->die = cl_time + 2.0;
+        p->color = RandomLong(0, 9) + pcolor;
+        p->packedColor = 0;
+        p->type = pt_vox_grav;
+        VectorCopy(org, p->org);
+        t = ndir[2] - arcx;
+        arcx -= 0.005;
+        a = accel;
+        p->vel[0] = (xreal)accel * ndir[0];
+        p->vel[1] = a * ndir[1];
+        p->vel[2] = a * t;
+        accel = Q_ftol(accel - 0.00001);
+    }
+    count = speed / 5;
+    arc = 0.075f;
+    for (i = 0; i < count; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        p->die = cl_time + 3.0;
+        p->color = RandomLong(0, 9) + pcolor;
+        p->packedColor = 0;
+        p->type = pt_vox_slowgrav;
+        VectorCopy(org, p->org);
+        t = ndir[2] - arc;
+        d0 = ndir[0];
+        d1 = ndir[1];
+        arc = arc - 0.005;
+        W42_RAND(num, 0.0f, 1.0f);
+        accel = Q_ftol(speed * num);
+        num = num * 1.7;
+        numf = num;
+        v0 = num * d0;
+        v1 = numf * d1;
+        t = numf * t;
+        accelf = accel;
+        p->vel[0] = (xreal)accel * v0;
+        p->vel[1] = accelf * v1;
+        p->vel[2] = accelf * t;
+        for (j = 0; j < 2; j++) {
+            p = free_particles;
+            if (!p)
+                return;
+            free_particles = p->next;
+            p->next = active_particles;
+            active_particles = p;
+            p->die = cl_time + 3.0;
+            p->color = RandomLong(0, 9) + pcolor;
+            p->packedColor = 0;
+            p->type = pt_vox_slowgrav;
+            W42_RANDADD(p->org[0], org[0], -1.0f, 1.0f);
+            W42_RANDADD(p->org[1], org[1], -1.0f, 1.0f);
+            W42_RANDPLUS(p->org[2], -1.0f, 1.0f, org[2]);
+            t = ndir[2] - arc;
+            v0f = numf * ndir[0];
+            v1 = numf * ndir[1];
+            v2 = numf * t;
+            af = accelf;
+            p->vel[0] = af * v0f;
+            p->vel[1] = af * v1;
+            p->vel[2] = af * v2;
+        }
+    }
+}
