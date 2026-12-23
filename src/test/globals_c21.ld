@@ -461,3 +461,4 @@ PROVIDE(g_bIntermissionShown = 0x5BD9B9);
 PROVIDE(g_bIntermissionSecond = 0x5BD9B8);
 PROVIDE(g_pClosedBuyMenu = 0x552348);
 PROVIDE(g_szNextTeam = 0x526DC0);
+PROVIDE(g_LiveResultLayout = 0x329328);
