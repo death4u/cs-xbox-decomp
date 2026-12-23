@@ -169,10 +169,8 @@ int R_GetStudioBounds(const char *filename, float *mins, float *maxs)
         else COM_FreeFile(buffer);           /* sic: freed again below, or given to ReleaseReadBuffer */
     }
     if (inCache) V_IFileSystem_ReleaseReadBuffer(g_pFileSystem, file, buffer);
-    else {
-        COM_FreeFile(buffer);
-        g_pFileSystemXbox->vtbl->ReleaseFile(g_pFileSystemXbox, file);
-    }
+    else COM_FreeFile(buffer);
+    g_pFileSystemXbox->vtbl->ReleaseFile(g_pFileSystemXbox, file);
     V_IFileSystem_Close(g_pFileSystem, file);
     return result;
 }

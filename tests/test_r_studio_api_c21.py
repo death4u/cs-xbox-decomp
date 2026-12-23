@@ -28,7 +28,11 @@ def _gsb(e):
     good = B(e, .8); h = smodel(e); e.wi(h, 0x54534449 if good else 7); size = 0x1000; data = e.rd(h, size); cached = B(e)
     for k, (n, r, t, val, cb) in {11: ('Open', 'p', 'pssp', [e.r.choice([0, 0x51, 0x51, 0x51, 0x51]), e.r.choice([0, 0x52, 0x52, 0x52])], None), 12: ('Close', 'v', 'pi', 0, None), 15: ('Size', 'i', 'pi', size, None),
         21: ('Read', 'i', 'pqii', size, lambda e, a: e.u.mem_write(a[1], data)), 25: ('GetReadBuffer', 'p', 'pioi', h * cached, None), 26: ('ReleaseReadBuffer', 'v', 'pip', 0, None)}.items(): e.wu(vt + 4 * k, e.fn(n, r, t.replace('q', 'p')[1:], 't', val, (lambda c: (lambda e, a: c(e, a)) if c else None)(cb)))
-    e.wu(0x3785FC, e.fn('LoadFileHook', 'v', 'ooo')); heap(e, 0.1); variadic(e, 'Sys_Error'); e.stub('COM_FreeFile'); return [e.cstr(e.r.choice(['models/player.mdl', 'models/a.mdl', 'models/w.mdl', 'sprites/x.spr', 'models/b.spr'])), e.alloc(12), e.alloc(12)]
+    hunk, ln = e.r.choice([5, 5, 0, 1, 2, 3, 4, 4, 6]), e.alloc(4) * B(e, .3)
+    e.wu(0x3785FC, e.fn('LoadFileHook', 'v', 'ooo', cb=lambda e, a: (e.u.mem_write(a[1], struct.pack('<I', hunk)), e.u.mem_write(a[2], struct.pack('<I', ln))))); heap(e, 0.1)
+    for n in ('Hunk_Alloc', 'Hunk_TempAlloc', 'Z_Malloc'): e.stub(n, lambda a: e.alloc(a[0]))
+    e.stub('Cache_Alloc', lambda a: e.alloc(a[1])); e.wu(0x748520, e.alloc(size + 8)); e.wi(0x74852C, size + e.r.choice([0, 1, 2]))
+    variadic(e, 'Sys_Error'); e.stub('COM_FreeFile'); return [e.cstr(e.r.choice(['models/player.mdl', 'models/a.mdl', 'models/w.mdl', 'sprites/x.spr', 'models/b.spr'])), e.alloc(12), e.alloc(12)]
 def _mbi(e): e.stub('CL_GetModelByIndex', 0x1234560); return [e.r.randrange(500)]
 def _cur(e): cur(e); return []
 def _idx(e): e.wi(0x778A5C, 5); e.wi(0x74A064, e.r.randrange(8)); return [e.r.randrange(-2, 8)]
