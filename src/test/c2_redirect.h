@@ -50,6 +50,8 @@
 #define D3DResource_Release c2o_D3DResource_Release
 #define D3DXMatrixInverse c2o_D3DXMatrixInverse
 #define D3DXMatrixMultiply c2o_D3DXMatrixMultiply
+#define D3DXVec3Transform c2o_D3DXVec3Transform
+#define D3DXVec4Transform c2o_D3DXVec4Transform
 #define D3D_BlockOnResource c2o_D3D_BlockOnResource
 #define D3D_BlockOnTime c2o_D3D_BlockOnTime
 #define D3D_CreateDevice c2o_D3D_CreateDevice

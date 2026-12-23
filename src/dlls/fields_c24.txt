@@ -342,3 +342,93 @@ virtual BotState 3 s GetName
 
 class IFileSystem
 virtual IFileSystem 11 p Open s s s
+
+# particles of the client (common/particleman.h, pman_triangleffect.h of the Half-Life SDK)
+class IParticleMan
+  0x0 void **vtbl
+  0x4 float m_flBaseGravity
+virtual IParticleMan 0 p ScalarDeletingDtor i
+virtual IParticleMan 1 v SetUp p
+virtual IParticleMan 2 v Update
+virtual IParticleMan 3 v SetVariables f f f f
+virtual IParticleMan 4 v ResetParticles
+virtual IParticleMan 5 v ApplyForce f f f f f f f f f
+virtual IParticleMan 6 v AddCustomParticleClassSize i
+virtual IParticleMan 7 p CreateParticle f f f f f f p f f s
+virtual IParticleMan 8 p RequestNewMemBlock i
+virtual IParticleMan 9 v CoreInitializeSprite p f f f f f f p f f
+virtual IParticleMan 10 v CoreThink p f
+virtual IParticleMan 11 v CoreDraw p
+virtual IParticleMan 12 v CoreAnimate p f
+virtual IParticleMan 13 v CoreAnimateAndDie p f
+virtual IParticleMan 14 v CoreExpand p f
+virtual IParticleMan 15 v CoreContract p f
+virtual IParticleMan 16 v CoreFade p f
+virtual IParticleMan 17 v CoreSpin p f
+virtual IParticleMan 18 v CoreCalculateVelocity p f
+virtual IParticleMan 19 v CoreCheckCollision p f
+virtual IParticleMan 20 v CoreTouch p f f f f f f i
+virtual IParticleMan 21 v CoreDie p
+virtual IParticleMan 22 v CoreForce p
+virtual IParticleMan 23 b CoreCheckVisibility p
+virtual IParticleMan 24 f GetGravity
+class CBaseParticle
+  0x0 void **vtbl
+  0x4 int m_iRenderFlags
+  0x8 float m_flNextPVSCheck
+  0xC unsigned char m_bInPVS
+  0x10 int m_iCollisionFlags
+  0x14 float m_flPlayerDistance        # squared
+  0x18 float m_flSize
+  0x1C float m_flScaleSpeed
+  0x20 float m_flContractSpeed
+  0x24 float m_flStretchX
+  0x28 float m_flStretchY
+  0x2C float m_flBrightness
+  0x30 float m_flFadeSpeed
+  0x34 float m_flTimeCreated
+  0x38 float m_flDieTime
+  0x3C float m_flGravity
+  0x40 float m_flAfterDampGrav
+  0x44 float m_flDampingVelocity
+  0x48 float m_flDampingTime
+  0x4C int m_iFramerate
+  0x50 int m_iNumFrames
+  0x54 int m_iFrame
+  0x58 int m_iRendermode
+  0x5C vec3_t m_vOrigin
+  0x68 vec3_t m_vAngles
+  0x74 vec3_t m_vAVelocity
+  0x80 vec3_t m_vVelocity
+  0x8C vec3_t m_vLowLeft
+  0x98 vec3_t m_vLowRight
+  0xA4 vec3_t m_vTopLeft
+  0xB0 vec3_t m_vColor
+  0xBC float m_flMass
+  0xC0 void *m_pTexture
+  0xC4 float m_flBounceFactor
+  0xC8 char m_szClassname[32]
+  0xE8 unsigned char m_bInWater
+  0xE9 unsigned char m_bAffectedByForce
+  0xEC int m_iAfterDampFlags
+  0xF0 float m_flDrawFade              # Xbox: 0..1, falls while the particles cover too much of the screen
+  0xF4 float m_flOriginalSize
+  0xF8 vec3_t m_vOriginalAngles
+  0x104 float m_flOriginalBrightness
+  0x108 vec3_t m_vPrevOrigin
+  0x114 float m_flNextCollisionTime
+virtual CBaseParticle 0 v Think f
+virtual CBaseParticle 1 b CheckVisibility
+virtual CBaseParticle 2 v Draw
+virtual CBaseParticle 3 v Animate f
+virtual CBaseParticle 4 v AnimateAndDie f
+virtual CBaseParticle 5 v Expand f
+virtual CBaseParticle 6 v Contract f
+virtual CBaseParticle 7 v Fade f
+virtual CBaseParticle 8 v Spin f
+virtual CBaseParticle 9 v CalculateVelocity f
+virtual CBaseParticle 10 v CheckCollision f
+virtual CBaseParticle 11 v Touch f f f f f f i
+virtual CBaseParticle 12 v Die
+virtual CBaseParticle 13 v InitializeSprite f f f f f f p f f
+virtual CBaseParticle 14 v Force

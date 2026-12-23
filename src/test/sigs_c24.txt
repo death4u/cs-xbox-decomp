@@ -579,3 +579,65 @@
 19BBE0 WorldMeshMap_BuyNode p r s:p:left s:p:parent s:p:right ecx:p:value s:b:color
 19AE20 WorldMeshMap_InsertAt p r edi:p:self s:o:result s:b:addLeft ecx:p:where s:p:value
 19ACE0 WorldMeshMap_Insert p r eax:p:self s:o:result ebx:p:value
+# --- round 2: particleman.cpp (src/cl_dll/particleman_c2.c)
+0AC090 Sys_Error v c s:s:format
+240220 D3DXVec3Transform p r s:o:out s:v:v s:p:m
+2402AB D3DXVec4Transform p r s:o:out s:v:v s:p:m
+1BA870 VectorNormalize f c ecx:p:v
+3042E0 D3DDevice_SetRenderState_Simple v c ecx:i:method edx:i:value
+116440 Vector_Normalize p c edx:v:vec ecx:o:result
+1F8B90 CForceList_AddForce p c esi:p:self
+1F8C40 CForceList_Clear v c esi:p:self
+1F8CA0 CForceList_Update v r ecx:p:self s:f:time
+1F9B30 MemoryBlock_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F9B60 MemList_Reset v c edx:p:list
+1F9B90 CMiniMem_CMiniMem p r s:p:self ecx:i:blockSize eax:i:poolSize
+1F9D10 CMiniMem_dtor v c ecx:p:self
+1F9CE0 CMiniMem_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F9DE0 CMiniMem_newBlock p c
+1F9E40 CMiniMem_deleteBlock v c eax:p:block
+1F9EC0 CMiniMem_Instance p c
+1F9F40 CompareParticleDistance i c s:p:a s:p:b
+1F9F80 CMiniMem_ProcessAll v c ebx:p:self
+1FA180 CMiniMem_ApplyForce i c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:radius s:f:strength
+1FA4E0 CMiniMem_Reset v c
+1F92D0 CFrustum_CalculateFrustum v c esi:p:planes
+1F9920 CFrustum_PointInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z
+1F9960 CFrustum_SphereInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z s:f:radius
+1F99B0 CFrustum_CubeInFrustum b r ecx:p:planes s:f:x s:f:y s:f:z s:f:size
+1FA550 CCoreTriangleEffect_InitializeSprite v r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1FA8B0 CCoreTriangleEffect_CheckVisibility b c ecx:p:self
+1FAA40 CCoreTriangleEffect_Draw v c ecx:p:self
+1FB1A0 CCoreTriangleEffect_Animate v r ecx:p:self s:f:time
+1FB210 CCoreTriangleEffect_AnimateAndDie v r ecx:p:self s:f:time
+1FB270 CCoreTriangleEffect_Fade v r ecx:p:self s:f:time
+1FB2E0 CCoreTriangleEffect_Spin v r ecx:p:self s:f:time
+1FB3E0 CCoreTriangleEffect_CalculateVelocity v r ecx:p:self s:f:time
+1FB510 CCoreTriangleEffect_CheckCollision v r ecx:p:self s:f:time
+1FB990 CCoreTriangleEffect_Think v r ecx:p:self s:f:time
+1F8DA0 IBaseInterface_dtor v c ecx:p:self
+1F8DB0 IParticleMan_GetGravity f c ecx:p:self
+1F92A0 IParticleMan_IParticleMan v c eax:p:self
+1F92B0 create_particleman p c
+1F8DC0 CParticleMan_ScalarDeletingDtor p r ecx:p:self s:i:flags
+1F8E00 CParticleMan_SetUp v r ecx:p:self s:p:pEnginefuncs
+1F8E40 CParticleMan_Update v c ecx:p:self
+1F8DF0 CParticleMan_GetGravity f c ecx:p:self
+1F8EF0 CParticleMan_SetVariables v r ecx:p:self s:f:gravity s:f:viewX s:f:viewY s:f:viewZ
+1F8F20 CParticleMan_ResetParticles v c ecx:p:self
+1F8F40 CParticleMan_CreateParticle p r ecx:p:self s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness s:s:classname
+1F8FE0 CParticleMan_ApplyForce v r ecx:p:self s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:radius s:f:strength s:f:duration
+1F9040 CParticleMan_AddCustomParticleClassSize v r ecx:p:self s:i:size
+1F9070 CParticleMan_RequestNewMemBlock p r ecx:p:self s:i:size
+1F90A0 CParticleMan_CoreInitializeSprite v r ecx:p:self s:p:particle s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:p:sprite s:f:size s:f:brightness
+1F90F0 CParticleMan_CoreThink v r ecx:p:self s:p:particle s:f:time
+1F9110 CParticleMan_CoreDraw v r ecx:p:self s:p:particle
+1F9120 CParticleMan_CoreAnimate v r ecx:p:self s:p:particle s:f:time
+1F9140 CParticleMan_CoreAnimateAndDie v r ecx:p:self s:p:particle s:f:time
+1F9160 CParticleMan_CoreExpand v r ecx:p:self s:p:particle s:f:time
+1F91B0 CParticleMan_CoreContract v r ecx:p:self s:p:particle s:f:time
+1F9200 CParticleMan_CoreFade v r ecx:p:self s:p:particle s:f:time
+1F9220 CParticleMan_CoreSpin v r ecx:p:self s:p:particle s:f:time
+1F9240 CParticleMan_CoreCalculateVelocity v r ecx:p:self s:p:particle s:f:time
+1F9260 CParticleMan_CoreCheckCollision v r ecx:p:self s:p:particle s:f:time
+1F9280 CParticleMan_CoreCheckVisibility b r ecx:p:self s:p:particle

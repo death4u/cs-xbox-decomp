@@ -142,7 +142,10 @@ typedef struct triangleapi_s {
     int (*WorldToScreen)(float *world, float *screen);
     void (*Fog)(float *flFogColor, float flStart, float flEnd, int bOn);
     void (*ScreenToWorld)(float *screen, float *world);
-    void *GetMatrix, *BoxInPVS, *LightAtPoint, *Color4fRendermode;
+    void (*GetMatrix)(int pname, float *matrix);
+    int (*BoxInPVS)(float *mins, float *maxs);
+    void (*LightAtPoint)(float *pos, float *value);
+    void (*Color4fRendermode)(float r, float g, float b, float a, int rendermode);
     void (*FogParams)(float flDensity, int iFogSkybox);
 } triangleapi_t;
 /* the engine functions of the client (the members after pNetAPI are not known to be used here) */

@@ -1,6 +1,5 @@
 /* cl_dll_int_c2.c - some entry points of the client DLL (decompiled from default.xbe; hlsdk cl_dll/cdll_int.cpp) */
 #include "cbase_c2.h"
-typedef struct { void **vtbl; } IParticleMan;
 typedef struct { float radarflash; int radarflashon, radarflashes; char unknown[0x40]; } PlayerFlashInfo;        /* part of extra_player_info_t */
 GLOBAL(IParticleMan *, g_pParticleMan);           /* 552B8C */
 GLOBAL(char, gEngfuncs_cl[]);                     /* 5430E8: cl_enginefunc_t */
