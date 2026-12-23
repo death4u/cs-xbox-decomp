@@ -87,7 +87,7 @@ def main():
       for pi, (pname, roots) in enumerate(PHASES):
         barrier = {r for _, rs in PHASES[pi + 1:] for r in rs}   # later phases' roots are not entered early
         q = collections.deque()
-        for n in [r for r in roots if r in funcs] + ([x for x in seen if first[x][0] == pi] if tier else []):
+        for n in [r for r in roots if r in funcs] + (sorted(x for x in seen if first[x][0] == pi) if tier else []):
             if n not in seen: seen.add(n); parent[n] = None; first[n] = (pi, tier, 0)
             q.append((n, first[n][2]))
         while q:

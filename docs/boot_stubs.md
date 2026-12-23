@@ -1036,17 +1036,17 @@ roots: RunEngine, Sys_InitGame, Host_Init
 | table | 4 | FUN_0020a20a | 20A20A | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_FRIENDS_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
 | table | 4 | FUN_0020a548 | 20A548 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_FRIENDS_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
 | table | 4 | FUN_0020a561 | 20A561 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_FRIENDS_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020a589 | 20A589 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020a9a2 | 20A9A2 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020aac5 | 20AAC5 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020b0a6 | 20B0A6 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020b534 | 20B534 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020be8b | 20BE8B | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020c31e | 20C31E | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
-| table | 4 | FUN_0020c398 | 20C398 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_Init.part.0 <- GameSession_F2CF0 <- RunEngine |
 | table | 4 | VectorMA | 067800 | p4 (named game) | HUD_TempEntUpdate <- ClientDLL_LoadFuncs <- ClientDLL_Init <- Host_Init |
 | table | 4 | _atoi64 | 22C9BB | p4 (CRT / XAPI) | SV_StringToUserID <- SV_BanId_f <- SV_Init <- Host_Init |
 | table | 5 | CareerMapVector_InsertN | 127E00 | p4 (named game) | CareerMapVector_PushBack <- Career_AddMapSet_f <- InstallCareerTaskManager <- SV_Init <- Host_Init |
+| table | 5 | FUN_0020a589 | 20A589 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020a9a2 | 20A9A2 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020aac5 | 20AAC5 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020b0a6 | 20B0A6 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020b534 | 20B534 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020be8b | 20BE8B | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020c31e | 20C31E | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
+| table | 5 | FUN_0020c398 | 20C398 | p4 (CRT / XAPI) (doubtful: an unaligned table word, probably not a function pointer) | @UIX_LOGON_FEATURE <- Live_HandleExit <- Live_Frame <- GameSession_F2CF0 <- RunEngine |
 | table | 6 | CopyFile_xb | 1FED52 | p4 (CRT / XAPI) | SaveGame_WriteFile <- CCareerTaskManager_Save <- Career_SaveCareer_f <- InstallCareerTaskManager <- SV_Init |
 | table | 6 | SetEndOfFile_xb | 1FEF34 | p4 (CRT / XAPI) | SaveGame_WriteFile <- CCareerTaskManager_Save <- Career_SaveCareer_f <- InstallCareerTaskManager <- SV_Init |
 | table | 6 | wcscmp_xb | 22E4B4 | p4 (CRT / XAPI) | SaveGame_FindDirectory <- SaveGame_ReadFile <- Career_LoadCareer_f <- InstallCareerTaskManager <- SV_Init |
