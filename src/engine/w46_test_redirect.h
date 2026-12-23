@@ -8,6 +8,14 @@
 #define D3DDevice_DrawVerticesUP w46o_D3DDevice_DrawVerticesUP
 #undef D3DDevice_SetStreamSource
 #define D3DDevice_SetStreamSource w46o_D3DDevice_SetStreamSource
+#undef D3DDevice_Clear
+#define D3DDevice_Clear w46o_D3DDevice_Clear
+#undef D3DDevice_SetTransform
+#define D3DDevice_SetTransform w46o_D3DDevice_SetTransform
+#undef D3DResource_Release
+#define D3DResource_Release w46o_D3DResource_Release
+#undef TexMem_Untrack
+#define TexMem_Untrack w46o_TexMem_Untrack
 #undef D3D_LazySetState
 #define D3D_LazySetState w46o_D3D_LazySetState
 #undef D3DDevice_End

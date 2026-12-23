@@ -12,6 +12,13 @@ T = [
     ('D3DDevice_SetVertexShader', 0x307AD0, ['s'], True),
     ('D3DDevice_DrawVerticesUP', 0x308200, ['s', 's', 's', 's'], True),
     ('D3DDevice_SetStreamSource', 0x3070C0, ['eax', 'ebx', 's'], True),
+    ('D3DDevice_Clear', 0x309810, ['s'] * 6, True),
+    ('D3DDevice_SetTransform', 0x3060E0, ['eax', 'edx'], False),
+    ('D3DResource_Release', 0x307FD0, ['s'], True),
+    ('TexMem_Untrack', 0x0B18B0, ['eax', 's', 's'], False),
+    ('MatrixStack_Push', 0x071460, ['ebx', 's'], True),
+    ('XGL_StencilOp', 0x073180, ['eax'], False),
+    ('XGL_GetTexCoordScale', 0x072F30, ['edx', 'ecx'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w46.ld as w46o_NAME)
 CDECL = {'D3D_LazySetState': 0x310470, 'D3DDevice_End': 0x308820, 'DynamicGamma_BeginFrame': 0x0C21D0}

@@ -143,4 +143,80 @@ GLOBAL(float, xgl_savedMaxZ);                    /* 4527DC: the viewport MaxZ be
 
 void XGL_ApplyTextureStages(void);
 
+/* ---- batch 2: the simple state entry points */
+#define GL_COLOR_BUFFER_BIT 0x4000
+#define GL_DEPTH_BUFFER_BIT 0x0100
+#define GL_STENCIL_BUFFER_BIT 0x0400
+#define GL_FOG_DENSITY 0x0B62
+#define GL_FOG_START 0x0B63
+#define GL_FOG_END 0x0B64
+#define GL_FOG_MODE 0x0B65
+#define GL_EXP 0x0800
+#define GL_EXP2 0x0801
+#define GL_VENDOR 0x1F00
+#define GL_RENDERER 0x1F01
+#define GL_VERSION 0x1F02
+#define GL_EXTENSIONS 0x1F03
+#define GL_MODELVIEW 0x1700
+#define GL_TEXTURE_ENV_MODE 0x2200
+#define GL_KEEP 0x1E00
+#define GL_INCR 0x1E02
+#define GL_DECR 0x1E03
+#define GL_INVERT 0x150A
+#define TEXTURE0_SGIS 0x835E
+#define D3DRS_STENCILZFAIL 0x44
+#define D3DRS_STENCILPASS 0x45
+#define D3DRS_STENCILFUNC 0x46
+#define D3DRS_STENCILREF 0x47
+#define D3DRS_STENCILMASK 0x49
+#define D3DRS_ZFUNC 0x39
+#define D3DRS_ZWRITEENABLE 0x40
+#define D3DRS_FOGTABLEMODE 0x5D
+#define D3DRS_FOGSTART 0x5E
+#define D3DRS_FOGEND 0x5F
+#define D3DRS_FOGDENSITY 0x60
+#define D3DRS_FOGCOLOR 0x8A
+#define D3DRS_STENCILFAIL 0x91
+#define D3DSTENCILOP_INCR 0x8507
+#define D3DSTENCILOP_DECR 0x8508
+#define D3DCLEAR_TARGET 0xF0
+#define D3DCLEAR_ZBUFFER 1
+#define D3DCLEAR_STENCIL 2
+#define NV097_SET_TEXCOORD1_2F 0x818D0          /* SET_VERTEX_DATA2F_M(10) */
+void D3DDevice_Clear(int count, const void *rects, DWORD flags, DWORD color, float z, DWORD stencil);   /* 309810 (stdcall) */
+void D3DDevice_SetTransform(int state, const float *matrix);            /* 3060E0 (eax = state, edx = matrix) */
+int D3DResource_Release(void *resource);                                /* 307FD0 (stdcall): the new reference count */
+void TexMem_Untrack(void *texture, const char *file, int line);         /* 0B18B0 (eax = texture): texture memory accounting */
+void XGLAPI glTexCoord2f(float s, float t);
+void XGLAPI glVertex2f(float x, float y);
+/* the matrix stacks of glPushMatrix / glPopMatrix (a growable array of 4x4 matrices) */
+typedef struct { float (*data)[16]; int count; int capacity; } xgl_matrixStack_t;
+GLOBAL(xgl_matrixStack_t, xgl_modelviewStack);   /* 382070 */
+GLOBAL(xgl_matrixStack_t, xgl_projectionStack);  /* 38207C */
+GLOBAL(const float, xgl_identityMatrix[16]);     /* 553120 */
+GLOBAL(const char *, xgl_vendorString);          /* 3A3FE4: glGetString(GL_VENDOR) */
+GLOBAL(int, xgl_rotatePiInit);                   /* 5D14A0: bit 0: xgl_rotatePi computed */
+GLOBAL(double, xgl_rotatePi);                    /* 5D1498 */
+GLOBAL(const void *, xgl_vertexPointer);         /* 452854 */
+GLOBAL(int, xgl_vertexStride);                   /* 452860 */
+GLOBAL(const void *, xgl_texCoordPointer);       /* 45285C */
+GLOBAL(int, xgl_texCoordStride);                 /* 452864 */
+GLOBAL(const void *, xgl_colorPointer);          /* 452858 */
+GLOBAL(DWORD, xgl_fogColor);                     /* 551EAC: glFogfv's colour as a D3DCOLOR */
+void Con_Printf(const char *fmt, ...);
+void *malloc(unsigned n); void free(void *p); void *memcpy(void *d, const void *s, unsigned n);
+void MatrixStack_Push(xgl_matrixStack_t *stack, const float *m);
+int XGL_StencilOp(int op);
+void XGL_GetTexCoordScale(int *width, int *height);
+#ifdef XREAL_X87
+static inline xreal XGL_fsin(xreal x) { xreal r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
+static inline xreal XGL_fcos(xreal x) { xreal r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
+static inline xreal XGL_atan(xreal y) { xreal r; __asm__("fld1\n\tfpatan" : "=t"(r) : "0"(y)); return r; }
+#else
+double sin(double); double cos(double); double atan(double);
+#define XGL_fsin sin
+#define XGL_fcos cos
+#define XGL_atan atan
+#endif
+
 #endif

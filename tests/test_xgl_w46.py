@@ -91,3 +91,136 @@ def _tp(r, u):
     v = r.choice([0x2600, 0x2601, 0x2700, 0x2701, 0x2702, 0x2703, 0x2900, 0x812F, 0x2704, 0x2602]) + r.choice([0, 0, 0.5])
     return [0xDE1, pn, f2i(v)]
 CASES.append(dict(orig=0x071950, new='glTexParameterf', args=_tp, out=XSTATE, n=600))
+# ---- batch 2: the simple state entry points
+from w3lib import cstr, post
+from unicorn.x86_const import UC_X86_REG_EAX
+import math
+FUNCS = [0x1FF, 0x200, 0x203, 0x207, 0x208, 0x206]
+def _af(r, u):
+    gstubs(r, u); return [r.choice(FUNCS), f2i(r.choice([0.0, 0.5, 1.0, r.uniform(0, 1), 0.666]))]
+CASES.append(dict(orig=0x06F870, new='glAlphaFunc', args=_af, out=XSTATE + [logout(4)], n=200))
+def _bt(r, u):
+    wr(u, 0x45281C, 'i', r.choice([0, 1])); wr(u, 0x4527E4, 'i', 1); return [0xDE1, r.randrange(3000)]
+CASES.append(dict(orig=0x070050, new='glBindTexture', args=_bt, out=[(0x45280C, 8, 'bytes'), (0x4527E4, 4, 'bytes')], n=20))
+BF = [0, 1, 2, 0x300, 0x301, 0x302, 0x303, 0x304, 0x305, 0x306, 0x307, 0x308, 0x309, 0x2FF]
+def _bf(r, u):
+    gstubs(r, u); wr(u, 0x551998, 'i', r.choice([0, 0, 0, 1])); return [r.choice(BF), r.choice(BF)]
+CASES.append(dict(orig=0x070070, new='glBlendFunc', args=_bf, out=XSTATE + [logout(4)], n=400))
+def _clr(r, u):
+    s = Stubs(u); s.add(0x309810, ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24); wr(u, 0x452840, 'I', r.getrandbits(32))
+    return [r.getrandbits(16) & 0x4500 | r.getrandbits(32) & r.choice([0, 0xFFFFFFFF])]
+CASES.append(dict(orig=0x070190, new='glClear', args=_clr, out=[logout(2)], n=100))
+CASES.append(dict(orig=0x070660, new='glColorPointer', args=lambda r, u: [3, 0x1406, 12, r.getrandbits(32)], out=[(0x452858, 4, 'bytes')], n=5))
+def _cf(r, u):
+    gstubs(r, u); wr(u, 0x4527E0, 'i', r.choice([0, 1, 2])); return [r.choice([0x404, 0x405, 0x408])]
+CASES.append(dict(orig=0x070670, new='glCullFace', args=_cf, out=XSTATE + [(0x4527D0, 4, 'bytes'), logout(4)], n=100))
+def _df(r, u):
+    gstubs(r, u); return [r.choice(FUNCS)]
+CASES.append(dict(orig=0x0706C0, new='glDepthFunc', args=_df, out=XSTATE + [logout(4)], n=100))
+def _dm(r, u):
+    gstubs(r, u); wr(u, 0x551998, 'i', r.choice([0, 0, 1])); return [r.choice([0, 1, 0x100, 0x1FF, 0xFF00])]
+CASES.append(dict(orig=0x0707B0, new='glDepthMask', args=_dm, out=XSTATE + [logout(4)], n=100))
+def _ff(r, u):
+    gstubs(r, u); return [r.choice([0xB61, 0xB62, 0xB63, 0xB64, 0xB65]), f2i(r.uniform(0, 4000))]
+CASES.append(dict(orig=0x070EE0, new='glFogf', args=_ff, out=XSTATE + [logout(4)], n=200))
+def _ffv(r, u):
+    gstubs(r, u); u.mem_write(SCRATCH + 0x100, struct.pack('<4f', *[r.choice([0.0, 1.0, r.uniform(0, 1), 1.5]) for _ in range(4)]))
+    return [0xB66, SCRATCH + 0x100]
+CASES.append(dict(orig=0x070FD0, new='glFogfv', args=_ffv, out=XSTATE + [(0x551EAC, 4, 'bytes'), logout(4)], n=200))
+def _fi(r, u):
+    gstubs(r, u); return [r.choice([0xB65, 0xB65, 0xB64]), r.choice([0x800, 0x801, 0x2601, 0x2600, 0])]
+CASES.append(dict(orig=0x071050, new='glFogi', args=_fi, out=XSTATE + [logout(4)], n=100))
+def _gs(r, u):
+    def p(u):
+        a = u.reg_read(UC_X86_REG_EAX); u.mem_write(SCRATCH + 0x200, cstr(u, a)[:60].ljust(64, b'\0'))
+    post(p); return [r.choice([0x1F00, 0x1F01, 0x1F02, 0x1F03, 0x1F04, 0])]
+CASES.append(dict(orig=0x071230, new='glGetString', args=_gs, out=[(SCRATCH + 0x200, 64, 'bytes')], n=30))
+def mstubs2(r, u):
+    s = Stubs(u); s.add(0x3060E0, ['eax', 'edx*64']); s.add(0x3061F0, ['ebx', 'eax*64']); s.add(0x306240, ['s0*24'], retn=4)
+    wr(u, 0x316FE8, 'I', DEV); u.mem_write(DEV + 0xC60, struct.pack('<160f', *[r.uniform(-5, 5) for _ in range(160)]))
+    wr(u, DEV + 0xEE0, 'IIIIff', 1, 2, 640, 480, 0.0, r.uniform(0, 1)); wr(u, 0x4527D4, 'i', r.choice([1, 6]))
+    wr(u, 0x4527DC, 'f', r.uniform(0, 1))
+    return s
+def _li(r, u):
+    mstubs2(r, u); return []
+CASES.append(dict(orig=0x071280, new='glLoadIdentity', args=_li, out=[logout(2)], n=10))
+def _lm(r, u):
+    mstubs2(r, u); u.mem_write(SCRATCH + 0x100, struct.pack('<16f', *[r.uniform(-5, 5) for _ in range(16)])); return [SCRATCH + 0x100]
+CASES.append(dict(orig=0x071290, new='glLoadMatrixf', args=_lm, out=[logout(2)], n=10))
+CASES.append(dict(orig=0x0712B0, new='glMatrixMode', args=lambda r, u: [r.choice([0x1700, 0x1701, 0x1702])], out=[(0x4527D4, 4, 'bytes')], n=20))
+def _po(r, u):
+    mstubs2(r, u); return [f2i(r.uniform(-5, 5)), f2i(r.choice([0.0, -1.0, r.uniform(-3, 3)]))]
+CASES.append(dict(orig=0x071400, new='glPolygonOffset', args=_po, out=[logout(2)], n=100))
+STK = SCRATCH + 0x3000
+def stack(r, u, cap, cnt, data=SCRATCH + 0x4000):
+    for a in (0x382070, 0x38207C):
+        wr(u, a, 'Iii', data, cnt, cap); data += 0x800
+    u.mem_write(SCRATCH + 0x4000, struct.pack('<512f', *[r.uniform(-5, 5) for _ in range(512)]))
+def _msp(r, u):
+    from w4util import patch_heap
+    patch_heap(u); cap = r.choice([1, 2, 4]); cnt = r.randrange(cap + 1)
+    wr(u, STK, 'Iii', SCRATCH + 0x4000, cnt, cap); u.mem_write(SCRATCH + 0x4000, struct.pack('<64f', *[r.uniform(-5, 5) for _ in range(64)]))
+    u.mem_write(SCRATCH + 0x100, struct.pack('<16f', *[r.uniform(-5, 5) for _ in range(16)]))
+    return [STK, SCRATCH + 0x100]
+CASES.append(dict(orig=0x071460, new='MatrixStack_Push', args=_msp, orig_regs={'ebx': 0},
+                  out=[(STK, 12, 'bytes'), (0x0C00C000, 0x800, 'bytes'), (0x0C00B000, 8, 'bytes'), (SCRATCH + 0x4000, 0x100, 'bytes')], n=200))
+def _pop(r, u):
+    mstubs2(r, u); stack(r, u, 8, r.choice([1, 2, 5])); return []
+CASES.append(dict(orig=0x071550, new='glPopMatrix', args=_pop, out=[logout(2), (0x382070, 0x18, 'bytes')], n=50))
+def _pop0(r, u):
+    s = Stubs(u); s.add(0x3060E0, ['eax']); s.add(0x040790, ['s0$']); stack(r, u, 8, 0); wr(u, 0x4527D4, 'i', r.choice([1, 6])); return []
+CASES.append(dict(orig=0x071550, new='glPopMatrix', args=_pop0, out=[logout(2), (0x382070, 0x18, 'bytes')], n=10))
+def _push(r, u):
+    mstubs2(r, u); stack(r, u, 8, r.choice([0, 1, 5])); return []
+CASES.append(dict(orig=0x0715C0, new='glPushMatrix', args=_push, out=[logout(2), (0x382070, 0x18, 'bytes'), (SCRATCH + 0x4000, 0x1000, 'bytes')], n=50))
+def _rot(r, u):
+    mstubs2(r, u); wr(u, 0x5D14A0, 'I', r.choice([0, 2, 1])); wr(u, 0x5D1498, 'd', math.pi if r.random() < 0.5 else 0.0)
+    ax = [r.choice([0.0, 1.0, 1.0, -1.0, 0.5]) for _ in range(3)]
+    return [f2i(r.choice([0.0, 90.0, -90.0, 180.0, r.uniform(-720, 720)]))] + [f2i(x) for x in ax]
+CASES.append(dict(orig=0x071610, new='glRotatef', args=_rot, out=[logout(2), (0x5D1498, 12, 'bytes')], n=400))
+def _te(r, u):
+    wr(u, 0x45281C, 'i', r.choice([0, 1])); wr(u, 0x4527E4, 'i', 1)
+    return [0x2300, r.choice([0x2200, 0x2201]), f2i(r.choice([0x2100, 0x1E01, 0x2101, 0xBE2]) + r.choice([0, 0.5]))]
+CASES.append(dict(orig=0x071920, new='glTexEnvf', args=_te, out=[(0x452820, 8, 'bytes'), (0x4527E4, 4, 'bytes')], n=50))
+CASES.append(dict(orig=0x071E80, new='glVertexPointer', args=lambda r, u: [2, 0x1406, r.randrange(64), r.getrandbits(32)], out=[(0x452854, 0x14, 'bytes')], n=5))
+CASES.append(dict(orig=0x071EA0, new='glTexCoordPointer', args=lambda r, u: [2, 0x1406, r.randrange(64), r.getrandbits(32)], out=[(0x452854, 0x14, 'bytes')], n=5))
+def _da(r, u):
+    s = gstubs(r, u); pb(r, u, s); s.add(0x310470, []); s.add(0x307AD0, ['s0'], retn=4); s.add(0x309D10, ['s0'], retn=4)
+    wr(u, 0x378877, 'B', r.choice([0, 1])); wr(u, DEV + 8, 'I', r.getrandbits(32)); wr(u, 0x49EDFC, 'i', r.choice([0, 0x144]))
+    wr(u, 0x45281C, 'i', r.choice([0, 0, 1]))
+    u.mem_write(SCRATCH + 0x8000, struct.pack('<256f', *[r.uniform(-500, 500) for _ in range(256)]))
+    wr(u, 0x452854, 'Ii', SCRATCH + 0x8000, 0); wr(u, 0x45285C, 'I', SCRATCH + 0x8100)
+    wr(u, 0x452860, 'ii', r.choice([8, 12, 16, 9]), r.choice([8, 12, 16, 10]))
+    return [7, r.choice([0, 0, 1, 2]), r.choice([0, 4, 8, 12, 7, -4])]
+CASES.append(dict(orig=0x071EC0, new='glDrawArrays', args=_da,
+                  out=XSTATE + [(DEV, 0x10, 'bytes'), (PB, 0x200, 'bytes'), (PB2, 0x40, 'bytes'), (0x4527D8, 4, 'bytes'), (0x49EDFC, 4, 'bytes'), logout(0x20)], n=300))
+def _dt(r, u):
+    s = gstubs(r, u); s.add(0x0B18B0, ['eax', 's0$', 's1']); s.add(0x307E80, ['edi'])
+    for i in range(8):
+        a = SCRATCH + 0x5000 + 0x40 * i
+        wr(u, a, 'IIIIII', r.choice([1, 2, 0x80001, 0x50001, 0x50002]), 0, 0, 0, 0, r.choice([0, SCRATCH + 0x5400]))
+    wr(u, SCRATCH + 0x5400, 'I', r.choice([1, 2]))
+    u.mem_write(SCRATCH + 0x100, struct.pack('<4i', *[r.randrange(8) for _ in range(4)]))
+    return [r.randrange(5), SCRATCH + 0x100]
+CASES.append(dict(orig=0x0723C0, new='glDeleteTextures', args=_dt, out=XSTATE + [(SCRATCH + 0x5000, 0x404, 'bytes'), logout(0x10)], n=300))
+def _gts(r, u):
+    rnd_tex(r, u); wr(u, 0x45281C, 'i', r.choice([0, 1]))
+    for i in range(8):
+        wr(u, TEX + 0x2C * i + 4, 'ii', r.randrange(1, 512), r.randrange(1, 512))
+        wr(u, TEX + 0x2C * i + 0x28, 'I', SCRATCH + 0x5000 + 0x40 * i); wr(u, SCRATCH + 0x5010 + 0x40 * i, 'I', r.choice([0, 0x1234]))
+    return [SCRATCH + 0x100, SCRATCH + 0x104]
+CASES.append(dict(orig=0x072F30, new='XGL_GetTexCoordScale', args=_gts, orig_regs={'edx': 0, 'ecx': 1}, out=[(SCRATCH + 0x100, 8, 'bytes')], n=50))
+def _mtc(r, u):
+    s = d3d_stubs(u); pb(r, u, s); rnd_tex(r, u); wr(u, 0x45281C, 'i', r.choice([0, 1]))
+    for i in range(8): wr(u, TEX + 0x2C * i + 4, 'ii', r.randrange(1, 512), r.randrange(1, 512))
+    return [r.choice([0x835E, 0x835F]), f2i(r.uniform(-2, 2)), f2i(r.uniform(-2, 2))]
+CASES.append(dict(orig=0x072F80, new='glMTexCoord2fSGIS', args=_mtc, out=[(DEV, 8, 'bytes'), (PB, 0x20, 'bytes'), (PB2, 0x20, 'bytes')], n=100))
+CASES.append(dict(orig=0x073030, new='glSelectTextureSGIS', args=lambda r, u: [r.choice([0x835E, 0x835F, 0])], out=[(0x45281C, 4, 'bytes')], n=10))
+def _sf(r, u):
+    gstubs(r, u); return [r.choice(FUNCS), r.randrange(256), r.choice([0xFF, 0xFFFFFFFF, 1])]
+CASES.append(dict(orig=0x073050, new='glStencilFunc', args=_sf, out=XSTATE + [logout(4)], n=100))
+OPS = [0, 0x1E00, 0x1E01, 0x1E02, 0x1E03, 0x150A]
+def _so(r, u):
+    gstubs(r, u); return [r.choice(OPS) for _ in range(3)]
+CASES.append(dict(orig=0x0731D0, new='glStencilOp', args=_so, out=XSTATE + [logout(4)], n=200))
+CASES.append(dict(orig=0x073180, new='XGL_StencilOp', args=lambda r, u: [r.choice(OPS)], orig_regs={'eax': 0}, ret='eax', n=30))
