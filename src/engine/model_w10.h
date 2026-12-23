@@ -247,7 +247,12 @@ void *Hunk_Alloc(int size);                                 /* 0C8EE0 (eax = siz
 void *Hunk_TempAlloc(int size);                             /* 0C8FA0 */
 void *Cache_Check(cache_user_t *c);                         /* 0C9080 */
 void Q_memcpy(void *dest, const void *src, int count);      /* 03DAA0 (eax, ecx, edx) */
-char *COM_Parse(char *data);                                /* 03EF80 (eax = data) */
+char *eng_COM_Parse(char *data);                            /* 03EF80 (eax = data) */
+#ifdef DECOMP_TEST
+char *COM_Parse(char *data);
+#else   /* the game DLL has its own */
+#define COM_Parse eng_COM_Parse
+#endif
 char *CopyString(const char *s);                            /* 0C91D0 (eax = s) */
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in, ebx = out) */
 void CRC32_ProcessBuffer(unsigned *crc, const void *p, int len);   /* 040F20 */
