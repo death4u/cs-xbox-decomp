@@ -951,3 +951,34 @@
 308480 D3DDevice_DrawIndexedVertices v r s:i:primitiveType s:i:vertexCount s:p:indexData
 30A000 D3D_BlockOnTime v r s:i:time s:i:flags
 30A170 D3D_MakeRequestedSpace p r eax:i:requested s:i:minimum
+
+# --- round 2: the network session of the Xbox (0x0E8000-0x0F29C0)
+0F1CD0 HostVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F27B0 HostVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F27D0 HostVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F2880 HostVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F28F0 HostVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1B50 HostVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F18D0 HostVector_PushBack v c ecx:p:self eax:p:value
+0F1890 HostVector_IsEmpty b c ecx:p:self
+0F1FA0 NetPlayerVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F27F0 NetPlayerVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F2810 NetPlayerVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F28A0 NetPlayerVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F2920 NetPlayerVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1BC0 NetPlayerVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F1980 NetPlayerVector_PushBack v c ecx:p:self eax:p:value
+0F1960 NetPlayerVector_Count i c ecx:p:self
+0F2240 ConnectionVector_InsertN v r s:p:self s:p:pos s:i:count edx:p:value
+0F2830 ConnectionVector_Fill v c eax:p:first edx:p:last ebx:p:value
+0F2850 ConnectionVector_CopyBackward p c ebx:p:first edx:p:last eax:p:destEnd
+0F28C0 ConnectionVector_UninitializedFillN v c eax:p:dest ecx:i:count ebx:p:value
+0F2950 ConnectionVector_UninitializedCopy p c edx:p:first ebx:p:last eax:p:dest
+0F1C60 ConnectionVector_Insert p r edi:p:self s:p:result s:p:where s:p:value
+0F1A00 ConnectionVector_PushBack v c ecx:p:self eax:p:value
+0F1C30 ConnectionVector_Count i c ecx:p:self
+0F1A90 ConnectionVector_Erase p r eax:p:self s:p:result s:p:where
+0F2780 ConnectionRange_FindAddress p c eax:p:result s:p:first s:p:last s:i:address
+0F2540 ReservationVector_InsertN v r edx:p:self s:p:pos ecx:i:count s:p:value
+0F2980 ReservationVector_UninitializedCopy p c ecx:p:first edx:p:last eax:p:dest
+0F1AF0 ReservationVector_Erase p r edi:p:self s:p:result s:p:where
