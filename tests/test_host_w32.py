@@ -215,7 +215,7 @@ def _mapf(r, u):
     st.add(fake(16 + 0x98 // 4), ['ecx', 's0$'], retn=4); wr(u, 0x438C28, 'I', fs)
     st.add(0x22D58D, [], fn=lambda uc, rg, esp: r.randrange(32768)).add(0x110280, ['ebx$'])
     k = st.n; st.add(0x05F750, ['ecx$'], rid=k).add(sym('Host_WriteReleaseMap'), ['s0$'], rid=k)
-    st.add(0x05E0A0, []).add(0x055E10, ['s0']).add(0x0790D0, ['s0$'], eax=r.choice([0, 1, 1])).add(0x0AC190, ['s0$']).add(0x03FF60, [])
+    st.own(0x05E0A0, [], 'Host_InitializeGameDLL'); st.add(0x055E10, ['s0']).add(0x0790D0, ['s0$'], eax=r.choice([0, 1, 1])).add(0x0AC190, ['s0$']).add(0x03FF60, [])
     cv = SCRATCH + 0x5000; wr(u, cv, 'II', 0, s.add('x'))
     st.add(0x041F20, ['s0$'], eax=r.choice([0, cv])).add(0x041F90, ['s0', 's1$'])
     k = st.n; st.add(0x05F520, ['eax$', 's0', 's1$', 's2'], rid=k).add(sym('Host_Map'), ['s1$', 's0', 's2$', 's3'], rid=k)
