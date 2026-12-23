@@ -1,0 +1,92 @@
+/* gl_rmain_w25.c - the renderer's frame, continued (GoldSrc gl_rmain.c: R_SetupGL, R_RenderScene, R_RenderView,
+ * entities, view model), agent w25. */
+#include "r_w25.h"
+
+/* 04E030: R_SetupGL: viewport, projection (perspective, 16:9 with r_anamorphic, an orthographic dev_overview),
+ * mirror flip, the world matrix and the combined world-to-screen matrix with its inverse */
+void R_SetupGL(void)
+{
+    int x, x2, y, y2, w, h, i, j;
+    float screenaspect, fov_y;
+    float *p = r_projection_matrix, *m = r_world_matrix;
+
+    qglMatrixMode(GL_PROJECTION);
+    qglLoadIdentity();
+    x = r_refdef_vrect.x;
+    x2 = r_refdef_vrect.x + r_refdef_vrect.width;
+    y2 = glheight - r_refdef_vrect.height - r_refdef_vrect.y;
+    y = glheight - r_refdef_vrect.y;
+    /* fudge around because of frac screen scale */
+    if (x > 0) x--;
+    if (x2 < glwidth) x2++;
+    if (y2 < 0) y2--;
+    if (y < glheight) y++;
+    w = x2 - x;
+    h = y - y2;
+    if (envmap) {
+        x = y2 = 0;
+        w = h = Q_ftol(gl_envmapsize.value);
+        glheight = h;
+        glwidth = h;
+    }
+    qglViewport(glx + x, gly + y2, w, h);
+
+    screenaspect = (float)r_refdef_vrect.width / (float)r_refdef_vrect.height;
+    if (r_anamorphic.value == 1.0)
+        screenaspect = 16.0f / 9.0f;
+    fov_y = CalcFov(scr_fov_value, (float)r_refdef_vrect.width, (float)r_refdef_vrect.height);
+    if (r_refdef_onlyClientDraws) {
+        xreal t = R_tan(fov_y * (double)(M_PI / 360.0));
+        double bottom = -t;
+        qglFrustum(bottom * screenaspect, t * screenaspect, bottom, t, 1.0, 16000.0);
+    } else if (dev_overview.value != 0 && (r_allow_drawentities_cheat || cls_spectator)) {
+        int wo = Q_ftol(4096.0f / gDevOverview.zoom);
+        int ho = Q_ftol(4096.0f / (gDevOverview.zoom * screenaspect));
+        qglOrtho(-wo, wo, -ho, ho, 16000.0f - gDevOverview.z_min, 16000.0f - gDevOverview.z_max);
+    } else {
+        MYgluPerspective(fov_y, screenaspect, 1.0, r_farclip);
+    }
+
+    if (mirror) {
+        if (mirror_plane->normal[2] != 0)
+            qglScalef(1, -1, 1);
+        else
+            qglScalef(-1, 1, 1);
+        qglCullFace(GL_BACK);
+    } else
+        qglCullFace(GL_FRONT);
+    qglGetFloatv(GL_PROJECTION_MATRIX, r_projection_matrix);
+
+    qglMatrixMode(GL_MODELVIEW);
+    qglLoadIdentity();
+    qglRotatef(-90, 1, 0, 0);   /* put Z going up */
+    qglRotatef(90, 0, 0, 1);    /* put Z going up */
+    qglRotatef(-r_refdef_viewangles[2], 1, 0, 0);
+    qglRotatef(-r_refdef_viewangles[0], 0, 1, 0);
+    qglRotatef(-r_refdef_viewangles[1], 0, 0, 1);
+    qglTranslatef(-r_refdef_vieworg[0], -r_refdef_vieworg[1], -r_refdef_vieworg[2]);
+    qglGetFloatv(GL_MODELVIEW_MATRIX, r_world_matrix);
+
+    if (gl_cull.value != 0)
+        qglEnable(GL_CULL_FACE);
+    else
+        qglDisable(GL_CULL_FACE);
+    qglDisable(GL_BLEND);
+    qglDisable(GL_ALPHA_TEST);
+    qglEnable(GL_DEPTH_TEST);
+
+    /* world-to-screen: projection x world (column-major); gl_flipmatrix multiplies the transposes */
+    if (gl_flipmatrix.value != 0) {
+        for (j = 0; j < 4; j++)
+            for (i = 0; i < 4; i++)
+                gWorldToScreen[4 * j + i] = (xreal)p[4 * i + 3] * m[12 + j] + (xreal)p[4 * i] * m[j]
+                                          + (xreal)p[4 * i + 2] * m[8 + j] + (xreal)p[4 * i + 1] * m[4 + j];
+    } else {
+        for (j = 0; j < 4; j++)
+            for (i = 0; i < 4; i++)
+                gWorldToScreen[4 * j + i] = (xreal)p[i] * m[4 * j] + (xreal)p[12 + i] * m[4 * j + 3]
+                                          + (xreal)p[8 + i] * m[4 * j + 2] + (xreal)p[4 + i] * m[4 * j + 1];
+    }
+    InvertMatrix(gWorldToScreen, gScreenToWorld);
+    D3D_UpdateViewProjInverse();
+}

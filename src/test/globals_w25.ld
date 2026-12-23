@@ -1,0 +1,19 @@
+/* w25: engine renderer, continued.  Every name PROVIDEd (a function name never bound plainly; originals as w25o_NAME) */
+PROVIDE(r_refdef_vrect = 0x6E7A20);
+PROVIDE(glx = 0x6CE528);
+PROVIDE(gly = 0x6CE27C);
+PROVIDE(envmap = 0x6E7ACC);
+PROVIDE(mirror = 0x6E7FA8);
+PROVIDE(mirror_plane = 0x6E7AB0);
+PROVIDE(r_projection_matrix = 0x6E87E0);
+PROVIDE(r_world_matrix = 0x6E7B60);
+PROVIDE(gWorldToScreen = 0x6E7B20);
+PROVIDE(gScreenToWorld = 0x6E87A0);
+PROVIDE(r_farclip = 0x6A9538);
+PROVIDE(gDevOverview = 0x7492A0);
+PROVIDE(gl_envmapsize = 0x37758C);
+PROVIDE(r_anamorphic = 0x3773E8);
+PROVIDE(dev_overview = 0x371FF4);
+PROVIDE(gl_cull = 0x377438);
+PROVIDE(gl_flipmatrix = 0x3775A0);
+w25o_D3D_UpdateViewProjInverse = 0x094020;
