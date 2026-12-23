@@ -61,7 +61,8 @@ GLOBAL(w38_wadlist_t, wads_w38[2]);                        /* 525610 (W_Shutdown
 typedef void (*w38_authclearfn_t)(void *state);
 GLOBAL(w38_authclearfn_t, g_pfnAuthStateClear);            /* 5EF138 (the hook Auth_ClearState calls) */
 GLOBAL(byte, g_authState[0x38]);                           /* 5E13A0 */
-GLOBAL(int, g_5E13E0[0x700]);                              /* 5E13E0: 128 more 0x38-byte auth states */
+#define g_5E13E0 auth_clients
+extern int auth_clients[];                              /* 5E13E0: 128 more 0x38-byte auth states */
 typedef void (*w38_voidfn_t)(void);
 GLOBAL(w38_voidfn_t, g_pfnShutdown5EF12C);                 /* 5EF12C (called on a dedicated server's shutdown) */
 GLOBAL(char *, wadpath);                                   /* 551980 */

@@ -123,8 +123,8 @@ void S_StartDynamicSound(int entnum, int entchannel, const char *name, const flo
 #define T_DECAL_W41 3
 void *Draw_CustomCacheGet(void *wad, void *raw, int rawsize, int index); /* 0438C0 (ecx = index) */
 void R_CustomDecalShoot(void *texture, int playernum, int entity, int modelIndex, float *position, int flags); /* 053FE0 (ebx = entity, ecx = position, eax = flags) */
-GLOBAL(cvar_t *, lookspring_);            /* 551ED8: in fact cl_righthand (named by c2's launcher) */
-#define cl_righthand_w41 lookspring_
+GLOBAL(cvar_t *, r_righthand);           /* 551ED8: cl_righthand (c2 binds it as r_righthand) */
+#define cl_righthand_w41 r_righthand
 void CL_ParseTEnt(void);
 /* R_StudioFxTransform */
 #define kRenderFxDistort_W41 15
