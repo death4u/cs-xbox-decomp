@@ -533,3 +533,92 @@ void Host_Motd_f(void)
     }
     FS20(Close, fh);
 }
+
+/* 05E2D0: Host_Motd_Write_f (motd_write <text>: "\\n" becomes a new line) */
+void Host_Motd_Write_f(void)
+{
+    char newText[2048];
+    const char *src;
+    char *dst;
+    int count;
+    unsigned int i;
+    w20_FileHandle_t fh = FS26(Open, motdfile.string, "wb+", 0);
+    if (!fh) {
+        Con_Printf("Unable to open %s\n", motdfile.string);
+        return;
+    }
+    src = cmd_args;   /* Q_strncpy(newText, Cmd_Args(), sizeof newText), inlined */
+    dst = newText;
+    count = sizeof newText;
+    while (*src && count--)
+        *dst++ = *src++;
+    if (count > 0)
+        *dst = 0;
+    for (i = 0; i < strlen(newText); i++) {
+        if (newText[i] == '\\' && newText[i + 1] == 'n') {
+            newText[i] = '\n';
+            strcpy(&newText[i + 1], &newText[i + 2]);
+        }
+    }
+    FS26(Write, newText, strlen(newText), fh);
+    FS26(Close, fh);
+    Con_Printf("Done.\n");
+}
+
+/* 05F4B0: Host_Ping_f */
+void Host_Ping_f(void)
+{
+    int i;
+    w26_client_t *client;
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    SV_ClientPrintf("Client ping times:\n");
+    for (i = 0, client = SVS_CL(0); i < svs_maxclients; i++, client++) {
+        if (!client->active)
+            continue;
+        SV_ClientPrintf("%4i %s\n", SV_CalcPing(client), client->name);
+    }
+}
+
+/* 0639A0: Host_Tell_f (tell <name> <text>: the message is built and the client found, but nothing is sent) */
+void Host_Tell_f(void)
+{
+    char text[64];
+    char *p, *tmp;
+    int j;
+    w26_client_t *save, *client;
+    int i;
+    if (cmd_source == 1) {
+        Cmd_ForwardToServerInternal(&cls_netchan_message);
+        return;
+    }
+    if (Cmd_Argc() < 3)
+        return;
+    p = cmd_args;
+    if (!p)
+        return;
+    Q_snprintf(text, sizeof text, "%s TELL: ", host_client->name);
+    if (*p == '"') {
+        p++;
+        p[Q_strlen(p) - 1] = 0;
+    }
+    j = sizeof text - 2 - strlen(text);
+    if ((int)strlen(p) > j)
+        p[j] = 0;
+    tmp = strstr(p, Cmd_Argv(1));
+    if (tmp)
+        Q_strcat(text, tmp + Q_strlen(Cmd_Argv(1)));
+    else
+        Q_strcat(text, p);
+    Q_strcat(text, "\n");
+    save = host_client;
+    for (i = 0, client = SVS_CL(0); i < svs_maxclients; i++, client++) {
+        if (!client->active || !client->spawned || client->fakeclient)
+            continue;
+        if (!Q_strncasecmp(Cmd_Argv(1), client->name, 99999))
+            break;
+    }
+    host_client = save;
+}

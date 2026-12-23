@@ -23,13 +23,15 @@ def _fmt(uc, fmt, argp):
             out.append(((spec + (cv.decode() if cv != b'u' else 'd')) % (v if cv != b'c' else v & 0xFF)).encode('latin-1') if cv != b'p' else b'%08X' % v)
     out.append(fmt[i:])
     return b''.join(out)
-def printf_stub(st, u, addr, fmtarg=0):
-    """the format string is stack argument fmtarg (cdecl, varargs follow)"""
+def printf_stub(st, u, addr, fmtarg=0, also=()):
+    """the format string is stack argument fmtarg (cdecl, varargs follow); also: more addresses (e.g. w26's own C
+    version, sym(name)) stubbed the same way under the same log record id"""
     u.mem_write(PBUF, b'\0' * 0x1000)
     def fn(uc, rg, esp):
         p = struct.unpack('<I', uc.mem_read(esp + 4 + 4 * fmtarg, 4))[0]
         s = _fmt(uc, cstr(uc, p), esp + 8 + 4 * fmtarg)
         cur = bytes(uc.mem_read(PBUF, 0x1000)); n = cur.index(b'\0') if b'\0' in cur else 0xFFF
         uc.mem_write(PBUF + n, (s + b'\0')[:0xFFF - n] + b'\0')
-    st.add(addr, ['s%d$' % fmtarg], fn=fn)
+    k = st.n
+    for a in (addr,) + tuple(also): st.add(a, ['s%d$' % fmtarg], fn=fn, rid=k)
     return st

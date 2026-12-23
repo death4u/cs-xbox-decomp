@@ -113,6 +113,7 @@ typedef struct w26_client_s {      /* client_t (0x5010 bytes; w18_client_t) */
     W26_PADTO(0x4D30, 0x5010);
 } w26_client_t;
 _Static_assert(sizeof(w26_client_t) == 0x5010 && __builtin_offsetof(w26_client_t, edict) == 0x4B9C, "w26 client");
+#define SVS_CL(i) ((w26_client_t *)svs_clients + (i))
 GLOBAL(w26_client_t *, host_client);                       /* 6CDFEC */
 GLOBAL(w26_edict_t *, sv_player);                          /* 5EF7A4 */
 typedef struct {                   /* globalvars_t (the start) */
@@ -185,6 +186,23 @@ GLOBAL(int, cl_fade_maxalpha);                             /* 785630 (w11's name
 GLOBAL(double, realtime);                                  /* 6CE040 */
 GLOBAL(w8_cvar_t, motdfile);                               /* 379808 */
 typedef int (*w26_intfn_t)(void);
+/* the engine's IFileSystem (thiscall), the slots w26's code calls */
+typedef struct w26_IFileSystem w26_IFileSystem;
+typedef struct {
+    void *pad0[11];
+    w20_FileHandle_t (W8_THISCALL *Open)(w26_IFileSystem *fs, const char *name, const char *mode, const char *pathID); /* +2C */
+    void (W8_THISCALL *Close)(w26_IFileSystem *fs, w20_FileHandle_t f);                          /* +30 */
+    void (W8_THISCALL *Seek)(w26_IFileSystem *fs, w20_FileHandle_t f, int pos, int type);        /* +34 */
+    unsigned int (W8_THISCALL *Tell)(w26_IFileSystem *fs, w20_FileHandle_t f);                   /* +38 */
+    unsigned int (W8_THISCALL *Size)(w26_IFileSystem *fs, w20_FileHandle_t f);                   /* +3C */
+    void *pad1[5];
+    int (W8_THISCALL *Read)(w26_IFileSystem *fs, void *out, int size, w20_FileHandle_t f);       /* +54 */
+    int (W8_THISCALL *Write)(w26_IFileSystem *fs, const void *in, int size, w20_FileHandle_t f); /* +58 */
+} w26_IFileSystemVtbl;
+struct w26_IFileSystem { const w26_IFileSystemVtbl *vtbl; };
+_Static_assert(__builtin_offsetof(w26_IFileSystemVtbl, Write) == 0x58, "w26 fs vtable");
+#define W26_FS ((w26_IFileSystem *)g_pFileSystem)
+#define FS26(m, ...) W26_FS->vtbl->m(W26_FS, __VA_ARGS__)
 GLOBAL(w26_intfn_t, g_pfn5EF15C);                      /* 5EF15C (WON authentication) */
 GLOBAL(int, r_allow_drawentities_cheat);                   /* 638198: cheats allowed (also lets r_drawentities change) */
 GLOBAL(int, noclip_anglehack);                             /* 551D9C */
@@ -287,5 +305,9 @@ void Host_NextDemo(void);                                  /* 0644E0 */
 void NET_Config(int multiplayer);                          /* 06D380 (edi = multiplayer) */
 char *strchr(const char *s, int c);
 int build_number(void);                                    /* 01BDE0 */
+int SV_CalcPing(w26_client_t *cl);                         /* 09C900 */
+char *strstr(const char *s, const char *sub);
+w8_size_t strlen(const char *s);
+char *strcpy(char *dst, const char *src);
 int FindPassableSpace(w26_edict_t *pEdict, const float *direction, float step);   /* 05F200 (esi = pEdict, edi = direction) */
 #endif

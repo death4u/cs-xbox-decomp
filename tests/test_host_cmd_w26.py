@@ -198,3 +198,41 @@ def _motd(r, u):
     wr(u, 0x379808 + 4, 'I', s.add('motd.txt'))
     return []
 CASES.append(dict(orig=0x05E1E0, new='Host_Motd_f', args=_motd, out=[PBUF_OUT, logout(12), (BIG, 0x400, 'bytes')], n=60))
+def fakefs_w(r, u, st, fh):
+    vt = FS + 0x10; wr(u, FS, 'I', vt)
+    for k in range(0x34): wr(u, vt + 4 * k, 'I', fake(16 + k))
+    st.add(fake(16 + 0x2C // 4), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=fh).add(fake(16 + 0x30 // 4), ['ecx', 's0'], retn=4)
+    st.add(fake(16 + 0x58 // 4), ['ecx', 's0$', 's1', 's2'], retn=12)
+    wr(u, 0x438C28, 'I', FS)
+def _motdw(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x040790)
+    fakefs_w(r, u, st, r.choice([0, 0x4444, 0x4444]))
+    wr(u, 0x379808 + 4, 'I', s.add('motd.txt'))
+    t = ''.join(r.choice(['ab', '\\n', '\\', 'n', ' ', '\\\\n']) for _ in range(r.choice([0, 3, 20, 600])))
+    wr(u, 0x5518E0, 'I', s.add(t))
+    return []
+CASES.append(dict(orig=0x05E2D0, new='Host_Motd_Write_f', args=_motdw, out=[PBUF_OUT, logout(12)], n=80))
+CLS = SCRATCH + 0x100000
+NAMES = ['Player', 'player', 'Bob', 'x' * 31, '']
+def clients(r, u, n):
+    u.mem_write(CLS, b'\0' * (0x5010 * n + 16))
+    for i in range(n):
+        c = CLS + 0x5010 * i
+        wr(u, c, 'iii', r.choice([0, 1, 1]), r.choice([0, 1, 1]), 1); wr(u, c + 0x2548, 'i', r.choice([0, 0, 1]))
+        u.mem_write(c + 0x4D10, r.choice(NAMES).encode() + b'\0')
+    wr(u, 0x636CE4, 'I', CLS); wr(u, 0x636CE8, 'i', n)
+def _ping(r, u):
+    s = Strs(u); st = W8Stubs(u); printf_stub(st, u, 0x05C3E0, also=[sym('SV_ClientPrintf')]); st.add(0x03CB30, ['ebx'])
+    st.add(0x09C900, ['s0'], fn=lambda uc, rg, esp: r.randrange(0, 999))
+    clients(r, u, r.choice([0, 1, 4])); wr(u, 0x748648, 'i', r.choice([0, 0, 1]))
+    return []
+CASES.append(dict(orig=0x05F4B0, new='Host_Ping_f', args=_ping, out=[PBUF_OUT, logout(8)], n=40))
+def _tell(r, u):
+    s = Strs(u); st = W8Stubs(u); st.add(0x03CB30, ['ebx'])
+    n = r.choice([1, 4]); clients(r, u, n); wr(u, 0x6CDFEC, 'I', CLS + 0x5010 * r.randrange(n)); wr(u, 0x748648, 'i', r.choice([0, 0, 0, 1]))
+    target = r.choice(NAMES + ['nobody'])
+    args = r.choice(['hello there', '"quoted text"', target + ' hi ' + target, 'z' * 80, '"' + 'q' * 70 + '"'])
+    argv(r, u, s, ['tell', target] + args.split()[:r.choice([0, 1, 5])])
+    a = OUT + 0x800; u.mem_write(a, args.encode() + b'\0'); wr(u, 0x5518E0, 'I', r.choice([a, a, 0]))
+    return []
+CASES.append(dict(orig=0x0639A0, new='Host_Tell_f', args=_tell, out=[(OUT + 0x800, 0x80, 'bytes'), (0x6CDFEC, 4, 'bytes'), logout(4)], n=200))

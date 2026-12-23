@@ -49,4 +49,6 @@
 #define Voice_RecordStop w26o_Voice_RecordStop
 #undef build_number
 #define build_number w26o_build_number
+#undef SV_CalcPing
+#define SV_CalcPing w26o_SV_CalcPing
 #endif

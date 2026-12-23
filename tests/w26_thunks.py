@@ -30,7 +30,7 @@ C = [
     ('Host_ShutdownServer', 0x05C9D0), ('CL_Disconnect', 0x028F20), ('SV_ClientPrintf', 0x05C3E0),
     ('Cache_Check', 0x0C9080), ('Sys_Error', 0x0AC090), ('Con_Printf', 0x040790), ('FindViewthing', 0x0641C0),
     ('SCR_BeginLoadingPlaque', 0x055CB0), ('CL_StopPlayback', 0x020C70), ('CL_AddVoiceToDatagram', 0x05D120), ('Voice_RecordStop', 0x102350),
-    ('Host_NextDemo', 0x0644E0), ('build_number', 0x01BDE0),
+    ('Host_NextDemo', 0x0644E0), ('build_number', 0x01BDE0), ('SV_CalcPing', 0x09C900),
 ]
 H = [
     ('Host_GetCertificate_f', 0x064B90),
