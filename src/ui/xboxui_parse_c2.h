@@ -48,7 +48,7 @@ UICell *UICell_CopyConstruct(UICell *self, const UICell *from);
 void UICell_AddChoice(UICell *self, const WString *label, const CString *value, byte isDefault, byte localize);
 UIRow *UIRow_Construct(UIRow *self);
 void UIRow_Destroy(UIRow *self);
-void UIRow_AddCell(UIRow *self, const UICell *cell);
+void UIRow_AppendCell(UIRow *self, const UICell *cell);
 UICell *UIRow_AddLabel(UIRow *self, const float *foreground, const WString *label, const float *background);
 UITable *UITable_Construct(UITable *self, const UIRect *frame, const CString *name);
 void UITable_AddColumnWidth(UITable *self, float width);

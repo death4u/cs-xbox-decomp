@@ -1057,7 +1057,7 @@
 0DC190 UICell_AddChoice v r edi:p:self s:p:label s:p:value s:b:isDefault s:b:localize
 0DC2B0 UIRow_Construct p c eax:p:self
 0DC2D0 UIRow_Destroy v c eax:p:self
-0DC2E0 UIRow_AddCell v r s:p:self s:p:cell
+0DC2E0 UIRow_AppendCell v r s:p:self s:p:cell
 0DC380 UICell_CopyConstruct p r s:p:self s:p:from
 0DC440 UIRow_AddLabel p r edx:p:self ecx:p:foreground s:p:label s:p:background
 0DC540 UIRow_AddText p r edx:p:self ecx:p:foreground s:p:text s:p:background
