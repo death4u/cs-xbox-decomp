@@ -907,10 +907,10 @@
 303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
 304130 D3DDevice_SetRenderState_LogicOp v r s:i:value
 303940 D3DDevice_SetRenderState_ShadowFunc v r s:i:value
-303D20 D3DDevice_SetRenderState_LineWidth v r s:f:value
+303D20 D3DDevice_SetRenderState_LineWidth v r s:i:value
 303E20 D3DDevice_SetRenderState_YuvEnable v r s:i:value
 307AD0 D3DDevice_SetVertexShader v r s:i:handle
-304F70 D3DDevice_SetPixelShader v c eax:p:shader
+304F70 D3DDevice_SetPixelShader v c eax:i:handle
 306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
 30A2C0 D3DDevice_KickOff v c edx:p:device
 308200 D3DDevice_DrawVerticesUP v r s:i:primitiveType s:i:vertexCount s:p:data s:i:stride

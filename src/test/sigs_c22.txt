@@ -937,7 +937,7 @@
 24073E D3DXMatrixMultiply p r s:o:out s:p:a s:p:b
 2403B1 D3DXMatrixInverse p r s:o:out s:o:determinant s:p:m
 303FA0 D3DDevice_SetRenderState_ZBias v r s:i:value
-304F70 D3DDevice_SetPixelShader v c eax:p:shader
+304F70 D3DDevice_SetPixelShader v c eax:i:handle
 306460 D3DDevice_SetTexture v r eax:i:stage s:p:texture
 306610 D3DDevice_SetIndices v r ebx:p:indexData s:i:baseVertexIndex
 3070C0 D3DDevice_SetStreamSource v r eax:i:streamNumber ebx:p:streamData s:i:stride

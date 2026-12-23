@@ -21,3 +21,6 @@ address	function	name	reason	evidence
 125A60	125A60	SpotVector_ThrowTooLong	a function	called from every vector type; decompiled in src/dlls/utl/vector_throw_c2.c, tested
 177D50	177D50	CCSBot_MoveTowardsPosition	a function	five callers; 177CF0 before it ends with ret at 177D4D; decompiled in src/dlls/bot/cs_bot_nav_c2.c, tested
 181360	181360	NavAreaVector_ResizeWith	a function	called at 1810FD; decompiled in src/dlls/bot/nav_file_c2.c, tested
+198CFF	-	Reserve of a mesh vector (0x198xxx)	catch block	compiler catch block (free, rethrow) after the function; named in the header comment in src/cl_dll/mesh_containers_c2.c
+198E3E	-	Reserve of a mesh vector (0x198xxx)	catch block	as 198CFF
+199550	-	Reserve of a mesh vector (0x199xxx)	catch block	as 198CFF
