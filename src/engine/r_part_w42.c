@@ -1,5 +1,6 @@
 /* r_part_w42.c - particles (GoldSrc r_part.c), agent w42 */
 #define W42_DEFINES_R_RunParticleEffect
+#define W42_DEFINES_R_SparkStreaks
 #include "r_w42.h"
 
 /* 082E60: R_InitBeams: the MAX_BEAMS beams, one zeroed hunk block */
@@ -164,7 +165,7 @@ void R_RunParticleEffect(const float *org, const float *dir, int color, int coun
                 }
             }
         } else {
-            W42_RANDADD(p->die, cl_time, 0.0f, 0.4f);
+            W42_RANDPLUS(p->die, 0.0f, 0.4f, cl_time);
             p->packedColor = 0;
             p->color = (color & ~7) + RandomLong(0, 7);
             p->type = pt_slowgrav;
@@ -242,7 +243,7 @@ void R_BlobExplosion(const float *org)
         free_particles = p->next;
         p->next = active_particles;
         active_particles = p;
-        W42_RANDADD(p->die, cl_time, 1.0f, 1.4f);
+        W42_RANDPLUS(p->die, 1.0f, 1.4f, cl_time);
         if (i & 1) {
             p->type = pt_blob;
             p->color = RandomLong(66, 71);
@@ -306,4 +307,94 @@ void R_UserTracerParticle(const float *org, const float *vel, float life, int co
     VectorCopy(vel, p->vel);
     p->deathfunc = deathfunc;
     p->context = deathcontext;
+}
+
+/* 083FE0: R_SparkStreaks: count yellow (colour 5) streak tracers with speeds velocityMin..velocityMax */
+void R_SparkStreaks(const float *pos, int count, int velocityMin, int velocityMax)
+{
+    int i, j;
+    particle_t *p;
+    xreal t;
+    float vmin, vmax;
+
+    for (i = 0; i < count; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = r_active_tracers;
+        r_active_tracers = p;
+        W42_RAND(t, 0.1f, 0.5f);
+        p->color = 5;
+        p->packedColor = 255;
+        p->type = pt_grav;
+        p->die = t + cl_time;
+        p->ramp = 0.5f;
+        vmax = velocityMax;
+        vmin = velocityMin;
+        for (j = 0; j < 3; j++) {
+            p->org[j] = pos[j];
+            W42_RAND(p->vel[j], vmin, vmax);
+        }
+    }
+}
+
+/* 084420: R_FlickerParticles: 15 rising blob particles (colour 254) */
+void R_FlickerParticles(const float *org)
+{
+    int i, j;
+    particle_t *p;
+
+    for (i = 0; i < 15; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        for (j = 0; j < 3; j++) {
+            p->org[j] = org[j];
+            W42_RAND(p->vel[j], -32.0f, 32.0f);
+        }
+        W42_RAND(p->vel[2], 80.0f, 143.0f);
+        p->ramp = 0;
+        p->packedColor = 0;
+        p->die = cl_time + 2.0;
+        p->color = 254;
+        p->type = pt_blob2;
+    }
+}
+
+/* 084570: R_StreakSplash: count tracers along dir * speed, each with a random extra speed */
+void R_StreakSplash(const float *pos, const float *dir, int color, int count, float speed, int velocityMin, int velocityMax)
+{
+    int i, j;
+    particle_t *p;
+    vec3_t initialVelocity;
+    xreal t;
+    float vmin, vmax;
+
+    initialVelocity[0] = speed * dir[0];
+    initialVelocity[1] = speed * dir[1];
+    initialVelocity[2] = speed * dir[2];
+    for (i = 0; i < count; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = r_active_tracers;
+        r_active_tracers = p;
+        W42_RAND(t, 0.1f, 0.5f);
+        p->color = color;
+        p->packedColor = 255;
+        p->type = pt_grav;
+        p->die = t + cl_time;
+        p->ramp = 1.0f;
+        vmax = velocityMax;
+        vmin = velocityMin;
+        for (j = 0; j < 3; j++) {
+            p->org[j] = pos[j];
+            W42_RANDADD(p->vel[j], initialVelocity[j], vmin, vmax);
+        }
+    }
 }

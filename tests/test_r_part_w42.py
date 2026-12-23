@@ -105,3 +105,22 @@ def _init(r, u):
     return []
 from w34util import HEAP
 CASES += [dict(orig=0x082EB0, new='R_InitParticles', args=_init, out=[(0x6A81A0, 8, 'bytes'), (0x49F680, 4, 'bytes'), (0x552324, 8, 'bytes'), (HEAP, 0x40, 'bytes')], n=10)]
+
+def _spark(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40]))
+    vec(u, ORG, rv(r))
+    return [ORG, r.choice([0, 1, 2, 7, 30]), r.randrange(-300, 0), r.randrange(0, 300)]
+CASES += [dict(orig=0x083FE0, new='R_SparkStreaks', args=_spark, out=OUT, n=100)]
+def _bullet(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40, 60]))
+    vec(u, ORG, rv(r)); o = rv(r) if r.random() < 0.5 else [x + r.uniform(-600, 600) for x in struct.unpack('<3f', u.mem_read(ORG, 12))]
+    vec(u, 0x6E7FD0, o)
+    s.add(0x083FE0, ['s0*12', 's1', 's2', 's3'])
+    return [ORG]
+CASES += [dict(orig=0x084150, new='R_BulletImpactParticles', args=_bullet, out=OUT + [logout(2)], n=200)]
+CASES += [dict(orig=0x084420, new='R_FlickerParticles', args=_effect(20), out=OUT, n=60)]
+def _streak(r, u):
+    s, n = base(r, u, r.choice([0, 1, 5, 40]))
+    vec(u, ORG, rv(r)); vec(u, DIR, [r.uniform(-1, 1) for _ in range(3)])
+    return [ORG, DIR, r.randrange(256), r.choice([0, 1, 2, 7, 30]), f2i(r.uniform(-100, 500)), r.randrange(-300, 0), r.randrange(0, 300)]
+CASES += [dict(orig=0x084570, new='R_StreakSplash', args=_streak, out=OUT, n=100)]

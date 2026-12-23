@@ -81,6 +81,9 @@ static inline xreal w42_frac(float *lo, float *hi)
 /* lo + (hi - lo) * f in the original's order: ((hi - lo) * f + lo) */
 #define W42_RAND(var, lo_, hi_) do { float _lo = (lo_), _hi = (hi_); xreal _f = w42_frac(&_lo, &_hi); \
     (var) = ((xreal)_hi - _lo) * _f + _lo; } while (0)
+/* random + base in the original's order: (((hi - lo) * f + lo) + base) */
+#define W42_RANDPLUS(var, lo_, hi_, base) do { float _lo = (lo_), _hi = (hi_); xreal _f = w42_frac(&_lo, &_hi); \
+    (var) = ((xreal)_hi - _lo) * _f + _lo + (base); } while (0)
 /* base + random in the original's order: ((hi - lo) * f + base + lo) */
 #define W42_RANDADD(var, base, lo_, hi_) do { float _lo = (lo_), _hi = (hi_); xreal _f = w42_frac(&_lo, &_hi); \
     (var) = ((xreal)_hi - _lo) * _f + (base) + _lo; } while (0)
@@ -99,4 +102,8 @@ void R_BlobExplosion(const float *org);
 particle_t *R_TracerParticles(const float *org, const float *vel, float life);
 void R_UserTracerParticle(const float *org, const float *vel, float life, int colorIndex, float length, byte deathcontext,
                           void (*deathfunc)(particle_t *p));
+void R_SparkStreaks(const float *pos, int count, int velocityMin, int velocityMax);
+void R_BulletImpactParticles(const float *pos);
+void R_FlickerParticles(const float *org);
+void R_StreakSplash(const float *pos, const float *dir, int color, int count, float speed, int velocityMin, int velocityMax);
 #endif

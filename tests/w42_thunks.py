@@ -10,8 +10,8 @@ from w3_thunks import thunk
 T = [
 ]
 # cdecl originals (addresses in src/test/funcs_w42.ld as w42o_NAME)
-CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0}
-FORCE = ['R_RunParticleEffect']
+CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0}
+FORCE = ['R_RunParticleEffect', 'R_SparkStreaks']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w42.c', 'w') as f:

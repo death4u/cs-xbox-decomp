@@ -6,4 +6,8 @@
 #undef R_RunParticleEffect
 #define R_RunParticleEffect w42o_R_RunParticleEffect
 #endif
+#ifndef W42_DEFINES_R_SparkStreaks
+#undef R_SparkStreaks
+#define R_SparkStreaks w42o_R_SparkStreaks
+#endif
 #endif

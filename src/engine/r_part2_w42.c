@@ -42,3 +42,46 @@ void R_ParseParticleEffect(void)
     R_RunParticleEffect(org, dir, color, count);
 }
 
+
+/* 084150: R_BulletImpactParticles: sparks plus up to 40 grey debris particles, fewer with distance from the view */
+void R_BulletImpactParticles(const float *pos)
+{
+    int i, quantity, color;
+    particle_t *p;
+    xreal dx, dy, dz, dist, scale;
+    float vx, vy;
+
+    dx = pos[0] - r_origin[0];
+    dy = pos[1] - r_origin[1];
+    dz = pos[2] - r_origin[2];
+    dist = R_sqrt(dx * dx + dy * dy + dz * dz);
+    if (dist > 1000.0f)
+        dist = 1000.0f;
+    quantity = Q_ftol((1000.0f - dist) * 0.01f);
+    if (!quantity)
+        quantity = 1;
+    color = 3 - quantity * 30 / 100;
+    R_SparkStreaks(pos, 2, -200, 200);
+    for (i = 0; i < quantity * 4; i++) {
+        p = free_particles;
+        if (!p)
+            return;
+        free_particles = p->next;
+        p->next = active_particles;
+        active_particles = p;
+        VectorCopy(pos, p->org);
+        W42_RAND(vx, -1.0f, 1.0f);
+        W42_RAND(vy, -1.0f, 1.0f);
+        p->vel[0] = vx;
+        p->vel[1] = vy;
+        W42_RAND(p->vel[2], -1.0f, 1.0f);
+        W42_RAND(scale, 50.0f, 100.0f);
+        p->vel[0] = scale * p->vel[0];
+        p->vel[1] = scale * p->vel[1];
+        p->vel[2] = scale * p->vel[2];
+        p->color = 3 - color;
+        p->packedColor = 0;
+        p->type = pt_grav;
+        p->die = cl_time + 0.5;
+    }
+}
