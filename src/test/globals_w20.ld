@@ -17,3 +17,4 @@ com_cmdline = 0x748540;
 largv = 0x431810;
 argvdummy = 0x3720B0;
 safeargvs = 0x3720B4;
+decal_wad = 0x551930;

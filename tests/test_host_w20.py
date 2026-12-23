@@ -85,3 +85,28 @@ def _version(r, u):
     st.add(0x040790, ['s0$', 's1']).add(0x01BDE0, [], eax=1234)
     return []
 CASES.append(dict(orig=0x05D7B0, new='Host_Version', args=_version, out=[(0x7481C0, 32, 'bytes'), (0x747DC0, 0x40, 'bytes'), logout(16)], n=200))
+# ---- Decal_Init
+LUMPS = SCRATCH + 0x30000
+def _decal(r, u):
+    s = Strs(u); st = W8Stubs(u); heap(st, u, 0x100)
+    vt = FS + 0x10; wr(u, FS, 'I', vt)
+    for k in range(0x34): wr(u, vt + 4 * k, 'I', fake(k))
+    fh = r.choice([0, 0x4444, 0x4444, 0x4444])
+    st.add(fake(0x2C // 4), ['ecx', 's0$', 's1$', 's2'], retn=12, eax=fh).add(fake(0x30 // 4), ['ecx', 's0'], retn=4)
+    st.add(fake(0x3C // 4), ['ecx', 's0'], retn=4, eax=0x1234)
+    wr(u, 0x438C28, 'I', FS)
+    n = r.choice([0, 1, 3, 10, 256, 257])
+    u.mem_write(LUMPS, bytes(r.randrange(1, 256) for _ in range(0x20 * 260)))
+    for i in range(min(n, 260)):
+        nm = r.choice([b'{blood1', b'', b'x' * 20, b'{scorch', b'n%d' % i])
+        u.mem_write(LUMPS + 0x20 * i + 0x10, (nm + b'\0')[:16])
+    def init(uc, rg, esp):
+        w = struct.unpack('<I', uc.mem_read(esp + 12, 4))[0]
+        uc.mem_write(w + 0x10, struct.pack('<Ii', LUMPS, n))
+    st.add(0x042C50, ['s0', 'edx', 's1$', 'ecx', 's2'], fn=init)
+    st.add(0x043050, ['esi']).add(0x0AC090, ['s0$'])
+    old = OUT + 0x2000; u.mem_write(old, b'\x11' * 0x24)
+    wr(u, 0x551930, 'I', r.choice([0, old])); wr(u, 0x551F24, 'i', 77)
+    u.mem_write(0x635BE0, b'\x5A' * (0x11 * 258))
+    return []
+CASES.append(dict(orig=0x0433B0, new='Decal_Init', args=_decal, out=[(0x551930, 4, 'bytes'), (0x551F24, 4, 'bytes'), (0x635BE0, 0x11 * 258, 'bytes'), (BIG, 0x100, 'bytes'), logout(12)], n=100))

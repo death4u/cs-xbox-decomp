@@ -193,3 +193,39 @@ void Host_Version(void)
     Con_Printf("Protocol version %i\nExe version %s\n", 46, gpszVersionString);
     Con_Printf("Exe build: 14:46:17 Oct 21 2003 (%i)\n", build_number());
 }
+
+/* 0433B0: Decal_Init (decals.wad: the decal wad cache and the server's decal name list) */
+void Decal_Init(void)
+{
+    int i, len;
+    w20_FileHandle_t hfile;
+    w20_cachewad_t *wad;
+    Draw_FreeWad(decal_wad);
+    if (decal_wad) free(decal_wad);
+    decal_wad = 0;
+    hfile = FS20(Open, "decals.wad", "rb", 0);
+    if (hfile) {
+        len = FS20(Size, hfile);
+        wad = malloc(sizeof(w20_cachewad_t));
+        memset(wad, 0, sizeof(w20_cachewad_t));
+        decal_wad = wad;
+        Draw_CacheWadInitFromFile(hfile, len, "decals.wad", 256, wad);
+        decal_wad->pfnCacheCallback = Draw_MiptexTexture;
+        decal_wad->cacheExtra = 32;
+        FS20(Close, hfile);
+    } else
+        Sys_Error("Couldn't find '%s' in search path\n", "decals.wad");
+    wad = decal_wad;
+    sv_decalnamecount = wad ? wad->lumpCount : 0;
+    if (sv_decalnamecount > 256) {
+        Sys_Error("Too many decals: %d / %d\n", sv_decalnamecount, 256);
+        wad = decal_wad;
+    }
+    for (i = 0; i < sv_decalnamecount; i++) {
+        const char *name = !wad || i >= wad->lumpCount ? 0 : (const char *)wad->lumps + i * 0x20 + 0x10;
+        memset(&sv_decalnames[i], 0, sizeof(sv_decalnames[i]));
+        Q_strncpy(sv_decalnames[i].name, name, 15);
+        sv_decalnames[i].name[15] = 0;
+        wad = decal_wad;
+    }
+}

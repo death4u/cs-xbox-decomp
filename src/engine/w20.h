@@ -25,12 +25,14 @@ typedef struct {
     void (W8_THISCALL *Close)(w20_IFileSystem *fs, w20_FileHandle_t f);                          /* +30 */
     void (W8_THISCALL *Seek)(w20_IFileSystem *fs, w20_FileHandle_t f, int pos, int type);        /* +34 */
     unsigned int (W8_THISCALL *Tell)(w20_IFileSystem *fs, w20_FileHandle_t f);                   /* +38 */
-    void *pad1[6];
+    unsigned int (W8_THISCALL *Size)(w20_IFileSystem *fs, w20_FileHandle_t f);                   /* +3C */
+    void *pad1b[5];
     int (W8_THISCALL *Read)(w20_IFileSystem *fs, void *out, int size, w20_FileHandle_t f);       /* +54 */
     void *pad2[28];
     void (W8_THISCALL *GetInterfaceVersion)(w20_IFileSystem *fs, char *p, int maxlen);           /* +C8 */
 } w20_IFileSystemVtbl;
 struct w20_IFileSystem { const w20_IFileSystemVtbl *vtbl; };
+_Static_assert(__builtin_offsetof(w20_IFileSystemVtbl, Read) == 0x54 && __builtin_offsetof(w20_IFileSystemVtbl, GetInterfaceVersion) == 0xC8, "w20 fs vtable");
 #define W20_FS ((w20_IFileSystem *)g_pFileSystem)
 #define FS20(m, ...) W20_FS->vtbl->m(W20_FS, __VA_ARGS__)
 
@@ -163,4 +165,23 @@ int Q_strlen(const char *str);                             /* 03DB70 (ecx = str)
 void Q_strcat(char *dest, const char *src);                /* 03DB90 (ecx = dest, edx = src) */
 int Q_strcmp(const char *s1, const char *s2);              /* 03DBD0 (ecx, edx) */
 int Q_strncmp(const char *s1, const char *s2, int count);  /* 03DC00 (eax = s1, edx = s2, ecx = count) */
+/* decals (draw.c / host) */
+typedef struct w20_cachewad_s {   /* cachewad_t (model_w10.h) */
+    char *name;
+    void *cache;
+    int cacheCount, cacheMax;
+    byte *lumps;                  /* +10: lumpinfo_t, 0x20 bytes each, the name at +10 */
+    int lumpCount;                /* +14 */
+    int cacheExtra;               /* +18 */
+    void (*pfnCacheCallback)(struct w20_cachewad_s *wad, byte *data);   /* +1C */
+    int numpaths;
+} w20_cachewad_t;
+typedef struct { char name[16]; byte flag; } w20_decalname_t;     /* 0x11 bytes */
+GLOBAL(w20_cachewad_t *, decal_wad);                       /* 551930 */
+GLOBAL(int, sv_decalnamecount);                            /* 551F24 */
+GLOBAL(w20_decalname_t, sv_decalnames[256]);               /* 635BE0 */
+void Draw_FreeWad(w20_cachewad_t *wad);                    /* 043050 (esi = wad) */
+void Draw_CacheWadInitFromFile(void *fp, int len, const char *name, int cacheMax, w20_cachewad_t *wad); /* 042C50 (edx = len, ecx = cacheMax) */
+void Draw_MiptexTexture(w20_cachewad_t *wad, byte *data);  /* 048BD0 */
+void Decal_Init(void);                                     /* 0433B0 */
 #endif

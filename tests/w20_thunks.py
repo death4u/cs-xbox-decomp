@@ -13,11 +13,13 @@ T = [
     ('COM_CheckParm', 0x03F160, ['edi'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
     ('X_StrDup', 0x0C91D0, ['eax'], False),
+    ('Draw_FreeWad', 0x043050, ['esi'], False),
+    ('Draw_CacheWadInitFromFile', 0x042C50, ['s', 'edx', 's', 'ecx', 's'], False),
 ]
 # plain cdecl originals
 C = [
     ('SV_ClearFrames', 0x0956E0), ('SV_AllocClientFrames', 0x0951E0), ('Cvar_SetValue', 0x0421F0), ('build_number', 0x01BDE0),
-    ('Con_Printf', 0x040790), ('Sys_Error', 0x0AC090), ('Con_DPrintf', 0x1141E0),
+    ('Con_Printf', 0x040790), ('Sys_Error', 0x0AC090), ('Draw_MiptexTexture', 0x048BD0), ('Con_DPrintf', 0x1141E0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

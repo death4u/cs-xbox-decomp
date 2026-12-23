@@ -2,6 +2,7 @@
 #ifdef DECOMP_TEST
 #undef BuildGammaTable
 #undef DELTA_AddDefinition
+#undef Decal_Init
 #undef Host_Version
 #undef Q_memcpy
 #undef SV_SetMaxclients
@@ -15,6 +16,10 @@
 #define COM_CheckParm w20o_COM_CheckParm
 #undef X_AddBlockToListTail
 #define X_AddBlockToListTail w20o_X_AddBlockToListTail
+#undef Draw_FreeWad
+#define Draw_FreeWad w20o_Draw_FreeWad
+#undef Draw_CacheWadInitFromFile
+#define Draw_CacheWadInitFromFile w20o_Draw_CacheWadInitFromFile
 #undef SV_ClearFrames
 #define SV_ClearFrames w20o_SV_ClearFrames
 #undef Cvar_SetValue
@@ -25,6 +30,8 @@
 #define Con_Printf w20o_Con_Printf
 #undef Sys_Error
 #define Sys_Error w20o_Sys_Error
+#undef Draw_MiptexTexture
+#define Draw_MiptexTexture w20o_Draw_MiptexTexture
 #undef Con_DPrintf
 #define Con_DPrintf w20o_Con_DPrintf
 #endif
