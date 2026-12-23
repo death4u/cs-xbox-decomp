@@ -10,6 +10,8 @@
 #define GL_Bind w42o_GL_Bind
 #undef VectorVectors
 #define VectorVectors w42o_VectorVectors
+#undef RandomFloat
+#define RandomFloat w42o_RandomFloat
 #undef Con_Printf
 #define Con_Printf w42o_Con_Printf
 #undef R_DrawTracers

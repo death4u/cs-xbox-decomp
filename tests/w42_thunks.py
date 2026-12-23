@@ -17,7 +17,7 @@ T = [
     ('VectorVectors', 0x067860, ['edx', 'ecx', 'esi'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w42.ld as w42o_NAME)
-CDECL = {'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0, 'R_BeamLightning': 0x087040, 'R_TracerParticles': 0x083EB0, 'R_DrawTracers': 0x086AD0, 'R_DrawBeams': 0x089C60}
+CDECL = {'RandomFloat': 0x07AAF0, 'Con_Printf': 0x040790, 'R_RunParticleEffect': 0x0833D0, 'R_SparkStreaks': 0x083FE0, 'R_BeamLightning': 0x087040, 'R_TracerParticles': 0x083EB0, 'R_DrawTracers': 0x086AD0, 'R_DrawBeams': 0x089C60}
 FORCE = ['R_TracerParticles', 'R_BeamSetup', 'R_BeamLightning', 'R_RunParticleEffect', 'R_SparkStreaks', 'R_FreeDeadParticles']
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

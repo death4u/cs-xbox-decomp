@@ -83,3 +83,11 @@ def _kill(r, u):
     return [r.choice([1, 2])]
 CASES += [dict(orig=0x087970, new='R_KillDeadBeams', args=_kill, out=BOUT + [(SCRATCH + 0x5000, 0x38, 'bytes'), logout(8)], n=200),
           dict(orig=0x087A90, new='R_BeamKill', args=_kill, out=BOUT, n=200)]
+
+from test_r_part_w42 import rng, RNG
+def _noise(r, u):
+    rng(r, u); n = r.choice([0, 1, 2, 3, 8, 16, 64, 128]); u.mem_write(SCRATCH + 0x6000, struct.pack('<129f', *[r.uniform(-1, 1) for _ in range(129)]))
+    return [SCRATCH + 0x6000, n]
+CASES += [dict(orig=0x087CB0, new='FracNoise', args=_noise, out=RNG + [(SCRATCH + 0x6000, 129 * 4, 'bytes')], n=100)]
+import os as _os
+if _os.environ.get('W42ONLY'): CASES = [c for c in CASES if c['new'] in _os.environ['W42ONLY'].split(',')]

@@ -123,3 +123,20 @@ void R_BeamKill(int deadEntity)
         }
     }
 }
+
+/* 087CB0: FracNoise: midpoint displacement noise over noise[0..divs] (the beams' wiggle) */
+void FracNoise(float *noise, int divs)
+{
+    int div2;
+    xreal rf;
+
+    while (divs >= 2) {
+        div2 = divs >> 1;
+        rf = RandomFloat(-0.125f, 0.125f) * (xreal)divs;
+        noise[div2] = ((xreal)noise[divs] + noise[0]) * 0.5 + rf;
+        if (div2 <= 1)
+            return;
+        FracNoise(&noise[div2], div2);
+        divs = div2;
+    }
+}

@@ -82,6 +82,7 @@ int R_StudioBodyVariations(model_t *mod);   /* 08B9E0 (eax = mod) */
 typedef cl_entity_t *(*w42_getuserentfn_t)(int index);
 GLOBAL(w42_getuserentfn_t, cl_funcs_pGetUserEntity);   /* 7D6D30: the client dll's HUD_GetUserEntity */
 GLOBAL(float, cl_simorg[3]);                /* 74A144 */
+float RandomFloat(float flLow, float flHigh);   /* 07AAF0 (returns st0) */
 void Con_Printf(const char *fmt, ...);      /* 040790 */
 
 /* RandomFloat as the particle code inlines it (07AAF0): the hook may change lo and hi, then ran1 scaled to [0, 1)
@@ -155,4 +156,5 @@ BEAM *R_BeamRing(int startEnt, int endEnt, int modelIndex, float life, float wid
 void R_KillDeadBeams(int deadEntity);
 void R_BeamKill(int deadEntity);
 void R_Implosion(const float *end, float radius, int count, float life);
+void FracNoise(float *noise, int divs);
 #endif
