@@ -124,4 +124,17 @@ GLOBAL(w40_freefilehook_t, g_pfnCOM_FreeFileHook);         /* 378604 */
 void COM_FreeFile(void *buffer);                           /* 03F6D0 */
 void COM_LoadCacheFile(const char *path, void *cu);        /* 03F7B0 */
 byte *COM_LoadFileForMe(const char *filename, int *pLength);   /* 03FD30 */
+int vsprintf(char *buf, const char *fmt, __builtin_va_list ap);   /* 22CE1C */
+int vsnprintf(char *b, w8_size_t n, const char *fmt, __builtin_va_list ap);   /* 22CDC6 (_vsnprintf) */
+/* IFileSystem::FPrintf (+60) is a cdecl varargs member */
+#define FS40_FPrintf(f, s) ((void (*)(void *, w20_FileHandle_t, const char *, ...))W34_FSV(0x60))(g_pFileSystem, (f), (s))
+w20_FileHandle_t FS_Open(const char *path, const char *options);   /* 046870 (edx = options) */
+void FS_Close(w20_FileHandle_t file);                      /* 046890 (edx = file) */
+void FS_FPrintf(void *f, const char *fmt, ...);            /* 0468A0 */
+void COM_Log(const char *pszFile, const char *fmt, ...);   /* 03FCA0 (ecx = pszFile) */
+typedef struct { int size; } w40_resourceinfo_entry_t;
+typedef struct { w40_resourceinfo_entry_t info[8]; } w40_resourceinfo_t;
+/* resource_t as the Xbox lays it out: type +40, nIndex +44, nDownloadSize +48, pNext +80 */
+typedef struct w40_resource_s { char szFileName[64]; int type, nIndex, nDownloadSize; byte pad[0x34]; struct w40_resource_s *pNext; } w40_resource_t;
+int COM_SizeofResourceList(w40_resource_t *pList, w40_resourceinfo_t *ri);   /* 03D9F0 (edi = pList, ebx = ri) */
 #endif

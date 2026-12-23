@@ -11,9 +11,11 @@
 #undef COM_LoadCacheFile
 #undef COM_LoadFile
 #undef COM_LoadFileForMe
+#undef COM_Log
 #undef COM_Munge
 #undef COM_Munge2
 #undef COM_Munge3
+#undef COM_SizeofResourceList
 #undef COM_UnMunge
 #undef COM_UnMunge2
 #undef COM_UnMunge3
@@ -41,6 +43,9 @@
 #undef EV_PlaybackEvent
 #undef EV_PlayerTrace
 #undef EV_PrecacheEvent
+#undef FS_Close
+#undef FS_FPrintf
+#undef FS_Open
 #undef MD5Final
 #undef MD5Transform
 #undef MD5Update

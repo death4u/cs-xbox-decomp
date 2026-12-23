@@ -171,3 +171,26 @@ def _forme(r, u):
     wr(u, 0x3785FC, 'I', HOOK); st.add(HOOK, []); wr(u, P, 'i', 0x77)
     return [s.add(r.choice(['a.txt', 'c'])), r.choice([0, P])]
 CASES.append(dict(orig=0x03FD30, new='COM_LoadFileForMe', args=_forme, ret='eax', out=[(P, 4, 'bytes'), HEAP_OUT(0x100), PBUF_OUT, logout(30)], n=60))
+def _fsopen(r, u):
+    s = Strs(u); st = W8Stubs(u); FakeFS(st, u, files={'a': b'x'}); return [s.add(r.choice(['a', 'b'])), s.add(r.choice(['rb', 'wb']))]
+CASES.append(dict(orig=0x046870, new='FS_Open', args=_fsopen, orig_regs={'edx': 1}, ret='eax', out=[logout(4)], n=20))
+def _fsclose(r, u): st = W8Stubs(u); FakeFS(st, u); return [r.randrange(0x200)]
+CASES.append(dict(orig=0x046890, new='FS_Close', args=_fsclose, orig_regs={'edx': 0}, out=[logout(4)], n=10))
+def fpr(st):
+    st.add(fake(40 + 0x60 // 4), ['s1', 's2$'])
+def _fpf(r, u):
+    s = Strs(u); st = W8Stubs(u); FakeFS(st, u); fpr(st)
+    return [0x101, s.add(r.choice(['%s=%d\n', 'plain %s', '%s'])), s.add(r.choice(['abc', 'x' * 100])), r.randrange(-500, 500)]
+CASES.append(dict(orig=0x0468A0, new='FS_FPrintf', args=_fpf, out=[logout(4)], n=40))
+def _log(r, u):
+    s = Strs(u); st = W8Stubs(u); fs = FakeFS(st, u); fs.nowrite = r.random() < 0.3; fpr(st)
+    return [r.choice([0, s.add('log.txt')]), s.add(r.choice(['%s=%d\n', 'plain %s'])), s.add('abc'), r.randrange(99)]
+CASES.append(dict(orig=0x03FCA0, new='COM_Log', args=_log, orig_regs={'ecx': 0}, out=[logout(8)], n=40))
+def _res(r, u):
+    n = r.choice([0, 1, 4, 9]); head = L; prev = head
+    for k in range(n):
+        a = L + 0x100 * (k + 1); wr(u, prev + 0x80, 'I', a); wr(u, a + 0x40, 'iii', r.randrange(8), r.choice([0, 1, 2]), r.randrange(10000)); prev = a
+        if r.random() < 0.3: wr(u, a + 0x40, 'ii', 2, 1)
+    wr(u, prev + 0x80, 'I', head); u.mem_write(P, b'\x55' * 32)
+    return [head, P]
+CASES.append(dict(orig=0x03D9F0, new='COM_SizeofResourceList', args=_res, orig_regs={'edi': 0, 'ebx': 1}, ret='eax', out=[(P, 32, 'bytes')], n=60))
