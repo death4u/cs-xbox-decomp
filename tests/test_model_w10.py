@@ -118,3 +118,37 @@ CASES += [
     dict(orig=FT_O, new='w3_ftramp', args=_radius, orig_regs={'edx': 0, 'ecx': 1}, out=[(OUTF, 4, 'bytes')], n=200),
     dict(orig=0x04A2A0, new='Mod_SetParent', args=_setparent, out=[(NODES, 0x34 * 20, 'bytes'), (LEAFS, 0x3C * 10, 'bytes')], n=100, run=run),
 ]
+ENTS = [b'{\n"wad" "\\\\half-life\\\\cstrike.wad"\n"classname" "worldspawn"\n}\n{\n"classname" "light"\n}\n',
+        b'{\n"classname" "worldspawn"\n"skyname" "x"\n"wad" "a.wad;b.wad"\n}\n', b'{\n"classname" "worldspawn"\n}\n{"wad" "late.wad"}',
+        b'{ "message" "hi" }', b'', b'{', b'{\n"wad"\n']
+def _ents(r, u):
+    s = _base(r, u); s.add(0x22C609, ['s0'])
+    wr(u, 0x551980, 'I', r.choice([0, AUX])); e = r.choice(ENTS)
+    l = lump(r, u, e + b'\0' if r.random() < 0.8 else e, 1)
+    if not e and r.random() < 0.5: wr(u, LUMP + 4, 'i', 0)
+    return [l]
+def _pil(r, u):
+    _hull0(r, u); wr(u, MOD + 0xA4, 'I', NODES)
+    for i in range(10): wr(u, PLANES + 0x14 * i, '4f', *[r.uniform(-1, 1) for _ in range(3)], rf(r, -100, 100))
+    wr(u, AUX + 0x7000, '3f', *[rf(r, -200, 200) for _ in range(3)])
+    return [AUX + 0x7000, MOD]
+def _clearall(r, u):
+    n = r.randrange(0, 20); wr(u, G_MOD_NUMKNOWN, 'i', n)
+    for i in range(n): wr(u, G_MOD_KNOWN + 0x188 * i + 0x40, 'ii', r.randrange(4), r.randrange(4))
+    return []
+NAMES = [b'models/player.mdl', b'maps/de_dust.bsp', b'*1', b'*12', b'sprites/x.spr', b'models/player.mdl2', b'm' * 70]
+def _findname(r, u):
+    _base(r, u, 0); n = r.choice([0, 3, 7, 611, 612]); wr(u, G_MOD_NUMKNOWN, 'i', n)
+    for i in range(min(n, 7)): u.mem_write(G_MOD_KNOWN + 0x188 * i, NAMES[i][:63] + b'\0')
+    nm = r.choice(NAMES + [b'new.mdl', b'']); u.mem_write(AUX, nm + b'\0')
+    return [AUX, r.randrange(3)]
+KN_OUT = [(G_MOD_KNOWN, 0x188 * 8, 'bytes'), (G_MOD_KNOWN + 0x188 * 611, 0x188, 'bytes'), (G_MOD_NUMKNOWN, 4, 'bytes'), (G_MOD_INFO, 12 * 8, 'bytes'), (G_MOD_INFO + 12 * 611, 12, 'bytes'), logout(4)]
+CASES += [
+    dict(orig=0x049900, new='Mod_LoadEntities', args=_ents, orig_regs={'esi': 0}, out=OUT() + [(0x551980, 4, 'bytes'), (0x747DC0, 64, 'bytes')], n=100, run=run),
+    dict(orig=0x048DB0, new='Mod_PointInLeaf', args=_pil, orig_regs={'esi': 0, 'edi': 1}, ret='eax', out=[logout(2)], n=300, run=run),
+    dict(orig=0x048E10, new='Mod_ClearAll', args=_clearall, out=[(G_MOD_KNOWN, 0x188 * 20, 'bytes')], n=50, run=run),
+    dict(orig=0x048E40, new='Mod_FindName', args=_findname, orig_regs={'eax': 0}, ret='eax', out=KN_OUT, n=300, run=run),
+]
+
+import os
+if os.environ.get('W10ONLY'): CASES = [c for c in CASES if c['new'] in os.environ['W10ONLY'].split(',')]
