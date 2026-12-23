@@ -7,3 +7,6 @@ Q_memcpy	03DAA0
 Q_memset	03DA50
 GL_Upload32	0480F0
 LoadScreen_Progress	0C2FE0
+GL_FillTransparentTexel	047FD0
+GL_ResampleTexture	047AE0
+GL_ResampleTexture8	047CB0
