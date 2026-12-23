@@ -14,6 +14,17 @@
 #undef DELTA_SetFieldByIndex
 #undef DELTA_UnsetField
 #undef DELTA_UnsetFieldByIndex
+#undef EV_FindModelIndex
+#undef EV_GetPhysent
+#undef EV_IndexFromTrace
+#undef EV_IsLocalEngine
+#undef EV_LocalPlayerBounds
+#undef EV_LocalPlayerDucking
+#undef EV_LocalPlayerViewheight
+#undef EV_SetTraceHull
+#undef EV_SetUpPlayerPrediction
+#undef EV_StopSound
+#undef EV_WeaponAnimation
 #undef HPAK_BadStamp_w38
 #undef HPAK_CreatePak
 #undef HPAK_Extract_f
@@ -84,4 +95,8 @@
 #define Log_Printf w38o_Log_Printf
 #undef AngleVectors
 #define AngleVectors w38o_AngleVectors
+#undef EV_PlaySound
+#define EV_PlaySound w38o_EV_PlaySound
+#undef CL_SetUpPlayerPrediction
+#define CL_SetUpPlayerPrediction w38o_CL_SetUpPlayerPrediction
 #endif

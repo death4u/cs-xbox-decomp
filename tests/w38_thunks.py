@@ -29,7 +29,7 @@ C = [
     ('SV_Shutdown', 0x0A2780), ('NET_Shutdown', 0x06D710), ('S_Shutdown', 0x0B5340), ('ReleaseEntityDlls', 0x0ACD30),
     ('CL_ShutDownClientStatic', 0x0290F0), ('CL_Shutdown', 0x02B7D0), ('DELTA_ClearEncoders', 0x044F60),
     ('DELTA_ClearDefinitions', 0x045770), ('DELTA_ClearRegistrations', 0x046000), ('Log_Printf', 0x094090),
-    ('AngleVectors', 0x067330),
+    ('AngleVectors', 0x067330), ('EV_PlaySound', 0x046290), ('CL_SetUpPlayerPrediction', 0x025EC0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -16,3 +16,5 @@ w38o_DELTA_ClearDefinitions = 0x045770;
 w38o_DELTA_ClearRegistrations = 0x046000;
 w38o_Log_Printf = 0x094090;
 w38o_AngleVectors = 0x067330;
+w38o_EV_PlaySound = 0x046290;
+w38o_CL_SetUpPlayerPrediction = 0x025EC0;

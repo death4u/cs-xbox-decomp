@@ -133,6 +133,31 @@ void CRC32_Init(unsigned int *pulCRC);                     /* 040EE0 */
 unsigned int CRC32_Final(unsigned int pulCRC);             /* 040EF0 */
 void CRC32_ProcessByte(unsigned int *pulCRC, unsigned char ch);   /* 040F00 */
 
+/* cl_events / event_api_t: the client DLL's event callbacks */
+GLOBAL(int, cl_nummodels);                                 /* 772A28 */
+GLOBAL(int, cl_usehull);                                   /* 74A26C */
+GLOBAL(float, cl_viewheight[3]);                           /* 74A238 */
+GLOBAL(int, cl_playernum);                                 /* 771224 */
+GLOBAL(float, cl_weaponstarttime);                         /* 7791E0 */
+GLOBAL(int, cl_weaponsequence);                            /* 7791E4 */
+GLOBAL(byte, cl_viewent_body[4]);                          /* 778CAE cl.viewent.curstate.body (unaligned) */
+#define W38_PM_NUMPHYSENT(pm) (*(int *)((byte *)(pm) + 0x240))
+#define W38_PM_PHYSENT(pm, i) ((byte *)(pm) + 0x244 + 0xD4 * (i))   /* physent_t (0xD4), info at +50 */
+#define W38_PM_USEHULL(pm) (*(int *)((byte *)(pm) + 0xBC))
+void EV_PlaySound(int ent, float *origin, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);   /* 046290 */
+void CL_SetUpPlayerPrediction(int bIncludeLocalClient);    /* 025EC0 */
+void EV_StopSound(int ent, int channel, const char *sample);   /* 046360 */
+int EV_FindModelIndex(const char *pmodel);                 /* 046390 */
+int EV_LocalPlayerDucking(void);                           /* 0463E0 */
+void EV_LocalPlayerViewheight(float *viewheight);          /* 0463F0 */
+void EV_LocalPlayerBounds(int hull, float *mins, float *maxs);   /* 046410 */
+int EV_IndexFromTrace(void *pTrace);                       /* 046470 */
+void *EV_GetPhysent(int idx);                              /* 046490 */
+void EV_SetUpPlayerPrediction(int dopred, int bIncludeLocalClient);   /* 0464C0 */
+void EV_SetTraceHull(int hull);                            /* 0464D0 */
+int EV_IsLocalEngine(int playernum);                             /* 046550 */
+void EV_WeaponAnimation(int sequence, int body);           /* 046570 */
+
 /* hashpak.c */
 #define W38_HPAK_MAX_ENTRIES 0x8000
 GLOBAL(w34_hpakdir_t, hash_pack_dir);                      /* 551D74 */
