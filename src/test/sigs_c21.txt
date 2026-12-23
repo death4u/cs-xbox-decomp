@@ -1147,7 +1147,7 @@
 0D96C0 WString_InsertAt p r eax:p:self s:p:result s:p:where s:h:character
 0D9710 WString_EraseAt p r eax:p:self s:p:result s:p:where
 0D96A0 WString_AssignText p r s:p:self esi:p:text
-0D98D0 WString_Append p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0D98D0 WString_AppendSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
 0D9A30 WString_Concat p c esi:p:result ecx:p:first s:p:second
 0D9AD0 WString_ConcatText p c esi:p:result ecx:p:first s:p:second
 019760 Profile_ListNames i c ecx:p:names s:i:max
