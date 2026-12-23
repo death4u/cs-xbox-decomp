@@ -19,9 +19,14 @@ T = [
     ('MatrixStack_Push', 0x071460, ['ebx', 's'], True),
     ('XGL_StencilOp', 0x073180, ['eax'], False),
     ('XGL_GetTexCoordScale', 0x072F30, ['edx', 'ecx'], False),
+    ('ExportPrecacheList_Find', 0x0C4C20, ['edi', 's'], True),
+    ('XPRBundle_Find', 0x0C7510, ['esi', 's'], True),
+    ('D3DTexture_GetLevelDesc', 0x30CFA0, ['edi', 'ebx', 'esi'], False),
+    ('GL_AttachBundleTexture', 0x072490, ['eax', 's'], False),
+    ('GL_LoadPicture', 0x072840, ['edx', 's', 's'], False),
 ]
 # cdecl originals (addresses in src/test/funcs_w46.ld as w46o_NAME)
-CDECL = {'D3D_LazySetState': 0x310470, 'D3DDevice_End': 0x308820, 'DynamicGamma_BeginFrame': 0x0C21D0}
+CDECL = {'LoadScreen_Progress': 0x0C2FE0, 'D3D_LazySetState': 0x310470, 'D3DDevice_End': 0x308820, 'DynamicGamma_BeginFrame': 0x0C21D0}
 FORCE = []
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

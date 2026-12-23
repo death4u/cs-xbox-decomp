@@ -224,3 +224,52 @@ def _so(r, u):
     gstubs(r, u); return [r.choice(OPS) for _ in range(3)]
 CASES.append(dict(orig=0x0731D0, new='glStencilOp', args=_so, out=XSTATE + [logout(4)], n=200))
 CASES.append(dict(orig=0x073180, new='XGL_StencilOp', args=lambda r, u: [r.choice(OPS)], orig_regs={'eax': 0}, ret='eax', n=30))
+# ---- batch 3: .xpr textures
+GLT = 0x723280
+def rnd_glt(r, u, n=6, names=None):
+    wr(u, 0x723268, 'i', n)
+    for i in range(8):
+        nm = (names or [b'tex%d' % r.randrange(4)])[0] if names else b'tex%d' % r.randrange(4)
+        u.mem_write(GLT + 0x54 * i, struct.pack('<ihhiii', r.randrange(8), 0, 0, 0, 0, 0) + nm.ljust(64, b'\0'))
+def _abt(r, u):
+    s = Stubs(u); rnd_tex(r, u); rnd_glt(r, u, r.randrange(8))
+    res = SCRATCH + 0x6000
+    wr(u, res, 'II', r.choice([1, 2, 0x20001, 0x10001]), 0x81234567)
+    s.add(0x0C7510, ['esi', 's0$'], retn=4, eax=r.choice([0, res]))
+    wr(u, SCRATCH + 0x100, 'III', 0x200, 0x300, 0x80100000); u.mem_write(SCRATCH + 0x200, b'tex%d\0' % r.randrange(4))
+    wr(u, SCRATCH + 0x300, 'I', SCRATCH + 0x200)
+    return [SCRATCH + 0x100, SCRATCH + 0x300]
+CASES.append(dict(orig=0x072490, new='GL_AttachBundleTexture', args=_abt, orig_regs={'eax': 0}, out=[(TEX, 0x2C * 8, 'bytes'), (SCRATCH + 0x6000, 8, 'bytes'), logout(8)], n=300))
+def _dbt(r, u):
+    rnd_tex(r, u); rnd_glt(r, u, r.randrange(8)); u.mem_write(SCRATCH + 0x200, b'tex%d\0' % r.randrange(4)); return [SCRATCH + 0x200]
+CASES.append(dict(orig=0x072560, new='GL_DetachBundleTexture', args=_dbt, out=[(TEX, 0x2C * 8, 'bytes')], n=100))
+CASES.append(dict(orig=0x072480, new='glTexSubImage2D', args=lambda r, u: list(range(9)), n=2))
+NAMES = [b'{grate', b'}fence', b'world/wall01', b'missing_tex', b'models/v_ak47.mdlhand_skin123.bmp', b'models/player/de_prodigy/militia.mdlmilitiahead2.bmp',
+         b'x' * 70, b'', b'models/player/de_prodigy/militia.mdlmilitiahead2.bmq', b'abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0']
+def find_fn(miss):
+    def fn(uc, regs, esp):
+        a = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        nm = cstr(uc, a)
+        return 0 if (b'missing' in nm or nm in miss) else SCRATCH + 0x5000 + (len(nm) & 7) * 0x40
+    return fn
+def lxt(r, u):
+    s = Stubs(u); rnd_tex(r, u); rnd_glt(r, u)
+    miss = set(n for n in [b'shared/handfinal256.bmp', b'models/player/de_prodigy/militia.mdlmilitiahead3.bmp'] if r.random() < 0.3)
+    s.add(0x0C4C20, ['edi', 's0$'], retn=4, fn=find_fn(miss))
+    def desc(uc, regs, esp):
+        uc.mem_write(regs['esi'], struct.pack('<7I', r.choice([6, 0xE, 0xC]), 3, 0, 0, 0, r.choice([64, 256]), r.choice([32, 128])))
+    s.add(0x30CFA0, ['edi', 'ebx'], fn=desc); s.add(0x0C2FE0, ['s0$', 's1', 's2'])
+    wr(u, 0x5520B4, 'i', r.choice([0, 1])); wr(u, 0x37A5B8, 'i', r.choice([-3, 0, 5])); wr(u, 0x5520A8, 'i', r.choice([0, 3, 10]))
+    wr(u, 0x551E74, 'B', r.choice([0, 1])); wr(u, 0x3A3FE0, 'i', r.choice([-1, -1, -2, 77])); wr(u, 0x45281C, 'i', r.choice([0, 1]))
+    wr(u, 0x551D98, 'i', r.randrange(-5, 70000)); wr(u, 0x3729B0, 'ii', r.choice([0x2600, 0x2703]), r.choice([0x2600, 0x2601]))
+    u.mem_write(SCRATCH + 0x200, r.choice(NAMES) + b'\0')
+    return s
+LOUT = [(TEX, 0x2C * 8, 'bytes'), (GLT, 0x54 * 8, 'bytes'), (0x45280C, 8, 'bytes'), (0x4527E4, 4, 'bytes'), (0x37A5B8, 4, 'bytes'), (0x5520A8, 4, 'bytes'),
+        (0x3A3FE0, 4, 'bytes'), (0x723268, 4, 'bytes'), (0x377788, 4, 'bytes'), logout(8)]
+def _lxt(r, u):
+    lxt(r, u); return [SCRATCH + 0x200, r.choice([0, 1]), r.randrange(7), r.randrange(8), r.randrange(8)]
+CASES.append(dict(orig=0x0725E0, new='GL_LoadXboxTexture', args=_lxt, out=LOUT, ret='eax', n=600))
+def _lp(r, u):
+    lxt(r, u); wr(u, 0x723268, 'i', r.choice([0, 3, 7, 1499])); wr(u, 0x377788, 'i', r.randrange(8))
+    return [r.randrange(7), SCRATCH + 0x200, r.choice([0, 1])]
+CASES.append(dict(orig=0x072840, new='GL_LoadPicture', args=_lp, orig_regs={'edx': 0}, out=LOUT, ret='eax', n=300))

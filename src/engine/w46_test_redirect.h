@@ -16,6 +16,14 @@
 #define D3DResource_Release w46o_D3DResource_Release
 #undef TexMem_Untrack
 #define TexMem_Untrack w46o_TexMem_Untrack
+#undef ExportPrecacheList_Find
+#define ExportPrecacheList_Find w46o_ExportPrecacheList_Find
+#undef XPRBundle_Find
+#define XPRBundle_Find w46o_XPRBundle_Find
+#undef D3DTexture_GetLevelDesc
+#define D3DTexture_GetLevelDesc w46o_D3DTexture_GetLevelDesc
+#undef LoadScreen_Progress
+#define LoadScreen_Progress w46o_LoadScreen_Progress
 #undef D3D_LazySetState
 #define D3D_LazySetState w46o_D3D_LazySetState
 #undef D3DDevice_End

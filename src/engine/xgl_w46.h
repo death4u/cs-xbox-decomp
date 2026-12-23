@@ -117,7 +117,8 @@ void DynamicGamma_BeginFrame(void);                                  /* 0C21D0 (
 /* a texture object (glBindTexture name -> slot) */
 typedef struct {
     int components;          /* +00: internal format of glTexImage2D: 1, 3 (RGB) or 4 (RGBA); 0 = never loaded (3) */
-    int unknown04[4];
+    int width, height;       /* +04: of the D3D texture's top level (GL_LoadXboxTexture) */
+    int unknown0C[2];
     int mipFilter;           /* +14: D3DTEXF_ (GL_TEXTURE_MIN_FILTER's mipmap part) */
     int minFilter;           /* +18 */
     int magFilter;           /* +1C */
@@ -218,5 +219,38 @@ double sin(double); double cos(double); double atan(double);
 #define XGL_fcos cos
 #define XGL_atan atan
 #endif
+
+/* ---- batch 3: textures from the map's / the game's .xpr bundles */
+typedef struct {
+    int texnum;
+    short servercount, paletteslot;     /* +4, +6 */
+    int width, height;                  /* +8 */
+    int mipmap;                         /* +10 */
+    char identifier[64];                /* +14 */
+} w46_gltexture_t;                      /* 0x54: gltexture_t of gl_draw.c (also private in w10 / w16: candidate for a shared header) */
+GLOBAL(w46_gltexture_t, gltextures[1500]);     /* 723280 */
+GLOBAL(int, numgltextures);                     /* 723268 */
+GLOBAL(int, xpr_numtextures);                   /* 377788: the next GL texture name of GL_LoadPicture */
+GLOBAL(int, gl_servercount);                    /* 551D98 */
+GLOBAL(int, gl_texture_filter_min);             /* 3729B0 */
+GLOBAL(int, gl_texture_filter);                 /* 3729B4 */
+GLOBAL(int, loadscreen_off);                    /* 5520B4 */
+GLOBAL(int, loadscreen_count);                  /* 37A5B8 */
+GLOBAL(int, loadscreen_max);                    /* 5520A8 */
+GLOBAL(int, g_ExportPrecacheList[]);            /* 553E78: the game's texture bundle */
+GLOBAL(unsigned char, xgl_prodigyHeadFix);      /* 551E74: de_prodigy's militia uses militiahead3 for militiahead2 */
+GLOBAL(int, xgl_handTexture);                   /* 3A3FE0: the shared "...hand" view-model texture: -1 not loaded, -2 loading */
+typedef struct { DWORD Format, Type, Usage, Size, MultiSampleType, Width, Height; } w46_D3DSURFACE_DESC;
+#define D3DFMT_DXT3 0x0E
+/* an .xpr bundle as the engine keeps it */
+typedef struct { char *base; int unknown04; char *gpuBase; int unknown0C, unknown10; void *names; int count; } w46_xprBundle_t;
+void *ExportPrecacheList_Find(void *self, const char *name);           /* 0C4C20 (edi = self; pops its argument) */
+void *XPRBundle_Find(w46_xprBundle_t *bundle, const char *name);       /* 0C7510 (esi = bundle; pops its argument) */
+void D3DTexture_GetLevelDesc(void *texture, int level, w46_D3DSURFACE_DESC *desc);   /* 30CFA0 (edi, ebx, esi) */
+void LoadScreen_Progress(const char *name, int count, float frac);    /* 0C2FE0 */
+void XGLAPI glTexParameterf(int target, int pname, float param);
+int GL_LoadXboxTexture(const char *name, int mipmap, int type, int slot, int texnum);
+int strcmp(const char *a, const char *b);
+unsigned strlen(const char *s);
 
 #endif

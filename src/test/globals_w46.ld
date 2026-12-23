@@ -21,3 +21,5 @@ xgl_texCoordPointer = 0x45285C;
 xgl_texCoordStride = 0x452864;
 xgl_colorPointer = 0x452858;
 xgl_fogColor = 0x551EAC;
+xgl_prodigyHeadFix = 0x551E74;
+xgl_handTexture = 0x3A3FE0;

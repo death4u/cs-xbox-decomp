@@ -689,8 +689,8 @@ void XGL_GetTexCoordScale(int *width, int *height)
 {
     xgl_texture_t *t = &xgl_textures[xgl_boundTexture[xgl_activeTexture]];
     if (((DWORD *)t->d3dTexture)[4]) {
-        *width = t->unknown04[0];
-        *height = xgl_textures[xgl_boundTexture[xgl_activeTexture]].unknown04[1];
+        *width = t->width;
+        *height = xgl_textures[xgl_boundTexture[xgl_activeTexture]].height;
     } else {
         *width = 1;
         *height = 1;
@@ -713,8 +713,8 @@ void XGLAPI glMTexCoord2fSGIS(int target, float s, float t)
         return;
     }
     tex = &xgl_textures[xgl_boundTexture[xgl_activeTexture]];
-    tt = tex->unknown04[1] * t;
-    ss = tex->unknown04[0] * s;
+    tt = tex->height * t;
+    ss = tex->width * s;
     put = XGL_PushReserve();
     put[0] = target * 8 + 0x3FDD8;     /* TEXTURE1_SGIS: SET_VERTEX_DATA2F_M(10) */
     ((float *)put)[1] = ss;
@@ -757,4 +757,151 @@ void XGLAPI glStencilOp(int fail, int zfail, int zpass)
     XGL_SetRenderState(D3DRS_STENCILFAIL, XGL_StencilOp(fail));
     XGL_SetRenderState(D3DRS_STENCILZFAIL, XGL_StencilOp(zfail));
     XGL_SetRenderState(D3DRS_STENCILPASS, XGL_StencilOp(zpass));
+}
+
+/* 072480: glTexSubImage2D - not supported (no-op) */
+void XGLAPI glTexSubImage2D(int target, int level, int xoffset, int yoffset, int width, int height, int format, int type,
+                            const void *pixels)
+{
+}
+
+/* 072490: GL_AttachBundleTexture (eax = bundle) - an .xpr bundle's entry (name first) loaded: every gltexture of that
+ * name gets the bundle's texture as its D3D texture (NULL if missing); a texture not registered yet (reference count
+ * 1) is registered first: its data offset becomes a GPU address in the bundle's memory, count 2 */
+void GL_AttachBundleTexture(w46_xprBundle_t *bundle, const char **entry)
+{
+    int i;
+    for (i = 0; i < numgltextures; i++) {
+        DWORD *tex;
+        if (strcmp(*entry, gltextures[i].identifier))
+            continue;
+        tex = XPRBundle_Find(bundle, *entry);
+        if (tex && (tex[0] & 0xFFFF) == 1) {
+            DWORD data = tex[1] + (DWORD)bundle->gpuBase;
+            if ((tex[0] & 0x70000) != 0x20000)
+                data &= 0x0FFFFFFF;
+            tex[1] = data;
+            tex[0]++;
+        }
+        xgl_textures[gltextures[i].texnum].d3dTexture = tex;
+    }
+}
+
+/* 072560: GL_DetachBundleTexture - the first gltexture named name loses its D3D texture (bundle unloaded) */
+void GL_DetachBundleTexture(const char *name)
+{
+    int i;
+    for (i = 0; i < numgltextures; i++) {
+        if (!strcmp(name, gltextures[i].identifier)) {
+            xgl_textures[gltextures[i].texnum].d3dTexture = NULL;
+            return;
+        }
+    }
+}
+
+/* 0725E0: GL_LoadXboxTexture - the texture of that name from the game's .xpr bundle (g_ExportPrecacheList) into
+ * gltextures[slot] and GL texture name texnum, bound on the active stage: size from its top level, components 4 for
+ * '{' / '}' names (alpha tested) and DXT3, else by type (0 / 4: 3, 1 - 3: 4, 5: 1), min / mag filter from
+ * gl_texture_filter_min / gl_texture_filter (mipmapped) or GL_LINEAR.  Every "...hand" texture is the one
+ * "shared/handfinal256.bmp" (loaded once: xgl_handTexture); de_prodigy's militiahead2 may be militiahead3.
+ * Advances the loading screen.  Returns texnum, or -1 when the bundle has no such texture. */
+int GL_LoadXboxTexture(const char *name, int mipmap, int type, int slot, int texnum)
+{
+    void *tex;
+    w46_gltexture_t *glt;
+    xgl_texture_t *t;
+    w46_D3DSURFACE_DESC desc;
+    char *d;
+    const char *s;
+    int len = strlen(name), n;
+
+    if (len > 16 && *(const int *)(name + len - 16) == *(const int *)"hand") {
+        if (xgl_handTexture != -1)
+            return xgl_handTexture;
+        tex = ExportPrecacheList_Find(g_ExportPrecacheList, "shared/handfinal256.bmp");
+        xgl_handTexture = -2;
+        if (tex)
+            goto found;
+    }
+    if (xgl_prodigyHeadFix) {
+        static const char head2[] = "prodigy/militia.mdlmilitiahead2.bmp";
+        for (n = 0; n < 34 && name[0x11 + n] == head2[n]; n++)
+            ;
+        if (n == 34 && (tex = ExportPrecacheList_Find(g_ExportPrecacheList, "models/player/de_prodigy/militia.mdlmilitiahead3.bmp")))
+            goto found;
+    }
+    tex = ExportPrecacheList_Find(g_ExportPrecacheList, name);
+    if (!tex)
+        return -1;
+found:
+    glt = &gltextures[slot];
+    if (!loadscreen_off) {
+        if (loadscreen_count < 0)
+            loadscreen_count = 0;
+        loadscreen_count++;
+        if (loadscreen_count > loadscreen_max)
+            loadscreen_max = loadscreen_count;
+        LoadScreen_Progress(name, loadscreen_count, 0);
+    }
+    xgl_boundTexture[xgl_activeTexture] = texnum;
+    glt->texnum = texnum;
+    xgl_textureStagesValid = 0;
+    d = glt->identifier;
+    s = name;
+    n = 63;
+    if (*s) {
+        do {
+            if (n-- == 0)
+                break;
+            *d++ = *s;
+        } while (*++s);
+        if (n > 0)
+            *d = 0;
+    } else {
+        *d = 0;
+    }
+    glt->mipmap = mipmap;
+    glt->identifier[63] = 0;
+    glt->servercount = type == 4 ? (short)gl_servercount : 0;
+    glt->paletteslot = -1;
+    t = &xgl_textures[glt->texnum];
+    D3DTexture_GetLevelDesc(tex, 0, &desc);
+    t->width = desc.Width;
+    t->height = desc.Height;
+    t->d3dTexture = tex;
+    if (name[0] == '{' || name[0] == '}' || desc.Format == D3DFMT_DXT3) {
+        t->components = 4;
+    } else {
+        switch (type) {
+        case 0: case 4: t->components = 3; break;
+        case 1: case 2: case 3: t->components = 4; break;
+        case 5: t->components = 1; break;
+        }
+    }
+    if (mipmap) {
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, (float)gl_texture_filter_min);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (float)gl_texture_filter);
+    } else {
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, (float)GL_LINEAR);
+        glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (float)GL_LINEAR);
+    }
+    if (xgl_handTexture == -2)
+        xgl_handTexture = glt->texnum;
+    return glt->texnum;
+}
+
+/* 072840: GL_LoadPicture (edx = type) - GL_LoadXboxTexture into the next gltextures slot with the next texture name
+ * (xpr_numtextures); -1 if missing or when the 1500 slots are full */
+int GL_LoadPicture(int type, const char *name, int mipmap)
+{
+    int texnum = GL_LoadXboxTexture(name, mipmap, type, numgltextures, xpr_numtextures);
+    if (texnum == -1)
+        return -1;
+    numgltextures++;
+    xpr_numtextures++;
+    if (numgltextures >= 1500) {
+        numgltextures--;
+        return -1;
+    }
+    return texnum;
 }
