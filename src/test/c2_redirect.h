@@ -62,6 +62,8 @@
 #define FindFirstFile_xb c2o_FindFirstFile_xb
 #define FindNextFile_xb c2o_FindNextFile_xb
 #define GL_Bind c2o_GL_Bind
+#define GetDiskFreeSpaceExA c2o_GetDiskFreeSpaceExA
+#define GetFileAttributesExA c2o_GetFileAttributesExA
 #define GetFileAttributes_xb c2o_GetFileAttributes_xb
 #define GetFileSize c2o_GetFileSize
 #define GetLanguage_xb c2o_GetLanguage_xb
@@ -75,6 +77,8 @@
 #define MStr_CopyRange c2o_MStr_CopyRange
 #define MStr_DestroyRange c2o_MStr_DestroyRange
 #define MultiByteToWideChar c2o_MultiByteToWideChar
+#define Profile_LoadCurrent c2o_Profile_LoadCurrent
+#define Profile_LoadData c2o_Profile_LoadData
 #define Q_atoi c2o_Q_atoi
 #define QuaternionMatrix c2o_QuaternionMatrix
 #define QueryPerformanceCounter c2o_QueryPerformanceCounter
@@ -101,7 +105,9 @@
 #define XCalculateSignatureUpdate c2o_XCalculateSignatureUpdate
 #define XCreateSaveGame c2o_XCreateSaveGame
 #define XFindClose c2o_XFindClose
+#define XFindFirstContent c2o_XFindFirstContent
 #define XFindFirstSaveGame c2o_XFindFirstSaveGame
+#define XFindNextContent c2o_XFindNextContent
 #define XFindNextSaveGame c2o_XFindNextSaveGame
 #define XFreeSection c2o_XFreeSection
 #define XFriends_Find c2o_XFriends_Find
@@ -110,11 +116,16 @@
 #define XGAssembler_Assemble c2o_XGAssembler_Assemble
 #define XGBytesPerPixelFromFormat c2o_XGBytesPerPixelFromFormat
 #define XGSwizzleRect c2o_XGSwizzleRect
+#define XLaunchNewImageA c2o_XLaunchNewImageA
 #define XMemAlloc c2o_XMemAlloc
 #define XMemFree c2o_XMemFree
+#define XNetGetEthernetLinkStatus c2o_XNetGetEthernetLinkStatus
 #define XOnlineFeedbackSend c2o_XOnlineFeedbackSend
 #define XOnlineTaskClose c2o_XOnlineTaskClose
 #define XOnlineTaskContinue c2o_XOnlineTaskContinue
+#define lstrcmpW c2o_lstrcmpW
+#define lstrcmpiA c2o_lstrcmpiA
+#define lstrcpynW c2o_lstrcpynW
 #define lstrcpyn_xb c2o_lstrcpyn_xb
 #define wcscmp_xb c2o_wcscmp_xb
 #define Cmd_AddCommand c2o_Cmd_AddCommand

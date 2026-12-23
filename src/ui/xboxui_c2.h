@@ -109,7 +109,13 @@ typedef struct {
     WString text;
 } UIStatusBox;
 typedef struct {
-    char m_x0[0x7F4];
+    char m_x0[0x50];
+    unsigned count;
+    wchar16 names[50][16];
+    unsigned selection, current;                /* current: the profile in use */
+    int m_x69C;
+    wchar16 selectedName[16];
+    char m_x6C0[0x7F4 - 0x6C0];
     int repeatTime;
     byte wasUp, wasDown;
 } UIProfileList;

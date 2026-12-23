@@ -1185,3 +1185,112 @@
 0D40F0 UIDialog_KeyboardInput v c edi:p:dialog
 0D9560 UI_DrawPassCodeBox v c s:b:isNext s:b:isEntered s:f:left s:f:top
 0D9650 UI_DrawPassCode v c
+0AE5E0 LanguageMap_Get p c edx:p:self ecx:o:language
+0B9180 CXBFont_Construct p r s:p:self
+0B9420 CXBFont_Create i c ecx:p:self eax:s:path ebx:i:unused
+0C41D0 UI_LoadScreenResources v c s:s:name
+0C4770 UI_FreeScreenResources v c edx:s:name
+0C4C20 ExportPrecacheList_Find p r edi:p:self s:s:name
+0C9AB0 UI_StartClock v c
+0C9BE0 UI_ClearTextures v c
+0C9FC0 UI_PauseGame b c s:b:pause
+0CA0B0 UI_CloseAll v c
+0CA190 UI_PushScreen v c eax:p:screen
+0CA2A0 UI_SwapScreen v c eax:p:screen
+0CA770 UI_ScreenOpened v c
+0CA830 UI_OpenBuyMenu v c
+0CA8F0 UI_ShowMainMenu v c
+0CACD0 UI_CloseScreen v c s:s:button
+0CC260 UI_CanBuy b c edx:p:item
+0CD6F0 UI_DelayCommand v c edi:s:command
+0CE220 UIProfileList_LoadSelected b c eax:p:self edx:p:profile
+0CE300 UIProfileList_DeleteSelected b c esi:p:self
+0F4340 LiveAware_Restart v c eax:p:self
+0F4190 LiveAware_Start v r esi:p:self s:i:mode s:i:unused
+0F36B0 LiveAware_GetStatusText v r eax:p:title s:p:message
+104B60 SoundSystem_ShowSoundtracks v r s:p:self
+106D30 SoundSystem_SetVolume v r ecx:p:self s:i:category s:b:volume
+0191F0 Profile_LoadData i c ebx:p:profile
+019480 Profile_Save i c ebx:p:profile
+019950 Profile_MakeCurrent v c
+019820 Profile_LoadCurrent i c
+0196D0 Profile_Delete i c s:p:profile
+03ED90 MSG_WriteString v c ecx:p:buffer edi:s:text
+2001DE GetFileAttributesExA i r s:s:name s:i:level s:o:data
+200EA0 GetDiskFreeSpaceExA i r s:s:root s:o:available s:i:total s:i:free
+2024B3 XFindFirstContent p r s:s:root s:i:type s:o:data
+202603 XFindNextContent i r s:p:find s:o:data
+1FFA91 XFindFirstSaveGame p r s:s:root s:o:data
+1FF75E XCreateSaveGame i r s:s:root s:p:name s:i:disposition s:i:flags s:o:path s:i:pathSize
+1FFBE2 XFindClose i r s:p:find
+201D12 XLaunchNewImageA i r s:s:image s:p:launchData
+20738C XNetGetEthernetLinkStatus i r
+1FFCB5 lstrcpynW p r s:o:to s:o:from s:i:size
+1FFC38 lstrcmpW i r s:o:a s:o:b
+201F56 lstrcmpiA i r s:s:a s:s:b
+0D7450 xbui_f v c
+0D74E0 UI_GetLanguageName p c esi:p:result
+0D7520 LiveAware_f v c
+0D7550 InGame_Root_Simulate_f v c
+0D7220 UI_FindOpenDialog p c edi:s:name
+0D7260 UI_JoinTeam v c ecx:i:team
+0D72A0 UI_OpenScreen v c ecx:s:name s:b:swap
+0D7710 XboxUI_Init v c
+0D7FB0 UI_FreeScreens v c
+0D7FE0 UI_Restart v c
+0D8040 UI_PlayBuyFailure v c
+0D8060 UI_Buy v c ecx:s:name
+0D8180 XUICmd_Buy v c
+0D81D0 XUICmd_Exit v c
+0D81E0 XUICmd_Debug v c
+0D81F0 XUICmd_BuyMenu v c
+0D8200 XUICmd_CanBuy v c
+0D8250 XUICmd_MainMenu v c
+0D8260 XUICmd_DelayedCommand v c
+0D8360 UITable_MoveSelection b c s:i:delta
+0D8480 XUICmd_TableMoveUp v c
+0D8490 XUICmd_TableMoveDown v c
+0D84A0 XUICmd_TableIncreaseValue v c
+0D84C0 XUICmd_TableDecreaseValue v c
+0D84E0 UITable_PlayVolume v c eax:p:self
+0D8630 XUICmd_SoundTableIncreaseValue v c
+0D8660 XUICmd_SoundTableDecreaseValue v c
+0D8690 XUICmd_TableIncreaseFontSize v c
+0D86B0 XUICmd_TableDecreaseFontSize v c
+0D86F0 XUICmd_TableToggleRowDisable v c
+0D8720 XUICmd_TableToggleRowHighlight v c
+0D8750 XUICmd_SetAppearance v c
+0D87B0 XUICmd_EnterPassCode v c
+0D87E0 XUICmd_RowSelect v c
+0D8810 UI_LaunchDashboard v c s:i:blocks
+0D88A0 XUICmd_DashboardFree1Block v c
+0D88B0 XUICmd_DashboardFree2Blocks v c
+0D88C0 XUICmd_DashboardFree3Blocks v c
+0D88D0 XUICmd_DashboardFree4Blocks v c
+0D88E0 XUICmd_InitialLoadPlayerProfile v c
+0D8B50 XUICmd_InitialCreateDefaultPlayerProfile v c
+0D8BA0 UI_IsNotBlank b c ecx:p:text
+0D8BD0 XUICmd_CreatePlayerProfile v c
+0D8D50 XUICmd_CreatePlayerProfile2 v c
+0D8E70 XUICmd_RenamePlayerProfile v c
+0D9060 XUICmd_RenamePlayerProfile2 v c
+0D91C0 XUICmd_ChangePlayerProfile v c
+0D9210 XUICmd_CancelChangePlayerProfile v c
+0D9230 XUICmd_DeletePlayerProfileRequested v c
+0D9260 XUICmd_CreatePlayerProfileRequested v c
+0D9290 XUICmd_RenamePlayerProfileRequested v c
+0D92C0 XUICmd_DeletePlayerProfile v c
+0D93B0 XUICmd_List v c
+0D9410 XUICmd_Stack v c
+0D9440 XUICmd_Open v c
+0D9490 XUICmd_SilentOpen v c
+0D94B0 XUICmd_Swap v c
+0D9500 XUICmd_Back v c
+0D9550 XUICmd_Restart v c
+0DA890 UIDialog_LoadImages v r s:p:self
+0DAD40 UI_StorePlayerData v c
+0DB6D0 UICell_FindValue i c edx:p:self ecx:i:number
+0DB770 UI_FetchPlayerData v c
+0DBE70 UI_SendShowHints v c
+0DEB20 UIFont_ConstructNamed p r s:p:self s:s:name s:s:size
+0DEC60 UI_FindBuyItem p c ebx:s:name
