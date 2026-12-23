@@ -397,3 +397,24 @@
 182910 SpotVector_Assign p c ecx:p:self eax:p:from
 182A60 SpotEncounterVector_Assign p r s:p:self s:p:from
 182C00 NavAreaVector_Erase v r s:p:self s:p:result s:p:pos
+161700 CCSBotManager_RestartRound v r ecx:p:self
+1617F0 CCSBotManager_ServerActivate v r ecx:p:self
+161830 CCSBotManager_AddServerCommand v r ecx:p:self s:s:cmd
+161850 CCSBotManager_AddServerCommands v r ecx:p:self
+1619C0 CCSBotManager_StartFrame v r ecx:p:self
+161A30 CCSBotManager_ClientDisconnect v r ecx:p:self s:p:pEntity
+161A60 PrintAllEntities v c
+161AC0 CCSBotManager_ServerCommand v r ecx:p:self s:s:pcmd
+162220 CCSBotManager_ClientCommand i r ecx:p:self s:p:pPlayer s:s:pcmd
+162280 UTIL_IsNameTaken b c s:s:name
+162390 GetRandomBotName s c eax:i:skill
+1624E0 BotAddCommand b c s:i:team
+162580 MaintainBotQuota v c
+162770 MonitorBotCVars v c
+162B90 AddBot b c eax:i:team s:s:name
+163010 CCSBotManager_OnEvent v r ecx:p:self s:i:event s:p:entity s:p:other
+163120 CCSBotManager_IsImportantPlayer b r ecx:p:self s:p:player
+163190 CCSBotManager_GetPlayerPriority i r ecx:p:self s:p:player
+163230 CCSBotManager_ResetRadioMessageTimestamps v c edx:p:self
+163270 CreateBot p c s:s:name
+1632F0 GetClassPtr_CCSBot p c ecx:p:pev

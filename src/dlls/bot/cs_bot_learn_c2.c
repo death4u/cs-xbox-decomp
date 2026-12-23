@@ -3,7 +3,7 @@
 GLOBAL(int, drawProgressMeter_last);              /* 3A4CA8 */
 GLOBAL(int, navAreaCount);                        /* 552B70 */
 GLOBAL(int, currentIndex);                        /* 552B74 */
-GLOBAL(char, s_navFilename[256]);                 /* 5BE5A0 */
+GLOBAL(char, g_szNavFilename[256]);                 /* 5BE5A0 */
 int sprintf(char *, const char *, ...);
 enum { NUM_CHEAP_AREAS = 32 };
 
@@ -124,8 +124,8 @@ void CCSBot_UpdateAnalyzeBetaProcess(CCSBot *self)
 void CCSBot_UpdateSaveProcess(CCSBot *self)
 {
     char filename[256], message[256], command[128];
-    sprintf(s_navFilename, "D:\\cstrike\\maps\\%s.nav", STRING(gpGlobals->mapname));
-    sprintf(filename, "cstrike\\%s", s_navFilename);
+    sprintf(g_szNavFilename, "D:\\cstrike\\maps\\%s.nav", STRING(gpGlobals->mapname));
+    sprintf(filename, "cstrike\\%s", g_szNavFilename);
     sprintf(message, "Navigation file '%s' saved.", filename);
     self->m_processMode = PROCESS_NORMAL;
     sprintf(command, "map %s\n", STRING(gpGlobals->mapname));

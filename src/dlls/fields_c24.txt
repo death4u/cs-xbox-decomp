@@ -327,6 +327,8 @@ class CCSBotManager : CBotManager
   0x204 float m_radioMsgTimestamp[24][2]
   0x2C4 float m_lastSeenEnemyTimestamp
   0x2C8 float m_roundStartTimestamp
+virtual CBotManager 6 v AddServerCommand s
+virtual CBotManager 7 v AddServerCommands
 virtual CCSBotManager 10 i GetPlayerPriority p
 virtual CCSBotManager 11 b IsImportantPlayer p
 virtual CBaseEntity 61 i FVisibleVec v
