@@ -263,3 +263,11 @@ PROVIDE(g_Corpses = 0x549670);
 PROVIDE(g_rgTracerCount = 0x549624);
 PROVIDE(g_szSmokeSprite = 0x549770);
 PROVIDE(ev_punchangle = 0x56D6C0);
+/* round 3: engine 0C0000-0CFFFF */
+PROVIDE(g_bValidateMemory = 0x552310);
+PROVIDE(g_nCacheMinBytes = 0x37A7F8);
+PROVIDE(g_nCacheMinItems = 0x37A7FC);
+PROVIDE(g_bCacheLRU = 0x37A800);
+PROVIDE(g_nTempHunkMark = 0x5DF764);
+PROVIDE(g_bTempHunkUsed = 0x5DF760);
+PROVIDE(sv_cheats = 0x63818C);

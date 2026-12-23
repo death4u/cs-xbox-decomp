@@ -1035,3 +1035,26 @@
 1BBB10 EV_EjectBrass v c ecx:i:idx s:v:origin s:v:velocity s:f:rotation s:i:turn ebx:i:model edi:i:soundtype
 1BBBF0 EV_GetDefaultShellInfo v c s:p:args s:v:origin esi:p:velocity s:o:ShellVelocity s:o:ShellOrigin ebx:v:forward s:v:right edi:v:up s:f:forwardScale s:f:upScale s:f:rightScale s:b:bReverseDirection
 1F35F0 EV_ExplodeSmokeGrenade v c esi:p:args
+# round 3: xbox_memory_c2.c
+0C8650 X_GetListName s c eax:p:list
+0C8690 Mem_DPrintf v c ecx:i:level s:s:format
+0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
+0C8760 X_RemoveBlockFromList v c esi:p:block edi:p:list
+0C8820 X_ValidateBlock v c esi:p:block edi:p:list
+0C88C0 X_GetListItemCount i c esi:p:list
+0C8910 X_GetListByteSize i c edi:p:list
+0C8960 X_PrintListStats v c eax:p:list
+0C89E0 Cache_MakeRoom v c s:i:size
+0C8AA0 Cache_Flush v c
+0C8B10 X_FreeListToMark v c eax:p:list ecx:i:mark
+0C8C40 X_MemPrintStats_f v c
+0C8CA0 X_CacheByteSize_f v c
+0C8D40 X_CacheItemCount_f v c
+0C8DC0 X_ExpensiveChecks_f v c
+0C8E60 Z_Free v c s:p:data
+0C8F30 Hunk_HighAlloc p c eax:i:size
+0C8FA0 Hunk_TempAlloc p c s:i:size
+0C8FF0 Cache_Flush_f v c
+0C9130 Cache_Alloc v c ebx:p:user eax:i:size
+0C9170 Mem_ZeroMalloc p c eax:i:size
+0C91A0 Mem_Calloc p c s:i:count s:i:size
