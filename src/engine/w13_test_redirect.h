@@ -2,14 +2,37 @@
 #ifdef DECOMP_TEST
 #undef Lang_Init
 #undef Lang_SetGame
+#undef LinkEntityTable_Init
 #undef MapIS_Index
 #define MapIS_Index w13o_MapIS_Index
 #undef MStr_AssignPtr
 #define MStr_AssignPtr w13o_MStr_AssignPtr
 #undef MStr_Concat
 #define MStr_Concat w13o_MStr_Concat
+#undef ExportTable_Insert
+#define ExportTable_Insert w13o_ExportTable_Insert
 #undef Lang_Clear
 #define Lang_Clear w13o_Lang_Clear
 #undef Lang_LoadFile
 #define Lang_LoadFile w13o_Lang_LoadFile
+#undef ExportTable_Get
+#define ExportTable_Get w13o_ExportTable_Get
+#undef HUD_GetStudioModelInterface
+#define HUD_GetStudioModelInterface w13o_HUD_GetStudioModelInterface
+#undef Server_GetBlendingInterface
+#define Server_GetBlendingInterface w13o_Server_GetBlendingInterface
+#undef light
+#define light w13o_light
+#undef ammo_9mm
+#define ammo_9mm w13o_ammo_9mm
+#undef item_suit
+#define item_suit w13o_item_suit
+#undef func_door
+#define func_door w13o_func_door
+#undef cycler_sprite
+#define cycler_sprite w13o_cycler_sprite
+#undef info_target
+#define info_target w13o_info_target
+#undef env_lightning
+#define env_lightning w13o_env_lightning
 #endif

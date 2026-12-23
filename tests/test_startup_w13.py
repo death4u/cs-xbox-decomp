@@ -50,3 +50,15 @@ def _langset(r, u):
     return [s.add(r.choice(['cstrike', 'valve', 'czero', 'a_very_long_game_directory']))]
 CASES.append(dict(orig=0x0BABF0, new='Lang_SetGame', args=_langset, orig_regs={'edx': 0}, ret='eax',
                   out=[(OUT, 0x80, 'bytes'), (0x384DC0, 0x1C, 'bytes'), (HEAP, 0x100, 'bytes'), logout(8)], n=100))
+# ---- export table
+def _linkents(r, u):
+    st = W8Stubs(u); st.add(0x0C25D0, [], eax=fake(1))
+    wr(u, OUT, 'I', 0)
+    def ins(uc, rg, esp):
+        n = struct.unpack('<I', uc.mem_read(OUT, 4))[0]
+        name, fn = struct.unpack('<II', uc.mem_read(rg['ebx'], 8))
+        uc.mem_write(OUT + 4 + 8 * n, struct.pack('<II', zlib.crc32(cstr(uc, name)), fn)); uc.mem_write(OUT, struct.pack('<I', n + 1))
+        return struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+    st.add(0x0C2980, ['eax'], retn=4, fn=ins)
+    return []
+CASES.append(dict(orig=0x0C2710, new='LinkEntityTable_Init', args=_linkents, out=[(OUT, 0x50, 'bytes'), logout(20)], n=3))

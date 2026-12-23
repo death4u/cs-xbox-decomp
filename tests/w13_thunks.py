@@ -12,10 +12,15 @@ T = [
     ('MapIS_Index', 0x0AE5E0, ['ecx', 'edx'], False),
     ('MStr_AssignPtr', 0x012FB0, ['ecx', 's', 's'], True),
     ('MStr_Concat', 0x014CF0, ['esi', 's', 's'], False),
+    ('ExportTable_Insert', 0x0C2980, ['eax', 'ebx', 's'], True),
 ]
 # plain cdecl originals
 C = [
-    ('Lang_Clear', 0x0BAAA0), ('Lang_LoadFile', 0x0BAD30),
+    ('Lang_Clear', 0x0BAAA0), ('Lang_LoadFile', 0x0BAD30), ('ExportTable_Get', 0x0C25D0),
+    # the functions LinkEntityTable_Init enters (their original addresses go into the table in the test image)
+    ('HUD_GetStudioModelInterface', 0x193BF0), ('Server_GetBlendingInterface', 0x131B20), ('light', 0x133D10),
+    ('ammo_9mm', 0x133310), ('item_suit', 0x12AF50), ('func_door', 0x134880), ('cycler_sprite', 0x130D40),
+    ('info_target', 0x16CE90), ('env_lightning', 0x12C4E0),
 ]
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

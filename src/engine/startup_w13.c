@@ -34,3 +34,20 @@ int Lang_SetGame(const char *game)
     if (t.res >= 16 && t.bx.ptr) free(t.bx.ptr);
     return n;
 }
+
+/* 0C2710: LinkEntityTable_Init (enter the exports the engine looks up by name: the client's studio interface, the
+ * server's blending interface and a few entity classes, which keeps them linked) */
+void LinkEntityTable_Init(void)
+{
+    exptab_pair p;
+    exptab_result r;
+    p.name = "HUD_GetStudioModelInterface"; p.fn = (void *)HUD_GetStudioModelInterface; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "Server_GetBlendingInterface"; p.fn = (void *)Server_GetBlendingInterface; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "light"; p.fn = (void *)light; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "ammo_9mm"; p.fn = (void *)ammo_9mm; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "item_suit"; p.fn = (void *)item_suit; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "func_door"; p.fn = (void *)func_door; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "cycler_sprite"; p.fn = (void *)cycler_sprite; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "info_target"; p.fn = (void *)info_target; ExportTable_Insert(ExportTable_Get(), &p, &r);
+    p.name = "env_beam"; p.fn = (void *)env_lightning; ExportTable_Insert(ExportTable_Get(), &p, &r);
+}
