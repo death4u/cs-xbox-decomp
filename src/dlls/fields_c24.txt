@@ -662,3 +662,30 @@ class CounterStrikeViewport
   0x818 int m_iValidClasses[5]
   0xA30 int m_PlayerMenu
 virtual InputStream 7 v closeQuietly
+# effects_c2.c, glass_c2.c
+class CWallPuff : CBaseParticle
+  0x118 float m_flDampTime
+class CExploSmoke : CBaseParticle
+  0x118 int _x118
+  0x11C float m_flDampTime
+class CGasSmoke : CBaseParticle
+  0x118 float m_flDampTime
+  0x11C unsigned char m_bDark
+class CDebris : CBaseParticle
+  0x118 float m_flDampTime
+class CSmokeGrenadePuff : CBaseParticle
+  0x118 vec3_t m_vStart
+  0x124 unsigned char m_bSecond            # made by another puff
+  0x125 unsigned char m_bMakeRings
+  0x126 unsigned char m_bSpread
+  0x127 unsigned char m_bNear
+class CGlassShard : CBaseParticle
+  0x118 int _x118
+  0x11C float m_flFallTime                 # when it leaves the pane
+  0x120 int m_iX                           # its place in the pane, in units
+  0x124 int m_iY
+  0x128 int _x128[2]
+  0x130 int m_iPaneWidth
+  0x134 int m_iPaneHeight
+  0x138 int m_bTouched
+  0x13C int _x13C

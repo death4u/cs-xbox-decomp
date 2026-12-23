@@ -62,7 +62,15 @@ typedef struct tempent_s {
     cl_entity_t entity;                      /* 44 */
 } TEMPENTITY;
 typedef struct { vec3_t origin; float radius; byte r, g, b; float die, decay, minlight; int key, dark; } dlight_t;
-typedef struct { byte _pad[0x50]; int info; byte _pad54[0x80]; } physent_t;
+typedef struct {
+    byte _pad[0x50];
+    int info; byte _pad54[0xC];              /* 50 */
+    int solid, skin, rendermode;             /* 60 */
+    float frame; int sequence; byte controller[4], blending[2]; short _x7A;  /* 6C */
+    int movetype, takedamage, blooddecal, team, classnumber;     /* 7C */
+    byte _pad90[0x44];
+} physent_t;
+_Static_assert(sizeof(physent_t) == 0xD4 && __builtin_offsetof(physent_t, movetype) == 0x7C, "physent_t");
 typedef struct { byte _pad[0x240]; int numphysent; physent_t physents[1]; } playermove_t;    /* only what the camera reads */
 typedef struct { int (*IsRecording)(void), (*IsPlayingback)(void), (*IsTimeDemo)(void); void (*WriteBuffer)(int size, byte *buffer); } demo_api_t;
 typedef struct efx_api_s {
@@ -83,7 +91,8 @@ typedef struct efx_api_s {
     void (*R_RocketTrail)(float *start, float *end, int type);                  /* 78 */
     void *R_RunParticleEffect, *R_ShowLine;
     void (*R_SparkEffect)(float *pos, int count, int velocityMin, int velocityMax);   /* 84 */
-    void *R_SparkShower, *R_SparkStreaks, *R_Spray, *R_Sprite_Explode, *R_Sprite_Smoke, *R_Sprite_Spray, *R_Sprite_Trail, *R_Sprite_WallPuff, *R_StreakSplash, *R_TracerEffect;
+    void *R_SparkShower, *R_SparkStreaks, *R_Spray, *R_Sprite_Explode, *R_Sprite_Smoke, *R_Sprite_Spray, *R_Sprite_Trail, *R_Sprite_WallPuff, *R_StreakSplash;
+    void (*R_TracerEffect)(float *start, float *end);                           /* AC */
     void *R_UserTracerParticle, *R_TracerParticles, *R_TeleportSplash, *R_TempSphereModel;
     TEMPENTITY *(*R_TempModel)(float *pos, float *dir, float *angles, float life, int modelIndex, int soundtype);
     TEMPENTITY *(*R_DefaultSprite)(float *pos, int spriteIndex, float framerate);
@@ -93,7 +102,9 @@ typedef struct efx_api_s {
     void (*R_DecalShoot)(int textureIndex, int entity, int modelIndex, float *position, int flags);
     void *R_AttachTentToPlayer, *R_KillAttachedTents, *R_BeamCirclePoints, *R_BeamEntPoint, *R_BeamEnts, *R_BeamFollow;
     void (*R_BeamKill)(int deadEntity);
-    void *R_BeamLightning, *R_BeamPoints, *R_BeamRing;
+    void *R_BeamLightning;
+    void *(*R_BeamPoints)(float *start, float *end, int modelIndex, float life, float width, float amplitude, float brightness, float speed, int startFrame, float framerate, float r, float g, float b);   /* F8 */
+    void *R_BeamRing;
     dlight_t *(*CL_AllocDlight)(int key);                                       /* 100 */
     dlight_t *(*CL_AllocElight)(int key);
     TEMPENTITY *(*CL_TempEntAlloc)(float *org, model_t *model);

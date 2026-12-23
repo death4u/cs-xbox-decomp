@@ -942,3 +942,90 @@
 1D97E0 SpectatorPanel_Initialize v r s:p:self
 1DA840 GetSpectatorLabel p c eax:i:iMode
 1DA920 SpectatorPanel_UpdateTopBar v c eax:p:self
+# --- weapon events, effects, glass, voice ban list
+1E0610 EV_FireGlock1 v c s:p:args
+1E0BD0 EV_FireGlock2 v c s:p:args
+1E1480 EV_FireShotGunSingle v c s:p:args
+1E1180 EV_FireShotGunDouble v c s:p:args
+1E1760 EV_FireMP5 v c s:p:args
+1E2160 EV_FirePython v c s:p:args
+1E2730 EV_FireGauss v c s:p:args
+1E26D0 EV_SpinGauss v c s:p:args
+1E3460 EV_TrainPitchAdjust v c s:p:args
+1E31F0 EV_VehiclePitchAdjust v c s:p:args
+1E36B0 EV_FireUSP v c s:p:args
+1E4520 EV_FireMP5N v c s:p:args
+1E4E00 EV_FireAK47 v c s:p:args
+1E5700 EV_FireAUG v c s:p:args
+1E6050 EV_FireDEAGLE v c s:p:args
+1E6DA0 EV_FireG3SG1 v c s:p:args
+1F2880 EV_FireSG550 v c s:p:args
+1E7B10 EV_FireGlock18 v c s:p:args
+1E8640 EV_FireM249 v c s:p:args
+1E8F90 EV_FireM3 v c s:p:args
+1E99D0 EV_FireM4A1 v c s:p:args
+1EA500 EV_FireMAC10 v c s:p:args
+1EBB80 EV_FireP90 v c s:p:args
+1EAE30 EV_FireP228 v c s:p:args
+1ED870 EV_FireAWP v c s:p:args
+1ECD10 EV_FireScout v c s:p:args
+1EE3D0 EV_FireSG552 v c s:p:args
+1EED20 EV_FireTMP v c s:p:args
+1F1240 EV_FireFiveSeven v c s:p:args
+1F1F90 EV_FireUMP45 v c s:p:args
+1EC4E0 EV_FireXM1014 v c s:p:args
+1EF650 EV_FireEliteLeft v c s:p:args
+1F0410 EV_FireEliteRight v c s:p:args
+1F11D0 EV_Knife v c s:p:args
+1F46A0 EV_FireGalil v c s:p:args
+1F4DD0 EV_FireFamas v c s:p:args
+1F4480 EV_DecalReset v c s:p:args
+1F5550 EV_FireShieldGun v c s:p:args
+1F5D20 EV_Explosion v c s:p:args
+1F6470 EV_C4Explosion v c s:p:args
+1F3BD0 EV_CreateSmoke v c s:p:args
+1F5CA0 EV_CreateGlass v c s:p:args
+1DE3E0 Game_HookEvents v c
+1DE080 HashPlayerID b c ecx:p:playerID
+1DE0B0 CVoiceBanMgr_Destruct v c eax:p:self
+1DE380 CVoiceBanMgr_AddBannedPlayer p r s:p:self edi:p:playerID
+1DE6B0 CreateGlass v c s:f:x s:f:y s:f:z s:f:normalX s:f:normalY s:f:normalZ s:f:width s:f:height s:i:pane
+1DEAE0 CGlassShard_Think v r ecx:p:self s:f:time
+1DEC60 CGlassShard_Touch v r ecx:p:self s:f:posX s:f:posY s:f:posZ s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1DECB0 BreakGlass v c eax:i:pane s:f:x s:f:y s:i:radius s:f:dirX s:f:dirY s:f:dirZ
+1DEE40 VectorRotateYaw v c ecx:v:in s:i:angle eax:o:out
+1DEEA0 EV_HLDM_PlayTextureSound b c s:p:ptr s:v:vecSrc s:v:vecEnd s:i:iBulletType
+1DF1D0 TempEnt_FadeAndGrow v c s:p:ent
+1DF230 TempEnt_Rise v c s:p:ent
+1DF2A0 TempEnt_SlideAlong v c s:p:ent s:p:ptr
+1DF440 EV_HLDM_DamageDecal p c eax:p:pe
+1DF4B0 EV_MetalSparks v c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ
+1DF710 EV_HLDM_GunshotDecalTrace v c s:p:pTrace s:s:decalName s:b:chTextureType s:i:bRicochet
+1DFA60 EV_HLDM_MaterialEffects v c esi:p:pTrace eax:i:material s:i:iBulletType
+1DFDB0 EV_HLDM_DecalGunshot v c ecx:p:pTrace ebx:i:material s:i:iBulletType s:b:chTextureType
+1DFE80 EV_HLDM_CheckTracer i c eax:i:idx s:v:vecSrc s:v:end s:v:forward s:v:right s:i:iTracerFreq s:p:tracerCount
+1DFF70 EV_HLDM_FireBullets v c s:i:idx s:v:forward s:v:right s:v:up ecx:i:cShots s:p:vecSrc s:v:vecDirShooting s:p:vecSpread s:f:flDistance s:i:iBulletType s:i:iTracerFreq s:p:tracerCount s:i:iPenetration
+1F4500 Corpse_Callback v c s:p:ent s:f:frametime s:f:currenttime
+1F4540 Corpse_HitCallback v c s:p:ent s:p:ptr
+1F6320 MaterialInfo_Copy p c eax:p:dst edx:p:src
+1F6A20 CWallPuff_Think v r ecx:p:self s:f:time
+1F6B10 CreateWallPuff v c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:r s:f:g s:f:b ebx:b:bDirt edi:i:num
+1F6E30 CExploSmoke_Think v r ecx:p:self s:f:time
+1F6EE0 CreateExploSmoke v c s:f:x s:f:y s:f:z s:f:velX s:f:velY s:f:velZ s:f:size s:f:life
+1F70E0 CGasSmoke_Think v r ecx:p:self s:f:time
+1F71D0 CreateGasSmoke v c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:b:bDark s:f:life
+1F7460 CreateFlare v c s:f:x s:f:y s:f:z edi:i:num
+1F75D0 CreateExploSpark v c s:f:x s:f:y s:f:z
+1F7790 CreateSpark v c s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ eax:s:sprite
+1F7A40 CDebris_Think v r ecx:p:self s:f:time
+1F7AF0 CDebris_Touch v r ecx:p:self s:f:posX s:f:posY s:f:posZ s:f:normalX s:f:normalY s:f:normalZ s:i:index
+1F7BA0 CreateDebris v c edi:p:info ecx:s:sprite s:f:x s:f:y s:f:z s:f:dirX s:f:dirY s:f:dirZ s:f:scale
+1F7FD0 CSmokeGrenadePuff_Think v r ecx:p:self s:f:time
+1F8210 CreateSmokeGrenadePuff v c s:f:x s:f:y s:f:z s:f:velX s:f:velY s:f:velZ s:b:bSecond s:b:bMakeRings s:b:bFar
+1F84A0 CreateSmokeRings v c s:f:x s:f:y s:f:z
+1DE2E0 CVoiceBanMgr_Construct v c eax:p:self
+1DE0C0 CVoiceBanMgr_Init b r s:p:self s:s:pGameDir
+1DE1B0 CVoiceBanMgr_Term v r s:p:self
+1DE1F0 CVoiceBanMgr_SaveState v r s:p:self ecx:s:pGameDir
+1DE320 CVoiceBanMgr_GetPlayerBan p r s:p:self s:p:playerID
+1DE2B0 CVoiceBanMgr_ForEachBannedPlayer v c eax:p:self ebx:p:callback

@@ -10,7 +10,7 @@ GLOBAL(int, g_x74A27C);                      /* 74A27C */
 GLOBAL(byte, g_bInBuyZone);                  /* 552346 */
 GLOBAL(float, g_FogParameters[7]);           /* 548E64: end, start, density, colour ... */
 GLOBAL(byte, g_bFogOn);                      /* 552CAC */
-GLOBAL(void *, g_GlassPanes[40][40][40]);    /* 57F0A8: the shards of the breaking panes of glass */
+extern void *g_GlassPanes[40][40][40];          /* 57F0A8: the shards of the breaking panes of glass */
 
 /* ---- hud_msg.cpp ---- */
 /* 1CC350: GlassPane_Clear */
