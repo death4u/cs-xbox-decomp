@@ -455,3 +455,90 @@
 126210 ScoredItemSort_MakeHeap v c s:p:first s:p:last
 1260A0 ScoredItemSort_SortHeap v c s:p:first s:p:last
 125A60 SpotVector_ThrowTooLong v c
+# --- sound, voice, Live menus (0x100000-0x103820)
+1001C0 PlayerOptions_ToggleMute v c
+1001F0 PlayerOptions_FriendRequest v c
+1002D0 PlayerOptions_CancelRequest v c
+1003D0 PlayerOptions_SwitchTeam v c
+100470 PlayerOptions_KickPlayer v c
+100510 LiveTask_Close v c esi:p:self
+100530 Feedback_Startup v c
+1005C0 Feedback_GreatSession v c
+100680 Feedback_GoodAttitude v c
+100740 Feedback_BadName v c
+100750 Feedback_Cursing v c
+100810 Feedback_Screaming v c
+1008D0 Feedback_Cheating v c
+1008E0 Feedback_Threats v c
+1009A0 Feedback_Pick v c s:i:type eax:i:confirmDialog
+100AD0 Feedback_Send v c
+100C20 FeedbackTask_Think v c esi:p:self
+0D71E0 UI_FindDialog p c edi:s:name
+0BB6A0 UI_Localize p c ebx:s:text
+0BC290 WString_Assign p r ecx:p:self eax:p:text s:i:length
+0BC180 WString_AssignSub p r ebx:p:self ecx:p:from s:i:position eax:i:count
+0FE050 GameSession_IsMuted b c ecx:p:self eax:p:player
+0E9FE0 GameSession_SetMuted v r ecx:p:self s:p:player eax:b:muted
+275860 XOnlineTaskContinue i r s:p:task
+27586B XOnlineTaskClose i r s:p:task
+275AEA XOnlineFeedbackSend i r s:i:user s:i:id0 s:i:id1 s:i:id2 s:i:type s:p:params s:p:event s:o:task
+209A07 XFriends_Request i r s:p:friends s:i:id0 s:i:id1 s:i:id2
+2099A7 XFriends_Find i r s:p:friends s:i:id0 s:i:id1 s:i:id2 s:o:result
+2099DF XFriends_Remove i r s:p:friends s:p:entry
+20161B MultiByteToWideChar i r s:i:codePage s:i:flags s:s:text s:i:length s:o:wide s:i:size
+100CF0 S_FindName p c s:s:name s:p:pfInCache
+100EE0 S_PrecacheSound p c ecx:s:name
+100F10 S_StartDynamicSound v c s:i:entnum s:i:entchannel s:s:name ecx:v:origin s:f:volume s:f:attenuation s:i:pitch s:i:positional
+1011C0 S_StartStaticSound v c s:i:entnum s:i:entchannel ecx:s:name s:v:origin s:f:volume s:f:attenuation s:i:flags s:i:pitch
+1013A0 SND_InitMouth v c eax:i:entnum ecx:i:entchannel
+1013E0 VOX_ParseString v c edx:p:psz
+101580 VOX_GetDirectory p c s:o:szpath eax:s:psz
+101610 VOX_ParseWordParams i c s:s:psz s:o:pvoxword s:i:fFirst
+101850 VOX_GetFreeSentence i c
+1018B0 VOX_MakeSingleWordSentence v c ebx:p:channel s:i:pitch
+101930 VOX_LoadSound p c edx:s:sentence s:p:channel s:i:positional
+101AE0 VOX_ReadSentenceFile v c
+101C20 VOX_Shutdown v c
+101C60 VOX_LookupString p c eax:s:name s:p:sentenceIndex
+01AE50 SequenceGetSentenceByIndex p c eax:i:index
+03FD30 COM_LoadFileForMe p c s:s:filename s:o:length
+0C9080 Cache_Check p c s:p:c
+0C9020 Cache_Free v c eax:p:c
+0C5B30 S_Play3D v c s:s:name s:v:origin s:f:volume
+0C5A00 S_Play2D v c s:s:name s:i:unused
+0C5D50 S_StopByName v c s:s:name
+0BEEE0 S_StartChannel p c eax:p:channel s:s:name
+03DA50 Q_memset v c edx:p:dest eax:i:value ecx:i:count
+03DAA0 Q_memcpy v c eax:p:dest ecx:p:src edx:i:count
+07AB40 RandomLong i c s:i:low s:i:high
+0AC240 Sys_FloatTime f c
+0422A0 Cvar_RegisterVariable v c s:p:variable
+101D40 CVoiceChannel_Init v c eax:p:self ecx:i:nEntity
+101DE0 Voice_RegisterCvars v c
+101E70 Voice_EndAllChannels v c
+101EB0 Voice_Deinit v c
+101F40 Voice_LocalPlayerTalkingAck v c
+101F70 Voice_UpdateVoiceTweakMode v c
+101FD0 Voice_Idle v c s:f:frametime
+102250 Voice_RecordStart i c s:s:pUncompressedFile s:s:pDecompressedFile eax:s:pMicInputFile
+102350 Voice_RecordStop i c
+102440 Voice_GetCompressedData i c s:o:pchDest s:i:nCount s:i:bFinal
+102620 Voice_AssignChannel i c edi:i:nEntity
+1026A0 Voice_GetChannel i c edx:i:nEntity
+1026C0 UpsampleIntoBuffer f c edi:p:pSrc eax:i:nSrcSamples ebx:p:pBuffer s:d:startFraction s:d:rate
+102760 Voice_AddIncomingData i c s:i:nChannel s:o:pchData s:i:nCount
+1029F0 VoiceTweak_StartVoiceTweakMode i c
+102A80 VoiceTweak_EndVoiceTweakMode v c
+102AB0 VoiceTweak_SetControlFloat v c s:i:iControl s:f:value
+102B00 VoiceTweak_GetControlFloat f c s:i:iControl
+102B70 CAutoGain_ProcessSamples v c esi:p:self ecx:p:pSamples eax:i:nSamples
+01DD60 CCircularBuffer_Write v r s:p:self ecx:p:pData s:i:nBytes
+102CA0 CBitVecAccessor_Set v c eax:p:self ecx:i:value
+102D00 VoiceServerDebug v c s:s:pFmt
+102D80 CVoiceGameMgr_DeletingDestructor p r ecx:p:self s:i:flags
+102DA0 CVoiceGameMgr_Destruct v c ecx:p:self
+103370 VoiceSE_Idle v c s:f:frametime
+103430 VoiceSE_StartChannel v c eax:i:iChannel
+1034A0 ReadWaveFile b c edx:s:pFilename s:p:pData edi:p:nDataBytes s:p:wBitsPerSample s:p:nChannels s:p:nSamplesPerSec
+1035B0 WriteWaveFile b c edx:s:pFilename s:p:pData s:i:nBytes s:i:wBitsPerSample ebx:i:nChannels s:i:nSamplesPerSec
+1037D0 Vector_NotEqual i c ecx:v:a edx:v:b

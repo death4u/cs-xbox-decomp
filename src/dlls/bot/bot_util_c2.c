@@ -295,7 +295,7 @@ float GetBotNameSkill(const char *name)
 {
     if (!name) return 0;
     const char *p = name + strlen_(name) - 1;
-    while (p != name && isdigit(*p)) p--;           /* skip a number at the end */
+    while (p != name && isspace(*p)) p--;           /* skip blanks at the end */
     while (p != name && *p != ' ') p--;
     if (p != name) p++;
     return 1.0f - (tolower(*p) - 'a') * (xreal)0.04f;

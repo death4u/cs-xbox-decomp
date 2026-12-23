@@ -39,7 +39,7 @@ void CBotManager_StartFrame(CBotManager *self);
 void CBasePlayer_SetCustomDecalFrames(CBasePlayer *self, int nFrames);
 void CBaseSpectator_SpectatorThink(CBaseEntity *self);
 int CLIENT_PrecacheEvent(int type, const char *psz);
-void Xbox_Error(const char *message, int fatal);
+void Sys_Error(const char *format, ...);
 
 /* 140DD0: ServerDeactivate */
 void ServerDeactivate(void)
@@ -520,7 +520,7 @@ int GetWeaponData(edict_t *player, weapon_data_t *info)
     int count = 0;
     for (int i = 0; i < 32; i++)
         if (bPresent[i]) {
-            if (count >= 8) Xbox_Error("Badness too many weapon_data_t stuff\nCall JCAB\n", TRUE);
+            if (count >= 8) Sys_Error("Badness too many weapon_data_t stuff\nCall JCAB\n", TRUE);
             info[count++] = data[i];
         }
     for (; count < 8; count++) info[count].m_iId = 32;   /* unused */

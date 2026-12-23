@@ -52,7 +52,7 @@ def _reg(e): return []
 def wpn(e, id):
     w = e.ent('CBasePlayerWeapon'); e.randomize(w + 0x78, 60, -1, 2); [e.f(w + k, e.r.choice([-1.0, -0.001, 0.0, .5])) for k in (0xC4, 0xC8, 0xCC, 0x150)]; e.virtual(w, 'CBasePlayerItem', 'GetWeaponPtr', w * B(e, .9)); e.virtual(w, 'CBasePlayerItem', 'UseDecrement', B(e, .9)); e.virtual(w, 'CBasePlayerItem', 'GetItemInfo', 1, lambda e, a, i=id: e.w(a[1] + 0x20, struct.pack('<i', i)) if a[1] < STK0 or a[1] >= STK1 else e.u.mem_write(a[1] + 0x20, struct.pack('<i', i))); return w
 def _gwd(e):
-    p = e.player(); e.stub('Xbox_Error')
+    p = e.player(); e.stub('Sys_Error')
     for i in range(e.r.choice([0, 1, 3, 7])): w = wpn(e, e.r.choice([-1, 32] + list(range(32)) * 2)); s = p + 0x5FC + 4 * e.r.randrange(6); e.wi(w + 0xB4, e.ru(s)); e.wi(s, w)
     a = e.alloc(0x44 * 16); e.randomize(a, 100); e.wi(e.edict(p) + 0x7C, p * B(e, .95)); return [e.edict(p), a]
 def ucd(e):

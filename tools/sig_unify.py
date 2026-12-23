@@ -8,7 +8,7 @@ files = sorted(glob.glob('src/test/sigs_c2*.txt')); A = collections.defaultdict(
 for f in files:
     for l in open(f):
         p = l.split('#')[0].split()
-        if len(p) > 3: A[p[0].upper()][f] = p; used[p[1]].add(p[0].upper())
+        if len(p) > 3: A[p[0].upper().zfill(6)][f] = p; used[p[1]].add(p[0].upper().zfill(6))
 ren = {}; todo = 0
 import sys; sys.path.insert(0, 'tools'); import gen_c2; tiny = gen_c2.small()
 for a, d in sorted(A.items()):
@@ -36,8 +36,8 @@ for f in files:
     out = []
     for l in open(f):
         p = l.split('#')[0].split()
-        if len(p) > 3 and p[0].upper() in A and f in A[p[0].upper()] and A[p[0].upper()][f][1] == p[1]:
-            q = A[p[0].upper()][f]
+        if len(p) > 3 and p[0].upper().zfill(6) in A and f in A[p[0].upper().zfill(6)] and A[p[0].upper().zfill(6)][f][1] == p[1]:
+            q = A[p[0].upper().zfill(6)][f]
             if q != p: l = ' '.join(q) + '\n'
         out.append(l)
     open(f, 'w').write(''.join(out))
