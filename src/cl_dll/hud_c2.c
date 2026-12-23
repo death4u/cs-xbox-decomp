@@ -116,7 +116,8 @@ void *CHLVoiceStatusHelper_ScalarDeletingDtor(IVoiceStatusHelper *self, int flag
 /* 1A5D70: GunSmoke_f - command gunsmoke */
 void GunSmoke_f(void) { gHUD.m_bGunSmoke = !gHUD.m_bGunSmoke; }
 
-/* the messages of the server.  1A5D80: MsgFunc_Logo */
+/* the messages of the server. */
+/* 1A5D80: MsgFunc_Logo */
 int MsgFunc_Logo(const char *pszName, int iSize, void *pbuf)
 {
     BEGIN_READ(pbuf, iSize);
@@ -253,7 +254,8 @@ int MsgFunc_ReportStats(const char *pszName, int iSize, void *pbuf)
     return 1;
 }
 
-/* the viewport's commands.  1A62F0: OpenCommandMenu_f */
+/* the viewport's commands. */
+/* 1A62F0: OpenCommandMenu_f */
 void OpenCommandMenu_f(void)
 {
     if (gViewPort) CounterStrikeViewport_ShowCommandMenu(gViewPort, gViewPort->m_StandardMenu);

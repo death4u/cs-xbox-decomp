@@ -33,7 +33,8 @@ void CHudSpectator_SetModes(CHudSpectator *self, int iNewMainMode, int iNewInset
 void CHudSpectator_FindNextPlayer(CHudSpectator *self, byte bReverse);
 byte CHudSpectator_AddOverviewEntityToList(CHudSpectator *self, int sprite, cl_entity_t *ent, double killTime);
 
-/* the commands.  1A8020: SpectatorMode_f */
+/* the commands. */
+/* 1A8020: SpectatorMode_f */
 void SpectatorMode_f(void)
 {
     if (gEngfuncs.Cmd_Argc() <= 1) {

@@ -139,7 +139,8 @@ WEAPON *WeaponsResource_GetNextActivePos(int iSlot, int iSlotPos)
     return NULL;
 }
 
-/* the messages.  1AB0E0: MsgFunc_CurWeapon */
+/* the messages. */
+/* 1AB0E0: MsgFunc_CurWeapon */
 int MsgFunc_CurWeapon(const char *pszName, int iSize, void *pbuf) { return CHudAmmo_MsgFunc_CurWeapon(&gHUD.m_Ammo, iSize, pbuf); }
 
 /* 1AB100: MsgFunc_WeaponList */
@@ -168,7 +169,8 @@ int MsgFunc_ItemPickup(const char *pszName, int iSize, void *pbuf)
 /* 1AB1B0: MsgFunc_Crosshair */
 int MsgFunc_Crosshair(const char *pszName, int iSize, void *pbuf) { return CHudAmmo_MsgFunc_Crosshair(&gHUD.m_Ammo, iSize, pbuf); }
 
-/* the commands of the slot keys: "slot10" down to "slot7" serve menus only.  1AB1D0: Slot1_f */
+/* the commands of the slot keys: "slot10" down to "slot7" serve menus only. */
+/* 1AB1D0: Slot1_f */
 void Slot1_f(void) { CHudAmmo_SlotInput(0); }
 /* 1AB1E0: Slot2_f */
 void Slot2_f(void) { CHudAmmo_SlotInput(1); }

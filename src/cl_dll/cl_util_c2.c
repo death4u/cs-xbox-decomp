@@ -30,6 +30,9 @@ void CLIENT_PlaybackEvent(int flags, const edict_t *pInvoker, int eventindex, fl
 /* 1A7550: stub_PrecacheModel */
 int stub_PrecacheModel(const char *s) { return 0; }
 
+/* 1A7560: stub_NameForFunction */
+const char *stub_NameForFunction(unsigned long function) { return "func"; }
+
 /* 1BA750: CBasePlayerWeapon_RetireWeaponClient */
 void CBasePlayerWeapon_RetireWeaponClient(CBasePlayerWeapon *self) { ClientSide_RetireWeapon(self->m_pPlayer, self); }
 

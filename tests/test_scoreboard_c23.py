@@ -3,7 +3,7 @@ from hud23lib import *
 import xui21lib as X
 from vgui21lib import new, vt
 S = 'ScorePanel_'; TI = 0x548A28
-size(a1BA910=27, a1BB030=22, a1BB050=22)
+size(a1A7560=6, a1BA910=27, a1BB030=22, a1BB050=22)
 NAMES = ['TERRORIST', 'CT', 'terrorist', 'ct', 'SPECTATOR', '']
 def teams(e, n):
     rbytes(e, TI, 0x2C * 18)
@@ -115,8 +115,9 @@ def _mgr(e):
     def pf(e, a): s = t[st[0]] if st[0] < len(t) else ''; st[0] += 1; e.u.mem_write(a[1], s.encode() + b'\0')
     clset(e, 'COM_ParseFile', lambda a: 0x5000 + st[0], fn=pf); return [e.alloc(16), e.r.choice([640, 800])]
 def _pbe(e): cl(e); st = e.alloc(0x500); e.f(st + 0x44, *vec(e)); e.wu(G['g_finalstate'], st * B(e, .8)); e.wi(G['g_runfuncs'], B(e, .8)); e.f(G['v_angles'], *vec(e)); return [1, 0x5000, 7, .5, e.alloc(12), e.alloc(12), .25, .75, 3, 4, 0, 1]
+def _five(e): return [5]
 def _none(e): return [e.cstr('x')]
-CASES = [case('CLIENT_PlaybackEvent', _pbe, n=30), case('stub_PrecacheModel', _none, n=1), case(S + 'Construct', _ctor, n=20), case(S + 'Initialize', _self, n=3), case(S + 'Update', _upd, n=30, setup_after=_clean), case(S + 'SortTeams', _self, n=200), case(S + 'SortPlayers', _sortp, n=100), case(S + 'RebuildTeams', _upd, n=100, setup_after=_clean), case(S + 'FillGrid', _fill, n=40, setup_after=_clean),
+CASES = [case('CLIENT_PlaybackEvent', _pbe, n=30), case('stub_PrecacheModel', _none, n=1), case('stub_NameForFunction', _five, n=1), case(S + 'Construct', _ctor, n=20), case(S + 'Initialize', _self, n=3), case(S + 'Update', _upd, n=30, setup_after=_clean), case(S + 'SortTeams', _self, n=200), case(S + 'SortPlayers', _sortp, n=100), case(S + 'RebuildTeams', _upd, n=100, setup_after=_clean), case(S + 'FillGrid', _fill, n=40, setup_after=_clean),
          case(S + 'MakeTeamRow', _team, n=60, note='a team without a number is left out: the original shows uninitialised memory then'), case(S + 'MakeSpectatorsRow', _spec, n=3), case(S + 'MakePlayerRow', _player, n=200), case(S + 'DeathMsg', _death, n=100), case(S + 'Open', _open, n=30, setup_after=_clean),
          case('ServerResponse_f', _respf, n=8), case('CHudServers_ServerResponse', _resp, n=150), case('CompareServers', _cmp, n=150), case('CHudServers_AddServer', _add, n=100), case('CHudServers_Think', _think, n=100), case('CHudServers_QueryThink', _srv, n=100),
          case('CHudServers_ClearServerList', _clear, n=20), case('CHudServers_Construct', _srv, n=3), case('CHudServers_Destruct', _srv, n=20), case('ServersInit', _init, n=10), case('ServersInit', _initfail, n=4, mincov=0),

@@ -1363,3 +1363,4 @@
 1DAFC0 CommandButton_cursorEntered v c ecx:p:self
 1DB0A0 CImageLabel_Construct p r edx:p:self s:s:pImageName ecx:i:x eax:i:y
 1FDD60 Button_Construct p r s:p:self s:s:text s:i:x edx:i:y ecx:i:wide eax:i:tall
+1A78A0 ForceFeedbackPlayer_Destruct v c ecx:p:self
