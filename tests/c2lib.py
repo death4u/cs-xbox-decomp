@@ -329,8 +329,9 @@ def same(mc, t, x, y, c):
 def side(mc, c, which, seed, cover=None):
     mc.reset(); u = mc.u; e = Env(mc, which, seed); sig = SIGS[c['new']]
     e_args = c['setup'](e) or []; at = sig[3]; ret = sig[1]
-    args = [struct.pack('<d', x) if k < len(at) and at[k][1] == 'd' else f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for k, x in enumerate(e_args)]
+    args = [struct.pack('<d', x) if (at[k][1] == 'd' if k < len(at) else isinstance(x, float)) else f2i(x) if isinstance(x, float) else x & 0xFFFFFFFF for k, x in enumerate(e_args)]
     e.log.clear()
+    if c['new'] in gen_c2.VARIADIC: at = tuple(at) + tuple(('s', 'i') for _ in args[len(at):])      # the arguments of the format string
     if len(args) != len(at): raise ValueError('%s: setup gives %d arguments, the signature has %d' % (c['new'], len(args), len(at)))
     if which == 'orig': stk = [v for v, (l, t) in zip(args, at) if l == 's']; regs = {l: v for v, (l, t) in zip(args, at) if l != 's'}; addr = sig[0]
     else: stk = args; regs = {}; addr = mc.sym[c['new']]
