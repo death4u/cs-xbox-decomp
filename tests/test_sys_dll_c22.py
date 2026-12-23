@@ -37,10 +37,10 @@ def _release(e): e.wu(0x636CE0, B(e, .9)); e.stub('FreeAllEntPrivateData'); e.wu
 def _alert(e):
     pr(e, 'Con_Printf', 'Log_Printf'); e.wu(0x636CE8, e.r.choice([1, 2, 32])); cvarv(e, 0x377DC0, e.r.choice([0.0, 1.0, 1.5, 2.0, 3.0])); e.w(0x4E4CA0, e.r.choice([b'', b'last', b'L' * 1000]) + b'\0')
     return [e.r.randrange(8), e.cstr(e.r.choice(['%s hits %i\n', 'text %s', ''])), e.cstr('player'), e.r.randrange(99)]
-def _efp(e): e.stub('AlertMessage'); return [0, e.cstr('x')]
+def _efp(e): e.stub('eng_AlertMessage'); return [0, e.cstr('x')]
 def _cache(e): argv(e, *e.r.choice([['x'], ['x'], ['x', '-surfcachesize', '777']])); return [e.r.choice([160, 320, 640]), e.r.choice([100, 200, 480])]
 def _legacy(e): e.wu(0x551FD4, vt(e, 2, Sys_Printf=(1, 'v', 's', 0)) * B(e, .8)); return [e.cstr('%s=%i'), e.cstr('a'), 5]
 def _warn(e): pr(e, 'Con_SafePrintf'); argv(e, *e.r.choice([['x'], ['x', '-steam'], ['x', '-steam']])); e.wu(0x5BD974, e.r.randrange(20)); e.wu(DED, B(e)); e.wu(0x551DA0, B(e)); e.wi(0x37A5B8, e.r.randrange(-2, 3)); return [e.cstr('fs')]
 def _down(e): e.wu(DED, B(e)); e.wu(0x55184C, B(e, .8)); e.wu(0x7D6CC8, e.fn('mouse off') * B(e, .8)); [e.stub(n) for n in ('CInitTracker_Shutdown', 'Host_Shutdown', 'NET_Config')]; e.wu(0x551FC0, 1); e.wu(0x6CE0D0, 1, 2); e.w(0x551FA0, struct.pack('<dd', 1.0, 2.0)); return []
-CASES = [case('Sys_Error', _err), case('Con_SafePrintf', _safe), case('Sys_FloatTime', _time, n=600), case('FindNameInTable', _find), case('FunctionFromName', _func), case('ParseGenericGameInfo', _info, n=300), case('LoadEntityDLLs', _dlls, n=300), case('ReleaseEntityDlls', _release, n=60), case('AlertMessage', _alert, n=300), case('EngineFprintf', _efp, n=2),
+CASES = [case('Sys_Error', _err), case('Con_SafePrintf', _safe), case('Sys_FloatTime', _time, n=600), case('FindNameInTable', _find), case('FunctionFromName', _func), case('ParseGenericGameInfo', _info, n=300), case('LoadEntityDLLs', _dlls, n=300), case('ReleaseEntityDlls', _release, n=60), case('eng_AlertMessage', _alert, n=300), case('EngineFprintf', _efp, n=2),
          case('Sys_GetSurfaceCacheSize', _cache, n=60), case('Legacy_Sys_Printf', _legacy, n=20), case('Sys_FSWarning', _warn), case('Sys_ShutdownGame', _down, n=60)]

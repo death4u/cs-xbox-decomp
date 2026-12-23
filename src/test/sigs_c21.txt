@@ -1724,6 +1724,6 @@
 0B6ED0 Auth_ClearState v c ebx:p:p
 0B72C0 SV_InitBoxHull v c
 0C3E90 XPR_LoadMapTextures v c eax:s:mapname
-0C4FD0 PrecacheLog_Add v r edx:p:self s:s:name
+0C4FD0 ExportPrecacheList_AddModel v r edx:p:self s:s:name
 0C86F0 X_AddBlockToListTail v c esi:p:block edi:p:list
 0E9120 GameSession_WaitForAddress p c
