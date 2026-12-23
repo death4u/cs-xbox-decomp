@@ -41,3 +41,14 @@ def svlist(r, u):
 CASES += [
     dict(orig=0x026BF0, new='CL_ParseServerList', args=svlist, out=PRINTOUT + LOGOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes')], n=300),
 ]
+def userlist(r, u):
+    masters(r, u, 1)
+    data = bytes([r.randrange(256)]) + I(r.choice([0, r.randrange(1 << 31)]), r.choice([0, r.randrange(1 << 31)]))
+    data += bytes(r.randrange(256) for _ in range(r.choice([0, 6, 12, 30, r.randrange(40)])))
+    set_msg(u, data[:r.choice([len(data), len(data), r.randrange(len(data) + 1)])], bitreading=False)
+    u.mem_write(0x371CE4, I(r.randrange(100)))
+    patch_printf(u); clear_log(u); stub(u, 0x06CC70, 'w15_sendpacket')
+    return []
+CASES += [
+    dict(orig=0x026EB0, new='CL_ParseUserList', args=userlist, out=PRINTOUT + LOGOUT + [(0x748404, 8, 'bytes'), (0x748524, 4, 'bytes'), (0x371CE4, 4, 'bytes')], n=300),
+]

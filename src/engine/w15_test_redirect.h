@@ -2,7 +2,9 @@
 #ifdef DECOMP_TEST
 #undef CL_ParseMOTD
 #undef CL_ParseServerList
+#undef CL_ParseUserList
 #define NET_SendPacket w15o_NET_SendPacket
 #define MSG_ReadString w15o_MSG_ReadString
+#define MSG_ReadLong w15o_MSG_ReadLong
 #define NET_AdrToString w15o_NET_AdrToString
 #endif

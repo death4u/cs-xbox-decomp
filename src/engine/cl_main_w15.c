@@ -71,3 +71,46 @@ void CL_ParseServerList(void)
     } else
         Con_Printf("Done.\n");
 }
+
+/* 026EB0: CL_ParseUserList - a master's user list (after a byte not used): two longs, then 6-byte entries (IP and a
+ * big-endian port) printed while the message lasts; if both longs are set the next block is asked for with them */
+void CL_ParseUserList(void)
+{
+    char addr[128];
+    byte req[20];
+    int key, key2, n, port, len;
+    byte b1, b2, b3, b4;
+
+    memset(addr, 0, sizeof(addr));
+    if (msg_readcount + 1 > net_message.cursize)
+        msg_badread = 1;
+    else
+        msg_readcount++;
+    key = MSG_ReadLong();
+    key2 = MSG_ReadLong();
+    for (n = (net_message.cursize - msg_readcount) / 6; n > 0; n--) {
+        memset(addr, 0, sizeof(addr));
+        b1 = MSG_ReadByteInline();
+        b2 = MSG_ReadByteInline();
+        b3 = MSG_ReadByteInline();
+        b4 = MSG_ReadByteInline();
+        Q_snprintf(addr, sizeof(addr), "%i.%i.%i.%i", b1, b2, b3, b4);
+        port = MSG_ReadShortInline();
+        port = (unsigned short)(((port >> 8) & 0xFF) + ((port & 0xFF) << 8));
+        Con_Printf("%4i:  %s:%i\n", g_userCount, addr, port);
+        g_userCount++;
+    }
+    if (key2 && key) {
+        Q_strcpyInline((char *)req, "users");
+        len = Q_strlenInline("users") + 1;
+        *(int *)(req + len) = key;
+        len += 4;
+        *(int *)(req + len) = key2;
+        NET_AdrToString(net_from);
+        NET_SendPacket(NS_CLIENT, len + 4, req, net_from);
+        return;
+    }
+    Con_Printf("%i users\n", g_userCount);
+    g_userCount = 0;
+    Con_Printf("Done.\n");
+}

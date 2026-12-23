@@ -29,8 +29,13 @@ void CL_ParseMOTD(void);
 void CL_ParseServerList(void);
 char *NET_AdrToString(netadr_t a);        /* 06B520 */
 void NET_SendPacket(int sock, int length, void *data, netadr_t to); /* 06CC70 (ebx = sock, ecx = data) */
+static inline void Q_strcpyInline(char *d, const char *s) { while ((*d++ = *s++)) ; }
 static inline int Q_strlenInline(const char *s) { int n = 0; while (s[n]) n++; return n; }
 #define NS_CLIENT 0
+void *memset(void *d, int c, size_t n);
+int MSG_ReadLong(void);                   /* 03E9F0 */
+GLOBAL(int, g_userCount);                 /* 371CE4: users printed so far by CL_ParseUserList */
+void CL_ParseUserList(void);
 #ifndef Q_strcasecmp
 #define Q_strcasecmp(a, b) Q_strncasecmp(a, b, 99999)
 #endif
