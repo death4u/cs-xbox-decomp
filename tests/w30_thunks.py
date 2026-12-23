@@ -18,9 +18,17 @@ T = [
     ("NET_SendPacket", 0x06CC70, ["ebx", "s", "ecx", "s", "s", "s", "s", "s"], False),
     ("Q_strncasecmp", 0x03DC30, ["ecx", "edx", "eax"], False),
     ("COM_BinPrintf", 0x03DEE0, ["s", "ebx"], False),
+    ("CL_EntityTrails", 0x024DA0, ["eax", "ecx", "s"], False),
+    ("CL_AddBeamEntity", 0x024EF0, ["eax", "ecx"], False),
+    ("CL_InterpolateModel", 0x023770, ["eax"], False),
+    ("CL_EntityTeleported", 0x023200, ["eax"], False),
+    ("Sequence_ParseFile", 0x01B8A0, ["esi", "s"], False),
+    ("DELTA_RegisterDescription", 0x045F70, ["eax"], False),
 ]
-CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors', 'Info_SetValueForStarKey', 'CL_GetCDKeyHash', 'CL_Disconnect_f', 'NET_OpenIP', 'NET_GetLocalAddress']
+CDECL = ['Con_NPrintf', 'Voice_LocalPlayerTalkingAck', 'Voice_AddIncomingData', 'SurfaceAtPoint', 'AngleVectors', 'Info_SetValueForStarKey', 'CL_GetCDKeyHash', 'CL_Disconnect_f', 'NET_OpenIP', 'NET_GetLocalAddress', 'Cvar_RegisterVariable', 'Cmd_AddCommand', 'COM_LoadFile', 'TextMessageParse', 'XBUI_InitCommands', 'CL_InitTEnts', 'ClientDLL_HudInit', 'CL_ResetPositions', 'RandomFloat',
+         'CL_Rate_f', 'CL_GameDir_f', 'CL_Connect_f', 'CL_IncreaseSensitivity_f', 'CL_DecreaseSensitivity_f', 'CL_SetNormalJoystickMode_f', 'CL_SetInvertedJoystickMode_f', 'CL_FullServerinfo_f', 'CL_AppendDemo_f', 'CL_RemoveDemo_f', 'CL_SwapDemo_f', 'CL_SetDemoInfo_f', 'CL_TakeSnapshot_f', 'CL_StartMovie_f', 'CL_EndMovie_f', 'CL_PrintEntities_f', 'CL_BeginUpload_f']
 W27 = ['CL_FindEventHook', 'CL_QueueEvent', 'NET_StringToAdr']
+OTHER = {'CL_AddVisibleEntity': 'w16o_', 'VectorCompare': 'w16o_', 'R_ResetLatchedFull': 'w11o_'}
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(root + '/src/test/thunks_w30.c', 'w') as f:
@@ -39,4 +47,6 @@ if __name__ == '__main__':
             if n not in own: f.write('#undef %s\n#define %s w30o_%s\n' % (n, n, n))
         for n in W27:
             if n not in own: f.write('#undef %s\n#define %s w27o_%s\n' % (n, n, n))
+        for n, p in OTHER.items():
+            if n not in own: f.write('#undef %s\n#define %s %s%s\n' % (n, n, p, n))
         f.write('#endif\n')
