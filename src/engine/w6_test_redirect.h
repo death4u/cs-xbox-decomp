@@ -36,4 +36,5 @@
 #define Cvar_SetValue w6o_Cvar_SetValue
 #define Cvar_RegisterVariable w6o_Cvar_RegisterVariable
 #define Mod_Extradata w6o_Mod_Extradata
+#define Cvar_DirectSet w6o_Cvar_DirectSet
 #endif

@@ -57,7 +57,7 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 056A70 | GL_SetMode (-> 07ED30 / 093F70 / 0720E0 video) | not yet (renderer) |
 | 05D9E0 | Host_Init | done |
 | 0AD380 | Sys_InitAuthentication | done |
-| 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | done / not yet |
+| 03B970 / 03BB50 | Cbuf_AddText / Cbuf_Execute | done / done (w14; -> 03CA10 Cmd_ExecuteString, 03C620 Cmd_TokenizeString: done) |
 | 065D20 | Key_SetBinding (-> 0C8E90 Z_Malloc, 0C8690 Mem_DPrintf) | done |
 | 0AEDA0 | CEngine_Frame (-> 05D5D0 Host_Frame -> 05D2E0 Host_RunFrame = _Host_Frame) | done (w13) |
 
@@ -66,26 +66,26 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 |---|---|---|
 | 0C9220 | Memory_Init | done |
 | 101DE0 | Host_Init_101DE0 | other |
-| 0422A0 | Cvar_RegisterVariable (-> 042BA0 Cvar_LowerBound, 03DC30 Q_strncasecmp, 03C9D0 Cmd_Exists, 03DD30 Q_atof) | done (Q_strncasecmp, Q_atof not yet) |
-| 041F90 | Cvar_DirectSet | not yet (573 bytes) |
-| 05BE30 | Host_InitLocal | not yet |
+| 0422A0 | Cvar_RegisterVariable (-> 042BA0 Cvar_LowerBound, 03DC30 Q_strncasecmp, 03C9D0 Cmd_Exists, 03DD30 Q_atof) | done (Q_strncasecmp, Q_atof: w14, common_w14.c) |
+| 041F90 | Cvar_DirectSet | done (w14, cvar_w14.c) |
+| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: not yet) | done (w14, init_w14.c) |
 | 0421F0 | Cvar_SetValue (-> 041F20 Cvar_FindVar) | done |
 | 03B900 | Cbuf_Init (-> 0C86F0 X_AddBlockToListTail) | done |
 | 03C560 | Cmd_Init (-> 03C760 Cmd_AddCommand) | done |
-| 0B6710 | V_Init | not yet |
-| 03E0D0 | COM_Init | not yet |
-| 05BA60 | HPAK_Init | not yet |
-| 0662B0 | Key_Init | not yet |
-| 040650 | Con_Init | not yet |
-| 0433B0 | Decal_Init | not yet |
-| 06D530 | NET_Init | not yet |
-| 0461F0 | DELTA_Init | not yet |
+| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: not yet, renderer) | done (w14) |
+| 03E0D0 | COM_Init | done (w14) |
+| 05BA60 | HPAK_Init | done (w14) |
+| 0662B0 | Key_Init | done (w14) |
+| 040650 | Con_Init | done (w14) |
+| 0433B0 | Decal_Init (WAD loading, 418 bytes) | not yet |
+| 06D530 | NET_Init (+ 06D900 NetGraph_InitColors, 06C950 NET_AllocateQueues) | done (w14, net_w14.c; no network calls here: the WinSock/XNet sockets open later in NET_Config, e.g. 06CDE0) |
+| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: not yet) | done (w14) |
 | 0A2090 | SV_Init (2049 bytes) | not yet |
 | 05D7B0 | Host_Version | not yet |
-| 04F0C0 | R_InitTextures | not yet |
+| 04F0C0 | R_InitTextures | done (w14) |
 | client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc (done), 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
-| 03B9D0 | Cbuf_InsertText | not yet |
-| 0B6E40 | Host_ClearState_B6E40 | not yet |
+| 03B9D0 | Cbuf_InsertText | done (w14, cmd_w14.c) |
+| 0B6E40 | Host_ClearState_B6E40 | done (w14) |
 | 0C86F0 | X_AddBlockToListTail | done |
 | 05D710 | CheckGore | done |
 
@@ -116,3 +116,12 @@ the Xbox file cache vtable +1C (fs_preload), 0269A0 CL_SignonComplete (done, w11
 host_abortserver (6CE060) / host_enddemo (6CE000): setjmp targets. In the test image the original jmp_bufs and _setjmp3; on the Vita
 native jmp_bufs host_abortserver_native / host_enddemo_native (startup_w13.h HOST_ABORTSERVER / HOST_ENDDEMO): Host_Error /
 Host_EndGame must longjmp to those when decompiled.
+## w14: cvar.c / cmd.c / common.c (src/engine/cvar_w14.c, cmd_w14.c, common_w14.c; tests/test_cvar_w14.py)
+done: 041F90 Cvar_DirectSet, 0421D0 Cvar_Set (eax = name), 042400 Cvar_RemoveHudCvars, 042500 Cvar_IsMultipleTokens,
+042580 Cvar_Command, 0426C0 Cvar_WriteVariables, 041E30 MD5_Print, 03C5D0 Cmd_Argc, 03C5E0 Cmd_Argv, 03C610 Cmd_Args,
+03B8F0 Cmd_Wait_f, 03B9D0 Cbuf_InsertText, 03BA80 Cbuf_InsertTextLines, 03BB50 Cbuf_Execute, 03C1E0 CopyString,
+03C620 Cmd_TokenizeString, 03C8C0 Cmd_AddMallocCommand, 03C970 Cmd_AddGameCommand, 03C990 Cmd_RemoveMallocedCommands,
+03CA10 Cmd_ExecuteString, 03CB30 Cmd_ForwardToServerInternal, 03CCC0 Cmd_ForwardToServer, 03C170 Cmd_Echo_f,
+03DC30 Q_strncasecmp, 03DC80 Q_atoi, 03DD30 Q_atof.
+not yet: 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f, 03CCD0 Cmd_CmdList_f, 042700 Cvar_CvarList_f(?),
+042BF0, 05D7B0 Host_Version, 0A2090 SV_Init, 0433B0 Decal_Init, 064D80 Host_InitCommands.
