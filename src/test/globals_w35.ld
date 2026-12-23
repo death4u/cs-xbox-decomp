@@ -1,0 +1,11 @@
+/* w35 */
+w35o_CL_RunUsercmd = 0x032560;
+w35o_CL_PM_PlaySound = 0x032270;
+w35o_CL_PM_PlaySoundNoPos = 0x032310;
+w35o_PM_TraceTexture = 0x031F40;
+w35o_CL_PlaybackEvent = 0x031E40;
+g_pmsound_lasttime = 0x3AEEE4;
+g_pmsound_interval = 0x5518C4;
+cl_funcs_pClientMove = 0x7D6CB8;
+g_lastground = 0x371FEC;
+g_pmovevars = 0x6A9508;

@@ -1,0 +1,62 @@
+/* cl_w35.h - client engine continued (cl_pred.c prediction, cl_tent.c, client commands), agent w35.
+ * Builds on cl_w33.h (and through it cl_w30/w27/w24/w21/w19/w15/w11, cl_ents_w5). */
+#ifndef CL_W35_H
+#define CL_W35_H
+#include "cl_w33.h"
+#include "w35_test_redirect.h"   /* after the others: its #undefs win */
+
+/* the address of an original function stored in a table (pmove's callbacks): the original's own address in the test
+ * image, so that the tables compare equal */
+#ifdef DECOMP_TEST
+#define W35FN(f) w35o_##f
+#else
+#define W35FN(f) f
+#endif
+
+/* redeclared after the redirect (the test build renames them) */
+void CL_WriteDemoSound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 0205F0 (esi = sample) */
+void ClientDLL_PostRunCmd(void *from, void *to, void *cmd, int runfuncs, double time, unsigned int random_seed); /* 01C8A0 (edx = runfuncs, ecx = random_seed) */
+void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
+void S_StartStaticSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int flags, int pitch); /* 1011C0 (ecx = name) */
+int Q_atoi(const char *str);              /* 03DC80 (edx = str) */
+int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+#ifdef DECOMP_TEST
+extern char w35o_CL_PM_PlaySound[], w35o_CL_PM_PlaySoundNoPos[], w35o_PM_TraceTexture[], w35o_CL_PlaybackEvent[];
+#endif
+
+/* pmove sounds */
+#define SND_SENTENCE_W35 0x10
+#define CHAN_STATIC_W35 6
+GLOBAL(char *, rgpszrawsentence[]);       /* 5DF780 */
+GLOBAL(float, g_pmsound_lasttime);        /* 3AEEE4: cl.time at the last predicted sound */
+GLOBAL(float, g_pmsound_interval);        /* 5518C4: the time since the one before */
+void CL_PM_PrepSound(const char *sample, char *name, int channel, float volume, float attenuation, int flags, int pitch);
+void CL_PM_PlaySound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch);
+void CL_PM_PlaySoundNoPos(int channel, const char *sample, float volume, float attenuation, int flags, int pitch);
+
+/* CL_RunUsercmd: local_state_t (0xB4C): entity_state_t playerstate (packed, 0xFB), clientdata_t client at 0xFC,
+ * weapon data after it */
+#define LS_SIZE 0xB4C
+#define LS_CD 0xFC                        /* clientdata_t */
+#define PM_PLAYER_INDEX 0x00
+#define PM_SERVER 0x04
+#define PM_MULTIPLAYER 0x08
+#define PM_TIME 0x0C
+#define PM_FRAMETIME 0x10
+#define PM_ORIGIN 0x38
+#define PM_ONGROUND 0xE0
+#define PM_MOVEVARS 0x1F4
+#define PM_CMD 0x4190C                    /* usercmd_t */
+#define PM_PHYSINFO 0x4B8A4               /* char[256] */
+#define PM_RUNFUNCS 0x4BA64
+#define PM_PLAYSOUND 0x4BA68
+#define PM_PLAYSOUNDNOPOS 0x4BA6C
+#define PM_TRACETEXTURE 0x4BA70
+#define PM_PLAYBACKEVENT 0x4BA74
+#define PE_SIZE 0xD4
+typedef void (*w35_clientmovefn_t)(void *pmove, int server);
+GLOBAL(w35_clientmovefn_t, cl_funcs_pClientMove); /* 7D6CB8: the client dll's HUD_PlayerMove */
+GLOBAL(int, g_lastground);                /* 371FEC: the physent info of what the predicted player stands on */
+GLOBAL(void *, g_pmovevars);              /* 6A9508: the movevars_t pmove gets */
+void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfElapsed, unsigned int random_seed);
+#endif

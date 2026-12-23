@@ -1,0 +1,31 @@
+/* stubs_w35.c: test stand-ins for w35's tests */
+#ifdef DECOMP_TEST
+#define W35_SCR(o) ((unsigned char *)0x0C000000 + (o))
+static void w35_copy(unsigned char *d, const unsigned char *s, int n) { while (n--) *d++ = *s++; }
+/* the client dll's HUD_PlayerMove (cl_funcs 7D6CB8): records pmove's inputs (the call's n-th 0x400 bytes at
+ * SCRATCH+0x20000), then moves the player: pmove's first 0x240 bytes from SCRATCH+0x18000 + n * 0x240 */
+void w35_clientmove(unsigned char *pm, int server)
+{
+    unsigned n = (*(unsigned *)W35_SCR(0x7F00))++ & 7;
+    unsigned char *d = W35_SCR(0x20000 + 0x400 * n);
+    *(unsigned *)d = (unsigned)server;
+    w35_copy(d + 4, pm, 0x240);
+    w35_copy(d + 0x244, pm + 0x4190C, 0x34);
+    w35_copy(d + 0x278, pm + 0x4B8A4, 0x100);
+    w35_copy(d + 0x378, pm + 0x4BA64, 0x14);
+    w35_copy(pm, W35_SCR(0x18000 + 0x240 * n), 0x240);
+}
+/* the client dll's HUD_PostRunCmd (cl_funcs 7D6D04): records from, to, the command, runfuncs, the time and the seed
+ * (the call's n-th 0x1700 bytes at SCRATCH+0x30000) */
+void w35_postruncmd(unsigned char *from, unsigned char *to, unsigned char *cmd, int runfuncs, double time, unsigned seed)
+{
+    unsigned n = (*(unsigned *)W35_SCR(0x7F04))++ & 7;
+    unsigned char *d = W35_SCR(0x30000 + 0x1700 * n);
+    w35_copy(d, from, 0xB4C);
+    w35_copy(d + 0xB4C, to, 0xB4C);
+    w35_copy(d + 0x1698, cmd, 0x34);
+    *(int *)(d + 0x16CC) = runfuncs;
+    *(double *)(d + 0x16D0) = time;
+    *(unsigned *)(d + 0x16D8) = seed;
+}
+#endif
