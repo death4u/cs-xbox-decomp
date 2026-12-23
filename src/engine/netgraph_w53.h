@@ -45,7 +45,7 @@ GLOBAL(netgraph_latency_t, netstat_packet_latency[1024]);  /* 450340 */
 #define NG_FLOW_OUT (*(float *)(cls_netchan + 0x2304))
 #define NG_FLOW_IN (*(float *)(cls_netchan + 0x251C))
 
-int Q_snprintf(char *buf, unsigned n, const char *fmt, ...);   /* 22CB64 */
+int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 */
 
 void NetGraph_DrawTimes(netgraph_rect_t rect, int unused, const netgraph_cmdinfo_t *cmdinfo, int x, int w);
 void NetGraph_GetFrameData(netgraph_latency_t *latency, netgraph_graph_t *graph, int *choke_count, int *loss_count,
