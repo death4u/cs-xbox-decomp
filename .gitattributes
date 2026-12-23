@@ -1,1 +1,4 @@
 docs/progress.tsv merge=union
+docs/fragments_c2.tsv merge=union
+src/test/sigs_c2*.txt merge=union
+src/test/globals_c2*.ld merge=union

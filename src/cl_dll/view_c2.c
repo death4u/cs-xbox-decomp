@@ -1,6 +1,8 @@
 /* view_c2.c: the view of the player and of the spectator (hlsdk cl_dll/view.cpp) */
 #include "ref_params_c2.h"
 #include "xmath_c2.h"
+#include "hud_c2.h"
+#include "studio_c2.h"
 #define DRC_FLAG_SIDE (1 << 4)
 #define DRC_FLAG_DRAMATIC (1 << 5)
 #define DRC_FLAG_FACEPLAYER (1 << 7)
@@ -26,6 +28,18 @@ GLOBAL(cvar_t, v_iyaw_level); GLOBAL(cvar_t, v_iroll_level); GLOBAL(cvar_t, v_ip
 GLOBAL(cvar_t *, scr_ofsx); GLOBAL(cvar_t *, scr_ofsy); GLOBAL(cvar_t *, scr_ofsz);
 GLOBAL(cvar_t *, cl_bobcycle); GLOBAL(cvar_t *, cl_bob); GLOBAL(cvar_t *, cl_bobup); GLOBAL(cvar_t *, cl_waterdist); GLOBAL(cvar_t *, cl_vsmoothing);
 GLOBAL(vec3_t, cam_ofs); GLOBAL(int, cam_thirdperson);
+GLOBAL(cvar_t *, v_centermove); GLOBAL(cvar_t *, v_centerspeed); GLOBAL(cvar_t *, cl_chasedist);
+GLOBAL(vec3_t, vJumpOrigin);                 /* 543AA0: where the spectator's camera goes next */
+GLOBAL(vec3_t, vJumpAngles);
+GLOBAL(vec3_t, v_sim_org);                   /* 56D6B4 */
+GLOBAL(vec3_t, v_specVelocity);              /* 5D0E08: the smoothed velocity of the player seen through his eyes */
+GLOBAL(byte, v_specVelocityInit);            /* 5D0E14 */
+GLOBAL(int, v_lastWeaponModel);              /* 5BDA98 */
+GLOBAL(int, v_lastViewModel);                /* 5BDA94 */
+GLOBAL(int, v_cameraMode);                   /* 380954: CAM_MODE_RELAX, CAM_MODE_FOCUS */
+GLOBAL(float, v_cameraFocusAngle);           /* 380950 */
+GLOBAL(float, v_cameraRelaxAngle);           /* 38094C */
+GLOBAL(const char *, modelmap[][2]);         /* 3A50B0: the model in the player's hands, the view model */
 GLOBAL(playermove_t *, pmove);               /* 552C34 */
 /* statics of V_CalcBob and V_CalcNormalRefdef */
 GLOBAL(double, s_bobtime); GLOBAL(float, s_bob); GLOBAL(float, s_bob_lasttime);
@@ -455,4 +469,348 @@ void V_GetSingleTargetCam(cl_entity_t *ent1, float *angle, float *origin)
     newAngle[YAW] = flags & DRC_FLAG_SIDE ? yaw + 22.5f : yaw - 22.5f;     /* the side of the object or player */
     V_SmoothInterpolateAngles(v_lastAngles, newAngle, angle, 120);
     V_GetChaseOrigin(angle, newOrigin, distance, origin);
+}
+
+static inline void V_VectorMA(const float *a, float scale, const float *b, float *c) { int i; for (i = 0; i < 3; i++) c[i] = (xreal)b[i] * scale + a[i]; }
+enum { CAM_MODE_RELAX = 1, CAM_MODE_FOCUS };
+
+/* the difference of two angles by the shorter way */
+static inline xreal AngleBetween(float a, float b)
+{
+    xreal d = (xreal)a - b;
+    if (d > 180) d -= 360;
+    else if (d < -180) d += 360;
+    return d < 0 ? -d : d;
+}
+
+/* 1A0000: MaxAngleBetweenAngles */
+float MaxAngleBetweenAngles(float *a1, float *a2)
+{
+    xreal d, maxd = 0;
+    int i;
+    NormalizeAngles(a1);
+    NormalizeAngles(a2);
+    for (i = 0; i < 3; i++) {
+        d = AngleBetween(a2[i], a1[i]);
+        if (d > maxd) maxd = d;
+    }
+    return maxd;
+}
+
+/* the distance of the director's camera: nearer for a dramatic scene, farther for a final one; it comes from the last one by steps */
+static inline float V_DirectorDistance(int flags)
+{
+    float distance = 112 + (flags & DRC_FLAG_DRAMATIC ? -1.0f : 1.0f) * 16.0f;
+    if (flags & DRC_FLAG_FINAL) distance *= 2;
+    v_lastDistance += v_frametime * 32;
+    if (distance > v_lastDistance) distance = v_lastDistance;
+    return distance;
+}
+static inline void V_HeadOrigin(cl_entity_t *ent, float *origin)
+{
+    VectorCopy(ent->origin, origin);
+    origin[2] += ent->player ? 17 : 8;       /* the head level of a living player; objects sit on the floor */
+}
+
+/* 1A0110: V_GetDoubleTargetsCam - behind the first entity, looking at the second */
+void V_GetDoubleTargetsCam(cl_entity_t *ent1, cl_entity_t *ent2, float *angle, float *origin)
+{
+    vec3_t newAngle, newOrigin, tempVec;
+    int flags = gHUD.m_Spectator.m_iObserverFlags;
+    float dfactor = flags & DRC_FLAG_DRAMATIC ? -1.0f : 1.0f, distance = V_DirectorDistance(flags);
+    V_HeadOrigin(ent1, newOrigin);
+
+    VectorSubtract(ent2->origin, ent1->origin, tempVec);
+    VectorAngles(tempVec, tempVec);
+    VectorCopy(tempVec, newAngle);
+    newAngle[0] = -newAngle[0];              /* set the angles diagonally behind the first entity */
+    newAngle[0] += 12.5f * dfactor;          /* lower angle if dramatic */
+    if (flags & DRC_FLAG_SIDE)
+        newAngle[1] += 22.5f;
+    else
+        newAngle[1] -= 22.5f;
+
+    float d = MaxAngleBetweenAngles(v_lastAngles, newAngle);
+    if (d < v_cameraFocusAngle && v_cameraMode == CAM_MODE_RELAX)
+        VectorCopy(v_lastAngles, newAngle);  /* the difference is too small and we are in relax mode: keep the viewangles */
+    else if (d < v_cameraRelaxAngle && v_cameraMode == CAM_MODE_FOCUS)
+        v_cameraMode = CAM_MODE_RELAX;       /* we caught up with the target: relax again */
+    else
+        v_cameraMode = CAM_MODE_FOCUS;       /* the target moves too far away: focus the camera again */
+
+    if (v_resetCamera || v_cameraMode == CAM_MODE_RELAX)
+        VectorCopy(newAngle, angle);
+    else
+        V_SmoothInterpolateAngles(v_lastAngles, newAngle, angle, 180);
+
+    V_GetChaseOrigin(newAngle, newOrigin, distance, origin);
+    if (v_lastDistance < 64)                 /* move the position up if very close at the target */
+        origin[2] += 16 * (1.0f - v_lastDistance / 64.0f);
+}
+
+/* 1A0320: V_GetDirectedChasePosition */
+void V_GetDirectedChasePosition(cl_entity_t *ent1, cl_entity_t *ent2, float *angle, float *origin)
+{
+    if (v_resetCamera)
+        v_lastDistance = 4096;
+    if (ent2 == (cl_entity_t *)-1 || (ent1->player && ent1->curstate.solid == SOLID_NOT))
+        V_GetSingleTargetCam(ent1, angle, origin);   /* no second target, or the first one is dead */
+    else if (ent2)
+        V_GetDoubleTargetsCam(ent1, ent2, angle, origin);
+    else {                                   /* the second target disappeared somehow (dead): keep the angles of the last frame */
+        vec3_t newOrigin;
+        float distance = V_DirectorDistance(gHUD.m_Spectator.m_iObserverFlags);
+        V_HeadOrigin(ent1, newOrigin);
+        V_GetChaseOrigin(angle, newOrigin, distance, origin);
+    }
+    VectorCopy(angle, v_lastAngles);
+}
+
+/* 1A0440: V_GetChasePos */
+void V_GetChasePos(int target, float *cl_angles, float *origin, float *angles)
+{
+    cl_entity_t *ent = target ? gEngfuncs.GetEntityByIndex(target) : NULL;
+    if (!ent) {                              /* just copy a save in-map position */
+        VectorCopy(vJumpAngles, angles);
+        VectorCopy(vJumpOrigin, origin);
+        return;
+    }
+    if (ent->index == gEngfuncs.GetLocalPlayer()->index) {       /* our own death */
+        V_GetDeathCam(ent, g_iUser3 ? gEngfuncs.GetEntityByIndex(g_iUser3) : NULL, angles, origin);
+        v_resetCamera = 0;
+        return;
+    }
+    if (gHUD.m_Spectator.m_autoDirector->value != 0) {
+        if (g_iUser3)
+            V_GetDirectedChasePosition(ent, gEngfuncs.GetEntityByIndex(g_iUser3), angles, origin);
+        else
+            V_GetDirectedChasePosition(ent, (cl_entity_t *)-1, angles, origin);
+    } else {
+        if (!cl_angles) {                    /* no mouse angles given: use the entity's (locked mode) */
+            VectorCopy(ent->angles, angles);
+            angles[0] *= -1;
+        } else
+            VectorCopy(cl_angles, angles);
+        VectorCopy(ent->origin, origin);
+        origin[2] += 17;                     /* the head level of a living player */
+        V_GetChaseOrigin(angles, origin, cl_chasedist->value, origin);
+    }
+    v_resetCamera = 0;
+}
+
+/* 1A0600: V_GetInEyePos */
+void V_GetInEyePos(int target, float *origin, float *angles)
+{
+    cl_entity_t *ent;
+    if (!target) {                           /* just copy a save in-map position */
+        VectorCopy(vJumpAngles, angles);
+        VectorCopy(vJumpOrigin, origin);
+        return;
+    }
+    ent = gEngfuncs.GetEntityByIndex(target);
+    if (!ent)
+        return;
+    VectorCopy(ent->origin, origin);
+    VectorCopy(ent->angles, angles);
+    angles[PITCH] *= -3.0f;                  /* the model turns by a third of the view's angle */
+    if (ent->curstate.solid == SOLID_NOT) {
+        angles[ROLL] = 80;                   /* dead view angle */
+        origin[2] += -8;                     /* PM_DEAD_VIEWHEIGHT */
+    } else if (ent->curstate.usehull == 1)
+        origin[2] += 12;                     /* VEC_DUCK_VIEW */
+    else
+        origin[2] += 17;                     /* DEFAULT_VIEWHEIGHT */
+}
+
+#define INV_90 0.0111111114f                 /* 1 / 90 */
+/* the map is seen from above: the pitch is kept between 51.25 and 90 degrees */
+static inline void V_ClampMapPitch(float *angles) { angles[0] = (xreal)angles[0] * INV_90 * 38.75f + 51.25f; }
+
+/* 1A06D0: V_GetMapFreePosition */
+void V_GetMapFreePosition(float *cl_angles, float *origin, float *angles)
+{
+    vec3_t forward, mapFocus;
+    VectorCopy(cl_angles, angles);
+    V_ClampMapPitch(angles);
+    mapFocus[0] = gHUD.m_Spectator.m_mapOrigin[0];
+    mapFocus[1] = gHUD.m_Spectator.m_mapOrigin[1];
+    mapFocus[2] = gHUD.m_Spectator.m_mapOrigin[2] * (((xreal)90.0f - angles[0]) * INV_90);
+    gEngfuncs.pfnAngleVectors(angles, forward, NULL, NULL);
+    VectorNormalize(forward);
+    V_VectorMA(mapFocus, -(4096.0f / gHUD.m_Spectator.m_mapZoom), forward, origin);
+}
+
+/* 1A0780: V_GetMapChasePosition */
+void V_GetMapChasePosition(int target, float *cl_angles, float *origin, float *angles)
+{
+    vec3_t forward;
+    if (target) {
+        cl_entity_t *ent = gEngfuncs.GetEntityByIndex(target);
+        if (gHUD.m_Spectator.m_autoDirector->value != 0) {
+            V_GetChasePos(target, cl_angles, origin, angles);        /* this is done to get the angles made by director mode */
+            VectorCopy(ent->origin, origin);
+            angles[0] = 45;                  /* keep a fixed chase angle horizontally */
+        } else {
+            VectorCopy(cl_angles, angles);
+            VectorCopy(ent->origin, origin);
+            V_ClampMapPitch(angles);
+        }
+    } else {                                 /* keep the focus of the last frame */
+        VectorCopy(cl_angles, angles);
+        V_ClampMapPitch(angles);
+    }
+    origin[2] *= ((xreal)90.0f - angles[0]) * INV_90;
+    angles[2] = 0;                           /* don't roll the angle (if the chased player is dead) */
+    gEngfuncs.pfnAngleVectors(angles, forward, NULL, NULL);
+    VectorNormalize(forward);
+    V_VectorMA(origin, -1536, forward, origin);
+}
+
+/* 1A08B0: V_FindViewModelByWeaponModel - 0 if there is no weapon model; the model must be in the table */
+int V_FindViewModelByWeaponModel(int weaponindex)
+{
+    int i, len;
+    const char *weaponModel = (const char *)IClientStudio.GetModelByIndex(weaponindex);      /* the name is the first member */
+    if (!weaponModel)
+        return 0;
+    len = strlen_(weaponModel);
+    for (i = 0; ; i++)                       /* the original does not look for the end of the table */
+        if (!strnicmp(weaponModel, modelmap[i][0], len))
+            return gEngfuncs.pEventAPI->EV_FindModelIndex(modelmap[i][1]);
+}
+
+/* the view model and the bobbing of the player whose eyes we use */
+static inline void V_SpectatorInEye(ref_params_t *pparams, cl_entity_t *ent)
+{
+    xreal timeDiff = (xreal)ent->curstate.msg_time - ent->prevstate.msg_time;
+    if (timeDiff > 0) {                      /* calculate the player's velocity */
+        int i;
+        for (i = 0; i < 3; i++) {
+            xreal velocity = (float)(1 / timeDiff) * ((xreal)ent->prevstate.origin[i] - ent->curstate.origin[i]);
+            v_specVelocity[i] = (xreal)v_specVelocity[i] * 0.9f + velocity * 0.1f;
+        }
+        VectorCopy(v_specVelocity, pparams->simvel);
+    }
+    if (!gEngfuncs.IsSpectateOnly() && gHUD.m_Spectator.m_pip->value != INSET_IN_EYE) {
+        VectorCopy(ent->angles, pparams->cl_viewangles);     /* the server sends the view of the player that we follow */
+        pparams->cl_viewangles[PITCH] = (xreal)pparams->cl_viewangles[PITCH] * -3.0;
+        return;
+    }
+    V_GetInEyePos(g_iUser2, pparams->simorg, pparams->cl_viewangles);
+    pparams->health = 1;
+    cl_entity_t *gunModel = gEngfuncs.GetViewModel();
+    if (v_lastWeaponModel != ent->curstate.weaponmodel) {    /* the weapon was changed */
+        v_lastWeaponModel = ent->curstate.weaponmodel;
+        v_lastViewModel = V_FindViewModelByWeaponModel(v_lastWeaponModel);
+        if (v_lastViewModel)
+            gEngfuncs.pfnWeaponAnim(0, 0);   /* reset the weapon animation */
+        else {                               /* the model isn't found */
+            gunModel->model = NULL;
+            v_lastViewModel = v_lastWeaponModel = 0;
+        }
+    }
+    if (v_lastViewModel) {
+        gunModel->model = IClientStudio.GetModelByIndex(v_lastViewModel);
+        gunModel->curstate.modelindex = v_lastViewModel;
+        gunModel->curstate.frame = 0;
+        gunModel->curstate.colormap = 0;
+        gunModel->index = g_iUser2;
+    } else
+        gunModel->model = NULL;              /* no weapon */
+}
+
+/* 1A0920: V_CalcSpectatorRefdef */
+void V_CalcSpectatorRefdef(ref_params_t *pparams)
+{
+    if (!(v_specVelocityInit & 1)) {         /* the initialisation of a static variable */
+        v_specVelocityInit |= 1;
+        VectorClear(v_specVelocity);
+    }
+    cl_entity_t *ent = gEngfuncs.GetEntityByIndex(g_iUser2);
+    pparams->onlyClientDraw = FALSE;
+
+    /* refresh the position */
+    VectorCopy(pparams->simorg, v_sim_org);
+    VectorCopy(pparams->cl_viewangles, v_cl_angles);
+    VectorCopy(pparams->viewangles, v_angles);
+    VectorCopy(pparams->vieworg, v_origin);
+
+    if ((g_iUser1 == OBS_IN_EYE || gHUD.m_Spectator.m_pip->value == INSET_IN_EYE) && ent)
+        V_SpectatorInEye(pparams, ent);
+    v_frametime = pparams->frametime;
+
+    if (pparams->nextView == 0) {            /* the first renderer cycle, full screen */
+        switch (g_iUser1) {
+        case OBS_CHASE_LOCKED: V_GetChasePos(g_iUser2, NULL, v_origin, v_angles); break;
+        case OBS_CHASE_FREE: V_GetChasePos(g_iUser2, v_cl_angles, v_origin, v_angles); break;
+        case OBS_ROAMING:
+            VectorCopy(v_cl_angles, v_angles);
+            VectorCopy(v_sim_org, v_origin);
+            break;
+        case OBS_IN_EYE: V_CalcNormalRefdef(pparams); break;
+        case OBS_MAP_FREE:
+            pparams->onlyClientDraw = TRUE;
+            V_GetMapFreePosition(v_cl_angles, v_origin, v_angles);
+            break;
+        case OBS_MAP_CHASE:
+            pparams->onlyClientDraw = TRUE;
+            V_GetMapChasePosition(g_iUser2, v_cl_angles, v_origin, v_angles);
+            break;
+        }
+        if (gHUD.m_Spectator.m_pip->value != 0 && g_iUser2 != gEngfuncs.GetLocalPlayer()->index)
+            pparams->nextView = 1;           /* force a second renderer view */
+        gHUD.m_Spectator.m_iDrawCycle = 0;
+    } else {                                 /* the second cycle: the inset window */
+        overview_t *o = &gHUD.m_Spectator.m_OverviewData;
+        pparams->viewport[0] = (int)(544.0f / (unsigned)g_iScreenWidth * o->insetWindowX + 24.5f);
+        pparams->viewport[1] = (int)(408.0f / (unsigned)g_iScreenHeight * o->insetWindowY + 17.5f);
+        pparams->viewport[2] = (int)(544.0f / (unsigned)g_iScreenWidth * o->insetWindowWidth + 24.5f);
+        pparams->viewport[3] = (int)(408.0f / (unsigned)g_iScreenHeight * o->insetWindowHeight + 17.5f);
+        pparams->nextView = 0;               /* on further view */
+
+        switch ((int)gHUD.m_Spectator.m_pip->value) {        /* override some settings in certain modes */
+        case INSET_CHASE_FREE: V_GetChasePos(g_iUser2, v_cl_angles, v_origin, v_angles); break;
+        case INSET_IN_EYE: V_CalcNormalRefdef(pparams); break;
+        case INSET_MAP_FREE:
+            pparams->onlyClientDraw = TRUE;
+            V_GetMapFreePosition(v_cl_angles, v_origin, v_angles);
+            break;
+        case INSET_MAP_CHASE:
+            pparams->onlyClientDraw = TRUE;
+            V_GetMapChasePosition(g_iUser1 == OBS_ROAMING ? 0 : g_iUser2, v_cl_angles, v_origin, v_angles);
+            break;
+        }
+        gHUD.m_Spectator.m_iDrawCycle = 1;
+    }
+
+    /* write the new values back to the engine */
+    VectorCopy(v_cl_angles, pparams->cl_viewangles);
+    VectorCopy(v_angles, pparams->viewangles);
+    VectorCopy(v_origin, pparams->vieworg);
+}
+
+/* 1A0F10: V_CalcRefdef */
+void V_CalcRefdef(ref_params_t *pparams)
+{
+    if (pparams->intermission)
+        V_CalcIntermissionRefdef(pparams);
+    else if (pparams->spectator || g_iUser1)
+        V_CalcSpectatorRefdef(pparams);
+    else if (!pparams->paused)
+        V_CalcNormalRefdef(pparams);
+}
+
+/* 1A0F50: V_InitView */
+void V_InitView(void)
+{
+    scr_ofsx = CVAR_CREATE("scr_ofsx", "0", 0);
+    scr_ofsy = CVAR_CREATE("scr_ofsy", "0", 0);
+    scr_ofsz = CVAR_CREATE("scr_ofsz", "0", 0);
+    v_centermove = CVAR_CREATE("v_centermove", "0.15", 0);
+    v_centerspeed = CVAR_CREATE("v_centerspeed", "500", 0);
+    cl_bobcycle = CVAR_CREATE("cl_bobcycle", "0.8", 0);
+    cl_bob = CVAR_CREATE("cl_bob", "0.01", 0);
+    cl_bobup = CVAR_CREATE("cl_bobup", "0.5", 0);
+    cl_waterdist = CVAR_CREATE("cl_waterdist", "4", 0);
+    cl_chasedist = CVAR_CREATE("cl_chasedist", "112", 0);
 }
