@@ -6,3 +6,4 @@ w49o_D3DTexture_GetLevelData = 0x30D040;
 w49o_ExportPrecache_WriteLightmap = 0x0C3650;
 w49o_ExportPrecache_WriteSprite = 0x0C34F0;
 w49o_ExportPrecache_WriteModel = 0x0C35A0;
+w49o_DynamicGamma_Init = 0x0BFA40;

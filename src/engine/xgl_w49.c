@@ -231,3 +231,80 @@ int XGL_CreateContext(int dc)
     memcpy(xgl_savedViewport, XGL_DEVICE_VIEWPORT(D3D__pDevice), 0x18);
     return 1;
 }
+
+/* 06EBD0: XGL_Unsupported7 (shared no-op of 7-dword GL calls: glBitmap, glCopyTexImage1D, glReadPixels, glTexSubImage1D) */
+void XGLAPI XGL_Unsupported7(int a, int b, int c, int d, int e, int f, int g)
+{
+}
+
+/* 06EC10: XGL_ReturnFalse (shared GL_FALSE of glIsEnabled, glIsList, glIsTexture) */
+unsigned char XGLAPI XGL_ReturnFalse(int a)
+{
+    return 0;
+}
+
+/* 06EC20: XGL_Unsupported14 (shared no-op of 14-dword GL calls: glMap2d) */
+void XGLAPI XGL_Unsupported14(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j, int k, int l, int m, int n)
+{
+}
+
+/* 06EC30: XGL_Unsupported10 (shared no-op of 10-dword GL calls: glMap2f, glMapGrid2d) */
+void XGLAPI XGL_Unsupported10(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j)
+{
+}
+
+/* The remaining unsupported GL calls share no-ops the linker folded with other code (ret N at 1141E0, 10C990, 1143A0,
+ * 1AF330, 10C940; xor eax, eax / ret at 1A7550): these are the same no-ops for the qgl table, not those functions. */
+void XGLAPI XGL_Nop0(void) {}
+void XGLAPI XGL_Nop1(int a) {}
+void XGLAPI XGL_Nop2(int a, int b) {}
+void XGLAPI XGL_Nop3(int a, int b, int c) {}
+void XGLAPI XGL_Nop6(int a, int b, int c, int d, int e, int f) {}
+int XGL_Nop0Ret0(void) { return 0; }
+
+#define XGL_SET(name, impl) (dll_##name = (void *)(impl), q##name = (q##name##_t)(void *)(impl))
+
+/* 073290: XGL_InitQGL - once (xgl_qglInitDone): the identity matrix (553120); the layer's pixel shader (xgl_pixelShader,
+ * used by Draw_TexturedQuad) made inline like D3DDevice_CreatePixelShader (XMemAlloc of the object with a copy of the
+ * definition): one combiner stage, RGB = texture * diffuse (A = texture0, B = diffuse), alpha = texture alpha *
+ * diffuse alpha, final combiner = the stage's result; then every qglX and dllX pointer set to its Xbox implementation
+ * (docs/qgl_w22.tsv; the unsupported ones share no-ops, glGetLevelParameter*v NULL), the SGIS multitexture extension
+ * pointers to glSelectTextureSGIS / glMTexCoord2fSGIS, three other extension pointers NULL; and cl_dynamicgamma's
+ * render target and shader (DynamicGamma_Init).  Returns 1. */
+int XGL_InitQGL(void)
+{
+    w49_D3DPIXELSHADERDEF def;
+    w49_D3DPixelShader *shader;
+    float *identity = (float *)xgl_identityMatrix;
+
+    if (xgl_qglInitDone)
+        return 1;
+    memset(&def, 0, sizeof(def));
+    xgl_qglInitDone = 1;
+    identity[0] = 1.0f; identity[1] = 0; identity[2] = 0; identity[3] = 0;
+    identity[4] = 0; identity[5] = 1.0f; identity[6] = 0; identity[7] = 0;
+    identity[8] = 0; identity[9] = 0; identity[10] = 1.0f; identity[11] = 0;
+    identity[12] = 0; identity[13] = 0; identity[14] = 0; identity[15] = 1.0f;
+    def.PSCombinerCount = 1;
+    def.PSTextureModes = 1;
+    def.PSRGBInputs[0] = 0x08040000;
+    def.PSAlphaInputs[0] = 0x18140000;
+    def.PSRGBOutputs[0] = 0xC0;
+    def.PSAlphaOutputs[0] = 0xC0;
+    def.PSFinalCombinerInputsABCD = 0x010C0002;
+    def.PSFinalCombinerInputsEFG = 0x1C00;
+    def.PSFinalCombinerConstant0 = 0xDADADA;
+    def.PSFinalCombinerConstant1 = 0x101010;
+    def.PSFinalCombinerConstants = 0x10;
+    shader = XMemAlloc(sizeof(w49_D3DPixelShader), XALLOC_D3D_HEADER_FREE);
+    if (shader) {
+        shader->refCount = 1;
+        shader->flags = 1;
+        shader->def = &shader->defCopy;
+        shader->defCopy = def;
+        xgl_pixelShader = (DWORD)shader;
+    }
+#include "qgl_setup_w49.inc"
+    DynamicGamma_Init(&DynamicGamma_active);
+    return 1;
+}

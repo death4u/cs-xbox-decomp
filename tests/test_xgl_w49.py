@@ -57,3 +57,43 @@ def _ctx(r, u):
 CASES.append(dict(orig=0x0720E0, new='XGL_CreateContext', args=_ctx, orig_regs={'eax': 0}, ret='eax',
                   out=STATE + [(0x452790, 0x90, 'bytes'), (TEX, 0x2C000, 'bytes'), (DEV + 0xC60, 0x2A0, 'bytes'), (SCRATCH + 0x7800, 0x18, 'bytes'),
                                (0x49EDFC, 4, 'bytes'), (0x452DEC, 0x10, 'bytes'), logout(0x10)], n=40))
+# XGL_InitQGL: the qgl / dll pointers of the new run point at the C functions: map them back to the original addresses
+from w3lib import post
+import os, re
+_R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_NOP = {'XGL_Unsupported7': 0x06EBD0, 'XGL_ReturnFalse': 0x06EC10, 'XGL_Unsupported14': 0x06EC20, 'XGL_Unsupported10': 0x06EC30,
+        'XGL_Nop6': 0x10C940, 'XGL_Nop1': 0x10C990, 'XGL_Nop0': 0x1141E0, 'XGL_Nop2': 0x1143A0, 'XGL_Nop0Ret0': 0x1A7550, 'XGL_Nop3': 0x1AF330}
+_CMAP = None
+def cmap():
+    global _CMAP
+    if _CMAP is None:
+        from difftest import syms
+        byname = dict(_NOP)
+        for d, _, fs in os.walk(_R + '/src'):
+            for f in fs:
+                if f.endswith('.c'):
+                    for m in re.finditer(r'/\* ([0-9A-F]{6}): (\w+)', open(os.path.join(d, f), errors='replace').read()): byname.setdefault(m.group(2), int(m.group(1), 16))
+        _CMAP = {}
+        for n, a in syms(_R + '/build/decomp.elf').items():
+            k = n[4:] if n.startswith('w46_') else n
+            if k in byname and a >= 0x10000000: _CMAP[a] = byname[k]
+    return _CMAP
+QGL = (0x6A84C0, 0xB00)
+def canon_qgl(u):
+    m = cmap(); b = bytearray(u.mem_read(*QGL))
+    for i in range(0, len(b), 4):
+        v = struct.unpack_from('<I', b, i)[0]
+        if v >= 0x10000000: struct.pack_into('<I', b, i, m.get(v, 0xBAD00000))
+    u.mem_write(QGL[0], bytes(b))
+    v = struct.unpack('<I', u.mem_read(0x5519AC, 4))[0]
+    if v >= 0x10000000: wr(u, 0x5519AC, 'I', m.get(v, 0xBAD00000))
+def _qgl(r, u):
+    s = Stubs(u)
+    wr(u, 0x5BD971, 'B', r.choice([0, 0, 1])); wr(u, 0x49EE0C, 'I', 0x777)
+    u.mem_write(QGL[0], b'\x11' * QGL[1]); wr(u, 0x5519AC, 'I', 0x1234)
+    s.add(0x202E9A, ['s0', 's1'], retn=8, eax=r.choice([HDR, 0])); s.add(0x0BFA40, ['s0'], retn=4)
+    post(canon_qgl)
+    return []
+CASES.append(dict(orig=0x073290, new='XGL_InitQGL', args=_qgl, ret='eax',
+                  out=[(QGL[0], QGL[1], 'bytes'), (0x5519AC, 4, 'bytes'), (0x553120, 0x40, 'bytes'), (0x5BD971, 1, 'bytes'), (0x49EE0C, 4, 'bytes'),
+                       (HDR, 0xFC, 'bytes'), logout(4)], n=30))

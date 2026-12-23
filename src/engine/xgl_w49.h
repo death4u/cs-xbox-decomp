@@ -72,6 +72,31 @@ GLOBAL(void *, g_pd3dDevice);                  /* 553618 */
 #define XGL_DEVICE_VIEWPORT(dev) ((char *)(dev) + 0xEE0)
 int XGL_CreateContext(int dc);
 
+/* ---- the qgl setup (XGL_InitQGL) */
+#include "qgl_w22.h"
+#include "qgl_dll_w49.h"
+GLOBAL(unsigned char, xgl_qglInitDone);        /* 5BD971: XGL_InitQGL ran */
+/* D3DPIXELSHADERDEF (Xbox: the register combiner program) */
+typedef struct {
+    DWORD PSAlphaInputs[8], PSFinalCombinerInputsABCD, PSFinalCombinerInputsEFG, PSConstant0[8], PSConstant1[8], PSAlphaOutputs[8],
+          PSRGBInputs[8], PSCompareMode, PSFinalCombinerConstant0, PSFinalCombinerConstant1, PSRGBOutputs[8], PSCombinerCount,
+          PSTextureModes, PSDotMapping, PSInputTexture, PSC0Mapping, PSC1Mapping, PSFinalCombinerConstants;
+} w49_D3DPIXELSHADERDEF;
+/* a pixel shader object as D3DDevice_CreatePixelShader makes it */
+typedef struct { DWORD refCount, flags; w49_D3DPIXELSHADERDEF *def; w49_D3DPIXELSHADERDEF defCopy; } w49_D3DPixelShader;
+void XGLAPI DynamicGamma_Init(void *state);    /* 0BFA40 (stdcall; second chat's range): cl_dynamicgamma's target and shader */
+int XGL_InitQGL(void);
+void XGLAPI XGL_Unsupported7(int a, int b, int c, int d, int e, int f, int g);
+unsigned char XGLAPI XGL_ReturnFalse(int a);
+void XGLAPI XGL_Unsupported14(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j, int k, int l, int m, int n);
+void XGLAPI XGL_Unsupported10(int a, int b, int c, int d, int e, int f, int g, int h, int i, int j);
+void XGLAPI XGL_Nop0(void);
+void XGLAPI XGL_Nop1(int a);
+void XGLAPI XGL_Nop2(int a, int b);
+void XGLAPI XGL_Nop3(int a, int b, int c);
+void XGLAPI XGL_Nop6(int a, int b, int c, int d, int e, int f);
+int XGL_Nop0Ret0(void);
+
 void XGLAPI glTexImage2D(int target, int level, int internalformat, int width, int height, int border, int format, int type,
                          const void *pixels);
 
