@@ -231,7 +231,6 @@ void X_AddBlockToListTail(xblock_t *block, xblocklist_t *list);      /* 0C86F0 (
 GLOBAL(double, realtime);                 /* 6CE040 */
 GLOBAL(w8_cvar_t, console);               /* 372118 */
 GLOBAL(int, g_bLockScoreboard);           /* 551D90 */
-GLOBAL(int, g_551928);
 GLOBAL(w8_cvar_t, chase_back);
 GLOBAL(w8_cvar_t, chase_up);
 GLOBAL(w8_cvar_t, chase_right);
@@ -297,4 +296,29 @@ void CL_Init(void);                                                   /* 02BA10 
 void Cbuf_InsertText(const char *text);                               /* 03B9D0 (eax = text) */
 void Host_ClearState_B6E40(void);                                    /* 0B6E40 */
 void CheckGore(void);                                                 /* 05D710 */
+
+/* cvar.c */
+GLOBAL(w8_cvar_t *, cvar_sorted[0x1000]);  /* 434A20 */
+GLOBAL(unsigned int, cvar_count);          /* 551928 */
+#define g_551928 cvar_count
+GLOBAL(w8_cvar_t *, cvar_vars);            /* 551924 */
+typedef void (*w8_cvarfindhook_t)(const char **);
+typedef void (*w8_cvarsethook_t)(const char **, float *);
+GLOBAL(w8_cvarfindhook_t, g_pfnCvarFindHook);           /* 3785E0 (debug hook, Con_DPrintf in the release) */
+GLOBAL(w8_cvarsethook_t, g_pfnCvarSetHook);   /* 378554 */
+w8_cvar_t **Cvar_LowerBound(w8_cvar_t **first, w8_cvar_t **last, const char *const *key, int unused); /* 042BA0 (ecx, eax, s0, s1) */
+int Q_strncasecmp(const char *a, const char *b, int n);       /* 03DC30 (ecx, edx, eax) */
+int Cmd_Exists(const char *name);                             /* 03C9D0 (edi = name) */
+int snprintf(char *b, w8_size_t n, const char *fmt, ...);
+#ifdef XREAL_X87
+static inline int Q_ftol(xreal x)
+{
+    long long n;
+    __asm__("fistpll %0" : "=m"(n) : "t"(x) : "st");
+    if (x >= 0 ? (xreal)n > x : (xreal)n < x) n += x >= 0 ? -1 : 1;
+    return (int)n;
+}
+#else
+#define Q_ftol(x) ((int)(x))
+#endif
 #endif

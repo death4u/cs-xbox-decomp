@@ -82,7 +82,6 @@ game = 0x379FAC;
 g_xblocks = 0x55231C;
 console = 0x372118;
 g_bLockScoreboard = 0x551D90;
-g_551928 = 0x551928;
 chase_active = 0x3718D8;
 com_filewarning = 0x3720D0;
 g_4253F0 = 0x4253F0;
@@ -107,3 +106,9 @@ suitvolume = 0x377D58;
 host_hunklevel = 0x6CE0D8;
 giActive = 0x5EF7A0;
 scr_skipupdate = 0x6CE234;
+/* cvar_w8.c */
+cvar_sorted = 0x434A20;
+cvar_count = 0x551928;
+cvar_vars = 0x551924;
+g_pfnCvarFindHook = 0x3785E0;
+g_pfnCvarSetHook = 0x378554;

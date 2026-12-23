@@ -3,6 +3,7 @@ import struct, zlib
 from difftest import SCRATCH
 from w3lib import wr, logout, fake, f2i, cstr, post, canon
 from w8util import W8Stubs
+from w3lib import sym
 S = SCRATCH + 0x10000           # strings
 HEAP = SCRATCH + 0x40000        # stub heap
 OUT = SCRATCH + 0x20000
@@ -116,7 +117,7 @@ def _xbetime(r, u):
 CASES.append(dict(orig=0x0BF290, new='Xbe_GetFileTime', args=_xbetime, out=[(0x552070, 8, 'bytes'), logout(5)], n=40))
 CVARS = [0x371BA4, 0x377720, 0x377734, 0x37BF90, 0x37BFA4]
 def _startcvars(r, u):
-    s = Strs(u); W8Stubs(u).add(0x0422A0, ['s0'])
+    s = Strs(u); W8Stubs(u).own(0x0422A0, ['s0'], 'Cvar_RegisterVariable')
     c = ' '.join(w if '%' not in w else w % r.randrange(-3, 30) for w in [r.choice(['teampreference %d', 'mp_dedicated_server %d', 'mp_player_voting %d', 'bot_quota %d', 'bot_quota_match %d', '+map de_dust']) for _ in range(r.randrange(0, 5))])
     wr(u, 0x552068, 'I', s.add(c))
     return []
@@ -250,10 +251,10 @@ def _hostinit(r, u):
     if r.random() < 0.5: wr(u, OUT + 0x500, 'iiII', 0x77, 0, 0, 0); wr(u, XB + 8, 'II', OUT + 0x500, OUT + 0x500)
     for a in HI_VOID: st.add(a, [])
     PAL = OUT + 0x1000; u.mem_write(PAL, bytes(r.randrange(256) for _ in range(0x300)))
-    st.add(0x0422A0, ['s0']).add(0x041F90, ['s0', 's1$']).add(0x0421F0, ['s0$', 's1']).add(0x03C760, ['s0$', 's1'])
+    st.own(0x0422A0, ['s0'], 'Cvar_RegisterVariable').add(0x041F90, ['s0', 's1$']).own(0x0421F0, ['s0$', 's1'], 'Cvar_SetValue').add(0x03C760, ['s0$', 's1'])
     st.add(0x03F540, ['s0$', 's1', 's2'], eax=0 if r.random() < 0.05 else PAL).add(0x0AC090, ['s0$'])
     st.add(0x0C8EE0, ['eax'], fn=lambda uc, rg, esp: HEAP + (0x10000 if rg['eax'] == 0x9000 else 0))
-    st.add(0x074830, ['s0']).add(0x041F20, ['s0$'], eax=r.choice([0, 0x377770]))
+    st.add(0x074830, ['s0']).own(0x041F20, ['s0$'], 'Cvar_FindVar', eax=r.choice([0, 0x377770]))
     st.add(0x03B9D0, ['eax$']).add(0x22D86A, ['s0'], eax=r.choice([OUT + 0x540, 0]))
     st.own(0x0C86F0, ['esi', 'edi'], 'X_AddBlockToListTail', ['s0', 's1'])
     wr(u, 0x551D7C, 'i', 0)
@@ -264,3 +265,45 @@ HI_OUT = [logout(0x50), (0x6CE040, 8, 'bytes'), (0x6CE0C0, 0x18, 'bytes'), (0x74
           (0x438A20, 4, 'bytes'), (OUT + 0x500, 0x50, 'bytes'), (XB, 0x20, 'bytes'), (0x6CE0D8, 4, 'bytes'), (0x5EF7A0, 4, 'bytes'),
           (0x6CE234, 4, 'bytes'), (0x551D7C, 4, 'bytes')]
 CASES.append(dict(orig=0x05D9E0, new='Host_Init', args=_hostinit, orig_regs={'eax': 0}, ret='eax', out=HI_OUT, n=150))
+# ---- cvar_w8.c
+CV = OUT + 0x2000; NAMES = ['developer', 'console', 'chase_up', 'Chase_back', 'net_log', 'gl_ztrick', 'vid_d3d', 'a', 'zz', 'sv_gravity', 'sv_', '_x']
+def cvars(r, u, s, n=None):
+    """a sorted cvar array (0x434A20) of n cvars at CV (0x20 each) linked in name order (cvar_vars)"""
+    names = r.sample(NAMES, r.randrange(0, 8) if n is None else n)
+    names.sort(key=lambda x: x.lower())
+    for i, nm in enumerate(names):
+        wr(u, CV + 0x20 * i, 'IIifI', s.add(nm), s.add('%d' % i), 0, float(i), CV + 0x20 * (i + 1) if i + 1 < len(names) else 0)
+        wr(u, 0x434A20 + 4 * i, 'I', CV + 0x20 * i)
+    wr(u, 0x551928, 'I', len(names)); wr(u, 0x551924, 'I', CV if names else 0)
+    return names
+def _lbound(r, u):
+    s = Strs(u); n = cvars(r, u, s); k = OUT + 0x10; wr(u, k, 'I', s.add(r.choice(NAMES + ['b', 'DEVELOPER', '~'])))
+    return [0x434A20, 0x434A20 + 4 * len(n), k, 0]
+CASES.append(dict(orig=0x042BA0, new='Cvar_LowerBound', args=_lbound, orig_regs={'ecx': 0, 'eax': 1}, ret='eax', n=300))
+def _findvar(r, u):
+    s = Strs(u); cvars(r, u, s); wr(u, 0x3785E0, 'I', fake(80)); W8Stubs(u).add(fake(80), [])
+    return [s.add(r.choice(NAMES + ['b', 'DEVELOPER', 'chase', '']))]
+CASES.append(dict(orig=0x041F20, new='Cvar_FindVar', args=_findvar, ret='eax', out=[logout(1)], n=300))
+CVOUT = [(0x434A20, 0x40, 'bytes'), (0x551924, 8, 'bytes'), (CV, 0x200, 'bytes'), (HEAP, 0x100, 'bytes')]
+def _register(r, u):
+    s = Strs(u); cvars(r, u, s); st = W8Stubs(u)
+    wr(u, HEAP, 'I', HEAP + 0x10)
+    def zm(uc, rg, esp, own=False):
+        n = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0] if own else rg['eax']
+        p = struct.unpack('<I', uc.mem_read(HEAP, 4))[0]; uc.mem_write(HEAP, struct.pack('<I', p + 0x20)); uc.mem_write(p, b'\x55' * n); return p
+    st.add(0x0C8E90, ['eax'], fn=zm, rid=0); st.add(sym('Z_Malloc'), ['s0'], fn=lambda uc, rg, esp: zm(uc, rg, esp, True), rid=0)
+    st.add(0x040790, ['s0$', 's1$']).add(0x03C9D0, ['edi$'], eax=1 if r.random() < 0.1 else 0)
+    if r.random() < 0.05: wr(u, 0x551928, 'I', 0x1000)
+    V = CV + 0x1E0; wr(u, V, 'IIifI', s.add(r.choice(NAMES + ['b', 'DEVELOPER', 'new_var', '0first'])), s.add(r.choice(['1', '0.5', 'abc', ''])), 0, 0.0, 0)
+    return [V]
+CASES.append(dict(orig=0x0422A0, new='Cvar_RegisterVariable', args=_register, out=CVOUT + [logout(4)], n=300))
+def _setvalue(r, u):
+    s = Strs(u); st = W8Stubs(u); wr(u, 0x378554, 'I', fake(81)); st.add(fake(81), [])
+    st.own(0x041F20, ['s0$'], 'Cvar_FindVar', eax=r.choice([0, CV])).add(0x041F90, ['s0', 's1$'])
+    def snp(uc, rg, esp):   # the CRT's %f reaches a debug break in the emulator: format here
+        b, n, f = struct.unpack('<III', uc.mem_read(esp + 4, 12)); f = cstr(uc, f)
+        out = (b'%d' % struct.unpack('<i', uc.mem_read(esp + 16, 4))[0]) if f == b'%d' else (b'%f' % struct.unpack('<d', uc.mem_read(esp + 16, 8))[0])
+        uc.mem_write(b, out[:n - 1] + b'\0'); return len(out)
+    st.add(0x22CB64, ['s1', 's2$'], fn=snp)
+    return [s.add('developer'), f2i(r.choice([1.0, 0.0, -3.0, 0.5, 1e-7, 2.9999999, 123456.78, -0.25, r.uniform(-1000, 1000)]))]
+CASES.append(dict(orig=0x0421F0, new='Cvar_SetValue', args=_setvalue, out=[logout(3)], n=300))

@@ -11,8 +11,9 @@
 #define Cbuf_AddText w8o_Cbuf_AddText
 #define Q_atof w8o_Q_atof
 #define Hunk_Alloc w8o_Hunk_Alloc
+#define Q_strncasecmp w8o_Q_strncasecmp
+#define Cmd_Exists w8o_Cmd_Exists
 #define Cbuf_InsertText w8o_Cbuf_InsertText
-#define Cvar_RegisterVariable w8o_Cvar_RegisterVariable
 #define Con_SafePrintf w8o_Con_SafePrintf
 #define Sys_Error w8o_Sys_Error
 #define Con_DPrintf w8o_Con_DPrintf
@@ -34,8 +35,6 @@
 #define Sys_FSWarning_AD420 w8o_Sys_FSWarning_AD420
 #define Memory_Init w8o_Memory_Init
 #define Host_Init_101DE0 w8o_Host_Init_101DE0
-#define Cvar_SetValue w8o_Cvar_SetValue
-#define Cvar_FindVar w8o_Cvar_FindVar
 #define Host_InitLocal w8o_Host_InitLocal
 #define Cbuf_Init w8o_Cbuf_Init
 #define Cmd_Init w8o_Cmd_Init

@@ -27,6 +27,9 @@ T = [
     ('Z_Malloc', 0x0C8E90, ['eax'], False),
     ('Sys_InitGame', 0x0AD540, ['ecx', 's', 's'], False),
     ('Hunk_Alloc', 0x0C8EE0, ['eax'], False),
+    ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
+    ('Cmd_Exists', 0x03C9D0, ['edi'], False),
+    ('Cvar_LowerBound', 0x042BA0, ['ecx', 'eax', 's', 's'], False),
     ('Cbuf_InsertText', 0x03B9D0, ['eax'], False),
     ('X_AddBlockToListTail', 0x0C86F0, ['esi', 'edi'], False),
 ]
