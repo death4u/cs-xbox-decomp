@@ -2,6 +2,7 @@
  * a game; the frame of all of it (decompiled from default.xbe) */
 #include "xlive_match_c2.h"
 #include "live_browser_c2.h"
+#include "live_rows_c2.h"
 enum { MAP_CBBLE = 3, MAP_RANDOM = 20 };
 enum { PRESET_CUSTOM = 4, OPTIONS_ROW_PRESET = 6 };
 enum { DATA_RATE_LOW = 96000, DATA_RATE_MEDIUM = 128000, DATA_RATE_HIGH = 256000 };       /* bits per second: the signs for a connection */
@@ -37,6 +38,18 @@ static int HostStats_IsThisVersion(const HostStats *stats) { return XNetId_Equal
 static int LiveMatch_SearchHasResults(void) { return g_LiveMatch.m_searchState == SEARCH_PROBING || g_LiveMatch.m_searchState == SEARCH_FINISHED; }
 static void Live_OpenDialog(const char *frontEnd, const char *inGame) { ClientUI_Command(g_XOnline.fromLauncher ? frontEnd : inGame); }
 
+/* the object at 556E18: XLiveMatch and the state of the menus (the g_ variables from 558F90 on) */
+typedef struct { XLiveMatch match; char m_x2178[0x21D0 - sizeof(XLiveMatch)]; Stopwatch searchTimer; } LiveBrowser;
+_Static_assert(__builtin_offsetof(LiveBrowser, searchTimer) == 0x21D0, "LiveBrowser");
+
+/* 0F2A40: LiveBrowser_Construct */
+LiveBrowser *LiveBrowser_Construct(LiveBrowser *self)
+{
+    XLiveMatch_Construct(&self->match);
+    CStopwatch_Construct(&self->searchTimer);
+    return self;
+}
+
 /* 0F4840: LiveBrowse_ClearRows */
 void LiveBrowse_ClearRows(UITable *table)
 {
@@ -56,33 +69,6 @@ void LiveBrowse_AddRow(UITable *table, UIRow *row)
 {
     g_LiveBrowseRows[g_LiveBrowseRowCount++] = row;
     UIRowVector_PushBack(&table->rows, row);
-}
-
-static UIRow *UIRow_New(void)
-{
-    UIRow *row = malloc(sizeof *row);
-    if (row) UIRow_Construct(row);
-    return row;
-}
-static void LiveBrowse_AddLabel(UIRow *row, const wchar16 *text)
-{
-    WString s;
-    WString_ConstructText(&s, text);
-    UIRow_AddLabel(row, g_LiveBrowseText, &s, g_LiveBrowseBack);
-    WString_Destroy(&s);
-}
-/* the next cell; the text goes into the same string object as that of the cell before */
-static void LiveBrowse_AddAscii(UIRow *row, WString *cell, const char *text)
-{
-    CString s;
-    WString wide;
-    CString_Init(&s);
-    StdString_Assign(&s, text, strlen_(text));
-    UI_LocalizeString(&wide, &s);
-    WString_Copy(cell, &wide);
-    WString_Destroy(&wide);
-    CString_Free(&s);
-    UIRow_AddLabel(row, g_LiveBrowseText, cell, g_LiveBrowseBack);
 }
 
 /* 0F47F0: LiveQuickMatch_Start */
