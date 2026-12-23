@@ -141,16 +141,16 @@ int Sys_InitGame(int bIsDedicated, char *lpOrgCmdLine, void *pwnd)
     CInitTracker_Init(&g_InitTracker, "Sys_InitLauncherInterface()", "Sys_ShutdownLauncherInterface()", 0);
     /* Sys_InitLauncherInterface */
     g_bMMX = Sys_CheckMMX();
-    g_pfnLauncher5EF674 = (void *)Sys_ConsolePrintf_ACFE0;
-    g_pfnLauncher4E50AC = (void *)Launcher_AD0E0;
-    g_pfnLauncher551FB8 = (void *)Launcher_AD130;
+    g_pfnLauncher5EF674 = (void *)Sys_VID_FlipScreen;
+    g_pfnLauncher4E50AC = (void *)Sys_GetSurfaceCacheSize;
+    g_pfnLauncher551FB8 = (void *)Legacy_Sys_Printf;
     if (!GL_SetMode(g_bVideoMode, &maindc, &baseRC, "opengl32.dll", lpOrgCmdLine)) return 0;
     CInitTracker_Init(&g_InitTracker, "Host_Init( &host_parms )", "Host_Shutdown()", 0);
     Host_Init(&host_parms);
     if (!host_initialized) return 0;
     COM_FileBase(com_gamedir, mod);
     if (COM_CheckParm("-steam")) {
-        g_pFileSystem->vtbl->SetWarningFunc(g_pFileSystem, Sys_FSWarning_AD420);
+        g_pFileSystem->vtbl->SetWarningFunc(g_pFileSystem, Sys_FSWarning);
         g_pFileSystem->vtbl->SetPreloading(g_pFileSystem, 1);
         sprintf(list, "reslists\\%s\\internal_preloads.lst", mod);
         g_pFileSystem->vtbl->PreloadList(g_pFileSystem, list, 1);

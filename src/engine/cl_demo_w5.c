@@ -668,7 +668,7 @@ GLOBAL(int, gg_max);                      /* 7D63C4 */
 GLOBAL(int, gg_lastframe);                /* 7D63C8 */
 GLOBAL(int, gg_numseconds);               /* 7D67B4 */
 GLOBAL(float, gg_secondstart);            /* 7D65E0 */
-GLOBAL(int, gg_fps[1]);                   /* 7D67E0: frames of each second */
+GLOBAL(int, gg_fps[300]);                 /* 7D67E0: frames of each second */
 
 /* 021EE0: CL_GG_f - "gg <demoname>": Game Gauge 99, a timedemo that keeps per-second frame counts */
 void CL_GG_f(void)

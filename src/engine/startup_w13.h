@@ -210,7 +210,7 @@ void ClientUI_Command(const char *cmd);               /* 0CA6F0 (edx = cmd) */
 byte *UI_FindDialog(const char *name);                /* 0D71E0 (edi = name) */
 byte Cache_NeedsCopy(byte *ready);                    /* 0C6670 (callee pops) */
 void Cache_StartCopy(byte *ready);                    /* 0C6490 (esi = ready) */
-void Movie_Play(const char *file, int skippable, void (*idle)(void)); /* 0C6F70 (eax = file) */
+void Movie_PlayFromMemory(const char *file, int skippable, void (*idle)(void)); /* 0C6F70 (eax = file) */
 void Movie_Idle(void);                                /* 0C5E70 */
 void RunEngine_CacheIdle(void);                       /* 0AD870 (the idle callback while the cache copies) */
 void Xbox_PlayMapAmbience(const char *map);           /* 0BEE90 */

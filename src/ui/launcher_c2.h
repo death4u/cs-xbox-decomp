@@ -7,7 +7,7 @@
 typedef struct _iobuf FILE;
 /* what the next program finds at its start (Sys_RelaunchGame); the options of the match are in Z:\releasemap.txt */
 enum { LAUNCH_MENU = 1, LAUNCH_TRAINING, LAUNCH_SINGLEPLAYER, LAUNCH_SYSTEMLINK };
-typedef struct { int mode, returnScreen; char m_x8[0x1FC]; int m_x204; char m_x208[0xC00 - 0x208]; } LaunchData;
+typedef struct { int mode, returnScreen, controller; char m_xC[0x1F8]; int m_x204; char m_x208[0xC00 - 0x208]; } LaunchData;
 _Static_assert(sizeof(LaunchData) == 0xC00, "launch data");
 /* a game in the local network (HostInfo of net_session_c2.h) */
 typedef struct {

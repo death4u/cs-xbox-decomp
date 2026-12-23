@@ -19,9 +19,15 @@
 int Q_strncasecmp(const char *s1, const char *s2, int n);   /* 03DC30 (ecx, edx, eax = n) */
 int Q_atoi(const char *str);                               /* 03DC80 (edx = str) */
 xreal Q_atof(const char *str);                             /* 03DD30 (ecx = str), st0 */
-char *COM_Parse(char *data);                               /* 03EF80 (eax = data) */
+char *eng_COM_Parse(char *data);                           /* 03EF80 (eax = data) */
+#ifdef DECOMP_TEST
+char *COM_Parse(char *data);
+#else   /* the game DLL has a COM_Parse and a com_token of its own */
+#define COM_Parse eng_COM_Parse
+#endif
 char *va(const char *fmt, ...);                            /* 03F300 */
 void SZ_Print(w8_sizebuf_t *buf, const char *data);        /* 03ED90 (ecx = buf, edi = data) */
+#define com_token eng_com_token
 GLOBAL(char, com_token[1024]);                             /* 747DC0 */
 
 /* cvar.c */
