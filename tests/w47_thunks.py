@@ -27,6 +27,7 @@ T = [
     ('Cache_Free', 0x0C9020, ['eax'], False),
     ('FileSystem_SetGameDirectory', 0x046770, ['edi', 'esi'], False),
     ('Mem_ZeroMalloc', 0x0C9170, ['eax'], False),
+    ('GL_Bind', 0x046900, ['ecx'], False),
     ('Q_strncasecmp', 0x03DC30, ['ecx', 'edx', 'eax'], False),
     ('S_StartDynamicSound', 0x100F10, ['s', 's', 's', 'ecx', 's', 's', 's', 's'], False),
 ]

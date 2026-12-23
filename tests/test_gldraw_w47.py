@@ -54,3 +54,15 @@ def _texmode(r, u):
     return []
 CASES.append(dict(orig=0x046C50, new='Draw_TextureMode_f', args=_texmode,
                   out=[(0x3729B0, 8, 'bytes'), (0x372A20, 8, 'bytes'), PBUF_OUT, logout(0x20)], n=150))
+QGL = [(0x6A8608, 3), (0x6A89E8, 1), (0x6A86D8, 2), (0x6A8670, 4), (0x6A862C, 1), (0x6A8C6C, 1), (0x6A8870, 2), (0x6A8B28, 2), (0x6A8990, 0)]
+def _msgchar(r, u):
+    st = W8Stubs(u)
+    for k, (a, n) in enumerate(QGL):
+        st.add(fake(10 + k), ['s%d' % i for i in range(n)], retn=4 * n); wr(u, a, 'I', fake(10 + k))
+    st.add(0x046900, ['ecx']); st.own(0x046970, ['esi'], 'GL_SelectTexture', ['s0'])
+    u.mem_write(FONT, bytes(r.randrange(256) for _ in range(0x410))); wr(u, FONT + 0xC, 'i', r.choice([8, 16, 0]))
+    wr(u, 0x741EEC, 'I', r.choice([0, FONT, FONT, FONT]))
+    wr(u, 0x741EC0, 'f', r.choice([0.0, 1 / 256, 0.0039])); wr(u, 0x741ED8, 'f', r.choice([0.0, 1 / 128, 0.0071]))
+    wr(u, 0x377630, 'i', r.choice([0, 1])); wr(u, 0x377790, 'i', 0x84C0); wr(u, 0x742FA8, 'i', r.randrange(1000))
+    return [r.randrange(-50, 640), r.choice([-20, -16, -8, 0, 100, 400]), r.randrange(-300, 300), r.randrange(256), r.randrange(256), r.randrange(256)]
+CASES.append(dict(orig=0x046A40, new='Draw_MessageCharacterAdd', args=_msgchar, orig_regs={'eax': 2}, ret='eax', out=[(0x377630, 4, 'bytes'), logout(0x20)], n=200))

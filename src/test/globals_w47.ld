@@ -23,3 +23,6 @@ draw_741F28 = 0x741F28;
 draw_741F18 = 0x741F18;
 draw_741F1C = 0x741F1C;
 gl_texturemodes = 0x3729C0;
+draw_msg_sscale = 0x741EC0;
+draw_msg_tscale = 0x741ED8;
+draw_msg_texture = 0x742FA8;

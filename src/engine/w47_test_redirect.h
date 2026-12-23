@@ -32,6 +32,7 @@
 #undef Draw_DecalSetName
 #undef Draw_DecalTexture
 #undef Draw_Init
+#undef Draw_MessageCharacterAdd
 #undef Draw_MessageFontInfo
 #undef Draw_SetTextColor
 #undef Draw_Texels_f
@@ -82,6 +83,8 @@
 #define FileSystem_SetGameDirectory w47o_FileSystem_SetGameDirectory
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w47o_Mem_ZeroMalloc
+#undef GL_Bind
+#define GL_Bind w47o_GL_Bind
 #undef Q_strncasecmp
 #define Q_strncasecmp w47o_Q_strncasecmp
 #undef S_StartDynamicSound

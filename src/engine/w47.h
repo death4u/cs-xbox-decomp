@@ -174,4 +174,11 @@ GLOBAL(int, gl_currentpalette);             /* 372A20 */
 GLOBAL(byte, gl_paletteslots[]);            /* 741F40: 12 bytes each, the palette at +8 */
 GLOBAL(float, gl_nobind_value);             /* 372954 */
 GLOBAL(char *, g_pszEmptyString);           /* 3720A8 */
+
+void GL_Bind(int texnum);                                  /* 046900 (ecx) */
+void GL_SelectTexture(int target);
+GLOBAL(int, mtexenabled);                   /* 377630 */
+GLOBAL(float, draw_msg_sscale);             /* 741EC0, 741ED8: the message font's texture scales (only read) */
+GLOBAL(float, draw_msg_tscale);
+GLOBAL(int, draw_msg_texture);              /* 742FA8 (only read) */
 #endif

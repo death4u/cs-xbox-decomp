@@ -121,3 +121,55 @@ void Draw_TextureMode_f(void)
         qglTexParameterf(0x0DE1, 0x2800, (float)gl_texture_filter);       /* GL_TEXTURE_MAG_FILTER */
     }
 }
+
+/* 046A40: Draw_MessageCharacterAdd (eax = num): one character of the message font as an additive quad in
+ * (r, g, b); returns its width */
+int Draw_MessageCharacterAdd(int x, int y, int num, int r, int g, int b)
+{
+    w47_qfont_t *font = draw_fonts[3];
+    int rowheight, width, start, col, row;
+    float s1, t1, s2, t2, sw, th, fx, fy, fx2, fy2;
+    num &= 0xFF;
+    if (!font)
+        return 0;
+    if (y <= -font->rowheight)
+        return 0;
+    rowheight = font->rowheight;
+    width = font->fontinfo[num].charwidth;
+    start = font->fontinfo[num].startoffset;
+    col = start & 0xFF;
+    row = start >> 8;
+    s1 = (col + 0.5) * draw_msg_sscale;
+    t1 = (row + 0.5) * draw_msg_tscale;
+    th = (rowheight - 1) * draw_msg_tscale;
+    sw = (width - 1) * draw_msg_sscale;
+    qglTexEnvf(0x2300, 0x2200, 8448.0f);   /* GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE */
+    qglEnable(0x0BC0);                     /* GL_ALPHA_TEST */
+    qglEnable(0x0BE2);                     /* GL_BLEND */
+    qglBlendFunc(1, 1);                    /* GL_ONE, GL_ONE */
+    qglColor4ub(r, g, b, 255);
+    if (mtexenabled) {
+        qglDisable(0x0DE1);
+        GL_SelectTexture(gl_texture0);
+        mtexenabled = 0;
+    }
+    GL_Bind(draw_msg_texture);
+    qglBegin(7);                           /* GL_QUADS */
+    qglTexCoord2f(s1, t1);
+    fy = y;
+    fx = x;
+    qglVertex2f(fx, fy);
+    s2 = sw + s1;
+    qglTexCoord2f(s2, t1);
+    fx2 = width + x;
+    qglVertex2f(fx2, fy);
+    t2 = th + t1;
+    qglTexCoord2f(s2, t2);
+    fy2 = rowheight + y;
+    qglVertex2f(fx2, fy2);
+    qglTexCoord2f(s1, t2);
+    qglVertex2f(fx, fy2);
+    qglEnd();
+    qglDisable(0x0BE2);
+    return width;
+}
