@@ -36,6 +36,14 @@ struct w40_delta_s {
 };                                          /* delta_t (0x30) */
 typedef struct w40_delta_link_s { struct w40_delta_link_s *next; w40_delta_desc_t *delta; } w40_delta_link_t;
 typedef struct { const char *fieldName; int fieldOffset; } w40_delta_definition_t;
+/* strlen as the compiler inlines it (the callers only test it for > 0) */
+static inline int w40_strlen(const char *s)
+{
+    int n = 0;
+    while (s[n])
+        n++;
+    return n;
+}
 #define W40_FIELD(p, d) ((const byte *)(p) + (d)->fieldOffset)
 
 int tolower(int c);                                        /* 22CD95 */
@@ -131,6 +139,9 @@ int vsnprintf(char *b, w8_size_t n, const char *fmt, __builtin_va_list ap);   /*
 w20_FileHandle_t FS_Open(const char *path, const char *options);   /* 046870 (edx = options) */
 void FS_Close(w20_FileHandle_t file);                      /* 046890 (edx = file) */
 void FS_FPrintf(void *f, const char *fmt, ...);            /* 0468A0 */
+#define FS40_GetLocalPath(p, buf, n) W34_FST(0x7C, const char *, const char *, char *, int)(g_pFileSystem, (p), (buf), (n))
+int Q_snprintf(char *buf, int size, const char *fmt, ...); /* 22CB64 */
+void COM_ListMaps(const char *pszSubString);               /* 03FA70 */
 void COM_Log(const char *pszFile, const char *fmt, ...);   /* 03FCA0 (ecx = pszFile) */
 typedef struct { int size; } w40_resourceinfo_entry_t;
 typedef struct { w40_resourceinfo_entry_t info[8]; } w40_resourceinfo_t;

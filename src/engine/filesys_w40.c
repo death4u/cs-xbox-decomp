@@ -100,3 +100,51 @@ int COM_SizeofResourceList(w40_resource_t *pList, w40_resourceinfo_t *ri)
     }
     return nSize;
 }
+
+/* 03FA70: COM_ListMaps - the maps of this game directory: outdated ones (BSP version != 30) first, then the rest
+ * (Sys_FindFirst / FindNext / FindClose inlined) */
+void COM_ListMaps(const char *pszSubString)
+{
+    int nSubStringLen = 0, i;
+    const char *findfn;
+    char mapwild[11];
+    char curDir[260];
+    char sz[64];
+    struct { int version; int lumps[30]; } header;   /* dheader_t: the first 0x7C bytes of the bsp */
+    w20_FileHandle_t fp;
+    int k;
+
+    if (pszSubString && *pszSubString)
+        nSubStringLen = w40_strlen(pszSubString);
+    Con_Printf("-------------\n");
+    for (i = 1; i >= 0; i--) {
+        for (k = 0; k < 11; k++)
+            mapwild[k] = "maps/*.bsp"[k];
+        if (g_hfind != -1)
+            Sys_Error("Sys_FindFirst without close");
+        for (findfn = FS34_FindFirst(mapwild, &g_hfind); findfn; findfn = FS34_FindNext(g_hfind)) {
+            Q_snprintf(curDir, sizeof(curDir), "maps/%s", findfn);
+            FS40_GetLocalPath(curDir, curDir, sizeof(curDir));
+            if (!strstr(curDir, com_gamedir))
+                continue;
+            if (nSubStringLen && strnicmp(findfn, pszSubString, nSubStringLen))
+                continue;
+            for (k = 0; k < 31; k++)
+                ((int *)&header)[k] = 0;
+            sprintf(sz, "maps/%s", findfn);
+            fp = FS34_Open(sz, "rb");
+            if (fp) {
+                FS34_Read(&header, sizeof(header), fp);
+                FS34_Close(fp);
+            }
+            if (header.version == 30) {
+                if (!i)
+                    Con_Printf("%s %s\n", "(fs)", findfn);
+            } else if (i) {
+                Con_Printf("OUTDATED:  %s %s\n", "(fs)", findfn);
+            }
+        }
+        if (g_hfind != -1)
+            g_hfind = -1;   /* Sys_FindClose */
+    }
+}

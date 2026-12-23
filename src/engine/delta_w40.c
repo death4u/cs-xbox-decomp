@@ -1,14 +1,6 @@
 /* delta_w40.c - delta.c: field lookup, TestDelta, description parsing (delta.lst), registry and stats (agent w40) */
 #include "delta_w40.h"
 
-/* strlen as the compiler inlines it (the callers only test it for > 0) */
-static inline int w40_strlen(const char *s)
-{
-    int n = 0;
-    while (s[n])
-        n++;
-    return n;
-}
 /* Q_strncpy(dest, src, 31) as the compiler inlines it */
 static inline void w40_strncpy31(char *d, const char *s)
 {

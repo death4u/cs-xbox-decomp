@@ -8,6 +8,7 @@
 #undef COM_FileSize
 #undef COM_FreeFile
 #undef COM_GetGameDir
+#undef COM_ListMaps
 #undef COM_LoadCacheFile
 #undef COM_LoadFile
 #undef COM_LoadFileForMe
@@ -55,7 +56,6 @@
 #undef w40_munge
 #undef w40_mungeword
 #undef w40_rdint
-#undef w40_strlen
 #undef w40_strncpy31
 #undef w40_unmunge
 #undef w40_wrint

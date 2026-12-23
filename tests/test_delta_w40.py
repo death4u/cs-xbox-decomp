@@ -194,3 +194,19 @@ def _res(r, u):
     wr(u, prev + 0x80, 'I', head); u.mem_write(P, b'\x55' * 32)
     return [head, P]
 CASES.append(dict(orig=0x03D9F0, new='COM_SizeofResourceList', args=_res, orig_regs={'edi': 0, 'ebx': 1}, ret='eax', out=[(P, 32, 'bytes')], n=60))
+def _maps(r, u):
+    s = Strs(u); st = stubs(u)
+    names = r.sample(['de_dust.bsp', 'cs_italy.bsp', 'de_aztec.bsp', 'old.bsp', 'missing.bsp'], r.choice([0, 1, 3, 5]))
+    files = {}
+    for n in names:
+        if n != 'missing.bsp': files['maps/' + n] = struct.pack('<i', r.choice([30, 30, 29])) + rb(r, 0x80)
+    FakeFS(st, u, files=files, find=names)
+    gd = r.choice(['cstrike', 'valve'])
+    def lp(uc, rg, esp):
+        b = struct.unpack('<I', uc.mem_read(esp + 8, 4))[0]; p = struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]
+        from w3lib import cstr
+        nm = cstr(uc, p); uc.mem_write(b, b'D:\\' + (b'cstrike' if b'italy' not in nm else b'other') + b'\\' + nm + b'\0'); return b
+    st.add(fake(40 + 0x7C // 4), ['ecx', 's0$'], retn=12, fn=lp)
+    u.mem_write(0x7481E0, gd.encode() + b'\0'); wr(u, 0x379D40, 'i', r.choice([-1, -1, -1, 3]))
+    return [r.choice([0, s.add(''), s.add('de_'), s.add('DE_D')])]
+CASES.append(dict(orig=0x03FA70, new='COM_ListMaps', args=_maps, out=[(0x379D40, 4, 'bytes'), PBUF_OUT, logout(40)], n=100))
