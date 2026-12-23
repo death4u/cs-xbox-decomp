@@ -1591,3 +1591,17 @@
 03CB30 Cmd_ForwardToServerInternal i c ebx:p:pBuf
 0772E0 PF_TraceTexture p c s:p:pTextureEntity s:v:v1 s:v:v2
 07B4D0 ED_Free v c esi:p:ed
+# sv_filter_c2.c
+0A07C0 StringToFilter i c ecx:s:s s:p:f
+0A0890 SV_StringToUserID p c ecx:s:str
+0A09D0 SV_BanId_f v c
+0A0F90 SV_RemoveId_f v c
+0A11C0 SV_WriteId_f v c
+0A12B0 SV_ListId_f v c
+0A1350 SV_AddIP_f v c
+0A15C0 SV_RemoveIP_f v c
+0A16E0 SV_ListIP_f v c
+0A17A0 SV_WriteIP_f v c
+0A2A90 SV_GetIDString s c s:p:id
+0A2B90 SV_GetClientIDString s c ebx:p:cl
+0A29B0 SV_CompareUserID i c ecx:p:id1 edx:p:id2
