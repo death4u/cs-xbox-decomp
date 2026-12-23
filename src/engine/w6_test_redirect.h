@@ -32,4 +32,5 @@
 #define SV_Move w6o_SV_Move
 #define SV_Trace_Toss w6o_SV_Trace_Toss
 #define SV_CheckBottom w6o_SV_CheckBottom
+#define Mod_Extradata w6o_Mod_Extradata
 #endif

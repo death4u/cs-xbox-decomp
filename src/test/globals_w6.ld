@@ -100,3 +100,4 @@ PROVIDE(Cvar_FindVar = 0x41F20);
 PROVIDE(Cvar_SetValue = 0x421F0);
 PROVIDE(Cvar_RegisterVariable = 0x422A0);
 w6o_SV_CheckBottom = 0xA2CD0;   /* w6 tests call the original (cdecl) even though w1 decompiled it */
+w6o_Mod_Extradata = 0x48D60;   /* w6 tests call the original (w10 decompiled it) */
