@@ -20,7 +20,7 @@
 #undef V_Init
 #define Info_SetValueForKey w14o_Info_SetValueForKey
 #define SZ_Print w14o_SZ_Print
-#define COM_Parse w14o_COM_Parse
+#define eng_COM_Parse w14o_eng_COM_Parse
 #define CL_RecordHUDCommand w14o_CL_RecordHUDCommand
 #define SV_BroadcastCommand w14o_SV_BroadcastCommand
 #define SV_BroadcastPrintf w14o_SV_BroadcastPrintf

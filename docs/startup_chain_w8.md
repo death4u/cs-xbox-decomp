@@ -45,7 +45,7 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 
 | addr | function | status |
 |---|---|---|
-| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv not yet |
+| 0AD250 | Sys_InitArgv (-> 03F1B0 COM_InitArgv: eax = argv) | done (w13); COM_InitArgv done (w20) |
 | 0C2960, 0AF8B0 | Launcher_C2960 (empty) / VideoMode_Create | done (w13) |
 | 0AF820 | videomode->Init (vtable 339E68 +04) | not yet: **first stop on the Vita now** (called through the original vtable in xdata) |
 | 0AFAF0 | game->Init (CGame_Init) | done (w13) |
@@ -68,20 +68,20 @@ Their constructors (0AECA0, 0AFA80) are run by the static-constructor table (23C
 | 101DE0 | Host_Init_101DE0 | other |
 | 0422A0 | Cvar_RegisterVariable (-> 042BA0 Cvar_LowerBound, 03DC30 Q_strncasecmp, 03C9D0 Cmd_Exists, 03DD30 Q_atof) | done (Q_strncasecmp, Q_atof: w14, common_w14.c) |
 | 041F90 | Cvar_DirectSet | done (w14, cvar_w14.c) |
-| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: not yet) | done (w14, init_w14.c) |
+| 05BE30 | Host_InitLocal (-> 064D80 Host_InitCommands: not yet, ~80 commands; 0A1960 SV_SetMaxclients: done w20, -> 0951E0 SV_AllocClientFrames done w20, 0956E0 SV_ClearFrames not yet) | done (w14, init_w14.c) |
 | 0421F0 | Cvar_SetValue (-> 041F20 Cvar_FindVar) | done |
 | 03B900 | Cbuf_Init (-> 0C86F0 X_AddBlockToListTail) | done |
 | 03C560 | Cmd_Init (-> 03C760 Cmd_AddCommand) | done |
-| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: not yet, renderer) | done (w14) |
+| 0B6710 | V_Init (-> 0B56A0 BuildGammaTable: done w20; V_CheckGamma 0B5960 already rebuilds it only when v_gamma/v_texgamma/v_lightgamma/v_brightness change) | done (w14) |
 | 03E0D0 | COM_Init | done (w14) |
 | 05BA60 | HPAK_Init | done (w14) |
 | 0662B0 | Key_Init | done (w14) |
 | 040650 | Con_Init | done (w14) |
-| 0433B0 | Decal_Init (WAD loading, 418 bytes) | not yet |
+| 0433B0 | Decal_Init (-> 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile: not yet) | done (w20, host_w20.c) |
 | 06D530 | NET_Init (+ 06D900 NetGraph_InitColors, 06C950 NET_AllocateQueues) | done (w14, net_w14.c; no network calls here: the WinSock/XNet sockets open later in NET_Config, e.g. 06CDE0) |
-| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: not yet) | done (w14) |
+| 0461F0 | DELTA_Init (-> 0456A0 DELTA_AddDefinition: done w20, -> 0C91D0 X_StrDup: done w20) | done (w14) |
 | 0A2090 | SV_Init (2049 bytes) | not yet |
-| 05D7B0 | Host_Version | not yet |
+| 05D7B0 | Host_Version (-> 01BDE0 build_number: not yet) | done (w20) |
 | 04F0C0 | R_InitTextures | done (w14) |
 | client only (cls_state != 0): 03F540 COM_LoadFile, 0C8EE0 Hunk_Alloc (done), 0568E0 GL_Init, 074830 PM_Init (done, w2), 0B54B0 VGui_Startup, 01C5D0 ClientDLL_Init, 046E30 Draw_Init, 0559F0 SCR_Init, 04F640 R_Init, 101AE0 (other), 02BA10 CL_Init | not yet (renderer/sound ones are big) |
 | 03B9D0 | Cbuf_InsertText | done (w14, cmd_w14.c) |
@@ -146,3 +146,19 @@ CL_ReadPackets: 022940 CL_GetDemoMessage (w5), 027CE0 CL_ConnectionlessPacket (w
 not yet in w18's range: 02AC80 CL_Move (1578 bytes), 032EB0 CL_PredictMove, 0323B0 CL_CheckPredictionError, 06A2C0 Netchan_Process (1459),
 0698D0 Netchan_TransmitBits (2181), 06AE40 Netchan_CopyFileFragments, 06A910/06AAC0 (fragment creation), 06C7C0 NET_GetPacket, 06CC70 NET_SendPacket,
 the delta code 0x044000-0x047000. Renderer (055E10 SCR_UpdateScreen) and sound (033B10) skipped.
+## w20: Host_Init callees, common.c (src/engine/host_w20.c, common_w20.c; tests/test_host_w20.py, test_common_w20.py)
+done: 0433B0 Decal_Init, 05D7B0 Host_Version, 0456A0 DELTA_AddDefinition, 0C91D0 X_StrDup, 0B56A0 BuildGammaTable,
+0951E0 SV_AllocClientFrames, 0A1960 SV_SetMaxclients, 03EF80 COM_Parse (named eng_COM_Parse: the game DLL has its own
+COM_Parse 149F10), 03F0A0 COM_ParseLine, 03F110 COM_TokenWaiting, 03F1B0 COM_InitArgv, Q_memset 03DA50, Q_memcpy 03DAA0,
+Q_memcmp 03DAF0, Q_strcpy 03DB20, Q_strncpy 03DB40, Q_strlen 03DB70, Q_strcat 03DB90, Q_strcmp 03DBD0, Q_strncmp 03DC00,
+SZ_GetSpace 03ECE0, SZ_Print 03ED90, MSG_WriteLong 03E000, MSG_WriteString 03E030, MSG_WriteOneBit 03E160,
+MSG_EndBitWriting 03E1D0, MSG_WriteBits 03E220, MSG_WriteSBits 03E350, MSG_WriteBitAngle 03E420, MSG_StartBitReading 03E480,
+MSG_ReadOneBit 03E4D0, MSG_ReadBits 03E560, MSG_PeekBits 03E670, MSG_ReadCoord 03E8C0, MSG_ReadByte 03E920,
+MSG_ReadShort 03E960, MSG_ReadWord 03E9B0, MSG_ReadLong 03E9F0, MSG_ReadBuf 03EA50, MSG_ReadString 03EA90,
+MSG_ReadStringLine 03EB10, MSG_ReadAngle 03EB80, MSG_ReadHiresAngle 03EBD0.
+not yet (engine range): 064D80 Host_InitCommands, 03BCD0 Cmd_StuffCmds_f, 03BF60 Cmd_Exec_f, 03C260 Cmd_Alias_f,
+03CCD0 Cmd_CmdList_f, 042700, 042BF0, 03E6E0 MSG_ReadBitCoord, 03E760/03E7F0 MSG_WriteBitCoord/Vec3Coord, 03E080
+MSG_WriteUsercmd, 03EC30 MSG_ReadUsercmd, 03DE60/03DEE0 hex helpers, 03DF70, 03EE10/03EE80/03EF20 COM_ path helpers,
+01BDE0 build_number, 043050 Draw_FreeWad, 042C50 Draw_CacheWadInitFromFile.
+Note: plain `com_token` in the test .ld files is the game DLL's (537B40, chat2's PROVIDE); w14.h now maps com_token to
+eng_com_token (747DC0), which fixes test_cvar_w14.py (Cvar_IsMultipleTokens, Cvar_Command, Cmd_TokenizeString).

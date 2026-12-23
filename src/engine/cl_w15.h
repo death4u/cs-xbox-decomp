@@ -153,7 +153,7 @@ GLOBAL(cvar_t, fs_lazy_precache);         /* 371C94 */
 int sprintf(char *buf, const char *fmt, ...);
 void *S_PrecacheSound(const char *name);  /* 100EE0 (ecx = name) */
 void Draw_DecalSetName(int decal, const char *name); /* 0430C0 (eax = decal, ecx = name) */
-char *CopyString(const char *s);          /* 0C91D0 (eax = s) */
+char *X_StrDup(const char *s);            /* 0C91D0 (eax = s) */
 model_t *Mod_FindName(const char *name, int trackCRC);
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);
 int CL_PrecacheResources(void);

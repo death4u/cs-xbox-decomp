@@ -135,7 +135,7 @@ void Cmd_TokenizeString(char *text)
         }
         if (*text == '\n' || !*text) return;
         if (cmd_argc == 1) cmd_args = text;
-        text = COM_Parse(text);
+        text = eng_COM_Parse(text);
         if (!text) return;
         l = 0;
         while (com_token[l]) l++;

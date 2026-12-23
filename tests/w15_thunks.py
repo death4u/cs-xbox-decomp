@@ -15,7 +15,7 @@ T = [
     ('Auth_Begin', 0x0B7220, ['esi'], False),
     ('S_PrecacheSound', 0x100EE0, ['ecx'], False),
     ('Draw_DecalSetName', 0x0430C0, ['eax', 'ecx'], False),
-    ('CopyString', 0x0C91D0, ['eax'], False),
+    ('X_StrDup', 0x0C91D0, ['eax'], False),
     ('CL_RemoveFromResourceList', 0x02D500, ['esi'], False),
     ('CL_AddToResourceList', 0x02D490, ['eax', 'ecx'], False),
     ('S_StopAllSounds', 0x106380, ['ebx'], False),

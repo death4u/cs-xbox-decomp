@@ -3,7 +3,7 @@
 #define Hunk_Alloc w10o_Hunk_Alloc
 #define Q_memcpy w10o_Q_memcpy
 #define COM_Parse w10o_COM_Parse
-#define CopyString w10o_CopyString
+#define X_StrDup w10o_X_StrDup
 #define COM_FileBase w10o_COM_FileBase
 #define COM_CheckParm w10o_COM_CheckParm
 #define GL_Bind w10o_GL_Bind
