@@ -97,7 +97,8 @@ def describe(raw, name=''):
     return '\n'.join(L)
 
 # ---------------------------------------------------------------- Cg
-def to_cg(raw, name=''):
+def to_cg(raw, name='', cube=()):
+    # cube: stages the game binds a cube map to (project2d / project3d there is a cube lookup, gen_shaders.CUBE_STAGES)
     d = parse(raw)
     n = d['PSCombinerCount'] & 0xFF; cf = d['PSCombinerCount'] >> 8
     tm = d['PSTextureModes']; modes = [tm >> 5 * i & 0x1F for i in range(4)]
@@ -123,6 +124,7 @@ def to_cg(raw, name=''):
     tex_lines = []
     for i, m in enumerate(modes):
         if m == 0: continue
+        if m in (1, 2) and i in cube: m = 3
         if m == 1: tex_lines.append('    float4 T%d = tex2Dproj(t%d, oT%d.xyw);' % (i, i, i)); decl.append(('sampler2D', i))
         elif m == 3: tex_lines.append('    float4 T%d = texCUBE(t%d, oT%d.xyz);' % (i, i, i)); decl.append(('samplerCUBE', i))
         elif m == 4: tex_lines.append('    float4 T%d = saturate(oT%d);' % (i, i)); decl.append((None, i))
