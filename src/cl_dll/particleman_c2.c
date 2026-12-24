@@ -296,7 +296,8 @@ int CompareParticleDistance(const void *a, const void *b)
  * EV_PlayerTrace then uses a result only when its inputs are bit-identical to a prefetched segment's and the context
  * (world physent, hull, flags, generation) is unchanged, so a wrong prediction only costs the trace (exact either way) */
 extern int g_evPrefetch;
-extern void *CPartRainDrop_vtbl[];
+extern void *CPartRainDrop_vtbl[], *CPartSnowFlake_vtbl[];
+int CPartSnowFlake_PredictOrigin(void *self, float time, float *out);   /* environment_c2.c */
 void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull);
 void CCoreTriangleEffect_CalculateVelocity(CBaseParticle *self, float time);
 static float s_rainFrom[1024][3], s_rainTo[1024][3];
@@ -308,13 +309,20 @@ static void RainDropPrefetch(float time)
     if (!g_evPrefetch) return;
     for (block = g_UsedList; block && n < 1024; block = block->next) {
         CBaseParticle *p = block->m_pData;
-        if (p->vtbl != CPartRainDrop_vtbl) continue;
-        const int f = p->m_iCollisionFlags;
-        if (!(f & TRI_COLLIDEWORLD) || (f & TRI_COLLIDEALL)) continue;
-        memcpy(&copy, p, sizeof(CBaseParticle));
-        CCoreTriangleEffect_CalculateVelocity(&copy.p, time);
+        int how;
+        if (p->vtbl == CPartRainDrop_vtbl) {
+            const int f = p->m_iCollisionFlags;
+            if (!(f & TRI_COLLIDEWORLD) || (f & TRI_COLLIDEALL)) continue;
+            how = 2;
+        } else if (p->vtbl == CPartSnowFlake_vtbl) {   /* (round 6) the snow flakes: same collision trace */
+            if (!(how = CPartSnowFlake_PredictOrigin(p, time, s_rainTo[n]))) continue;
+        } else continue;
+        if (how == 2) {
+            memcpy(&copy, p, sizeof(CBaseParticle));
+            CCoreTriangleEffect_CalculateVelocity(&copy.p, time);
+            memcpy(s_rainTo[n], copy.p.m_vOrigin, sizeof(vec3_t));
+        }
         memcpy(s_rainFrom[n], p->m_vPrevOrigin, sizeof(vec3_t));
-        memcpy(s_rainTo[n], copy.p.m_vOrigin, sizeof(vec3_t));
         n++;
     }
     if (n >= 8) EV_TracePrefetchWorldHull(n, (const float (*)[3])s_rainFrom, (const float (*)[3])s_rainTo, 10, -1, 2);
