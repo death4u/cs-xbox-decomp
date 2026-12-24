@@ -15,7 +15,6 @@ void InterpolateVector(float frac, const float *src, const float *dest, float *o
 /* 033550: CL_PushPMStates - saves pmove's entity counts (the prediction may add to them) */
 void CL_PushPMStates(void)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     if (g_pmstates_pushed) {
         Con_Printf("CL_PushPMStates called with pushed stack\n");
         return;
@@ -28,7 +27,6 @@ void CL_PushPMStates(void)
 /* 033590: CL_PopPMStates */
 void CL_PopPMStates(void)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     if (!g_pmstates_pushed) {
         Con_Printf("CL_PopPMStates called without stack\n");
         return;
@@ -88,7 +86,6 @@ void CL_CheckPredictionError(void)
  * (at least two steps of the same height change) gives the pitch to look along it */
 void CL_SetIdealPitch(void)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     float sinval, cosval, top[3], bottom[3], z[MAX_FORWARD + 1];
     w33_pmtrace_t tr;
     xreal angleval, v;

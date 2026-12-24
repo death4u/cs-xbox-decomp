@@ -67,7 +67,6 @@ void EV_KillEvents(int entnum, const char *eventname)
 /* 0464F0: EV_PlayerTrace - a player hull trace through pmove's physents */
 void EV_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe, w33_pmtrace_t *tr)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     *tr = PM_PlayerTraceExt(start, end, traceFlags, *(int *)((byte *)pmove + 0x240), (byte *)pmove + 0x244, ignore_pe, 0);
 }
 

@@ -255,6 +255,11 @@ void AngleVectorsTranspose(const float *angles, float *forward, float *right, fl
 #endif
 hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls);
 GLOBAL(int, studio_hull_hitgroup[128]);         /* 4C7148: hitgroup of each hull SV_HullForStudioModel returned */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(studio_hull_hitgroup);
+#define studio_hull_hitgroup SVT_SEL(studio_hull_hitgroup)
+#endif
 
 /* x87 order of the rotations into and out of an entity's frame */
 static void RotateIn(float *v, const float *forward, const float *right, const float *up)

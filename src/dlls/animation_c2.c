@@ -8,11 +8,49 @@ GLOBAL(float, slerp_sinom);                       /* 527D10 */
 GLOBAL(float, slerp_sclp);                        /* 527D18 */
 GLOBAL(matrix3x4_t *, g_pRotationMatrix);         /* 527D14 */
 GLOBAL(matrix3x4_t *, g_pBoneTransform);          /* 527CFC */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_DEFINE(g_pRotationMatrix);
+SVT_SPLIT_DEFINE(g_pBoneTransform);
+#define g_pRotationMatrix SVT_SEL(g_pRotationMatrix)
+#define g_pBoneTransform SVT_SEL(g_pBoneTransform)
+#endif
 GLOBAL(void *, svBlending[2]);                    /* 37C630: version, SV_StudioSetupBones */
 GLOBAL(vec3_t, bonepos[MAXSTUDIOBONES]);  GLOBAL(vec4_t, boneq[MAXSTUDIOBONES]);      /* 5CEFC8, 5CF5C8 */
 GLOBAL(vec3_t, bonepos2[MAXSTUDIOBONES]); GLOBAL(vec4_t, boneq2[MAXSTUDIOBONES]);     /* 5CE1C8, 5CE7C8 */
 GLOBAL(vec3_t, bonepos3[MAXSTUDIOBONES]); GLOBAL(vec4_t, boneq3[MAXSTUDIOBONES]);     /* 5CD3C8, 5CD9C8 */
 GLOBAL(vec3_t, bonepos4[MAXSTUDIOBONES]); GLOBAL(vec4_t, boneq4[MAXSTUDIOBONES]);     /* 5CC5C8, 5CCBC8 */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies: GlowBlend's studio traces on the screen run this too */
+#include "plat_svt_split.h"
+SVT_SPLIT_DEFINE(g_pstudiohdr);
+SVT_SPLIT_DEFINE(slerp_omega);
+SVT_SPLIT_DEFINE(slerp_sclq);
+SVT_SPLIT_DEFINE(slerp_cosom);
+SVT_SPLIT_DEFINE(slerp_sinom);
+SVT_SPLIT_DEFINE(slerp_sclp);
+SVT_SPLIT_DEFINE(bonepos);
+SVT_SPLIT_DEFINE(boneq);
+SVT_SPLIT_DEFINE(bonepos2);
+SVT_SPLIT_DEFINE(boneq2);
+SVT_SPLIT_DEFINE(bonepos3);
+SVT_SPLIT_DEFINE(boneq3);
+SVT_SPLIT_DEFINE(bonepos4);
+SVT_SPLIT_DEFINE(boneq4);
+#define g_pstudiohdr SVT_SEL(g_pstudiohdr)
+#define slerp_omega SVT_SEL(slerp_omega)
+#define slerp_sclq SVT_SEL(slerp_sclq)
+#define slerp_cosom SVT_SEL(slerp_cosom)
+#define slerp_sinom SVT_SEL(slerp_sinom)
+#define slerp_sclp SVT_SEL(slerp_sclp)
+#define bonepos SVT_SEL(bonepos)
+#define boneq SVT_SEL(boneq)
+#define bonepos2 SVT_SEL(bonepos2)
+#define boneq2 SVT_SEL(boneq2)
+#define bonepos3 SVT_SEL(bonepos3)
+#define boneq3 SVT_SEL(boneq3)
+#define bonepos4 SVT_SEL(bonepos4)
+#define boneq4 SVT_SEL(boneq4)
+#endif
 
 #define NUM_BLENDING 9
 #define ANIM_SWIM_1 8
@@ -134,6 +172,13 @@ int Server_GetBlendingInterface(int version, void **ppinterface, engine_studio_a
     IEngineStudio = *pstudio;
     g_pRotationMatrix = rotationmatrix;
     g_pBoneTransform = bonetransform;
+#ifdef PLATFORM_VITA
+    {   /* the server thread's copies of the pointers: its own bone arrays (r_studio_w16.c) */
+        extern matrix3x4_t svt_sv_rotationmatrix, svt_sv_bonetransform[];
+        svt_sv_g_pRotationMatrix = &svt_sv_rotationmatrix;
+        svt_sv_g_pBoneTransform = svt_sv_bonetransform;
+    }
+#endif
     return 1;
 }
 

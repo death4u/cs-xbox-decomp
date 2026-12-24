@@ -16,6 +16,25 @@ GLOBAL(int, pm_lastcontents);                  /* 49EEA4: contents of the last h
 GLOBAL(pmtrace_t, pm_traceline_result);        /* 49EE60: PM_TraceLine's static result */
 GLOBAL(pmtrace_t, pm_tracelineex_result);      /* 49EE18: PM_TraceLineEx's */
 GLOBAL(int, studio_hull_hitgroup[]);           /* 4C7148 */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_DEFINE(pmove);
+SVT_SPLIT_DEFINE(pm_boxclipnodes);
+SVT_SPLIT_DEFINE(pm_boxhull);
+SVT_SPLIT_DEFINE(pm_boxplanes);
+SVT_SPLIT_DEFINE(pm_lastcontents);
+SVT_SPLIT_DEFINE(pm_traceline_result);
+SVT_SPLIT_DEFINE(pm_tracelineex_result);
+SVT_SPLIT_EXTERN(studio_hull_hitgroup);
+#define pmove SVT_SEL(pmove)
+#define pm_boxclipnodes SVT_SEL(pm_boxclipnodes)
+#define pm_boxhull SVT_SEL(pm_boxhull)
+#define pm_boxplanes SVT_SEL(pm_boxplanes)
+#define pm_lastcontents SVT_SEL(pm_lastcontents)
+#define pm_traceline_result SVT_SEL(pm_traceline_result)
+#define pm_tracelineex_result SVT_SEL(pm_tracelineex_result)
+#define studio_hull_hitgroup SVT_SEL(studio_hull_hitgroup)
+#endif
 
 void Sys_Error(const char *fmt, ...);
 int PM_HullPointContents(hull_t *hull, int num, const float *p);
@@ -112,7 +131,6 @@ void PM_Init(playermove_t *ppm)
 /* 074DA0: PM_TraceModel: a point trace (hull 0 of the bsp, via the server's hull check) against one entity */
 float PM_TraceModel(physent_t *pe, float *start, float *end, trace_t *trace)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     float offset[3], start_l[3], end_l[3];
     int old = pmove->usehull;
     pmove->usehull = 2;
@@ -171,7 +189,6 @@ hull_t *PM_HullForBox(const float *maxs, const float *mins)
  * holds the point, CONTENTS_EMPTY if none; its info goes to *pinfo */
 int PM_LinkContents(int *pinfo, const float *p)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     for (int i = 1; i < pmove->numphysent; i++) {
         physent_t *pe = &pmove->physents[i];
         model_t *model = pe->model;
@@ -191,7 +208,6 @@ int PM_LinkContents(int *pinfo, const float *p)
 /* 0750B0: PM_PointContents.  Current contents count as water.  (The original first calls an empty hook.) */
 int PM_PointContents(float *p, int *truecontents)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     hull_t *hull = &pmove->physents[0].model->hulls[0];
     if (!hull) {
         if (truecontents) *truecontents = CONTENTS_EMPTY;
@@ -210,7 +226,6 @@ int PM_PointContents(float *p, int *truecontents)
  * (The original first calls an empty hook.) */
 int PM_WaterEntity(float *p)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     model_t *world = pmove->physents[0].model;
     int entity = -1;
     int cont = PM_HullPointContents(&world->hulls[0], world->hulls[0].firstclipnode, p);
@@ -223,7 +238,6 @@ int PM_WaterEntity(float *p)
 /* 0751B0: PM_TruePointContents: world hull contents only */
 int PM_TruePointContents(float *p)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     hull_t *hull = &pmove->physents[0].model->hulls[0];
     if (!hull) return 0;
     return PM_HullPointContents(hull, hull->firstclipnode, p);
@@ -234,7 +248,6 @@ int PM_TruePointContents(float *p)
 hull_t *PM_HullForStudio(model_t *mod, float frame, int sequence, float *angles, float *origin, byte *b74,
                          int *numhitboxes, byte *b78, float *offset)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     int u = pmove->usehull;
     float size[3];
     size[0] = (player_maxs[u][0] - player_mins[u][0]) * 0.5f;
@@ -247,7 +260,6 @@ hull_t *PM_HullForStudio(model_t *mod, float frame, int sequence, float *angles,
 /* 075290: PM_HullForBsp: the bsp hull for the current player hull; offset centers the player's box on it */
 hull_t *PM_HullForBsp(physent_t *pe, float *offset)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     hull_t *hull;
     switch (pmove->usehull) {
     case 1: hull = &pe->model->hulls[3]; break;
@@ -281,7 +293,6 @@ static void PM_RotateInto(float *v, const float *f, const float *r, const float 
  * position is free.  ptrace gets a zero-length trace at the player's origin (not pos, as in GoldSrc). */
 int PM_TestPlayerPositionExt(float *pos, pfnIgnore pmFilter, pmtrace_t *ptrace)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     pmtrace_t tr = PM_PlayerTraceExt(pmove->origin, pmove->origin, PM_NORMAL, pmove->numphysent, pmove->physents, -1, 0);
     if (ptrace) *ptrace = tr;
     for (int i = 0; i < pmove->numphysent; i++) {
@@ -326,14 +337,12 @@ int PM_TestPlayerPositionExt(float *pos, pfnIgnore pmFilter, pmtrace_t *ptrace)
 /* 075690: PM_TestPlayerPosition */
 int PM_TestPlayerPosition(float *pos, pmtrace_t *ptrace)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     return PM_TestPlayerPositionExt(pos, 0, ptrace);
 }
 
 /* 0756B0: PM_TestPlayerPositionEx */
 int PM_TestPlayerPositionEx(float *pos, pmtrace_t *ptrace, pfnIgnore pmFilter)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     return PM_TestPlayerPositionExt(pos, pmFilter, ptrace);
 }
 
@@ -351,7 +360,6 @@ static void PM_InitTrace(pmtrace_t *tr, const float *end)
  * plane.dist of unrotated hits is not recomputed. */
 PMRET pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numents, physent_t *ents, int ignore_pe, pfnIgnore pmFilter)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     pmtrace_t total;
     PM_InitTrace(&total, end);
     total.ent = -1;
@@ -455,14 +463,12 @@ PMRET pmtrace_t PM_PlayerTraceExt(float *start, float *end, int flags, int numen
 /* 076030: PM_PlayerTrace */
 PMRET pmtrace_t PM_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     return PM_PlayerTraceExt(start, end, traceFlags, pmove->numphysent, pmove->physents, ignore_pe, 0);
 }
 
 /* 076080: PM_PlayerTraceEx */
 PMRET pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIgnore pmFilter)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     return PM_PlayerTraceExt(start, end, traceFlags, pmove->numphysent, pmove->physents, -1, pmFilter);
 }
 
@@ -470,7 +476,6 @@ PMRET pmtrace_t PM_PlayerTraceEx(float *start, float *end, int traceFlags, pfnIg
  * (The original first calls an empty hook.) */
 pmtrace_t *PM_TraceLine(float *start, float *end, int flags, int usehull, int ignore_pe)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     int oldhull = pmove->usehull;
     pmove->usehull = usehull;
     if (flags == 0)
@@ -484,7 +489,6 @@ pmtrace_t *PM_TraceLine(float *start, float *end, int flags, int usehull, int ig
 /* 0761F0: PM_TraceLineEx: flags 0 traces the physents, any other value the visents */
 pmtrace_t *PM_TraceLineEx(float *start, float *end, int flags, int usehull, pfnIgnore pmFilter)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     int oldhull = pmove->usehull;
     pmove->usehull = usehull;
     if (flags == 0) pm_tracelineex_result = PM_PlayerTraceEx(start, end, 0, pmFilter);

@@ -11,7 +11,6 @@
  * the last one, the sample's name (a sentence "!NAME" for a sentence index), and the demo record of it */
 void CL_PM_PrepSound(const char *sample, char *name, int channel, float volume, float attenuation, int flags, int pitch)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     if (!EF(pmove, PM_RUNFUNCS, int))
         return;
     g_pmsound_interval = (float)(cl_time - g_pmsound_lasttime);
@@ -34,7 +33,6 @@ void CL_PM_PrepSound(const char *sample, char *name, int channel, float volume, 
 /* 032270: CL_PM_PlaySound (pmove->PM_PlaySound) - a sound of the predicted player, at its origin */
 void CL_PM_PlaySound(int channel, const char *sample, float volume, float attenuation, int flags, int pitch)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     char name[0x48];
 
     CL_PM_PrepSound(sample, name, channel, volume, attenuation, flags, pitch);
@@ -50,7 +48,6 @@ void CL_PM_PlaySound(int channel, const char *sample, float volume, float attenu
 /* 032310: CL_PM_PlaySoundNoPos (the Xbox's second pmove sound callback) - the same, not positioned */
 void CL_PM_PlaySoundNoPos(int channel, const char *sample, float volume, float attenuation, int flags, int pitch)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     char name[0x48];
 
     CL_PM_PrepSound(sample, name, channel, volume, attenuation, flags, pitch);
@@ -76,7 +73,6 @@ static void w35_strncpy(char *dest, const char *src, int count)
  * goes into pmove, the moved player comes back in to.  Commands longer than 50 ms run as two halves. */
 void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfElapsed, unsigned int random_seed)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte cmd[UCMD_SIZE];
     byte *pm, *f, *t;
     int i;
@@ -195,7 +191,6 @@ void CL_RunUsercmd(byte *from, byte *to, byte *ucmd, int runfuncs, double *pfEla
  * again after a new packet (no client-side effects, and also the command being built) */
 void CL_PredictMove(int repredicting)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte *from, *to = NULL, *fromcmd, *tocmd = NULL, *frame;
     int i, seq, extra;
     float f, frac, delta[3];

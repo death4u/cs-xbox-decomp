@@ -19,6 +19,11 @@ GLOBAL(int, g_eGameType);                       /* 551F64 */
 GLOBAL(model_t *, sv_models[512]);              /* 620110: sv.models */
 GLOBAL(globalvars_t, gGlobalVariables);        /* 63B000 */
 GLOBAL(studiohdr_full_t *, pstudiohdr);         /* 4C12D8 */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(pstudiohdr);
+#define pstudiohdr SVT_SEL(pstudiohdr)
+#endif
 
 void *Mod_Extradata(model_t *mod);              /* 048D60 */
 hull_t *SV_HullForEntity(edict_t *ent, const float *mins, const float *maxs, float *offset);   /* 0B74B0 (ecx, stack, edi, eax) */
@@ -91,9 +96,6 @@ hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs
         return Mod_HullForStudio(pModel, ent->v.frame, ent->v.sequence, ent->v.angles, ent->v.origin, size,
                                  ent->v.controller, ent->v.blending, pNumHulls, ent, bSkipShield);
 
-#ifdef PLATFORM_VITA
-    PLAT_SVT_SERVER_GATE();          /* server thread: the bone state is the screen's while it draws (docs/server_thread.md B3) */
-#endif
     pstudiohdr = Mod_Extradata(sv_models[ent->v.modelindex]);
     for (i = 0; i < 3; i++) ((int *)angles)[i] = ((int *)ent->v.angles)[i];
     R_StudioPlayerBlend((mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + ent->v.sequence, &iBlend, angles);
@@ -111,6 +113,11 @@ typedef struct {
 } sv_blending_interface_t;
 GLOBAL(sv_blending_interface_t *, g_pSvBlendingAPI);    /* 378CAC */
 GLOBAL(float, bonetransform[128][3][4]);                /* 6A61E0 */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(bonetransform);
+#define bonetransform SVT_SEL(bonetransform)
+#endif
 void VectorTransform(const float *in1, const float in2[3][4], float *out);   /* 067780 (ecx, eax, edx) */
 void GetBonePosition(edict_t *pEdict, int iBone, float *rgflOrigin, float *rgflAngles);
 void GetAttachment(edict_t *pEdict, int iAttachment, float *rgflOrigin, float *rgflAngles);
@@ -118,7 +125,6 @@ void GetAttachment(edict_t *pEdict, int iAttachment, float *rgflOrigin, float *r
 /* 08BD40: GetBonePosition (engine function for the game DLL; Mod_Extradata inlined): the world position of a bone */
 void GetBonePosition(edict_t *pEdict, int iBone, float *rgflOrigin, float *rgflAngles)
 {
-    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     pstudiohdr = Mod_Extradata(sv_models[pEdict->v.modelindex]);
     g_pSvBlendingAPI->SV_StudioSetupBones(sv_models[pEdict->v.modelindex], pEdict->v.frame, pEdict->v.sequence,
                                           pEdict->v.angles, pEdict->v.origin, pEdict->v.controller, pEdict->v.blending,
@@ -134,7 +140,6 @@ void GetBonePosition(edict_t *pEdict, int iBone, float *rgflOrigin, float *rgflA
  * attachment, with the bones set up for the entity's angles with the pitch negated */
 void GetAttachment(edict_t *pEdict, int iAttachment, float *rgflOrigin, float *rgflAngles)
 {
-    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     vec3_t angles;
     studiohdr_full_t *hdr = Mod_Extradata(sv_models[pEdict->v.modelindex]);
     mstudioattachment_t *pattachment = (mstudioattachment_t *)((byte *)hdr + hdr->attachmentindex) + iAttachment;
