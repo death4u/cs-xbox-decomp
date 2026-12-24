@@ -28,6 +28,7 @@ static void GL_SelectTexture_w31(int target)
  * 8 MB buffer) and uploaded.  Last, the brush models of the precache list get their meshes (BrushMesh_Precache).
  * PORT: the shipped .xpr pages are too dark in places (docs/CARRYOVER.md): the Vita build re-encodes every page from
  * surf->samples here, i.e. takes the "not in the .xpr" branch for every page (GL_LoadXboxTexture result ignored). */
+extern unsigned g_lightCacheGen;                /* gl_rlight_w22.c (p4): a new world empties the light-lookup cache */
 void GL_BuildLightmaps(void)
 {
     char name[16];
@@ -37,6 +38,7 @@ void GL_BuildLightmaps(void)
     byte *cursor;
     int i, j, size;
 
+    g_lightCacheGen++;
     memset(allocated, 0, sizeof(allocated));
     r_framecount = 1;
     if (!lightmap_textures) {

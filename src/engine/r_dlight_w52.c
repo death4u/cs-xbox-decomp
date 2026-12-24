@@ -1,6 +1,8 @@
 /* r_dlight_w52.c - the engine's R_StudioDynamicLight (agent w52) */
 #define W48_DEFINES_R_StudioDynamicLightEngine
 #include "r_w52.h"
+extern int g_lightCache;                         /* gl_rlight_w22.c (p4): the light-lookup cache */
+msurface_t *LightCache_Surface(const float *start, const float *end);
 
 /* 08FDA0: R_StudioDynamicLightEngine (GoldSrc R_StudioDynamicLight; Ghidra splits it at 08FDF1): the entity's
  * ambient / shade light, light colour and direction: the sky light when the sky is seen straight up along sv_skyvec
@@ -42,7 +44,7 @@ void R_StudioDynamicLightEngine(cl_entity_t *ent, alight_t *plight)
         end[0] = ent->origin[0] - w52_movevars_sky.skyvec[0] * 8192.0f;
         end[1] = ent->origin[1] - w52_movevars_sky.skyvec[1] * 8192.0f;
         end[2] = ent->origin[2] - w52_movevars_sky.skyvec[2] * 8192.0f;
-        surf = SurfaceAtPoint(cl_worldmodel, cl_worldmodel->nodes, start, end);
+        surf = g_lightCache ? LightCache_Surface(start, end) : SurfaceAtPoint(cl_worldmodel, cl_worldmodel->nodes, start, end);
         if ((ent->model->flags & STUDIO_FORCESKYLIGHT) || (surf && (surf->flags & SURF_DRAWSKY))) {
             r = Q_ftol(w52_movevars_sky.skycolor[0]);
             g = Q_ftol(w52_movevars_sky.skycolor[1]);

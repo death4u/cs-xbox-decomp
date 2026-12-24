@@ -1316,6 +1316,18 @@ float RandomFloat(float flLow, float flHigh)
     return fl * (flHigh - flLow) + flLow;
 }
 
+/* p4: n % x for n <= 2^31 and 1 <= x <= 2^31, through a double quotient: the Vita's CPU has no integer divide, and
+ * libgcc's __aeabi_uidivmod takes ~150 instructions for a small x. The double quotient is within 1 of the true one,
+ * and the remainder is corrected once, so the result is exactly n % x (tools/bench: same sequence) */
+static inline unsigned long Mod31(unsigned long n, unsigned long x)
+{
+    unsigned long q = (unsigned long)((double)n / (double)x);
+    long long r = (long long)n - (long long)q * (long long)x;
+    if (r < 0) r += x;
+    else if (r >= (long long)x) r -= x;
+    return (unsigned long)r;
+}
+
 /* 07AB40: RandomLong (pfnRandomLong) */
 int RandomLong(int lLow, int lHigh)
 {
@@ -1323,12 +1335,20 @@ int RandomLong(int lLow, int lHigh)
     g_pfnRandomLongHook(&lLow, &lHigh);
     unsigned long x = lHigh - lLow + 1;
     if (x == 0 || x - 1 > MAX_RANDOM_RANGE) return lLow;
-    unsigned long maxAcceptable = MAX_RANDOM_RANGE - ((MAX_RANDOM_RANGE + 1) % x);
     unsigned long n;
+    if (!(x & (x - 1))) {
+        /* p4: a power of two (2^31 is a multiple of it): the same numbers without the two divisions, which the Vita's
+         * CPU does in software (__aeabi_uidivmod) */
+        do {
+            n = ran1();
+        } while (n > MAX_RANDOM_RANGE);
+        return lLow + (n & (x - 1));
+    }
+    unsigned long maxAcceptable = MAX_RANDOM_RANGE - Mod31(MAX_RANDOM_RANGE + 1, x);
     do {
         n = ran1();
     } while (n > maxAcceptable);
-    return lLow + (n % x);
+    return lLow + Mod31(n, x);
 }
 
 /* 07ABA0: PF_FadeVolume (pfnFadeClientVolume) */
