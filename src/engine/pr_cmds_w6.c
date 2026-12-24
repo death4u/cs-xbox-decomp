@@ -199,9 +199,17 @@ void SV_SetGlobalTrace(trace_t *trace)
 }
 
 /* 076D90: PF_traceline_Shared (edx = start, ecx = nomonsters, eax = ent; end on the stack) */
+#ifdef PLATFORM_VITA
+int SV_TracePrefetchLookup(const float *start, const float *end, int type, edict_t *pass, void *out);   /* world_w1.c */
+_Static_assert(sizeof(trace_t) == 56, "trace_t as world_w1.c's");
+#endif
 void PF_traceline_Shared(const float *start, const float *end, int nomonsters, edict_t *ent)
 {
-    trace_t trace = SV_Move(start, vec3_origin, vec3_origin, end, nomonsters, ent, 0);
+    trace_t trace;
+#ifdef PLATFORM_VITA
+    if (!SV_TracePrefetchLookup(start, end, nomonsters, ent, &trace))   /* computed ahead on the job workers (docs/jobs.md) */
+#endif
+    trace = SV_Move(start, vec3_origin, vec3_origin, end, nomonsters, ent, 0);
     gGlobalVariables.trace_flags = 0;
     SV_SetGlobalTrace(&trace);
 }
