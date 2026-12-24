@@ -12,8 +12,8 @@
 #define D3DDevice_SetRenderState_Simple w25o_D3DDevice_SetRenderState_Simple
 #undef Timer_GetSeconds
 #define Timer_GetSeconds w25o_Timer_GetSeconds
-#undef R_AddTEntity
-#define R_AddTEntity w25o_R_AddTEntity
+#undef AddTEntity
+#define AddTEntity w25o_AddTEntity
 #undef R_LightPoint
 #define R_LightPoint w25o_R_LightPoint
 #undef GL_Bind
