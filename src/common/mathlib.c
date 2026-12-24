@@ -88,19 +88,22 @@ int VectorCompare(const float *v1, const float *v2)
  * Sys_Error ("BoxOnPlaneSide:  Bad signbits") for signbits > 7, which cannot happen. */
 int BoxOnPlaneSide(const float *emins, const float *emaxs, const mplane_t *p)
 {
-    float dist1, dist2;
+    /* each case of the original's switch sums (e1 n1 + e2 n2) + e0 n0 on the x87 stack; dist1 is stored as a float,
+     * dist2 is compared unrounded (p4: was summed n0 first and both rounded: 122 of 4500 boxes on de_aztec's real
+     * planes, those touching a slanted plane, came out on the wrong side) */
     const float *n = p->normal;
-    switch (p->signbits) {
-    case 0: dist1 = emaxs[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; dist2 = emins[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; break;
-    case 1: dist1 = emins[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; dist2 = emaxs[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; break;
-    case 2: dist1 = emaxs[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; dist2 = emins[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; break;
-    case 3: dist1 = emins[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; dist2 = emaxs[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; break;
-    case 4: dist1 = emaxs[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; dist2 = emins[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; break;
-    case 5: dist1 = emins[0] * n[0] + emins[2] * n[2] + emaxs[1] * n[1]; dist2 = emaxs[0] * n[0] + emaxs[2] * n[2] + emins[1] * n[1]; break;
-    case 6: dist1 = emaxs[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; dist2 = emins[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; break;
-    case 7: dist1 = emins[0] * n[0] + emins[2] * n[2] + emins[1] * n[1]; dist2 = emaxs[0] * n[0] + emaxs[2] * n[2] + emaxs[1] * n[1]; break;
-    default: dist1 = dist2 = 0; break;
+    const float *a, *b, *c, *d, *e, *f;     /* dist1's corner, dist2's corner: x, y, z */
+    if (p->signbits > 7) {
+        float zero = 0;
+        int sides = p->dist <= zero;
+        if (zero < p->dist) sides |= 2;
+        return sides;
     }
+    a = p->signbits & 1 ? emins : emaxs; d = p->signbits & 1 ? emaxs : emins;
+    b = p->signbits & 2 ? emins : emaxs; e = p->signbits & 2 ? emaxs : emins;
+    c = p->signbits & 4 ? emins : emaxs; f = p->signbits & 4 ? emaxs : emins;
+    float dist1 = ((xreal)b[1] * n[1] + (xreal)c[2] * n[2]) + (xreal)a[0] * n[0];
+    xreal dist2 = ((xreal)e[1] * n[1] + (xreal)f[2] * n[2]) + (xreal)d[0] * n[0];
     int sides = p->dist <= dist1;
     if (dist2 < p->dist) sides |= 2;
     return sides;
