@@ -153,6 +153,7 @@ void CL_SetSolidPlayers(int playernum);
 GLOBAL(byte *, g_worldEntities[MAX_VISEDICTS]); /* 785BC0: cl_visedicts */
 GLOBAL(int, cl_numvisedicts);             /* 749D20 */
 GLOBAL(int, g_fClientSide);               /* 7D6D4C: the client dll's code is running (prediction, events) */
+#include "plat_clientside.h"   /* Vita: the server thread has its own copy */
 GLOBAL(void *, r_oldviewleaf);            /* 6E7FF0 */
 #define cls_outgoing_sequence cls_netchan_sequences[4] /* 781330 */
 #define CMD_FRAME_LERP 0x4C               /* float (offset from cl_commands, as w11's CMD_SENTTIME) */

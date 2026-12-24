@@ -17,6 +17,7 @@ GLOBAL(float, g_flBotCommandInterval);            /* 380550 */
 GLOBAL(float, g_flBotFullThinkInterval);          /* 380554 */
 GLOBAL(ItemInfo, g_ItemInfoArray[32]);            /* 527D40: CBasePlayerItem::ItemInfoArray */
 GLOBAL(int, g_fClientSide);                       /* 7D6D4C: running client-side prediction */
+#include "plat_clientside.h"   /* Vita: the server thread has its own copy */
 GLOBAL(globalvars_t *, g_pClientGlobals);         /* 552B94 */
 GLOBAL(void, (*g_pfnAngleVectors)(const float *angles, float *forward, float *right, float *up)); /* 543148 */
 
