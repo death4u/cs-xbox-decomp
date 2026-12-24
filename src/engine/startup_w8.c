@@ -246,7 +246,13 @@ int CS_main(int argc, char **argv, char **envp)
 #ifdef DECOMP_TEST
     __asm__ volatile("rdtsc" : "=A"(tsc));
 #else
-    tsc = 0;
+    {   /* the Vita has no TSC: the RTC's microseconds seed the C runtime's rand() as the Xbox's cycle counter did, so
+         * rand() differs from start to start (p3, docs/xapi_audit.md; with 0 every start drew the same numbers) */
+        extern int sceRtcGetCurrentTick(unsigned long long *tick);
+        unsigned long long t = 0;
+        sceRtcGetCurrentTick(&t);
+        tsc = t;
+    }
 #endif
     g_StartTSC[0] = (unsigned int)tsc;
     g_StartTSC[1] = (unsigned int)(tsc >> 32);
