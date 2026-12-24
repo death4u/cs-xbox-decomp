@@ -4,7 +4,7 @@ from d3dc22 import d3d, DEV
 from eng24lib import *
 import re
 E0, SAVED = 0x5539F8, 0x55208C
-NAMES = sorted({l.split()[1] for f in ('c21', 'c22', 'c23', 'c24') for l in open('src/test/sigs_%s.txt' % f) if re.match(r'30\w+ D3DDevice_Set(RenderState|TextureState|Texture\b|Scissors|VertexShader\b|PixelShader\b|RenderTarget)', l)} - {'D3DDevice_SetRenderState_ZEnable'})
+NAMES = sorted({l.split()[1] for f in ('c21', 'c22', 'c23', 'c24') for l in open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))), 'src/test/sigs_%s.txt' % f)) if re.match(r'30\w+ D3DDevice_Set(RenderState|TextureState|Texture\b|Scissors|VertexShader\b|PixelShader\b|RenderTarget)', l)} - {'D3DDevice_SetRenderState_ZEnable'})
 def resource(e, kind=0x50000, refs=None, parent=True):
     r = e.alloc(0x20); e.wu(r, (e.r.choice([0, 1, 2]) if refs is None else refs) | kind, 0x3000000, 0, 0x12345, 0x5678, resource(e, 0x40000, None, False) if parent and B(e, .3) else 0); return r
 def dev(e):

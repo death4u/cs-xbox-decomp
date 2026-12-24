@@ -96,7 +96,6 @@ int PostEffect_SaveStates(PostEffect *self)
 
 static void D3DDevice_SetRenderState(int state, DWORD value)
 {
-    union { DWORD word; float number; } bits = { value };
     if (state < SIMPLE_COUNT) {
         SetSimpleState(state, D3D__SimpleStateMethods[state], value);
         return;
@@ -130,7 +129,7 @@ static void D3DDevice_SetRenderState(int state, DWORD value)
     case D3DRS_MULTISAMPLEMODE: D3DDevice_SetRenderState_MultiSampleMode0(value); break;
     case D3DRS_MULTISAMPLERENDERTARGETMODE: D3DDevice_SetRenderState_MultiSampleMode(value); break;
     case D3DRS_SHADOWFUNC: D3DDevice_SetRenderState_ShadowFunc(value); break;
-    case D3DRS_LINEWIDTH: D3DDevice_SetRenderState_LineWidth(bits.number); break;
+    case D3DRS_LINEWIDTH: D3DDevice_SetRenderState_LineWidth(value); break;   /* (it takes the float's bits) */
     case D3DRS_SAMPLEALPHA: D3DDevice_SetRenderState_SampleAlpha(value); break;
     case D3DRS_DXT1NOISEENABLE: D3DDevice_SetRenderState_Dxt1NoiseEnable(value); break;
     case D3DRS_YUVENABLE: D3DDevice_SetRenderState_YuvEnable(value); break;
