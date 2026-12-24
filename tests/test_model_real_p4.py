@@ -14,7 +14,7 @@ def run(m, c, rng):
     a call that stops at the limit is an error here, not a result"""
     old = m.strict; m.limit = (600_000_000, 4_000_000_000); m.strict = True
     try: return _w10.run(m, c, rng)
-    finally: m.limit = (5_000_000, 50_000_000); m.strict = old
+    finally: m.__dict__.pop("limit", None); m.strict = old   # back to difftest's default limit
 import test_model_w10 as T
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = '/home/claude/sx_extract'

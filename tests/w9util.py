@@ -96,7 +96,7 @@ def call(u, addr, args, regs=None):
     u._p4_stopped = False
     u.emu_start(addr, RET, timeout=20_000_000, count=200_000_000)
     import os
-    if os.environ.get('DIFFTEST_STRICT') == '1' and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:
+    if os.environ.get('DIFFTEST_STRICT', '1') != '0' and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:
         raise RuntimeError('setup call %06X stopped at %08X before returning' % (addr, u.reg_read(UC_X86_REG_EIP)))
     return u.reg_read(UC_X86_REG_EAX)
 def opened(r, u, **kw):

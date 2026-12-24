@@ -41,9 +41,10 @@ class Machine:
         self.snap = self.u.context_save()
         # only writable game data is restored between cases (.data .. .XTLID), plus the scratch area
         self.mem0 = bytes(self.u.mem_read(0x36C000, 0x808000 - 0x36C000))
-        # DIFFTEST_STRICT=1: a call that stops at the instruction or time limit (instead of returning) is an error, not
-        # a result to compare (two runs cut off at the same place would otherwise pass)
-        self.strict = os.environ.get('DIFFTEST_STRICT') == '1'
+        # strict (the default; DIFFTEST_STRICT=0 turns it off): a call that stops at the instruction or time limit
+        # (instead of returning) is an error, not a result to compare (two runs cut off at the same place would
+        # otherwise pass)
+        self.strict = os.environ.get('DIFFTEST_STRICT', '1') != '0'
         self.cur = None; self.calltime = {}          # (file, function) -> longest call in seconds
     def reset(self):
         self.u.mem_write(0x36C000, self.mem0)
@@ -57,14 +58,16 @@ class Machine:
         u.reg_write(UC_X86_REG_ESP, sp)
         u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
         u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
-        tmo, cnt = getattr(self, "limit", (5_000_000, 50_000_000))   # (a case may raise it: Machine.limit = (timeout us, instructions))
+        # (a case may raise it: Machine.limit = (timeout us, instructions)).  50M instructions take about a second; the
+        # 30-s timeout is only a backstop, so that a loaded machine (shared CPUs) does not turn a slow call into an error
+        tmo, cnt = getattr(self, "limit", (30_000_000, 50_000_000))
         import time as _t; t0 = _t.time()
         u._p4_stopped = False
         u.emu_start(addr, RET, timeout=tmo, count=cnt)
         dt = _t.time() - t0
         if self.cur and dt > self.calltime.get(self.cur, 0): self.calltime[self.cur] = dt
         if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:   # stopped by the limit, not by the return or a stub
-            raise RuntimeError('call %08X stopped at %08X before returning (instruction or time limit)' % (addr, u.reg_read(UC_X86_REG_EIP)))
+            raise RuntimeError('call %08X stopped at %08X before returning (%s limit)' % (addr, u.reg_read(UC_X86_REG_EIP), 'time (%.1f s)' % dt if dt >= tmo / 1e6 * 0.95 else 'instruction (%d)' % cnt))
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
 def f32(b): return struct.unpack('<%df' % (len(b) // 4), b)
