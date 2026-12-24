@@ -136,8 +136,8 @@ void XUI_PlayCredits(void)
 /* 0E1C70: XUI_SinglePlayerMatchOptionsAccept */
 void XUI_SinglePlayerMatchOptionsAccept(void)
 {
-    if (UITable_Setting(UI_GetTable("SuperLauncher_SinglePlayerMatchOptions"), 3)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString("xbui open SuperLauncher_SinglePlayerMatchCustomOptions", 1);
-    else Cmd_ExecuteString("xbui open SuperLauncher_SinglePlayerMatchMapList", 1);
+    if (UITable_Setting(UI_GetTable("SuperLauncher_SinglePlayerMatchOptions"), 3)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString(1, "xbui open SuperLauncher_SinglePlayerMatchCustomOptions");
+    else Cmd_ExecuteString(1, "xbui open SuperLauncher_SinglePlayerMatchMapList");
 }
 
 /* 0E1CC0: XUI_SinglePlayerMatchOptionsReset */
@@ -274,8 +274,8 @@ void XUI_SinglePlayerStartSession(void)
 /* 0E2620: XUI_LocalServerOptionsAccept */
 void XUI_LocalServerOptionsAccept(void)
 {
-    if (UITable_Setting(UI_GetTable("SuperLauncher_LocalServerOptions"), 5)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString("xbui open SuperLauncher_LocalServerCustomOptions", 1);
-    else Cmd_ExecuteString("xbui open SuperLauncher_LocalServerMapList", 1);
+    if (UITable_Setting(UI_GetTable("SuperLauncher_LocalServerOptions"), 5)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString(1, "xbui open SuperLauncher_LocalServerCustomOptions");
+    else Cmd_ExecuteString(1, "xbui open SuperLauncher_LocalServerMapList");
 }
 
 /* 0E2670: XUI_LocalServerOptionsReset */
@@ -541,8 +541,8 @@ void XUI_LiveServerOptionsInit(void)
 /* 0E3A50: XUI_LiveServerOptionsAccept */
 void XUI_LiveServerOptionsAccept(void)
 {
-    if (UITable_Setting(UI_GetTable("SuperLauncher_LiveServerOptions"), 6)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString("xbui open SuperLauncher_LiveServerCustomOptions", 1);
-    else Cmd_ExecuteString("xbui open SuperLauncher_LiveServerMapList", 1);
+    if (UITable_Setting(UI_GetTable("SuperLauncher_LiveServerOptions"), 6)->choice == OPTIONS_CUSTOM) Cmd_ExecuteString(1, "xbui open SuperLauncher_LiveServerCustomOptions");
+    else Cmd_ExecuteString(1, "xbui open SuperLauncher_LiveServerMapList");
 }
 
 /* 0E3AA0: XUI_LiveServerOptionsReset */
