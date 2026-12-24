@@ -86,7 +86,7 @@ char *MSG_ReadString(void);         /* 03EA90 */
 char *MSG_ReadStringLine(void);     /* 03EB10 */
 
 void Netchan_Clear(netchan_t *chan);                                        /* 069630 (esi) */
-void Netchan_Setup(int sock, netchan_t *chan, netadr_t adr, int player_slot, void *connection_status, int (*pfnBlocksize)(void *));  /* 0696A0 (ebx = chan) */
+void Netchan_Setup(netchan_t *chan, int sock, netadr_t adr, int player_slot, void *connection_status, int (*pfnBlocksize)(void *));  /* 0696A0 (ebx = chan) */
 void Netchan_Transmit(netchan_t *chan, int length, byte *data);             /* 0698D0 */
 qboolean Netchan_Process(netchan_t *chan);                                  /* 06A2C0 */
 void Netchan_FragSend(netchan_t *chan);                                     /* 06A880 (eax) */

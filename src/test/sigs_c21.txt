@@ -1690,7 +1690,7 @@
 05CC60 Host_ClearMemory v c
 05CF10 Host_IsServerLan i c
 069630 Netchan_Clear v c esi:p:chan
-0696A0 Netchan_Setup v c s:i:sock ebx:p:chan s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port s:i:player_slot s:p:connection_status s:p:pfnBlocksize
+0696A0 Netchan_Setup v c ebx:p:chan s:i:sock s:i:type s:p:ip s:i:ipx0 s:i:ipx1 s:i:ipx2_port s:i:player_slot s:p:connection_status s:p:pfnBlocksize
 0698D0 Netchan_Transmit v c s:p:chan s:i:length s:p:data
 06A2C0 Netchan_Process i c s:p:chan
 06A880 Netchan_FragSend v c eax:p:chan

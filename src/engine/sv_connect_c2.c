@@ -488,7 +488,7 @@ void SV_ConnectClient(void)
     host_client->resourcesonhand.pNext = host_client->resourcesonhand.pPrev;
     host_client->edict = EDICT_NUM(nClientSlot + 1);
     if (g_pfnConnectHook) g_pfnConnectHook(nClientSlot);
-    Netchan_Setup(NS_SERVER, &host_client->netchan, adr, client - svs.clients, client, SV_GetFragmentSize);
+    Netchan_Setup(&host_client->netchan, NS_SERVER, adr, client - svs.clients, client, SV_GetFragmentSize);
     host_client->next_messageinterval = 0.05;
     host_client->next_messagetime = realtime + host_client->next_messageinterval;
     host_client->delta_sequence = -1;
