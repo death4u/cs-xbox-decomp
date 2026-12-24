@@ -1,6 +1,7 @@
 /* gl_screen_w39.c - SCR_UpdateScreen (GoldSrc gl_screen.c), agent w39 */
 #define W36_DEFINES_SCR_ScreenShot_f
 #include "r_w39.h"
+#include "plat_svt.h"
 #undef SCR_UpdateScreen                     /* (w36 redirects it to the original) */
 
 /* 055E10: SCR_UpdateScreen: one frame of the screen: the 3D view is drawn by the client frame (V_RenderView through
@@ -8,6 +9,7 @@
  * message), then the launcher presents the frame.  drawUI: run the Xbox UI's frame too. */
 void SCR_UpdateScreen(int drawUI)
 {
+    PLAT_SVT_SERVER_GATE();          /* server thread (Live/system link messages): after the screen (docs/server_thread.md) */
     V_CheckGamma();
     if (g_551FC8 || scr_skipupdate)
         return;
