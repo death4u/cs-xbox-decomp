@@ -84,7 +84,9 @@ compares decoded waves with ffmpeg's IMA decoder (tools/snd_adpcm_crosscheck.py:
 | ... | 0x14 * sounds | sounds |
 
 Cue (0x14 bytes): u16 flags (2FAFD5: bit 3 = the cue picks its sound from a table at +8 with the variable
-"SoundVariation"; bits 0/1, set on some cues of HDCounterStrike/HDWeapons, are not read when a cue starts), s16 sound index (-1: a cue without sound, silent), u32 offset of the name (friendly name,
+"SoundVariation"; bit 0 = a new instance fails while one of the same instance group plays, else it replaces it (XACT 2FA113, set on
+the end-of-round radio of HDCounterStrike); bit 1 = the same for the instances being prepared (only with a group:
+none of the game's bit-1 cues in HDWeapons has one); docs/snd_audit.md), s16 sound index (-1: a cue without sound, silent), u32 offset of the name (friendly name,
 e.g. `weapons\ak47-1`; names are not unique: the first one wins), s32 -1, u16, u16 next cue in the name's hash chain,
 u32 0x07FFFFFF.
 
@@ -128,7 +130,7 @@ bank image), bit 30 keep the last; then 8-byte entries s16 wave, s16 bank, u16 f
 
 3D parameter set (0x28 bytes): u16 cone inside angle, u16 cone outside angle, s16 cone outside volume, u16 0,
 f32 min distance, f32 max distance, f32 distance factor, f32 rolloff factor, f32 doppler factor, u8 0,
-u8 rolloff curve point count (0/1 = none), u8[10] curve points (gain * 255, evenly spaced from min to max distance).
+u8 rolloff curve point count (0 = none; 1 is a curve), u8[10] curve points (gain * 255; point k at min + (k + 1) * (max - min) / n, an implicit 1.0 at min - DirectSound 24811D, docs/snd_audit.md).
 The XACT runtime passes them to IDirectSound3DBuffer (SetConeAngles, SetConeOutsideVolume, SetMinDistance,
 SetMaxDistance, SetDistanceFactor, SetRolloffFactor, SetDopplerFactor, SetRolloffCurve), see 301841.
 

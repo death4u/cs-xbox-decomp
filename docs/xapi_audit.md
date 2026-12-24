@@ -59,7 +59,7 @@ Game speed and physics do not depend on the counter's frequency anywhere: every 
 | `SetFilePointerEx` / `SetEndOfFile` | extend / truncate | `sceIoLseek` / `sceIoChstatByFd(SCE_CST_SIZE)` | OK (host-tested extend + truncate) |
 | `GetFileSize`, `GetFileTime`/`SetFileTime` | | stat size; times via sceRtc + `sceIoChstatByFd` | OK (the copy loop sets only the creation time) |
 | `FindFirstFile` / `GetLastError` | 2 `ERROR_FILE_NOT_FOUND` on no match | same | OK: the game only tests 997 and 2 |
-| `XGetDiskSectorSize` | 0x800 on DVD | 0x800 | intentional: `g_bRunningFromDVD = 1` makes the game copy its cache files to Z: (= `ux0:data/csx/cache`, shared with the gxp cache; the game never wipes Z: root, gxp preload filters `*.gxp`) |
+| `XGetDiskSectorSize` | 0x800 on DVD | 0x800 | intentional: `g_bRunningFromDVD = 1` makes the game copy its cache files to Z: (= `ux0:data/csx/cache`; since round 18 the gxp cache has its own `ux0:data/csx/gxp`) |
 | save API (`XCreateSaveGame`, `XFindFirstSaveGame`, `XDeleteSaveGame`, …) | per-title dirs with `SaveMeta.xbx` (name) | `ux0:data/csx/save/<hash of name>/`, `savename.bin` holds the display name | OK: `XGAME_FIND_DATA` layout (wfd 0x140, dir 0x104, name WCHAR[128]) matches what profile_w51.c / xboxui_commands_c2.c read; display names round-trip |
 | `XCalculateSignature*` | HMAC-SHA1 with the title key | 160-bit FNV-style hash | OK for us: only our own saves are ever verified; not Xbox-compatible (Xbox saves can't be imported — not a goal) |
 
