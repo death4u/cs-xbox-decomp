@@ -12,6 +12,7 @@ extern void *CStudioModelRenderer_vtbl[];
 /* the static arrays of the two bone functions; the guards say which ones are constructed, the constructors do nothing */
 GLOBAL(int, s_boneSetupInitialized);         /* 5C4BD0 */
 GLOBAL(int, s_boneMergeInitialized);         /* 5C05C0 */
+static matrix3x4_t s_bonematrices[MAXSTUDIOBONES];   /* Studio_BoneMatrices' output (main thread: the renderer) */
 GLOBAL(vec3_t, s_bonepos[MAXSTUDIOBONES]); GLOBAL(vec4_t, s_boneq[MAXSTUDIOBONES]); GLOBAL(vec3_t, s_bonepos2[MAXSTUDIOBONES]); GLOBAL(vec4_t, s_boneq2[MAXSTUDIOBONES]);
 GLOBAL(vec3_t, s_bonepos3[MAXSTUDIOBONES]); GLOBAL(vec4_t, s_boneq3[MAXSTUDIOBONES]); GLOBAL(vec3_t, s_bonepos4[MAXSTUDIOBONES]); GLOBAL(vec4_t, s_boneq4[MAXSTUDIOBONES]);
 GLOBAL(vec3_t, s_bonepos1b[MAXSTUDIOBONES]); GLOBAL(vec4_t, s_boneq1b[MAXSTUDIOBONES]);
@@ -453,6 +454,31 @@ static inline void CalcRotations_Bones(const calcrot_t *c, int begin, int end)
 static void CalcRotations_Job(void *ctx, int begin, int end) { CalcRotations_Bones(ctx, begin, end); }
 #endif
 
+/* the first half of the bone-matrix loops of StudioSetupBones (both renderers): each bone's quaternion and position as
+ * a matrix, out[i] only (the parent concat that follows stays serial, in bone order) */
+typedef struct { const vec4_t *q; const vec3_t *pos; matrix3x4_t *out; } bonemats_t;
+static inline void BoneMatrices_Range(const bonemats_t *c, int begin, int end)
+{
+    int i, j;
+    for (i = begin; i < end; i++) {
+        QuaternionMatrixZXY(c->q[i], c->out[i]);
+        for (j = 0; j < 3; j++)
+            c->out[i][j][3] = c->pos[i][j];
+    }
+}
+#ifdef PLATFORM_VITA
+static void BoneMatrices_Job(void *ctx, int begin, int end) { BoneMatrices_Range(ctx, begin, end); }
+#endif
+void Studio_BoneMatrices(const vec4_t *q, const vec3_t *pos, int n, matrix3x4_t *out)
+{
+    bonemats_t c = { q, pos, out };
+#ifdef PLATFORM_VITA
+    plat_jobs_for(n, BoneMatrices_Job, &c);                  /* docs/jobs.md */
+#else
+    BoneMatrices_Range(&c, 0, n);
+#endif
+}
+
 /* 1D0330: CStudioModelRenderer_StudioCalcRotations */
 void CStudioModelRenderer_StudioCalcRotations(CGameStudioModelRenderer *self, vec3_t *positions, vec4_t *quaternions, const mstudioseqdesc_t *pseqdesc, const mstudioanim_t *panim, float f)
 {
@@ -644,13 +670,12 @@ void CStudioModelRenderer_StudioSetupBones(CGameStudioModelRenderer *self)
 
     ent = gEngfuncs.GetViewModel();
     isViewModel = ent && ent == self->m_pCurrentEntity;
+    Studio_BoneMatrices(s_boneq, s_bonepos, self->m_pStudioHeader->numbones, s_bonematrices);
     for (i = 0; i < self->m_pStudioHeader->numbones; i++) {
         int parent = pbones[i].parent;
         matrix3x4_t bonematrix;
 
-        QuaternionMatrixZXY(s_boneq[i], bonematrix);
-        for (j = 0; j < 3; j++)
-            bonematrix[j][3] = s_bonepos[i][j];
+        memcpy(bonematrix, s_bonematrices[i], sizeof(matrix3x4_t));
         if (parent == -1) {
             if (cl_righthand && cl_righthand->value > 0 && isViewModel == TRUE && IClientStudio.IsHardware())
                 for (j = 0; j < 4; j++)                  /* the weapon in the other hand: mirrored */

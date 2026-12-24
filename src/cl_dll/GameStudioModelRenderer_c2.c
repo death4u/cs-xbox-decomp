@@ -31,6 +31,8 @@ extern void *CStudioModelRenderer_vtbl[], *CGameStudioModelRenderer_vtbl[];
 void CStudioModelRenderer_StudioSetupBones(CGameStudioModelRenderer *self);
 void *CStudioModelRenderer_ctor(void *self); void CStudioModelRenderer_Init(CGameStudioModelRenderer *self); int CStudioModelRenderer_StudioDrawModel(CGameStudioModelRenderer *self, int flags);
 void QuaternionMatrixZXY(const float *quaternion, matrix3x4_t matrix);
+void Studio_BoneMatrices(const vec4_t *q, const vec3_t *pos, int n, matrix3x4_t *out);   /* StudioModelRenderer_c2.c */
+static matrix3x4_t s_gbonematrices[MAXSTUDIOBONES];
 void ConcatTransforms(const matrix3x4_t in1, const matrix3x4_t in2, matrix3x4_t out);
 float *Vector_Normalize(const float *v, float *result); void CrossProduct(const float *a, const float *b, float *out);
 void R_DrawShadowQuad(const float *p1, const float *p2, const float *p3, const float *p4, int modelindex);
@@ -188,12 +190,9 @@ void CGameStudioModelRenderer_StudioSetupBones(CGameStudioModelRenderer *self)
         }
     }
     /* convert the quaternions and bone positions into matrices */
+    Studio_BoneMatrices(s_q, s_pos, self->m_pStudioHeader->numbones, s_gbonematrices);   /* in parallel on the Vita (docs/jobs.md) */
     for (i = 0; i < self->m_pStudioHeader->numbones; i++) {
-        matrix3x4_t bonematrix;
-        QuaternionMatrixZXY(s_q[i], bonematrix);
-        bonematrix[0][3] = s_pos[i][0];
-        bonematrix[1][3] = s_pos[i][1];
-        bonematrix[2][3] = s_pos[i][2];
+        float (*bonematrix)[4] = s_gbonematrices[i];
         int parent = pbones[i].parent;
         if (parent == -1) {
             if (IClientStudio.IsHardware()) {
