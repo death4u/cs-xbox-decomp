@@ -229,7 +229,9 @@ void *Hunk_TempAlloc(int size)
 /* 0C9020: Cache_Free */
 void Cache_Free(CacheUser *user)
 {
-    MemBlock *block = (MemBlock *)user->data - 1;
+    MemBlock *block;
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
+    block = (MemBlock *)user->data - 1;
     if (g_bValidateMemory) X_ValidateBlock(block, &g_xblocks[MEMLIST_CACHE]);
     FreeBlock(block, &g_xblocks[MEMLIST_CACHE]);
 }
@@ -265,6 +267,7 @@ void *Cache_Check(CacheUser *user)
 void *Cache_Alloc(CacheUser *user, int size)
 {
     MemBlock *block;
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     Cache_MakeRoom(size);
     block = NewBlock(size);
     X_AddBlockToListTail(block, &g_xblocks[MEMLIST_CACHE]);

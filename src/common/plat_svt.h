@@ -12,6 +12,8 @@
  *   PLAT_SVT_CLIENT_GATE()  at the entry of a function the screen rarely needs but the server uses all the time:
  *                           on the main thread during the overlap it waits until the server has finished its frame
  *                           or waits at a server gate, so it never meets the server in the middle of that state.
+ *   PLAT_SVT_GATE()         both: the server waits for the screen, the screen for the server's park or end; for
+ *                           state either side changes only now and then (cvars, cache blocks).
  *   PLAT_SVT_LOCK()/UNLOCK() around state whose order does not matter (the cache LRU list).
  *   plat_svt_on_server()    1 on the server thread (va() gives it its own buffers). */
 #ifdef PLATFORM_VITA
@@ -26,11 +28,13 @@ int plat_svt_frame(void);                     /* Host_RunFrame: SV_Frame on core
 void *plat_svt_client_pmove(void);            /* the client's pmove of this frame (the screen's glow traces use it) */
 #define PLAT_SVT_SERVER_GATE() do { if (g_plat_svt_overlap) plat_svt_server_gate(); } while (0)
 #define PLAT_SVT_CLIENT_GATE() do { if (g_plat_svt_overlap) plat_svt_client_gate(); } while (0)
+#define PLAT_SVT_GATE() do { if (g_plat_svt_overlap) { plat_svt_server_gate(); plat_svt_client_gate(); } } while (0)
 #define PLAT_SVT_LOCK() do { if (g_plat_svt_overlap) plat_svt_lock(); } while (0)
 #define PLAT_SVT_UNLOCK() do { if (g_plat_svt_overlap) plat_svt_unlock(); } while (0)
 #else
 #define PLAT_SVT_SERVER_GATE() ((void)0)
 #define PLAT_SVT_CLIENT_GATE() ((void)0)
+#define PLAT_SVT_GATE() ((void)0)
 #define PLAT_SVT_LOCK() ((void)0)
 #define PLAT_SVT_UNLOCK() ((void)0)
 #endif
