@@ -11,6 +11,13 @@ from unicorn.x86_const import *
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = open(ROOT + '/ref/cs_image.bin', 'rb').read(); IB = 0xFFF8
 SCRATCH = 0x0C000000; STACK_TOP = 0x0E000000; RET = 0x0F000000; CODE = 0x10000000
+# a stub that ends the run on purpose (a longjmp, a fatal exit) calls emu_stop: remember it, so that strict mode can
+# tell that stop from the instruction / time limit
+_emu_stop0 = Uc.emu_stop
+def _emu_stop(self):
+    self._p4_stopped = True
+    return _emu_stop0(self)
+Uc.emu_stop = _emu_stop
 def syms(elf):
     out = {}
     for l in subprocess.run(['nm', elf], capture_output=True, text=True).stdout.split('\n'):
@@ -34,6 +41,11 @@ class Machine:
         self.snap = self.u.context_save()
         # only writable game data is restored between cases (.data .. .XTLID), plus the scratch area
         self.mem0 = bytes(self.u.mem_read(0x36C000, 0x808000 - 0x36C000))
+        # strict (the default; DIFFTEST_STRICT=0 turns it off): a call that stops at the instruction or time limit
+        # (instead of returning) is an error, not a result to compare (two runs cut off at the same place would
+        # otherwise pass)
+        self.strict = os.environ.get('DIFFTEST_STRICT', '1') != '0'
+        self.cur = None; self.calltime = {}          # (file, function) -> longest call in seconds
     def reset(self):
         self.u.mem_write(0x36C000, self.mem0)
         self.u.mem_write(SCRATCH, b'\0' * 0x10000)
@@ -46,10 +58,16 @@ class Machine:
         u.reg_write(UC_X86_REG_ESP, sp)
         u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
         u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
-        tmo, cnt = getattr(self, "limit", (5_000_000, 50_000_000))   # (a case may raise it: Machine.limit = (timeout us, instructions))
+        # (a case may raise it: Machine.limit = (timeout us, instructions)).  50M instructions take about a second; the
+        # 30-s timeout is only a backstop, so that a loaded machine (shared CPUs) does not turn a slow call into an error
+        tmo, cnt = getattr(self, "limit", (30_000_000, 50_000_000))
+        import time as _t; t0 = _t.time()
+        u._p4_stopped = False
         u.emu_start(addr, RET, timeout=tmo, count=cnt)
-        if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET:   # stopped by the limit, not by the return
-            raise RuntimeError('call %08X stopped at %08X before returning (instruction or time limit)' % (addr, u.reg_read(UC_X86_REG_EIP)))
+        dt = _t.time() - t0
+        if self.cur and dt > self.calltime.get(self.cur, 0): self.calltime[self.cur] = dt
+        if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:   # stopped by the limit, not by the return or a stub
+            raise RuntimeError('call %08X stopped at %08X before returning (%s limit)' % (addr, u.reg_read(UC_X86_REG_EIP), 'time (%.1f s)' % dt if dt >= tmo / 1e6 * 0.95 else 'instruction (%d)' % cnt))
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
 def f32(b): return struct.unpack('<%df' % (len(b) // 4), b)
@@ -99,7 +117,16 @@ def main():
     for t in tests:
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         for c in mod.CASES:
-            bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1)); total += bad
-            print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+            m.cur = (t, c['new'])
+            try:
+                bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1))
+                print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+            except Exception as x:
+                if not m.strict: raise
+                bad = 1; print('%-40s %06X -> %-28s ERROR %s' % (t, c['orig'], c['new'], str(x)[:200]))
+            total += bad
+    if os.environ.get('DIFFTEST_STATS'):         # the longest call of each function (seconds), for docs/strict_suite.md
+        with open(os.environ['DIFFTEST_STATS'], 'a') as f:
+            for (t, n), dt in sorted(m.calltime.items()): f.write('%s\t%s\t%.3f\n' % (t, n, dt))
     sys.exit(1 if total else 0)
 if __name__ == '__main__': main()

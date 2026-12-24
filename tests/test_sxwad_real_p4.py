@@ -50,9 +50,9 @@ def _read(r, u):
 READOUT = OBJOUT + HEAPOUT + XOUT + [(OUTB, 0x40000, 'bytes'), (0x5CFDF8, 0x1000, 'bytes')]
 import difftest as _dt
 def _strict(m, c, rng):
-    m.strict = True
+    old = m.strict; m.strict = True
     try: return _dt.run_case(m, c, rng)
-    finally: m.strict = False
+    finally: m.strict = old
 CASES = []
 if DATA:
     CASES += [

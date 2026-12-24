@@ -12,9 +12,9 @@ import w10env as _w10
 def run(m, c, rng):
     """w10env.run with no silent truncation: whole-map loads need more than difftest's default 50M instructions, and
     a call that stops at the limit is an error here, not a result"""
-    m.limit = (600_000_000, 4_000_000_000); m.strict = True
+    old = m.strict; m.limit = (600_000_000, 4_000_000_000); m.strict = True
     try: return _w10.run(m, c, rng)
-    finally: m.limit = (5_000_000, 50_000_000); m.strict = False
+    finally: m.__dict__.pop("limit", None); m.strict = old   # back to difftest's default limit
 import test_model_w10 as T
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = '/home/claude/sx_extract'

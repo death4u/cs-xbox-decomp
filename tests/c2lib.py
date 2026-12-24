@@ -392,6 +392,8 @@ def run(c, n=None, verbose=0, maxshow=3):
         for i in range(n):
             seed = rng.getrandbits(32)
             e1, r1, f1, p1 = side(mc, c, 'orig', seed)
+            # (an original that does not return is a bad setup here, as any other fault of the original: the case is
+            # skipped, never compared, so the limit cannot make two cut-off runs pass; more than n/4 fails the test)
             if f1:
                 inval += 1
                 if verbose and inval <= maxshow: print('  case %d: the original faults (bad setup): %s; last calls %s' % (i, f1, e1.log[-3:]))
