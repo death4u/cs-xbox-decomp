@@ -72,8 +72,8 @@
 #define CL_WriteDemoMessage w27o_CL_WriteDemoMessage
 #undef DispatchUserMsg
 #define DispatchUserMsg w27o_DispatchUserMsg
-#undef COM_AddDefaultDir
-#define COM_AddDefaultDir w27o_COM_AddDefaultDir
+#undef FileSystem_SetGameDirectory
+#define FileSystem_SetGameDirectory w27o_FileSystem_SetGameDirectory
 #undef Mem_ZeroMalloc
 #define Mem_ZeroMalloc w27o_Mem_ZeroMalloc
 #undef X_StrDup

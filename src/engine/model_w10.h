@@ -247,6 +247,9 @@ void *Hunk_Alloc(int size);                                 /* 0C8EE0 (eax = siz
 void *Hunk_TempAlloc(int size);                             /* 0C8FA0 */
 void *Cache_Check(cache_user_t *c);                         /* 0C9080 */
 void Q_memcpy(void *dest, const void *src, int count);      /* 03DAA0 (eax, ecx, edx) */
+#ifndef DECOMP_TEST
+#define COM_Parse eng_COM_Parse   /* 03EF80 is the engine's (common_w20.c: eng_com_token); plain COM_Parse is the game DLL's (149F10, com_token 537B40) */
+#endif
 char *COM_Parse(char *data);                                /* 03EF80 (eax = data) */
 char *X_StrDup(const char *s);                              /* 0C91D0 (eax = s) */
 void COM_FileBase(const char *in, char *out);               /* 03EED0 (edi = in, ebx = out) */
