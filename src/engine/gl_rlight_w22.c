@@ -80,6 +80,13 @@ void R_PushDlights(void)
     }
 }
 
+/* p4: the light-lookup cache (R_LightVec, and the sky test of R_StudioDynamicLightEngine), see LightCache_* below.
+ * RecursiveLightPoint records the one thing its result depends on besides the light styles: the lightmap sample it
+ * returns from (and whether it set lightspot / lightplane) */
+static const color24 *s_lpSample; static msurface_t *s_lpSurf; static int s_lpSpot;
+extern int g_lightCache;
+colorVec LightCache_Point(const vec3_t start, const vec3_t end);
+
 /* 04BA90: RecursiveLightPoint: the light at the first world surface the line start..end hits */
 RETAGG colorVec RecursiveLightPoint(mnode_t *node, const vec3_t start, const vec3_t end)
 {
@@ -120,6 +127,7 @@ RETAGG colorVec RecursiveLightPoint(mnode_t *node, const vec3_t start, const vec
     /* check for impact on this node */
     VectorCopy(mid, lightspot);
     lightplane = plane;
+    s_lpSpot = 1;
     surf = cl_worldmodel->surfaces + node->firstsurface;
     for (i = 0; i < node->numsurfaces; i++, surf++) {
         if (surf->flags & SURF_DRAWTILED)
@@ -139,6 +147,7 @@ RETAGG colorVec RecursiveLightPoint(mnode_t *node, const vec3_t start, const vec
         dt >>= 4;
         size = (surf->extents[0] >> 4) + 1;
         lightmap = (color24 *)surf->samples + dt * size + ds;
+        s_lpSample = lightmap; s_lpSurf = surf;
         r = c.r; g = c.g; b = c.b;
         for (maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; maps++) {
             int scale = d_lightstylevalue[surf->styles[maps]];
@@ -168,7 +177,7 @@ RETAGG colorVec R_LightVec(const vec3_t start, const vec3_t end)
         c.a = 0;
         return c;
     }
-    c = RecursiveLightPoint(cl_worldmodel->nodes, start, end);
+    c = g_lightCache ? LightCache_Point(start, end) : RecursiveLightPoint(cl_worldmodel->nodes, start, end);
     c.r += r_refdef_ambientlight.r;
     c.g += r_refdef_ambientlight.g;
     c.b += r_refdef_ambientlight.b;
@@ -187,4 +196,90 @@ RETAGG colorVec R_LightPoint(const vec3_t p)
     end[1] = p[1];
     end[2] = p[2] - 2048;
     return R_LightVec(p, end);
+}
+
+/* ---- p4: light-lookup cache (not in the original; docs/v3k.md "Round 14").
+ * R_StudioDynamicLightEngine makes five world lookups per studio model per frame (the sky test along sv_skyvec with
+ * SurfaceAtPoint, then four R_LightVec rays), each a walk down the world's node tree. For a given world and ray the
+ * walk always ends at the same place, so the cache keeps, per ray (the six coordinates' bits), what the walk found:
+ * - RecursiveLightPoint: the lightmap sample it returned from (or none), and the lightspot / lightplane it left;
+ *   the colour is then recomputed from that sample with the current d_lightstylevalue, exactly as the walk does,
+ *   so animated light styles stay exact;
+ * - SurfaceAtPoint (world nodes): the surface (a pure function of the ray).
+ * A new world (GL_BuildLightmaps) bumps the generation. Off in the test build (its tests change the world between
+ * cases without a new map); test_lightcache_real_p4 runs it on real maps against the original. */
+#ifdef DECOMP_TEST
+int g_lightCache = 0;
+#else
+int g_lightCache = 1;
+#endif
+unsigned g_lightCacheGen = 1;
+#define LC_SIZE 512
+typedef struct {
+    unsigned key[6], gen;
+    const void *nodes;
+    const color24 *sample;      /* RecursiveLightPoint: where it returned (NULL: no light found) */
+    msurface_t *surf;           /* its surface; SurfaceAtPoint: the result */
+    int spot;                   /* lightspot / lightplane were set by the walk: their final values */
+    vec3_t lightspot;
+    mplane_t *lightplane;
+} lightcache_t;
+static lightcache_t s_lcPoint[LC_SIZE], s_lcSurf[LC_SIZE];
+static inline lightcache_t *LightCache_Find(lightcache_t *table, const float *start, const float *end, int *hit)
+{
+    const unsigned *a = (const unsigned *)start, *b = (const unsigned *)end;     /* the bits (-fno-strict-aliasing) */
+    unsigned k[6] = { a[0], a[1], a[2], b[0], b[1], b[2] }, h = 2166136261u;
+    for (int i = 0; i < 6; i++) h = (h ^ k[i]) * 16777619u;
+    lightcache_t *e = &table[(h ^ (h >> 15)) & (LC_SIZE - 1)];
+    *hit = e->gen == g_lightCacheGen && e->nodes == cl_worldmodel->nodes && e->key[0] == k[0] && e->key[1] == k[1]
+        && e->key[2] == k[2] && e->key[3] == k[3] && e->key[4] == k[4] && e->key[5] == k[5];
+    if (!*hit) {
+        for (int i = 0; i < 6; i++) e->key[i] = k[i];
+        e->gen = g_lightCacheGen; e->nodes = cl_worldmodel->nodes;
+    }
+    return e;
+}
+/* RecursiveLightPoint(cl_worldmodel->nodes, start, end), same result and same lightspot / lightplane */
+colorVec LightCache_Point(const vec3_t start, const vec3_t end)
+{
+    colorVec c;
+    int hit;
+    lightcache_t *e = LightCache_Find(s_lcPoint, start, end, &hit);
+    if (!hit) {
+        s_lpSample = 0; s_lpSurf = 0; s_lpSpot = 0;
+        c = RecursiveLightPoint(cl_worldmodel->nodes, start, end);
+        e->sample = s_lpSample; e->surf = s_lpSurf; e->spot = s_lpSpot;
+        if (s_lpSpot) { VectorCopy(lightspot, e->lightspot); e->lightplane = lightplane; }
+        return c;
+    }
+    if (e->spot) { VectorCopy(e->lightspot, lightspot); lightplane = e->lightplane; }
+    c.r = c.g = c.b = c.a = 0;
+    if (!e->sample) return c;
+    /* as RecursiveLightPoint's return from the surface */
+    const msurface_t *surf = e->surf;
+    const color24 *lightmap = e->sample;
+    int size = (surf->extents[0] >> 4) + 1, maps;
+    unsigned r = 0, g = 0, b = 0;
+    for (maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255; maps++) {
+        int scale = d_lightstylevalue[surf->styles[maps]];
+        r += lightmap->r * scale;
+        g += lightmap->g * scale;
+        b += lightmap->b * scale;
+        lightmap += ((surf->extents[1] >> 4) + 1) * size;
+    }
+    c.r = r >> 8;
+    c.g = g >> 8;
+    c.b = b >> 8;
+    if (!c.r)
+        c.r = 1;
+    return c;
+}
+msurface_t *SurfaceAtPoint(model_t *pModel, mnode_t *node, const float *start, const float *end);   /* 0770C0 */
+/* SurfaceAtPoint(cl_worldmodel, cl_worldmodel->nodes, start, end) */
+msurface_t *LightCache_Surface(const float *start, const float *end)
+{
+    int hit;
+    lightcache_t *e = LightCache_Find(s_lcSurf, start, end, &hit);
+    if (!hit) e->surf = SurfaceAtPoint(cl_worldmodel, cl_worldmodel->nodes, start, end);
+    return e->surf;
 }
