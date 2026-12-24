@@ -172,6 +172,18 @@ def _run(m, c, rng):
         frustum(fr)
         compare('R_CullBox (frustum %d)' % k, s_cull, {'orig': lambda s: m.call(0x04C320, [], {REG['edi']: BMIN, REG['ebx']: BMAX}) & 0xFF,
                                                          'new': lambda s: m.call(m.sym['R_CullBox'], [BMIN, BMAX]) & 0xFF}, [], n=N // 5)
+    # SurfaceAtPoint on the world nodes (cdecl): the map's rays, the sky test's long rays, rain-like vertical rays
+    def s_sap(r):
+        k = r.random()
+        if k < 0.5: a, b = w.ray(r)
+        elif k < 0.75:
+            a = w.point(r); sv = [r.uniform(-0.6, 0.6), r.uniform(-0.6, 0.6), -1.0]; b = [f32(a[i] - sv[i] * 8192) for i in range(3)]
+        else:
+            a = w.point(r); b = [a[0], a[1], 8000.0]
+        def pre(): wv(u, P1, a); wv(u, P2, b)
+        return {'desc': (a, b), 'pre': pre}
+    compare('SurfaceAtPoint', s_sap, {'orig': lambda s: m.call(0x0770C0, [MOD, w.nodes, P1, P2]),
+                                      'new': lambda s: m.call(m.sym['SurfaceAtPoint'], [MOD, w.nodes, P1, P2])}, [])
     # R_LightPoint (eax = p, esi = result)
     import test_lightcache_real_p4 as L2
     def s_lp(r):

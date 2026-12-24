@@ -52,6 +52,8 @@ void R_DecalMPoly(float *v, texture_t *ptexture, msurface_t *psurf, int vertCoun
 
 /* 054E60: R_DrawDecals: the decals of every surface in gDecalSurfs (blended, alpha tested, no depth writes, pushed
  * towards the viewer with the D3D solid polygon offset); multitexture: with the surface's lightmap (R_DecalMPoly) */
+extern int g_decalClipCache;
+float *R_DecalVertsClipCached(decal_t *pdecal, msurface_t *psurf, texture_t *ptexture, int *pvertCount);
 void R_DrawDecals(int multitexture)
 {
     float slope = -5000.0f, offset = 0;
@@ -78,7 +80,8 @@ void R_DrawDecals(int multitexture)
         for (plist = psurf->pdecals; plist; plist = plist->pnext) {
             ptexture = Draw_DecalTexture(plist->texture);
             if (!(plist->flags & FDECAL_UNCLIPPED)) {
-                v = R_DecalVertsClip(0, plist, psurf, ptexture, &outCount);
+                v = g_decalClipCache ? R_DecalVertsClipCached(plist, psurf, ptexture, &outCount)    /* p4: kept between frames */
+                                     : R_DecalVertsClip(0, plist, psurf, ptexture, &outCount);
                 if (outCount && multitexture)
                     R_DecalVertsLight(v, psurf, outCount);
                 if (!(plist->flags & FDECAL_UNCLIPPED)) {

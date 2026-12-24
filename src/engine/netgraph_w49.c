@@ -165,4 +165,10 @@ void SCR_DrawFPS(void)
 {
     if (cv_cl_showfps.value != 0.0f && host_frametime > 0.0)
         NetGraph_DrawString(42, 42, 0, 1.0f, 1.0f, 1.0f, "%i fps", Q_ftol(1.0 / host_frametime));
+#ifdef PLATFORM_VITA
+    {
+        void plat_fps_overlay(void);    /* src/platform/vita/plat_fps.c: the top-right counter (csx.cfg fps=0 hides it) */
+        plat_fps_overlay();
+    }
+#endif
 }

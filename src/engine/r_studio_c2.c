@@ -317,6 +317,18 @@ void R_StudioDrawChromeMesh(const short *cmd, float s, float t, const vec3_t *no
 }
 
 #define FVF_MESH 0x142                       /* D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
+/* p4 (round 4, docs/cpu_p4.md): a strip vertex's position depends only on its vertex index (the vertex and its bone's
+ * matrix, both fixed during one call), but the strips repeat each vertex ~2.7 times (real player and weapon models).
+ * The transformed position (the floats the original writes) is kept per vertex index for the call: same values,
+ * the transform done once per vertex. A stamp per call marks the valid entries */
+static unsigned s_meshStamp, s_meshVertStamp[MAXSTUDIOVERTS];
+static DWORD s_meshVert[MAXSTUDIOVERTS][3];
+/* the same for the colour, per (vertex, normal) pair: LightLambert depends only on the vertex's light vectors, the
+ * normal and that normal's base colour. Its one side effect, the lazily computed strength lightpos[v][i][3], is
+ * written by the pair's first call already, so a repeat writes nothing new */
+static unsigned s_meshColStamp[MAXSTUDIOVERTS];
+static short s_meshColNormal[MAXSTUDIOVERTS];
+static int s_meshCol[MAXSTUDIOVERTS];
 /* 091990: R_StudioDrawMesh: transforms and lights the vertices while it writes them to the push buffer.
  * mirrored: the weapon in the left hand: the normals are mirrored too */
 void R_StudioDrawMesh(const short *cmd, float s, float t, int mirrored, const vec3_t *normals)
@@ -327,6 +339,10 @@ void R_StudioDrawMesh(const short *cmd, float s, float t, int mirrored, const ve
     qglBegin(GL_TRIANGLE_STRIP);             /* only to make the OpenGL layer set its state */
     qglEnd();
     D3DDevice_SetVertexShader(FVF_MESH);
+    if (++s_meshStamp == 0) {                /* (wrapped: forget every entry) */
+        for (int i = 0; i < MAXSTUDIOVERTS; i++) s_meshVertStamp[i] = s_meshColStamp[i] = 0;
+        s_meshStamp = 1;
+    }
     while ((strip = *cmd++) != 0) {
         DWORD *put;
         count = strip < 0 ? -strip : strip;
@@ -334,14 +350,29 @@ void R_StudioDrawMesh(const short *cmd, float s, float t, int mirrored, const ve
         put = D3DDevice_BeginInlineArray_X(strip < 0 ? 7 : 6, count, 6);   /* fan, strip; x y z, colour, s t */
         for (; count > 0; count--, cmd += 4, put += 6) {
             const float (*m)[4] = (const float (*)[4])bonetransform[bone[cmd[0]]];
-            if (mirrored) {
-                vec3_t normal = {normals[cmd[1]][0], -normals[cmd[1]][1], normals[cmd[1]][2]};
-                color = LightLambert(lightpos[cmd[0]], normal, pvlightvalues[cmd[1]]);
-            } else
-                color = LightLambert(lightpos[cmd[0]], normals[cmd[1]], pvlightvalues[cmd[1]]);
-            put[0] = FloatBits(TransformAxis(m[0], vertex[cmd[0]]));
-            put[1] = FloatBits(TransformAxis(m[1], vertex[cmd[0]]));
-            put[2] = FloatBits(TransformAxis(m[2], vertex[cmd[0]]));
+            const unsigned ci = numlights ? (unsigned short)cmd[0] : MAXSTUDIOVERTS;   /* (no local light: LightLambert is the base colour) */
+            if (ci < MAXSTUDIOVERTS && s_meshColStamp[ci] == s_meshStamp && s_meshColNormal[ci] == cmd[1])
+                color = s_meshCol[ci];
+            else {
+                if (mirrored) {
+                    vec3_t normal = {normals[cmd[1]][0], -normals[cmd[1]][1], normals[cmd[1]][2]};
+                    color = LightLambert(lightpos[cmd[0]], normal, pvlightvalues[cmd[1]]);
+                } else
+                    color = LightLambert(lightpos[cmd[0]], normals[cmd[1]], pvlightvalues[cmd[1]]);
+                if (ci < MAXSTUDIOVERTS) { s_meshColStamp[ci] = s_meshStamp; s_meshColNormal[ci] = cmd[1]; s_meshCol[ci] = color; }
+            }
+            const unsigned vi = (unsigned short)cmd[0];
+            if (vi < MAXSTUDIOVERTS && s_meshVertStamp[vi] == s_meshStamp) {
+                put[0] = s_meshVert[vi][0]; put[1] = s_meshVert[vi][1]; put[2] = s_meshVert[vi][2];
+            } else {
+                put[0] = FloatBits(TransformAxis(m[0], vertex[cmd[0]]));
+                put[1] = FloatBits(TransformAxis(m[1], vertex[cmd[0]]));
+                put[2] = FloatBits(TransformAxis(m[2], vertex[cmd[0]]));
+                if (vi < MAXSTUDIOVERTS) {
+                    s_meshVertStamp[vi] = s_meshStamp;
+                    s_meshVert[vi][0] = put[0]; s_meshVert[vi][1] = put[1]; s_meshVert[vi][2] = put[2];
+                }
+            }
             put[3] = (r_blendalpha << 24) + color;
             put[4] = FloatBits((xreal)cmd[2] * s);
             put[5] = FloatBits((xreal)cmd[3] * t);

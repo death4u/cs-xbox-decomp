@@ -83,14 +83,32 @@ single map run (1500 / 1200 / 300 cases).
 
 Round 2 already fixed SV_HullPointContents the same way. PM_HullPointContents was already right.
 
+## Round 4: the gaps closed
+- **Hostage hit boxes.** The harness had faulted in the bone set-up. Hostage models keep most sequences in other
+  files: cs_havana's latina.mdl has 3 sequence groups, and sequences 33-110 live in models\latina01.mdl and
+  latina02.mdl, which the map archives do not carry. The game DLL's StudioGetAnim then calls the studio interface's
+  LoadCacheFile, which this harness does not serve. The test now picks only the sequences whose animation is in the
+  model itself (group 0), for every model.
+
+  Results: the six cs_ maps' hostage models (latina, businessman_young, blonde, jumpsuit, businessman, schoolgirl;
+  33-68 sequences, 17 boxes) give Mod_HullForStudio 40 cases each and 120 hit-box traces each, 0 differences. All
+  player models still pass.
+- **SV_PointContents with a contents-carrying entity.**
+  - test_svmove_real_p4 now links func_water / func_illusionary entities as the game does (SOLID_NOT, skin from the
+    entity lump). de_piranesi has a real func_water (skin -3).
+  - Every map also gets the first brush entity's model once more as a func_water (skin CONTENTS_WATER).
+  - Half the points are taken inside those entities' boxes. Most maps return CONTENTS_WATER for a fair share of
+    them (up to 193 of 200; one map 0).
+  - 0 differences on all 22 maps, with SV_Move, SV_Move_r, PF_traceline_Shared, SV_MoveNoEnts and
+    SV_TestEntityPosition in the same world.
+- **SurfaceAtPoint** joined the geometry sweep (the map's rays, sky rays, rain rays): 0 differences.
+
 ## Not covered
 - **The C SV_StudioSetupBones (game DLL):** test_animation_c22 accepts it within 3e-5, because the C's acos / sin
   results are rounded to double. So the hit-box test uses the original's bones on both sides, and compares the
   engine's hulls and traces bit for bit.
-- **Hostage models:** they fault in the bone set-up in this harness, which serves only Mod_Extradata of the game DLL's
-  studio interface. Not looked into.
+- **Hostage sequences outside group 0** (round 4): their animation files are not in the map archives, so those
+  sequences are not tested.
 - **CNavAreaGrid_GetNearestNavArea** runs with a deterministic stand-in for the engine's trace (a floor 40 units
   below), because the c2lib harness has no server world. Its own arithmetic and the area choice are compared; the
   trace results are not real.
-- **SV_PointContents:** compared with the entities linked, but no func_water-style SOLID_NOT entity carries contents
-  in the test (skin 0).
