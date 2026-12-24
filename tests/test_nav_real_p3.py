@@ -72,6 +72,8 @@ CASES = []
 if NAV:
     c = case('LoadNavigationMap', _real, n=1, mincov=60); c['count'] = 4_000_000_000; CASES.append(c)
     b = case('LoadNavigationMap', _real, n=1); b['count'] = 4_000_000_000; b['run'] = lambda m, cc, rng: run_buffered(cc); CASES.append(b)
+    # NavAreaBuildPath with the reverse-connection table (p3 round 13), 300 random pairs x 2 routes on the real mesh
+    p = case('LoadNavigationMap', _real, n=1); p['count'] = 4_000_000_000; p['run'] = lambda m, cc, rng: path_sides(300); CASES.append(p)
 
 def profile(which):
     """instructions per function of one LoadNavigationMap on the real file (UC_HOOK_BLOCK, capstone counts)"""
@@ -104,7 +106,64 @@ def call(mc, addr, args, count=500_000_000):
     u.emu_start(addr, _dd.RET, count=count)
     return u.reg_read(UC_X86_REG_EAX)
 
-def profile_bot(npairs=40):
+def callr(mc, addr, regs, stack, count=500_000_000):
+    """call an original function with register arguments (LTCG) and stack arguments (cdecl: the caller pops)"""
+    import difftest as _dd
+    u = mc.u; sp = _dd.STACK_TOP - 0x1000
+    for a in reversed(stack): sp -= 4; u.mem_write(sp, struct.pack('<I', (f2i(a) if isinstance(a, float) else a) & 0xFFFFFFFF))
+    sp -= 4; u.mem_write(sp, struct.pack('<I', _dd.RET))
+    for r, v in regs.items(): u.reg_write(R[r], v & 0xFFFFFFFF)
+    u.reg_write(UC_X86_REG_ESP, sp); u.reg_write(UC_X86_REG_FPCW, 0x37F)
+    u.emu_start(addr, _dd.RET, count=count)
+    return u.reg_read(UC_X86_REG_EAX)
+
+def path_sides(npairs, seed=11):
+    """NavAreaBuildPath on de_aztec, original vs C (the C with the reverse-connection table on): for npairs random
+    start / goal pairs and both route types, the result, the closest area and the whole area array (parents, costs,
+    open-list links, markers) plus m_openList / m_masterMarker after every search.  Returns the number of differences."""
+    import random
+    mc = machine(); out = {}
+    for which in ('orig', 'new'):
+        e, rv, fault, pages = side(mc, CASES[0], which, 1)
+        assert not fault, fault
+        begin, end = e.ru(0x56237C), e.ru(0x56237C + 4); n = (end - begin) // 0x238; A = [begin + 0x238 * i for i in range(n)]
+        from test_nav_area_c24 import cost
+        c = cost(e); closest = e.alloc(4); goalpos = e.alloc(12)
+        if which == 'new':
+            mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', 1)); call(mc, mc.sym['NavConnCacheBuild'], [])
+        r = random.Random(seed); res = []
+        try:
+            for k in range(npairs):
+                for route in (0, 1):
+                    e.wu(c + 4, route)
+                    s, g = r.choice(A), r.choice(A); usepos = r.random() < 0.3
+                    if usepos: lo = e.rv(g + 4, 6); e.f(goalpos, r.uniform(lo[0], lo[3]), r.uniform(lo[1], lo[4]), lo[2])
+                    gp = goalpos if usepos else 0
+                    e.wu(closest, 0)
+                    if which == 'orig': ok = callr(mc, 0x17A9F0, {'ecx': s, 'eax': gp}, [g, c, closest]) & 0xFF
+                    else: ok = call(mc, mc.sym['NavAreaBuildPath'], [s, g, gp, c, closest]) & 0xFF
+                    res.append((ok, e.ru(closest), bytes(mc.u.mem_read(begin, end - begin)), e.ru(0x552B50), e.ru(0x38070C)))
+        finally: mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', 0))
+        out[which] = (res, begin)
+    bad = 0
+    for k, (x, y) in enumerate(zip(out['orig'][0], out['new'][0])):
+        if x == y: continue
+        d = []
+        if x[:2] != y[:2]: d.append('result / closest %s / %s' % (x[:2], y[:2]))
+        if x[3:] != y[3:]: d.append('open list / marker %s / %s' % (x[3:], y[3:]))
+        for o in range(0, len(x[2]), 4):
+            v, w = struct.unpack_from('<I', x[2], o)[0], struct.unpack_from('<I', y[2], o)[0]
+            if v == w: continue
+            fv, fw = i2f(v), i2f(w)
+            if (1e-6 < abs(fv) < 1e9 or 1e-6 < abs(fw) < 1e9) and fclose(fv, fw): continue
+            d.append('area %d +%03X: %08X / %08X' % (o // 0x238, o % 0x238, v, w))
+        if d:
+            bad += 1
+            if bad <= 3: print('  search %d (%s route): %s' % (k // 2, ('fastest', 'safest')[k % 2], '; '.join(d[:4])))
+    print('  NavAreaBuildPath on de_aztec: %d searches (%d pairs x 2 routes), %d differ' % (len(out['orig'][0]), npairs, bad))
+    return bad
+
+def profile_bot(npairs=40, conncache=0):
     """per-call cost of the mesh queries a bot think frame makes, on the real de_aztec mesh (C side): A* path searches
     (NavAreaBuildPath with the bots' PathCost, fastest and safest route), the area under a point (GetNavArea)"""
     import capstone, random
@@ -114,6 +173,7 @@ def profile_bot(npairs=40):
     assert not fault, fault
     begin, end = e.ru(0x56237C), e.ru(0x56237C + 4); n = (end - begin) // 0x238; A = [begin + 0x238 * i for i in range(n)]
     c = cost(e)                                              # a bot and its PathCost, as test_nav_area_c24 builds them
+    mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', conncache)); call(mc, mc.sym['NavConnCacheBuild'], [])
     starts = sorted((a, nm) for nm, a in mc.sym.items() if a >= 0x10000000); keys = [s[0] for s in starts]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); ncache = {}; per = {}; tot = [0]
     def blk(u, a, sz, ud):
@@ -139,9 +199,56 @@ def profile_bot(npairs=40):
             a = r.choice(A); lo = e.rv(a + 4, 6); e.f(pos, r.uniform(lo[0], lo[3]), r.uniform(lo[1], lo[4]), lo[2] + 10.0)
             call(mc, mc.sym['CNavAreaGrid_GetNavArea'], [0x3A0698, pos, 120.0])
         print('CNavAreaGrid_GetNavArea: %.0f instructions per call (1000 points on areas)' % (tot[0] / 1000.0))
-    finally: u.hook_del(h)
+    finally: u.hook_del(h); mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', 0))
 
+def round_start(conncache):
+    """the A* part of a round start on de_aztec: 9 bots (5 T at info_player_deathmatch, 4 CT at info_player_start, from the
+    map's entities), each as IdleState's "run to the closest bomb site" does it: CCSBotManager_GetClosestZoneByTravel
+    (NavAreaTravelDistance to each func_bomb_target's first area, safest route) then the path to the closer one.
+    Returns the instructions of the C side (the harness cannot drive the rest of a think: engine, traces)."""
+    import re, capstone
+    import sxwad_extract
+    bsp = sxwad_extract.extract(os.path.join(DISC, 'de_aztec.SXWad'), 'maps\\de_aztec.bsp')
+    o, l = struct.unpack_from('<ii', bsp, 4); E = [dict(re.findall(r'"([^"]+)" "([^"]*)"', b)) for b in bsp[o:o + l].decode('latin1').split('}')]
+    mo = struct.unpack_from('<i', bsp, 4 + 8 * 14)[0]
+    zones = [(struct.unpack_from('<3f', bsp, mo + 64 * int(x['model'][1:])), struct.unpack_from('<3f', bsp, mo + 64 * int(x['model'][1:]) + 12)) for x in E if x.get('classname') == 'func_bomb_target']
+    spawns = [[float(v) for v in x['origin'].split()] for x in E if x.get('classname') == 'info_player_deathmatch'][:5] + \
+             [[float(v) for v in x['origin'].split()] for x in E if x.get('classname') == 'info_player_start'][:4]
+    mc = machine(); u = mc.u
+    e, rv, fault, pages = side(mc, CASES[0], 'new', 1)
+    begin, end = e.ru(0x56237C), e.ru(0x56237C + 4); n = (end - begin) // 0x238; A = [begin + 0x238 * i for i in range(n)]
+    za = []
+    for lo, hi in zones:                                 # DetermineMapScenario: the first area of the list in the zone box (z -50 / +50)
+        lo = [lo[0], lo[1], lo[2] - 50]; hi = [hi[0], hi[1], hi[2] + 50]
+        for a in A:
+            r = e.rv(a + 4, 6)
+            if all(r[3 + k] >= lo[k] and r[k] <= hi[k] for k in range(3)): za.append(a); break
+    from test_nav_area_c24 import cost
+    c = cost(e); e.wu(c + 4, 1); pos = e.alloc(12)
+    mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', conncache)); call(mc, mc.sym['NavConnCacheBuild'], [])
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); ncache = {}; tot = [0]
+    def blk(u, a, sz, ud):
+        k = (a, sz); m = ncache.get(k)
+        if m is None: m = ncache[k] = sum(1 for _ in md.disasm_lite(bytes(u.mem_read(a, sz)), a))
+        tot[0] += m
+    h = u.hook_add(UC_HOOK_BLOCK, blk, begin=0x10000000, end=0x11000000); u.ctl_flush_tb()
+    try:
+        for sp in spawns:
+            e.f(pos, *sp); start = call(mc, mc.sym['CNavAreaGrid_GetNavArea'], [0x3A0698, pos, 120.0])
+            d = [i2f(call(mc, mc.sym['NavAreaTravelDistance'], [start, z, c]) and 0) for z in za]     # (the float result is in st0)
+            call(mc, mc.sym['NavAreaBuildPath'], [start, za[0], 0, c, 0])
+        astar = tot[0]; tot[0] = 0
+        for k in range(4):                                # the CTs: GuardRandomZone -> HideNearArea -> FindNearbyHidingSpot
+            z = za[k % len(za)]; r6 = e.rv(z + 4, 6); e.f(pos, (r6[0] + r6[3]) / 2, (r6[1] + r6[4]) / 2, r6[2])
+            call(mc, mc.sym['FindNearbyHidingSpot'], [e.ru(c), pos, z, 750.0 + 250.0 * k, 0, 0])
+        hide = tot[0]; tot[0] = astar
+    finally: u.hook_del(h); mc.u.mem_write(mc.sym['g_navConnCache'], struct.pack('<i', 0))
+    print('round start, 4 x FindNearbyHidingSpot (750..1500 units around the bomb sites): %.2f M instructions' % (hide / 1e6))
+    print('round start, A* part (9 bots x 2 travel distances + 1 path, %d zones, table %s): %.2f M instructions' % (len(za), 'on' if conncache else 'off', tot[0] / 1e6))
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'round':
+    round_start(int(sys.argv[2]) if len(sys.argv) > 2 else 0)
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'prof':
     profile(sys.argv[2] if len(sys.argv) > 2 else 'new')
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'bot':
-    profile_bot()
+    profile_bot(conncache=int(sys.argv[2]) if len(sys.argv) > 2 else 0)

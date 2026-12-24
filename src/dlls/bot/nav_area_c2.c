@@ -534,6 +534,47 @@ bool IsAreaVisibleFrom(const float *pos, CNavArea *area)
     return false;
 }
 
+/* p3 (docs/bot_cost.md "Reverse connections"): the A* search asks, for every neighbour it reaches through a connection,
+ * whether the neighbour is connected back (PathCost_Call's drop check, CNavArea_IsConnected over 4 directions and the
+ * ladders: 20 % of a search).  The answer depends only on the two areas, and the mesh does not change while bots run,
+ * so it is computed once per connection slot when the mesh is final (NavConnCacheBuild, from BuildLadders) and dropped
+ * whenever connections or ladders change (DestroyNavigationMap, DestroyLadders).  ExpandArea names the slot it came
+ * through; PathCost_Call uses the table only for that exact pair.  On in the Vita build; in the test build only where a
+ * test turns it on (g_navConnCache: random meshes of the difftests are built behind the game's back), and
+ * tests/test_nav_real_p3.py compares NavAreaBuildPath with the original on de_aztec pairs with it on. */
+#ifdef PLATFORM_VITA
+int g_navConnCache = 1;
+#else
+int g_navConnCache = 0;
+#endif
+enum { NAV_CONN_CACHE_MAX = 1 << 16 };
+static unsigned char s_connBack[NAV_CONN_CACHE_MAX];
+static int s_connBackValid;
+static struct { const CNavArea *from, *to; unsigned slot; } s_connHint;
+void NavConnCacheInvalidate(void) { s_connBackValid = 0; }
+void NavConnCacheBuild(void)
+{
+    s_connBackValid = 0;
+    if (!g_navConnCache || !TheNavConnectionVector.begin) return;
+    unsigned n = TheNavConnectionVector.end - TheNavConnectionVector.begin;
+    if (n > NAV_CONN_CACHE_MAX) return;
+    memset(s_connBack, 0, n);
+    for (CNavArea *a = TheNavAreaListBegin; a != TheNavAreaListEnd; a++)
+        for (int d = 0; d < NUM_DIRECTIONS; d++)
+            for (int i = 0; i < a->m_connectCount[d]; i++) {
+                unsigned slot = a->m_connectFirst[d] + i;
+                if (slot >= n) return;                          /* not a mesh this table can describe: stay off */
+                CNavArea *b = TheNavConnections[slot];
+                s_connBack[slot] = b && CNavArea_IsConnected(b, a, NUM_DIRECTIONS);
+            }
+    s_connBackValid = 1;
+}
+static inline bool ConnectedBack(CNavArea *area, CNavArea *fromArea)
+{
+    if (s_connBackValid && s_connHint.from == fromArea && s_connHint.to == area) return s_connBack[s_connHint.slot];
+    return CNavArea_IsConnected(area, fromArea, NUM_DIRECTIONS);
+}
+
 /* 1723B0: PathCost_Call - cost of going from fromArea to the area for this bot (-1: impossible) */
 float PathCost_Call(PathCost *self, CNavArea *area, CNavArea *fromArea, const CNavLadder *ladder)
 {
@@ -554,7 +595,7 @@ float PathCost_Call(PathCost *self, CNavArea *area, CNavArea *fromArea, const CN
     float cost = (xreal)dist + fromArea->m_costSoFar;
 
     /* if this is a drop, consider the damage */
-    if (!CNavArea_IsConnected(area, fromArea, NUM_DIRECTIONS)) {
+    if (!ConnectedBack(area, fromArea)) {
         float areaZ = CNavArea_GetZ(area, area->m_center);
         float fallDamage = -((xreal)areaZ - CNavArea_GetZ(fromArea, fromArea->m_center)) * 0.2178f - 26.0f;
         if (fallDamage > 0) {
@@ -587,6 +628,7 @@ static inline void ExpandArea(CNavArea *area, const float *goalPos, PathCost *co
     NeighborIterator_Init(&it, area);
     while ((newArea = NeighborIterator_Next(&it, &how, &ladder))) {
         if (newArea == area) continue;                      /* don't backtrack */
+        if (!ladder) { s_connHint.from = area; s_connHint.to = newArea; s_connHint.slot = area->m_connectFirst[how] + it.i - 1; }   /* the slot Next just read */
         float newCostSoFar = SearchCost(costFunc, newArea, area, ladder);
         if (newCostSoFar < 0) continue;                     /* dead end */
         if ((IsAreaOpen(newArea) || IsAreaMarked(newArea)) && newArea->m_costSoFar <= newCostSoFar) continue;

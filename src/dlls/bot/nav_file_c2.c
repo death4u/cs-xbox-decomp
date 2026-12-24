@@ -322,8 +322,11 @@ void NavAreaVector_Erase(NavAreaVector *self, CNavArea **result, CNavArea *pos)
 }
 
 /* 17BF50: DestroyLadders */
+void NavConnCacheInvalidate(void);                /* nav_area_c2.c: the A* reverse-connection table (docs/bot_cost.md) */
+void NavConnCacheBuild(void);
 void DestroyLadders(void)
 {
+    NavConnCacheInvalidate();
     while (TheNavLadderList.begin && TheNavLadderList.end - TheNavLadderList.begin) {
         void *ladder = *TheNavLadderList.begin;
         memmove(TheNavLadderList.begin, TheNavLadderList.begin + 1, (TheNavLadderList.end - TheNavLadderList.begin - 1) * sizeof(void *));
@@ -335,6 +338,7 @@ void DestroyLadders(void)
 /* 17BFB0: DestroyNavigationMap */
 void DestroyNavigationMap(void)
 {
+    NavConnCacheInvalidate();
     m_isReset = true;
     while (TheNavAreaList.begin && TheNavAreaList.end - TheNavAreaList.begin) {
         /* (the original treats the areas like single objects of the PC version's list: it destroys the next one,
@@ -809,4 +813,5 @@ void BuildLadders(void)
         }
         PtrVector_PushBack(&TheNavLadderList, ladder);
     }
+    NavConnCacheBuild();                               /* the mesh is final now (p3: docs/bot_cost.md) */
 }
