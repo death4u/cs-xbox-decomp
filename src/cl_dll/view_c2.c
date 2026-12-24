@@ -1,5 +1,6 @@
 /* view_c2.c: the view of the player and of the spectator (hlsdk cl_dll/view.cpp) */
 #include "ref_params_c2.h"
+#include "plat_svt.h"
 #include "xmath_c2.h"
 #include "hud_c2.h"
 #include "studio_c2.h"
@@ -380,6 +381,7 @@ void V_SmoothInterpolateAngles(float *startAngle, float *endAngle, float *finalA
 /* 19FB90: V_GetChaseOrigin (the origin of the observer, based around the target's position and angles) */
 void V_GetChaseOrigin(float *angles, float *origin, float distance, float *returnvec)
 {
+    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     vec3_t vecEnd, forward, vecStart;
     pmtrace_t *trace = NULL;
     int ignoreent = -1;                      /* first, ignore no entity */
