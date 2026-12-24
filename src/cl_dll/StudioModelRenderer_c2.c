@@ -296,24 +296,42 @@ void CStudioModelRenderer_StudioCalcBonePosition(CGameStudioModelRenderer *self,
     }
 }
 
+/* the bones [begin, end) of StudioSlerpBones: each writes only its own quat1[i] and position1[i] */
+typedef struct { vec4_t *quat1; vec3_t *position1; vec4_t *quat2; vec3_t *position2; float s, s1; } slerpbones_t;
+static inline void SlerpBones_Range(const slerpbones_t *c, int begin, int end)
+{
+    int i, j;
+    for (i = begin; i < end; i++) {
+        vec4_t blended;
+
+        QuaternionSlerp_xb(blended, c->quat1[i], c->quat2[i], c->s);
+        memcpy(c->quat1[i], blended, sizeof(vec4_t));
+        for (j = 0; j < 3; j++)
+            c->position1[i][j] = (xreal)c->position1[i][j] * c->s1 + (xreal)c->position2[i][j] * c->s;
+    }
+}
+#ifdef PLATFORM_VITA
+#include "plat_jobs.h"
+static void SlerpBones_Job(void *ctx, int begin, int end) { SlerpBones_Range(ctx, begin, end); }
+#endif
+
 /* 1CFD80: CStudioModelRenderer_StudioSlerpBones */
 void CStudioModelRenderer_StudioSlerpBones(CGameStudioModelRenderer *self, vec4_t *quat1, vec3_t *position1, vec4_t *quat2, vec3_t *position2, float s)
 {
     float s1;
-    int i, j;
 
     if (s < 0)
         s = 0;
     else if (s > 1)
         s = 1;
     s1 = 1 - (xreal)s;
-    for (i = 0; i < self->m_pStudioHeader->numbones; i++) {
-        vec4_t blended;
-
-        QuaternionSlerp_xb(blended, quat1[i], quat2[i], s);
-        memcpy(quat1[i], blended, sizeof(vec4_t));
-        for (j = 0; j < 3; j++)
-            position1[i][j] = (xreal)position1[i][j] * s1 + (xreal)position2[i][j] * s;
+    {
+        slerpbones_t c = { quat1, position1, quat2, position2, s, s1 };
+#ifdef PLATFORM_VITA
+        plat_jobs_for(self->m_pStudioHeader->numbones, SlerpBones_Job, &c);   /* the bones in parallel (docs/jobs.md) */
+#else
+        SlerpBones_Range(&c, 0, self->m_pStudioHeader->numbones);
+#endif
     }
 }
 
@@ -406,6 +424,35 @@ float CStudioModelRenderer_StudioEstimateInterpolant(CGameStudioModelRenderer *s
     return dadt;
 }
 
+/* one bone of StudioCalcRotations: its quaternion and position from the animation (reads only the model and the
+ * animation; writes only quaternions[i] and positions[i]) */
+typedef struct {
+    CGameStudioModelRenderer *self;
+    vec3_t *positions;
+    vec4_t *quaternions;
+    const mstudiobone_t *pbone;
+    const mstudioanim_t *panim;
+    const float *adj;
+    float s;
+    int frame, packed;
+} calcrot_t;
+static inline void CalcRotations_Bones(const calcrot_t *c, int begin, int end)
+{
+    int i;
+    for (i = begin; i < end; i++) {
+        if (c->packed)
+            V_(StudioCalcBoneQuaterionPacked)(c->self, c->frame, c->s, (void *)(c->pbone + i), (void *)(c->panim + i), c->adj, c->quaternions[i]);
+        else
+            V_(StudioCalcBoneQuaterion)(c->self, c->frame, c->s, (void *)(c->pbone + i), (void *)(c->panim + i), c->adj, c->quaternions[i]);
+        V_(StudioCalcBonePosition)(c->self, c->frame, c->s, (void *)(c->pbone + i), (void *)(c->panim + i), c->adj, c->positions[i]);
+    }
+}
+#ifdef PLATFORM_VITA
+#include "plat_jobs.h"
+/* the bones of one sequence in parallel: the main thread and the job workers on cores 1 and 2 (docs/jobs.md) */
+static void CalcRotations_Job(void *ctx, int begin, int end) { CalcRotations_Bones(ctx, begin, end); }
+#endif
+
 /* 1D0330: CStudioModelRenderer_StudioCalcRotations */
 void CStudioModelRenderer_StudioCalcRotations(CGameStudioModelRenderer *self, vec3_t *positions, vec4_t *quaternions, const mstudioseqdesc_t *pseqdesc, const mstudioanim_t *panim, float f)
 {
@@ -413,7 +460,7 @@ void CStudioModelRenderer_StudioCalcRotations(CGameStudioModelRenderer *self, ve
     const mstudiobone_t *pbone;
     float adj[4], s, dadt;
     xreal move;
-    int i, frame;
+    int frame;
 
     if (f > pseqdesc->numframes - 1)
         f = 0;                                           /* bah, fix this bug with changing sequences too fast */
@@ -424,12 +471,13 @@ void CStudioModelRenderer_StudioCalcRotations(CGameStudioModelRenderer *self, ve
     s = f - frame;
     pbone = Bones(self->m_pStudioHeader);
     V_(StudioCalcBoneAdj)(self, dadt, adj, ent->curstate.controller, ent->latched.prevcontroller, ent->mouth.mouthopen);
-    for (i = 0; i < self->m_pStudioHeader->numbones; i++, pbone++, panim++) {
-        if (self->m_pStudioHeader->version == STUDIO_PACKED_VERSION)
-            V_(StudioCalcBoneQuaterionPacked)(self, frame, s, (void *)pbone, (void *)panim, adj, quaternions[i]);
-        else
-            V_(StudioCalcBoneQuaterion)(self, frame, s, (void *)pbone, (void *)panim, adj, quaternions[i]);
-        V_(StudioCalcBonePosition)(self, frame, s, (void *)pbone, (void *)panim, adj, positions[i]);
+    {
+        calcrot_t c = { self, positions, quaternions, pbone, panim, adj, s, frame, self->m_pStudioHeader->version == STUDIO_PACKED_VERSION };
+#ifdef PLATFORM_VITA
+        plat_jobs_for(self->m_pStudioHeader->numbones, CalcRotations_Job, &c);
+#else
+        CalcRotations_Bones(&c, 0, self->m_pStudioHeader->numbones);
+#endif
     }
     if (pseqdesc->motiontype & STUDIO_X)
         positions[pseqdesc->motionbone][0] = 0;
