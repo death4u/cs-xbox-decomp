@@ -77,6 +77,71 @@ if NAV:
     b = case('LoadNavigationMap', _real, n=1); b['count'] = 4_000_000_000; b['run'] = lambda m, cc, rng: run_buffered(cc); CASES.append(b)
     # NavAreaBuildPath with the reverse-connection table (p3 round 13), 300 random pairs x 2 routes on the real mesh
     p = case('LoadNavigationMap', _real, n=1); p['count'] = 4_000_000_000; p['run'] = lambda m, cc, rng: path_sides(300); CASES.append(p)
+    q = case('LoadNavigationMap', _real, n=1); q['count'] = 4_000_000_000; q['run'] = lambda m, cc, rng: query_sides(int(os.environ.get('REALSWEEP_N', 1500))); q['label'] = M.MAP + ' nav queries'; CASES.append(q)
+
+def query_sides(npts, seed=21):
+    """(p4, round 3) CNavAreaGrid_GetNavArea and CNavAreaGrid_GetNearestNavArea on the real mesh, original vs C: each
+    side loads the mesh with its own LoadNavigationMap, then answers the same points: the areas' corners and edges
+    exactly and one ulp / 1/32 beside them, points at the area's height (GetZ) and just above / below, random points in
+    the areas' boxes, the map's entity origins. Compared: the index of the area returned. Returns the number of
+    differences and prints the instruction counts."""
+    import random
+    from inscount import InsCount
+    mc = machine(); out = {}; cost = {}
+    def ulp(x, k):
+        b = struct.unpack('<i', struct.pack('<f', x))[0]
+        if x == 0.0: return 0.0
+        return struct.unpack('<f', struct.pack('<i', b + (k if x > 0 else -k)))[0]
+    for which in ('orig', 'new'):
+        e, rv, fault, pages = side(mc, CASES[0], which, 1)
+        assert not fault, fault
+        begin, end = e.ru(0x56237C), e.ru(0x56237C + 4); n = (end - begin) // 0x238; A = [begin + 0x238 * i for i in range(n)]
+        r = random.Random(seed); pos = e.alloc(12); res = []; ic = InsCount(mc.u); cst = [0, 0]
+        def trace(e, a):
+            # the same deterministic world on both sides (the harness has no server world): a floor 40 units below
+            # the start, nothing else; pHit NULL
+            v1, v2 = e.rv(a[0], 3), e.rv(a[1], 3); g = v1[2] - 40.0
+            f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
+            frac = f32((v1[2] - g) / (v1[2] - v2[2])) if v2[2] < g else 1.0
+            end = [f32(v1[i] + (v2[i] - v1[i]) * frac) for i in range(3)]
+            e.wu(a[4], 0, 0, 1, 0); e.f(a[4] + 0x10, frac, *end, g, 0.0, 0.0, 1.0); e.wu(a[4] + 0x30, 0, 0)
+        e.engine('TraceLine', ret=0, fn=trace)
+        pts = []
+        for k in range(npts):
+            a = r.choice(A); lo = e.rv(a + 4, 6); kind = r.random()
+            if kind < 0.3:
+                p = [r.choice([lo[0], lo[3]]), r.choice([lo[1], lo[4]]), r.choice([lo[2], lo[5]])]
+                i = r.randrange(2); p[i] = r.choice([p[i], ulp(p[i], 1), ulp(p[i], -1), p[i] + 0.03125, p[i] - 0.03125])
+                p[2] += r.choice([0.0, 0.0, 1.0, 17.0, 60.0, -1.0])
+            elif kind < 0.6:
+                p = [r.uniform(lo[0], lo[3]), r.uniform(lo[1], lo[4]), 0.0]
+                p[2] = r.uniform(min(lo[2], lo[5]), max(lo[2], lo[5])) + r.choice([0.0, 0.03125, -0.03125, 18.0, 120.0, -5.0])
+            else:
+                x = r.choice([lo[0], lo[3], r.uniform(lo[0], lo[3])]); y = r.choice([lo[1], lo[4], r.uniform(lo[1], lo[4])])
+                p = [x + r.choice([0.0, 0.5, -0.5, 300.0]), y, max(lo[2], lo[5]) + r.choice([0.0, 40.0, 200.0])]
+            pts.append([struct.unpack('<f', struct.pack('<f', v))[0] for v in p])
+        for p in pts:
+            e.f(pos, *p); bl = r.choice([120.0, 300.0, 1e5]); anyz = r.choice([0, 1])
+            ic.start()
+            if which == 'orig': g = callr(mc, 0x180B60, {'eax': 0x3A0698, 'edi': pos}, [bl])
+            else: g = call(mc, mc.sym['CNavAreaGrid_GetNavArea'], [0x3A0698, pos, bl])
+            cst[0] += ic.stop(); ic.start()
+            if which == 'orig': h = callr(mc, 0x180CB0, {'eax': 0x3A0698, 'ecx': pos, 'ebx': anyz}, [])
+            else: h = call(mc, mc.sym['CNavAreaGrid_GetNearestNavArea'], [0x3A0698, pos, anyz])
+            cst[1] += ic.stop()
+            idx = lambda q: (q - begin) // 0x238 if q else -1
+            res.append((idx(g), idx(h)))
+        out[which] = (res, pts); cost[which] = cst
+    bad = [0, 0]
+    for k, (x, y) in enumerate(zip(out['orig'][0], out['new'][0])):
+        for j in range(2):
+            if x[j] != y[j]:
+                bad[j] += 1
+                if bad[j] <= 3: print('  %s at %s: area %d / %d' % (('GetNavArea', 'GetNearestNavArea')[j], out['orig'][1][k], x[j], y[j]))
+    nn = len(out['orig'][0])
+    print('  CNavAreaGrid_GetNavArea         %5d points  %4d differ  insns/call orig %6.0f  C %6.0f' % (nn, bad[0], cost['orig'][0] / nn, cost['new'][0] / nn))
+    print('  CNavAreaGrid_GetNearestNavArea  %5d points  %4d differ  insns/call orig %6.0f  C %6.0f' % (nn, bad[1], cost['orig'][1] / nn, cost['new'][1] / nn))
+    return bad[0] + bad[1]
 
 def profile(which):
     """instructions per function of one LoadNavigationMap on the real file (UC_HOOK_BLOCK, capstone counts)"""
