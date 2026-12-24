@@ -71,7 +71,7 @@ def _run(m, c, rng):
         # the plain function, one call
         put(slot, d, s); ic.start(); a = orig(slot, s); cost[0] += ic.stop()
         put(slot, d, s); ic.start(); b = plain(slot, s); cost[1] += ic.stop()
-        if a != b:
+        if mask(a) != mask(b):                             # (v[5], v[6] of clip-made vertices: leftovers, see mask)
             bad[0] += 1
             if first is None: first = ('R_DecalVertsClip', d, a, b)
         nclip += a[0] > 0
