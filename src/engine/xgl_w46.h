@@ -247,7 +247,7 @@ typedef struct { char *base; int unknown04; char *gpuBase; int unknown0C, unknow
 void *ExportPrecacheList_Find(void *self, const char *name);           /* 0C4C20 (edi = self; pops its argument) */
 void *XPRBundle_Find(w46_xprBundle_t *bundle, const char *name);       /* 0C7510 (esi = bundle; pops its argument) */
 void D3DTexture_GetLevelDesc(void *texture, int level, w46_D3DSURFACE_DESC *desc);   /* 30CFA0 (edi, ebx, esi) */
-void LoadScreen_Progress(const char *name, int count, float frac);    /* 0C2FE0 */
+void LoadScreen_Progress(const char *name, int count, int frac);       /* 0C2FE0 */
 void XGLAPI glTexParameterf(int target, int pname, float param);
 int GL_LoadXboxTexture(const char *name, int mipmap, int type, int slot, int texnum);
 int strcmp(const char *a, const char *b);

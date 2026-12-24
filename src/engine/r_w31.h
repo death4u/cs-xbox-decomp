@@ -111,7 +111,7 @@ int BrushMesh_Draw(cl_entity_t *ent);                 /* 196240 (second chat: br
 model_t *CL_GetModelByIndex(int index);              /* 02C200 (edi = index) */
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);   /* 048F30 (eax = mod) */
 int GL_LoadXboxTexture(const char *name, int a, int textureType, int texnum, int xprnum);   /* 0725E0: -1 if the map's .xpr has no such texture */
-void LoadScreen_Progress(const char *name, int count, float frac);   /* 0C2FE0 */
+void LoadScreen_Progress(const char *name, int count, int frac);      /* 0C2FE0 */
 void BrushMesh_Precache(model_t *model);             /* 196160 (second chat: brush_mesh_c2.c) */
 void *malloc(unsigned n);
 void free(void *p);

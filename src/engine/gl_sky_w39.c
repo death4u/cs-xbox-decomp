@@ -38,7 +38,7 @@ void R_LoadSkys(void)
                 loadscreen_count++;
                 if (loadscreen_count > loadscreen_max)
                     loadscreen_max = loadscreen_count;
-                LoadScreen_Progress(name, loadscreen_count, 1.0f);
+                LoadScreen_Progress(name, loadscreen_count, 0x3F800000);   /* the bits of 1.0f: kept as an int (g_iLoadBarParam) */
             }
         } else {
             if (!loadscreen_off) {
@@ -47,7 +47,7 @@ void R_LoadSkys(void)
                 loadscreen_count++;
                 if (loadscreen_count > loadscreen_max)
                     loadscreen_max = loadscreen_count;
-                LoadScreen_Progress(name, loadscreen_count, 0.0f);
+                LoadScreen_Progress(name, loadscreen_count, 0);
             }
             qglTexParameterf(GL_TEXTURE_2D, 0x2802, 10496.0f);     /* GL_TEXTURE_WRAP_S, GL_CLAMP */
             qglTexParameterf(GL_TEXTURE_2D, 0x2803, 10496.0f);
