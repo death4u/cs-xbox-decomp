@@ -147,7 +147,7 @@ GLOBAL(unsigned int, g_SystemTime[2]);   /* 6CDFE0 */
 
 /* original functions called from here, not decompiled yet (other ranges / not reached yet) */
 void Xbox_Startup108340(void);                                        /* 108340 */
-void Xbox_Startup110280(void);                                        /* 110280 */
+void Xbox_Startup110280(const char *name);                            /* 110280 (ebx = name): FileSystem_SetLanguageFile */
 void FUN_000bf330(void);                                             /* 0BF330 (jmp 108470) */
 void Con_DPrintf(const char *fmt, ...);                               /* 1141E0 */
 void Lang_Init(void);                                                 /* 0BA550 */

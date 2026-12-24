@@ -26,8 +26,8 @@ void *GetEntityDispatch(const char *name)
     return GetDispatch(name);
 }
 
-/* 0B34E0: GLPoly_Alloc (gl_rsurf.c) */
 typedef struct glpoly_s { struct glpoly_s *next, *chain; int numverts, flags; float (*verts)[7]; } glpoly_t;
+/* 0B34E0: GLPoly_Alloc (gl_rsurf.c) */
 glpoly_t *GLPoly_Alloc(int numverts)
 {
     glpoly_t *poly = Hunk_Alloc(sizeof(glpoly_t));

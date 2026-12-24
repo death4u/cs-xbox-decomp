@@ -21,3 +21,4 @@ Locinfo_Getctype	22BD1E
 CRT_Tolower	22BCE2
 CRT_Toupper	22BD8F
 IosBase_Destruct	22B60A
+_purecall	22D87C

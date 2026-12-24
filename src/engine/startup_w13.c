@@ -7,15 +7,15 @@ void Lang_Init(void)
 {
     int id;
     Lang_Clear();
-    id = 1; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "English", 7);
-    id = 2; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "English", 7);
-    id = 3; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "English", 7);
-    id = 4; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "French", 6);
-    id = 5; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "Spanish", 7);
-    id = 6; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "Italian", 7);
-    id = 7; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "Korean", 6);
-    id = 8; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "English", 7);
-    id = 9; MStr_AssignPtr(MapIS_Index(&id, &g_LangNames), "English", 7);
+    id = 1; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "English", 7);
+    id = 2; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "English", 7);
+    id = 3; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "English", 7);
+    id = 4; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "French", 6);
+    id = 5; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "Spanish", 7);
+    id = 6; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "Italian", 7);
+    id = 7; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "Korean", 6);
+    id = 8; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "English", 7);
+    id = 9; MStr_AssignPtr(MapIS_Index(&g_LangNames, &id), "English", 7);
 }
 
 /* 0BABF0: Lang_SetGame (edx = game): remember the game directory and load "D:\<game><suffix>" (the "T:\" string is
@@ -337,7 +337,7 @@ int RunEngine(const char *basedir, const char *instance, const char *cmdline, co
         if (!ld) {
             idle = 0;
             id = XGetLanguage();
-            MStr_ConcatCS(&cachetree, "D:\\CacheTree-", MapIS_Index(&id, &g_LangNames));
+            MStr_ConcatCS(&cachetree, "D:\\CacheTree-", MapIS_Index(&g_LangNames, &id));
             if (!g_bRunningFromDVD && GetFileAttributesA(MSTR(&cachetree)) != INVALID_FILE_ATTRIBUTES) XQueryDriveD();
             else if (Cache_NeedsCopy(&g_bCacheReady552D68)) {
                 idle = RunEngine_CacheIdle;

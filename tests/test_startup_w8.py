@@ -144,7 +144,7 @@ def _main(r, u):
         return res
     cmd = r.choice([0, 0, '+map de_dust', '+connect 10.0.0.1', '+test +SXWADLOG', 'teampreference 2 +autoexportresources', '+test'])
     cmdp = s.add(cmd) if cmd else 0
-    st.add(0x108340, []).add(0x110280, [])
+    st.add(0x108340, []).add(0x110280, ['ebx$'])
     st.own(0x0B10A0, ['s0', 's1$', 's2$', 's3'], 'CInitTracker_Init', retn=0x10)
     st.own(0x046730, [], 'FileSystem_Create', eax=r.choice([0, 1])).own(0x03FA00, [], 'FileSystem_Init')
     st.add(0x201372, ['s0$'], retn=4, eax=r.choice([0x800, 0x200])).add(0x20098D, ['s0'], retn=4)

@@ -883,6 +883,12 @@ GLOBAL(cvar_t, sv_rcon_maxfailures);        /* 379990 */
 GLOBAL(cvar_t, sv_rcon_minfailuretime);     /* 3799A4 */
 GLOBAL(cvar_t, sv_rcon_banpenalty);         /* 3799B8 */
 
+/* 09B690: SV_ResetRcon_f - forgets every failed rcon attempt (agent p4) */
+void SV_ResetRcon_f(void)
+{
+    memset(g_rgRconFailures, 0, sizeof(g_rgRconFailures));
+}
+
 /* 09B6B0: SV_AddFailedRcon */
 void SV_AddFailedRcon(const netadr_t *adr)
 {
