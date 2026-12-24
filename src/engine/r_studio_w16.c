@@ -399,6 +399,40 @@ mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc)
     return (mstudioanim_t *)((byte *)paSequences[pseqdesc->seqgroup].data + pseqdesc->animindex);
 }
 
+/* the per-bone halves of R_StudioSetupBones, over the chain (each bone once, any order): the animation of bone chain[i]
+ * into q[j] / pos[j], and its quaternion and position as a matrix into mats[j]; the parent concat stays serial */
+typedef struct { const int *chain; int n, frame; float s; mstudiobone_t *pbones; mstudioanim_t *panim; float *adj; vec4_t *q; vec3_t *pos; matrix3x4_t *mats; } svbones_t;
+static void SVBones_Anim(void *ctx, int begin, int end)
+{
+    const svbones_t *c = ctx;
+    int i;
+    for (i = begin; i < end; i++) {
+        int j = c->chain[c->n - 1 - i];                  /* item 0 is the chain's last bone, as the serial loop goes */
+        R_StudioCalcBoneQuaterion(c->frame, c->s, &c->pbones[j], &c->panim[j], c->adj, c->q[j]);
+        R_StudioCalcBonePosition(c->frame, c->s, &c->pbones[j], &c->panim[j], c->adj, c->pos[j]);
+    }
+}
+static void SVBones_Matrices(void *ctx, int begin, int end)
+{
+    const svbones_t *c = ctx;
+    int i;
+    for (i = begin; i < end; i++) {
+        int j = c->chain[c->n - 1 - i];
+        QuaternionMatrix(c->q[j], c->mats[j]);
+        c->mats[j][0][3] = c->pos[j][0];
+        c->mats[j][1][3] = c->pos[j][1];
+        c->mats[j][2][3] = c->pos[j][2];
+    }
+}
+#ifdef PLATFORM_VITA
+#include "plat_jobs.h"
+#define SVBONES_FOR(n, fn, ctx) plat_jobs_for(n, fn, ctx)   /* on the server thread: its own job slot (docs/jobs.md) */
+#else
+#define SVBONES_FOR(n, fn, ctx) fn(ctx, 0, n)
+#endif
+static matrix3x4_t sv_bonematrices[2][MAXSTUDIOBONES];   /* [0]: the main thread, [1]: anyone else (the server thread) */
+int plat_svt_on_server(void);
+
 /* 08AFE0: R_StudioSetupBones: the engine's default SV_StudioSetupBones (bones of the chain up to iBone, or all with -1) */
 void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float *angles, const float *origin,
                          const byte *pcontroller, const byte *pblending, int iBone, const struct edict_s *pEdict)
@@ -406,7 +440,6 @@ void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float 
     int i, j, chainlength = 0, iframe;
     int chain[MAXSTUDIOBONES];
     float adj[MAXSTUDIOCONTROLLERS], s;
-    matrix3x4_t bonematrix;
     mstudiobone_t *pbones;
     mstudioseqdesc_t *pseqdesc;
     mstudioanim_t *panim;
@@ -428,18 +461,16 @@ void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float 
     iframe = Q_ftol(f);
     s = f - (xreal)iframe;
     R_StudioCalcBoneAdj(0, adj, pcontroller, pcontroller, 0);
-    for (i = chainlength - 1; i >= 0; i--) {
-        j = chain[i];
-        R_StudioCalcBoneQuaterion(iframe, s, &pbones[j], &panim[j], adj, r_boneq[j]);
-        R_StudioCalcBonePosition(iframe, s, &pbones[j], &panim[j], adj, r_bonepos[j]);
+    {
+        svbones_t c = { chain, chainlength, iframe, s, pbones, panim, adj, r_boneq, r_bonepos, 0 };
+        SVBONES_FOR(chainlength, SVBones_Anim, &c);
     }
     if (pseqdesc->numblends > 1) {
         panim = R_GetAnim(pModel, (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex) + sequence);
         panim += pstudiohdr->numbones;
-        for (i = chainlength - 1; i >= 0; i--) {
-            j = chain[i];
-            R_StudioCalcBoneQuaterion(iframe, s, &pbones[j], &panim[j], adj, r_boneq2[j]);
-            R_StudioCalcBonePosition(iframe, s, &pbones[j], &panim[j], adj, r_bonepos2[j]);
+        {
+            svbones_t c = { chain, chainlength, iframe, s, pbones, panim, adj, r_boneq2, r_bonepos2, 0 };
+            SVBONES_FOR(chainlength, SVBones_Anim, &c);
         }
         R_StudioSlerpBones(r_boneq, r_bonepos, r_boneq2, r_bonepos2, (xreal)pblending[0] * (1.0 / 255.0));
     }
@@ -447,14 +478,19 @@ void R_StudioSetupBones(model_t *pModel, float frame, int sequence, const float 
     rotationmatrix[0][3] = origin[0];
     rotationmatrix[1][3] = origin[1];
     rotationmatrix[2][3] = origin[2];
-    for (i = chainlength - 1; i >= 0; i--) {
-        j = chain[i];
-        QuaternionMatrix(r_boneq[j], bonematrix);
-        bonematrix[0][3] = r_bonepos[j][0];
-        bonematrix[1][3] = r_bonepos[j][1];
-        bonematrix[2][3] = r_bonepos[j][2];
-        if (pbones[j].parent == -1) R_ConcatTransforms(rotationmatrix, bonematrix, bonetransform[j]);
-        else R_ConcatTransforms(bonetransform[pbones[j].parent], bonematrix, bonetransform[j]);
+    {
+#ifdef PLATFORM_VITA
+        matrix3x4_t *mats = sv_bonematrices[plat_svt_on_server() ? 1 : 0];
+#else
+        matrix3x4_t *mats = sv_bonematrices[0];
+#endif
+        svbones_t c = { chain, chainlength, 0, 0, pbones, 0, 0, r_boneq, r_bonepos, mats };
+        SVBONES_FOR(chainlength, SVBones_Matrices, &c);
+        for (i = chainlength - 1; i >= 0; i--) {
+            j = chain[i];
+            if (pbones[j].parent == -1) R_ConcatTransforms(rotationmatrix, mats[j], bonetransform[j]);
+            else R_ConcatTransforms(bonetransform[pbones[j].parent], mats[j], bonetransform[j]);
+        }
     }
 }
 
