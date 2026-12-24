@@ -14,7 +14,12 @@ Sources of truth checked here:
 Types are compared by kind (P pointer, I int-sized integer, L 64-bit integer, F float, D double, S struct by value,
 v void, ... variadic); typedefs are resolved from the sources' `typedef` lines.  Known-benign findings are listed with a
 reason in docs/proto_check.md (`- NAME: reason`); the rest are printed.  Exit status 1 when anything unlisted remains.
-usage: proto_check.py [-j N] [--all] (--all also prints the whitelisted ones)"""
+  4. (--lto) gcc's own link-time check: every source compiled with -flto and linked with -Wlto-type-mismatch (a
+     relocatable link, nothing kept).  This sees what the kind check above treats as compatible: an int and a pointer
+     argument that changed places, a pointer to a different struct, a char/short against an int.  Mismatches where
+     every differing pair is two integer types (byte/short/bool vs int) are reported as benign by rule (the callers'
+     values fit: AAPCS widens them); global variables are skipped.
+usage: proto_check.py [-j N] [--all] [--lto] (--all also prints the whitelisted ones)"""
 import os, re, sys, glob, subprocess, collections, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VITASDK = os.environ.get('VITASDK', '/home/claude/vitasdk')
@@ -30,14 +35,15 @@ def sources():
         s += [os.path.join(dp, f) for f in fs if f.endswith('.c')]
     return sorted(s)
 INCS = ['-I' + dp for dp, dn, fs in os.walk(ROOT + '/src') if '/src/test' not in dp + '/']
+NEWEST_HEADER = max([os.path.getmtime(os.path.join(dp, f)) for dp, dn, fs in os.walk(ROOT + '/src') for f in fs if f.endswith(('.h', '.inc'))] or [0])
 def aux(src):
     rel = os.path.relpath(src, ROOT)
     out = OUT + '/' + rel.replace('/', '__') + '.aux'
-    if os.path.exists(out) and os.path.getsize(out) and os.path.getmtime(out) >= os.path.getmtime(src):
-        return out   # (headers: delete build/proto to refresh)
+    if os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(src), NEWEST_HEADER):
+        return out
     r = subprocess.run([CC, '-fsyntax-only', '-fsigned-char', '-w', '-std=gnu11', '-Wno-error=incompatible-pointer-types', '-aux-info', out] + INCS + [src], cwd=ROOT,
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    if r.returncode or not os.path.exists(out) or not os.path.getsize(out):
+    if r.returncode:
         FAILED.append((rel, (r.stderr.strip().split('\n') or [''])[0][:160]))
     return out
 FAILED = []
@@ -157,6 +163,46 @@ def listed(wl, n):
         if k.endswith('*') and n.startswith(k[:-1]): return v
     return None
 
+# ---- 4. link-time type check
+def lto_obj(src):
+    rel = os.path.relpath(src, ROOT)
+    out = OUT + '/lto/' + rel.replace('/', '__') + '.o'
+    if os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(src), NEWEST_HEADER): return out
+    r = subprocess.run([CC, '-c', '-flto', '-O0', '-fsigned-char', '-w', '-std=gnu11', '-Wno-error=incompatible-pointer-types',
+                        '-o', out] + INCS + [src], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if r.returncode:
+        FAILED.append((rel + ' (lto)', (r.stderr.strip().split('\n') or [''])[0][:160])); return None
+    return out
+INTTYPE = re.compile(r"^(?:(?:const|volatile|signed|unsigned|short|long|int|char|_Bool|bool|byte|BYTE|WORD|DWORD|BOOL|qboolean|uint\d+_t|int\d+_t|word|uint|UINT|USHORT|UCHAR|ULONG|LONG|INT|SHORT|CHAR)\s*)+$")
+def lto(srcs, funcs):
+    """[(name, benign, text)] from gcc's -Wlto-type-mismatch over the whole tree"""
+    os.makedirs(OUT + '/lto', exist_ok=True)
+    with cf.ThreadPoolExecutor(JOBS) as ex: objs = [o for o in ex.map(lto_obj, srcs) if o]
+    lst = OUT + '/lto/objs.txt'
+    open(lst, 'w').write('\n'.join(objs) + '\n')
+    r = subprocess.run([CC, '-flto', '-O0', '-r', '-nostdlib', '-flinker-output=nolto-rel', '-Wlto-type-mismatch',
+                        '-o', OUT + '/lto/all.o', '@' + lst], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    out, cur = [], None
+    for l in r.stderr.split('\n'):
+        m = re.search(r"warning: type of '(\w+)' does not match original declaration", l)
+        if m:
+            cur = [m.group(1), [], []]; out.append(cur); continue
+        if cur is None: continue
+        m = re.search(r'(\S+:\d+):\d+: note: (.*)', l)
+        if not m: continue
+        note = m.group(2)
+        if 'previously declared' in note or 'misoptimized' in note: continue
+        cur[1].append(re.sub(r'^.*?/src/', 'src/', m.group(1)) + ': ' + note)
+        m = re.match(r"type '(.*)' should match type '(.*)'", note)
+        if m: cur[2].append((m.group(1), m.group(2)))
+    res = []
+    for n, notes, pairs in out:
+        if n not in funcs: continue                     # a global variable (array bounds, struct layout): not a call
+        mism = [x for x in notes if 'mismatch' in x]
+        benign = bool(mism) and len(pairs) == len(mism) and all(INTTYPE.match(a) and INTTYPE.match(b) for a, b in pairs)
+        res.append((n, benign, '; '.join(notes)))
+    return res
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     srcs = sources()
@@ -217,12 +263,15 @@ def main():
             ks = tuple(CK.get(a.split(':')[1], '?') for a in args)
             r = compatible(('v', ks), ('v', (('P',) if dsig[0] == 'S' else ()) + dsig[1]))
             if r: findings.append((n, 'sig', '%s: %s %s vs C definition %s %s' % (os.path.basename(f), n, r, dwhere, fmt(dsig))))
+    if '--lto' in ARGS:
+        for n, benign, text in lto(srcs, set(defs) | set(decls)):
+            findings.append((n, 'lto-int' if benign else 'lto', text))
     wl = whitelist(); left = 0
     seen = set()
     for n, k, msg in findings:
         if (n, msg) in seen: continue
         seen.add((n, msg))
-        why = listed(wl, n)
+        why = 'integer widths only (rule)' if k == 'lto-int' else listed(wl, n)
         if why:
             if '--all' in ARGS: print('[ok: %s] %s %s' % (why, k, msg))
             continue
