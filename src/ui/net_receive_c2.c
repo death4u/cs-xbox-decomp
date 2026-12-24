@@ -18,6 +18,7 @@ GLOBAL(TalkerInfo, g_PlayerExtraInfo[]);           /* 57E978 */
 typedef float (*GetClientTimeFn)(void);
 GLOBAL(GetClientTimeFn, g_pfnGetClientTime);       /* 5431C0: cl_enginefunc_t */
 GLOBAL(int, g_fClientSide);                        /* 7D6D4C */
+#include "plat_clientside.h"   /* Vita: the server thread has its own copy */
 GLOBAL(int, gmsgTextMsg);                          /* 5529EC */
 
 static inline void SockAddr_InitRaw(SockAddr *self, unsigned address, unsigned short port)

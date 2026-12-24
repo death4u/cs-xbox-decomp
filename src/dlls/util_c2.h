@@ -4,6 +4,7 @@
 #include "cbase_c2.h"
 /* 7D6D4C: set while the client runs game-DLL weapon code for prediction: no messages, no entities */
 GLOBAL(int, g_fClientSide);
+#include "plat_clientside.h"   /* Vita: the server thread has its own copy */
 GLOBAL(int, g_groupmask);                 /* 552AD4 */
 GLOBAL(int, g_groupop);                   /* 552AD8 */
 GLOBAL(int, g_Language);                  /* 5425C8 */

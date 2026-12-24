@@ -16,7 +16,34 @@ void SteamFile_Close(SteamFile *self)
     V_IFileSystem_Close(g_pFileSystem, self->file);
     self->file = NULL;
 }
-static inline int Read(void *output, int size, SteamFile *file) { return V_IFileSystem_Read(g_pFileSystem, output, size, file->file); }
+/* p3 (docs/bot_cost.md, the nav-map load): LoadNavigationMap reads the file through a 64 KB buffer instead of one
+ * file-system call per field (243 182 calls for de_aztec).  The same bytes and the same counts reach the parser (the
+ * file system returns full reads until the end of the file); only the number of IFileSystem::Read calls changes, so
+ * it is on in the Vita build and off in the test build, where the call log is compared with the original's
+ * (tests/test_nav_real_p3.py runs it both ways on de_aztec's file and compares the meshes). */
+#ifdef PLATFORM_VITA
+int g_navBufferedRead = 1;
+#else
+int g_navBufferedRead = 0;
+#endif
+static struct { void *file; int pos, len, on; unsigned char data[0x10000]; } s_navBuf;
+static int Read(void *output, int size, SteamFile *file)
+{
+    if (!s_navBuf.on || file->file != s_navBuf.file) return V_IFileSystem_Read(g_pFileSystem, output, size, file->file);
+    int done = 0;
+    while (done < size) {
+        if (s_navBuf.pos == s_navBuf.len) {
+            s_navBuf.pos = 0;
+            s_navBuf.len = V_IFileSystem_Read(g_pFileSystem, s_navBuf.data, sizeof s_navBuf.data, file->file);
+            if (s_navBuf.len <= 0) { s_navBuf.len = 0; break; }
+        }
+        int k = s_navBuf.len - s_navBuf.pos;
+        if (k > size - done) k = size - done;
+        memcpy((char *)output + done, s_navBuf.data + s_navBuf.pos, k);
+        s_navBuf.pos += k; done += k;
+    }
+    return done;
+}
 
 /* 17AEE0: GetBspFilename */
 char *GetBspFilename(void)
@@ -295,8 +322,11 @@ void NavAreaVector_Erase(NavAreaVector *self, CNavArea **result, CNavArea *pos)
 }
 
 /* 17BF50: DestroyLadders */
+void NavConnCacheInvalidate(void);                /* nav_area_c2.c: the A* reverse-connection table (docs/bot_cost.md) */
+void NavConnCacheBuild(void);
 void DestroyLadders(void)
 {
+    NavConnCacheInvalidate();
     while (TheNavLadderList.begin && TheNavLadderList.end - TheNavLadderList.begin) {
         void *ladder = *TheNavLadderList.begin;
         memmove(TheNavLadderList.begin, TheNavLadderList.begin + 1, (TheNavLadderList.end - TheNavLadderList.begin - 1) * sizeof(void *));
@@ -308,6 +338,7 @@ void DestroyLadders(void)
 /* 17BFB0: DestroyNavigationMap */
 void DestroyNavigationMap(void)
 {
+    NavConnCacheInvalidate();
     m_isReset = true;
     while (TheNavAreaList.begin && TheNavAreaList.end - TheNavAreaList.begin) {
         /* (the original treats the areas like single objects of the PC version's list: it destroys the next one,
@@ -442,8 +473,82 @@ static inline CNavArea *AreaByID(unsigned id)
         if ((unsigned)area->m_id == id) return area;
     return NULL;
 }
+/* p3 (docs/bot_cost.md): during LoadNavigationMap's PostLoad pass the hiding spots are found through a hash table
+ * built from TheHidingSpotList in list order (the first spot of an id wins, as in the linear search), and the areas
+ * above / below an area come from the grid cells its extent covers, tested in list order.  The results are the
+ * original's (tests/test_nav_real_p3.py on de_aztec, test_nav_file_c24.py); 7.5 M spot comparisons and 1.2 M area
+ * pairs become about 40 000 lookups and 20 000 pairs.  Outside that pass (and for meshes the tables cannot take)
+ * the original loops run. */
+enum { NAV_FAST_SPOTS = 1 << 13, NAV_FAST_AREAS = 1 << 13 };
+static struct { unsigned id; HidingSpot *spot; } s_spotHash[2 * NAV_FAST_SPOTS];
+static unsigned s_spotMask;
+static int s_fastSpots, s_fastOverlaps;
+static unsigned short s_areaStamp[NAV_FAST_AREAS], s_stampNow;
+static int s_cand[NAV_FAST_AREAS];
+static inline unsigned SpotHash(unsigned id) { return (id * 2654435761u) & s_spotMask; }
+static void NavFastPostLoadBegin(void)
+{
+    unsigned spots = PtrVector_Size(&TheHidingSpotList), areas = TheNavAreaListEnd - TheNavAreaListBegin;
+    s_fastSpots = s_fastOverlaps = 0;
+    if (spots <= NAV_FAST_SPOTS) {
+        int ok = 1;
+        for (s_spotMask = 15; s_spotMask + 1 < 2 * spots; s_spotMask = s_spotMask * 2 + 1) ;
+        memset(s_spotHash, 0, (s_spotMask + 1) * sizeof s_spotHash[0]);
+        for (void **p = TheHidingSpotList.begin; p != TheHidingSpotList.end && ok; p++) {
+            HidingSpot *s = *p;
+            if (!s) { ok = 0; break; }
+            unsigned h = SpotHash((unsigned)s->m_id);
+            while (s_spotHash[h].spot && s_spotHash[h].id != (unsigned)s->m_id) h = (h + 1) & s_spotMask;
+            if (!s_spotHash[h].spot) { s_spotHash[h].id = (unsigned)s->m_id; s_spotHash[h].spot = s; }   /* the first one wins */
+        }
+        s_fastSpots = ok;
+    }
+    if (areas <= NAV_FAST_AREAS && TheNavAreaGrid.m_cellAreas) {
+        int ok = 1;
+        for (CNavArea *a = TheNavAreaListBegin; a != TheNavAreaListEnd; a++)
+            if (!(a->m_lo[0] <= a->m_hi[0]) || !(a->m_lo[1] <= a->m_hi[1])) { ok = 0; break; }   /* inverted / NaN: the grid misses it */
+        s_fastOverlaps = ok;
+        memset(s_areaStamp, 0, sizeof s_areaStamp); s_stampNow = 0;
+    }
+}
+static void NavFastPostLoadEnd(void) { s_fastSpots = s_fastOverlaps = 0; }
+/* the grid's cell of a coordinate: CNavAreaGrid's WorldToGridX / WorldToGridY (nav_area_c2.c), the same expression */
+static inline int NavClamp(int i, int count) { return i < 0 ? 0 : i >= count ? count - 1 : i; }
+static inline int NavGridX(float wx) { return NavClamp((int)(((xreal)wx - TheNavAreaGrid.m_minX) * (1.0f / (xreal)TheNavAreaGrid.m_cellSize)), TheNavAreaGrid.m_gridSizeX); }
+static inline int NavGridY(float wy) { return NavClamp((int)(((xreal)wy - TheNavAreaGrid.m_minY) * (1.0f / (xreal)TheNavAreaGrid.m_cellSize)), TheNavAreaGrid.m_gridSizeY); }
+/* the areas whose extent overlaps self's (strictly, in x and y), pushed in list order.  Two such areas share a point
+ * strictly inside both, and that point's cell is in both areas' cell ranges (the cell of a coordinate never decreases
+ * with it), so every one of them is in a cell of self's range. */
+static void NavOverlapsFast(CNavArea *self)
+{
+    int n = 0, loX = NavGridX(self->m_lo[0]), hiX = NavGridX(self->m_hi[0]), loY = NavGridY(self->m_lo[1]), hiY = NavGridY(self->m_hi[1]);
+    if (++s_stampNow == 0) { memset(s_areaStamp, 0, sizeof s_areaStamp); s_stampNow = 1; }
+    for (int y = loY; y <= hiY; y++)
+        for (int x = loX; x <= hiX; x++) {
+            int cell = x + y * TheNavAreaGrid.m_gridSizeX;
+            CNavArea **c = &TheNavAreaGrid.m_cellAreas[TheNavAreaGrid.m_cellFirst[cell]];
+            for (int i = 0, k = TheNavAreaGrid.m_cellCount[cell]; i < k; i++) {
+                int idx = c[i] - TheNavAreaListBegin;
+                if (s_areaStamp[idx] != s_stampNow) {
+                    s_areaStamp[idx] = s_stampNow;
+                    int j = n++;                                   /* insertion: s_cand stays in list order */
+                    while (j > 0 && s_cand[j - 1] > idx) { s_cand[j] = s_cand[j - 1]; j--; }
+                    s_cand[j] = idx;
+                }
+            }
+        }
+    for (int i = 0; i < n; i++) {
+        CNavArea *area = &TheNavAreaListBegin[s_cand[i]];
+        if (area != self && area->m_lo[0] < self->m_hi[0] && area->m_hi[0] > self->m_lo[0] && area->m_lo[1] < self->m_hi[1] && area->m_hi[1] > self->m_lo[1]) PtrVector_PushBack(Overlaps(self), area);
+    }
+}
 static inline HidingSpot *SpotByID(unsigned id)
 {
+    if (s_fastSpots) {
+        for (unsigned h = SpotHash(id); s_spotHash[h].spot; h = (h + 1) & s_spotMask)
+            if (s_spotHash[h].id == id) return s_spotHash[h].spot;
+        return NULL;
+    }
     for (void **p = TheHidingSpotList.begin; p != TheHidingSpotList.end; p++)
         if ((unsigned)((HidingSpot *)*p)->m_id == id) return *p;
     return NULL;
@@ -493,6 +598,7 @@ int CNavArea_PostLoad(CNavArea *self)
             }
     }
     /* areas above or below this one */
+    if (s_fastOverlaps && self->m_lo[0] <= self->m_hi[0] && self->m_lo[1] <= self->m_hi[1]) { NavOverlapsFast(self); return error; }
     for (CNavArea *area = TheNavAreaListBegin; area != TheNavAreaListEnd; area++)
         if (area != self && area->m_lo[0] < self->m_hi[0] && area->m_hi[0] > self->m_lo[0] && area->m_lo[1] < self->m_hi[1] && area->m_hi[1] > self->m_lo[1]) PtrVector_PushBack(Overlaps(self), area);
     return error;
@@ -508,22 +614,23 @@ int LoadNavigationMap(const char *filename)
     m_nextAreaID = 1;
     file.file = V_IFileSystem_Open(g_pFileSystem, filename, "rb", NULL);
     if (!file.file) return NAV_CANT_ACCESS_FILE;
+    s_navBuf.on = g_navBufferedRead; s_navBuf.file = file.file; s_navBuf.pos = s_navBuf.len = 0;
 
     if (Read(&magic, 4, &file) != 4 || magic != NAV_MAGIC_NUMBER) {
         CONSOLE_ECHO("ERROR: Invalid navigation file '%s'.\n", filename);
-        V_IFileSystem_Close(g_pFileSystem, file.file);
+        s_navBuf.on = 0; V_IFileSystem_Close(g_pFileSystem, file.file);
         return NAV_INVALID_FILE;
     }
     if (Read(&version, 4, &file) != 4 || version > NAV_VERSION) {
         CONSOLE_ECHO("ERROR: Unknown navigation file version.\n");
-        V_IFileSystem_Close(g_pFileSystem, file.file);
+        s_navBuf.on = 0; V_IFileSystem_Close(g_pFileSystem, file.file);
         return NAV_BAD_FILE_VERSION;
     }
     if (version >= 4) {
         unsigned bspSize;                                   /* the PC version compares it with the size of the map */
         Read(&bspSize, 4, &file);
         if (!GetBspFilename()) {
-            SteamFile_Close(&file);
+            s_navBuf.on = 0; SteamFile_Close(&file);
             return NAV_INVALID_FILE;
         }
     }
@@ -551,7 +658,7 @@ int LoadNavigationMap(const char *filename)
         if (area->m_hi[0] > hiX) hiX = area->m_hi[0];
         if (area->m_hi[1] > hiY) hiY = area->m_hi[1];
     }
-    V_IFileSystem_Close(g_pFileSystem, file.file);
+    s_navBuf.on = 0; V_IFileSystem_Close(g_pFileSystem, file.file);
 
     /* sort them into the grid */
     CNavAreaGrid_Initialize(&TheNavAreaGrid, loX, hiX, loY, hiY);
@@ -559,7 +666,9 @@ int LoadNavigationMap(const char *filename)
     for (CNavArea *area = TheNavAreaListBegin; area != TheNavAreaListEnd; area++) entryCount += CNavAreaGrid_CountNavArea(&TheNavAreaGrid, area);
     CNavAreaGrid_AllocateCells(&TheNavAreaGrid, entryCount);
     for (CNavArea *area = TheNavAreaListBegin; area != TheNavAreaListEnd; area++) CNavAreaGrid_AddNavArea(&TheNavAreaGrid, area);
+    NavFastPostLoadBegin();
     for (CNavArea *area = TheNavAreaListBegin; area != TheNavAreaListEnd; area++) CNavArea_PostLoad(area);
+    NavFastPostLoadEnd();
     return NAV_OK;
 }
 
@@ -704,4 +813,5 @@ void BuildLadders(void)
         }
         PtrVector_PushBack(&TheNavLadderList, ladder);
     }
+    NavConnCacheBuild();                               /* the mesh is final now (p3: docs/bot_cost.md) */
 }
