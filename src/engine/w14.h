@@ -62,7 +62,7 @@ void Cmd_TokenizeString(char *text);                       /* 03C620 (eax = text
 void Cmd_AddMallocCommand(const char *name, void (*fn)(void), int flags); /* 03C8C0 (edi = name) */
 void Cmd_AddGameCommand(const char *name, void (*fn)(void)); /* 03C970 */
 void Cmd_RemoveMallocedCommands(int flag);                 /* 03C990 (ebx = flag) */
-void Cmd_ExecuteString(int src, char *text);               /* 03CA10 (eax = src) */
+void Cmd_ExecuteString(char *text, int src);               /* 03CA10 (eax = src) */
 qboolean Cmd_ForwardToServerInternal(w8_sizebuf_t *pBuf);  /* 03CB30 (ebx = pBuf) */
 void Cmd_ForwardToServer(void);                            /* 03CCC0 */
 void Cmd_Echo_f(void);                                     /* 03C170 */
