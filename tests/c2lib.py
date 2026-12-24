@@ -257,7 +257,7 @@ class Env:
                 try: rec.append(e._rec(t, v))
                 except UcError: rec.append(('bad', '%s %08X' % (t, v)))
             e.log.append((name, rec))
-            if len(e.log) > 20000: e.mc.err = 'more than 20000 calls'; u.emu_stop(); return
+            if len(e.log) > getattr(e.mc, 'maxcalls', 20000): e.mc.err = 'more than %d calls' % getattr(e.mc, 'maxcalls', 20000); u.emu_stop(); return
             # variadic engine functions: log what the format string asks for
             if name in ('AlertMessage', 'ClientCommand', 'EngineFprintf', 'ServerCommand') and len(args) and args[-1][1] == 's' and raw[-1]:
                 j = 0
