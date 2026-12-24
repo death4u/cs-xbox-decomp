@@ -34,6 +34,10 @@ class Machine:
         self.snap = self.u.context_save()
         # only writable game data is restored between cases (.data .. .XTLID), plus the scratch area
         self.mem0 = bytes(self.u.mem_read(0x36C000, 0x808000 - 0x36C000))
+        # DIFFTEST_STRICT=1: a call that stops at the instruction or time limit (instead of returning) is an error, not
+        # a result to compare (two runs cut off at the same place would otherwise pass)
+        self.strict = os.environ.get('DIFFTEST_STRICT') == '1'
+        self.cur = None; self.calltime = {}          # (file, function) -> longest call in seconds
     def reset(self):
         self.u.mem_write(0x36C000, self.mem0)
         self.u.mem_write(SCRATCH, b'\0' * 0x10000)
@@ -47,7 +51,10 @@ class Machine:
         u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
         u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
         tmo, cnt = getattr(self, "limit", (5_000_000, 50_000_000))   # (a case may raise it: Machine.limit = (timeout us, instructions))
+        import time as _t; t0 = _t.time()
         u.emu_start(addr, RET, timeout=tmo, count=cnt)
+        dt = _t.time() - t0
+        if self.cur and dt > self.calltime.get(self.cur, 0): self.calltime[self.cur] = dt
         if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET:   # stopped by the limit, not by the return
             raise RuntimeError('call %08X stopped at %08X before returning (instruction or time limit)' % (addr, u.reg_read(UC_X86_REG_EIP)))
         return u.reg_read(UC_X86_REG_EAX)
@@ -99,7 +106,16 @@ def main():
     for t in tests:
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         for c in mod.CASES:
-            bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1)); total += bad
-            print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+            m.cur = (t, c['new'])
+            try:
+                bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1))
+                print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+            except Exception as x:
+                if not m.strict: raise
+                bad = 1; print('%-40s %06X -> %-28s ERROR %s' % (t, c['orig'], c['new'], str(x)[:200]))
+            total += bad
+    if os.environ.get('DIFFTEST_STATS'):         # the longest call of each function (seconds), for docs/strict_suite.md
+        with open(os.environ['DIFFTEST_STATS'], 'a') as f:
+            for (t, n), dt in sorted(m.calltime.items()): f.write('%s\t%s\t%.3f\n' % (t, n, dt))
     sys.exit(1 if total else 0)
 if __name__ == '__main__': main()

@@ -94,6 +94,9 @@ def call(u, addr, args, regs=None):
     for k, v in (regs or {}).items(): u.reg_write(R[k], v & 0xFFFFFFFF)
     u.reg_write(UC_X86_REG_ESP, sp)
     u.emu_start(addr, RET, timeout=20_000_000, count=200_000_000)
+    import os
+    if os.environ.get('DIFFTEST_STRICT') == '1' and u.reg_read(UC_X86_REG_EIP) != RET:
+        raise RuntimeError('setup call %06X stopped at %08X before returning' % (addr, u.reg_read(UC_X86_REG_EIP)))
     return u.reg_read(UC_X86_REG_EAX)
 def opened(r, u, **kw):
     """the original constructs and opens a random archive at OBJ; returns its entries"""

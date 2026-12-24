@@ -25,3 +25,26 @@ def _create(e):
     RC.quiet(e); xpr_real(e)
     return [e.alloc(0x1C), 0, e.cstr('d:\\media\\textures\\de_aztec.xpr'), 0, 0, 0]
 CASES = [case('CXBPackedResource_Create', _create, n=4)] if XPR else []
+
+# ExportPrecacheList_Load on the real bundle, with the registration: GL_AttachXboxTexture (072490, the original on both
+# sides) runs for every tag and registers each texture some gltextures[] entry names - the header's Data becomes the
+# texels' address in the bundle's video-memory part, Common counts the reference, xgl_textures[].d3dTexture points at it
+import struct as _s
+def _tagnames():
+    n = _s.unpack_from('<I', XPR, 12)[0]
+    return [XPR[12 + _s.unpack_from('<I', XPR, 16 + 8 * i)[0]:][:64].split(b'\0')[0] for i in range(n)]
+def _load_real(e):
+    libc(e); syserr(e); e.stub('X_GpuMemAlloc'); e.stub('X_GpuMemFree'); e.stub('XMemFree'); e.stub('LogCacheTree'); e.stub('CloseHandle_xb')
+    xpr_real(e)
+    names = _tagnames(); k = e.r.choice([5, 20, 60])
+    e.wi(0x723268, k)
+    for i in range(k):
+        nm = e.r.choice(names) if e.r.random() < 0.8 else b'not_there'
+        e.w(0x723280 + 0x54 * i, _s.pack('<ihhiii', i + 3, 0, 0, 0, 0, 0) + nm.ljust(64, b'\0'))
+    return [RC.plist(e) if e.r.random() < 0.0 else _empty_list(e), e.cstr('d:\\media\\textures\\de_aztec.xpr'), 0, 0]
+def _empty_list(e):
+    a = e.alloc(0x58)
+    for o in (8, 0x14, 0x20, 0x2C): RC.tree(e, [], a + o)
+    for o in (0x38, 0x48): vector(e, a + o, 4, 0, lambda e, p, k: None)
+    return a
+if XPR: CASES.append(case('ExportPrecacheList_Load', _load_real, n=6, mincov=50, note='an empty list: the already-loaded return is test_resource_c24.py.s'))

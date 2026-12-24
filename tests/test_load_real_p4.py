@@ -14,9 +14,9 @@ import w10env as _w10
 def run(m, c, rng):
     """w10env.run with no silent truncation: whole-map loads need more than difftest's default 50M instructions, and
     a call that stops at the limit is an error here, not a result"""
-    m.limit = (600_000_000, 4_000_000_000); m.strict = True
+    old = m.strict; m.limit = (600_000_000, 4_000_000_000); m.strict = True
     try: return _w10.run(m, c, rng)
-    finally: m.limit = (5_000_000, 50_000_000); m.strict = False
+    finally: m.limit = (5_000_000, 50_000_000); m.strict = old
 from w3lib import cstr
 import test_model_w10 as T
 import test_model_real_p4 as R
@@ -162,3 +162,36 @@ LM_OUT = [(XHEAP, 0x900000, 'bytes'), (HEAP, 0x600000, 'bytes'), (0x6E7A04, 12, 
           (0x55199C, 4, 'bytes'), (0x723268, 4, 'bytes'), (0x6D5B80, 512 * 128, 'bytes'), (0x6E7800, 512, 'bytes'), logout(0x60)]
 if BSP:
     CASES.append(dict(orig=0x0529C0, new='GL_BuildLightmaps', args=_lightmaps, out=LM_OUT, n=1, run=run))
+
+# ---- GL_LoadXboxTexture on de_aztec.xpr's real texture headers: ExportPrecacheList_Find answers from the bundle's real
+# tag table (the header of each texture in the bundle's system-memory part, as CXBPackedResource_Create leaves it),
+# D3DTexture_GetLevelDesc is the original D3D code decoding the real Format / Size words (not a stub)
+import test_xgl_w46 as XG
+from w3lib import Stubs
+XPRDATA = R.real('de_aztec.SXWad', 'd:\\media\\textures\\de_aztec.xpr') if BSP else None
+SYSMEM = 0x0CB00000                                  # the bundle's system-memory part (headers + tag table)
+def _xpr_tags():
+    n = struct.unpack_from('<I', XPRDATA, 12)[0]; out = []
+    for i in range(n):
+        no, ro = struct.unpack_from('<II', XPRDATA, 16 + 8 * i)
+        out.append((XPRDATA[12 + no:12 + no + 64].split(b'\0')[0], ro))
+    return out
+TAGS = _xpr_tags() if XPRDATA else []
+TAGOF = {n.lower(): o for n, o in TAGS}
+def _lxt_real(r, u):
+    s = Stubs(u); XG.rnd_tex(r, u); XG.rnd_glt(r, u)
+    hdr = struct.unpack_from('<I', XPRDATA, 8)[0]
+    u.mem_write(SYSMEM, XPRDATA[12:hdr])            # sysmem = the file after the 12-byte XPR header (as Create reads it)
+    def find(uc, regs, esp):
+        nm = cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]).lower()
+        return SYSMEM + TAGOF[nm] if nm in TAGOF else 0
+    s.add(0x0C4C20, ['edi', 's0$'], retn=4, fn=find)
+    s.add(0x0C2FE0, ['s0$', 's1', 's2'])
+    wr(u, 0x5520B4, 'i', 1); wr(u, 0x37A5B8, 'i', 0); wr(u, 0x5520A8, 'i', 10)
+    wr(u, 0x551E74, 'B', 0); wr(u, 0x3A3FE0, 'i', -1); wr(u, 0x45281C, 'i', 0)
+    wr(u, 0x551D98, 'i', 100); wr(u, 0x3729B0, 'ii', r.choice([0x2600, 0x2703]), r.choice([0x2600, 0x2601]))
+    name = r.choice(TAGS)[0] if r.random() < 0.95 else b'not_in_the_bundle'
+    u.mem_write(SCRATCH + 0x200, name + b'\0')
+    return [SCRATCH + 0x200, r.choice([0, 1]), r.choice([0, 1, 4, 5]), r.randrange(8), r.randrange(8)]
+if TAGS:
+    CASES.append(dict(orig=0x0725E0, new='GL_LoadXboxTexture', args=_lxt_real, out=XG.LOUT + [(SYSMEM, 0x2000, 'bytes')], ret='eax', n=400))
