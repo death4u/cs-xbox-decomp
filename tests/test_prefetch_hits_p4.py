@@ -9,6 +9,7 @@ entity origins runs one particle frame twice from the same state:
   - new: g_evPrefetch 1, RainDropPrefetch (the prefetch of CMiniMem_ProcessAll), then the same thinks.
 Compared: every flake's bytes, the random generator, pmove's usehull. Reported: the table's hits per flake trace."""
 import struct, random, os
+from unicorn.x86_const import UC_X86_REG_ECX
 from w10env import *
 import test_lightcache_real_p4 as LC
 import test_geom_real_p4 as G
@@ -32,7 +33,8 @@ def _run(m, c, rng):
     u.mem_write(PMAN, struct.pack('<Iff', PMAN_VT, 800.0, 0.0)); wr(u, G_PMAN, 'I', PMAN)
     flag = m.sym['g_evPrefetch']; hits = m.sym['g_evpfHits']; misses = m.sym['g_evpfMisses']
     N = int(os.environ.get('REALSWEEP_N', c.get('ncase', 6)))
-    bad = 0; tot_tr = 0; tot_hit = 0
+    bad = 0; tot_tr = 0; tot_hit = 0; nfr = 0; nfl = 0
+    COST = 'snowcost' in PART; PROF = Prof(m) if COST else None
     for frame in range(N):
         t = 100.0 + frame; dt = r.choice([0.016, 0.033, 0.2]); nf = r.choice([60, 200, 600])
         wr(u, TIME, 'f', t); wr(u, G_OLDPT, 'f', G.f32(t - dt)); wr(u, G_ENV + 112, 'f', G.f32(t - dt))
@@ -51,6 +53,20 @@ def _run(m, c, rng):
         u.mem_write(BLK, blocks); wr(u, G_USED, 'I', BLK)
         snap = bytes(u.mem_read(FL, 0x120 * nf)); rngs = [bytes(u.mem_read(a, n)) for a, n in RNG]
         res = {}
+        if COST:                             # original vs C think (no prefetch), profiled per function
+            for which in (0, 1):
+                u.mem_write(FL, snap)
+                for (a, n), d in zip(RNG, rngs): u.mem_write(a, d)
+                wr(u, P.PM + 0xBC, 'i', 0); wr(u, flag, 'i', 0); PROF.on = which
+                tw = struct.unpack('<I', struct.pack('<f', t))[0]
+                for i in range(nf):          # the original is a method (thiscall: this in ecx)
+                    if which == 0: m.call(0x1CE450, [tw], {UC_X86_REG_ECX: FL + 0x120 * i})
+                    else: m.call(m.sym['CPartSnowFlake_Think'], [FL + 0x120 * i, tw])
+                PROF.on = None
+                res[which] = (bytes(u.mem_read(FL, 0x120 * nf)), b''.join(bytes(u.mem_read(a, n)) for a, n in RNG), bytes(u.mem_read(P.PM + 0xBC, 4)))
+            same = res[0] == res[1]; bad += not same; nfr += 1; nfl += nf
+            if not same: print('  frame %d: original and C DIFFER' % frame)
+            continue
         for which in (0, 1):
             u.mem_write(FL, snap)
             for (a, n), d in zip(RNG, rngs): u.mem_write(a, d)
@@ -64,11 +80,14 @@ def _run(m, c, rng):
         same = res[0] == res[1]; bad += not same
         tot_tr += h + mi; tot_hit += h
         print('  frame %d: %d flakes, dt %.3f: %d traces, %d prefetch hits (%.1f %%), state %s' % (frame, nf, dt, h + mi, h, 100.0 * h / max(h + mi, 1), 'identical' if same else 'DIFFERS'))
+    if COST:
+        PROF.close(); print('  snow flakes, original vs C think (no prefetch): %d frames, %d flakes, %d frames differ' % (nfr, nfl, bad))
+        PROF.report(nfr); return bad
     print('  snow flakes: %d traces, %d hits (%.1f %%), %d frames differ' % (tot_tr, tot_hit, 100.0 * tot_hit / max(tot_tr, 1), bad))
     return bad
 CASES = []
 PART = os.environ.get('PFHITS', 'snow,te').split(',')   # which part(s): snow, te
-if M.BSP and 'snow' in PART:
+if M.BSP and ('snow' in PART or 'snowcost' in PART):
     CASES.append(dict(orig=0x0464F0, new='EV_PlayerTrace', args=None, n=1, run=run, label=M.MAP + ' snow prefetch hits'))
 
 # ---- round 8: temp entities (HUD_TempEntUpdate's prefetch, TempEntPrefetch) -------------------------------------------
@@ -100,6 +119,36 @@ def te_kind(r, kind, t, org):
         o = (org[0] + r.uniform(-20, 20), org[1] + r.uniform(-20, 20), org[2] + r.uniform(0, 40))
     struct.pack_into('<i', b, 0, fl); f(0x704, *o); struct.pack_into('<I', b, 0x750, 0x1000)
     return b
+G_TEFRAME = 0x5BDA5C
+class Prof:
+    """instructions per function (C symbols and the original's functions.tsv), split by side (0 original, 1 C)"""
+    def __init__(self, m):
+        import bisect, csv, collections, capstone
+        from unicorn import UC_HOOK_BLOCK
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        syms = [(a, n) for n, a in m.sym.items() if 0x10000000 <= a < 0x11000000]
+        orig = [(int(r['addr'], 16), r.get('name') or r['addr']) for r in csv.DictReader(open(root + '/ghidra/export/functions.tsv'), delimiter='\t')]
+        self.all = sorted(syms + orig); self.addrs = [a for a, _ in self.all]; self.bis = bisect.bisect_right
+        self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); self.cache = {}
+        self.per = [collections.Counter(), collections.Counter()]; self.on = None; self.u = m.u
+        self.blocks = (collections.Counter(), collections.Counter()) if os.environ.get('PFBLK') else None
+        self.h = m.u.hook_add(UC_HOOK_BLOCK, self.blk); m.u.ctl_flush_tb()
+    def blk(self, uc, a, sz, ud):
+        if self.on is None: return
+        k = (a, sz); n = self.cache.get(k)
+        if n is None: n = self.cache[k] = sum(1 for _ in self.md.disasm_lite(bytes(uc.mem_read(a, sz)), a))
+        i = self.bis(self.addrs, a) - 1; self.per[self.on][self.all[i][1] if i >= 0 else '?'] += n
+        if self.blocks is not None: self.blocks[self.on][(a, sz)] += 1
+    def close(self): self.u.hook_del(self.h)
+    def report(self, frames):
+        for side in (0, 1):
+            per = self.per[side]; tot = sum(per.values())
+            print('  %s: %.0f instructions per frame' % (('original', 'C')[side], tot / max(frames, 1)))
+            for f, n in per.most_common(12): print('     %9.0f  %s' % (n / max(frames, 1), f))
+            if self.blocks is not None:      # PFBLK=lo-hi,lo-hi: the hottest blocks of the function in that range, per side
+                lo, hi = (int(x, 16) for x in os.environ['PFBLK'].split(',')[side].split('-'))
+                bl = sorted(((self.cache[k] * c, k, c) for k, c in self.blocks[side].items() if lo <= k[0] < hi), reverse=True)
+                for ins, (a, sz), c in bl[:30]: print('        %08x +%3d  x%7.1f  %7.0f ins/frame' % (a, sz, c / frames, ins / frames))
 def run_te(m, c, rng):
     old = m.strict; m.limit = (600_000_000, 8_000_000_000); m.strict = True
     try: return _run_te(m, c, rng)
@@ -114,6 +163,7 @@ def _run_te(m, c, rng):
     wr(u, EVAPI + 0x38, 'I', m.sym['EV_SetTraceHull']); wr(u, EVAPI + 0x3C, 'I', m.sym['EV_PlayerTrace'])
     wr(u, GENG + 336, 'I', EVAPI); wr(u, GENG + 0x14C, 'I', EFX); wr(u, G_PMAN, 'I', 0)
     flag = m.sym['g_evPrefetch']; hits = m.sym['g_evpfHits']; misses = m.sym['g_evpfMisses']
+    COST = 'tecost' in PART; PROF = Prof(m) if COST else None
     MIX = [(60, 0, 0), (0, 60, 0), (0, 0, 40), (60, 40, 20), (120, 80, 40), (3, 0, 2)]   # shells only, debris only, sparks only, mixed, big, small (< 8)
     B = int(os.environ.get('REALSWEEP_N', len(MIX))); FR = 40
     tot = dict(tr=0, hit=0, pf=0, bad=0, frames=0, small=0); kinds = {}
@@ -128,7 +178,7 @@ def _run_te(m, c, rng):
         wr(u, HEADS, 'I', 0); wr(u, HEADS + 4, 'I', TE)
         for fr in range(FR):
             dt = r.choice([0.016, 0.033, 0.05]); t += dt
-            snap = bytes(u.mem_read(TE, TE_SIZE * n)); heads = bytes(u.mem_read(HEADS, 8)); rngs = [bytes(u.mem_read(a, nn)) for a, nn in RNG]
+            snap = bytes(u.mem_read(TE, TE_SIZE * n)); heads = bytes(u.mem_read(HEADS, 8)); tef = struct.unpack('<i', u.mem_read(G_TEFRAME, 4))[0]; rngs = [bytes(u.mem_read(a, nn)) for a, nn in RNG]
             # what TempEntPrefetch queues (its own filter, on the active list)
             npf = 0; p = struct.unpack('<I', heads[4:])[0]
             while p:
@@ -137,6 +187,18 @@ def _run_te(m, c, rng):
                 p = struct.unpack_from('<I', snap, p - TE + 0x2C)[0]
             if not struct.unpack('<I', heads[4:])[0]: break
             res = {}
+            if COST:                         # original vs C, both without the prefetch, profiled per function
+                for which in (0, 1):
+                    u.mem_write(TE, snap); u.mem_write(HEADS, heads); wr(u, G_TEFRAME, 'i', tef)
+                    for (a, nn), d in zip(RNG, rngs): u.mem_write(a, d)
+                    wr(u, P.PM + 0xBC, 'i', 0); wr(u, flag, 'i', 0)
+                    PROF.on = which
+                    m.call(0x18CA50 if which == 0 else m.sym['HUD_TempEntUpdate'], list(struct.unpack('<6I', struct.pack('<ddd', dt, t, 800.0))) + [HEADS, HEADS + 4, ONE, RET])
+                    PROF.on = None
+                    res[which] = (bytes(u.mem_read(TE, TE_SIZE * n)), bytes(u.mem_read(HEADS, 8)), b''.join(bytes(u.mem_read(a, nn)) for a, nn in RNG), bytes(u.mem_read(P.PM + 0xBC, 4)), bytes(u.mem_read(G_TEFRAME, 4)))
+                same = res[0] == res[1]; tot['bad'] += not same; tot['frames'] += 1
+                if not same: print('  burst %d frame %d: original and C DIFFER' % (burst, fr))
+                continue
             for which in (0, 1):
                 u.mem_write(TE, snap); u.mem_write(HEADS, heads)
                 for (a, nn), d in zip(RNG, rngs): u.mem_write(a, d)
@@ -150,7 +212,7 @@ def _run_te(m, c, rng):
             wr(u, flag, 'i', 0)
             same = res[0] == res[1]; tot['bad'] += not same; tot['frames'] += 1
             tot['tr'] += h + mi; tot['hit'] += h; tot['pf'] += npf if npf >= 8 else 0; tot['small'] += npf if npf < 8 else 0
-            if os.environ.get('PFDEBUG') and fr % 8 == 0:
+            if os.environ.get("PFDEBUG") and fr % 8 == 0:   # one entity's flags, die, scale, framerate, origin, velocity
                 print('    dbg', fr, struct.unpack_from('<if', res[1][0], 0), struct.unpack_from('<f', res[1][0], 0x70), struct.unpack_from('<f', res[1][0], 0x80), struct.unpack_from('<3f', res[1][0], 0x704), struct.unpack_from('<3f', res[1][0], 0x90))
             if not same or mi:
                 print('  burst %d frame %d: dt %.3f, %d queued, %d traces, %d hits, state %s' % (burst, fr, dt, npf, h + mi, h, 'identical' if same else 'DIFFERS'))
@@ -158,9 +220,14 @@ def _run_te(m, c, rng):
         while p: live.append(struct.unpack('<i', u.mem_read(p, 4))[0]); p = struct.unpack('<I', u.mem_read(p + 0x2C, 4))[0]
         print('  burst %d (%d shells, %d debris, %d sparks), %d frames: %d still active, %d of them at rest (COLLIDEWORLD off); %d traces, %d hits'
               % (burst, n_shell, n_deb, n_spark, fr + 1, len(live), sum(1 for x in live if not x & F_CW), tot['tr'] - tr0, tot['hit'] - hit0))
+    if COST:
+        PROF.close()
+        print('  temp entities, original vs C (no prefetch), %d frames: %d differ' % (tot['frames'], tot['bad']))
+        PROF.report(tot['frames'])
+        return tot['bad']
     print('  temp entities: %d frames, %d traces, %d prefetch hits (%.1f %%), %d segments in frames with < 8 queued (no prefetch: traced directly, not counted by the table), '
           '%d segments prefetched (%d unused), %d frames differ' % (tot['frames'], tot['tr'], tot['hit'], 100.0 * tot['hit'] / max(tot['tr'], 1),
           tot['small'], tot['pf'], tot['pf'] - tot['hit'], tot['bad']))
     return tot['bad']
-if M.BSP and 'te' in PART:
+if M.BSP and ('te' in PART or 'tecost' in PART):
     CASES.append(dict(orig=0x0464F0, new='EV_PlayerTrace', args=None, n=1, run=run_te, label=M.MAP + ' temp entity prefetch hits'))
