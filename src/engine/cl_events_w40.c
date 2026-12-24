@@ -1,5 +1,6 @@
 /* cl_events_w40.c - the rest of the event API the client DLL calls (event_api_t, agent w40) */
 #include "ev_w40.h"
+#include "plat_svt.h"
 
 /* 046290: EV_PlaySound - "!<n>" sentences become "!<name>"; CHAN_STATIC goes to S_StartStaticSound */
 void EV_PlaySound(int ent, float *origin, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch)
@@ -66,6 +67,7 @@ void EV_KillEvents(int entnum, const char *eventname)
 /* 0464F0: EV_PlayerTrace - a player hull trace through pmove's physents */
 void EV_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe, w33_pmtrace_t *tr)
 {
+    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     *tr = PM_PlayerTraceExt(start, end, traceFlags, *(int *)((byte *)pmove + 0x240), (byte *)pmove + 0x244, ignore_pe, 0);
 }
 

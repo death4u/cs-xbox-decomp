@@ -2,6 +2,7 @@
  * for traces, the cache of recent hulls, the default bone set-up, bone positions and attachments.
  * 0x08A210-0x08C400, agent w16. */
 #include "r_studio_w16.h"
+#include "plat_svt.h"
 #ifdef XREAL_X87
 #define XFABS(x) __builtin_fabsl(x)
 #else
@@ -119,6 +120,7 @@ hull_t *Mod_HullForStudio(model_t *pModel, float frame, int sequence, const floa
         }
     }
 
+    PLAT_SVT_SERVER_GATE();          /* server thread, cache miss: the bone state is the screen's while it draws (B3) */
     pstudiohdr = Mod_Extradata(pModel);
     angles2[0] = -angles[0];
     ((int *)angles2)[1] = ((const int *)angles)[1];
