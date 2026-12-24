@@ -221,7 +221,11 @@ typedef struct cl_enginefuncs_s {
     cl_entity_t *(*GetLocalPlayer)(void);
     cl_entity_t *(*GetViewModel)(void);
     cl_entity_t *(*GetEntityByIndex)(int idx);
+#ifdef DECOMP_TEST
     float (*GetClientTime)(void);
+#else
+    double (*GetClientTime)(void);                /* the engine's C returns double (x87 st0 on the Xbox): d0 on the Vita, not s0 */
+#endif
     void (*V_CalcShake)(void);
     void (*V_ApplyShake)(float *origin, float *angles, float factor);
     int (*PM_PointContents)(float *point, int *truecontents);

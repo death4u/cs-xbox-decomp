@@ -95,7 +95,11 @@ typedef struct enginefuncs_s {
     int (*pfnRandomLong)(int, int);
     float (*pfnRandomFloat)(float, float);
     void (*pfnSetView)(void *, void *);
+#ifdef DECOMP_TEST
     float (*pfnTime)(void);
+#else
+    double (*pfnTime)(void);                /* the engine's C returns double (x87 st0 on the Xbox): d0 on the Vita, not s0 */
+#endif
     void (*pfnCrosshairAngle)(void *, float, float);
     void * (*pfnLoadFileForMe)(const char *, void *);
     void (*pfnFreeFile)(void *);
