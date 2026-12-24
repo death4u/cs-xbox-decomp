@@ -2,9 +2,13 @@
 
 `DIFFTEST_STRICT=1` (tools/difftest.py) makes it an error when a call stops at the instruction or time limit (50M
 instructions / 5 s by default; `Machine.limit` raises it for one case) instead of returning. Without it, unicorn stops
-silently, and two runs cut off at the same place compare as equal. The c2lib harness treats a run that does not return
-as a fault. Without strict, up to a quarter of a function's cases may fault in the original and get skipped as
-"bad setup"; in strict mode an original that hits the limit counts as a failure. w9util's setup calls are checked too.
+silently, and two runs cut off at the same place compare as equal. The c2lib harness was already strict: a run that does not
+return is a fault. If it is the original's, the case counts as a bad setup and is skipped, never compared; more than a
+quarter of such cases fail the test. If it is the C's, the case is a mismatch. So c2lib cases cannot pass falsely, and
+strict mode leaves them as they are. (The first strict run briefly counted the original's runs that did not return as
+failures. That made test_filecache_containers_c21's CacheTree_InsertAt and CacheTree_InsertNode fail: their random
+trees sometimes send the original's rebalancing into a loop, and those cases were skipped as bad setup, correctly.)
+w9util's setup calls are checked too.
 `DIFFTEST_STATS=file` appends the longest call of each function, in seconds of emulation, for each file.
 
 Run: `cd tools && DIFFTEST_STRICT=1 DIFFTEST_JOBS=1 DIFFTEST_STATS=/home/claude/strict_stats.tsv PYTHONPATH=../tests python3 difftest.py`

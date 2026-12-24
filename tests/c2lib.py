@@ -381,7 +381,6 @@ def field_at(e, a):
             return 'ent%d pev+%03X (%s)' % (i, a - v, max(n, key=lambda k: CLASSES['entvars_t'][1][k][0]) if n else '?')
         if o <= a < o + 0x3000 and not any(o < p <= a for p in e.ents): return 'ent%d+%03X' % (i, a - o)
     return '%08X' % a
-STRICT = os.environ.get('DIFFTEST_STRICT') == '1'
 def run(c, n=None, verbose=0, maxshow=3):
     mc = machine(); u = mc.u; a = c['orig']; size = fsize(a) or 16; bad = inval = 0
     s = mc.sym.get(c['new'])
@@ -393,10 +392,8 @@ def run(c, n=None, verbose=0, maxshow=3):
         for i in range(n):
             seed = rng.getrandbits(32)
             e1, r1, f1, p1 = side(mc, c, 'orig', seed)
-            if f1 and STRICT and 'did not return' in f1:       # DIFFTEST_STRICT: the instruction limit is not a bad setup
-                bad += 1
-                if bad <= maxshow: print('  case %d: the original hits the instruction limit (%d): %s' % (i, c.get('count', 3_000_000), f1))
-                continue
+            # (an original that does not return is a bad setup here, as any other fault of the original: the case is
+            # skipped, never compared, so the limit cannot make two cut-off runs pass; more than n/4 fails the test)
             if f1:
                 inval += 1
                 if verbose and inval <= maxshow: print('  case %d: the original faults (bad setup): %s; last calls %s' % (i, f1, e1.log[-3:]))
