@@ -1323,8 +1323,16 @@ int RandomLong(int lLow, int lHigh)
     g_pfnRandomLongHook(&lLow, &lHigh);
     unsigned long x = lHigh - lLow + 1;
     if (x == 0 || x - 1 > MAX_RANDOM_RANGE) return lLow;
-    unsigned long maxAcceptable = MAX_RANDOM_RANGE - ((MAX_RANDOM_RANGE + 1) % x);
     unsigned long n;
+    if (!(x & (x - 1))) {
+        /* p4: a power of two (2^31 is a multiple of it): the same numbers without the two divisions, which the Vita's
+         * CPU does in software (__aeabi_uidivmod) */
+        do {
+            n = ran1();
+        } while (n > MAX_RANDOM_RANGE);
+        return lLow + (n & (x - 1));
+    }
+    unsigned long maxAcceptable = MAX_RANDOM_RANGE - ((MAX_RANDOM_RANGE + 1) % x);
     do {
         n = ran1();
     } while (n > maxAcceptable);
