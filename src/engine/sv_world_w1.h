@@ -155,6 +155,16 @@ typedef struct moveclip_s {
     qboolean monsterClipBrush;      /* +80 */
 } moveclip_t;
 _Static_assert(sizeof(moveclip_t) == 0x84, "moveclip");
+/* SV_Move_r (world_w1.c): a reentrant SV_Move with the caller's scratch (docs/jobs.md "Bot vision") */
+typedef struct {
+    hull_t box;                     /* the box hull of a non-BSP solid (SV_HullForEntity's box_hull) */
+    mplane_t planes[6];             /* its planes (box_planes) */
+    int on_worker;                  /* 1: give up (bail) on what needs shared state: studio hulls, ShouldCollide */
+    int bail;                       /* out: gave up, run the real SV_Move */
+    int wrote_trace_ent;            /* out: SV_Move would have stored gGlobalVariables.trace_ent = trace_ent */
+    edict_t *trace_ent;
+} sv_trace_scratch_t;
+trace_t SV_Move_r(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush, sv_trace_scratch_t *s);
 
 #define MOVE_NORMAL 0
 #define MOVE_NOMONSTERS 1

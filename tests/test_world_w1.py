@@ -189,4 +189,10 @@ CASES += [
          out=TRACE_OUT(ARG + 0x40) + [(0x63B074, 4, 'bytes')], n=600),
     dict(orig=0x0B7E10, new='SV_TestEntityPosition', args=_testpos, orig_regs={'eax': 0}, ret='eax',
          out=[(0x63B04C, 0x38, 'f32')], n=400),
+    # p4: the reentrant SV_Move_r (bot vision traces on the job workers) against the original SV_Move: as the serial
+    # path runs it, and as a worker runs it (giving up on studio hulls / ShouldCollide, then the real SV_Move)
+    dict(orig=0x0B8EF0, new='SV_Move_r_test', args=lambda r, u: _move(r, u, 'move'), orig_regs={'edx': 4},
+         out=TRACE_OUT(ARG + 0x40) + [(0x63B074, 4, 'bytes')], n=600),
+    dict(orig=0x0B8EF0, new='SV_Move_r_worker_test', args=lambda r, u: _move(r, u, 'move'), orig_regs={'edx': 4},
+         out=TRACE_OUT(ARG + 0x40) + [(0x63B074, 4, 'bytes')], n=600),
 ]
