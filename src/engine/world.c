@@ -12,8 +12,12 @@ int SV_HullPointContents(hull_t *hull, int num, const float *p)
         if (num < hull->firstclipnode || num > hull->lastclipnode) Sys_Error("SV_HullPointContents: bad node number");
         dclipnode_t *node = hull->clipnodes + num;
         mplane_t *plane = hull->planes + node->planenum;
-        float d = plane->type < 3 ? p[plane->type] : plane->normal[0] * p[0] + plane->normal[1] * p[1] + plane->normal[2] * p[2];
-        num = d - plane->dist >= 0.0f ? node->children[0] : node->children[1];
+        /* the original keeps d on the x87 stack ((n2 p2 + n1 p1) + n0 p0, minus dist) and takes children[0] unless the
+         * result is below 0 (NaN too). This was a float sum in that order n0 p0 + n1 p1 + n2 p2: a point within
+         * rounding of a slanted plane went to the other side (p4, cs_havana's real hull 0: a trace up to a ceiling
+         * passed through it) */
+        xreal d = plane->type < 3 ? (xreal)p[plane->type] : ((xreal)plane->normal[2] * p[2] + (xreal)plane->normal[1] * p[1]) + (xreal)plane->normal[0] * p[0];
+        num = d - plane->dist < 0.0f ? node->children[1] : node->children[0];
     }
     return num;
 }
