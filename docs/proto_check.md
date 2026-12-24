@@ -13,7 +13,15 @@
   - for gEngfuncs / g_engfuncs, which are copies, it comes from cl_enginefuncs / g_engfuncsExportedToDlls.
   Pointers to further tables (pEventAPI, pEfxAPI, ...) are followed through the image. The slot-number wrappers (V_Class_Method in classes_c2.h, VFN macros) are compared with each vtable of a class derived from the wrapper's class (fields_c2*.txt) that holds a function of that method's name in that slot. A cold run takes about 5 minutes.
 
-Usage: `python3 tools/proto_check.py [-j N] [--lto] [--tables] [--all]` (`--all` also prints the whitelisted findings with their reason). Run it after changing a prototype; aux-info output is cached in build/proto and redone when a source or any header is newer.
+Usage: `python3 tools/proto_check.py [-j N] [--lto] [--tables] [--all]`
+
+## tools/call_args.py: argument order against the original's code (review aid)
+Types cannot show two swapped arguments of the same kind. `python3 tools/call_args.py [--all] [NAME ...]` handles that case: for every decompiled function it disassembles the original and lists each call to a function with a C name, with the words the original passes. The registers come from the callee's thunk or sig list. Next to them it shows the C calls of the same callee in the C body. Constants are then compared mechanically:
+- immediates, `#define` / enum values, strings (the pushed address of a string in the image) and floats (their bits);
+- a constant the original passes at argument i, but the C passes only at j != i, is flagged;
+- calls whose stack words are not all pushes (floats stored with fstp / mov [esp+n]), or which have a struct or 64-bit argument, are listed with `--all` but not compared.
+
+Current run: 14473 original calls have a C counterpart, 7250 are compared word by word, and 1 is flagged. That one is a false positive: SXWad_Warning takes `w` in esi, and a variadic callee has no register list. The round 2 and 3 order fixes (EMIT_SOUND_DYN, Netchan_Setup, Draw_CacheReload, S_Start*Sound) were made before this tool existed. Checked: run on wpn_knife.c as it was before the EMIT_SOUND_DYN fix, it flags each of the knife calls. (`--all` also prints the whitelisted findings with their reason). Run it after changing a prototype; aux-info output is cached in build/proto and redone when a source or any header is newer.
 
 It compares the number of arguments, their order and their kinds: pointer, int, 64-bit, float, double, struct by value. It also compares the result. A difftest cannot see these mismatches: it stubs the callee, and in the test image the call goes to the original. It prints the findings that are not listed below and exits 1 when any remain.
 
