@@ -296,24 +296,42 @@ void CStudioModelRenderer_StudioCalcBonePosition(CGameStudioModelRenderer *self,
     }
 }
 
+/* the bones [begin, end) of StudioSlerpBones: each writes only its own quat1[i] and position1[i] */
+typedef struct { vec4_t *quat1; vec3_t *position1; vec4_t *quat2; vec3_t *position2; float s, s1; } slerpbones_t;
+static inline void SlerpBones_Range(const slerpbones_t *c, int begin, int end)
+{
+    int i, j;
+    for (i = begin; i < end; i++) {
+        vec4_t blended;
+
+        QuaternionSlerp_xb(blended, c->quat1[i], c->quat2[i], c->s);
+        memcpy(c->quat1[i], blended, sizeof(vec4_t));
+        for (j = 0; j < 3; j++)
+            c->position1[i][j] = (xreal)c->position1[i][j] * c->s1 + (xreal)c->position2[i][j] * c->s;
+    }
+}
+#ifdef PLATFORM_VITA
+#include "plat_jobs.h"
+static void SlerpBones_Job(void *ctx, int begin, int end) { SlerpBones_Range(ctx, begin, end); }
+#endif
+
 /* 1CFD80: CStudioModelRenderer_StudioSlerpBones */
 void CStudioModelRenderer_StudioSlerpBones(CGameStudioModelRenderer *self, vec4_t *quat1, vec3_t *position1, vec4_t *quat2, vec3_t *position2, float s)
 {
     float s1;
-    int i, j;
 
     if (s < 0)
         s = 0;
     else if (s > 1)
         s = 1;
     s1 = 1 - (xreal)s;
-    for (i = 0; i < self->m_pStudioHeader->numbones; i++) {
-        vec4_t blended;
-
-        QuaternionSlerp_xb(blended, quat1[i], quat2[i], s);
-        memcpy(quat1[i], blended, sizeof(vec4_t));
-        for (j = 0; j < 3; j++)
-            position1[i][j] = (xreal)position1[i][j] * s1 + (xreal)position2[i][j] * s;
+    {
+        slerpbones_t c = { quat1, position1, quat2, position2, s, s1 };
+#ifdef PLATFORM_VITA
+        plat_jobs_for(self->m_pStudioHeader->numbones, SlerpBones_Job, &c);   /* the bones in parallel (docs/jobs.md) */
+#else
+        SlerpBones_Range(&c, 0, self->m_pStudioHeader->numbones);
+#endif
     }
 }
 
