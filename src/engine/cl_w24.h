@@ -56,7 +56,7 @@ GLOBAL(int, cl_need_force_consistency_response); /* 749E54 */
 GLOBAL(int, cl_num_consistency);          /* 778A2C */
 GLOBAL(consistency_t, cl_consistency_list[512]); /* 77322C */
 #define clc_fileconsistency 7
-int MD5_Hash_File(byte digest[16], const char *filename, int usefopen, int seed); /* 041C70 (edx = filename) */
+int MD5_Hash_File(byte digest[16], const char *filename, int bSeed, unsigned int seed[4]); /* 041C70 (edx = filename) */
 int R_GetStudioBounds(const char *filename, float *mins, float *maxs); /* 092880 (ecx = filename) */
 void COM_Munge(byte *data, int len, int seq); /* 040050 (eax = len) */
 void CL_SendConsistencyInfo(sizebuf_t *msg);

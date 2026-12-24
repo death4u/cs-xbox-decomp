@@ -59,7 +59,7 @@ int SV_TransferConsistencyInfo(void)
         r->ucFlags |= RES_CHECKFILE;
         if (r->type == t_sound) _snprintf(filename, sizeof(filename), "sound/%s", r->szFileName);
         else Q_strncpy(filename, r->szFileName, sizeof(filename));
-        MD5_Hash_File(r->rgucMD5_hash, filename, FALSE, FALSE);
+        MD5_Hash_File(r->rgucMD5_hash, filename, FALSE, NULL);
         if (r->type == t_model) {
             vec3_t mins, maxs;
             if (pc->check_type == force_model_samebounds) {

@@ -65,7 +65,7 @@ void VID_InitD3D(void)
         if (D3D_CreateDevice(D3DCREATE_HARDWARE_VERTEXPROCESSING, &g_iScreenWidth, &g_pd3dDevice) < 0) return;
     }
     if (!g_bLauncherUI) {
-        ExportPrecacheList_Load(&g_ExportPrecacheList, "d:\\media\\textures\\cstrike_common.xpr", 0, 0);
+        ExportPrecacheList_Load(&g_ExportPrecacheList, "d:\\media\\textures\\cstrike_common.xpr", NULL, 0);
     } else {
         msvc_string directory, path, launcher;
         void *bundle;
@@ -78,7 +78,7 @@ void VID_InitD3D(void)
         LanguageTextureDir(&directory);
         MStr_ConcatSC(&path, &directory, "\\launcherloading.xpr");
         MStr_Destroy(&directory);
-        bundle = ExportPrecacheList_Load(&g_ExportPrecacheList, MSTR(&path), 0, 0);
+        bundle = ExportPrecacheList_Load(&g_ExportPrecacheList, MSTR(&path), NULL, 0);
         if (g_bLaunchedFromDash) {
             if (!ShowFullScreenPicture(XPR_GetTexture(bundle, "loadscreen"))) {
                 MStr_Destroy(&path);
@@ -91,7 +91,7 @@ void VID_InitD3D(void)
         MStr_AssignSub(&path, &launcher, 0, MSTR_NPOS);
         MStr_Destroy(&launcher);
         MStr_Destroy(&directory);
-        ExportPrecacheList_Load(&g_ExportPrecacheList, MSTR(&path), 0, 0);
+        ExportPrecacheList_Load(&g_ExportPrecacheList, MSTR(&path), NULL, 0);
         MStr_Destroy(&path);
     }
     XGL_Init();
