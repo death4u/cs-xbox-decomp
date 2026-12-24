@@ -348,8 +348,15 @@ def side(mc, c, which, seed, cover=None):
     for k, r in enumerate(('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp')): u.reg_write(R[r], regs.get(r, 0xBAD00000 + k))
     u.reg_write(UC_X86_REG_ESP, sp); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF); u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPCW, 0x27F if c.get('p53') else 0x37F)
     fault = None
+    ic = None
+    if c.get('insns') and os.environ.get('DIFFTEST_INSCOUNT'):     # instructions of this call (tools/inscount.py)
+        if not hasattr(mc, 'inscount'):
+            sys.path.insert(0, ROOT + '/tools'); from inscount import InsCount; mc.inscount = InsCount(u)
+        ic = mc.inscount; ic.start()
     try: u.emu_start(addr, RET, count=c.get('count', 3_000_000))
     except UcError as x: fault = '%s at %06X' % (x, u.reg_read(UC_X86_REG_EIP))
+    finally:
+        if ic: c.setdefault('_insns', {})[which] = ic.stop()
     if mc.err: fault = mc.err
     elif not fault and u.reg_read(UC_X86_REG_EIP) != RET: fault = 'did not return (loop?) at %06X' % u.reg_read(UC_X86_REG_EIP)
     rv = u.reg_read(UC_X86_REG_EAX)

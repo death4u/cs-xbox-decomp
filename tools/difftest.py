@@ -46,6 +46,12 @@ class Machine:
         # otherwise pass)
         self.strict = os.environ.get('DIFFTEST_STRICT', '1') != '0'
         self.cur = None; self.calltime = {}          # (file, function) -> longest call in seconds
+        # DIFFTEST_INSCOUNT=1: cases with insns=True report the instructions of their last original and C call
+        # (tools/inscount.py: a native block hook, cheap enough for whole-map loads)
+        self.inscount = None; self.counts = []; self.count_now = False
+        if os.environ.get('DIFFTEST_INSCOUNT'):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from inscount import InsCount; self.inscount = InsCount(self.u)
     def reset(self):
         self.u.mem_write(0x36C000, self.mem0)
         self.u.mem_write(SCRATCH, b'\0' * 0x10000)
@@ -63,7 +69,11 @@ class Machine:
         tmo, cnt = getattr(self, "limit", (30_000_000, 50_000_000))
         import time as _t; t0 = _t.time()
         u._p4_stopped = False
-        u.emu_start(addr, RET, timeout=tmo, count=cnt)
+        ic = self.inscount if getattr(self, 'count_now', False) else None
+        if ic: ic.start()
+        try: u.emu_start(addr, RET, timeout=tmo, count=cnt)
+        finally:
+            if ic: self.counts.append((addr, ic.stop()))
         dt = _t.time() - t0
         if self.cur and dt > self.calltime.get(self.cur, 0): self.calltime[self.cur] = dt
         if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:   # stopped by the limit, not by the return or a stub
@@ -118,12 +128,19 @@ def main():
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         for c in mod.CASES:
             m.cur = (t, c['new'])
+            m.counts = []; m.count_now = bool(m.inscount and c.get('insns'))
             try:
                 bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1))
-                print('%-40s %06X -> %-28s %s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad))
+                extra = (' [%s]' % c['label'] if c.get('label') else '')
+                if c.get('_insns'): extra += ' insns orig %s C %s' % (c['_insns'].get('orig', '-'), c['_insns'].get('new', '-'))
+                elif m.count_now:
+                    o = [n for a, n in m.counts if a == c['orig']]; w = [n for a, n in m.counts if a == m.sym.get(c['new'])]
+                    extra += ' insns orig %s C %s' % (max(o) if o else '-', max(w) if w else '-')
+                print('%-40s %06X -> %-28s %s%s' % (t, c['orig'], c['new'], 'ok (%d cases)' % c.get('n', 200) if not bad else '%d MISMATCHES' % bad, extra))
             except Exception as x:
                 if not m.strict: raise
-                bad = 1; print('%-40s %06X -> %-28s ERROR %s' % (t, c['orig'], c['new'], str(x)[:200]))
+                bad = 1; print('%-40s %06X -> %-28s ERROR %s%s' % (t, c['orig'], c['new'], str(x)[:200], ' [%s]' % c['label'] if c.get('label') else ''))
+            m.count_now = False
             total += bad
     if os.environ.get('DIFFTEST_STATS'):         # the longest call of each function (seconds), for docs/strict_suite.md
         with open(os.environ['DIFFTEST_STATS'], 'a') as f:

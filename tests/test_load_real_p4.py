@@ -1,12 +1,12 @@
-"""test_load_real_p4.py (p4): more of the load path on the disc's real files, original vs C (round 9). The files come
+"""test_load_real_p4.py (p4): more of the load path (map: REALMAP, default de_aztec; tests/realmap_p4.py) on the disc's real files, original vs C (round 9). The files come
 from /home/claude/disc through tools/sxwad_extract.py (cached in /home/claude/sx_extract, never committed); without
 the disc there are no cases.
-  - Mod_LoadTextures on de_aztec's real textures lump, the bundle's texture names from the real de_aztec.xpr
+  - Mod_LoadTextures on the map's real textures lump, the bundle's texture names from the map's real .xpr
     (XPR_FindTexture answers from its tag table) - every texture, the +0~/+a animation chains
   - COM_LoadFile / COM_LoadFileForMe through the engine's file system (w34util.FakeFS, the IFileSystem vtable) on real
-    files: playermodels.txt, config.cfg, skill.cfg, de_aztec_detail.txt, sentences.txt, delta.lst, titles.txt
+    files: playermodels.txt, config.cfg, skill.cfg, MAP_detail.txt, MAP-light.cfg, sentences.txt, delta.lst, titles.txt
   - DELTA_Load on the real delta.lst (every description of the game)
-  - DT_ParseDetailList and DetailTexture_LoadMap on the real de_aztec_detail.txt (from the language archive, and from
+  - DT_ParseDetailList and DetailTexture_LoadMap on the map's real MAP_detail.txt (from the language archive, and from
     the disc through CreateFile/ReadFile)"""
 import os, struct, sys
 from w10env import *
@@ -20,10 +20,11 @@ def run(m, c, rng):
 from w3lib import cstr
 import test_model_w10 as T
 import test_model_real_p4 as R
+import realmap_p4 as M
 CASES = []
 BSP = R.BSP
 def xpr_names():
-    d = R.real('de_aztec.SXWad', 'd:\\media\\textures\\de_aztec.xpr')
+    d = M.mapfile(M.XPR_NAME)
     if not d: return set()
     n = struct.unpack_from('<I', d, 12)[0]; out = set()
     for i in range(n):
@@ -44,12 +45,18 @@ def _textures(r, u):
     s.add(0x043CF0, ['eax', 's0$'], eax=3); s.add(0x043790, ['ecx', 's0'], eax=0)
     s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*16', 's8'], eax=7)
     wr(u, 0x551988, 'ii', 1, 0); wr(u, 0x3773B8, 'f', 0.0)
-    wr(u, 0x723268, 'i', 3); wr(u, 0x551980, 'I', AUX + 0xA000); u.mem_write(AUX + 0xA000, b'\\counter-strike xbox\\game\\cstrike\\xde_aztec.wad;\0')
+    wr(u, 0x723268, 'i', 3); wr(u, 0x551980, 'I', AUX + 0xA000); u.mem_write(AUX + 0xA000, wadkey() + b'\0')
+    M.map_big(u); M.clear_heap(u)
     d = R.lump_of(2); u.mem_write(R.BIG, d); wr(u, LUMP, 'ii', 0, len(d)); wr(u, G_MODBASE, 'I', R.BIG)
     return [LUMP]
-TX_OUT = [(MOD, 0x188, 'bytes'), (HEAP, 0x10000, 'bytes'), logout(80), (0x552324, 8, 'bytes'), (0x723268, 4, 'bytes'), (0x377784, 8, 'bytes'), (0x551D6C, 4, 'bytes'), (0x551988, 8, 'bytes'), (R.BIG, 0x1000, 'bytes')]
+def wadkey():
+    """the worldspawn "wad" value of the map's entity lump (what Mod_LoadEntities leaves in wadpath)"""
+    import re
+    m = re.search(rb'"wad"\s*"([^"]*)"', R.lump_of(0))
+    return m.group(1) if m else b''
+TX_OUT = [(MOD, 0x188, 'bytes'), (HEAP, M.HEAP_SIZE, 'bytes'), logout(80), (0x552324, 8, 'bytes'), (0x723268, 4, 'bytes'), (0x377784, 8, 'bytes'), (0x551D6C, 4, 'bytes'), (0x551988, 8, 'bytes'), (R.BIG, 0x1000, 'bytes')]
 if BSP and XPR:
-    CASES.append(dict(orig=0x0491F0, new='Mod_LoadTextures', args=_textures, orig_regs={'eax': 0}, out=TX_OUT, n=1, run=run))
+    CASES.append(dict(orig=0x0491F0, new='Mod_LoadTextures', args=_textures, orig_regs={'eax': 0}, out=TX_OUT, n=1, run=run, insns=True, label=M.MAP))
 
 # ---- COM_LoadFile / DELTA_Load through the engine's file system
 import test_delta_w40 as D40
@@ -58,9 +65,10 @@ from w38util import Heap38
 from w14util import Strs
 FILES = {}
 if BSP:
-    for arch, name, key in [('de_aztec.SXWad', 'playermodels.txt', 'playermodels.txt'), ('de_aztec.SXWad', 'config.cfg', 'config.cfg'),
-                            ('de_aztec.SXWad', 'skill.cfg', 'skill.cfg'), ('de_aztec.SXWad', 'd:\\shared\\de_aztec_detail.txt', 'detail.txt'),
-                            ('de_aztec.SXWad', 'sound\\sentences.txt', 'sound/sentences.txt'), ('FrontEnd.SXWad', 'delta.lst', 'delta.lst'),
+    for arch, name, key in [(M.ARCH, 'playermodels.txt', 'playermodels.txt'), (M.ARCH, 'config.cfg', 'config.cfg'),
+                            (M.ARCH, 'skill.cfg', 'skill.cfg'), (M.ARCH, M.DETAIL_NAME, 'detail.txt'),
+                            (M.ARCH, '%s-light.cfg' % M.MAP, 'light.cfg'),
+                            (M.ARCH, 'sound\\sentences.txt', 'sound/sentences.txt'), ('FrontEnd.SXWad', 'delta.lst', 'delta.lst'),
                             ('FrontEnd.SXWad', 'titles.txt', 'titles.txt')]:
         d = R.real(arch, name)
         if d: FILES[key] = d
@@ -87,11 +95,11 @@ def _delta(r, u):
     return [s.add(r.choice(['entity_state_t', 'entity_state_player_t', 'custom_entity_state_t', 'usercmd_t', 'weapon_data_t', 'clientdata_t', 'event_t'])), D40.P, s.add('delta.lst')]
 if FILES:
     CASES += [
-        dict(orig=0x03FD30, new='COM_LoadFileForMe', args=_forme, ret='eax', out=[(D40.P, 4, 'bytes'), HEAP_OUT(0x18000), D40.PBUF_OUT, logout(30)], n=21),
+        dict(orig=0x03FD30, new='COM_LoadFileForMe', args=_forme, ret='eax', out=[(D40.P, 4, 'bytes'), HEAP_OUT(0x18000), D40.PBUF_OUT, logout(30)], n=3 * len(FILES)),
         dict(orig=0x045DA0, new='DELTA_Load', args=_delta, ret='eax', out=[(D40.P, 4, 'bytes'), HEAP_OUT(0x18000), D40.PBUF_OUT, logout(30)], n=21),
     ]
 
-# ---- the detail-texture list: the real d:\shared\de_aztec_detail.txt in test_detail_load_w50's harness
+# ---- the detail-texture list: the real d:\shared\MAP_detail.txt in test_detail_load_w50's harness
 import test_detail_load_w50 as DL
 def _real_text(r, eof=True):
     return FILES['detail.txt'] + b'\xff\0'                  # as the loaders terminate it (0xFF, then the harness's 0)
@@ -107,15 +115,15 @@ def _parse_real(r, u):
     return a
 def _loadmap_real(r, u):
     a = _with_real(DL._lm2)(r, u)
-    u.mem_write(DL.NAMEBUF, b'de_aztec\0')
+    u.mem_write(DL.NAMEBUF, M.MAP.encode() + b'\0')
     return [DL.NAMEBUF]
 if 'detail.txt' in FILES:
     CASES += [
-        dict(orig=0x0139A0, new='DT_ParseDetailList', args=_parse_real, out=[(0x552F68, 16, 'bytes'), (DL.VARR, 0x20, 'bytes'), logout(4)] + DL.HEAPOUT, n=20),
+        dict(orig=0x0139A0, new='DT_ParseDetailList', args=_parse_real, out=[(0x552F68, 16, 'bytes'), (DL.VARR, 0x20, 'bytes'), logout(4)] + DL.HEAPOUT, n=20, insns=True, label=M.MAP),
         dict(orig=0x013C60, new='DetailTexture_LoadMap', args=_loadmap_real, out=[(0x552F50, 0x28, 'bytes'), (DL.HEADS, 0x80, 'bytes'), (DL.WAD + 0x230, 0x18, 'bytes'), logout(12)] + DL.HEAPOUT, n=60),
     ]
 
-# ---- GL_BuildLightmaps on de_aztec: the map loaded by the original (Mod_LoadBrushModel, in the setup), then the
+# ---- GL_BuildLightmaps on the map: the map loaded by the original (Mod_LoadBrushModel, in the setup), then the
 # lightmap pages built from the real light samples (the .xpr's "lightmapsN" answered -1, so every page is built):
 # AllocBlock, BuildSurfaceDisplayList and R_BuildLightMap run for real; the GL calls are stubs (test_gl_rlmap_w31)
 import w9util
@@ -137,11 +145,12 @@ XHEAP = 0x0D000000                     # the lightmap pages need 8 MB: a second 
 def _lightmaps(r, u):
     try: u.mem_map(XHEAP, 0xE00000)
     except Exception: pass
-    s = T._world(r, u); R.kernel_locks(u)
+    s = T._world(r, u); R.kernel_locks(u); M.map_big(u); M.clear_heap(u)
     b = bytearray(R.BSP); struct.pack_into('<i', b, 4 + 8 * 2 + 4, 0); u.mem_write(R.BIG, bytes(b))   # (no textures: as R._brush)
     from unicorn.x86_const import UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FPTAG
     u.reg_write(UC_X86_REG_FPCW, 0x027F); u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # as difftest's calls
-    call(u, 0x04ABE0, [MOD], {'ecx': R.BIG})                     # the original loads de_aztec (as in Mod_LoadBrushModel's case)
+    call(u, 0x04ABE0, [MOD], {'ecx': R.BIG})                     # the original loads the map (as in Mod_LoadBrushModel's case)
+    if M.heap_used(u) > M.HEAP_SIZE: raise RuntimeError('the map needs %X bytes of hunk' % M.heap_used(u))
     wr(u, 0x0C00FFF4, 'I', XHEAP); u.mem_write(XHEAP, b'\0' * 0x900000)
     qgl(s, u, ['glBindTexture', 'glTexParameterf', 'glTexImage2D'])
     s.add(QFAKE + 0x800, ['s0', 's1', 's2', 's3', 's4', 's5'], retn=24); wr(u, 0x6A88D8, 'I', 0)
@@ -158,17 +167,17 @@ def _lightmaps(r, u):
     wr(u, 0x5520B4, 'i', 1); wr(u, 0x37A5B8, 'i', 0); wr(u, 0x5520A8, 'i', 20)
     wr(u, 0x371CA8 + 0xC, 'f', 0.0); wr(u, 0x6E6380, 'i', 0)
     return []
-LM_OUT = [(XHEAP, 0x900000, 'bytes'), (HEAP, 0x600000, 'bytes'), (0x6E7A04, 12, 'bytes'), (0x377788, 4, 'bytes'), (0x3729AC, 4, 'bytes'),
+LM_OUT = [(XHEAP, 0x900000, 'bytes'), (HEAP, M.HEAP_SIZE, 'bytes'), (0x6E7A04, 12, 'bytes'), (0x377788, 4, 'bytes'), (0x3729AC, 4, 'bytes'),
           (0x55199C, 4, 'bytes'), (0x723268, 4, 'bytes'), (0x6D5B80, 512 * 128, 'bytes'), (0x6E7800, 512, 'bytes'), logout(0x60)]
 if BSP:
-    CASES.append(dict(orig=0x0529C0, new='GL_BuildLightmaps', args=_lightmaps, out=LM_OUT, n=1, run=run))
+    CASES.append(dict(orig=0x0529C0, new='GL_BuildLightmaps', args=_lightmaps, out=LM_OUT, n=1, run=run, insns=True, label=M.MAP))
 
-# ---- GL_LoadXboxTexture on de_aztec.xpr's real texture headers: ExportPrecacheList_Find answers from the bundle's real
+# ---- GL_LoadXboxTexture on the map .xpr's real texture headers: ExportPrecacheList_Find answers from the bundle's real
 # tag table (the header of each texture in the bundle's system-memory part, as CXBPackedResource_Create leaves it),
 # D3DTexture_GetLevelDesc is the original D3D code decoding the real Format / Size words (not a stub)
 import test_xgl_w46 as XG
 from w3lib import Stubs
-XPRDATA = R.real('de_aztec.SXWad', 'd:\\media\\textures\\de_aztec.xpr') if BSP else None
+XPRDATA = M.mapfile(M.XPR_NAME) if BSP else None
 SYSMEM = 0x0CB00000                                  # the bundle's system-memory part (headers + tag table)
 def _xpr_tags():
     n = struct.unpack_from('<I', XPRDATA, 12)[0]; out = []
