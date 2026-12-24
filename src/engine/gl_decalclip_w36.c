@@ -180,3 +180,53 @@ float *R_DecalVertsNoclip(decal_t *pdecal, msurface_t *psurf, texture_t *ptextur
         R_DecalVertsLight(vlist, psurf, 4);
     return vlist;
 }
+
+/* ---- p4 (round 4, docs/cpu_p4.md): the clipped polygon of a decal that is not FDECAL_UNCLIPPED, kept between frames.
+ * R_DrawDecals clips such a decal against the decal square every frame (four Sutherland-Hodgman passes over the
+ * surface polygon); the result is a pure function of the decal's dx, dy, scale and flags, its decal texture's size,
+ * the surface's texture size and its polygon, all compared on every use (and the world generation, bumped by
+ * GL_BuildLightmaps, for polygons rebuilt at the same address). A hit returns the stored polygon; the caller's
+ * R_DecalVertsLight then writes the same lightmap coordinates again. Off in the test build (its tests rebuild the
+ * scratch world between cases); test_decal_real_p4 runs it against the original on real maps. */
+#ifdef DECOMP_TEST
+int g_decalClipCache = 0;
+#else
+int g_decalClipCache = 1;
+#endif
+extern unsigned g_lightCacheGen;
+#define DC_SIZE 256
+typedef struct {
+    unsigned gen;
+    const decal_t *decal;
+    const msurface_t *psurf;
+    const void *poly;
+    int numverts;
+    unsigned dx, dy, scale;             /* the floats' bits */
+    int flags;
+    const texture_t *ptexture, *ptex;
+    int tw, th, sw, sh;
+    int count;
+    float v[MAX_DECALCLIPVERT][VERTEXSIZE];
+} decalclip_t;
+static decalclip_t s_decalClip[DC_SIZE];
+static inline unsigned FBits(float f) { union { float f; unsigned u; } x; x.f = f; return x.u; }
+float *R_DecalVertsClipCached(decal_t *pdecal, msurface_t *psurf, texture_t *ptexture, int *pvertCount)
+{
+    decalclip_t *e = &s_decalClip[(pdecal - gDecalPool) & (DC_SIZE - 1)];
+    const texture_t *ptex = psurf->texinfo->texture;
+    const glpoly_t *poly = psurf->polys;
+    if (e->gen == g_lightCacheGen && e->decal == pdecal && e->psurf == psurf && e->poly == poly && e->numverts == poly->numverts
+        && e->dx == FBits(pdecal->dx) && e->dy == FBits(pdecal->dy) && e->scale == FBits(pdecal->scale) && e->flags == pdecal->flags
+        && e->ptexture == ptexture && e->ptex == ptex && e->tw == ptexture->width && e->th == ptexture->height
+        && e->sw == ptex->width && e->sh == ptex->height) {
+        *pvertCount = e->count;
+        return e->v[0];
+    }
+    e->gen = g_lightCacheGen; e->decal = pdecal; e->psurf = psurf; e->poly = poly; e->numverts = poly->numverts;
+    e->dx = FBits(pdecal->dx); e->dy = FBits(pdecal->dy); e->scale = FBits(pdecal->scale);
+    e->flags = pdecal->flags;           /* before the call: a first clip clears FDECAL_CLIPTEST, so the next use clips again */
+    e->ptexture = ptexture; e->ptex = ptex; e->tw = ptexture->width; e->th = ptexture->height; e->sw = ptex->width; e->sh = ptex->height;
+    float *v = R_DecalVertsClip(e->v[0], pdecal, psurf, ptexture, &e->count);
+    *pvertCount = e->count;
+    return v;
+}
