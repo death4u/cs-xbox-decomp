@@ -19,3 +19,4 @@ Run: `cd tools && DIFFTEST_STRICT=1 DIFFTEST_JOBS=1 DIFFTEST_STATS=/home/claude/
 | test | function | cause | fix |
 |---|---|---|---|
 | test_cl_tent_w27.py | CL_ParsePings (0319A0) | harness: some cases cut the message short. Past the end, the original's MSG_ReadBit returns 1 (and sets msg_badread), so the `while (MSG_ReadBits(1))` loop never ends on either side; both runs stopped at the limit and compared equal | the message is never cut short (the real game never hands the parser a truncated packet). Passes strict |
+| test_host_w32.py | Host_EndGame, Host_Error | not a limit: the test's longjmp stub ends the run with emu_stop on purpose | difftest records a stub's emu_stop (`Uc.emu_stop` wrapped), so strict mode tells it apart from the limit. Passes strict (34 functions) |

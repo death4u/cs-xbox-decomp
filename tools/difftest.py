@@ -11,6 +11,13 @@ from unicorn.x86_const import *
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = open(ROOT + '/ref/cs_image.bin', 'rb').read(); IB = 0xFFF8
 SCRATCH = 0x0C000000; STACK_TOP = 0x0E000000; RET = 0x0F000000; CODE = 0x10000000
+# a stub that ends the run on purpose (a longjmp, a fatal exit) calls emu_stop: remember it, so that strict mode can
+# tell that stop from the instruction / time limit
+_emu_stop0 = Uc.emu_stop
+def _emu_stop(self):
+    self._p4_stopped = True
+    return _emu_stop0(self)
+Uc.emu_stop = _emu_stop
 def syms(elf):
     out = {}
     for l in subprocess.run(['nm', elf], capture_output=True, text=True).stdout.split('\n'):
@@ -52,10 +59,11 @@ class Machine:
         u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
         tmo, cnt = getattr(self, "limit", (5_000_000, 50_000_000))   # (a case may raise it: Machine.limit = (timeout us, instructions))
         import time as _t; t0 = _t.time()
+        u._p4_stopped = False
         u.emu_start(addr, RET, timeout=tmo, count=cnt)
         dt = _t.time() - t0
         if self.cur and dt > self.calltime.get(self.cur, 0): self.calltime[self.cur] = dt
-        if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET:   # stopped by the limit, not by the return
+        if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:   # stopped by the limit, not by the return or a stub
             raise RuntimeError('call %08X stopped at %08X before returning (instruction or time limit)' % (addr, u.reg_read(UC_X86_REG_EIP)))
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}

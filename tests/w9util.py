@@ -93,9 +93,10 @@ def call(u, addr, args, regs=None):
     R = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI}
     for k, v in (regs or {}).items(): u.reg_write(R[k], v & 0xFFFFFFFF)
     u.reg_write(UC_X86_REG_ESP, sp)
+    u._p4_stopped = False
     u.emu_start(addr, RET, timeout=20_000_000, count=200_000_000)
     import os
-    if os.environ.get('DIFFTEST_STRICT') == '1' and u.reg_read(UC_X86_REG_EIP) != RET:
+    if os.environ.get('DIFFTEST_STRICT') == '1' and u.reg_read(UC_X86_REG_EIP) != RET and not u._p4_stopped:
         raise RuntimeError('setup call %06X stopped at %08X before returning' % (addr, u.reg_read(UC_X86_REG_EIP)))
     return u.reg_read(UC_X86_REG_EAX)
 def opened(r, u, **kw):
