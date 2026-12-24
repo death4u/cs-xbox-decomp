@@ -104,6 +104,16 @@ def _run(m, c, rng):
     compare('SV_Move', s_move, {'orig': lambda s: m.call(0x0B8EF0, [OUTT, ARG, ARG + 12, ARG + 24, s['t'], s['p'], s['mc']], {REG['edx']: ARG + 36}),
                                 'new': lambda s: m.call(m.sym['SV_Move'], [OUTT, ARG, ARG + 12, ARG + 24, ARG + 36, s['t'], s['p'], s['mc']])},
             [(OUTT, 0x38), (0x63B074, 4)])
+    for nm in ('SV_Move_r_test', 'SV_Move_r_worker_test'):     # the reentrant copy the Vita's trace prefetch runs on the job workers
+        compare(nm, s_move, {'orig': lambda s: m.call(0x0B8EF0, [OUTT, ARG, ARG + 12, ARG + 24, s['t'], s['p'], s['mc']], {REG['edx']: ARG + 36}),
+                             'new': (lambda nm: lambda s: m.call(m.sym[nm], [OUTT, ARG, ARG + 12, ARG + 24, ARG + 36, s['t'], s['p'], s['mc']]))(nm)},
+                [(OUTT, 0x38), (0x63B074, 4)], n=N // 2)
+    def s_line(r):
+        a, b = w.ray(r); t = r.choice([0, 0, 1, 2, 0x100, 0x101]); p = r.choice([0, 0, linked[r.randrange(len(linked))]])
+        def pre(): wr_f(u, ARG, *a, *b); u.mem_write(0x63B040, b'\0' * 0x60)
+        return {'desc': (t, a, b), 'pre': pre, 't': t, 'p': p}
+    compare('PF_traceline_Shared', s_line, {'orig': lambda s: m.call(0x076D90, [ARG + 12], {REG['edx']: ARG, REG['ecx']: s['t'], REG['eax']: s['p']}) and 0,
+                                            'new': lambda s: m.call(m.sym['PF_traceline_Shared'], [ARG, ARG + 12, s['t'], s['p']]) and 0}, [(0x63B040, 0x60)], n=N // 2)
     compare('SV_MoveNoEnts', s_move, {'orig': lambda s: m.call(0x0B8CC0, [OUTT, ARG, ARG + 12, ARG + 24, s['t'], s['p']], {REG['edx']: ARG + 36}),
                                       'new': lambda s: m.call(m.sym['SV_MoveNoEnts'], [OUTT, ARG, ARG + 12, ARG + 24, ARG + 36, s['t'], s['p']])},
             [(OUTT, 0x38), (0x63B074, 4)], n=N // 2)
