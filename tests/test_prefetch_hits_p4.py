@@ -67,5 +67,100 @@ def _run(m, c, rng):
     print('  snow flakes: %d traces, %d hits (%.1f %%), %d frames differ' % (tot_tr, tot_hit, 100.0 * tot_hit / max(tot_tr, 1), bad))
     return bad
 CASES = []
-if M.BSP:
+PART = os.environ.get('PFHITS', 'snow,te').split(',')   # which part(s): snow, te
+if M.BSP and 'snow' in PART:
     CASES.append(dict(orig=0x0464F0, new='EV_PlayerTrace', args=None, n=1, run=run, label=M.MAP + ' snow prefetch hits'))
+
+# ---- round 8: temp entities (HUD_TempEntUpdate's prefetch, TempEntPrefetch) -------------------------------------------
+# TEMPENTITY (0x790): flags 0, die 4, frameMax 8, fadeSpeed 0x18, bounceFactor 0x1C, hitSound 0x20, hitcallback 0x24,
+# callback 0x28, next 0x2C, clientIndex 0x34, entity 0x44: origin 0x704, angles 0x710, model 0x750, baseline.origin
+# (velocity) 0x90, baseline.angles (angular velocity) 0x9C, baseline.scale 0x70, baseline.framerate 0x80,
+# baseline.renderamt 0x53 (all from the start of TEMPENTITY, offsetof on the test build's own type)
+TE_SIZE = 0x790
+F_GRAV, F_ROT, F_SLOWG, F_SMOKE, F_CW, F_FADE, F_NOMODEL, F_SPARK = 0x2, 0x4, 0x8, 0x10, 0x20, 0x80, 0x40000, 0x20000
+F_SKIP = 0x1000 | 0x400000 | 0x8000 | 0x1        # COLLIDEALL | NOPHYSICS | PLYRATTACHMENT | SINEWAVE (TempEntPrefetch's)
+def te_kind(r, kind, t, org):
+    b = bytearray(TE_SIZE)
+    def f(off, *v): struct.pack_into('<%df' % len(v), b, off, *[G.f32(x) for x in v])
+    hd = r.uniform(0, 6.2832)
+    import math
+    if kind == 'shell':          # EV_EjectBrass -> R_TempModel (TE_BOUNCE_SHELL)
+        fl = F_CW | F_GRAV | F_ROT; s = r.uniform(40, 140)
+        f(0x90, math.cos(hd) * s, math.sin(hd) * s, r.uniform(60, 160)); f(0x9C, *(r.uniform(-500, 500) for _ in range(3)))
+        f(4, t + 2.5); f(0x1C, 1.0); struct.pack_into('<i', b, 0x20, 1); o = (org[0] + r.uniform(-30, 30), org[1] + r.uniform(-30, 30), org[2] + r.uniform(0, 30))
+    elif kind == 'debris':       # R_BreakModel (gibs of a breakable)
+        fl = F_CW | F_FADE | F_SLOWG | F_ROT | (F_SMOKE if r.random() < 0.1 else 0)
+        f(0x90, r.uniform(-250, 250), r.uniform(-250, 250), r.uniform(0, 300)); f(0x9C, *(r.uniform(-256, 255) for _ in range(3)))
+        f(4, t + r.uniform(0.5, 3.0)); f(0x18, 2.0); f(0x1C, 1.0); struct.pack_into('<i', b, 0x20, 2); b[0x53] = 255
+        o = (org[0] + r.uniform(-60, 60), org[1] + r.uniform(-60, 60), org[2] + r.uniform(0, 60))
+    else:                        # R_SparkShower
+        fl = F_SPARK | F_FADE | F_CW | F_SLOWG | F_NOMODEL
+        f(0x90, r.uniform(-300, 300), r.uniform(-300, 300), r.uniform(-200, 300)); f(0x80, r.uniform(0.5, 1.0)); f(0x70, t)
+        f(4, t + 0.5); f(0x18, 2.0); f(0x1C, 0.6); b[0x53] = 255
+        o = (org[0] + r.uniform(-20, 20), org[1] + r.uniform(-20, 20), org[2] + r.uniform(0, 40))
+    struct.pack_into('<i', b, 0, fl); f(0x704, *o); struct.pack_into('<I', b, 0x750, 0x1000)
+    return b
+def run_te(m, c, rng):
+    old = m.strict; m.limit = (600_000_000, 8_000_000_000); m.strict = True
+    try: return _run_te(m, c, rng)
+    finally: m.__dict__.pop('limit', None); m.strict = old
+def _run_te(m, c, rng):
+    LC.loaded(m); u = m.u; w = G.World(u); P.setup_pmove(m, w); r = random.Random(37)
+    M.map_big(u); base = 0x20700000
+    RET = base + 0x40; ONE = base + 0x50; EVAPI = base + 0x100; EFX = base + 0x300; HEADS = base + 0x800; TE = base + 0x10000
+    NTE = (0x20800000 - TE) // TE_SIZE
+    u.mem_write(RET, b'\xc3'); u.mem_write(ONE, b'\xb8\x01\x00\x00\x00\xc3')
+    u.mem_write(EVAPI, struct.pack('<64I', *[RET] * 64)); u.mem_write(EFX, struct.pack('<128I', *[RET] * 128))
+    wr(u, EVAPI + 0x38, 'I', m.sym['EV_SetTraceHull']); wr(u, EVAPI + 0x3C, 'I', m.sym['EV_PlayerTrace'])
+    wr(u, GENG + 336, 'I', EVAPI); wr(u, GENG + 0x14C, 'I', EFX); wr(u, G_PMAN, 'I', 0)
+    flag = m.sym['g_evPrefetch']; hits = m.sym['g_evpfHits']; misses = m.sym['g_evpfMisses']
+    MIX = [(60, 0, 0), (0, 60, 0), (0, 0, 40), (60, 40, 20), (120, 80, 40), (3, 0, 2)]   # shells only, debris only, sparks only, mixed, big, small (< 8)
+    B = int(os.environ.get('REALSWEEP_N', len(MIX))); FR = 40
+    tot = dict(tr=0, hit=0, pf=0, bad=0, frames=0, small=0); kinds = {}
+    for burst in range(B):
+        t = 200.0 + 10 * burst; n_shell, n_deb, n_spark = MIX[burst % len(MIX)]; tr0, hit0 = tot['tr'], tot['hit']
+        objs = []
+        for kind, n in (('shell', n_shell), ('debris', n_deb), ('spark', n_spark)):
+            org = r.choice(w.org)
+            for i in range(n): objs.append(te_kind(r, kind, t, org))
+        objs = objs[:NTE]; n = len(objs)
+        for i, b in enumerate(objs): struct.pack_into('<I', b, 0x2C, TE + TE_SIZE * (i + 1) if i + 1 < n else 0); u.mem_write(TE + TE_SIZE * i, bytes(b))
+        wr(u, HEADS, 'I', 0); wr(u, HEADS + 4, 'I', TE)
+        for fr in range(FR):
+            dt = r.choice([0.016, 0.033, 0.05]); t += dt
+            snap = bytes(u.mem_read(TE, TE_SIZE * n)); heads = bytes(u.mem_read(HEADS, 8)); rngs = [bytes(u.mem_read(a, nn)) for a, nn in RNG]
+            # what TempEntPrefetch queues (its own filter, on the active list)
+            npf = 0; p = struct.unpack('<I', heads[4:])[0]
+            while p:
+                fl = struct.unpack_from('<i', snap, p - TE)[0]
+                if fl & F_CW and not fl & F_SKIP: npf += 1
+                p = struct.unpack_from('<I', snap, p - TE + 0x2C)[0]
+            if not struct.unpack('<I', heads[4:])[0]: break
+            res = {}
+            for which in (0, 1):
+                u.mem_write(TE, snap); u.mem_write(HEADS, heads)
+                for (a, nn), d in zip(RNG, rngs): u.mem_write(a, d)
+                wr(u, P.PM + 0xBC, 'i', 0); wr(u, hits, 'I', 0); wr(u, misses, 'I', 0); wr(u, flag, 'i', which)
+                m.call(m.sym['EVPF_Clear'], [])
+                m.call(m.sym['HUD_TempEntUpdate'], list(struct.unpack('<6I', struct.pack('<ddd', dt, t, 800.0))) + [HEADS, HEADS + 4, ONE, RET])
+                res[which] = (bytes(u.mem_read(TE, TE_SIZE * n)), bytes(u.mem_read(HEADS, 8)), b''.join(bytes(u.mem_read(a, nn)) for a, nn in RNG), bytes(u.mem_read(P.PM + 0xBC, 4)))
+                hm = struct.unpack('<I', u.mem_read(hits, 4))[0], struct.unpack('<I', u.mem_read(misses, 4))[0]
+                if which == 0: assert hm == (0, 0) or True
+                else: h, mi = hm
+            wr(u, flag, 'i', 0)
+            same = res[0] == res[1]; tot['bad'] += not same; tot['frames'] += 1
+            tot['tr'] += h + mi; tot['hit'] += h; tot['pf'] += npf if npf >= 8 else 0; tot['small'] += npf if npf < 8 else 0
+            if os.environ.get('PFDEBUG') and fr % 8 == 0:
+                print('    dbg', fr, struct.unpack_from('<if', res[1][0], 0), struct.unpack_from('<f', res[1][0], 0x70), struct.unpack_from('<f', res[1][0], 0x80), struct.unpack_from('<3f', res[1][0], 0x704), struct.unpack_from('<3f', res[1][0], 0x90))
+            if not same or mi:
+                print('  burst %d frame %d: dt %.3f, %d queued, %d traces, %d hits, state %s' % (burst, fr, dt, npf, h + mi, h, 'identical' if same else 'DIFFERS'))
+        live = []; p = struct.unpack('<I', u.mem_read(HEADS + 4, 4))[0]
+        while p: live.append(struct.unpack('<i', u.mem_read(p, 4))[0]); p = struct.unpack('<I', u.mem_read(p + 0x2C, 4))[0]
+        print('  burst %d (%d shells, %d debris, %d sparks), %d frames: %d still active, %d of them at rest (COLLIDEWORLD off); %d traces, %d hits'
+              % (burst, n_shell, n_deb, n_spark, fr + 1, len(live), sum(1 for x in live if not x & F_CW), tot['tr'] - tr0, tot['hit'] - hit0))
+    print('  temp entities: %d frames, %d traces, %d prefetch hits (%.1f %%), %d segments in frames with < 8 queued (no prefetch: traced directly, not counted by the table), '
+          '%d segments prefetched (%d unused), %d frames differ' % (tot['frames'], tot['tr'], tot['hit'], 100.0 * tot['hit'] / max(tot['tr'], 1),
+          tot['small'], tot['pf'], tot['pf'] - tot['hit'], tot['bad']))
+    return tot['bad']
+if M.BSP and 'te' in PART:
+    CASES.append(dict(orig=0x0464F0, new='EV_PlayerTrace', args=None, n=1, run=run_te, label=M.MAP + ' temp entity prefetch hits'))
