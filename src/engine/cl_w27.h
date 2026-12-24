@@ -90,7 +90,7 @@ void CL_ParseDeltaDescription(void);
 int Draw_DecalIndexFromName(const char *name); /* 043310 */
 int Draw_DecalIndex(int id);              /* 043110 */
 void *Draw_DecalTexture(int index);       /* 0431C0 (ecx = index) */
-void R_DecalShoot(int modelIndex, int entity, void *texture, int textureIndex, const float *position, int flags); /* 053A70 (eax = modelIndex, ebx = entity) */
+void R_DecalShoot_(void *texture, int textureIndex, int entity, int modelIndex, float *position, int flags); /* 053A70 (ebx = entity, eax = modelIndex): its C in gl_decalshoot_w31.c */
 typedef int (FS_THISCALL *w27_fs_setvbuffn_t)(IFileSystem *fs, FileHandle_t f, char *buf, int mode, int size);
 #define FS_SetVBufW27(f, b, m, n) ((w27_fs_setvbuffn_t)((void *const *)g_pFileSystem->vtbl)[0xC4 / 4])(g_pFileSystem, f, b, m, n)
 /* message statistics and history (cl_parse.c) */

@@ -728,7 +728,7 @@ void CL_Restore(const char *fileName)
                     index = Draw_DecalIndexFromName(name);
                     texture = Draw_DecalIndex(index);
                     tex = Draw_DecalTexture(texture);
-                    R_DecalShoot(0, entity, tex, texture, pos, flags);
+                    R_DecalShoot_(tex, texture, entity, 0, pos, flags);
                 }
             }
         }

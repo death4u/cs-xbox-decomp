@@ -11,10 +11,12 @@
 #undef CL_ParseCrosshairAngle
 #undef CL_ParseDecalName
 #undef CL_ParseDeltaDescription
+#undef CL_ParseDirector
 #undef CL_ParseFileTxferFailed
 #undef CL_ParseHLTV
 #undef CL_ParseLightStyle
 #undef CL_ParseMovevars
+#undef CL_ParsePings
 #undef CL_ParseRoomType
 #undef CL_ParseSendExtraInfo
 #undef CL_ParseServerInfo
@@ -25,6 +27,7 @@
 #undef CL_ParseStaticSound
 #undef CL_ParseTextMessage
 #undef CL_ParseTime
+#undef CL_ParseTimeScale
 #undef CL_ParseWeaponAnim
 #undef CL_Parse_ClientData
 #undef CL_Parse_Customization
@@ -77,8 +80,8 @@
 #define X_StrDup w27o_X_StrDup
 #undef Draw_DecalTexture
 #define Draw_DecalTexture w27o_Draw_DecalTexture
-#undef R_DecalShoot
-#define R_DecalShoot w27o_R_DecalShoot
+#undef R_DecalShoot_
+#define R_DecalShoot_ w27o_R_DecalShoot_
 #undef Draw_DecalSetName
 #define Draw_DecalSetName w27o_Draw_DecalSetName
 #undef NET_StringToAdr

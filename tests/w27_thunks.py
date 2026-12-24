@@ -26,7 +26,7 @@ T = [
     ("CL_QueueEvent", 0x031390, ["ebx", "s", "s", "s"], False),
     ("CL_FindEventHook", 0x031CC0, ["ecx"], False),
     ("Draw_DecalTexture", 0x0431C0, ["ecx"], False),
-    ("R_DecalShoot", 0x053A70, ["eax", "ebx", "s", "s", "s", "s"], False),
+    ("R_DecalShoot_", 0x053A70, ["s", "s", "ebx", "eax", "s", "s"], False),   # (texture, index, entity, modelIndex, position, flags) as its C (p4)
     ("Draw_DecalSetName", 0x0430C0, ["eax", "ecx"], False),
     ("NET_StringToAdr", 0x06B7F0, ["ecx", "s"], False),
 ]
