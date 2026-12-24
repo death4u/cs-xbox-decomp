@@ -8,6 +8,13 @@ run) when the disc is not there.
   - Mod_LoadStudioModel on real player/weapon models, Mod_LoadSpriteModel on real sprites"""
 import os, struct, subprocess, sys
 from w10env import *
+import w10env as _w10
+def run(m, c, rng):
+    """w10env.run with no silent truncation: whole-map loads need more than difftest's default 50M instructions, and
+    a call that stops at the limit is an error here, not a result"""
+    m.limit = (600_000_000, 4_000_000_000); m.strict = True
+    try: return _w10.run(m, c, rng)
+    finally: m.limit = (5_000_000, 50_000_000); m.strict = False
 import test_model_w10 as T
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = '/home/claude/sx_extract'
@@ -51,6 +58,10 @@ def kernel_locks(u):
     wr(u, 0x3210C0, 'II', KSTUB, KSTUB)
     t = sym('w10_test_malloc')                       # __nh_malloc (operator new's path) -> the bump heap too
     u.mem_write(0x22D83E, b'\xe9' + struct.pack('<i', t - (0x22D83E + 5))); flush(u, 0x22D83E, 5)
+    # XMemAlloc / XMemFree -> the w9 test allocator (else the XAPI heap raises through the kernel imports); code
+    # patches persist across cases, so every case that needs them sets them itself
+    for a, n in ((0x202E9A, 'w9_test_xmemalloc'), (0x202F3A, 'w9_test_xmemfree')):
+        v = sym(n); u.mem_write(a, b'\xe9' + struct.pack('<i', v - (a + 5))); flush(u, a, 5)
 def _brush(r, u):
     """the whole de_aztec.bsp, but with an empty textures lump: the textures come from the map's .xpr through the CRT
     file functions, which the harness has no file system for (Mod_LoadTexinfo then takes r_notexture_mip)"""
