@@ -13,7 +13,7 @@ T = [
     ('D3DDevice_SetRenderState_EdgeAntiAlias', 0x303900, ['s'], True),
     ('D3DDevice_SetRenderState_Simple', 0x3042E0, ['ecx', 'edx'], False),
     ('Timer_GetSeconds', 0x0C82E0, ['esi'], False),
-    ('R_AddTEntity', 0x093340, ['edi'], False),
+    ('AddTEntity', 0x093340, ['edi'], False),
     ('R_LightPoint', 0x04BF10, ['esi', 'eax'], False),
     ('GL_Bind', 0x046900, ['ecx'], False),
     ('R_SpriteColor', 0x03B670, ['esi', 'ecx', 's'], False),
