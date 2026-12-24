@@ -7,7 +7,8 @@ classes_c2.h, VFN(obj, off, ret, args) in the weapon headers).  What sits in eac
   - for tables in the original data image: the C function relocs.c puts there (port/gen/relocs.c reloc_func), or, for a
     pointer to another table, the table that pointer leads to (the word in ref/cs_image.bin, followed recursively);
   - for tables the original code fills at run time (cl_funcs, ...): the function a `mov dword ptr [slot], offset` in the
-    original code stores there (all functions of ghidra/export/functions.tsv, disassembled once, cached);
+    original code stores there; the same stores of data addresses give the vtable pointers constructors set and the
+    interface pointers start-up code sets (g_pFileSystem = &obj), so a walk through `obj->vtbl->Slot` reaches the vtable (all functions of ghidra/export/functions.tsv, disassembled once, cached);
   - for tables that are copies of another (gEngfuncs <- cl_enginefuncs, g_engfuncs <- g_engfuncsExportedToDlls): COPIES.
 The struct layouts and slot types come from gcc itself: every Vita source compiled with -g -O0 (build/proto/dbg, cached)
 and read with pyelftools; every global declared in a source whose name is a symbol of port/gen/xdata.S is a root, with
@@ -38,7 +39,7 @@ def reloc_funcs(root):
     return {int(o, 16) + XBASE: t for o, t in re.findall(r'\{ 0x([0-9A-Fa-f]+), (\w+) \}', R)}
 
 def code_stores(root, out):
-    """{slot VA: function start} from `mov dword ptr [abs], imm` in the original code (cached in out)"""
+    """{slot VA: function start or data address} from `mov dword ptr [abs], imm` in the original code (cached in out)"""
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(root + '/ghidra/export/functions.tsv'):
         return {int(k): v for k, v in json.load(open(out)).items()}
     import capstone
@@ -58,7 +59,7 @@ def code_stores(root, out):
             m = rx.match(i.op_str)
             if m:
                 slot, val = int(m.group(1), 16), int(m.group(2), 16)
-                if val in starts and XBASE <= slot < XEND: res[slot] = val
+                if (val in starts or XBASE <= val < XEND) and XBASE <= slot < XEND: res.setdefault(slot, val)   # a function, or a table / object (vtable pointers set by constructors)
     json.dump({str(k): v for k, v in res.items()}, open(out, 'w'))
     return res
 

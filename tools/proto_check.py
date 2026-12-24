@@ -64,7 +64,7 @@ def load_typedefs():
           'uint8_t': 'I', 'int8_t': 'I', 'uintptr_t': 'I', 'intptr_t': 'I', 'va_list': 'P', '__builtin_va_list': 'P',
           'FILE': 'S', 'SceUID': 'I', 'SceSize': 'I', 'SceOff': 'L', 'wchar_t': 'I', 'char16_t': 'I', 'off_t': 'L', 'time_t': 'L',
           'SceUInt': 'I', 'SceInt': 'I', 'BOOL': 'I', 'DWORD': 'I', 'WORD': 'I', 'BYTE': 'I', 'HANDLE': 'P', 'LONG': 'I',
-          'ULONG': 'I', 'UINT': 'I', 'HRESULT': 'I', 'xreal': 'D', 'qboolean': 'I', 'byte': 'I', 'string_t': 'I', 'vec_t': 'F'}
+          'ULONG': 'I', 'UINT': 'I', 'HRESULT': 'I', 'xreal': 'D', 'C2_XRET': 'D', 'qboolean': 'I', 'byte': 'I', 'string_t': 'I', 'vec_t': 'F'}
     raw = {}
     for dp, dn, fs in os.walk(ROOT + '/src'):
         for f in fs:
@@ -241,10 +241,11 @@ def tables(srcs, defs, base_kind):
     done = {}
     for s in srcs:
         for m in re.finditer(r'/\* ([0-9A-F]{6}): (\w+)', open(s, errors='replace').read()): done.setdefault(int(m.group(1), 16), m.group(2))
-    stores = pt.code_stores(ROOT, OUT + '/code_stores.json')
+    stores = pt.code_stores(ROOT, OUT + '/code_stores2.json')
     def target(va):
         n = rf.get(va)
         if n is None and va in stores: n = done.get(stores[va])
+        if n is None and not word(va) and va in stores: n = done.get(stores[va])
         return alias.get(n, n) if n else None
     out, seen = [], set()
     checked = set()
@@ -258,7 +259,10 @@ def tables(srcs, defs, base_kind):
         if r and key not in seen:
             seen.add(key)
             out.append((n, 'table', '%s: slot %s (0x%06X) %s(%s) in %s vs definition %s %s(%s)' % (r, path, va, sig[0], ','.join(sig[1]), ctx['where'], dwhere, dsig[0], ','.join(dsig[1]))))
-    ctx = {'word': word, 'slot': slot, 'where': ''}
+    def word2(va):
+        w = word(va)
+        return stores.get(va) if (not w or not (pt.XBASE <= w < pt.XEND)) and va in stores else w
+    ctx = {'word': word2, 'slot': slot, 'where': ''}
     pt.tables_from_dwarf(objs, syms, ctx)
     # slot-number wrappers against every vtable whose slot holds the same method
     vt = [(n, va) for n, va in syms.items() if re.search(r'_(vtbl|vftable|vtable)$', n)]

@@ -20,6 +20,7 @@ assert len(ENGFUNCS) == 146
 ROOT, IMG, IB, RET = _d.ROOT, _d.IMG, _d.IB, _d.RET
 R = _d.REG
 SIGS = gen_c2.load_sigs(); CLASSES, VIRTUALS, _ = gen_c2.load_classes()
+VIRTUALS = [(c, s, 'f' if r == 'x' else r, n, a) for c, s, r, n, a in VIRTUALS]   # x: a float result (st0) that the Vita C returns as double
 VT_BY_NAME = {(v[0], v[3]): v for v in VIRTUALS}
 SCR = 0x0C000000; SCR_END = SCR + 0x00E00000; FAKE = SCR + 0x00F00000     # allocations; fake code addresses
 DATA0, DATA1 = 0x36C000, 0x808000

@@ -43,7 +43,7 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - **MD5_Hash_File, ExportPrecacheList_Load:** declarations with `int` where the C has a seed array / a buffer. Every caller passed 0, so only the declarations changed.
 - **Cmd_ExecuteString:** fixed by p1 in the c2 callers ((src, text) as in the C). p4's opposite fix (the C changed to (text, src)) was dropped in the merge.
 - **GetClientTime (cl_enginefunc_t) and pfnTime (enginefuncs_t)** (stage 6): the slots are declared `float (*)(void)`, but the engine's C returns double. Every client / game call (77 call sites) read s0 instead of d0. Outside DECOMP_TEST the slots are now `double (*)(void)`; the x87 test image keeps float, where the two cannot differ.
-- **V_CStudioModelRenderer_StudioEstimateFrame** (stage 6): the virtual-slot wrapper returned float, but the C (CStudioModelRenderer_StudioEstimateFrame) returns xreal. It is now `d` in fields_c23.txt (double).
+- **V_CStudioModelRenderer_StudioEstimateFrame** (stage 6): the virtual-slot wrapper returned float, but the C (CStudioModelRenderer_StudioEstimateFrame) returns xreal. Its return letter in fields_c23.txt is now `x`, a new gen_c2 letter (`C2_XRET`): float in the x87 test image (st0, as the test expects; c2lib treats `x` as `f`) and double (d0) on the Vita. Plain `d` broke test_studio_c23 (StudioSetupBones), because the fake virtual then returned nothing in st0.
 - **Wrong aliases from gen_skeleton (round 1):** MapIS_Index, Draw_CacheWadPreload, NameMap_EraseRange, XGIsSwizzledFormat, and CS_main's call of 110280.
 
 ## p1's list (docs/p1_proto_check.txt), status
