@@ -61,3 +61,22 @@ def clear_heap(u):
 def heap_used(u):
     p = struct.unpack('<I', u.mem_read(0x0C00FFF4, 4))[0]
     return p - HEAP if p else 0
+# Sys_Error (0AC090) is a stub that returns in these harnesses; on real data a call means the game would stop there,
+# so the real-data cases watch it (setup calls included) and report it as an error instead of comparing on
+FATAL = []
+def watch_fatal(u, addr=0x0AC090):
+    from unicorn import UC_HOOK_CODE
+    from unicorn.x86_const import UC_X86_REG_ESP
+    import w3lib
+    def cb(uc, a, size, ud):
+        esp = uc.reg_read(UC_X86_REG_ESP)
+        FATAL.append(w3lib.cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]).decode('latin1'))
+    w3lib._hooks.append(u.hook_add(UC_HOOK_CODE, cb, begin=addr, end=addr))
+def check_fatal():
+    if FATAL:
+        from collections import Counter
+        msg = '; '.join('%dx %r' % (n, f) for f, n in Counter(FATAL).most_common(4)); FATAL.clear()
+        raise RuntimeError('Sys_Error on real data: ' + msg)
+def setup(u):
+    """the common part of every whole-file case: the .bsp region, an empty hunk, Sys_Error watched"""
+    map_big(u); clear_heap(u); watch_fatal(u)

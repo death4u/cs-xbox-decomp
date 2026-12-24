@@ -15,9 +15,13 @@ def run(m, c, rng):
     """w10env.run with no silent truncation: whole-map loads need more than difftest's default 50M instructions, and
     a call that stops at the limit is an error here, not a result"""
     old = m.strict; m.limit = (600_000_000, 4_000_000_000); m.strict = True
-    try: return _w10.run(m, c, rng)
+    M.FATAL.clear()
+    try: bad = _w10.run(m, c, rng)
     finally: m.__dict__.pop("limit", None); m.strict = old   # back to difftest's default limit
+    M.check_fatal()                  # (a Sys_Error on real data is an error, whatever the comparison says)
+    return bad
 from w3lib import cstr
+import realmap_p4 as M
 import test_model_w10 as T
 import test_model_real_p4 as R
 import realmap_p4 as M
@@ -32,9 +36,11 @@ def xpr_names():
         out.add(d[12 + no:12 + no + 64].split(b'\0')[0].lower())
     return out
 XPR = xpr_names() if BSP else set()
-def _textures(r, u):
-    s = T._base(r, u, 1); R.kernel_locks(u)
-    s.add(0x0AC240, [], st0=0.0); s.add(0x22C609, ['s0']); s.add(0x03F160, ['edi$'], eax=0)
+def texture_stubs(s, u, world=False):
+    """Mod_LoadTextures' callees: XPR_FindTexture answers from the map's real .xpr tag table, GL_LoadXboxTexture
+    counts; no .wad on the disc (a texture not in the bundle is dropped). world: _world already stubs 0AC240 and free"""
+    if not world: s.add(0x0AC240, [], st0=0.0); s.add(0x22C609, ['s0'])
+    s.add(0x03F160, ['edi$'], eax=0)
     def xpr(uc, regs, esp): return 1 if cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0]).lower() in XPR else 0
     s.add(0x0C4C20, ['edi', 's0$'], retn=4, fn=xpr)
     k = {'n': 0}
@@ -45,8 +51,11 @@ def _textures(r, u):
     s.add(0x043CF0, ['eax', 's0$'], eax=3); s.add(0x043790, ['ecx', 's0'], eax=0)
     s.add(0x048880, ['s0$', 's1', 's2', 's3', 's4', 's5', 's6', 's7*16', 's8'], eax=7)
     wr(u, 0x551988, 'ii', 1, 0); wr(u, 0x3773B8, 'f', 0.0)
+def _textures(r, u):
+    s = T._base(r, u, 1); R.kernel_locks(u)
+    texture_stubs(s, u)
     wr(u, 0x723268, 'i', 3); wr(u, 0x551980, 'I', AUX + 0xA000); u.mem_write(AUX + 0xA000, wadkey() + b'\0')
-    M.map_big(u); M.clear_heap(u)
+    M.setup(u)
     d = R.lump_of(2); u.mem_write(R.BIG, d); wr(u, LUMP, 'ii', 0, len(d)); wr(u, G_MODBASE, 'I', R.BIG)
     return [LUMP]
 def wadkey():
@@ -145,8 +154,11 @@ XHEAP = 0x0D000000                     # the lightmap pages need 8 MB: a second 
 def _lightmaps(r, u):
     try: u.mem_map(XHEAP, 0xE00000)
     except Exception: pass
-    s = T._world(r, u); R.kernel_locks(u); M.map_big(u); M.clear_heap(u)
-    b = bytearray(R.BSP); struct.pack_into('<i', b, 4 + 8 * 2 + 4, 0); u.mem_write(R.BIG, bytes(b))   # (no textures: as R._brush)
+    s = T._world(r, u); R.kernel_locks(u); M.setup(u)
+    # the whole map with its textures (as test_brushtex_real_p4): without them, sky and water surfaces get lightmaps
+    # too, and cs_miami's pages run out (AllocBlock: full)
+    texture_stubs(s, u, world=True); wr(u, 0x723268, 'i', 3); wr(u, 0x551980, 'I', 0)
+    u.mem_write(R.BIG, R.BSP)
     from unicorn.x86_const import UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FPTAG
     u.reg_write(UC_X86_REG_FPCW, 0x027F); u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # as difftest's calls
     call(u, 0x04ABE0, [MOD], {'ecx': R.BIG})                     # the original loads the map (as in Mod_LoadBrushModel's case)

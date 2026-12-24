@@ -76,8 +76,9 @@ bool CNavArea_Contains(CNavArea *self, const float *pos)
     return true;
 }
 
-/* 17D2E0: CNavArea_GetZ - height of the area at (x, y) of the point */
-float CNavArea_GetZ(CNavArea *self, const float *pos)
+/* 17D2E0: CNavArea_GetZ - height of the area at (x, y) of the point (the result stays in st0, unrounded: callers such as
+ * CNavArea_PostLoad add EYE_HEIGHT to it before the store, so it returns xreal; found on cs_italy's real .nav, p4) */
+xreal CNavArea_GetZ(CNavArea *self, const float *pos)
 {
     float dx = self->m_hi[0] - self->m_lo[0], dy = self->m_hi[1] - self->m_lo[1];
     if (dx == 0 || dy == 0) return self->m_neZ;             /* degenerate */
