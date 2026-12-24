@@ -2,6 +2,7 @@
  * cl_netgraph (xash3d's cl_netgraph.c); rectangles go through the Xbox GL layer's Draw_FilledQuad, text through
  * Draw_String. */
 #include "netgraph_w49.h"
+#include "plat_svt.h"
 
 /* 06D770: NetGraph_DrawRect (eax = rect, ecx = color) - an untextured rectangle x, y, width, height in the colour
  * (r g b) and alpha (Draw_FilledQuad with the D3DCOLOR) */
@@ -66,6 +67,7 @@ void NetGraph_GetCmdInfo(netgraph_cmdinfo_t *cmdinfo)
  * client count */
 int NetGraph_GetServerFlow(float *sumIn, float *sumOut, float *avgIn, float *avgOut)
 {
+    PLAT_SVT_CLIENT_GATE();          /* screen: meets the server thread at a fixed point (docs/server_thread.md) */
     int i, count = 0;
     *sumIn = 0;
     *sumOut = 0;

@@ -498,3 +498,280 @@ edict_t *SV_TestEntityPosition(edict_t *ent)
     }
     return 0;
 }
+
+/* ---- SV_Move_r: a reentrant SV_Move for traces that run on other threads (p4, docs/jobs.md "Bot vision") ----------
+ * The same code as SV_HullForEntity / SV_SingleClipMoveToEntity / SV_ClipToLinks / SV_Move, expression for
+ * expression, with the shared scratch replaced by the caller's:
+ *   - the box hull (box_hull / box_planes, written by SV_HullForEntity for a non-BSP solid) -> s->box / s->planes;
+ *   - the gGlobalVariables.trace_ent store of SV_Move -> s->trace_ent / s->wrote_trace_ent (PF_traceline overwrites
+ *     it right after, through SV_SetGlobalTrace, so the serial replay needs nothing but the trace).
+ * What it cannot do without shared state, it does only when s->on_worker == 0 (exactly as SV_Move) and otherwise gives
+ * up (s->bail = 1; the caller then runs the real SV_Move serially):
+ *   - an entity with a studio model (SV_HullForStudioModel: hull cache, bone globals);
+ *   - a game DLL ShouldCollide callback.
+ * test_world_w1.py runs it against the original SV_Move (0B8EF0) with on_worker == 0, and against SV_Move on the
+ * cases where on_worker == 1 does not give up. */
+static hull_t *SV_HullForEntity_r(edict_t *ent, const float *mins, const float *maxs, float *offset, sv_trace_scratch_t *s)
+{
+    if (ent->v.solid == SOLID_BSP) {
+        if (ent->v.movetype != MOVETYPE_PUSH && ent->v.movetype != MOVETYPE_PUSHSTEP)
+            Sys_Error("SOLID_BSP without MOVETYPE_PUSH");
+        return SV_HullForBsp(ent, mins, maxs, offset);
+    }
+    s->box = box_hull;                           /* (constant since SV_InitBoxHull but for .planes) */
+    for (int i = 0; i < 6; i++) {               /* the constant parts of the planes: their dist is set below */
+        for (int k = 0; k < 3; k++) s->planes[i].normal[k] = box_planes[i].normal[k];
+        s->planes[i].type = box_planes[i].type;
+        s->planes[i].signbits = box_planes[i].signbits;
+        s->planes[i].pad[0] = box_planes[i].pad[0];
+        s->planes[i].pad[1] = box_planes[i].pad[1];
+    }
+    s->box.planes = s->planes;
+    s->planes[1].dist = ent->v.mins[0] - maxs[0];
+    s->planes[3].dist = ent->v.mins[1] - maxs[1];
+    s->planes[5].dist = ent->v.mins[2] - maxs[2];
+    s->planes[0].dist = ent->v.maxs[0] - mins[0];
+    s->planes[2].dist = ent->v.maxs[1] - mins[1];
+    s->planes[4].dist = ent->v.maxs[2] - mins[2];
+    offset[0] = ent->v.origin[0]; offset[1] = ent->v.origin[1]; offset[2] = ent->v.origin[2];
+    return &s->box;
+}
+
+static void SV_SingleClipMoveToEntity_r(edict_t *ent, const float *start, const float *mins, const float *maxs, const float *end, trace_t *trace, sv_trace_scratch_t *s)
+{
+    float offset[3], start_l[3], end_l[3], forward[3], right[3], up[3];
+    int numhulls, rotated, closest = 0;
+    hull_t *hull;
+    Q_memset(trace, 0, sizeof(*trace));
+    trace->fraction = 1.0f;
+    trace->allsolid = 1;
+    trace->endpos[0] = end[0]; trace->endpos[1] = end[1]; trace->endpos[2] = end[2];
+    if (sv_models[ent->v.modelindex]->type == mod_studio) {
+        if (s->on_worker) { s->bail = 1; return; }
+        hull = SV_HullForStudioModel(ent, mins, maxs, offset, &numhulls);
+    } else {
+        hull = SV_HullForEntity_r(ent, mins, maxs, offset, s);
+        numhulls = 1;
+    }
+    for (int i = 0; i < 3; i++) { start_l[i] = start[i] - offset[i]; end_l[i] = end[i] - offset[i]; }
+    if (ent->v.solid == SOLID_BSP && (ent->v.angles[0] != 0.0f || ent->v.angles[1] != 0.0f || ent->v.angles[2] != 0.0f)) {
+        rotated = 1;
+        AngleVectors(ent->v.angles, forward, right, up);
+        RotateIn(start_l, forward, right, up);
+        RotateIn(end_l, forward, right, up);
+    } else rotated = 0;
+    if (numhulls == 1) SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.0f, 1.0f, start_l, end_l, trace);
+    else {
+        for (int i = 0; i < numhulls; i++) {
+            trace_t testtrace;
+            Q_memset(&testtrace, 0, sizeof(testtrace));
+            testtrace.endpos[0] = end[0]; testtrace.endpos[1] = end[1]; testtrace.endpos[2] = end[2];
+            testtrace.fraction = 1.0f;
+            testtrace.allsolid = 1;
+            SV_RecursiveHullCheck(&hull[i], hull[i].firstclipnode, 0.0f, 1.0f, start_l, end_l, &testtrace);
+            if (i == 0 || testtrace.allsolid || testtrace.startsolid || testtrace.fraction < trace->fraction) {
+                int startsolid = trace->startsolid;
+                *trace = testtrace;
+                if (startsolid) trace->startsolid = 1;
+                closest = i;
+            }
+        }
+        trace->hitgroup = studio_hull_hitgroup[closest];
+    }
+    if (trace->fraction != 1.0) {
+        if (rotated) {
+            AngleVectorsTranspose(ent->v.angles, forward, right, up);
+            float n0 = trace->plane.normal[0], n1 = trace->plane.normal[1], n2 = trace->plane.normal[2];
+            trace->plane.normal[0] = Dot3x(forward, n0, n1, n2);
+            trace->plane.normal[1] = Dot3x(right, n0, n1, n2);
+            trace->plane.normal[2] = Dot3x(up, n0, n1, n2);
+        }
+        for (int i = 0; i < 3; i++) trace->endpos[i] = (float)(((xreal)end[i] - start[i]) * trace->fraction + start[i]);
+    }
+    if (trace->fraction < 1.0 || trace->startsolid) trace->ent = ent;
+}
+
+static void SV_ClipToLinks_r(areanode_t *node, moveclip_t *clip, sv_trace_scratch_t *s)
+{
+    for (;;) {
+        link_t *l, *next;
+        for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next) {
+            next = l->next;
+            edict_t *touch = EDICT_FROM_AREA(l);
+            if (touch->v.groupinfo && clip->passedict && clip->passedict->v.groupinfo) {
+                if (sv_groupop == 0) { if (!(touch->v.groupinfo & clip->passedict->v.groupinfo)) continue; }
+                else if (sv_groupop == 1 && (touch->v.groupinfo & clip->passedict->v.groupinfo)) continue;
+            }
+            if (touch->v.solid == SOLID_NOT || touch == clip->passedict) continue;
+            if (touch->v.solid == SOLID_TRIGGER) Sys_Error("Trigger in clipping list");
+            if (gNewDLLFunctions.pfnShouldCollide) {
+                if (s->on_worker) { s->bail = 1; return; }
+                if (!gNewDLLFunctions.pfnShouldCollide(touch, clip->passedict)) return;
+            }
+            if (touch->v.solid == SOLID_BSP) {
+                if ((touch->v.flags & FL_MONSTERCLIP) && !clip->monsterClipBrush) continue;
+            } else if (clip->type == MOVE_NOMONSTERS && touch->v.movetype != MOVETYPE_PUSHSTEP) continue;
+            if (clip->ignoretrans && touch->v.rendermode != kRenderNormal && !(touch->v.flags & FL_WORLDBRUSH)) continue;
+            if (clip->boxmins[0] > touch->v.absmax[0] || clip->boxmins[1] > touch->v.absmax[1] ||
+                clip->boxmins[2] > touch->v.absmax[2] || clip->boxmaxs[0] < touch->v.absmin[0] ||
+                clip->boxmaxs[1] < touch->v.absmin[1] || clip->boxmaxs[2] < touch->v.absmin[2]) continue;
+            if (clip->passedict && clip->passedict->v.size[0] != 0.0f && touch->v.size[0] == 0.0f) continue;
+            if (clip->trace.allsolid) return;
+            if (clip->passedict && (touch->v.owner == clip->passedict || clip->passedict->v.owner == touch)) continue;
+            trace_t trace;
+            if (touch->v.flags & FL_MONSTER) SV_SingleClipMoveToEntity_r(touch, clip->start, clip->mins2, clip->maxs2, clip->end, &trace, s);
+            else SV_SingleClipMoveToEntity_r(touch, clip->start, clip->mins, clip->maxs, clip->end, &trace, s);
+            if (s->bail) return;
+            if (trace.allsolid || trace.startsolid || trace.fraction < clip->trace.fraction) {
+                int startsolid = clip->trace.startsolid;
+                trace.ent = touch;
+                clip->trace = trace;
+                if (startsolid) clip->trace.startsolid = 1;
+            }
+        }
+        if (node->axis == -1) return;
+        if (clip->boxmaxs[node->axis] > node->dist) { SV_ClipToLinks_r(node->children[0], clip, s); if (s->bail) return; }
+        if (!(clip->boxmins[node->axis] < node->dist)) return;
+        node = node->children[1];
+    }
+}
+
+trace_t SV_Move_r(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush, sv_trace_scratch_t *s)
+{
+    moveclip_t clip;
+    float worldEndPoint[3], worldFraction;
+    s->bail = 0;
+    s->wrote_trace_ent = 0;
+    Q_memset(&clip, 0, sizeof(clip));
+    SV_SingleClipMoveToEntity_r(sv_edicts, start, mins, maxs, end, &clip.trace, s);
+    if (s->bail) return clip.trace;
+    if (clip.trace.fraction != 0.0f) {
+        worldEndPoint[0] = clip.trace.endpos[0]; worldEndPoint[1] = clip.trace.endpos[1]; worldEndPoint[2] = clip.trace.endpos[2];
+        worldFraction = clip.trace.fraction;
+        clip.trace.fraction = 1.0f;
+        clip.start = start;
+        clip.end = worldEndPoint;
+        clip.mins = mins;
+        clip.maxs = maxs;
+        clip.type = type & 0xFF;
+        clip.ignoretrans = type >> 8;
+        clip.passedict = passedict;
+        clip.monsterClipBrush = monsterClipBrush;
+        if (type == MOVE_MISSILE) {
+            for (int i = 0; i < 3; i++) { clip.mins2[i] = -15.0f; clip.maxs2[i] = 15.0f; }
+        } else {
+            for (int i = 0; i < 3; i++) { clip.mins2[i] = mins[i]; clip.maxs2[i] = maxs[i]; }
+        }
+        SV_MoveBounds(start, clip.mins2, clip.maxs2, worldEndPoint, clip.boxmins, clip.boxmaxs);
+        SV_ClipToLinks_r(sv_areanodes, &clip, s);
+        if (s->bail) return clip.trace;
+        s->trace_ent = clip.trace.ent;
+        s->wrote_trace_ent = 1;
+        clip.trace.fraction = worldFraction * clip.trace.fraction;
+    }
+    return clip.trace;
+}
+
+/* for test_world_w1.py: SV_Move_r as the original SV_Move's signature, with the global store done as SV_Move does */
+trace_t SV_Move_r_test(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush)
+{
+    sv_trace_scratch_t s;
+    s.on_worker = 0;
+    trace_t t = SV_Move_r(start, mins, maxs, end, type, passedict, monsterClipBrush, &s);
+    if (s.wrote_trace_ent) gGlobalVariables.trace_ent = s.trace_ent;
+    return t;
+}
+/* the same as a worker sees it: when it gives up, the real SV_Move (the serial fallback of the prefetch) */
+trace_t SV_Move_r_worker_test(const float *start, float *mins, float *maxs, const float *end, int type, edict_t *passedict, int monsterClipBrush)
+{
+    sv_trace_scratch_t s;
+    s.on_worker = 1;
+    trace_t t = SV_Move_r(start, mins, maxs, end, type, passedict, monsterClipBrush, &s);
+    if (s.bail) return SV_Move(start, mins, maxs, end, type, passedict, monsterClipBrush);
+    if (s.wrote_trace_ent) gGlobalVariables.trace_ent = s.trace_ent;
+    return t;
+}
+
+#ifdef PLATFORM_VITA
+/* ---- trace prefetch (Vita): a batch of world traces computed ahead on the job workers, used by PF_traceline -------
+ * SV_TracePrefetch(n, starts, ends, type, pass) runs SV_Move_r for each query as a job (plat_jobs_for: the server
+ * thread's slot, the core-2 worker helps). Until SV_TracePrefetchEnd, PF_traceline_Shared on the same thread first
+ * asks SV_TracePrefetchLookup: a query with the same start, end (bit for bit), type and pass edict that did not give
+ * up returns the prefetched trace instead of running SV_Move. Everything else that PF_traceline does (trace_flags,
+ * SV_SetGlobalTrace, the TraceResult) stays serial and in order. Between the prefetch and the end nothing may move
+ * (the caller keeps the window to one read-only loop); a query that is not in the table just runs SV_Move. */
+#include "plat_jobs.h"
+int plat_svt_on_server(void);
+#define SV_PREFETCH_MAX 256
+_Static_assert(sizeof(trace_t) == 56, "trace_t as pr_cmds_w6.c's");
+typedef struct { float start[3], end[3]; int type; edict_t *pass; trace_t trace; int bail; } sv_prefetch_t;
+static sv_prefetch_t sv_pf[SV_PREFETCH_MAX];
+static int sv_pf_n, sv_pf_active, sv_pf_server;
+static unsigned sv_pf_hits, sv_pf_misses, sv_pf_bad;
+static int sv_pf_verify = -1;                    /* csx.cfg trace_verify=1: every hit is checked against SV_Move */
+void plat_log(const char *fmt, ...);
+int plat_cfg_int(const char *key, int def);
+
+static void SV_TracePrefetch_Job(void *ctx, int begin, int end)
+{
+    (void)ctx;
+    for (int i = begin; i < end; i++) {
+        sv_trace_scratch_t s;
+        s.on_worker = 1;
+        sv_pf[i].trace = SV_Move_r(sv_pf[i].start, vec3_origin, vec3_origin, sv_pf[i].end, sv_pf[i].type, sv_pf[i].pass, 0, &s);
+        sv_pf[i].bail = s.bail;
+    }
+}
+
+void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass)
+{
+    if (n > SV_PREFETCH_MAX) n = SV_PREFETCH_MAX;
+    if (gNewDLLFunctions.pfnShouldCollide) n = 0;               /* a game callback per entity: not on the workers */
+    if (!pass) pass = sv_edicts;                                /* as PF_traceline_DLL */
+    for (int i = 0; i < n; i++) {
+        for (int k = 0; k < 3; k++) { sv_pf[i].start[k] = starts[i][k]; sv_pf[i].end[k] = ends[i][k]; }
+        sv_pf[i].type = type;
+        sv_pf[i].pass = pass;
+    }
+    sv_pf_n = n;
+    sv_pf_server = plat_svt_on_server();
+    if (n) plat_jobs_for(n, SV_TracePrefetch_Job, 0);
+    sv_pf_active = n > 0;
+}
+
+static int SameBits3(const float *a, const float *b)
+{
+    const unsigned *x = (const unsigned *)a, *y = (const unsigned *)b;
+    return x[0] == y[0] && x[1] == y[1] && x[2] == y[2];
+}
+
+void SV_TracePrefetchEnd(void) { sv_pf_active = 0; sv_pf_n = 0; }
+
+int SV_TracePrefetchLookup(const float *start, const float *end, int type, edict_t *pass, void *out)
+{
+    if (!sv_pf_active || plat_svt_on_server() != sv_pf_server) return 0;
+    for (int i = 0; i < sv_pf_n; i++) {
+        const sv_prefetch_t *p = &sv_pf[i];
+        if (p->bail || p->type != type || p->pass != pass) continue;
+        if (!SameBits3(p->start, start) || !SameBits3(p->end, end)) continue;
+        *(trace_t *)out = p->trace;
+        sv_pf_hits++;
+        if (sv_pf_verify < 0) sv_pf_verify = plat_cfg_int("trace_verify", 0);
+        if (sv_pf_verify) {
+            trace_t t = SV_Move(start, vec3_origin, vec3_origin, end, type, pass, 0);
+            const unsigned *a = (const unsigned *)&t, *b = (const unsigned *)&p->trace;
+            for (int k = 0; k < (int)(sizeof t / 4); k++)
+                if (a[k] != b[k]) {
+                    if (sv_pf_bad++ < 20) plat_log("trace_verify: prefetched trace differs at word %d (%08X / %08X)\n", k, b[k], a[k]);
+                    *(trace_t *)out = t;
+                    break;
+                }
+        }
+        return 1;
+    }
+    sv_pf_misses++;
+    return 0;
+}
+
+void SV_TracePrefetchStats(unsigned *hits, unsigned *misses) { *hits = sv_pf_hits; *misses = sv_pf_misses; sv_pf_hits = sv_pf_misses = 0; }
+#endif

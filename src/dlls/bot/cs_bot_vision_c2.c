@@ -45,18 +45,14 @@ bool CCSBot_IsVisible(CCSBot *self, const float *pos, bool testFOV)
     return result.flFraction == 1.0f;
 }
 
-/* 174830: CCSBot_IsPlayerVisible - do we see any part of the player?  visParts gets the visible parts */
-bool CCSBot_IsPlayerVisible(CCSBot *self, CBasePlayer *pPlayer, bool testFOV, unsigned char *visParts)
+/* the five points of a player that IsPlayerVisible tests, in its order: chest, head, feet, left side, right side */
+static inline void PlayerVisSpots(CCSBot *self, CBasePlayer *pPlayer, float spots[5][3])
 {
-    unsigned char testVisParts = 0;
-    vec3_t spot;
     float side[2];
 
-    if (CCSBot_IsVisible(self, pPlayer->pev->origin, testFOV)) testVisParts |= CHEST;
-    VectorSet(spot, pPlayer->pev->origin[0], pPlayer->pev->origin[1], pPlayer->pev->origin[2] + 27.0f);
-    if (CCSBot_IsVisible(self, spot, testFOV)) testVisParts |= HEAD;
-    spot[2] = pPlayer->pev->origin[2] + ((pPlayer->pev->flags & FL_DUCKING) ? -14.0f : -34.0f);
-    if (CCSBot_IsVisible(self, spot, testFOV)) testVisParts |= FEET;
+    VectorCopy(pPlayer->pev->origin, spots[0]);
+    VectorSet(spots[1], pPlayer->pev->origin[0], pPlayer->pev->origin[1], pPlayer->pev->origin[2] + 27.0f);
+    VectorSet(spots[2], pPlayer->pev->origin[0], pPlayer->pev->origin[1], pPlayer->pev->origin[2] + ((pPlayer->pev->flags & FL_DUCKING) ? -14.0f : -34.0f));
 
     /* both sides, 13 units away from the centre as seen from here */
     side[0] = pPlayer->pev->origin[0] - self->pev->origin[0];
@@ -69,15 +65,60 @@ bool CCSBot_IsPlayerVisible(CCSBot *self, CBasePlayer *pPlayer, bool testFOV, un
     }
     side[0] = -ny * 13.0f;
     side[1] = nx * 13.0f;
-    VectorSet(spot, pPlayer->pev->origin[0] + side[0], pPlayer->pev->origin[1] + side[1], pPlayer->pev->origin[2]);
-    if (CCSBot_IsVisible(self, spot, testFOV)) testVisParts |= LEFT_SIDE;
-    spot[0] = pPlayer->pev->origin[0] - side[0];
-    spot[1] = pPlayer->pev->origin[1] - side[1];
-    if (CCSBot_IsVisible(self, spot, testFOV)) testVisParts |= RIGHT_SIDE;
+    VectorSet(spots[3], pPlayer->pev->origin[0] + side[0], pPlayer->pev->origin[1] + side[1], pPlayer->pev->origin[2]);
+    VectorSet(spots[4], pPlayer->pev->origin[0] - side[0], pPlayer->pev->origin[1] - side[1], pPlayer->pev->origin[2]);
+}
+
+/* 174830: CCSBot_IsPlayerVisible - do we see any part of the player?  visParts gets the visible parts */
+bool CCSBot_IsPlayerVisible(CCSBot *self, CBasePlayer *pPlayer, bool testFOV, unsigned char *visParts)
+{
+    static const unsigned char part[5] = { CHEST, HEAD, FEET, LEFT_SIDE, RIGHT_SIDE };
+    unsigned char testVisParts = 0;
+    float spots[5][3];
+
+    PlayerVisSpots(self, pPlayer, spots);
+    for (int k = 0; k < 5; k++)
+        if (CCSBot_IsVisible(self, spots[k], testFOV)) testVisParts |= part[k];
 
     if (visParts) *visParts = testVisParts;
     return testVisParts != 0;
 }
+
+#ifdef PLATFORM_VITA
+/* bot vision on the job workers (docs/jobs.md "Bot vision"): the traces FindMostDangerousThreat's loop is about to
+ * make, computed ahead in parallel by the engine (SV_TracePrefetch, world_w1.c); the loop then runs as before and its
+ * traces take the prefetched results. Only reads here: no MakeVectors (it would set gpGlobals->v_forward), no smoke
+ * test (it removes expired grenades), no random numbers. The view-cone test below only chooses what to prefetch;
+ * whether it agrees with FInViewCone to the last bit does not matter (a trace not prefetched just runs serially). */
+#include <math.h>
+void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass);
+void SV_TracePrefetchEnd(void);
+static void PrefetchThreatTraces(CCSBot *self)
+{
+    static float starts[160][3], ends[160][3];
+    float eye[3], forward[3], right[3], up[3];
+    int n = 0;
+
+    if (IsBlind(self)) return;
+    VectorAdd(self->pev->origin, self->pev->view_ofs, eye);         /* CCSBot_GetEyePosition, without the store */
+    AngleVectors(self->pev->angles, forward, right, up);
+    for (int i = 1; i <= gpGlobals->maxClients && n + 5 <= 160; i++) {
+        CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex(i);
+        float spots[5][3];
+        if (!UTIL_IsValidEntity(player) || FStrEq(STRING(player->pev->netname), "")) continue;
+        if (!V_CBaseEntity_IsPlayer(player) || !V_CBaseEntity_IsAlive(player)) continue;
+        PlayerVisSpots(self, player, spots);
+        for (int k = 0; k < 5; k++) {
+            float x = spots[k][0] - self->pev->origin[0], y = spots[k][1] - self->pev->origin[1], len = sqrtf(x * x + y * y);
+            if (len > 0 && (forward[0] * x + forward[1] * y) / len <= self->m_flFieldOfView - 0.01f) continue;   /* clearly outside the cone */
+            VectorCopy(eye, starts[n]);
+            VectorCopy(spots[k], ends[n]);
+            n++;
+        }
+    }
+    SV_TracePrefetch(n, (const float (*)[3])starts, (const float (*)[3])ends, ignore_monsters | ignore_glass, ENT(self->pev));
+}
+#endif
 
 /* 175C30: CCSBot_FindMostDangerousThreat - the closest visible enemy; counts nearby friends and enemies */
 CBasePlayer *CCSBot_FindMostDangerousThreat(CCSBot *self)
@@ -86,6 +127,9 @@ CBasePlayer *CCSBot_FindMostDangerousThreat(CCSBot *self)
     float closeDistSq = 1.0e9f;
     self->m_nearbyEnemyCount = 0;
     self->m_nearbyFriendCount = 0;
+#ifdef PLATFORM_VITA
+    PrefetchThreatTraces(self);
+#endif
     for (int i = 1; i <= gpGlobals->maxClients; i++) {
         CBasePlayer *player = (CBasePlayer *)UTIL_PlayerByIndex(i);
         if (!UTIL_IsValidEntity(player) || FStrEq(STRING(player->pev->netname), "")) continue;
@@ -104,6 +148,9 @@ CBasePlayer *CCSBot_FindMostDangerousThreat(CCSBot *self)
             threat = player;
         }
     }
+#ifdef PLATFORM_VITA
+    SV_TracePrefetchEnd();
+#endif
     return threat;
 }
 

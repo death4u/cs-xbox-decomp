@@ -1,6 +1,7 @@
 /* sv_send_c2.c - what the server sends to its clients (GoldSrc sv_main.c): the messages of a new connection, client data, packet
  * entities, events, pings and the per-frame messages.  096500-098200, 09C900-09E6C0. */
 #include "server_c2.h"
+#include "plat_svt.h"
 #define PROTOCOL_VERSION 46
 
 typedef struct movevars_s {
@@ -73,6 +74,7 @@ void SV_WriteDeltaDescriptionsToClient(sizebuf_t *msg)
 /* 096C30: SV_SetMoveVars */
 void SV_SetMoveVars(void)
 {
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     movevars.gravity = sv_gravity.value;
     movevars.stopspeed = sv_stopspeed.value;
     movevars.maxspeed = sv_maxspeed.value;
