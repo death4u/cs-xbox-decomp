@@ -48,11 +48,16 @@ def _read(r, u):
     u.mem_write(OUTB, b'\0' * 0x40000); u.mem_write(LOG, b'\0' * 4)
     return [OBJ, OUTB, r.choice([16, 4096, 0x20000, 0x3FFFF])]
 READOUT = OBJOUT + HEAPOUT + XOUT + [(OUTB, 0x40000, 'bytes'), (0x5CFDF8, 0x1000, 'bytes')]
+import difftest as _dt
+def _strict(m, c, rng):
+    m.strict = True
+    try: return _dt.run_case(m, c, rng)
+    finally: m.strict = False
 CASES = []
 if DATA:
     CASES += [
-        dict(orig=0x1FBB10, new='SXWad_ConstructOpen', args=_open_real, ret='eax', out=OBJOUT + HEAPOUT + XOUT, n=2),
+        dict(orig=0x1FBB10, new='SXWad_ConstructOpen', args=_open_real, ret='eax', out=OBJOUT + HEAPOUT + XOUT, n=2, run=_strict),
         dict(orig=0x1FC5D0, new='SXWad_EntrySize', args=_exists, orig_regs={'edi': 0}, ret='eax', out=HEAPOUT, n=60),
         dict(orig=0x1FC4F0, new='SXWad_Exists', args=_exists, orig_regs={'edi': 0}, ret='eax_lo8', out=HEAPOUT, n=60),
-        dict(orig=0x1FC970, new='SXWad_Read', args=_read, orig_regs={'esi': 0}, ret='eax', out=READOUT, n=40),
+        dict(orig=0x1FC970, new='SXWad_Read', args=_read, orig_regs={'esi': 0}, ret='eax', out=READOUT, n=40, run=_strict),
     ]
