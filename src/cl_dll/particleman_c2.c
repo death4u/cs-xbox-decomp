@@ -301,7 +301,7 @@ int CPartSnowFlake_PredictOrigin(void *self, float time, float *out);   /* envir
 void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull);
 void CCoreTriangleEffect_CalculateVelocity(CBaseParticle *self, float time);
 static float s_rainFrom[1024][3], s_rainTo[1024][3];
-static void RainDropPrefetch(float time)
+void RainDropPrefetch(float time)   /* (not static: test_prefetch_hits_p4 calls it) */
 {
     MemoryBlock *block;
     int n = 0;

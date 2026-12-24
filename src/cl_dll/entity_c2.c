@@ -151,7 +151,7 @@ enum { PM_STUDIO_BOX = 2, PM_WORLD_ONLY = 8 };
 extern int g_evPrefetch;
 void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull);
 static float s_tentFrom[512][3], s_tentTo[512][3];
-static void TempEntPrefetch(TEMPENTITY *pTemp, double frametime, double client_time)
+void TempEntPrefetch(TEMPENTITY *pTemp, double frametime, double client_time)   /* (not static: test_prefetch_hits_p4) */
 {
     int n = 0;
     if (!g_evPrefetch) return;
