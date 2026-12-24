@@ -53,6 +53,7 @@ GLOBAL(int, cl_numTransObjs); GLOBAL(int, cl_maxTransObjs);                     
 typedef struct { cl_entity_t *pEnt; float distance; } transObjRef;
 GLOBAL(transObjRef *, cl_transObjects);         /* 551EF4: sorted, the most distant first */
 GLOBAL(int, g_fClientSide);                     /* 7D6D4C: the client DLL is being called */
+#include "plat_clientside.h"   /* Vita: the server thread has its own copy */
 typedef struct { int frame, event, type; char options[64]; } mstudioevent_t;
 typedef void (*studioevent_t)(const mstudioevent_t *event, const cl_entity_t *entity);
 GLOBAL(studioevent_t, cl_funcs_pStudioEvent); typedef void (*callback_t)(void);

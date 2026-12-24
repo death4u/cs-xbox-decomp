@@ -69,6 +69,14 @@ void Con_SafePrintf(const char *fmt, ...)
     __builtin_va_start(args, fmt);
     vsnprintf(text, sizeof(text), fmt, args);
     __builtin_va_end(args);
+#ifndef DECOMP_TEST
+    {   /* Vita: csx.cfg conlog=1 copies the console to ux0:data/csx/log.txt (platform addition) */
+        void plat_log(const char *fmt, ...); int plat_cfg_int(const char *key, int def);
+        static int on = -1;
+        if (on < 0) on = plat_cfg_int("conlog", 0);
+        if (on) plat_log("con: %s", text);
+    }
+#endif
     if (g_bIsDedicatedServer && g_pfnConsolePrint) {
         if (COM_CheckParm("-steam") && g_bDedicatedLoadingLine && text[0] != '.') {
             g_pfnConsolePrint("\n");
