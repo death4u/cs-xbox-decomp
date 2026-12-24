@@ -51,7 +51,6 @@ void EV_LocalPlayerBounds(int hull, float *mins, float *maxs)
 /* 046470: EV_IndexFromTrace - the entity index of the physent the trace hit */
 int EV_IndexFromTrace(void *pTrace)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     if (!pTrace)
         return 0;
     return *(int *)(W38_PM_PHYSENT(pmove, *(int *)((byte *)pTrace + 0x30)) + 0x50);
@@ -60,7 +59,6 @@ int EV_IndexFromTrace(void *pTrace)
 /* 046490: EV_GetPhysent */
 void *EV_GetPhysent(int idx)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     if (idx >= 0 && idx < W38_PM_NUMPHYSENT(pmove))
         return W38_PM_PHYSENT(pmove, idx);
     return NULL;
@@ -69,14 +67,12 @@ void *EV_GetPhysent(int idx)
 /* 0464C0: EV_SetUpPlayerPrediction */
 void EV_SetUpPlayerPrediction(int dopred, int bIncludeLocalClient)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     CL_SetUpPlayerPrediction(bIncludeLocalClient);
 }
 
 /* 0464D0: EV_SetTraceHull */
 void EV_SetTraceHull(int hull)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     W38_PM_USEHULL(pmove) = hull;
 }
 

@@ -1,5 +1,10 @@
 /* sv_user_c2.c: the messages of the clients (sv_user.c, decompiled from default.xbe).  Their movement: sv_pmove_c2.c */
 #include "sv_user_c2.h"
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(pmove);
+#define pmove SVT_SEL(pmove)
+#endif
 /* the bit reader (common.c) */
 typedef struct {
     int nMsgReadCount;
