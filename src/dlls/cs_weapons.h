@@ -354,8 +354,8 @@ void CBasePlayer_SetAnimation(CBasePlayer *p, int playerAnim);
 void CBasePlayerWeapon_FallInit(CBasePlayerWeapon *w);   /* 1372B0 (esi = w) */
 void CBasePlayer_Radio(CBasePlayer *p, const char *msg_id, const char *msg_verbose, int pitch);    /* 117250 */
 void *CGrenade_ShootTimed(entvars_t *pevOwner, float sx, float sy, float sz, float vx, float vy, float vz, float time); /* 15DB90 */
-void EMIT_SOUND_DYN(edict_t *e, int channel, const char *sample, float volume, float attenuation, int flags, int pitch); /* 152960 */
-#define EMIT_SOUND(e, chan, sample, vol, att) EMIT_SOUND_DYN(e, chan, sample, vol, att, 0, PITCH_NORM)
+void EMIT_SOUND_DYN(const char *sample, edict_t *e, int channel, float volume, float attenuation, int flags, int pitch); /* 152960 */
+#define EMIT_SOUND(e, chan, sample, vol, att) EMIT_SOUND_DYN(sample, e, chan, vol, att, 0, PITCH_NORM)
 #define PITCH_NORM 100
 #define CHAN_WEAPON 1
 #define CHAN_ITEM 3
