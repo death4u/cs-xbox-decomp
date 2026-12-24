@@ -268,7 +268,7 @@ int XGL_Nop0Ret0(void) { return 0; }
  * diffuse alpha, final combiner = the stage's result; then every qglX and dllX pointer set to its Xbox implementation
  * (docs/qgl_w22.tsv; the unsupported ones share no-ops, glGetLevelParameter*v NULL), the SGIS multitexture extension
  * pointers to glSelectTextureSGIS / glMTexCoord2fSGIS, three other extension pointers NULL; and cl_dynamicgamma's
- * render target and shader (DynamicGamma_Init).  Returns 1. */
+ * render target and shader (PostEffects_Init 0BFA40).  Returns 1. */
 int XGL_InitQGL(void)
 {
     w49_D3DPIXELSHADERDEF def;
@@ -303,6 +303,6 @@ int XGL_InitQGL(void)
         xgl_pixelShader = (DWORD)shader;
     }
 #include "qgl_setup_w49.inc"
-    DynamicGamma_Init(&DynamicGamma_active);
+    PostEffects_Init(&DynamicGamma_active);
     return 1;
 }

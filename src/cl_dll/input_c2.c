@@ -21,7 +21,7 @@ void CHudSpectator_HandleButtonsDown(CHudSpectator *self, int ButtonPressed);
 int CounterStrikeViewport_KeyInput(CounterStrikeViewport *self, int down, int keynum, const char *pszCurrentBinding);
 void ScorePanel_Open(ScorePanel *self); void BuyMenu_ButtonUp(void);
 void JoystickConfig_SetForwardAxis(void *self, const char *axis); void JoystickConfig_SetLookAxis(void *self, const char *axis); void JoystickConfig_SetSideAxis(void *self, const char *axis); void JoystickConfig_SetTurnAxis(void *self, const char *axis);
-void Cmd_ExecuteString(const char *text, int src);
+void Cmd_ExecuteString(int src, const char *text);
 void CAM_Init(void); void V_InitView(void); void IN_Init(void); void IN_Move(float frametime, usercmd_t *cmd);
 void ForceFeedback_Init(void); void JoystickConfig_Init(void); void JoystickConfig_Load(int stickLayout, int buttonLayout); void IN_SetSensitivityLevel(int level);
 int QueryPerformanceCounter(void *count); int isalnum(int c); long atol(const char *s);
@@ -377,7 +377,7 @@ int CL_UseButtons(void)
         switch (gHUD.m_bUseIconActive & 1 ? gHUD.m_iUseAction : USE_RELOAD) {
         case USE_SWITCH_TO_C4:
             if (in_use.state & 2) {
-                Cmd_ExecuteString("weapon_c4", 1);
+                Cmd_ExecuteString(1, "weapon_c4");
                 s_flUseDelay = gpGlobals->time + 0.25f;
             }
             return 0;

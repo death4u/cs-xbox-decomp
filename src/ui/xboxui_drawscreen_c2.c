@@ -569,10 +569,10 @@ void UI_RunFrame(void)
     }
     if (g_pActiveScreen->commandSimulate1) {
         sprintf(text, "%s\n", g_pActiveScreen->commandSimulate1 + 1);
-        Cmd_ExecuteString(text, 1);
+        Cmd_ExecuteString(1, text);
     }
     if (g_pActiveScreen && g_pActiveScreen->commandSimulate2) {
         sprintf(text, "%s\n", g_pActiveScreen->commandSimulate2 + 1);
-        Cmd_ExecuteString(text, 1);
+        Cmd_ExecuteString(1, text);
     }
 }
