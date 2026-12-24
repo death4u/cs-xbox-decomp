@@ -128,7 +128,7 @@ def main():
         spec = importlib.util.spec_from_file_location(t[:-3], ROOT + '/tests/' + os.path.basename(t)); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         for c in mod.CASES:
             m.cur = (t, c['new'])
-            m.counts = []; m.count_now = bool(m.inscount and c.get('insns'))
+            m.counts = []; m.count_now = bool(m.inscount and (c.get('insns') or os.environ.get('DIFFTEST_INSCOUNT') == 'all'))
             try:
                 bad = c['run'](m, c, random.Random(1)) if 'run' in c else run_case(m, c, random.Random(1))
                 extra = (' [%s]' % c['label'] if c.get('label') else '')

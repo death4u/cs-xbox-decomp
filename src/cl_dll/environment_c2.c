@@ -616,6 +616,27 @@ void CPartSnowFlake_Think(CPartSnowFlake *self, float time)
     V_IParticleMan_CoreCheckCollision(g_pParticleMan, self, time);
 }
 
+/* p4 (round 6): where CPartSnowFlake_Think will put the flake this frame, for the trace prefetch (particleman_c2.c);
+ * computed as the think computes it, from the real flake (the spiral term uses its address). Only a prediction:
+ * EV_PlayerTrace uses a prefetched result only for bit-identical inputs. The spiral toggles when its time has come
+ * (the think's RandomLong only sets the next toggle time). 0: the flake does not trace this frame */
+int CPartSnowFlake_PredictOrigin(CPartSnowFlake *self, float time, float *out)
+{
+    float frametime = time - g_Environment.m_flOldTime;
+    int spiral = self->m_bSpiral;
+    if (!(self->m_iCollisionFlags & TRI_COLLIDEWORLD) || (self->m_iCollisionFlags & TRI_COLLIDEALL)) return 0;
+    if (gEngfuncs.GetClientTime() >= self->m_flSpiralTime) spiral = !spiral;
+    if (spiral == TRUE && !self->m_bTouched) {
+        float o0 = self->m_vOrigin[0], o1 = self->m_vOrigin[1], o2 = self->m_vOrigin[2];
+        o0 += sinl((xreal)time * 5 + (int)self) * 2 * 0.3 + (xreal)frametime * self->m_vVelocity[0];
+        o1 += (xreal)frametime * self->m_vVelocity[1];
+        o2 += (xreal)frametime * self->m_vVelocity[2];
+        out[0] = o0; out[1] = o1; out[2] = o2;
+        return 1;
+    }
+    return 2;                                    /* CoreCalculateVelocity: the caller runs it on a copy */
+}
+
 /* 1CE580: CPartSnowFlake_Touch - lies there and fades */
 void CPartSnowFlake_Touch(CPartSnowFlake *self, float x, float y, float z, float normalX, float normalY, float normalZ, int index)
 {

@@ -349,7 +349,7 @@ def side(mc, c, which, seed, cover=None):
     u.reg_write(UC_X86_REG_ESP, sp); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF); u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPCW, 0x27F if c.get('p53') else 0x37F)
     fault = None
     ic = None
-    if c.get('insns') and os.environ.get('DIFFTEST_INSCOUNT'):     # instructions of this call (tools/inscount.py)
+    if (c.get('insns') or os.environ.get('DIFFTEST_INSCOUNT') == 'all') and os.environ.get('DIFFTEST_INSCOUNT'):     # instructions of this call (tools/inscount.py)
         if not hasattr(mc, 'inscount'):
             sys.path.insert(0, ROOT + '/tools'); from inscount import InsCount; mc.inscount = InsCount(u)
         ic = mc.inscount; ic.start()
