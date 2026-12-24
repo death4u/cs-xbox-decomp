@@ -64,8 +64,9 @@ bool CNavArea_IsOverlapping(CNavArea *self, const float *pos)
 bool CNavArea_Contains(CNavArea *self, const float *pos)
 {
     if (!CNavArea_IsOverlapping(self, pos)) return false;
-    float ourZ = CNavArea_GetZ(self, pos);
-    if (ourZ > pos[2]) return false;
+    xreal ourZx = CNavArea_GetZ(self, pos);
+    float ourZ = ourZx;                                     /* stored (fst); the test below is on the unrounded value */
+    if (ourZx > pos[2]) return false;
     for (CNavArea **p = self->m_overlapBegin; p != self->m_overlapEnd; p++) {
         CNavArea *area = *p;
         if (area == self || !CNavArea_IsOverlapping(area, pos)) continue;
@@ -777,8 +778,11 @@ CNavArea *CNavAreaGrid_GetNavArea(CNavAreaGrid *self, const float *pos, float be
     for (unsigned i = 0; i < count; i++) {
         CNavArea *area = areas[i];
         if (!CNavArea_IsOverlapping(area, testPos)) continue;
-        float z = CNavArea_GetZ(area, testPos);
-        if (z > testPos[2]) continue;                       /* above us */
+        /* the original stores z (fst) but compares the unrounded result with testPos (p4: cs_militia's real mesh,
+         * a point within rounding of an area's height picked the area below) */
+        xreal zx = CNavArea_GetZ(area, testPos);
+        float z = zx;
+        if (zx > testPos[2]) continue;                      /* above us */
         if ((xreal)pos[2] - beneathLimit > z) continue;     /* too far below */
         if (z > useZ) {
             use = area;

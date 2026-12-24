@@ -72,12 +72,14 @@ def run_buffered(c):
     return len(bad)
 
 CASES = []
+_ONLY = os.environ.get('NAV_ONLY')          # 'query': only the GetNavArea / GetNearestNavArea sweep (tools/real_maps.py runs)
 if NAV:
     c = case('LoadNavigationMap', _real, n=1, mincov=60); c['count'] = 4_000_000_000; c['insns'] = True; c['label'] = M.MAP; CASES.append(c)
     b = case('LoadNavigationMap', _real, n=1); b['count'] = 4_000_000_000; b['run'] = lambda m, cc, rng: run_buffered(cc); CASES.append(b)
     # NavAreaBuildPath with the reverse-connection table (p3 round 13), 300 random pairs x 2 routes on the real mesh
     p = case('LoadNavigationMap', _real, n=1); p['count'] = 4_000_000_000; p['run'] = lambda m, cc, rng: path_sides(300); CASES.append(p)
     q = case('LoadNavigationMap', _real, n=1); q['count'] = 4_000_000_000; q['run'] = lambda m, cc, rng: query_sides(int(os.environ.get('REALSWEEP_N', 1500))); q['label'] = M.MAP + ' nav queries'; CASES.append(q)
+    if _ONLY == 'query': CASES[:] = [q]
 
 def query_sides(npts, seed=21):
     """(p4, round 3) CNavAreaGrid_GetNavArea and CNavAreaGrid_GetNearestNavArea on the real mesh, original vs C: each
