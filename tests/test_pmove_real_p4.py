@@ -52,7 +52,7 @@ def _run(m, c, rng):
     LC.loaded(m); u = m.u; w = G.World(u); n = setup_pmove(m, w); r = random.Random(5)
     print('  %d physents (world, %s brush entities, player boxes)' % (n, n - 1 - min(40, len(w.org))))
     from inscount import InsCount
-    ic = InsCount(u); N = c.get('ncase', 1500); total = 0
+    ic = InsCount(u); N = int(os.environ.get('REALSWEEP_N', c.get('ncase', 1500))); total = 0
     pm0 = bytes(u.mem_read(PM, 0x4BA84))
     def compare(name, setup, sides, reads, n=N):
         nonlocal total

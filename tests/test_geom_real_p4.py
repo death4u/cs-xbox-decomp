@@ -98,7 +98,7 @@ def run(m, c, rng):
 def _run(m, c, rng):
     LC.loaded(m); u = m.u; w = World(u); r = random.Random(3)
     from inscount import InsCount
-    ic = InsCount(u); N = c.get('ncase', 1500); total = 0
+    ic = InsCount(u); N = int(os.environ.get('REALSWEEP_N', c.get('ncase', 1500))); total = 0
     wr(u, 0x5EF8F0, 'I', MOD); wr(u, 0x778A68, 'I', MOD)
     only = os.environ.get('GEOM_ONLY')               # a comma list of name prefixes (to rerun a few)
     def compare(name, setup, sides, reads, n=N):
