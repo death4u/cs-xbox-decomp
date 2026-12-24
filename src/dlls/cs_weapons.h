@@ -403,6 +403,9 @@ typedef struct FireBullets3Args {
 FireBullets3Args *FireBullets3Args_Init(FireBullets3Args *a, float sx, float sy, float sz, float dx, float dy, float dz,
                                         float flSpread, float flDamage, float flBulletType);  /* 136740 */
 void CBaseEntity_FireBullets3(int iFlag, CBasePlayer *p, FireBullets3Args *a);              /* 156310 */
+#ifndef DECOMP_TEST
+#define UTIL_VecToAngles VectorAngles   /* 1BA790 is the client's VectorAngles(forward, angles); the C UTIL_VecToAngles (14AC10) takes (result, vec) */
+#endif
 void UTIL_VecToAngles(const float *v, float *angles);                                       /* 1BA790 */
 void CBasePlayer_GetAutoaimVector(CBasePlayer *p, float *out, float flDelta);               /* 122950 */
 void CBasePlayer_GetGunPosition(CBasePlayer *p, float *out);  /* player vtable 0x154 (returns the Vector by hidden pointer) */

@@ -576,7 +576,7 @@ void CL_ParseSendExtraInfo(void)
     Q_snprintf(buf, sizeof(buf), "%d", 0);
     Cvar_DirectSet(&sv_cheats, buf);
     if (fallback && *fallback)
-        COM_AddDefaultDir(com_gamedir[0] ? com_gamedir : 0);
+        FileSystem_SetGameDirectory(fallback, com_gamedir[0] ? com_gamedir : 0);   /* COM_AddDefaultDir(fallback), inlined */
 }
 
 /* 030AB0: CL_ParseSetAngle - svc_setangle */

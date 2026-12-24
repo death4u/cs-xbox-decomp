@@ -20,7 +20,7 @@ T = [
     ("CL_WriteDemoStartup", 0x020B80, ["s", "ebx"], False),
     ("CL_WriteDemoMessage", 0x020D20, ["s", "ebx"], False),
     ("DispatchUserMsg", 0x02C510, ["eax"], False),
-    ("COM_AddDefaultDir", 0x046770, ["esi"], False),
+    ("FileSystem_SetGameDirectory", 0x046770, ["edi", "esi"], False),
     ("Mem_ZeroMalloc", 0x0C9170, ["eax"], False),
     ("X_StrDup", 0x0C91D0, ["eax"], False),
     ("CL_QueueEvent", 0x031390, ["ebx", "s", "s", "s"], False),

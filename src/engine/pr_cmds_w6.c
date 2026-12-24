@@ -3,6 +3,11 @@
 #include "sv_game_w6.h"
 #include "plat_svt.h"
 #include "filesystem_w4.h"
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(pmove);
+#define pmove SVT_SEL(pmove)
+#endif
 
 /* 076690: PF_makevectors_I (pfnMakeVectors) */
 void PF_makevectors_I(const float *rgflVector)

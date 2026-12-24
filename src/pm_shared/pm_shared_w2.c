@@ -4,6 +4,11 @@
 #include "pm_defs_w2.h"
 
 extern playermove_t *pmove;   /* 552C34, defined in pm_trace_w2.c */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(pmove);
+#define pmove SVT_SEL(pmove)
+#endif
 
 /* 1A1D90: PM_AddToTouched (eax = impactvelocity): adds the trace to the touch list unless its entity is there */
 int PM_AddToTouched(pmtrace_t tr, float *impactvelocity)

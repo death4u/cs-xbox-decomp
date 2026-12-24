@@ -146,7 +146,7 @@ GLOBAL(double, cl_mtime1);                /* 74A288 */
 GLOBAL(int, g_638198);                    /* 638198: zeroed by svc_sendextrainfo */
 GLOBAL(cvar_t, sv_cheats);                /* 379790 */
 void Cvar_DirectSet(cvar_t *var, const char *value); /* 041F90 */
-void COM_AddDefaultDir(const char *dir);  /* 046770 (esi = dir): sets up the file system's search paths */
+int FileSystem_SetGameDirectory(const char *basedir, const char *game);  /* 046770 (edi = basedir, esi = game): the search paths (COM_AddDefaultDir, inlined) */
 typedef void (*w27_getanglesfn_t)(int *out);
 GLOBAL(w27_getanglesfn_t, g_pfnClient543170); /* 543170: fills two values (the view's aim) */
 GLOBAL(int, g_flAimYaw);                  /* 552C10 (c21's name; written as raw dwords) */

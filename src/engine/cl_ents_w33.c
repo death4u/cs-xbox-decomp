@@ -9,7 +9,6 @@
  * CL_LinkPlayers ends with it (Ghidra counts it into 0254B0). */
 void CL_PlayerFlashlight(void)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte *ent = cl_entities + (cl_playernum + 1) * CL_ENTITY_SIZE;
     dlight_t *dl;
     float end[3], dir[3];
@@ -237,7 +236,6 @@ void CL_AddStateToPhysEnt(const byte *state, byte *pe)
  * (visents); not players, not the local player's own entities */
 void CL_SetSolidEntities(void)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte *pm = g_clmove, *pe0 = g_clmove + PM_PHYSENTS, *state, *mod, *pe;
     packet_entities_t *pack;
     int i;
@@ -308,7 +306,6 @@ void CL_SetSolidEntities(void)
  * packet, the others' interpolated (CL_ComputePlayerOrigin); EF_NODRAW players only if bIncludeLocalClient or not us */
 void CL_SetUpPlayerPrediction(int bIncludeLocalClient)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte *state = FRAME(cl_parsecountmod) + FRAME_PLAYERSTATE, *ent, *ps;
     predicted_player_t *pp = predicted_players;
     int j;
@@ -343,7 +340,6 @@ void CL_SetUpPlayerPrediction(int bIncludeLocalClient)
  * even when inactive), when cl_solid_players is set */
 void CL_SetSolidPlayers(int playernum)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     predicted_player_t *pp = predicted_players;
     byte *pe, *state;
     int j;

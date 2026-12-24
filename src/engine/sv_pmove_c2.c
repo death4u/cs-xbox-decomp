@@ -1,5 +1,10 @@
 /* sv_pmove_c2.c: runs the clients' movement commands on the server, with lag compensation (sv_user.c, decompiled from default.xbe) */
 #include "sv_user_c2.h"
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(pmove);
+#define pmove SVT_SEL(pmove)
+#endif
 
 /* what SV_SetupMove changed for one client */
 typedef struct {
