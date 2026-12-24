@@ -27,7 +27,8 @@ reason in docs/proto_check.md (`- NAME: reason`, NAME may be PREFIX* or *SUFFIX)
      values fit: AAPCS widens them); global variables are skipped.
 p1's earlier tools/proto_check.py (a regex pass over declarations, docs/p1_proto_check.txt) is folded in as stage 5.
   6. (--tables) calls through function-pointer tables and virtual-call slots: tools/proto_tables.py.
-usage: proto_check.py [-j N] [--all] [--lto] [--tables] (--all also prints the whitelisted ones)"""
+  7. (--dual) names that stand for two original addresses: tools/dual_names.py (needs port/vita/build).
+usage: proto_check.py [-j N] [--all] [--lto] [--tables] [--dual] (--all also prints the whitelisted ones)"""
 import os, re, sys, glob, subprocess, collections, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VITASDK = os.environ.get('VITASDK', '/home/claude/vitasdk')
@@ -379,6 +380,10 @@ def main():
             if '--all' in ARGS: print('[ok: %s] %s %s' % (why, k, msg))
             continue
         left += 1; print('%s %s %s' % (k, n, msg))
+    if '--dual' in ARGS:
+        r = subprocess.run([sys.executable, ROOT + '/tools/dual_names.py'] + (['--all'] if '--all' in ARGS else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sys.stdout.write(r.stdout)
+        if r.returncode: left += 1
     for rel, why in FAILED: print('aux-info failed: %s: %s' % (rel, why), file=sys.stderr)
     print('proto_check: %d declarations/aliases/thunks checked against %d definitions; %d findings, %d whitelisted, %d left'
           % (sum(len(v) for v in decls.values()), len(defs), len(seen), len(seen) - left, left), file=sys.stderr)
