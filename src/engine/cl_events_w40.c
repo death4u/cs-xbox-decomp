@@ -64,9 +64,67 @@ void EV_KillEvents(int entnum, const char *eventname)
     }
 }
 
+/* ---- p4 (round 5, docs/cpu_p4.md): world-only player traces prefetched on the job workers (evpf_p4.c).
+ * A world-only trace (PM_WORLD_ONLY) reads, of pmove: usehull and physent 0's origin, model, angles, solid, skin and
+ * rendermode; then the flags and ignore_pe, the static player hull sizes (set once by PM_Init) and the map's hulls.
+ * Those pmove words, the flags, ignore_pe and the world generation (GL_BuildLightmaps) are the table's context, so a
+ * lookup hits only when everything the trace reads is what the prefetch read. The world physent must have a model
+ * (else the trace would use the shared box hull). */
+#include "evpf_p4.h"
+#ifdef DECOMP_TEST
+int g_evPrefetch = 0;
+#else
+int g_evPrefetch = 1;
+#endif
+extern unsigned g_lightCacheGen;
+static int s_evpfFlags, s_evpfIgnore;
+#define EVPF_PE 0, 0
+static int EVPF_Context(unsigned *ctx, int traceFlags, int ignore_pe)
+{
+    const byte *pe = (const byte *)pmove + 0x244;
+    if (!(traceFlags & 8) || *(int *)((byte *)pmove + 0x240) < 1 || !*(const void **)(pe + 0x30)) return 0;
+    ctx[0] = traceFlags; ctx[1] = ignore_pe; ctx[2] = *(const unsigned *)((byte *)pmove + 0xBC); ctx[3] = g_lightCacheGen;
+    /* the world physent's fields PM_PlayerTraceExt reads when the physent has a model: origin (24), model (30),
+     * angles (54), solid (60), skin (64), rendermode (68); the rest of the physent is not read on this path */
+    const unsigned *w = (const unsigned *)pe;
+    ctx[4] = w[0x24 / 4]; ctx[5] = w[0x28 / 4]; ctx[6] = w[0x2C / 4]; ctx[7] = w[0x30 / 4];
+    ctx[8] = w[0x54 / 4]; ctx[9] = w[0x58 / 4]; ctx[10] = w[0x5C / 4]; ctx[11] = w[0x60 / 4]; ctx[12] = w[0x64 / 4]; ctx[13] = w[0x68 / 4];
+    return 14;
+}
+static void EVPF_Trace(const float *start, const float *end, void *out)
+{
+    /* (numents 1: with PM_WORLD_ONLY the original's loop stops after physent 0 anyway) */
+    w33_pmtrace_t t = PM_PlayerTraceExt((float *)start, (float *)end, s_evpfFlags, 1, (byte *)pmove + 0x244, s_evpfIgnore, 0);
+    *(w33_pmtrace_t *)out = t;
+}
+/* the results of n world-only traces from the current pmove state, computed ahead (main thread only) */
+void EV_TracePrefetchWorld(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe)
+{
+    unsigned ctx[EVPF_CTX];
+    int nctx;
+    if (!g_evPrefetch || n <= 0 || !(nctx = EVPF_Context(ctx, traceFlags, ignore_pe))) return;
+    s_evpfFlags = traceFlags; s_evpfIgnore = ignore_pe;
+    EVPF_Fill(n, starts, ends, ctx, nctx, EVPF_PE, EVPF_Trace);
+}
+
+/* the same with pmove->usehull set to hull for the prefetch (as EV_SetTraceHull before each of the traces), then
+ * put back: the caller's code runs on with the value it had */
+void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull)
+{
+    int *usehull = (int *)((byte *)pmove + 0xBC), old = *usehull;
+    *usehull = hull;
+    EV_TracePrefetchWorld(n, starts, ends, traceFlags, ignore_pe);
+    *usehull = old;
+}
+
 /* 0464F0: EV_PlayerTrace - a player hull trace through pmove's physents */
 void EV_PlayerTrace(float *start, float *end, int traceFlags, int ignore_pe, w33_pmtrace_t *tr)
 {
+    if (g_evPrefetch && EVPF_Ready() && (traceFlags & 8)) {   /* p4: a prefetched result, when every input is the same */
+        unsigned ctx[EVPF_CTX];
+        int nctx = EVPF_Context(ctx, traceFlags, ignore_pe);
+        if (nctx && EVPF_Lookup(start, end, ctx, nctx, EVPF_PE, tr)) return;
+    }
     *tr = PM_PlayerTraceExt(start, end, traceFlags, *(int *)((byte *)pmove + 0x240), (byte *)pmove + 0x244, ignore_pe, 0);
 }
 

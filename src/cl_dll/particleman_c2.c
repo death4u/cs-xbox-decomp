@@ -287,6 +287,39 @@ int CompareParticleDistance(const void *a, const void *b)
     return p->m_flPlayerDistance != q->m_flPlayerDistance;
 }
 
+
+/* ---- p4 (round 5, docs/cpu_p4.md): the rain drops' collision traces, computed ahead on the job workers.
+ * Every rain drop (CEnvironment_CreateRainDrop: TRI_COLLIDEWORLD | TRI_COLLIDEKILL | TRI_WATERTRACE, no gravity)
+ * traces its last frame's motion through the world in CCoreTriangleEffect_CheckCollision: EV_SetTraceHull(2),
+ * EV_PlayerTrace(m_vPrevOrigin, m_vOrigin, 10, -1). Its new origin is CCoreTriangleEffect_CalculateVelocity's,
+ * which this predicts by running that function on a copy of the drop. The segments go to EV_TracePrefetchWorldHull;
+ * EV_PlayerTrace then uses a result only when its inputs are bit-identical to a prefetched segment's and the context
+ * (world physent, hull, flags, generation) is unchanged, so a wrong prediction only costs the trace (exact either way) */
+extern int g_evPrefetch;
+extern void *CPartRainDrop_vtbl[];
+void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull);
+void CCoreTriangleEffect_CalculateVelocity(CBaseParticle *self, float time);
+static float s_rainFrom[1024][3], s_rainTo[1024][3];
+static void RainDropPrefetch(float time)
+{
+    MemoryBlock *block;
+    int n = 0;
+    union { CBaseParticle p; unsigned char bytes[PARTICLE_CLASS_SIZE + 0x40]; } copy;
+    if (!g_evPrefetch) return;
+    for (block = g_UsedList; block && n < 1024; block = block->next) {
+        CBaseParticle *p = block->m_pData;
+        if (p->vtbl != CPartRainDrop_vtbl) continue;
+        const int f = p->m_iCollisionFlags;
+        if (!(f & TRI_COLLIDEWORLD) || (f & TRI_COLLIDEALL)) continue;
+        memcpy(&copy, p, sizeof(CBaseParticle));
+        CCoreTriangleEffect_CalculateVelocity(&copy.p, time);
+        memcpy(s_rainFrom[n], p->m_vPrevOrigin, sizeof(vec3_t));
+        memcpy(s_rainTo[n], copy.p.m_vOrigin, sizeof(vec3_t));
+        n++;
+    }
+    if (n >= 8) EV_TracePrefetchWorldHull(n, (const float (*)[3])s_rainFrom, (const float (*)[3])s_rainTo, 10, -1, 2);
+}
+
 /* 1F9F80: CMiniMem_ProcessAll - think for all particles, delete the dead ones, draw the visible ones sorted by distance */
 void CMiniMem_ProcessAll(CMiniMem *self)
 {
@@ -298,6 +331,7 @@ void CMiniMem_ProcessAll(CMiniMem *self)
     self->m_iTotalParticles = 0;
     self->m_iParticlesDrawn = 0;
     memset(self->m_pVisibleParticles, 0, m_lMaxBlocks * sizeof(CBaseParticle *));
+    if (g_flOldParticleTime != time) RainDropPrefetch(time);    /* p4: their world traces, ahead on the job workers */
     while (block) {
         CBaseParticle *particle = block->m_pData;
 
