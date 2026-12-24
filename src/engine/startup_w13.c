@@ -519,7 +519,7 @@ void Host_RunFrame(float time)
     PLAT_STAT(PSTAGE_SERVER);
     host_times[1] = Sys_FloatTime();
 #ifdef PLATFORM_VITA
-    /* csx.cfg server_thread=1: SV_Frame on core 1 while the screen of the previous tick is drawn here
+    /* env.txt server_thread=1: SV_Frame on core 1 while the screen of the previous tick is drawn here
      * (src/platform/vita/plat_svt.c, docs/server_thread.md); the screen is then not drawn again below */
     svt_drawn = plat_svt_frame();
     if (!svt_drawn)
