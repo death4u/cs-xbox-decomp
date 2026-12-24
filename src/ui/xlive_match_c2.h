@@ -123,7 +123,9 @@ void LiveSession_SetQosData(MatchSession *self, int size, const void *data);
 void LiveSession_Listen(MatchSession *self, int enable, int bitsPerSecond);
 void LiveOldIdList_Remove(const XNetId *id, void **oldIds);
 void LiveSearch_Reset(StandardQuery *self);
-int LiveSearch_Start(StandardQuery *self, long long f0, long long f1, long long f2, long long f3, long long f4, long long f5, long long f6, long long f7);
+typedef struct { unsigned low, high; } XLM_Value;   /* LiveValue (live_match_c2.h): 8 bytes by value, 4-aligned: not a long long on ARM */
+static inline XLM_Value XLM_V(long long v) { XLM_Value r; r.low = (unsigned)v; r.high = (unsigned)((unsigned long long)v >> 32); return r; }
+int LiveSearch_Start(StandardQuery *self, XLM_Value f0, XLM_Value f1, XLM_Value f2, XLM_Value f3, XLM_Value f4, XLM_Value f5, XLM_Value f6, XLM_Value f7);
 int LiveSearch_Measure(StandardQuery *self);
 int LiveSearch_Process(StandardQuery *self);
 int LiveLookup_Process(RebootQuery *self);

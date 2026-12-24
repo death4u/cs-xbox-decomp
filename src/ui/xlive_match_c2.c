@@ -207,7 +207,7 @@ int XLiveMatch_QueryStandard(XLiveMatch *self, long long f0, long long f1, long 
     int result;
     LiveSearch_Reset(&self->m_query);
     RebootQuery_Clear(&self->m_rebootQuery);
-    result = LiveSearch_Start(&self->m_query, f0, f1, f2, f3, LIVE_ANY, f4, f5, f6);
+    result = LiveSearch_Start(&self->m_query, XLM_V(f0), XLM_V(f1), XLM_V(f2), XLM_V(f3), XLM_V(LIVE_ANY), XLM_V(f4), XLM_V(f5), XLM_V(f6));
     if (result < 0) self->vtbl->Error(self, 0, u"XLiveMatch.QueryStandard: query failed");
     self->m_searchState = SEARCH_RUNNING;
     return result;

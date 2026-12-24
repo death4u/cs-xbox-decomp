@@ -33,11 +33,14 @@ INCS = ['-I' + dp for dp, dn, fs in os.walk(ROOT + '/src') if '/src/test' not in
 def aux(src):
     rel = os.path.relpath(src, ROOT)
     out = OUT + '/' + rel.replace('/', '__') + '.aux'
-    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
+    if os.path.exists(out) and os.path.getsize(out) and os.path.getmtime(out) >= os.path.getmtime(src):
         return out   # (headers: delete build/proto to refresh)
-    subprocess.run([CC, '-fsyntax-only', '-fsigned-char', '-w', '-std=gnu11', '-aux-info', out] + INCS + [src], cwd=ROOT,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    r = subprocess.run([CC, '-fsyntax-only', '-fsigned-char', '-w', '-std=gnu11', '-Wno-error=incompatible-pointer-types', '-aux-info', out] + INCS + [src], cwd=ROOT,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    if r.returncode or not os.path.exists(out) or not os.path.getsize(out):
+        FAILED.append((rel, (r.stderr.strip().split('\n') or [''])[0][:160]))
     return out
+FAILED = []
 
 # ---- type kinds
 TYPEDEF = {}
@@ -66,6 +69,7 @@ def load_typedefs():
                 raw.setdefault(name, head.strip())
     def kind_of_head(h, seen):
         h = h.strip()
+        if '{' in h: return 'S' if re.match(r'(struct|union)\b', h) or '{' in h and not h.startswith('enum') else 'I'
         if '*' in h: return 'P'
         if h in ('P', 'A', 'S', 'I', 'L', 'F', 'D'): return h
         if re.search(r'\b(struct|union)\b', h): return 'S'
@@ -139,13 +143,19 @@ def compatible(a, b):
     return None
 
 def whitelist():
+    """docs/proto_check.md: lines "- `NAME`: reason" (NAME may end in * for a prefix)"""
     w = {}
     p = ROOT + '/docs/proto_check.md'
     if os.path.exists(p):
         for l in open(p):
-            m = re.match(r'^- `?(\w+)`?: (.*)', l)
+            m = re.match(r'^- `?([\w*]+)`?: (.*)', l)
             if m: w[m.group(1)] = m.group(2)
     return w
+def listed(wl, n):
+    if n in wl: return wl[n]
+    for k, v in wl.items():
+        if k.endswith('*') and n.startswith(k[:-1]): return v
+    return None
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -175,7 +185,7 @@ def main():
     def words(sig):
         """argument words of a C definition (None when a struct passes by value: its size is not known here)"""
         if 'S' in sig[1]: return None
-        return sum(2 if k in ('L', 'D') else 1 for k in sig[1] if k != '...')
+        return sum(2 if k in ('L', 'D') else 1 for k in sig[1] if k != '...') + (sig[0] == 'S')   # a struct result: its hidden pointer
     for f in sorted(glob.glob(ROOT + '/tests/*thunks*.py')):
         t = open(f).read()
         for m in re.finditer(r"\(\s*'(\w+)'\s*,\s*0x[0-9A-Fa-f]+\s*,\s*(\[[^\]]*\](?:\s*[+*]\s*(?:\[[^\]]*\]|\d+))*)", t):
@@ -205,17 +215,19 @@ def main():
                 continue
             if 'L' in dsig[1]: continue
             ks = tuple(CK.get(a.split(':')[1], '?') for a in args)
-            r = compatible(('v', ks), ('v', dsig[1]))
+            r = compatible(('v', ks), ('v', (('P',) if dsig[0] == 'S' else ()) + dsig[1]))
             if r: findings.append((n, 'sig', '%s: %s %s vs C definition %s %s' % (os.path.basename(f), n, r, dwhere, fmt(dsig))))
     wl = whitelist(); left = 0
     seen = set()
     for n, k, msg in findings:
         if (n, msg) in seen: continue
         seen.add((n, msg))
-        if n in wl:
-            if '--all' in ARGS: print('[ok: %s] %s %s' % (wl[n], k, msg))
+        why = listed(wl, n)
+        if why:
+            if '--all' in ARGS: print('[ok: %s] %s %s' % (why, k, msg))
             continue
         left += 1; print('%s %s %s' % (k, n, msg))
+    for rel, why in FAILED: print('aux-info failed: %s: %s' % (rel, why), file=sys.stderr)
     print('proto_check: %d declarations/aliases/thunks checked against %d definitions; %d findings, %d whitelisted, %d left'
           % (sum(len(v) for v in decls.values()), len(defs), len(seen), len(seen) - left, left), file=sys.stderr)
     sys.exit(1 if left else 0)
