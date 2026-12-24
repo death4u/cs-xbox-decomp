@@ -14,11 +14,18 @@ Sources of truth checked here:
 Types are compared by kind (P pointer, I int-sized integer, L 64-bit integer, F float, D double, S struct by value,
 v void, ... variadic); typedefs are resolved from the sources' `typedef` lines.  Known-benign findings are listed with a
 reason in docs/proto_check.md (`- NAME: reason`); the rest are printed.  Exit status 1 when anything unlisted remains.
+  5. moved arguments (folded in from p1's same-count-different-kind check): two prototypes of one function with the
+     same argument count where a named argument type (struct / typedef, agent prefixes like w34_ dropped) sits at
+     different positions, e.g. Draw_CacheReload (wad, file, pic, pic, pLump) vs (wad, pLump, file, pic, name), or an
+     int and a pointer that changed places.  Pointers of every kind are alike to the kind check and to gcc's LTO
+     check, so this is the one that sees swapped pointer arguments.  Declarations are compared with the definition, or
+     with each other when the tree has no definition (a native or an original-only function).
   4. (--lto) gcc's own link-time check: every source compiled with -flto and linked with -Wlto-type-mismatch (a
      relocatable link, nothing kept).  This sees what the kind check above treats as compatible: an int and a pointer
      argument that changed places, a pointer to a different struct, a char/short against an int.  Mismatches where
      every differing pair is two integer types (byte/short/bool vs int) are reported as benign by rule (the callers'
      values fit: AAPCS widens them); global variables are skipped.
+p1's earlier tools/proto_check.py (a regex pass over declarations, docs/p1_proto_check.txt) is folded in as stage 5.
 usage: proto_check.py [-j N] [--all] [--lto] (--all also prints the whitelisted ones)"""
 import os, re, sys, glob, subprocess, collections, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -135,6 +142,21 @@ def parse(path, base_kind, decls, defs):
         if cf_ == 'F': defs[name].add((sig, where))
         else: decls[name].add((sig, where))
 
+PRIM = INTS | {'void', 'float', 'double', 'const', 'volatile', 'struct', 'union', 'enum', 'xreal', 'vec_t', 'byte', 'BYTE',
+               'DWORD', 'WORD', 'BOOL', 'qboolean', 'bool_t', 'size_t', 'HANDLE', 'LPVOID', 'PVOID', 'uint8_t', 'uint16_t',
+               'uint32_t', 'int8_t', 'int16_t', 'int32_t', 'wchar16', 'wchar_t', 'WCHAR', 'CHAR', 'LPSTR', 'LPCSTR'}
+def type_name(p):
+    """the struct / typedef an argument names (agent prefixes dropped), None for primitives and void pointers"""
+    words = re.findall(r'[A-Za-z_]\w*', p.split('(')[0])
+    words = [w for w in words if w not in ('const', 'volatile', 'struct', 'union', 'enum', 'unsigned', 'signed', 'restrict', '__restrict')]
+    if not words or words[0] in PRIM: return None
+    t = re.sub(r'^(?:[wcp]\d+[a-z]?_)', '', words[0])
+    while True:
+        u = re.sub(r'_(?:xbox|xb|t|s)$', '', t)
+        if u == t: break
+        t = u
+    return t.lower()
+
 def compatible(a, b):
     """a: a declaration's kinds, b: the definition's"""
     if a[0] != b[0] and not ({a[0], b[0]} <= {'I', 'P'}) and not (a[0] == 'v' or b[0] == 'v') and '?' not in (a[0], b[0]): return 'result %s / %s' % (a[0], b[0])
@@ -173,7 +195,7 @@ def lto_obj(src):
     if r.returncode:
         FAILED.append((rel + ' (lto)', (r.stderr.strip().split('\n') or [''])[0][:160])); return None
     return out
-INTTYPE = re.compile(r"^(?:(?:const|volatile|signed|unsigned|short|long|int|char|_Bool|bool|byte|BYTE|WORD|DWORD|BOOL|qboolean|uint\d+_t|int\d+_t|word|uint|UINT|USHORT|UCHAR|ULONG|LONG|INT|SHORT|CHAR)\s*)+$")
+INTTYPE = re.compile(r"^(?:(?:const|volatile|signed|unsigned|short|long|int|char|_Bool|bool|byte|BYTE|WORD|DWORD|BOOL|qboolean|uint\d+_t|int\d+_t|word|uint|UINT|USHORT|UCHAR|ULONG|LONG|INT|SHORT|CHAR|wchar16|WCHAR|bool_t|qboolean_t)\s*)+$")
 def lto(srcs, funcs):
     """[(name, benign, text)] from gcc's -Wlto-type-mismatch over the whole tree"""
     os.makedirs(OUT + '/lto', exist_ok=True)
@@ -266,6 +288,26 @@ def main():
     if '--lto' in ARGS:
         for n, benign, text in lto(srcs, set(defs) | set(decls)):
             findings.append((n, 'lto-int' if benign else 'lto', text))
+    # 5. moved arguments
+    def moved(pa, pb):
+        ka, kb = [type_name(x) for x in pa], [type_name(x) for x in pb]
+        for t in set(ka) - {None}:
+            A = {i for i, x in enumerate(ka) if x == t}; B = {i for i, x in enumerate(kb) if x == t}
+            if B and not (A & B): return '%s at argument %s / %s' % (t, ','.join(str(i + 1) for i in sorted(A)), ','.join(str(i + 1) for i in sorted(B)))
+        ia = [i for i, x in enumerate(pa) if kind_raw(x) == 'P'] ; ib = [i for i, x in enumerate(pb) if kind_raw(x) == 'P']
+        if len(ia) == len(ib) and ia != ib and len(ia) and len(pa) - len(ia) and all(kind_raw(x) in 'IP' for x in pa + pb):
+            return 'pointer arguments at %s / %s' % (','.join(str(i + 1) for i in ia), ','.join(str(i + 1) for i in ib))
+        return None
+    def kind_raw(p): return kind(p, base_kind)
+    for n in sorted(decls):
+        ref = sorted(defs[n])[0] if n in defs else sorted(decls[n])[0]
+        rp = split_params(ref[0][2]) if ref[0][2] not in ('void', '') else []
+        for sig, where in sorted(decls[n]):
+            if (sig, where) == ref: continue
+            pp = split_params(sig[2]) if sig[2] not in ('void', '') else []
+            if len(pp) != len(rp) or '...' in sig[2]: continue
+            r = moved(pp, rp)
+            if r: findings.append((n, 'moved', '%s: %s (%s) vs %s %s (%s)' % (r, where, sig[2], 'definition' if n in defs else 'declaration', ref[1], ref[0][2])))
     wl = whitelist(); left = 0
     seen = set()
     for n, k, msg in findings:

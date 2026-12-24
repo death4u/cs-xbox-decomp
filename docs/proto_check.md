@@ -3,7 +3,11 @@
 `python3 tools/proto_check.py` checks the following against the C definition each name links to on the Vita:
 - every external function's declarations (from `gcc -aux-info` of every source the Vita Makefile compiles);
 - the aliases in port/gen/symbols.ld;
-- the argument lists of tests/*thunks*.py and src/test/sigs_c2*.txt.
+- the argument lists of tests/*thunks*.py and src/test/sigs_c2*.txt;
+- moved arguments: prototypes of one function with the same argument count where a named argument type (struct or typedef, agent prefixes such as `w34_` dropped) or an int/pointer pair sits at different positions. This is p1's same-count-different-kind check folded in; it is the only stage that sees two swapped *pointer* arguments (Draw_CacheReload). Without a definition in the tree the declarations are compared with each other;
+- with `--lto`: gcc's own link-time check. Every source is compiled with `-flto -O0` and linked relocatably with `-Wlto-type-mismatch` (objects in build/proto/lto, cached by mtime; a cold run takes about 7 minutes at -j2). It sees what the kind check treats as alike: an int and a pointer that changed places, different structs, char/short against int. If every differing pair is two integer types (byte/short/bool/wchar16 vs int), the mismatch is benign by rule: the callers' values fit and AAPCS widens them. Global variables (array bounds) are skipped.
+
+Usage: `python3 tools/proto_check.py [-j N] [--lto] [--all]` (`--all` also prints the whitelisted findings with their reason). Run it after changing a prototype; aux-info output is cached in build/proto and redone when a source or any header is newer.
 
 It compares the number of arguments, their order and their kinds: pointer, int, 64-bit, float, double, struct by value. It also compares the result. A difftest cannot see these mismatches: it stubs the callee, and in the test image the call goes to the original. It prints the findings that are not listed below and exits 1 when any remain.
 
@@ -18,9 +22,40 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - **R_ResetLatched / R_UpdateLatchedVars:** cl_ents_w5 called 092350 (R_UpdateLatchedVars) as R_ResetLatched, which links to 092430.
 - **SetFilePointerEx:** copy_files_c2 passed the 64-bit distance as two ints. The high half went to r2 and the result pointer to r3.
 - **LiveSearch_Start:** XLiveMatch_QueryStandard passed long longs, which are 8-aligned (r2:r3). The C takes 8-byte, 4-aligned structs (r1:r2).
+- **EMIT_SOUND_DYN:** cs_weapons.h (wpn_shared: knife, xm1014 and every EMIT_SOUND) declared `(entity, channel, sample, ...)`; the C (sound_sentence_c2) takes `(sample, entity, channel, ...)`. Declaration, EMIT_SOUND macro, calls and w3_thunks are now in the C order.
+- **Netchan_Setup:** netchan_c2.h declared `(sock, chan, ...)`, so SV_ConnectClient passed NS_SERVER as the channel pointer. Now `(chan, sock, ...)`, sig reordered.
+- **S_StartStaticSound / S_StartDynamicSound in CL_DemoPlaySound (cl_demo_w4):** declared in the thunk's register order (`sfx, entnum, ...` / `origin, entnum, ...`). The dynamic call passed (flags, pitch) where the original passes (pitch, 1). Both now use the C order.
+- **Draw_CacheReload in Draw_CacheGet (draw_w16):** called `(wad, file, pic, pic, pLump)`; the C (draw_w34) is `(wad, pLump, file, pic, name)`. Every argument but the first was in the wrong place on the Vita. Fixed, w16_thunks follows.
+- **MD5_Hash_File, ExportPrecacheList_Load:** declarations with `int` where the C has a seed array / a buffer. Every caller passed 0, so only the declarations changed.
+- **Cmd_ExecuteString:** fixed by p1 in the c2 callers ((src, text) as in the C). p4's opposite fix (the C changed to (text, src)) was dropped in the merge.
 - **Wrong aliases from gen_skeleton (round 1):** MapIS_Index, Draw_CacheWadPreload, NameMap_EraseRange, XGIsSwizzledFormat, and CS_main's call of 110280.
 
+## p1's list (docs/p1_proto_check.txt), status
+- Fixed: EMIT_SOUND_DYN, ExportPrecacheList_Load, S_StartStaticSound / S_StartDynamicSound (cl_demo_w4), Draw_CacheReload, MD5_Hash_File, LoadScreen_Progress, Cmd_ExecuteString (p1).
+- NET_AdrToString / NET_CompareAdr in net_api_w23.c: not a mismatch. Those lines are calls (`NET_AdrToString(*a)`, by value), which p1's regex read as declarations.
+- HPAK_AddToQueue: the fourth argument is a file handle (void*) in every declaration. Its callers pass 0/NULL.
+- Benign HANDLE int/void* differences (one 32-bit register either way): CloseHandle_xb, CreateFileA (template handle), CreateThread_xb, FS_Close, FindNextFile_xb, FlushFileBuffers_xb, GetExitCodeThread, GetFileSize, GetFileTime, GetOverlappedResult, ReadFile, SetEndOfFile_xb, SetFileTime, SetThreadPriority_xb, WriteFile_xb, XCalculateSignature*, XFindClose, XFindNext*, XInputSetState.
+- vfprintf_xb / vsnprintf_xb: on ARM a va_list is a one-pointer struct, passed like a `void *`; fs_*_c2 pass VA_AS_PTR.
+- HookServerMsg, Live_StartLogon, PM_PlayerTraceExt: see the whitelist.
+
 ## Benign (whitelist)
+- `Live_StartLogon`: the third argument is declared int by the UI caller and void* by the C; the caller passes 0 and the C only stores it (one register either way).
+- `lstrcpyW_xb`: the c2 declaration says int result, the native returns wchar16* (r0 either way; callers ignore it).
+- `lstrcpynW`: WCHAR (uint16_t) vs wchar16 (unsigned short): the same type under two names.
+- `SV_TestEntityPosition`: edict_t* vs int result (r0); callers test it for non-zero.
+- `PVSNode`: mnode_t* vs int result (r0).
+- `HookServerMsg`: returns the old hook (a function pointer), declared int by cdll_w51.h (r0).
+- `GL_FillTransparentTexel`: pointer arguments to differently named pixel types (byte vs unsigned *): only the pointee type differs.
+- `GL_ResampleTexture8`: as GL_FillTransparentTexel.
+- `GL_MipMap`: as GL_FillTransparentTexel.
+- `PM_PlayerTrace`: pmtrace_t and w33_pmtrace_t are the same 0x44-byte layout, returned through the hidden pointer in r0.
+- `PM_PlayerTraceExt`: as PM_PlayerTrace.
+- `FindFirstFile_xb`: HANDLE as int vs void* (one register).
+- `FindNextFile_xb`: as FindFirstFile_xb.
+- `CloseHandle_xb`: as FindFirstFile_xb.
+- `vfprintf_xb`: va_list (a one-pointer struct on ARM, passed in one register) vs void*.
+- `vsnprintf_xb`: as vfprintf_xb.
+- `D3DDevice_SetPixelShader`: the shader handle as DWORD vs void* (one register).
 - `CBaseEntity_SUB_DoNothing`: declared `(void)` where only its address is taken (think / engine function tables); the function ignores its argument.
 - `HUD_GetStudioModelInterface`: declared `(void)` only to take its address (the client export table).
 - `Server_GetBlendingInterface`: declared `(void)` only to take its address.
