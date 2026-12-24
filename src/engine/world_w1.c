@@ -27,6 +27,15 @@ extern mplane_t box_planes[6];
 
 #define AREA_DEPTH 4
 
+/* p2 (docs/server_cpu_p2.md): the traces' zeroing of trace_t / moveclip_t. On the Vita it is inline stores of the
+ * same zero bytes (gcc expands a constant-size __builtin_memset) instead of a call to Q_memset's word loop; the
+ * test build keeps the original's call. */
+#ifdef PLATFORM_VITA
+#define SV_ZERO(p, n) __builtin_memset((p), 0, (n))
+#else
+#define SV_ZERO(p, n) Q_memset((p), 0, (n))
+#endif
+
 /* 0B7380: SV_HullForBsp (ebx = ent, esi = offset; mins, maxs on the stack) */
 hull_t *SV_HullForBsp(edict_t *ent, const float *mins, const float *maxs, float *offset)
 {
@@ -280,7 +289,7 @@ void SV_SingleClipMoveToEntity(edict_t *ent, const float *start, const float *mi
     float offset[3], start_l[3], end_l[3], forward[3], right[3], up[3];
     int numhulls, rotated, closest = 0;
     hull_t *hull;
-    Q_memset(trace, 0, sizeof(*trace));
+    SV_ZERO(trace, sizeof(*trace));
     trace->fraction = 1.0f;
     trace->allsolid = 1;
     trace->endpos[0] = end[0]; trace->endpos[1] = end[1]; trace->endpos[2] = end[2];
@@ -301,7 +310,7 @@ void SV_SingleClipMoveToEntity(edict_t *ent, const float *start, const float *mi
     else {
         for (int i = 0; i < numhulls; i++) {
             trace_t testtrace;
-            Q_memset(&testtrace, 0, sizeof(testtrace));
+            SV_ZERO(&testtrace, sizeof(testtrace));
             testtrace.endpos[0] = end[0]; testtrace.endpos[1] = end[1]; testtrace.endpos[2] = end[2];
             testtrace.fraction = 1.0f;
             testtrace.allsolid = 1;
@@ -435,7 +444,7 @@ trace_t SV_MoveNoEnts(const float *start, float *mins, float *maxs, const float 
 {
     moveclip_t clip;
     float worldEndPoint[3], worldFraction;
-    Q_memset(&clip, 0, sizeof(clip));
+    SV_ZERO(&clip, sizeof(clip));
     SV_SingleClipMoveToEntity(sv_edicts, start, mins, maxs, end, &clip.trace);
     if (clip.trace.fraction != 0.0f) {
         worldEndPoint[0] = clip.trace.endpos[0]; worldEndPoint[1] = clip.trace.endpos[1]; worldEndPoint[2] = clip.trace.endpos[2];
@@ -463,7 +472,7 @@ trace_t SV_Move(const float *start, float *mins, float *maxs, const float *end, 
 {
     moveclip_t clip;
     float worldEndPoint[3], worldFraction;
-    Q_memset(&clip, 0, sizeof(clip));
+    SV_ZERO(&clip, sizeof(clip));
     SV_SingleClipMoveToEntity(sv_edicts, start, mins, maxs, end, &clip.trace);
     if (clip.trace.fraction != 0.0f) {
         worldEndPoint[0] = clip.trace.endpos[0]; worldEndPoint[1] = clip.trace.endpos[1]; worldEndPoint[2] = clip.trace.endpos[2];
@@ -547,7 +556,7 @@ static void SV_SingleClipMoveToEntity_r(edict_t *ent, const float *start, const 
     float offset[3], start_l[3], end_l[3], forward[3], right[3], up[3];
     int numhulls, rotated, closest = 0;
     hull_t *hull;
-    Q_memset(trace, 0, sizeof(*trace));
+    SV_ZERO(trace, sizeof(*trace));
     trace->fraction = 1.0f;
     trace->allsolid = 1;
     trace->endpos[0] = end[0]; trace->endpos[1] = end[1]; trace->endpos[2] = end[2];
@@ -569,7 +578,7 @@ static void SV_SingleClipMoveToEntity_r(edict_t *ent, const float *start, const 
     else {
         for (int i = 0; i < numhulls; i++) {
             trace_t testtrace;
-            Q_memset(&testtrace, 0, sizeof(testtrace));
+            SV_ZERO(&testtrace, sizeof(testtrace));
             testtrace.endpos[0] = end[0]; testtrace.endpos[1] = end[1]; testtrace.endpos[2] = end[2];
             testtrace.fraction = 1.0f;
             testtrace.allsolid = 1;
@@ -647,7 +656,7 @@ trace_t SV_Move_r(const float *start, float *mins, float *maxs, const float *end
     float worldEndPoint[3], worldFraction;
     s->bail = 0;
     s->wrote_trace_ent = 0;
-    Q_memset(&clip, 0, sizeof(clip));
+    SV_ZERO(&clip, sizeof(clip));
     SV_SingleClipMoveToEntity_r(sv_edicts, start, mins, maxs, end, &clip.trace, s);
     if (s->bail) return clip.trace;
     if (clip.trace.fraction != 0.0f) {
@@ -711,7 +720,7 @@ int plat_svt_on_server(void);
 _Static_assert(sizeof(trace_t) == 56, "trace_t as pr_cmds_w6.c's");
 typedef struct { float start[3], end[3]; int type; edict_t *pass; trace_t trace; int bail; } sv_prefetch_t;
 static sv_prefetch_t sv_pf[SV_PREFETCH_MAX];
-static int sv_pf_n, sv_pf_active, sv_pf_server;
+static int sv_pf_n, sv_pf_active, sv_pf_server, sv_pf_next;
 static unsigned sv_pf_hits, sv_pf_misses, sv_pf_bad, sv_pf_queries, sv_pf_bails;   /* statistics: atomic (the stats line reads them on the main thread) */
 static int sv_pf_verify = -1;                    /* csx.cfg trace_verify=1: every hit is checked against SV_Move */
 void plat_log(const char *fmt, ...);
@@ -739,6 +748,7 @@ void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], i
         sv_pf[i].pass = pass;
     }
     sv_pf_n = n;
+    sv_pf_next = 0;
     sv_pf_server = plat_svt_on_server();
     if (n) plat_jobs_for(n, SV_TracePrefetch_Job, 0);
     sv_pf_active = n > 0;
@@ -761,10 +771,16 @@ void SV_TracePrefetchEnd(void) { sv_pf_active = 0; sv_pf_n = 0; }
 int SV_TracePrefetchLookup(const float *start, const float *end, int type, edict_t *pass, void *out)
 {
     if (!sv_pf_active || plat_svt_on_server() != sv_pf_server) return 0;
-    for (int i = 0; i < sv_pf_n; i++) {
-        const sv_prefetch_t *p = &sv_pf[i];
+    /* p2: the loops ask in the order they were prefetched, so the search starts after the last entry used and wraps
+     * (was from 0: n / 2 compares per query). Two entries with the same key were computed by the same SV_Move_r on
+     * the same unchanged world inside one read-only window, so they hold the same trace: which one answers does not
+     * matter. */
+    int k = sv_pf_next < sv_pf_n ? sv_pf_next : 0;
+    for (int c = 0; c < sv_pf_n; c++, k = k + 1 < sv_pf_n ? k + 1 : 0) {
+        const sv_prefetch_t *p = &sv_pf[k];
         if (p->bail || p->type != type || p->pass != pass) continue;
         if (!SameBits3(p->start, start) || !SameBits3(p->end, end)) continue;
+        sv_pf_next = k + 1;
         *(trace_t *)out = p->trace;
         __atomic_add_fetch(&sv_pf_hits, 1, __ATOMIC_RELAXED);
         if (sv_pf_verify < 0) sv_pf_verify = plat_cfg_int("trace_verify", 0);
