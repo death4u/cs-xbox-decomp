@@ -1,5 +1,6 @@
 /* cmd_w8.c - command buffer / command registration (cmd.c) and Memory_Init (zone.c) of the Xbox engine (agent w8) */
 #include "startup_w8.h"
+#include "plat_svt.h"
 
 /* 03B900: Cbuf_Init (the 16 KB command text buffer, a block on the hunk list) */
 void Cbuf_Init(void)
@@ -117,6 +118,7 @@ void Memory_Init(void)
 void Cbuf_AddText(const char *text)
 {
     int l = 0;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     while (text[l]) l++;
     if (cmd_text.cursize + l >= cmd_text.maxsize) {
         Con_Printf("Cbuf_AddText: overflow\n");

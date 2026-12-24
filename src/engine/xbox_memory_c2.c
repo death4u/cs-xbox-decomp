@@ -1,6 +1,7 @@
 /* xbox_memory_c2.c - the engine's memory on the Xbox.  Quake's zone, hunk and cache are blocks of the C heap here.  Hunk and cache blocks
  * hang in lists, so that a hunk can still be freed down to a mark and the oldest cache blocks can be thrown out. */
 #include "xbox_memory_c2.h"
+#include "plat_svt.h"
 
 static MemBlock *NewBlock(int size)
 {
@@ -246,6 +247,7 @@ void *Cache_Check(CacheUser *user)
         if ((unsigned)user->data != sizeof(MemBlock)) X_ValidateBlock(block, list);
         else Con_Printf("%s(%d): Couldn't find a matching cache block entry for 0x%08x\n", user->data);
     }
+    PLAT_SVT_LOCK();                 /* server thread: the screen moves blocks too (docs/server_thread.md) */
     if (g_bCacheLRU && block != list->tail) {
         if (block->prev) block->prev->next = block->next;
         else list->head = block->next;
@@ -255,6 +257,7 @@ void *Cache_Check(CacheUser *user)
         block->next = NULL;
         list->tail = block;
     }
+    PLAT_SVT_UNLOCK();
     return user->data;
 }
 
