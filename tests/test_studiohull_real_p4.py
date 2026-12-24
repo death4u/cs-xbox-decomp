@@ -32,10 +32,14 @@ def load(m, name):
     m.call(0x131B20, [1, A, API, G_ROT, G_BONES])               # Server_GetBlendingInterface (the original)
     wr(u, G_API, 'I', struct.unpack('<I', u.mem_read(A, 4))[0]); wr(u, G_CACHEVAL, 'f', 0.0)
     hdr = R.BIG
-    nseq, = struct.unpack('<i', u.mem_read(hdr + 0xA4, 4)); nbox, = struct.unpack('<i', u.mem_read(hdr + 0x9C, 4))
-    return nseq, nbox
-def pose(r, nseq):
-    return dict(frame=r.choice([0.0, 255.0, r.uniform(0, 255), float(r.randrange(256))]), seq=r.randrange(nseq),
+    nseq, seqi = struct.unpack('<ii', u.mem_read(hdr + 0xA4, 8)); nbox, = struct.unpack('<i', u.mem_read(hdr + 0x9C, 4))
+    # the sequences whose animation is in the model itself (group 0): the others are in models\NAME01.mdl ...,
+    # loaded through the studio interface's LoadCacheFile, which the disc's archives do not carry for the hostages
+    # (cs_havana's latina.mdl: sequences 33-110 in latina01/02.mdl); only the group-0 sequences are tested
+    own = [k for k in range(nseq) if struct.unpack('<i', u.mem_read(hdr + seqi + 0xB0 * k + 0x9C, 4))[0] == 0]
+    return own, nbox
+def pose(r, seqs):
+    return dict(frame=r.choice([0.0, 255.0, r.uniform(0, 255), float(r.randrange(256))]), seq=r.choice(seqs),
                 ang=[r.uniform(-15, 15), r.uniform(-180, 180), 0.0],
                 org=[f32(r.uniform(-3000, 3000)), f32(r.uniform(-3000, 3000)), f32(r.uniform(-500, 500))],
                 size=list(r.choice(SIZES)), ctl=bytes(r.randrange(256) for _ in range(4)), bl=bytes(r.randrange(256) for _ in range(2)),
@@ -55,7 +59,7 @@ def run(m, c, rng):
 def _run(m, c, rng):
     from inscount import InsCount
     N = int(os.environ.get('REALSWEEP_N', c.get('ncase', 300))); total = 0
-    players = [n for n in R.STUDIOS if '\\player\\' in n.lower()]     # (hostage models fault in the bone set-up here: the harness serves only Mod_Extradata of the game DLL's studio interface; not looked into)
+    players = [n for n in R.STUDIOS if '\\player\\' in n.lower() or '\\hostages\\' in n.lower()]
     for name in players:
         try: return_ = _one(m, name, N); total += return_
         except Exception as x:
@@ -105,7 +109,7 @@ def _one(m, name, N):
                     if first is None: first = ('trace', h, a, b, rr['orig'], rr['new'])
         total += sum(bad)
         print('  %-40s %3d seq %2d boxes: Mod_HullForStudio %4d cases %3d differ (insns orig %6.0f C %6.0f); hull traces %4d (%d hit), %3d differ (insns %4.0f / %4.0f)' %
-              (name, nseq, nbox, N, bad[0], cost[0] / N, cost[1] / N, ntr, hits, bad[1], cost[2] / ntr, cost[3] / ntr))
+              (name, len(nseq), nbox, N, bad[0], cost[0] / N, cost[1] / N, ntr, hits, bad[1], cost[2] / ntr, cost[3] / ntr))
         if first: print('    first: %s' % (first,))
     return total
 CASES = []

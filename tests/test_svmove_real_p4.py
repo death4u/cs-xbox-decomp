@@ -42,7 +42,7 @@ def build(m, w):
     wr_f(u, ARG, *mins, *maxs); m.call(0x0B7590, [0, ARG, ARG + 12])
     ents = [dict(re.findall(r'"([^"]*)"\s*"([^"]*)"', b)) for b in R.lump_of(0).decode('latin1').split('}')]
     n = 0
-    def edict(origin=(0, 0, 0), mins=(0, 0, 0), maxs=(0, 0, 0), modelindex=0, solid=0, movetype=0, angles=(0, 0, 0), model=0):
+    def edict(origin=(0, 0, 0), mins=(0, 0, 0), maxs=(0, 0, 0), modelindex=0, solid=0, movetype=0, angles=(0, 0, 0), model=0, skin=0):
         nonlocal n
         a = EDICTS + EDICT_SIZE * n; n += 1
         u.mem_write(a, b'\0' * EDICT_SIZE)
@@ -50,7 +50,7 @@ def build(m, w):
         wr_f(u, a + O['absmin'], *[origin[i] + mins[i] - 1 for i in range(3)]); wr_f(u, a + O['absmax'], *[origin[i] + maxs[i] + 1 for i in range(3)])
         wr_f(u, a + O['size'], *[maxs[i] - mins[i] for i in range(3)])
         wr_i(u, a + O['modelindex'], modelindex); wr_i(u, a + O['solid'], solid); wr_i(u, a + O['movetype'], movetype)
-        wr_f(u, a + O['angles'], *angles); wr_i(u, a + O['model'], model)
+        wr_f(u, a + O['angles'], *angles); wr_i(u, a + O['model'], model); wr_i(u, a + O['skin'], skin)
         return a
     world = edict(modelindex=1, solid=4, movetype=7); wr_u(u, SV_EDICTS, world)
     linked = []
@@ -60,8 +60,15 @@ def build(m, w):
             org = tuple(float(x) for x in e['origin'].split()) if 'origin' in e else (0.0, 0.0, 0.0)
             ang = tuple(float(x) for x in e['angles'].split()) if 'angles' in e else (0.0, 0.0, 0.0)
             mm = names[mdl]
-            solid = 0 if e.get('classname', '').startswith('func_water') or e.get('classname', '').startswith('trigger') else 4
-            linked.append(edict(org, rd3(u, mm + 0x54), rd3(u, mm + 0x60), sub[mdl], solid, 7, ang, soff[mdl]))
+            cls = e.get('classname', '')
+            solid = 0 if cls.startswith('func_water') or cls.startswith('func_illusionary') or cls.startswith('trigger') else 4
+            skin = int(e.get('skin', '0')) if solid == 0 else 0           # func_water: its contents (-3 water)
+            linked.append(edict(org, rd3(u, mm + 0x54), rd3(u, mm + 0x60), sub[mdl], solid, 7, ang, soff[mdl], skin))
+    # (p4 round 4) every map also gets a contents-carrying entity: the first brush entity's model once more, as a
+    # func_water (SOLID_NOT, skin CONTENTS_WATER) at its own place (de_piranesi has a real one)
+    if sub:
+        nm = sorted(sub, key=lambda x: int(x[1:]))[0]; mm = names[nm]
+        linked.append(edict((0.0, 0.0, 0.0), rd3(u, mm + 0x54), rd3(u, mm + 0x60), sub[nm], 0, 7, (0, 0, 0), soff[nm], -3))
     for o in w.org[:40]:
         linked.append(edict(tuple(o), (-16, -16, -36), (16, 16, 36), spr, 3, 3))
     for a in linked: m.call(0x0B79C0, [0], {REG['esi']: a})          # SV_LinkEdict (the original)
@@ -127,12 +134,23 @@ def _run(m, c, rng):
         compare('SV_TestEntityPosition', s_pos, {'orig': lambda s: m.call(0x0B7E10, [], {REG['eax']: s['e']}),
                                                  'new': lambda s: m.call(m.sym['SV_TestEntityPosition'], [s['e']])}, [(0x63B04C, 0x38)])
     u.mem_write(EDICTS, snap)
+    water = [(rd3(u, a + O['absmin']), rd3(u, a + O['absmax'])) for a in linked
+             if struct.unpack('<i', u.mem_read(a + O['solid'], 4))[0] == 0 and struct.unpack('<i', u.mem_read(a + O['skin'], 4))[0] < -1]
+    print('  %d contents-carrying entities linked' % len(water))
     def s_pc(r):
         p = w.point(r)
+        if water and r.random() < 0.5:
+            lo, hi = r.choice(water); p = [G.f32(r.choice([r.uniform(lo[i], hi[i]), lo[i] + 1, hi[i] - 1])) for i in range(3)]
         def pre(): wr_f(u, ARG, *p)
         return {'desc': p, 'pre': pre}
     compare('SV_PointContents', s_pc, {'orig': lambda s: m.call(0x0B7DC0, [], {REG['eax']: ARG}),
                                        'new': lambda s: m.call(m.sym['SV_PointContents'], [ARG])}, [])
+    if water:                                           # how many answers come from the contents entities
+        k = 0
+        for i in range(200):
+            lo, hi = r.choice(water); wr_f(u, ARG, *[G.f32(r.uniform(lo[j], hi[j])) for j in range(3)])
+            k += (m.call(0x0B7DC0, [], {REG['eax']: ARG}) & 0xFFFFFFFF) == 0xFFFFFFFD
+        print('  (points inside their boxes: %d of 200 are CONTENTS_WATER)' % k)
     return total
 CASES = []
 if M.BSP:
