@@ -20,7 +20,6 @@ float GlowBlend(cl_entity_t *ent)
     xreal dx = (xreal)r_entorigin[0] - r_origin[0], dy = (xreal)r_entorigin[1] - r_origin[1], dz = (xreal)r_entorigin[2] - r_origin[2];
     pmtrace_t trace;
     dist = xsqrt(dz * dz + dy * dy + dx * dx);
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     PM_USEHULL(pmove) = 2;
     trace = PM_PlayerTraceExt(r_origin, r_entorigin, r_traceglow.value ? PM_GLASS_IGNORE : PM_GLASS_IGNORE | PM_STUDIO_IGNORE, pmove->numphysent,
         pmove->physents, -1, NULL);

@@ -3,6 +3,55 @@
  * 0x08A210-0x08C400, agent w16. */
 #include "r_studio_w16.h"
 #include "plat_svt.h"
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_DEFINE(studio_hull);
+SVT_SPLIT_DEFINE(studio_planes);
+SVT_SPLIT_DEFINE(studio_clipnodes);
+SVT_SPLIT_DEFINE(studio_hull_hitgroup);
+SVT_SPLIT_DEFINE(cache_hull);
+SVT_SPLIT_DEFINE(cache_planes);
+SVT_SPLIT_DEFINE(cache_hull_hitgroup);
+SVT_SPLIT_DEFINE(rgStudioCache);
+SVT_SPLIT_DEFINE(r_cachecurrent);
+SVT_SPLIT_DEFINE(nCurrentHull);
+SVT_SPLIT_DEFINE(nCurrentPlane);
+SVT_SPLIT_DEFINE(pstudiohdr);
+SVT_SPLIT_DEFINE(rotationmatrix);
+SVT_SPLIT_DEFINE(bonetransform);
+SVT_SPLIT_DEFINE(r_slerp_cosom);
+SVT_SPLIT_DEFINE(r_slerp_omega);
+SVT_SPLIT_DEFINE(r_slerp_sinom);
+SVT_SPLIT_DEFINE(r_slerp_sclp);
+SVT_SPLIT_DEFINE(r_slerp_sclq);
+SVT_SPLIT_DEFINE(r_boneq);
+SVT_SPLIT_DEFINE(r_bonepos);
+SVT_SPLIT_DEFINE(r_boneq2);
+SVT_SPLIT_DEFINE(r_bonepos2);
+#define studio_hull SVT_SEL(studio_hull)
+#define studio_planes SVT_SEL(studio_planes)
+#define studio_clipnodes SVT_SEL(studio_clipnodes)
+#define studio_hull_hitgroup SVT_SEL(studio_hull_hitgroup)
+#define cache_hull SVT_SEL(cache_hull)
+#define cache_planes SVT_SEL(cache_planes)
+#define cache_hull_hitgroup SVT_SEL(cache_hull_hitgroup)
+#define rgStudioCache SVT_SEL(rgStudioCache)
+#define r_cachecurrent SVT_SEL(r_cachecurrent)
+#define nCurrentHull SVT_SEL(nCurrentHull)
+#define nCurrentPlane SVT_SEL(nCurrentPlane)
+#define pstudiohdr SVT_SEL(pstudiohdr)
+#define rotationmatrix SVT_SEL(rotationmatrix)
+#define bonetransform SVT_SEL(bonetransform)
+#define r_slerp_cosom SVT_SEL(r_slerp_cosom)
+#define r_slerp_omega SVT_SEL(r_slerp_omega)
+#define r_slerp_sinom SVT_SEL(r_slerp_sinom)
+#define r_slerp_sclp SVT_SEL(r_slerp_sclp)
+#define r_slerp_sclq SVT_SEL(r_slerp_sclq)
+#define r_boneq SVT_SEL(r_boneq)
+#define r_bonepos SVT_SEL(r_bonepos)
+#define r_boneq2 SVT_SEL(r_boneq2)
+#define r_bonepos2 SVT_SEL(r_bonepos2)
+#endif
 #ifdef XREAL_X87
 #define XFABS(x) __builtin_fabsl(x)
 #else
@@ -120,7 +169,6 @@ hull_t *Mod_HullForStudio(model_t *pModel, float frame, int sequence, const floa
         }
     }
 
-    PLAT_SVT_SERVER_GATE();          /* server thread, cache miss: the bone state is the screen's while it draws (B3) */
     pstudiohdr = Mod_Extradata(pModel);
     angles2[0] = -angles[0];
     ((int *)angles2)[1] = ((const int *)angles)[1];
@@ -388,6 +436,7 @@ mstudioanim_t *R_GetAnim(model_t *psubmodel, mstudioseqdesc_t *pseqdesc)
     int i;
     if (pseqdesc->seqgroup == 0)
         return (mstudioanim_t *)((byte *)pstudiohdr + pseqgroup->data + pseqdesc->animindex);
+    PLAT_SVT_GATE();                 /* sequence groups: the model's shared list and the cache (docs/server_thread.md 10) */
     paSequences = (cache_user_t *)psubmodel->submodels;
     if (!paSequences) {
         paSequences = malloc(16 * sizeof(cache_user_t));

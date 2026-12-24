@@ -255,6 +255,11 @@ void AngleVectorsTranspose(const float *angles, float *forward, float *right, fl
 #endif
 hull_t *SV_HullForStudioModel(edict_t *ent, const float *mins, const float *maxs, float *offset, int *pNumHulls);
 GLOBAL(int, studio_hull_hitgroup[128]);         /* 4C7148: hitgroup of each hull SV_HullForStudioModel returned */
+#ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
+#include "plat_svt_split.h"
+SVT_SPLIT_EXTERN(studio_hull_hitgroup);
+#define studio_hull_hitgroup SVT_SEL(studio_hull_hitgroup)
+#endif
 
 /* x87 order of the rotations into and out of an entity's frame */
 static void RotateIn(float *v, const float *forward, const float *right, const float *up)
@@ -707,7 +712,7 @@ _Static_assert(sizeof(trace_t) == 56, "trace_t as pr_cmds_w6.c's");
 typedef struct { float start[3], end[3]; int type; edict_t *pass; trace_t trace; int bail; } sv_prefetch_t;
 static sv_prefetch_t sv_pf[SV_PREFETCH_MAX];
 static int sv_pf_n, sv_pf_active, sv_pf_server;
-static unsigned sv_pf_hits, sv_pf_misses, sv_pf_bad;
+static unsigned sv_pf_hits, sv_pf_misses, sv_pf_bad, sv_pf_queries, sv_pf_bails;   /* statistics: atomic (the stats line reads them on the main thread) */
 static int sv_pf_verify = -1;                    /* csx.cfg trace_verify=1: every hit is checked against SV_Move */
 void plat_log(const char *fmt, ...);
 int plat_cfg_int(const char *key, int def);
@@ -737,6 +742,12 @@ void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], i
     sv_pf_server = plat_svt_on_server();
     if (n) plat_jobs_for(n, SV_TracePrefetch_Job, 0);
     sv_pf_active = n > 0;
+    if (n) {
+        unsigned b = 0;
+        for (int i = 0; i < n; i++) b += sv_pf[i].bail != 0;
+        __atomic_add_fetch(&sv_pf_queries, (unsigned)n, __ATOMIC_RELAXED);
+        if (b) __atomic_add_fetch(&sv_pf_bails, b, __ATOMIC_RELAXED);
+    }
 }
 
 static int SameBits3(const float *a, const float *b)
@@ -755,23 +766,32 @@ int SV_TracePrefetchLookup(const float *start, const float *end, int type, edict
         if (p->bail || p->type != type || p->pass != pass) continue;
         if (!SameBits3(p->start, start) || !SameBits3(p->end, end)) continue;
         *(trace_t *)out = p->trace;
-        sv_pf_hits++;
+        __atomic_add_fetch(&sv_pf_hits, 1, __ATOMIC_RELAXED);
         if (sv_pf_verify < 0) sv_pf_verify = plat_cfg_int("trace_verify", 0);
         if (sv_pf_verify) {
             trace_t t = SV_Move(start, vec3_origin, vec3_origin, end, type, pass, 0);
             const unsigned *a = (const unsigned *)&t, *b = (const unsigned *)&p->trace;
             for (int k = 0; k < (int)(sizeof t / 4); k++)
                 if (a[k] != b[k]) {
-                    if (sv_pf_bad++ < 20) plat_log("trace_verify: prefetched trace differs at word %d (%08X / %08X)\n", k, b[k], a[k]);
+                    if (__atomic_fetch_add(&sv_pf_bad, 1, __ATOMIC_RELAXED) < 20) plat_log("trace_verify: prefetched trace differs at word %d (%08X / %08X)\n", k, b[k], a[k]);
                     *(trace_t *)out = t;
                     break;
                 }
         }
         return 1;
     }
-    sv_pf_misses++;
+    __atomic_add_fetch(&sv_pf_misses, 1, __ATOMIC_RELAXED);
     return 0;
 }
 
-void SV_TracePrefetchStats(unsigned *hits, unsigned *misses) { *hits = sv_pf_hits; *misses = sv_pf_misses; sv_pf_hits = sv_pf_misses = 0; }
+/* since the last call: traces prefetched, of those given up on a worker, prefetched traces used (hits), traceline
+ * calls inside a window that found nothing (misses), and trace_verify differences. Any thread may call it. */
+void SV_TracePrefetchStats(unsigned *queries, unsigned *bails, unsigned *hits, unsigned *misses, unsigned *bad)
+{
+    *queries = __atomic_exchange_n(&sv_pf_queries, 0, __ATOMIC_RELAXED);
+    *bails = __atomic_exchange_n(&sv_pf_bails, 0, __ATOMIC_RELAXED);
+    *hits = __atomic_exchange_n(&sv_pf_hits, 0, __ATOMIC_RELAXED);
+    *misses = __atomic_exchange_n(&sv_pf_misses, 0, __ATOMIC_RELAXED);
+    *bad = __atomic_load_n(&sv_pf_bad, __ATOMIC_RELAXED);
+}
 #endif

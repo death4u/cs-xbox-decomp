@@ -141,9 +141,7 @@ GLOBAL(const char *, g_szReslistsDir);    /* 371FA8: "reslists" */
 GLOBAL(const char *, g_szReslistExt);     /* 371FAC: ".lst" */
 extern char eng_com_token[];              /* 747DC0: the engine's com_token (w10's name) */
 #ifndef DECOMP_TEST
-/* the engine's COM_Parse is eng_COM_Parse (03EF80); the name COM_Parse belongs to the game DLL's (149F10, its own token
- * buffer): the Vita build linked these calls to that one (Mod_LoadEntities read the engine's token, found nothing) */
-#define COM_Parse eng_COM_Parse
+#define COM_Parse eng_COM_Parse   /* 03EF80 is the engine's (common_w20.c: eng_com_token); plain COM_Parse is the game DLL's (149F10, com_token 537B40) */
 #endif
 char *COM_Parse(char *data);              /* 03EF80 (eax = data) */
 int COM_TokenWaiting(const char *buffer); /* 03F110 (eax = buffer) */

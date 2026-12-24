@@ -1112,7 +1112,6 @@ void R_Sprite_WallPuff(byte *pTemp, float scale)
  * sounds, impact particles and decals (one of decalIndices) where they hit */
 void R_MultiGunshot(float *org, float *dir, float *noise, int count, int decalCount, int *decalIndices)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     float angles[3], right[3], up[3], end[3];
     float lo1, hi1, lo2, hi2, x, y, fa, r1A, r2A, u0B, u1B, u2B, S2, D0;
     xreal fl, A, B, r0A, S0, S1, D1, D2;

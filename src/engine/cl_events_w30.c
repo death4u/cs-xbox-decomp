@@ -189,7 +189,6 @@ void CL_ParseVoiceData(void)
  * model's frame for an entity other than the world) */
 const char *PM_TraceTexture(int ground, float *vstart, float *vend)
 {
-    PLAT_SVT_SCREEN_PM();            /* the screen during the overlap: pmove / trace hulls (docs/server_thread.md S5) */
     byte *pe, *model;
     float start_l[3], end_l[3], forward[3], right[3], up[3], ox, t[3];
     xreal oy, oz;
