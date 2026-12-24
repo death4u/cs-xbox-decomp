@@ -42,7 +42,7 @@ void DirectionToVector2D(int dir, float *v);
 bool CNavArea_IsConnected(CNavArea *self, const CNavArea *area, int dir);
 bool CNavArea_IsOverlapping(CNavArea *self, const float *pos);
 bool CNavArea_Contains(CNavArea *self, const float *pos);
-float CNavArea_GetZ(CNavArea *self, const float *pos);
+xreal CNavArea_GetZ(CNavArea *self, const float *pos);
 void CNavArea_GetClosestPointOnArea(CNavArea *self, const float *pos, float *close);
 void CNavArea_ComputePortal(CNavArea *self, CNavArea *to, int dir, float *center, float *halfWidth);
 void CNavArea_ComputeClosestPointInPortal(CNavArea *self, CNavArea *to, int dir, const float *fromPos, float *closePos);

@@ -7,9 +7,10 @@ c2lib.DATA0 = 0x314000
 from eng24lib import *
 import test_resource_c24 as RC
 import test_model_real_p4 as R
+import realmap_p4 as M
 import os
 DEBUG = os.environ.get("XPRDBG")
-XPR = R.real('de_aztec.SXWad', 'd:\\media\\textures\\de_aztec.xpr') if R.BSP else None
+XPR = M.mapfile(M.XPR_NAME) if R.BSP else None
 def xpr_real(e):
     data = XPR; pos = [0]
     def rd(e, a, buf, n):
@@ -23,8 +24,8 @@ def xpr_real(e):
     e.stub('XMemAlloc', lambda a: e.alloc(a[0]))
 def _create(e):
     RC.quiet(e); xpr_real(e)
-    return [e.alloc(0x1C), 0, e.cstr('d:\\media\\textures\\de_aztec.xpr'), 0, 0, 0]
-CASES = [case('CXBPackedResource_Create', _create, n=4)] if XPR else []
+    return [e.alloc(0x1C), 0, e.cstr(M.XPR_NAME), 0, 0, 0]
+CASES = [dict(case('CXBPackedResource_Create', _create, n=4), insns=True, label=M.MAP)] if XPR else []
 
 # ExportPrecacheList_Load on the real bundle, with the registration: GL_AttachXboxTexture (072490, the original on both
 # sides) runs for every tag and registers each texture some gltextures[] entry names - the header's Data becomes the
@@ -41,7 +42,7 @@ def _load_real(e):
     for i in range(k):
         nm = e.r.choice(names) if e.r.random() < 0.8 else b'not_there'
         e.w(0x723280 + 0x54 * i, _s.pack('<ihhiii', i + 3, 0, 0, 0, 0, 0) + nm.ljust(64, b'\0'))
-    return [RC.plist(e) if e.r.random() < 0.0 else _empty_list(e), e.cstr('d:\\media\\textures\\de_aztec.xpr'), 0, 0]
+    return [RC.plist(e) if e.r.random() < 0.0 else _empty_list(e), e.cstr(M.XPR_NAME), 0, 0]
 def _empty_list(e):
     a = e.alloc(0x58)
     for o in (8, 0x14, 0x20, 0x2C): RC.tree(e, [], a + o)

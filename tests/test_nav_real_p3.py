@@ -1,4 +1,4 @@
-"""test_nav_real_p3.py (p3): LoadNavigationMap on de_aztec's real .nav file (from /home/claude/disc/de_aztec.SXWad,
+"""test_nav_real_p3.py (p3): LoadNavigationMap on the map's real .nav file (REALMAP, default de_aztec; from /home/claude/disc/MAP.SXWad,
 cached in /home/claude/sx_extract like test_model_real_p4.py; never committed), original vs C, the whole mesh compared
 (areas, connections, hiding spots, encounters, overlaps, the grid).  No case runs when the disc is not there.
 
@@ -27,19 +27,22 @@ def real(archive, name):
         os.makedirs(CACHE, exist_ok=True)
         open(p, 'wb').write(sxwad_extract.extract(os.path.join(DISC, archive), name))
     return open(p, 'rb').read()
-NAV = real('de_aztec.SXWad', 'D:\\cstrike\\maps\\de_aztec.nav')
+import realmap_p4 as M                       # the map: REALMAP (default de_aztec; tests/realmap_p4.py)
+NAV = M.real(M.ARCH, M.NAV_NAME)            # (None: the map has no .nav; cs_training, de_training)
 
 def _real(e):
     e.mc.maxcalls = 2_000_000                    # one call per field read (243 182 Reads) and per malloc
     empty(e); mal(e)
     n = struct.unpack_from('<I', NAV, nav_count_offset())[0]
-    e.set(e.globals, 'globalvars_t', mapname=e.string('de_aztec')); fs(e, NAV, 0x1234); e.f(0x3A0698, 300.0); e.b(0x552B54, 0)
+    e.set(e.globals, 'globalvars_t', mapname=e.string(M.MAP)); fs(e, NAV, 0x1234); e.f(0x3A0698, 300.0); e.b(0x552B54, 0)
     # as test_nav_file_c24._map: NavAreaVector_Resize is tested on its own (it copies uninitialised stack here)
     p = e.alloc(0x238 * n + 4); e.wu(p, *[0] * (0x8E * n))
     e.stub('NavAreaVector_Resize', fn=lambda e, a: e.u.mem_write(0x56237C, u32(p, p + 0x238 * a[1], p + 0x238 * a[1])))
-    return [e.cstr('maps\\de_aztec.nav')]
+    return [e.cstr('maps\\%s.nav' % M.MAP)]
 def nav_count_offset():
-    o = 12; pc = struct.unpack_from('<H', NAV, o)[0]; o += 2
+    o = 12                                       # magic, version, bspSize (version >= 4)
+    if struct.unpack_from('<I', NAV, 4)[0] < 5: return o     # no place table before version 5 (de_corruption: 4)
+    pc = struct.unpack_from('<H', NAV, o)[0]; o += 2
     for i in range(pc): o += 2 + struct.unpack_from('<H', NAV, o)[0]
     return o
 
@@ -70,7 +73,7 @@ def run_buffered(c):
 
 CASES = []
 if NAV:
-    c = case('LoadNavigationMap', _real, n=1, mincov=60); c['count'] = 4_000_000_000; CASES.append(c)
+    c = case('LoadNavigationMap', _real, n=1, mincov=60); c['count'] = 4_000_000_000; c['insns'] = True; c['label'] = M.MAP; CASES.append(c)
     b = case('LoadNavigationMap', _real, n=1); b['count'] = 4_000_000_000; b['run'] = lambda m, cc, rng: run_buffered(cc); CASES.append(b)
     # NavAreaBuildPath with the reverse-connection table (p3 round 13), 300 random pairs x 2 routes on the real mesh
     p = case('LoadNavigationMap', _real, n=1); p['count'] = 4_000_000_000; p['run'] = lambda m, cc, rng: path_sides(300); CASES.append(p)
@@ -208,7 +211,7 @@ def round_start(conncache):
     Returns the instructions of the C side (the harness cannot drive the rest of a think: engine, traces)."""
     import re, capstone
     import sxwad_extract
-    bsp = sxwad_extract.extract(os.path.join(DISC, 'de_aztec.SXWad'), 'maps\\de_aztec.bsp')
+    bsp = sxwad_extract.extract(os.path.join(DISC, M.ARCH), 'maps\\%s.bsp' % M.MAP)
     o, l = struct.unpack_from('<ii', bsp, 4); E = [dict(re.findall(r'"([^"]+)" "([^"]*)"', b)) for b in bsp[o:o + l].decode('latin1').split('}')]
     mo = struct.unpack_from('<i', bsp, 4 + 8 * 14)[0]
     zones = [(struct.unpack_from('<3f', bsp, mo + 64 * int(x['model'][1:])), struct.unpack_from('<3f', bsp, mo + 64 * int(x['model'][1:]) + 12)) for x in E if x.get('classname') == 'func_bomb_target']
