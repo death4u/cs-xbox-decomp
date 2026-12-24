@@ -27,7 +27,7 @@ SHIMS = [
     ('Draw_EnableScissor', 0x0472B0, ['eax', 'esi', 'edi', 'ebx'], False),
     ('Mod_UnloadSpriteTextures', 0x04B140, ['ebx'], False),
     ('CL_GetModelByIndex', 0x02C200, ['edi'], False),
-    ('R_ResetLatched', 0x092350, ['eax'], False),
+    ('R_UpdateLatchedVars', 0x092350, ['eax'], False),
     ('Q_memset', 0x03DA50, ['edx', 'eax', 'ecx'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('COM_CopyFileChunk', 0x03F6F0, ['ebx', 'edi', 's'], False),

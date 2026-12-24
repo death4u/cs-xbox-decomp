@@ -30,7 +30,7 @@ void CL_UpdatePositions(void *ent)
 }
 
 model_t *CL_GetModelByIndex(int index) W5O(CL_GetModelByIndex); /* 02C200 (edi = index) */
-void R_ResetLatched(void *ent) W5O(R_ResetLatched);              /* 092350 (eax = ent) */
+void R_UpdateLatchedVars(void *ent) W5O(R_UpdateLatchedVars);    /* 092350 (eax = ent): its C is in r_studio_api_c2.c (p4: was declared as R_ResetLatched, 092430) */
 
 /* 023260: CL_ProcessEntityUpdate (esi = ent) - after a new state arrived: model, angles, animtime of brush models
  * and non-animating movetypes, latched state on a jump in time, the player's pitch, origin/angles/attachments */
@@ -53,7 +53,7 @@ void CL_ProcessEntityUpdate(void *ent)
     int d = b - a;
     if (d < 0) d = -d;
     if (d > 1 || !EF(ent, ENT_CURSTATE + ES_MOVETYPE, unsigned char)) {
-        R_ResetLatched(ent);
+        R_UpdateLatchedVars(ent);
         CL_UpdatePositions(ent);
     }
     if (EF(ent, ENT_PLAYER, int)) angles[0] = angles[0] * (xreal)(-1.0 / 3);
