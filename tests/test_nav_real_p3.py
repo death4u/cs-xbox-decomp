@@ -28,7 +28,7 @@ def real(archive, name):
         open(p, 'wb').write(sxwad_extract.extract(os.path.join(DISC, archive), name))
     return open(p, 'rb').read()
 import realmap_p4 as M                       # the map: REALMAP (default de_aztec; tests/realmap_p4.py)
-NAV = real(M.ARCH, M.NAV_NAME)
+NAV = M.real(M.ARCH, M.NAV_NAME)            # (None: the map has no .nav; cs_training, de_training)
 
 def _real(e):
     e.mc.maxcalls = 2_000_000                    # one call per field read (243 182 Reads) and per malloc
@@ -40,7 +40,9 @@ def _real(e):
     e.stub('NavAreaVector_Resize', fn=lambda e, a: e.u.mem_write(0x56237C, u32(p, p + 0x238 * a[1], p + 0x238 * a[1])))
     return [e.cstr('maps\\%s.nav' % M.MAP)]
 def nav_count_offset():
-    o = 12; pc = struct.unpack_from('<H', NAV, o)[0]; o += 2
+    o = 12                                       # magic, version, bspSize (version >= 4)
+    if struct.unpack_from('<I', NAV, 4)[0] < 5: return o     # no place table before version 5 (de_corruption: 4)
+    pc = struct.unpack_from('<H', NAV, o)[0]; o += 2
     for i in range(pc): o += 2 + struct.unpack_from('<H', NAV, o)[0]
     return o
 
