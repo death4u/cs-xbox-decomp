@@ -100,7 +100,7 @@ void Cbuf_Execute(void)
             cmd_text.cursize -= i;
             Q_memcpy_w14(text, text + i, cmd_text.cursize);
         }
-        Cmd_ExecuteString(line, 1);
+        Cmd_ExecuteString(1, line);
         if (cmd_wait) {
             cmd_wait = 0;
             break;
@@ -204,8 +204,8 @@ void Cmd_RemoveMallocedCommands(int flag)
     cmd_functions = list;
 }
 
-/* 03CA10: Cmd_ExecuteString (eax = src; the C takes (text, src) like every caller's declaration) */
-void Cmd_ExecuteString(char *text, int src)
+/* 03CA10: Cmd_ExecuteString (eax = src) */
+void Cmd_ExecuteString(int src, char *text)
 {
     cmd_function_t *cmd;
     cmdalias_t *a;

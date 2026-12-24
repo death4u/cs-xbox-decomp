@@ -115,11 +115,11 @@ CASES.append(dict(orig=0x03BA80, new='Cbuf_InsertTextLines', args=_insert, out=C
 def _execute(r, u):
     s = Strs(u); cmdtext(r, u, s); st = W8Stubs(u)
     def ex(uc, rg, esp, own):
-        line = cstr(uc, struct.unpack('<I', uc.mem_read(esp + 4, 4))[0])
+        line = cstr(uc, struct.unpack('<I', uc.mem_read(esp + (8 if own else 4), 4))[0])
         if b'wait' in line: uc.mem_write(0x748640, struct.pack('<i', 1))
     wr(u, 0x748640, 'i', 0)
     st.add(0x03CA10, ['eax', 's0$'], fn=lambda uc, rg, esp: ex(uc, rg, esp, False), rid=0)
-    st.add(sym('Cmd_ExecuteString'), ['s1', 's0$'], fn=lambda uc, rg, esp: ex(uc, rg, esp, True), rid=0)
+    st.add(sym('Cmd_ExecuteString'), ['s0', 's1$'], fn=lambda uc, rg, esp: ex(uc, rg, esp, True), rid=0)
     return []
 CASES.append(dict(orig=0x03BB50, new='Cbuf_Execute', args=_execute, out=CBUF_OUT + [(0x748640, 4, 'bytes'), logout(12)], n=300))
 def _copystr(r, u):
@@ -185,8 +185,8 @@ def _execstr(r, u):
     st.own(0x03B9D0, ['eax$'], 'Cbuf_InsertText', ['s0$']).add(0x020370, ['eax$']).own(0x042580, [], 'Cvar_Command', eax=r.choice([0, 1]))
     st.own(0x03CB30, ['ebx'], 'Cmd_ForwardToServerInternal', ['s0'])
     wr(u, 0x7812E0, 'i', r.choice([0, 1, 3, 4, 5])); wr(u, 0x785454, 'i', r.choice([0, 1])); wr(u, 0x78578C, 'i', r.choice([0, 0, 1]))
-    return [s.add('line'), r.choice([0, 1])]
-CASES.append(dict(orig=0x03CA10, new='Cmd_ExecuteString', args=_execstr, orig_regs={'eax': 1}, out=[(0x748648, 4, 'bytes'), logout(6)], n=300))
+    return [r.choice([0, 1]), s.add('line')]
+CASES.append(dict(orig=0x03CA10, new='Cmd_ExecuteString', args=_execstr, orig_regs={'eax': 0}, out=[(0x748648, 4, 'bytes'), logout(6)], n=300))
 def _fwd(r, u):
     s = Strs(u); st = W8Stubs(u); st.add(0x1141E0, []).add(0x040790, ['s0$', 's1$']).add(0x0AC090, ['s0$'])
     argv(r, u, s, ['cmd', 'say', 'setinfo', 'x' * 30, 'Cmd'])

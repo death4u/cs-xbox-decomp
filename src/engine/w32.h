@@ -270,7 +270,7 @@ int LoadGamestate(const char *level, int createPlayers);   /* 0625A0 (ecx = leve
 void ED_LoadFromFile(const char *data);                    /* 07B930 (eax = data) */
 void SV_ActivateServer(int runPhysics);                    /* 09FC00 */
 void SV_InactivateClients(void);                           /* 0A18A0 */
-void Cmd_ExecuteString(char *text, int src);               /* 03CA10 (eax = src) */
+void Cmd_ExecuteString(int src, char *text);               /* 03CA10 (eax = src) */
 void Host_WriteReleaseMap(const char *mapname);            /* 05F750 (ecx = mapname) */
 int PF_IsMapValid_I(const char *filename);                 /* 0790D0 */
 void Sys_RelaunchGame(void *launchData);                   /* 0BF0E0 */

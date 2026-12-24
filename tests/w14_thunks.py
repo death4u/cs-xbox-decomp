@@ -21,7 +21,7 @@ T = [
     ('Cvar_Set', 0x0421D0, ['eax', 's'], False),
     ('CL_RecordHUDCommand', 0x020370, ['eax'], False),
     ('Cmd_TokenizeString', 0x03C620, ['eax'], False),
-    ('Cmd_ExecuteString', 0x03CA10, ['s', 'eax'], False),   # (text, src) (p4)
+    ('Cmd_ExecuteString', 0x03CA10, ['eax', 's'], False),
     ('Cmd_ForwardToServerInternal', 0x03CB30, ['ebx'], False),
     ('Cmd_AddMallocCommand', 0x03C8C0, ['edi', 's', 's'], False),
     ('Cmd_RemoveMallocedCommands', 0x03C990, ['ebx'], False),

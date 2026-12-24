@@ -17,7 +17,7 @@ T = [
     ('AngleMatrix', 0x067540, ['ecx', 'eax'], False),
     ('R_ConcatTransforms', 0x067AC0, ['eax', 'ecx', 'edx'], False),
     ('W_CleanupName', 0x0B6860, ['s', 'eax'], False),
-    ('Draw_CacheReload', 0x043970, ['s', 's', 's', 's', 'ebx'], False),
+    ('Draw_CacheReload', 0x043970, ['s', 'ebx', 's', 's', 's'], False),
     ('COM_FileBase', 0x03EED0, ['edi', 'ebx'], False),
     ('GL_UnloadTexture', 0x048740, ['eax'], False),
     ('GL_MipMap', 0x047E90, ['s', 'ecx', 'eax'], False),

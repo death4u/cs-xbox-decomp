@@ -22,7 +22,7 @@ T = [
     ('S_StopAllSounds', 0x106380, ['ebx'], False),
     ('LoadGamestate', 0x0625A0, ['ecx', 's'], False),
     ('ED_LoadFromFile', 0x07B930, ['eax'], False),
-    ('Cmd_ExecuteString', 0x03CA10, ['s', 'eax'], False),   # (text, src) (p4)
+    ('Cmd_ExecuteString', 0x03CA10, ['eax', 's'], False),
     ('COM_CheckParm', 0x03F160, ['edi'], False),
     ('SXWad_Load', 0x110280, ['ebx'], False),
     ('Host_Load', 0x061450, ['ecx'], False),

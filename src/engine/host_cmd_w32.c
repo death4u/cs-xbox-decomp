@@ -126,7 +126,7 @@ void Host_Map(qboolean bIsDemo, const char *mapstring, const char *mapName, qboo
         sv_gpNewUserMsgs = NULL;
     }
     if (cls_state)
-        Cmd_ExecuteString("connect local", 1);
+        Cmd_ExecuteString(1, "connect local");
 }
 
 /* 05FD50: Host_Map_f - "map <name>|random|random_<name>": starts a new game on the map */
