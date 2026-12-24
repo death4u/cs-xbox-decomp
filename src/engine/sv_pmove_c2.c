@@ -254,9 +254,30 @@ void SV_CopyEdictToPhysent(physent_t *pe, int e, edict_t *check)
     VectorCopy(check->v.vuser3, pe->vuser3);
 }
 
+/* p2 (docs/server_cpu_p2.md): a physent copied into physents / moveents. On the Vita: 13 NEON 16-byte moves and one
+ * word (sizeof 0xD4), the same bytes as the struct assignment, which gcc sends to newlib's memcpy (~200 instructions
+ * per copy); the test build keeps the assignment. */
+#ifdef PLATFORM_VITA
+#include <arm_neon.h>
+_Static_assert(sizeof(physent_t) == 13 * 16 + 4, "physent_t size");
+static inline void CopyPhysent(physent_t *d, const physent_t *s)
+{
+    uint32_t *dw = (uint32_t *)d;
+    const uint32_t *sw = (const uint32_t *)s;
+    for (int i = 0; i < 13; i++) vst1q_u32(dw + 4 * i, vld1q_u32(sw + 4 * i));
+    dw[52] = sw[52];
+}
+#else
+#define CopyPhysent(d, s) (*(d) = *(s))
+#endif
+
 /* 0A8D90: SV_AddLinksToPM_ (the solid entities of an area node and its children that touch the box) */
 void SV_AddLinksToPM_(areanode_t *node, float *pmove_mins, float *pmove_maxs)
 {
+    /* p2: the move state and the player read once (on the Vita pmove is the thread's copy, chosen by a thread-pointer
+     * test at every use); neither changes during the call: SV_CopyEdictToPhysent and SV_GetTrueMinMax write neither */
+    playermove_t *const pm = pmove;
+    edict_t *const player = sv_player;
     for (;;) {
         link_t *l, *next;
         for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next) {
@@ -267,22 +288,24 @@ void SV_AddLinksToPM_(areanode_t *node, float *pmove_mins, float *pmove_maxs)
             next = l->next;
             if (check->v.groupinfo) {
                 if (sv_groupop == 0) {           /* GROUP_OP_AND */
-                    if (!(check->v.groupinfo & sv_player->v.groupinfo)) continue;
+                    if (!(check->v.groupinfo & player->v.groupinfo)) continue;
                 } else if (sv_groupop == 1) {    /* GROUP_OP_NAND */
-                    if (check->v.groupinfo & sv_player->v.groupinfo) continue;
+                    if (check->v.groupinfo & player->v.groupinfo) continue;
                 }
             }
-            if (check->v.owner == sv_player) continue;
+            if (check->v.owner == player) continue;
             if (check->v.solid != SOLID_BSP && check->v.solid != SOLID_BBOX && check->v.solid != SOLID_SLIDEBOX && check->v.solid != SOLID_NOT) continue;
             e = NUM_FOR_EDICT_inl(check);
-            ve = &pmove->visents[pmove->numvisent++];
+            ve = &pm->visents[pm->numvisent++];
             SV_CopyEdictToPhysent(ve, e, check);
             if (check->v.solid == SOLID_NOT && (!check->v.skin || !check->v.modelindex)) continue;
             if ((check->v.flags & FL_MONSTERCLIP) && check->v.solid == SOLID_BSP) continue;
-            if (check == sv_player) continue;
+            if (check == player) continue;
             if ((check->v.flags & FL_CLIENT) && check->v.health <= 0) continue;   /* dead bodies */
             if (check->v.mins[2] == 0.0 && check->v.maxs[2] == 1.0) continue;
-            if (Length_x(check->v.size) == 0.0) continue;
+            /* p2: Length_x(size) == 0 without the square root: sqrt(q) == 0 exactly when q == 0 (q is a sum of squares,
+             * so it is >= 0 or NaN, and sqrt(NaN) is NaN); q is the same expression in the same order */
+            if ((xreal)check->v.size[0] * check->v.size[0] + (xreal)check->v.size[1] * check->v.size[1] + (xreal)check->v.size[2] * check->v.size[2] == 0.0) continue;
             fmin = check->v.absmin;
             fmax = check->v.absmax;
             if (check->v.flags & FL_CLIENT) SV_GetTrueMinMax(e - 1, &fmin, &fmax);
@@ -290,10 +313,10 @@ void SV_AddLinksToPM_(areanode_t *node, float *pmove_mins, float *pmove_maxs)
                 if (fmin[i] > pmove_maxs[i] || fmax[i] < pmove_mins[i]) break;
             if (i != 3) continue;
             if (check->v.solid == SOLID_NOT && check->v.skin == CONTENTS_LADDER) {
-                if (pmove->nummoveent < MAX_MOVEENTS) pmove->moveents[pmove->nummoveent++] = *ve;
+                if (pm->nummoveent < MAX_MOVEENTS) CopyPhysent(&pm->moveents[pm->nummoveent++], ve);
             } else {
-                if (pmove->numphysent >= MAX_PHYSENTS) return;
-                pmove->physents[pmove->numphysent++] = *ve;
+                if (pm->numphysent >= MAX_PHYSENTS) return;
+                CopyPhysent(&pm->physents[pm->numphysent++], ve);
             }
         }
         if (node->axis == -1) return;
