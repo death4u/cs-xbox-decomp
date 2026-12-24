@@ -12,3 +12,5 @@ port/gen/
 src/test/thunks_c2.c
 src/dlls/classes_c2.h
 src/test/c2_redirect.h
+port/vita/build-lto/
+port/vita/build-hot/
