@@ -46,7 +46,10 @@ class Machine:
         u.reg_write(UC_X86_REG_ESP, sp)
         u.reg_write(UC_X86_REG_FPCW, 0x027F)   # MSVC default: 53-bit precision, exceptions masked (a test's fldcw must not leak into the next)
         u.reg_write(UC_X86_REG_FPSW, 0); u.reg_write(UC_X86_REG_FPTAG, 0xFFFF)   # empty x87 stack: st0 returns must not pile up across calls
-        u.emu_start(addr, RET, timeout=5_000_000, count=50_000_000)
+        tmo, cnt = getattr(self, "limit", (5_000_000, 50_000_000))   # (a case may raise it: Machine.limit = (timeout us, instructions))
+        u.emu_start(addr, RET, timeout=tmo, count=cnt)
+        if getattr(self, 'strict', False) and u.reg_read(UC_X86_REG_EIP) != RET:   # stopped by the limit, not by the return
+            raise RuntimeError('call %08X stopped at %08X before returning (instruction or time limit)' % (addr, u.reg_read(UC_X86_REG_EIP)))
         return u.reg_read(UC_X86_REG_EAX)
 REG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI, 'ebp': UC_X86_REG_EBP}
 def f32(b): return struct.unpack('<%df' % (len(b) // 4), b)
