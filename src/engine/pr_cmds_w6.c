@@ -622,11 +622,15 @@ void PF_Remove_I(edict_t *ed)
 /* 077FA0: PF_find_Shared (eax = eStartSearchAfter, ebx = pszValue; iFieldOffset on the stack) */
 edict_t *PF_find_Shared(int eStartSearchAfter, int iFieldOffset, const char *pszValue)
 {
+    /* p2 (docs/server_cpu_p2.md): the first characters are compared before Q_strcmp is called. Q_strcmp returns -1
+     * when they differ, so only edicts it would also reject are skipped; the scan order and the result are the same */
+    const char c0 = pszValue[0];
     for (int e = eStartSearchAfter + 1; e < sv_num_edicts; e++) {
         edict_t *ed = &sv_edicts[e];
         if (ed->free) continue;
         const char *t = pr_strings + *(string_t *)((char *)&ed->v + iFieldOffset);
         if (!t || t == pr_strings) continue;
+        if (t[0] != c0) continue;
         if (!Q_strcmp(t, pszValue)) return ed;
     }
     return sv_edicts;
