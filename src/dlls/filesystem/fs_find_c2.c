@@ -1,5 +1,6 @@
 /* fs_find_c2.c - CBaseFileSystem: FindFirst / FindNext, and the tokenizer of the interface (decompiled from default.xbe) */
 #include "fs_base_c2.h"
+#include "plat_svt.h"
 GLOBAL(byte, s_bBreakSetsReady);                 /* 5BDA21 */
 GLOBAL(byte, s_bIgnoreColons);                   /* 5BDA20: is a colon a token of its own? (0 = yes) */
 GLOBAL(char, s_BreakSet[256]);                   /* 527730 */
@@ -52,6 +53,7 @@ static int FindFirstInDirectory(CFileSystem *self, FindData_t *find)
 /* 1127A0: CBaseFileSystem_FindFirst */
 const char *CBaseFileSystem_FindFirst(CFileSystem *self, const char *pWildCard, int *pHandle)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     int hFind = FindDataVector_InsertBefore(&self->m_FindData, self->m_FindData.m_Size);
     FindData_t *find = (FindData_t *)self->m_FindData.m_pMemory + hFind;
     StringPool_InsertMultiple(&find->m_Wildcard, strlen(pWildCard) + 1);
@@ -109,6 +111,7 @@ byte CBaseFileSystem_FindNextFileHelper(CFileSystem *self, FindData_t *find)
 /* 112CB0: CBaseFileSystem_FindNext */
 const char *CBaseFileSystem_FindNext(CFileSystem *self, int handle)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!self->m_FindData.m_Size || handle >= self->m_FindData.m_Size) return NULL;
     FindData_t *find = (FindData_t *)self->m_FindData.m_pMemory + handle;
     return CBaseFileSystem_FindNextFileHelper(self, find) ? find->findData.cFileName : NULL;
@@ -117,12 +120,14 @@ const char *CBaseFileSystem_FindNext(CFileSystem *self, int handle)
 /* 112CF0: CBaseFileSystem_FindIsDirectory */
 byte CBaseFileSystem_FindIsDirectory(CFileSystem *self, int handle)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     return ((unsigned)((FindData_t *)self->m_FindData.m_pMemory)[handle].findData.attributes >> 4) & 1;
 }
 
 /* 112D10: CBaseFileSystem_FindClose */
 void CBaseFileSystem_FindClose(CFileSystem *self, int handle)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!self->m_FindData.m_Size || handle >= self->m_FindData.m_Size) return;
     FindData_t *find = (FindData_t *)self->m_FindData.m_pMemory + handle;
     if (find->m_hFind != -1) V_IFileSystem_FS_FindClose(self, find->m_hFind);
