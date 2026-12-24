@@ -143,6 +143,53 @@ enum {
 enum { PM_STUDIO_BOX = 2, PM_WORLD_ONLY = 8 };
 #define TRICKLE_FRAMES 32
 
+/* p4 (round 6, docs/cpu_p4.md): the world-only collision traces of the temp entities (shells, debris, sparks),
+ * prefetched on the job workers as the rain drops' (particleman_c2.c, cl_events_w40.c): the segment each will trace
+ * this frame is predicted with the loop's own expressions (plain and spiral motion, spark showers, the look-ahead);
+ * EV_PlayerTrace uses a prefetched result only for bit-identical inputs and context, so a wrong prediction (or a temp
+ * entity that dies or changes first) only costs its trace */
+extern int g_evPrefetch;
+void EV_TracePrefetchWorldHull(int n, const float (*starts)[3], const float (*ends)[3], int traceFlags, int ignore_pe, int hull);
+static float s_tentFrom[512][3], s_tentTo[512][3];
+static void TempEntPrefetch(TEMPENTITY *pTemp, double frametime, double client_time)
+{
+    int n = 0;
+    if (!g_evPrefetch) return;
+    for (; pTemp && n < 512; pTemp = pTemp->next) {
+        const int flags = pTemp->flags;
+        cl_entity_t *ent = &pTemp->entity;
+        const float *vel = ent->baseline.origin;
+        float o[3];
+        if (!(flags & FTENT_COLLIDEWORLD) || (flags & (FTENT_COLLIDEALL | FTENT_NOPHYSICS | FTENT_PLYRATTACHMENT | FTENT_SINEWAVE)))
+            continue;
+        if (flags & FTENT_SPARKSHOWER) {
+            o[0] = ent->origin[0]; o[1] = ent->origin[1]; o[2] = ent->origin[2];
+        } else if (flags & FTENT_SPIRAL) {
+            o[0] = sinl(client_time * 20.0 + (int)pTemp) * 8.0 + vel[0] * frametime + ent->origin[0];
+            o[1] = sinl(client_time * 30.0 + (int)pTemp) * 4.0 + vel[1] * frametime + ent->origin[1];
+            o[2] = vel[2] * frametime + ent->origin[2];
+        } else {
+            o[0] = vel[0] * frametime + ent->origin[0];
+            o[1] = vel[1] * frametime + ent->origin[1];
+            o[2] = vel[2] * frametime + ent->origin[2];
+        }
+        VectorCopy(ent->origin, s_tentFrom[n]);
+        if (flags & FTENT_LOOKAHEAD) {
+            vec3_t dir;
+            const float *prev = ent->origin;
+            VectorCopy(vel, dir);
+            VectorNormalize(dir);
+            float dz = dir[2] * 36.0f;
+            s_tentTo[n][0] = (xreal)dir[0] * 36.0f + prev[0];
+            s_tentTo[n][1] = (xreal)dir[1] * 36.0f + prev[1];
+            s_tentTo[n][2] = dz + prev[2];
+        } else
+            VectorCopy(o, s_tentTo[n]);
+        n++;
+    }
+    if (n >= 8) EV_TracePrefetchWorldHull(n, (const float (*)[3])s_tentFrom, (const float (*)[3])s_tentTo, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, 2);
+}
+
 /* 18CA50: HUD_TempEntUpdate (simulation and cleanup of temporary entities) */
 void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, TEMPENTITY **ppTempEntFree, TEMPENTITY **ppTempEntActive,
                        int (*Callback_AddVisibleEntity)(cl_entity_t *pEntity), void (*Callback_TempEntPlaySound)(TEMPENTITY *pTemp, float damp))
@@ -158,6 +205,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
     gEngfuncs.pEventAPI->EV_SetSolidPlayers(-1);
     gTempEntFrame = (gTempEntFrame + 1) & (TRICKLE_FRAMES - 1);
     pTemp = *ppTempEntActive;
+    if (frametime > 0) TempEntPrefetch(pTemp, frametime, client_time);   /* p4: their world traces, ahead on the job workers */
     if (frametime <= 0) {                    /* paused: only draw */
         for (; pTemp; pTemp = pTemp->next)
             if (!(pTemp->flags & FTENT_NOMODEL))
