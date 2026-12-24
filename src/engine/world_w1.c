@@ -722,7 +722,7 @@ typedef struct { float start[3], end[3]; int type; edict_t *pass; trace_t trace;
 static sv_prefetch_t sv_pf[SV_PREFETCH_MAX];
 static int sv_pf_n, sv_pf_active, sv_pf_server, sv_pf_next;
 static unsigned sv_pf_hits, sv_pf_misses, sv_pf_bad, sv_pf_queries, sv_pf_bails;   /* statistics: atomic (the stats line reads them on the main thread) */
-static int sv_pf_verify = -1;                    /* csx.cfg trace_verify=1: every hit is checked against SV_Move */
+static int sv_pf_verify = -1;                    /* env.txt trace_verify=1: every hit is checked against SV_Move */
 void plat_log(const char *fmt, ...);
 int plat_cfg_int(const char *key, int def);
 

@@ -591,11 +591,17 @@ void HUD_WeaponsPostThink(local_state_t *from, local_state_t *to, const usercmd_
         HUD_SendWeaponAnim(to->client.weaponanim, 2, 1);
     to->client.vuser4[0] = pWeapon->m_iPrimaryAmmoType;
     to->client.vuser4[1] = cl_player.m_rgAmmo[pWeapon->m_iPrimaryAmmoType];
+    /* p4 (round 7): cmd->msec * 0.001 once (the same value each time, kept in xreal as the expression was: cmd is not one of the structures written in
+     * the loop, but with -fno-strict-aliasing the compiler reloaded and converted it after every float store) */
+    const xreal dec = cmd->msec * 0.001;
     for (i = 0; i < 32; i++) {
         CBasePlayerWeapon *pCurrent = g_pWpns[i];
         weapon_data_t *pto = &to->weapondata[i];
         if (!pCurrent) {
-            memset(pto, 0, sizeof(*pto));
+            /* p4 (round 7): the same zero bytes as memset(pto, 0, sizeof(*pto)), stored inline (the original's own
+             * code inlines this memset as rep stosd); most of the 32 slots are empty, every prediction step */
+            unsigned *z = (unsigned *)pto;
+            for (unsigned k = 0; k < sizeof(*pto) / 4; k++) z[k] = 0;
             continue;
         }
         pto->m_fInReload = pCurrent->m_fInReload;
@@ -612,13 +618,13 @@ void HUD_WeaponsPostThink(local_state_t *from, local_state_t *to, const usercmd_
         pto->fuser3 = pCurrent->m_flReleaseThrow;
         pto->iuser1 = pCurrent->m_iSwing;
         /* decrement the weapon counters; the server does this at the same time */
-        pto->m_flNextReload -= cmd->msec * 0.001;
-        pto->m_fNextAimBonus -= cmd->msec * 0.001;
-        pto->m_flNextPrimaryAttack -= cmd->msec * 0.001;
-        pto->m_flNextSecondaryAttack -= cmd->msec * 0.001;
-        pto->m_flTimeWeaponIdle -= cmd->msec * 0.001;
+        pto->m_flNextReload -= dec;
+        pto->m_fNextAimBonus -= dec;
+        pto->m_flNextPrimaryAttack -= dec;
+        pto->m_flNextSecondaryAttack -= dec;
+        pto->m_flTimeWeaponIdle -= dec;
         if (pto->m_flPumpTime != -9999.0f) {
-            xreal pump = pto->m_flPumpTime - cmd->msec * 0.001;
+            xreal pump = pto->m_flPumpTime - dec;
             pto->m_flPumpTime = pump;
             if (pump < -0.001)
                 pto->m_flPumpTime = -0.001f;
