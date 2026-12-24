@@ -518,8 +518,14 @@ static hull_t *SV_HullForEntity_r(edict_t *ent, const float *mins, const float *
             Sys_Error("SOLID_BSP without MOVETYPE_PUSH");
         return SV_HullForBsp(ent, mins, maxs, offset);
     }
-    s->box = box_hull;
-    for (int i = 0; i < 6; i++) s->planes[i] = box_planes[i];
+    s->box = box_hull;                           /* (constant since SV_InitBoxHull but for .planes) */
+    for (int i = 0; i < 6; i++) {               /* the constant parts of the planes: their dist is set below */
+        for (int k = 0; k < 3; k++) s->planes[i].normal[k] = box_planes[i].normal[k];
+        s->planes[i].type = box_planes[i].type;
+        s->planes[i].signbits = box_planes[i].signbits;
+        s->planes[i].pad[0] = box_planes[i].pad[0];
+        s->planes[i].pad[1] = box_planes[i].pad[1];
+    }
     s->box.planes = s->planes;
     s->planes[1].dist = ent->v.mins[0] - maxs[0];
     s->planes[3].dist = ent->v.mins[1] - maxs[1];
