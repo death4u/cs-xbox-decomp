@@ -74,10 +74,10 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - `TexMem_Untrack`: alias of X_GpuMemTextureFree. The first argument (the texture) matches; the two extra trailing arguments are not read.
 - `TEXTURETYPE_PlaySound`: Vector3 is {float x, y, z} by value, a homogeneous float aggregate. Two of them go in s0-s5, exactly like the definition's six floats.
 - `UI_DrawText`: UIColor is {float r, g, b, a} by value, a homogeneous float aggregate. It goes in four s registers, like the four float arguments of the other declaration.
-- `LiveEngine_*`: agent p2's offline UIX engine (uix_live.c). The natives are defined `(void)` and ignore their arguments. Note for p2: those with out parameters, such as LiveEngine_GetExitInfo, do not fill them.
-- `XFriends_*`: p2's offline natives (uix_live.c), `(void)`. XFriends_Find and XFriends_Get do not fill their results.
+- `LiveEngine_*`: agent p2's offline UIX engine (uix_live.c). The natives are defined `(void)` and ignore their arguments. LiveEngine_GetExitInfo is now prototyped and fills the info with "cancelled" (p4 round 3).
+- `XFriends_*`: p2's offline natives (uix_live.c), `(void)`. XFriends_Find and XFriends_Get now take their real arguments and zero the friend record (p4 round 3).
 - `XNet*`: p2's offline network natives (xapi_live_net.c), `(void)`, returning an error / "no link".
-- `XOnline*`: as XNet*. XOnlineMatchSessionGetInfo and XOnlineStatReadGetResult do not fill their outputs.
+- `XOnline*`: as XNet*. XOnlineMatchSessionGetInfo zeroes the id and key, and XOnlineStatReadGetResult sets every requested stat to int 0 (p4 round 3).
 - `WSAStartup_xb`: as XNet* (WinSock off).
 - `socket_xb`: as WSAStartup_xb.
 - `closesocket_xb`: as WSAStartup_xb.
