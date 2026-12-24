@@ -9,7 +9,7 @@ import os, sys, subprocess, time, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DISC = '/home/claude/disc'
 OUT = '/home/claude/real_maps'
-FILES = ['test_sxwad_real_p4.py', 'test_model_real_p4.py', 'test_brushtex_real_p4.py', 'test_load_real_p4.py', 'test_xpr_real_p4.py', 'test_nav_real_p3.py']
+FILES = ['test_sxwad_real_p4.py', 'test_model_real_p4.py', 'test_brushtex_real_p4.py', 'test_load_real_p4.py', 'test_xpr_real_p4.py', 'test_nav_real_p3.py', 'test_lightcache_real_p4.py', 'test_hullcheck_real_p4.py']
 def maps():
     return sorted(f[:-6] for f in os.listdir(DISC) if f.endswith('.SXWad') and f[:3] in ('cs_', 'de_'))
 def main():

@@ -198,7 +198,7 @@ RETAGG colorVec R_LightPoint(const vec3_t p)
     return R_LightVec(p, end);
 }
 
-/* ---- p4: light-lookup cache (not in the original; docs/v3k.md "Round 14").
+/* ---- p4: light-lookup cache (not in the original; docs/cpu_p4.md).
  * R_StudioDynamicLightEngine makes five world lookups per studio model per frame (the sky test along sv_skyvec with
  * SurfaceAtPoint, then four R_LightVec rays), each a walk down the world's node tree. For a given world and ray the
  * walk always ends at the same place, so the cache keeps, per ray (the six coordinates' bits), what the walk found:

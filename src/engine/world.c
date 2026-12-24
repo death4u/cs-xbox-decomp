@@ -32,7 +32,7 @@ int SV_HullPointContents(hull_t *hull, int num, const float *p)
 /* 0B7E80: SV_RecursiveHullCheck.  Unlike Quake's, a backup past the start leaves the last point that was tried. */
 int SV_RecursiveHullCheck(hull_t *hull, int num, float p1f, float p2f, const float *p1, const float *p2, trace_t *trace)
 {
-    /* p4 (docs/v3k.md "Round 14"): the descent while both points are on one side is a loop, with the hull's fields in
+    /* p4 (docs/cpu_p4.md): the descent while both points are on one side is a loop, with the hull's fields in
      * locals, and on an axial plane the side test compares the floats themselves (the exact difference p - dist has
      * the sign of the comparison, NaN included), so the extended t1 / t2 are computed only where the line crosses
      * the plane. Same nodes visited, same results (test_hullcheck_real_p4: bit for bit against the original) */
