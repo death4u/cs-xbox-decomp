@@ -1,5 +1,8 @@
 /* sv_pmove_c2.c: runs the clients' movement commands on the server, with lag compensation (sv_user.c, decompiled from default.xbe) */
 #include "sv_user_c2.h"
+#ifdef PLATFORM_VITA
+#include <arm_neon.h>
+#endif
 #ifdef PLATFORM_VITA                 /* the server thread's own copies (src/common/plat_svt_split.h, docs/server_thread.md 10) */
 #include "plat_svt_split.h"
 SVT_SPLIT_EXTERN(pmove);
@@ -247,18 +250,31 @@ void SV_CopyEdictToPhysent(physent_t *pe, int e, edict_t *check)
     pe->movetype = check->v.movetype;
     pe->takedamage = 0;
     pe->blooddecal = 0;
+#ifdef PLATFORM_VITA
+    /* p2 (docs/server_cpu_p2.md): iuser1..4, fuser1..4, vuser1..3 are 17 consecutive words in both entvars_t and
+     * physent_t (checked below): four NEON 16-byte moves and a word, the same bytes as the 17 field copies */
+    _Static_assert(__builtin_offsetof(physent_t, vuser3) + 12 - __builtin_offsetof(physent_t, iuser1) == 68, "physent user fields");
+    _Static_assert(__builtin_offsetof(entvars_t, vuser3) + 12 - __builtin_offsetof(entvars_t, iuser1) == 68, "entvars user fields");
+    {
+        const uint32_t *sw = (const uint32_t *)&check->v.iuser1;
+        uint32_t *dw = (uint32_t *)&pe->iuser1;
+        vst1q_u32(dw, vld1q_u32(sw)); vst1q_u32(dw + 4, vld1q_u32(sw + 4));
+        vst1q_u32(dw + 8, vld1q_u32(sw + 8)); vst1q_u32(dw + 12, vld1q_u32(sw + 12));
+        dw[16] = sw[16];
+    }
+#else
     pe->iuser1 = check->v.iuser1; pe->iuser2 = check->v.iuser2; pe->iuser3 = check->v.iuser3; pe->iuser4 = check->v.iuser4;
     pe->fuser1 = check->v.fuser1; pe->fuser2 = check->v.fuser2; pe->fuser3 = check->v.fuser3; pe->fuser4 = check->v.fuser4;
     VectorCopy(check->v.vuser1, pe->vuser1);
     VectorCopy(check->v.vuser2, pe->vuser2);
     VectorCopy(check->v.vuser3, pe->vuser3);
+#endif
 }
 
 /* p2 (docs/server_cpu_p2.md): a physent copied into physents / moveents. On the Vita: 13 NEON 16-byte moves and one
  * word (sizeof 0xD4), the same bytes as the struct assignment, which gcc sends to newlib's memcpy (~200 instructions
  * per copy); the test build keeps the assignment. */
 #ifdef PLATFORM_VITA
-#include <arm_neon.h>
 _Static_assert(sizeof(physent_t) == 13 * 16 + 4, "physent_t size");
 static inline void CopyPhysent(physent_t *d, const physent_t *s)
 {
