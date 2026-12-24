@@ -253,7 +253,7 @@ void SV_ParseStringCommand(client_t *pSenderClient)
     char *s = MSG_ReadString();
     int ret = SV_ValidateClientCommand(s);
     if (ret == 1) {
-        Cmd_ExecuteString(s, src_client);
+        Cmd_ExecuteString(src_client, s);
     } else if (ret == 2) {
         Cbuf_InsertText(s);
     } else {

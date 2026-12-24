@@ -1,0 +1,36 @@
+CloseHandle_xb I@src/dlls/filesystem/fs_stdio_c2.c; P@src/cl_dll/xbox_util_c2.c; P@src/dlls/filesystem/filecache_c2.c; P@src/dlls/xbox_save_c2.c; P@src/engine/cache_copy_c2.c; P@src/engine/copy_files_c2.c; P@src/engine/movie_c2.h; P@src/engine/resource_c2.c; P@src/engine/thread_c2.c; P@src/ui/live_players_c2.c
+CreateFileA PIIPIII@src/engine/profile_w51.h; PIIPIII@src/engine/startup_w13.h; PIIPIII@src/platform/vita/xapi_file.c; PIIPIII@src/platform/xapi/xapi.h; PIIPIIP@src/cl_dll/xbox_util_c2.c; PIIPIIP@src/dlls/xbox_save_c2.c; PIIPIIP@src/engine/cache_copy_c2.c; PIIPIIP@src/engine/copy_files_c2.c; PIIPIIP@src/engine/movie_c2.h; PIIPIIP@src/engine/resource_c2.c; PIIPIIP@src/ui/game_session_c2.c; PIIPIIP@src/ui/live_players_c2.c
+CreateThread_xb PIIPIP@src/engine/cache_copy_c2.c; PIIPIP@src/engine/movie_c2.h; PIPPIP@src/engine/thread_c2.c
+Draw_CacheReload PIPPP@src/engine/draw_w16.c; PPIPP@src/engine/draw_w34.c; PPIPP@src/engine/w34.h; PPIPP@src/engine/w47.h
+EMIT_SOUND_DYN PIPFFII@src/dlls/cs_weapons.h; PPIFFII@src/dlls/basedll_c22.h; PPIFFII@src/dlls/bot/cs_bot_c2.h; PPIFFII@src/dlls/gamerules_c2.h; PPIFFII@src/dlls/player_c2.h; PPIFFII@src/dlls/sound_sentence_c2.c
+ExportPrecacheList_Load PPIP@src/engine/vid_d3d_c2.h; PPPI@src/engine/map_resources_c2.c; PPPI@src/engine/relaunch_c2.c; PPPI@src/engine/resource_c2.c; PPPI@src/engine/resource_c2.h; PPPI@src/engine/water_w50.h
+FS_Close I@src/engine/delta_w40.h; I@src/engine/filesys_w40.c; P@src/engine/qgl_w52.c
+FindNextFile_xb IP@src/dlls/filesystem/fs_stdio_c2.c; IP@src/platform/vita/xapi_file.c; PP@src/engine/cache_copy_c2.c; PP@src/engine/copy_files_c2.c
+FlushFileBuffers_xb I@src/platform/vita/xapi_file.c; P@src/ui/game_session_c2.c
+GetExitCodeThread IP@src/platform/vita/xapi_sys.c; PP@src/engine/cache_copy_c2.c
+GetFileSize IP@src/engine/startup_w13.h; IP@src/platform/vita/xapi_file.c; IP@src/platform/xapi/xapi.h; PP@src/cl_dll/xbox_util_c2.c; PP@src/dlls/xbox_save_c2.c; PP@src/engine/copy_files_c2.c; PP@src/engine/movie_c2.h; PP@src/ui/live_players_c2.c
+GetFileTime IPPP@src/platform/vita/xapi_file.c; IPPP@src/platform/xapi/xapi.h; PPPP@src/engine/copy_files_c2.c
+GetOverlappedResult IPPI@src/platform/vita/xapi_file.c; IPPI@src/platform/xapi/xapi.h; PPPI@src/cl_dll/xbox_util_c2.c; PPPI@src/engine/copy_files_c2.c; PPPI@src/engine/movie_c2.h; PPPI@src/ui/live_players_c2.c
+HPAK_AddToQueue PPPI@src/engine/hashpak_w34.c; PPPI@src/engine/w34.h; PPPP@src/engine/cl_w41.h; PPPP@src/engine/sv_connect_c2.c
+HookServerMsg PI@src/engine/cl_parse_w21.c; PI@src/engine/cl_w21.h; PP@src/engine/cdll_w51.h
+Live_StartLogon PII@src/ui/xboxui_commands_c2.c; PIP@src/ui/live_engine_c2.c; PIP@src/ui/xonline_c2.h
+LoadScreen_Progress PIF@src/engine/gl_draw_w16.c; PIF@src/engine/r_w31.h; PIF@src/engine/xgl_w46.h; PII@src/engine/loadscreen_c2.c; PII@src/engine/vid_d3d_c2.h; PII@src/ui/session_screens_c2.c
+MD5_Hash_File PPII@src/engine/cl_w24.h; PPII@src/engine/sv_user_c2.h; PPIP@src/engine/common_w40.h; PPIP@src/engine/md5_w40.c
+NET_AdrToString I@src/engine/cl_w15.h; I@src/engine/cl_w18.h; I@src/engine/net_w23.h; I@src/engine/net_ws_w29.c; I@src/engine/netchan_c2.h; I@src/engine/w32.h; P@src/engine/net_api_w23.c
+NET_CompareAdr II@src/engine/cl_w15.h; II@src/engine/cl_w18.h; II@src/engine/net_chan_w18.c; II@src/engine/net_w23.h; II@src/engine/netchan_c2.h; PP@src/engine/net_api_w23.c
+PM_PlayerTraceExt PPIIPII@src/pm_shared/pm_trace_w2.c; PPIIPIP@src/engine/cl_w33.h; PPIIPIP@src/engine/ev_w40.h; PPIIPIP@src/engine/r_studio_c2.h
+ReadFile IPIPP@src/engine/startup_w13.h; IPIPP@src/platform/vita/xapi_file.c; IPIPP@src/platform/xapi/xapi.h; PPIPP@src/cl_dll/xbox_util_c2.c; PPIPP@src/dlls/xbox_save_c2.c; PPIPP@src/engine/copy_files_c2.c; PPIPP@src/engine/movie_c2.h; PPIPP@src/engine/resource_c2.c; PPIPP@src/ui/live_players_c2.c
+S_StartDynamicSound IIPPFFII@src/cl_dll/snd_dma_c2.c; IIPPFFII@src/cl_dll/voice_c2.h; IIPPFFII@src/engine/cdll_w51.h; IIPPFFII@src/engine/cl_w21.h; IIPPFFII@src/engine/cl_w35.h; IIPPFFII@src/engine/cl_w41.h; IIPPFFII@src/engine/ev_w40.h; IIPPFFII@src/engine/w47.h; PIIPFFII@src/engine/cl_demo_w4.c
+S_StartStaticSound IIPPFFII@src/cl_dll/snd_dma_c2.c; IIPPFFII@src/engine/cl_w21.h; IIPPFFII@src/engine/cl_w35.h; IIPPFFII@src/engine/ev_w40.h; PIIPFFII@src/engine/cl_demo_w4.c
+SetEndOfFile_xb I@src/platform/vita/xapi_file.c; P@src/dlls/xbox_save_c2.c; P@src/engine/cache_copy_c2.c; P@src/engine/copy_files_c2.c
+SetFileTime IPPP@src/platform/vita/xapi_file.c; PPPP@src/engine/cache_copy_c2.c; PPPP@src/engine/copy_files_c2.c
+SetThreadPriority_xb II@src/platform/vita/xapi_sys.c; PI@src/cl_dll/xbox_util_c2.c
+WriteFile_xb IPIPP@src/platform/vita/xapi_file.c; PPIPP@src/dlls/xbox_save_c2.c; PPIPP@src/engine/cache_copy_c2.c; PPIPP@src/engine/copy_files_c2.c; PPIPP@src/ui/game_session_c2.c; PPIPP@src/ui/live_players_c2.c
+XCalculateSignatureEnd IP@src/engine/profile_w51.h; IP@src/engine/startup_w13.h; IP@src/platform/vita/xapi_save.c; IP@src/platform/xapi/xapi.h; PP@src/dlls/xbox_save_c2.c
+XCalculateSignatureUpdate IPI@src/engine/profile_w51.h; IPI@src/engine/startup_w13.h; IPI@src/platform/vita/xapi_save.c; IPI@src/platform/xapi/xapi.h; PPI@src/dlls/xbox_save_c2.c
+XFindClose I@src/engine/profile_w51.h; I@src/platform/vita/xapi_save.c; I@src/platform/xapi/xapi.h; P@src/dlls/xbox_save_c2.c; P@src/ui/xboxui_client_c2.h
+XFindNextContent IP@src/platform/vita/xapi_live.c; PP@src/ui/xboxui_client_c2.h
+XFindNextSaveGame IP@src/engine/profile_w51.h; IP@src/platform/vita/xapi_save.c; IP@src/platform/xapi/xapi.h; PP@src/dlls/xbox_save_c2.c
+XInputSetState IP@src/platform/vita/xapi_input.c; PP@src/cl_dll/forcefeedback_c2.c
+vfprintf_xb PPI@src/platform/vita/crt/crt_printf.c; PPP@src/dlls/filesystem/fs_stdio_c2.c
+vsnprintf_xb PIPI@src/platform/vita/crt/crt_printf.c; PIPP@src/dlls/filesystem/fs_base_c2.h

@@ -84,7 +84,8 @@ typedef struct {
 } w49_D3DPIXELSHADERDEF;
 /* a pixel shader object as D3DDevice_CreatePixelShader makes it */
 typedef struct { DWORD refCount, flags; w49_D3DPIXELSHADERDEF *def; w49_D3DPIXELSHADERDEF defCopy; } w49_D3DPixelShader;
-void XGLAPI DynamicGamma_Init(void *state);    /* 0BFA40 (stdcall; second chat's range): cl_dynamicgamma's target and shader */
+int XGLAPI PostEffects_Init(void *state);    /* 0BFA40 (stdcall; second chat's range): cl_dynamicgamma's target and shader (src/engine/posteffects_c2.c).
+                                                  It was declared as DynamicGamma_Init, which is 0BDE40: the Vita build called that one on the whole object */
 int XGL_InitQGL(void);
 void XGLAPI XGL_Unsupported7(int a, int b, int c, int d, int e, int f, int g);
 unsigned char XGLAPI XGL_ReturnFalse(int a);

@@ -26,8 +26,8 @@
 #define ExportPrecache_WriteSprite w49o_ExportPrecache_WriteSprite
 #undef ExportPrecache_WriteModel
 #define ExportPrecache_WriteModel w49o_ExportPrecache_WriteModel
-#undef DynamicGamma_Init
-#define DynamicGamma_Init w49o_DynamicGamma_Init
+#undef PostEffects_Init
+#define PostEffects_Init w49o_PostEffects_Init
 #undef Draw_String
 #define Draw_String w49o_Draw_String
 #endif

@@ -70,7 +70,7 @@ void SoundSystem_SetVolume(SoundSystem *self, int category, byte volume);
 void UI_ResetClock(void);
 byte Movie_Play(const char *name, byte stopOnButton, byte choosePad);
 void IN_Commands(byte active);
-void Cmd_ExecuteString(const char *text, int source);
+void Cmd_ExecuteString(int source, const char *text);
 int unlink_xb(const char *name);
 FILE *fopen(const char *, const char *); int fclose(FILE *); unsigned fwrite(const void *, unsigned, unsigned, FILE *);
 void Sys_RelaunchGame(const void *launchData);

@@ -76,7 +76,7 @@ static inline int Cmd_Argc_inl(void) { g_pfnCmdArgcHook(); return cmd_argc; }
 static inline char *Cmd_Argv_inl(int arg) { g_pfnCmdArgvHook(&arg); return (unsigned int)arg < (unsigned int)cmd_argc ? cmd_argv[arg] : cmd_null_string; }
 char *Engine_CmdArgv(int arg);                              /* 03C5E0 */
 void Cmd_TokenizeString(char *text);                        /* 03C620 (eax) */
-void Cmd_ExecuteString(const char *text, int src);          /* 03CA10 (eax = src) */
+void Cmd_ExecuteString(int src, const char *text);          /* 03CA10 (eax = src) */
 
 /* memory */
 void *Mem_ZeroMalloc(int size);                             /* 0C9170 (eax) */

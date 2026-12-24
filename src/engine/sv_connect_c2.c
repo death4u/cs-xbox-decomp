@@ -1000,7 +1000,7 @@ void SV_Rcon(const netadr_t *net_from_)
             return;
         }
         Q_strncpy(rcon_buff, data, sizeof(rcon_buff));
-        Cmd_ExecuteString(rcon_buff, src_command);
+        Cmd_ExecuteString(src_command, rcon_buff);
     }
     SV_FlushRedirect();                     /* SV_EndRedirect */
     sv_redirected = RD_NONE;
