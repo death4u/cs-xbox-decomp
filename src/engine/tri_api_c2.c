@@ -164,7 +164,7 @@ int tri_BoxInPVS(float *mins, float *maxs) { return PVSNode(MODEL_NODES(cl_world
 /* 093F00: tri_LightAtPoint: 0 .. 255 */
 void tri_LightAtPoint(float *pos, float *value)
 {
-    colorVec buffer, color = *R_LightPoint(pos, &buffer);
+    colorVec buffer, color = *R_LIGHTPOINT(pos, &buffer);
     value[0] = color.r;
     value[1] = color.g;
     value[2] = color.b;

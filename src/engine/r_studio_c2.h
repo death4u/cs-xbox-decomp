@@ -154,7 +154,13 @@ float *R_GetAttachmentPoint(int entity, int attachment);         /* 03B6F0 */
 model_t *Mod_FindName(const char *name, int trackCRC);           /* 048E40 */
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);   /* 048F30 */
 void GL_SelectPalette(int palette);             /* 048830 */
-colorVec *R_LightPoint(const float *p, colorVec *out);           /* 04BF10: returns out */
+#ifdef DECOMP_TEST
+colorVec *R_LightPoint(const float *p, colorVec *out);           /* 04BF10 (test image: the c2 thunk, eax = p, esi = out): returns out */
+#define R_LIGHTPOINT(p, out) R_LightPoint((p), (out))
+#else
+colorVec R_LightPoint(const float *p);                           /* 04BF10: its C (gl_rlight_w22.c) returns the colour (p4) */
+#define R_LIGHTPOINT(p, out) (*(out) = R_LightPoint(p), (out))
+#endif
 void R_DrawSpriteModel(cl_entity_t *ent); void R_DrawAliasModel(cl_entity_t *ent); void R_DrawBrushModel(cl_entity_t *ent);   /* 04C570, 04CBD0, 051900 */
 int PVSNode(void *node, float *mins, float *maxs);               /* 0779E0 */
 int ScreenTransform(const float *point, float *screen); void WorldTransform(const float *screen, float *point);        /* 087D20, 087DD0 */
