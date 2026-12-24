@@ -92,7 +92,9 @@ def pings(r, u):
     for j in range(r.randrange(0, 6)): b.put(1, 1).put(r.randrange(32), 5).put(r.randrange(4096), 12).put(r.randrange(128), 7)
     b.put(0, 1)
     data = b.bytes() + bytes(4)
-    set_msg(u, data[:r.choice([len(data)] * 5 + [r.randrange(len(data) + 1)])], bitreading=False); u.mem_write(0x748404, I(0))
+    # (never cut short: past the end the original's MSG_ReadBit returns 1 (and sets msg_badread), so the 1-bit loop
+    # never ends on either side; a cut message used to run both into the instruction limit and compare as equal)
+    set_msg(u, data, bitreading=False); u.mem_write(0x748404, I(0))
     return []
 def director(r, u):
     clear_trace(u); st(u, SCRATCH + 0x7000, 1, logs=('s0', 'z1')); u.mem_write(0x7D6D38, I(r.choice([0, SCRATCH + 0x7000])))
