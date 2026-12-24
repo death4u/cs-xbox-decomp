@@ -1,7 +1,7 @@
 #ifndef PLAT_SVT_H
 #define PLAT_SVT_H
 /* plat_svt.h - the server thread of the Vita build (src/platform/vita/plat_svt.c, docs/server_thread.md).
- * With csx.cfg server_thread=1 the listen server's frame (SV_Frame) runs on core 1 while the main thread draws the
+ * By default (csx.cfg server_thread=0 turns it off) the listen server's frame (SV_Frame) runs on core 1 while the main thread draws the
  * screen (SCR_UpdateScreen) on core 0.  The game C only carries the hooks below, inside #ifdef PLATFORM_VITA: the
  * test build never sees them and the original code stays as it was.
  *

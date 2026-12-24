@@ -1,6 +1,7 @@
 /* fs_base_c2.c - CBaseFileSystem: search paths, packs, opening and reading files (decompiled from default.xbe; interface: hlsdk
  * public/FileSystem.h) */
 #include "fs_base_c2.h"
+#include "plat_svt.h"
 GLOBAL(void *, vtbl_CBaseFileSystem[]);          /* 345258 */
 GLOBAL(void *, vtbl_IBaseInterface[]);           /* 339828 */
 GLOBAL(float, g_flFileSystemCount);              /* 37BACC: doubled by every constructor, otherwise unused */
@@ -429,6 +430,7 @@ void CBaseFileSystem_AddPackFiles(CFileSystem *self, const char *pPath)
 /* 110AD0: CBaseFileSystem_FindFile: open a file of one search path (NULL: the name is a full path) */
 CFileHandle *CBaseFileSystem_FindFile(CSearchPath *path, CFileSystem *self, const char *pFileName, const char *pOptions)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (path && path->m_bIsPackFile) {
         CPackFileEntry search;
         char tempSymbol[strlen(pFileName) + 1];
@@ -472,6 +474,7 @@ CFileHandle *CBaseFileSystem_FindFile(CSearchPath *path, CFileSystem *self, cons
 /* 110DD0: CBaseFileSystem_FileExists */
 byte CBaseFileSystem_FileExists(CFileSystem *self, const char *pFileName)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (g_pLangFile && CLangArchive_FileExists(*g_pLangFile, pFileName)) return TRUE;
     for (int i = 0; i < self->m_SearchPaths.m_Size; i++) {
         CFileHandle *fh = CBaseFileSystem_FindFile(&SEARCHPATH(self, i), self, pFileName, "rb");
@@ -486,6 +489,7 @@ byte CBaseFileSystem_FileExists(CFileSystem *self, const char *pFileName)
 /* 110E50: CBaseFileSystem_SizeByName */
 int CBaseFileSystem_SizeByName(CFileSystem *self, const char *pFileName)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (g_pLangFile && CLangArchive_FileExists(*g_pLangFile, pFileName) && CLangArchive_FindFile(*g_pLangFile, pFileName) != -1)
         return (*g_pLangFile)->m_nFileSize;
     for (int i = 0; i < self->m_SearchPaths.m_Size; i++) {
@@ -502,6 +506,7 @@ int CBaseFileSystem_SizeByName(CFileSystem *self, const char *pFileName)
 /* 112EF0: CBaseFileSystem_GetFileTime */
 int CBaseFileSystem_GetFileTime(CFileSystem *self, const char *pFileName)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     for (int i = 0; i < self->m_SearchPaths.m_Size; i++) {
         CFileHandle *fh = CBaseFileSystem_FindFile(&SEARCHPATH(self, i), self, pFileName, "rb");
         if (!fh) continue;
@@ -515,6 +520,7 @@ int CBaseFileSystem_GetFileTime(CFileSystem *self, const char *pFileName)
 /* 110960: CBaseFileSystem_IsDirectory */
 byte CBaseFileSystem_IsDirectory(CFileSystem *self, const char *pFileName)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     for (int i = 0; i < self->m_SearchPaths.m_Size; i++) {
         stat_xb buf;
         if (SEARCHPATH(self, i).m_bIsPackFile) continue;
@@ -527,6 +533,7 @@ byte CBaseFileSystem_IsDirectory(CFileSystem *self, const char *pFileName)
 /* 111C10: CBaseFileSystem_GetLocalPath: the full path of a file; with a pack: directory of the pack + name */
 char *CBaseFileSystem_GetLocalPath(CFileSystem *self, const char *pFileName, char *pLocalPath, int localPathBufferSize)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     for (int i = 0; i < self->m_SearchPaths.m_Size; i++) {
         stat_xb buf;
         if (!SEARCHPATH(self, i).m_bIsPackFile) {
@@ -590,6 +597,7 @@ byte CBaseFileSystem_GetCurrentDirectory(CFileSystem *self, char *pDirectory, in
 /* 110580: CBaseFileSystem_CreateDirHierarchy */
 void CBaseFileSystem_CreateDirHierarchy(CFileSystem *self, const char *relativePath, const char *pathID)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     CSearchPath *path = CBaseFileSystem_GetWritePath(self, pathID);
     FULL_PATH(fullPath, path, relativePath);
     char *end = fullPath + strlen(fullPath);
@@ -605,6 +613,7 @@ void CBaseFileSystem_CreateDirHierarchy(CFileSystem *self, const char *relativeP
 /* 111B00: CBaseFileSystem_RemoveFile */
 void CBaseFileSystem_RemoveFile(CFileSystem *self, const char *pRelativePath, const char *pathID)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     CSearchPath *path = CBaseFileSystem_GetWritePath(self, pathID);
     FULL_PATH(fullPath, path, pRelativePath);
     unlink_xb(fullPath);
@@ -633,6 +642,7 @@ static CFileHandle *OpenLangFile(const char *pFileName)
 /* 110F00: CBaseFileSystem_Open */
 CFileHandle *CBaseFileSystem_Open(CFileSystem *self, const char *pFileName, const char *pOptions, const char *pathID)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!strstr(pOptions, "r") || strstr(pOptions, "+")) {       /* writing goes to one directory only */
         CSearchPath *path = CBaseFileSystem_GetWritePath(self, "XBX_WRITE");
         FULL_PATH(fullPath, path, pFileName);
@@ -680,6 +690,7 @@ CFileHandle *CBaseFileSystem_WrapFile(CFileSystem *self, void *fp, const char *f
 /* 1113A0: CBaseFileSystem_Close */
 void CBaseFileSystem_Close(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Close NULL file handle!\n");
         return;
@@ -710,6 +721,7 @@ void CBaseFileSystem_Close(CFileSystem *self, CFileHandle *file)
 /* 111470: CBaseFileSystem_Seek */
 void CBaseFileSystem_Seek(CFileSystem *self, CFileHandle *file, int pos, int whence)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "Tried to Seek NULL file handle!\n");
         return;
@@ -751,6 +763,7 @@ void CBaseFileSystem_Seek(CFileSystem *self, CFileHandle *file, int pos, int whe
 /* 1115E0: CBaseFileSystem_Tell */
 int CBaseFileSystem_Tell(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Tell NULL file handle!\n");
         return 0;
@@ -770,6 +783,7 @@ int CBaseFileSystem_Tell(CFileSystem *self, CFileHandle *file)
 /* 111680: CBaseFileSystem_Size */
 int CBaseFileSystem_Size(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Size NULL file handle!\n");
         return 0;
@@ -785,6 +799,7 @@ int CBaseFileSystem_Size(CFileSystem *self, CFileHandle *file)
 /* 1116F0: CBaseFileSystem_EndOfFile */
 byte CBaseFileSystem_EndOfFile(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to EndOfFile NULL file handle!\n");
         return TRUE;
@@ -808,6 +823,7 @@ byte CBaseFileSystem_EndOfFile(CFileSystem *self, CFileHandle *file)
 /* 1117D0: CBaseFileSystem_Read */
 int CBaseFileSystem_Read(CFileSystem *self, void *pOutput, int size, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Read NULL file handle!\n");
         return 0;
@@ -831,6 +847,7 @@ int CBaseFileSystem_Read(CFileSystem *self, void *pOutput, int size, CFileHandle
 /* 1118B0: CBaseFileSystem_Write */
 int CBaseFileSystem_Write(CFileSystem *self, const void *pInput, int size, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Write NULL file handle!\n");
         return 0;
@@ -845,6 +862,7 @@ int CBaseFileSystem_Write(CFileSystem *self, const void *pInput, int size, CFile
 /* 111910: CBaseFileSystem_FPrintf */
 int CBaseFileSystem_FPrintf(CFileSystem *self, CFileHandle *file, const char *pFormat, ...)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to FS: fprintf NULL file handle!\n");
         return 0;
@@ -863,6 +881,7 @@ int CBaseFileSystem_FPrintf(CFileSystem *self, CFileHandle *file, const char *pF
 /* 111970: CBaseFileSystem_GetReadBuffer: the contents of a file that is in memory */
 void *CBaseFileSystem_GetReadBuffer(CFileSystem *self, CFileHandle *file, int *outBufferSize, byte failIfNotInCache)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) return NULL;
     if (file->m_iCacheEntry != -1) {
         CCacheEntry *entry = &g_FileCache.m_Entries.m_pElements[file->m_iCacheEntry].m_Data;
@@ -882,6 +901,7 @@ void *CBaseFileSystem_GetReadBuffer(CFileSystem *self, CFileHandle *file, int *o
 /* 1119E0: CBaseFileSystem_IsOk */
 byte CBaseFileSystem_IsOk(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to IsOk NULL file handle!\n");
         return FALSE;
@@ -897,6 +917,7 @@ byte CBaseFileSystem_IsOk(CFileSystem *self, CFileHandle *file)
 /* 111A50: CBaseFileSystem_Flush */
 void CBaseFileSystem_Flush(CFileSystem *self, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to Flush NULL file handle!\n");
         return;
@@ -912,6 +933,7 @@ void CBaseFileSystem_Flush(CFileSystem *self, CFileHandle *file)
 /* 111AB0: CBaseFileSystem_ReadLine */
 const char *CBaseFileSystem_ReadLine(CFileSystem *self, char *pOutput, int maxChars, CFileHandle *file)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!file) {
         CBaseFileSystem_Warning(self, FILESYSTEM_WARNING, "FS:  Tried to ReadLine NULL file handle!\n");
         return "";

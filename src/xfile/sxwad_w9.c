@@ -1,6 +1,7 @@
 /* sxwad_w9.c - the game's .SXWad archive reader (agent w9).  See sxwad_w9.h for the file format and the object. */
 #include <stdarg.h>
 #include "sxwad_w9.h"
+#include "plat_svt.h"
 #include "sxdir_w9.h"
 void *malloc(unsigned n);
 void free(void *p);
@@ -38,6 +39,7 @@ sxwad_t *SXWad_ConstructOpen(sxwad_t *w, const char *path)
  * 128 KB) and builds the directory from the entry table, which may run across buffers */
 void SXWad_Open(sxwad_t *w, const char *path)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     OVERLAPPED ov;
     DWORD got;
     unsigned char tmp[0x11C];     /* an entry record split between two buffers */
@@ -117,6 +119,7 @@ void SXWad_Open(sxwad_t *w, const char *path)
  * directory and the name list */
 void SXWad_Destruct(sxwad_t *w)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     DWORD got;
     sxwad_node_t *it;
     if (w->open) {
@@ -267,6 +270,7 @@ static sxwad_node_t *find_name(sxwad_t *w, const char *name, char *fixed)
 /* 1FC4F0: SXWad_Exists (edi = w) */
 int SXWad_Exists(sxwad_t *w, const char *name)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     char fixed[260];
     if (w->file == INVALID_HANDLE_VALUE) return 0;
     return find_name(w, name, fixed) != w->dir.head;
@@ -275,6 +279,7 @@ int SXWad_Exists(sxwad_t *w, const char *name)
 /* 1FC5D0: SXWad_EntrySize (edi = w) - the uncompressed size of an entry, -1 if there is none */
 unsigned SXWad_EntrySize(sxwad_t *w, const char *name)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     char fixed[260];
     sxwad_node_t *it;
     if (w->file != INVALID_HANDLE_VALUE) {
@@ -288,6 +293,7 @@ unsigned SXWad_EntrySize(sxwad_t *w, const char *name)
  * that is in the current buffer (or switches to the read-ahead buffer if it is there) */
 int SXWad_OpenEntry(sxwad_t *w, const char *name)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     sxwad_node_t *it;
     unsigned off, b0, n;
     if (w->open) {
@@ -335,6 +341,7 @@ int SXWad_OpenEntry(sxwad_t *w, const char *name)
 /* 1FC930: SXWad_CloseEntry (esi = w) */
 void SXWad_CloseEntry(sxwad_t *w)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (w->open) {
         inflateEnd(&w->zs);
         w->ent_offset = 0; w->ent_csize = 0; w->ent_size = 0; w->out_pos = 0;
@@ -346,6 +353,7 @@ void SXWad_CloseEntry(sxwad_t *w)
  * buffers (reading on at the 2 KB sector of the next compressed byte when the current buffer is used up) */
 unsigned SXWad_Read(sxwad_t *w, void *buf, unsigned len)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     int r;
     unsigned before;
     if (!w->open || !w->compressed) return 0;
@@ -380,6 +388,7 @@ unsigned SXWad_Read(sxwad_t *w, void *buf, unsigned len)
  * reopening the entry (with a warning); returns the old position */
 unsigned SXWad_Seek(sxwad_t *w, unsigned pos)
 {
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     unsigned old, cur, n;
     if (!w->open) return 0;
     old = w->out_pos;
