@@ -115,3 +115,27 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - `send_xb`: as WSAStartup_xb.
 - `sendto_xb`: as WSAStartup_xb.
 - `select_xb`: as WSAStartup_xb.
+
+## Dual names (stage 7: tools/dual_names.py, `proto_check.py --dual`)
+A name that stands for two original addresses can link a Vita caller to the wrong C. Examples: the engine's and the
+game DLL's COM_Parse, or two agents' names for neighbouring functions. Both sides have the same signature, so the
+type stages see nothing. dual_names.py compares each decompiled function's Vita relocations (the symbols it calls and
+reads in port/vita/build) with the original function's disassembly (the addresses it calls and touches). A finding is
+a call (or read) whose linked C is at A when the original never calls A but calls another address the name is given
+somewhere (declaration comments, GLOBAL comments, thunk tables, sigs, test .ld files).
+
+Fixed:
+- **Mod_LoadEntities and cl_parse_w24: COM_Parse.** The engine's 03EF80 was linked to the game DLL's 149F10, which
+  writes the game's com_token, so Mod_LoadEntities read address 0. This is p1's de_aztec fault.
+- **R_DrawEntitiesOnList: R_AddTEntity.** The original calls 093340 (AddTEntity, sorted into the transparent list),
+  but the alias R_AddTEntity = AppendTEntity (093520, unsorted) is what got linked, so transparent entities were drawn
+  in no order. gl_rmain_w25 now calls AddTEntity and the w25 thunk is renamed. cl_tent_w37's R_AddTEntity calls really
+  are 093520.
+- **CL_ParseSendExtraInfo: COM_AddDefaultDir.** Found by the declaration-address scan that preceded this tool;
+  docs/v3k_load_findings.md has the details.
+- **The weapon code: UTIL_VecToAngles.** Same scan; arguments swapped (docs/v3k_load_findings.md).
+
+Benign (the two originals compute the same; tests/test_dual_names_p4.py runs the original the callers called against
+the C they reach, 2000 cases each, bit for bit):
+- `VectorAngles`: the engine's 067910 (PF_vectoangles_I, R_MultiGunshot, R_Projectile) and the client's 1BA790 (the C) give identical results.
+- `CrossProduct`: the engine's 067830 (R_DecalNode) and the bot code's 17ADE0 (the C) give identical results.

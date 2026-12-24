@@ -146,7 +146,7 @@ void D3D_UpdateViewProjInverse(void);             /* 094020 (second chat's range
 
 void V_RefApplyOverview(void *refdef);           /* 033C10 (ecx = &r_refdef) */
 void R_MarkLeaves(void);                          /* 052380 */
-void R_AddTEntity(cl_entity_t *e);                /* 093340 (edi = e; second chat's range) */
+void AddTEntity(cl_entity_t *e);                  /* 093340 (edi = e): sorted into the transparent list (R_AddTEntity is 093520, AppendTEntity) */
 void R_DrawBrushModel(cl_entity_t *e);            /* 051900 */
 void R_DrawSpriteModel(cl_entity_t *e);           /* 04C570 */
 void R_SpriteColor(colorVec *color, cl_entity_t *e, int alpha);   /* 03B670 (esi = color, ecx = e) */

@@ -113,7 +113,7 @@ void R_DrawEntitiesOnList(void)
     for (i = 0; i < cl_numvisedicts; i++) {
         r_currententity = g_worldEntities[i];
         if (r_currententity->curstate.rendermode != kRenderNormal) {
-            R_AddTEntity(r_currententity);
+            AddTEntity(r_currententity);
             continue;
         }
         switch (r_currententity->model->type) {
