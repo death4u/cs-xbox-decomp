@@ -26,7 +26,7 @@ int GetFileTime(void *file, filetime_t *created, filetime_t *accessed, filetime_
 int SetFileTime(void *file, const filetime_t *created, const filetime_t *accessed, const filetime_t *written);
 int CompareFileTime(const filetime_t *a, const filetime_t *b);
 unsigned GetFileSize(void *file, unsigned *high);
-int SetFilePointerEx(void *file, int distanceLow, int distanceHigh, void *position, int method);
+int SetFilePointerEx(void *file, long long distance, long long *position, int method);   /* (the test thunk reads the 64-bit distance as two stack words) */
 int SetEndOfFile_xb(void *file);
 int DeleteFile_xb(const char *name);
 int GetFileAttributesExA(const char *name, int level, fileattributes_t *data);
@@ -71,7 +71,7 @@ byte CopyFileOverlapped(const char *from, const char *to)
     size |= (long long)sizeHigh << 32;
     aligned = size;
     if (size / g_nCopySectorSize * g_nCopySectorSize != size) aligned = (size / g_nCopySectorSize + 1) * g_nCopySectorSize;
-    SetFilePointerEx(out, (int)aligned, (int)(aligned >> 32), NULL, 0);
+    SetFilePointerEx(out, (long long)aligned, NULL, 0);
     if (!SetEndOfFile_xb(out)) {
         GetLastError();
         CloseHandle_xb(out);
@@ -133,7 +133,7 @@ byte CopyFileOverlapped(const char *from, const char *to)
             DeleteFile_xb(to);
             return 0;
         }
-        SetFilePointerEx(file, (int)size, (int)(size >> 32), NULL, 0);
+        SetFilePointerEx(file, (long long)size, NULL, 0);
         SetEndOfFile_xb(file);
         CloseHandle_xb(file);
     }

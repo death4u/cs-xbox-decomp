@@ -7,7 +7,7 @@ GLOBAL(int, gTempEntFrame);                  /* 5BDA5C */
 GLOBAL(char, g_ClientVoiceMgr[]);              /* 56D6E8 */
 byte CHudSpectator_AddOverviewEntity(CHudSpectator *self, int type, cl_entity_t *ent, const char *modelname);
 void CVoiceStatus_CreateEntities(void *self);
-float VectorNormalize(float *v); float Length(const float *v);
+xreal VectorNormalize(float *v); xreal Length(const float *v);   /* the result in st0, unrounded (as their C: xreal) */
 void VectorMA(const float *veca, float scale, const float *vecb, float *vecc);
 long atol(const char *s);
 #define INSET_IN_EYE 2

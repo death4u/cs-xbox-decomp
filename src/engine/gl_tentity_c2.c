@@ -1,6 +1,7 @@
 /* gl_tentity_c2.c: the transparent entities of a picture (0x093180-0x09397F): they are drawn after everything else, the most
  * distant first */
 #include "r_studio_c2.h"
+#include "plat_svt.h"
 
 /* 093180: AllocateTransObjects */
 void AllocateTransObjects(int count)
@@ -19,9 +20,21 @@ float GlowBlend(cl_entity_t *ent)
     xreal dx = (xreal)r_entorigin[0] - r_origin[0], dy = (xreal)r_entorigin[1] - r_origin[1], dz = (xreal)r_entorigin[2] - r_origin[2];
     pmtrace_t trace;
     dist = xsqrt(dz * dz + dy * dy + dx * dx);
+#ifdef PLATFORM_VITA
+    /* server thread: the traces share pmove and the hull caches with the server's player moves; the screen meets
+     * the server at a fixed point and traces with the client's pmove of this frame, as in the serial frame */
+    void *svt_pm = pmove;
+    if (g_plat_svt_overlap) {
+        plat_svt_client_gate();
+        pmove = plat_svt_client_pmove();
+    }
+#endif
     PM_USEHULL(pmove) = 2;
     trace = PM_PlayerTraceExt(r_origin, r_entorigin, r_traceglow.value ? PM_GLASS_IGNORE : PM_GLASS_IGNORE | PM_STUDIO_IGNORE, pmove->numphysent,
         pmove->physents, -1, NULL);
+#ifdef PLATFORM_VITA
+    pmove = svt_pm;
+#endif
     if ((1.0 - (xreal)trace.fraction) * dist > 8.0) return 0.0f;
     if (ent->curstate.renderfx == FX_NO_DISSIPATION) return ent->curstate.renderamt * (1.0 / 255.0);
     xreal brightness = 19000.0 / ((xreal)dist * dist);

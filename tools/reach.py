@@ -35,17 +35,20 @@ def main():
     a = ap.parse_args()
     # symbols
     funcs, data, addr_of = {}, {}, {}
+    weak_syms = set()
     for l in run([VITASDK + '/bin/arm-vita-eabi-nm', a.elf]).split('\n'):
         p = l.split()
         if len(p) != 3: continue
         v, t, n = int(p[0], 16), p[1], p[2]
         addr_of[n] = v
+        if t in 'Ww': weak_syms.add(n)
         (funcs if t in 'TtWw' else data)[n] = v
     xstart = addr_of['xdata_start']
     # stubs and their original addresses
     stub_addr = {}
     for m in re.finditer(r'void (\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]+)\); \}', open(ROOT + '/port/gen/stubs.c').read()):
-        stub_addr[m.group(1)] = int(m.group(2), 16)
+        if m.group(1) in weak_syms or m.group(1).startswith('FUN_'): stub_addr[m.group(1)] = int(m.group(2), 16)
+    # (a weak named stub overridden by a strong definition is not a stub: STL instantiations defined through macros)
     # xdata objects: named symbols inside xdata (by original VA)
     objs = sorted((v - xstart + XLO, n) for n, v in addr_of.items() if xstart <= v < xstart + 0x4E7000 and n != 'xdata_start')
     okeys = [o[0] for o in objs]

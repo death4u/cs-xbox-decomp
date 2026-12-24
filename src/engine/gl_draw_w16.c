@@ -46,7 +46,7 @@ void GL_SelectPalette(int slot);                                            /* 0
 void GL_ComputeScaledSize(int width, int height, int *scaled_width, int *scaled_height);   /* 047990 (eax, ebx; stack) */
 void GL_Upload32(byte *data, int width, int height, int mipmap, int iType, int filter);   /* 0480F0 */
 void GL_Upload16(byte *data, int width, int height, int mipmap, int iType, int filter, byte *pPal);   /* 048420 (esi = pPal), gl_upload_w16.c */
-void LoadScreen_Progress(const char *name, int count, float frac);         /* 0C2FE0: the level loading screen */
+void LoadScreen_Progress(const char *name, int count, int frac);            /* 0C2FE0: the level loading screen */
 #undef GL_Bind
 #undef GL_LoadTexture
 void GL_Bind(int texnum);
@@ -146,7 +146,7 @@ retry:
         if (loadscreen_count < 0) loadscreen_count = 0;
         loadscreen_count++;
         if (loadscreen_count > loadscreen_max) loadscreen_max = loadscreen_count;
-        LoadScreen_Progress(name, loadscreen_count, 1.0f);
+        LoadScreen_Progress(name, loadscreen_count, 0x3F800000);   /* the bits of 1.0f: kept as an int (g_iLoadBarParam) */
     }
     if (glt->paletteslot < 0) return glt->texnum;
     return (glt->paletteslot + 1) << 16 | glt->texnum;

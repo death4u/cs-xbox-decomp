@@ -235,7 +235,7 @@ int CS_main(int argc, char **argv, char **envp)
     Xbox_Startup108340();
     g_pfn552CEC = (void *)FUN_000bf330;
     g_552CF0 = 0;
-    Xbox_Startup110280();
+    Xbox_Startup110280("D:\\FrontEnd.sxwad");   /* the language's archive of the front end's files */
     CInitTracker_Init(&g_InitTracker, "FileSystem_Init(basedir)", "FileSystem_Shutdown()", 0);
     { const char *s = "d:"; char *d = g_szBaseDir; while ((*d++ = *s++)) ; }
     host_parms.basedir = g_szBaseDir;

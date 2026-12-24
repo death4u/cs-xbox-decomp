@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from w3_thunks import thunk
 # name, address, argument locations, callee pops
 T = [
-    ('MapIS_Index', 0x0AE5E0, ['ecx', 'edx'], False),
+    ('MapIS_Index', 0x0AE5E0, ['edx', 'ecx'], False),
     ('MStr_AssignPtr', 0x012FB0, ['ecx', 's', 's'], True),
     ('MStr_Concat', 0x014CF0, ['esi', 's', 's'], False),
     ('ExportTable_Insert', 0x0C2980, ['eax', 'ebx', 's'], True),

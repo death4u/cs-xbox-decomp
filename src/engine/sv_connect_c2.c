@@ -488,7 +488,7 @@ void SV_ConnectClient(void)
     host_client->resourcesonhand.pNext = host_client->resourcesonhand.pPrev;
     host_client->edict = EDICT_NUM(nClientSlot + 1);
     if (g_pfnConnectHook) g_pfnConnectHook(nClientSlot);
-    Netchan_Setup(NS_SERVER, &host_client->netchan, adr, client - svs.clients, client, SV_GetFragmentSize);
+    Netchan_Setup(&host_client->netchan, NS_SERVER, adr, client - svs.clients, client, SV_GetFragmentSize);
     host_client->next_messageinterval = 0.05;
     host_client->next_messagetime = realtime + host_client->next_messageinterval;
     host_client->delta_sequence = -1;
@@ -883,6 +883,12 @@ GLOBAL(cvar_t, sv_rcon_maxfailures);        /* 379990 */
 GLOBAL(cvar_t, sv_rcon_minfailuretime);     /* 3799A4 */
 GLOBAL(cvar_t, sv_rcon_banpenalty);         /* 3799B8 */
 
+/* 09B690: SV_ResetRcon_f - forgets every failed rcon attempt (agent p4) */
+void SV_ResetRcon_f(void)
+{
+    memset(g_rgRconFailures, 0, sizeof(g_rgRconFailures));
+}
+
 /* 09B6B0: SV_AddFailedRcon */
 void SV_AddFailedRcon(const netadr_t *adr)
 {
@@ -994,7 +1000,7 @@ void SV_Rcon(const netadr_t *net_from_)
             return;
         }
         Q_strncpy(rcon_buff, data, sizeof(rcon_buff));
-        Cmd_ExecuteString(rcon_buff, src_command);
+        Cmd_ExecuteString(src_command, rcon_buff);
     }
     SV_FlushRedirect();                     /* SV_EndRedirect */
     sv_redirected = RD_NONE;

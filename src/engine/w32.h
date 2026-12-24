@@ -11,6 +11,9 @@
 #ifdef DECOMP_TEST
 void w32o_longjmp(void *buf, int v) __attribute__((noreturn));   /* 22D498 (the CRT's longjmp) */
 #define HOST_LONGJMP(b) w32o_longjmp((b), 1)
+#elif defined(PLATFORM_VITA)
+void plat_svt_longjmp(void *buf, int v) __attribute__((noreturn));   /* server thread: ends SV_Frame there (plat_svt.c) */
+#define HOST_LONGJMP(b) plat_svt_longjmp((b), 1)
 #else
 #define HOST_LONGJMP(b) longjmp((b), 1)
 #endif

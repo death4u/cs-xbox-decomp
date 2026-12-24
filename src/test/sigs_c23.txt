@@ -783,7 +783,7 @@
 1B4FB0 CounterStrikeViewport_KeyInput i r s:p:self s:i:down s:i:keynum eax:s:pszCurrentBinding
 1BA710 ScorePanel_Open v c eax:p:self
 0E62C0 BuyMenu_ButtonUp v c
-03CA10 Cmd_ExecuteString v c s:s:text eax:i:src
+03CA10 Cmd_ExecuteString v c eax:i:src s:s:text
 200E2C QueryPerformanceCounter i r s:o:count
 190CF0 XGBuffer_Release i c esi:p:self
 190D20 CStudioModelRenderer_dtor p c eax:p:self

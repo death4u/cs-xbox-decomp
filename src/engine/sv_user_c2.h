@@ -78,7 +78,7 @@ GLOBAL(cvar_t, sv_voiceenable);                  /* 379CB0 */
 void COM_Munge(byte *data, int len, int seq);
 void COM_UnMunge(byte *data, int len, int seq);
 byte COM_BlockSequenceCRCByte(const byte *base, int length, int sequence);
-int MD5_Hash_File(byte *digest, const char *pszFileName, int bUsefopen, int bSeed);
+int MD5_Hash_File(byte *digest, const char *pszFileName, int bSeed, unsigned int seed[4]);
 void SV_Impact(edict_t *e1, edict_t *e2, trace_t *ptrace);
 int R_GetStudioBounds(const char *filename, float *mins, float *maxs);
 void MSG_ReadUsercmd(usercmd_t *to, const usercmd_t *from);

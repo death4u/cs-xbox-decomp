@@ -183,8 +183,8 @@ void CL_RecordCommand(const char *cmdname)
 int Q_snprintf(char *buf, int size, const char *fmt, ...);   /* 22CB64 _snprintf */
 int Q_atoi(const char *str);              /* 03DC80 (edx = str) */
 void *eng_S_PrecacheSound(const char *name);  /* 090A90 */
-void S_StartDynamicSound(const float *origin, int entnum, int channel, void *sfx, float fvol, float attenuation, int flags, int pitch); /* 100F10 (ecx = origin) */
-void S_StartStaticSound(void *sfx, int entnum, int channel, const float *origin, float fvol, float attenuation, int flags, int pitch);  /* 1011C0 (ecx = sfx) */
+void S_StartDynamicSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int pitch, int positional); /* 100F10 (ecx = origin) */
+void S_StartStaticSound(int entnum, int entchannel, const char *name, const float *origin, float volume, float attenuation, int flags, int pitch); /* 1011C0 (ecx = name) */
 GLOBAL(char *, rgpszrawsentence[]);       /* 5DF780 */
 GLOBAL(int, cl_playernum);                /* 771224: cl.playernum */
 GLOBAL(float, cl_simorg[3]);              /* 74A144: cl.simorg */
@@ -204,8 +204,9 @@ void CL_DemoPlaySound(int channel, const char *sample, float attenuation, float 
         sfx = eng_S_PrecacheSound(sample);
         if (!sfx) return;
     }
-    if (channel == CHAN_STATIC) S_StartStaticSound(sfx, cl_playernum + 1, CHAN_STATIC, cl_simorg, volume, attenuation, flags, pitch);
-    else S_StartDynamicSound(cl_simorg, cl_playernum + 1, channel, sfx, volume, attenuation, flags, pitch);
+    /* the sfx_t starts with its name, which is what the sound functions take */
+    if (channel == CHAN_STATIC) S_StartStaticSound(cl_playernum + 1, CHAN_STATIC, sfx, cl_simorg, volume, attenuation, flags, pitch);
+    else S_StartDynamicSound(cl_playernum + 1, channel, sfx, cl_simorg, volume, attenuation, pitch, 1);
 }
 
 /* 020830: CL_ReadDemoSound (untested: calls CL_DemoPlaySound) */

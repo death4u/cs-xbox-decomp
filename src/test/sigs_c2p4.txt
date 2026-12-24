@@ -1,0 +1,54 @@
+# agent p4: originals the client DLL entry points call (tools/gen_c2.py)
+1A5850 PM_CreateStuckTable v c
+1A1140 PM_InitTextureTypes v c
+1A5B20 PM_Move v c s:p:ppmove s:i:server
+18B6C0 HUD_PlayerMoveInit v c s:p:ppmove
+18B6F0 HUD_PlayerMoveTexture b c s:s:name
+18B700 HUD_PlayerMove v c s:p:ppmove s:i:server
+18B7A0 Initialize i c s:p:pEnginefuncs s:i:iVersion
+18B7E0 HUD_VidInit i c
+18B800 HUD_Init v c
+18B830 HUD_Shutdown v c
+18B850 HUD_Redraw i c s:f:time s:i:intermission
+18B870 HUD_UpdateClientData i c s:p:pcldata s:f:flTime
+18B890 HUD_Reset v c
+18B970 HUD_DirectorMessage v c s:i:iSize s:p:pbuf
+18BFE0 CAM_PitchUpDown v c
+18BFF0 CAM_PitchUpUp v c
+0AD870 RunEngine_CacheIdle b c
+18BA60 CAM_Think v c
+# static constructors (src/engine/static_ctors_c2.c)
+23C880 FrameTimer_StaticInit v c
+23C8A0 ProfileState_StaticInit v c
+23C910 XGL_ModelviewStack_StaticInit v c
+23C930 XGL_ProjectionStack_StaticInit v c
+23CA90 GpuMem_StaticInit v c
+23CBD0 StaticFontInfoDar_StaticInit v c
+23CBF0 VGuiApp_StaticInit v c
+23CCA0 LangKeysSuffix_StaticInit v c
+23CCC0 LangTextsPrefix_StaticInit v c
+23CCE0 LangTextsSuffix_StaticInit v c
+23CD00 LangFileSuffix_StaticInit v c
+23CD40 HudFont_StaticInit v c
+23CD60 Font553930_StaticInit v c
+23CDC0 PieFreeBuffers_StaticInit v c
+23CDF0 String385394_StaticInit v c
+23CE40 ExportPrecacheList_StaticInit v c
+23CE80 CacheCopy_StaticInit v c
+23CEC0 Stopwatch552D90_StaticInit v c
+23CEF0 DelayedMenuTime_StaticInit v c
+23CF10 BuyMenuButtonTime_StaticInit v c
+23CF30 GameSession_StaticInit v c
+23CF50 XOnline_StaticInit v c
+23CF70 LiveMatch_StaticInit v c
+23CF90 Leaderboard_StaticInit v c
+23CFD0 LivePlayersList_StaticInit v c
+23D110 FontPlatDar_StaticInit v c
+23D170 CacheSymbols_StaticInit v c
+23D1A0 FileCache_StaticInit v c
+23F270 GlassPanes_StaticInit v c
+140C50 ClientUserInfoChanged v c s:p:pEntity s:s:infobuffer
+1651D0 CBreakable_DamageDecal i r ecx:p:self s:i:bitsDamageType
+13A850 CArmoury_KeyValue v r ecx:p:self s:p:pkvd
+15B6F0 CBaseMonster_BestVisibleEnemy p c ecx:p:self
+23FCF0 UINewPlayerName_Destroy v c

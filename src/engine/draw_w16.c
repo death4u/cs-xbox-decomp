@@ -25,7 +25,7 @@ typedef struct {
 GLOBAL(int, gfCustomBuild);             /* 55192C: building the player's custom decal */
 GLOBAL(char, szCustName[16]);           /* 743FC0 */
 void W_CleanupName(const char *in, char *out);                             /* 0B6860 (edx = in, eax = out) */
-int Draw_CacheReload(cachewad_xbox_t *wad, FileHandle_t file, cacheentry_t *pic, cacheentry_t *pic2, lumpinfo_t *pLump);   /* 043970 (ebx = pLump) */
+int Draw_CacheReload(cachewad_xbox_t *wad, lumpinfo_t *pLump, FileHandle_t file, cacheentry_t *pic, const char *name);   /* 043970 (ebx = pLump) */
 void *Cache_Check(cache_user_t *c);                                         /* 0C9080 */
 void COM_FileBase(const char *in, char *out);                               /* 03EED0 (edi = in, ebx = out) */
 void GL_UnloadTexture(const char *identifier);                              /* 048740 (eax), gl_texture_w10.c */
@@ -88,7 +88,7 @@ void *Draw_CacheGet(cachewad_t *wad_, int index)
     if (i >= wad->lumpCount) return 0;
     file = FS_Open(wad->name, "rb", 0);
     if (!file) return 0;
-    ok = Draw_CacheReload(wad, file, pic, pic, pLump);
+    ok = Draw_CacheReload(wad, pLump, file, pic, pic->name);   /* the original passes pic twice: its name comes first */
     FS_Close(file);
     if (!ok) return 0;
     if (!pic->cache.data) Sys_Error("Draw_CacheGet: failed to load %s", pic->name);

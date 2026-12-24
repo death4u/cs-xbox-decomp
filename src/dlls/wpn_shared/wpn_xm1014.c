@@ -123,7 +123,7 @@ void CXM1014_Reload(CXM1014 *this)
     } else if (w->m_fInSpecialReload == 1) {
         if (w->m_flTimeWeaponIdle > 0.0f) return;
         w->m_fInSpecialReload = 2;
-        EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, "weapons/m3_insertshell.wav", 1.0f, ATTN_NORM, 0,
+        EMIT_SOUND_DYN("weapons/m3_insertshell.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, 1.0f, ATTN_NORM, 0, 
                        85 + RANDOM_LONG(0, 0x1F));
         SendWeaponAnim(w, XM1014_RELOAD, UseDecrement(w) != 0);
         w->m_flNextReload = 0.3f;

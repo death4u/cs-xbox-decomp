@@ -59,7 +59,7 @@ int SV_TransferConsistencyInfo(void)
         r->ucFlags |= RES_CHECKFILE;
         if (r->type == t_sound) _snprintf(filename, sizeof(filename), "sound/%s", r->szFileName);
         else Q_strncpy(filename, r->szFileName, sizeof(filename));
-        MD5_Hash_File(r->rgucMD5_hash, filename, FALSE, FALSE);
+        MD5_Hash_File(r->rgucMD5_hash, filename, FALSE, NULL);
         if (r->type == t_model) {
             vec3_t mins, maxs;
             if (pc->check_type == force_model_samebounds) {
@@ -253,7 +253,7 @@ void SV_ParseStringCommand(client_t *pSenderClient)
     char *s = MSG_ReadString();
     int ret = SV_ValidateClientCommand(s);
     if (ret == 1) {
-        Cmd_ExecuteString(s, src_client);
+        Cmd_ExecuteString(src_client, s);
     } else if (ret == 2) {
         Cbuf_InsertText(s);
     } else {

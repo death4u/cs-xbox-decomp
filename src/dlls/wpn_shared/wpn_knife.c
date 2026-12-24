@@ -67,7 +67,7 @@ int CKnife_GetItemInfo(CKnife *this, ItemInfo *p)
 int CKnife_Deploy(CKnife *this)
 {
     CBasePlayerWeapon *w = &this->base;
-    EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, "weapons/knife_deploy1.wav", 0.3f, 2.4f, 0, PITCH_NORM);
+    EMIT_SOUND_DYN("weapons/knife_deploy1.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, 0.3f, 2.4f, 0, PITCH_NORM);
     w->m_iSwing = 0;
     w->m_fMaxSpeed = 250.0f;
     return CBasePlayerWeapon_DefaultDeploy(w, "models/v_knife.mdl", "models/p_knife.mdl", KNIFE_DRAW, "knife", UseDecrement(w) != 0);
@@ -77,7 +77,7 @@ int CKnife_Deploy(CKnife *this)
 int CKnife_DeployViewModel(CKnife *this)
 {
     CBasePlayerWeapon *w = &this->base;
-    EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, "weapons/knife_deploy1.wav", 0.3f, 2.4f, 0, PITCH_NORM);
+    EMIT_SOUND_DYN("weapons/knife_deploy1.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, 0.3f, 2.4f, 0, PITCH_NORM);
     w->m_iSwing = 0;
     w->m_fMaxSpeed = 250.0f;
     return CBasePlayerWeapon_DefaultDeployViewModel(w, "models/v_knife.mdl", KNIFE_DRAW, UseDecrement(w) != 0);
@@ -163,7 +163,7 @@ static inline void W_KnifeHitWorld(CBasePlayerWeapon *w, TraceResult *tr, const 
     switch (RANDOM_LONG(0, 1)) {
     case 0:
     case 1:
-        EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, "weapons/knife_hitwall1.wav", 1.0f, ATTN_NORM, 0,
+        EMIT_SOUND_DYN("weapons/knife_hitwall1.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_ITEM, 1.0f, ATTN_NORM, 0,
                        98 + RANDOM_LONG(0, 3));
         break;
     }
@@ -187,8 +187,7 @@ int CKnife_Swing(CKnife *this, int fFirst)
             SendWeaponAnim(w, KNIFE_ATTACK1HIT, UseDecrement(w) != 0);
             w->m_flNextPrimaryAttack = 1.0f;
             w->m_flNextSecondaryAttack = 1.2f;
-            EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON,
-                           RANDOM_LONG(0, 1) ? "weapons/knife_slash1.wav" : "weapons/knife_slash2.wav", 1.0f, ATTN_NORM, 0, 94);
+            EMIT_SOUND_DYN(RANDOM_LONG(0, 1) ? "weapons/knife_slash1.wav" : "weapons/knife_slash2.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, 1.0f, ATTN_NORM, 0, 94);
             CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
         }
         goto done;
@@ -219,7 +218,7 @@ int CKnife_Swing(CKnife *this, int fFirst)
             case 2: s = "weapons/knife_hit3.wav"; goto snd;
             case 3: s = "weapons/knife_hit4.wav";
             snd:
-                EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, s, 1.0f, ATTN_NORM, 0, PITCH_NORM);
+                EMIT_SOUND_DYN(s, w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, 1.0f, ATTN_NORM, 0, PITCH_NORM);
             }
             w->m_pPlayer->m_iWeaponVolume = KNIFE_BODYHIT_VOLUME;
             if (!IsAlive(pEntity)) {
@@ -257,8 +256,7 @@ int CKnife_Stab(CKnife *this, int fFirst)
         if (fFirst) {
             SendWeaponAnim(w, KNIFE_STABMISS, UseDecrement(w) != 0);
             w->m_flNextSecondaryAttack = w->m_flNextPrimaryAttack = 1.0f;
-            EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON,
-                           RANDOM_LONG(0, 1) ? "weapons/knife_slash1.wav" : "weapons/knife_slash2.wav", 1.0f, ATTN_NORM, 0, 94);
+            EMIT_SOUND_DYN(RANDOM_LONG(0, 1) ? "weapons/knife_slash1.wav" : "weapons/knife_slash2.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, 1.0f, ATTN_NORM, 0, 94);
             CBasePlayer_SetAnimation(w->m_pPlayer, PLAYER_ATTACK1);
         }
         goto done;
@@ -275,7 +273,7 @@ int CKnife_Stab(CKnife *this, int fFirst)
         TraceAttack(pEntity, w->m_pPlayer->pev, 65.0f, dir, &tr, DMG_NEVERGIB | DMG_BULLET);
         W_ApplyMultiDamage(w->m_pPlayer->pev, w->m_pPlayer->pev);
         if (Classify(pEntity) != CLASS_NONE && Classify(pEntity) != CLASS_MACHINE) {
-            EMIT_SOUND_DYN(w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, "weapons/knife_stab.wav", 1.0f, ATTN_NORM, 0, PITCH_NORM);
+            EMIT_SOUND_DYN("weapons/knife_stab.wav", w->m_pPlayer->pev->pContainingEntity, CHAN_WEAPON, 1.0f, ATTN_NORM, 0, PITCH_NORM);
             w->m_pPlayer->m_iWeaponVolume = KNIFE_BODYHIT_VOLUME;
             if (!IsAlive(pEntity)) return 1;    /* (the lag compensation is not finished here) */
             flVol = 0.1f;

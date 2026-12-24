@@ -274,3 +274,15 @@ byte CacheCopy_IsNeeded(CacheCopy *self)
     CString_Free(&path);
     return needed;
 }
+
+byte DirtyDisc_ShowScreen(void);   /* 108470: never returns (the original tail-calls it) */
+
+/* 0AD870: RunEngine_CacheIdle - true once the map cache copy is done; meanwhile checks on it (and shows the dirty
+ * disc screen, which never returns, when the disc failed) (agent p4) */
+byte RunEngine_CacheIdle(void)
+{
+    if (g_CacheCopy.done) return 1;
+    CacheCopy_CheckDone();
+    if (g_pszDirtyDisc) return DirtyDisc_ShowScreen();
+    return 0;
+}

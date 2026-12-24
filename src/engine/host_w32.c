@@ -1,5 +1,6 @@
 /* host_w32.c - host.c (agent w32): Host_EndGame / Host_Error, dropping clients and shutting the server down */
 #include "w32.h"
+#include "plat_svt.h"
 
 /* 05BC40: Host_EndGame - ends the running game: back to the demo loop (host_enddemo) or to the console (host_abortserver) */
 void Host_EndGame(const char *message, ...)
@@ -7,6 +8,7 @@ void Host_EndGame(const char *message, ...)
     char string[1024];
     int oldn;
     __builtin_va_list ap;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     __builtin_va_start(ap, message);
     vsnprintf(string, sizeof string, message, ap);
     __builtin_va_end(ap);
@@ -38,6 +40,7 @@ void Host_Error(const char *error, ...)
 {
     char string[1024];
     __builtin_va_list ap;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     if (host_inerror)
         Sys_Error("Host_Error: recursively entered");
     host_inerror = 1;

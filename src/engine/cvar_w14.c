@@ -1,6 +1,7 @@
 /* cvar_w14.c - the rest of the engine's cvar.c (agent w14; Cvar_RegisterVariable / Cvar_FindVar / Cvar_SetValue are
  * w8's, cvar_w8.c) */
 #include "w14.h"
+#include "plat_svt.h"
 
 /* 041E30: MD5_Print (ebx = hash; the 16 bytes as hex in a static buffer) */
 char *MD5_Print(const byte *hash)
@@ -23,6 +24,7 @@ void Cvar_DirectSet(w8_cvar_t *var, const char *value)
     char szNew[1024];
     const char *s;
     int changed;
+    PLAT_SVT_GATE();                 /* server thread: never at the same time as the screen (docs/server_thread.md) */
     if (!var || !value) return;
     if (var->flags & FCVAR_PRINTABLEONLY) {
         char *d = szNew;

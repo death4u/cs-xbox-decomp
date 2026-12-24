@@ -21,7 +21,7 @@ T = [
     ('CGrenade_ShootTimed', 0x15DB90, ['edi'] + ['s'] * 7, False),
     ('CGrenade_ShootSmokeGrenade', 0x15E200, ['edi'] + ['s'] * 8, False),
     ('CGrenade_ShootTimed2', 0x15DA30, ['edi'] + ['s'] * 9, False),
-    ('EMIT_SOUND_DYN', 0x152960, ['s', 's', 'esi', 's', 's', 'ebx', 'edi'], False),
+    ('EMIT_SOUND_DYN', 0x152960, ['esi', 's', 's', 's', 's', 'ebx', 'edi'], False),
     ('UTIL_SharedRandomLong', 0x14AAD0, ['ecx', 'esi', 'eax'], False),
     ('CBasePlayer_SetProgressBarTime', 0x119120, ['eax', 'ebx'], False),
     ('FStrEq', 0x116500, ['eax', 'ecx'], False),

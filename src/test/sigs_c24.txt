@@ -1266,7 +1266,7 @@
 01CDD0 COM_ParseFile p c s:p:data s:o:token
 043310 Draw_DecalIndexFromName i c s:s:name
 043110 Draw_DecalIndex i c s:i:decal
-043640 Draw_CacheWadPreload v c ecx:i:count s:p:wad s:p:list
+043640 Draw_CacheWadPreload v c s:p:wad s:p:list ecx:i:count
 0136A0 DetailTexture_CreateDefault v c
 013C60 DetailTexture_LoadMap v c s:s:mapname
 0152D0 Water_Init v c

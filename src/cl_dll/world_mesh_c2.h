@@ -64,7 +64,7 @@ GLOBAL(DWORD, D3D__TextureState[4][32]);     /* 314930 */
 void D3DDevice_SetRenderState_Simple(int method, int value);     /* method: register of the GPU */
 void D3DDevice_SetRenderState_FillMode(int value); void D3DDevice_SetRenderState_ZEnable(int value); void D3DDevice_SetRenderState_StencilEnable(int value);
 void D3DDevice_SetRenderState_CullMode(int value); void D3DDevice_SetRenderState_TextureFactor(int value); void D3DDevice_SetRenderState_LogicOp(int value);
-void D3DDevice_SetRenderState_ShadowFunc(int value); void D3DDevice_SetRenderState_LineWidth(float value); void D3DDevice_SetRenderState_YuvEnable(int value);
+void D3DDevice_SetRenderState_ShadowFunc(int value); void D3DDevice_SetRenderState_LineWidth(int value); void D3DDevice_SetRenderState_YuvEnable(int value);
 void D3DDevice_SetVertexShaderConstant4(int hwRegister, const float *data);
 void D3DDevice_DrawVerticesUP(int primitiveType, int vertexCount, const void *data, int stride);
 D3DPushBuffer *D3DDevice_CreatePushBuffer(int size, int runUsingCpuCopy);

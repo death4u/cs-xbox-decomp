@@ -154,19 +154,25 @@ float *R_GetAttachmentPoint(int entity, int attachment);         /* 03B6F0 */
 model_t *Mod_FindName(const char *name, int trackCRC);           /* 048E40 */
 model_t *Mod_LoadModel(model_t *mod, int crash, int trackCRC);   /* 048F30 */
 void GL_SelectPalette(int palette);             /* 048830 */
-colorVec *R_LightPoint(const float *p, colorVec *out);           /* 04BF10: returns out */
+#ifdef DECOMP_TEST
+colorVec *R_LightPoint(const float *p, colorVec *out);           /* 04BF10 (test image: the c2 thunk, eax = p, esi = out): returns out */
+#define R_LIGHTPOINT(p, out) R_LightPoint((p), (out))
+#else
+colorVec R_LightPoint(const float *p);                           /* 04BF10: its C (gl_rlight_w22.c) returns the colour (p4) */
+#define R_LIGHTPOINT(p, out) (*(out) = R_LightPoint(p), (out))
+#endif
 void R_DrawSpriteModel(cl_entity_t *ent); void R_DrawAliasModel(cl_entity_t *ent); void R_DrawBrushModel(cl_entity_t *ent);   /* 04C570, 04CBD0, 051900 */
 int PVSNode(void *node, float *mins, float *maxs);               /* 0779E0 */
 int ScreenTransform(const float *point, float *screen); void WorldTransform(const float *screen, float *point);        /* 087D20, 087DD0 */
 void D3D_SetStateVB(D3DDevice *device, int vertexBase);          /* 310500 */
 void S_Play2D(const char *name, int isMusic); void *S_FindName(const char *name, int *pfInCache);   /* 0C5A00, 100CF0 */
 void Q_memcpy(void *dest, const void *src, int count);
-float VectorNormalize(float *v);
+xreal VectorNormalize(float *v);
 /* the studio renderer before 0907C0 */
 void StudioCalcBonePosition(int frame, float s, const mstudiobone_t *bone, const mstudioanim_t *anim, float *adj, float *pos);        /* 08ACD0 */
 void BuildNormalIndexTable(void); void BuildGlowShellVerts(const vec3_t *pstudioverts, vec3_t *paux);          /* 08C3A0, 08C440 */
-float R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);         /* 08C9F0 */
-float CL_StudioEstimateFrame(cl_entity_t *ent);                     /* 08CAF0: the frame an entity's sequence has reached */
+xreal R_StudioEstimateFrame(mstudioseqdesc_t *pseqdesc);         /* 08C9F0 */
+xreal CL_StudioEstimateFrame(cl_entity_t *ent);                     /* 08CAF0: the frame an entity's sequence has reached */
 void R_StudioDrawHulls(void); void R_StudioDrawBones(void);      /* 08D600, 08E060 */
 void R_LightStrength(int bone, const float *vert, vec4_t *light);     /* 08E7A0 */
 void R_StudioChrome(int *pchrome, int bone, const float *normal);     /* 08EAE0 */

@@ -1,6 +1,7 @@
 /* cmd_w14.c - the command buffer and the command line tokenizer of the engine's cmd.c (agent w14; Cbuf_Init,
  * Cbuf_AddText, Cmd_AddCommand ... are w8's, cmd_w8.c) */
 #include "w14.h"
+#include "plat_svt.h"
 
 /* 03C5D0: Cmd_Argc */
 int Cmd_Argc(void)
@@ -32,8 +33,10 @@ void Cmd_Wait_f(void)
 /* 03B9D0: Cbuf_InsertText (eax = text: in front of the buffered text) */
 void Cbuf_InsertText(const char *text)
 {
-    int templen = cmd_text.cursize, l = 0;
+    int templen, l = 0;
     byte *temp;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
+    templen = cmd_text.cursize;
     while (text[l]) l++;
     if (l + templen >= cmd_text.maxsize) {
         Con_Printf("Cbuf_InsertText: overflow\n");
@@ -55,8 +58,10 @@ void Cbuf_InsertText(const char *text)
 /* 03BA80: Cbuf_InsertTextLines (the text on its own line in front of the buffered text) */
 void Cbuf_InsertTextLines(const char *text)
 {
-    int templen = cmd_text.cursize, l = 0;
+    int templen, l = 0;
     byte *temp;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
+    templen = cmd_text.cursize;
     while (text[l]) l++;
     if (l + templen + 2 >= cmd_text.maxsize) {
         Con_Printf("Cbuf_InsertTextLines: overflow\n");

@@ -54,7 +54,7 @@ def models(e): e.wu(0x5430D8, *[e.alloc(16) if B(e) else 0 for _ in range(3)])
 def _models(e): ui(e); syserr(e); fsys(e, TXT.encode()); level(e, ('de_dust', 'cs_office', 'de_none', 'cs_none')); models(e); e.wu(0x5520C4, 0); e.stub('COM_FileBase'); return []
 def _decals(e):
     n = [0]; e.stub('Draw_DecalIndexFromName', lambda a: 7); e.stub('Draw_DecalIndex', lambda a: e.rs.randrange(500)); e.stub('UTIL_FindEntityInMap', lambda a: e.rs.choice([0, 0, 1])); e.wu(0x551930, 0x99)
-    def pre(e, a): e.log.append(('list', [('i', x) for x in struct.unpack('<18i', e.rd(a[2], 72))]))
+    def pre(e, a): e.log.append(('list', [('i', x) for x in struct.unpack('<18i', e.rd(a[1], 72))]))
     e.stub('Draw_CacheWadPreload', fn=pre); return []
 def lang(e, name=None):
     s = e.alloc(0x1C); cstring(e, s, name or e.r.choice(['English', 'A rather long language name'])); e.stub('GetLanguage_xb', 3); e.stub('LanguageMap_Get', s)
