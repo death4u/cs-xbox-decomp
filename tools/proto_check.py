@@ -13,7 +13,7 @@ Sources of truth checked here:
      src/test/sigs_c2*.txt against the C definition of the same name.
 Types are compared by kind (P pointer, I int-sized integer, L 64-bit integer, F float, D double, S struct by value,
 v void, ... variadic); typedefs are resolved from the sources' `typedef` lines.  Known-benign findings are listed with a
-reason in docs/proto_check.md (`- NAME: reason`); the rest are printed.  Exit status 1 when anything unlisted remains.
+reason in docs/proto_check.md (`- NAME: reason`, NAME may be PREFIX* or *SUFFIX); the rest are printed.  Exit status 1 when anything unlisted remains.
   5. moved arguments (folded in from p1's same-count-different-kind check): two prototypes of one function with the
      same argument count where a named argument type (struct / typedef, agent prefixes like w34_ dropped) sits at
      different positions, e.g. Draw_CacheReload (wad, file, pic, pic, pLump) vs (wad, pLump, file, pic, name), or an
@@ -26,7 +26,8 @@ reason in docs/proto_check.md (`- NAME: reason`); the rest are printed.  Exit st
      every differing pair is two integer types (byte/short/bool vs int) are reported as benign by rule (the callers'
      values fit: AAPCS widens them); global variables are skipped.
 p1's earlier tools/proto_check.py (a regex pass over declarations, docs/p1_proto_check.txt) is folded in as stage 5.
-usage: proto_check.py [-j N] [--all] [--lto] (--all also prints the whitelisted ones)"""
+  6. (--tables) calls through function-pointer tables and virtual-call slots: tools/proto_tables.py.
+usage: proto_check.py [-j N] [--all] [--lto] [--tables] (--all also prints the whitelisted ones)"""
 import os, re, sys, glob, subprocess, collections, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VITASDK = os.environ.get('VITASDK', '/home/claude/vitasdk')
@@ -63,7 +64,7 @@ def load_typedefs():
           'uint8_t': 'I', 'int8_t': 'I', 'uintptr_t': 'I', 'intptr_t': 'I', 'va_list': 'P', '__builtin_va_list': 'P',
           'FILE': 'S', 'SceUID': 'I', 'SceSize': 'I', 'SceOff': 'L', 'wchar_t': 'I', 'char16_t': 'I', 'off_t': 'L', 'time_t': 'L',
           'SceUInt': 'I', 'SceInt': 'I', 'BOOL': 'I', 'DWORD': 'I', 'WORD': 'I', 'BYTE': 'I', 'HANDLE': 'P', 'LONG': 'I',
-          'ULONG': 'I', 'UINT': 'I', 'HRESULT': 'I', 'xreal': 'D', 'qboolean': 'I', 'byte': 'I', 'string_t': 'I', 'vec_t': 'F'}
+          'ULONG': 'I', 'UINT': 'I', 'HRESULT': 'I', 'xreal': 'D', 'C2_XRET': 'D', 'qboolean': 'I', 'byte': 'I', 'string_t': 'I', 'vec_t': 'F'}
     raw = {}
     for dp, dn, fs in os.walk(ROOT + '/src'):
         for f in fs:
@@ -183,6 +184,7 @@ def listed(wl, n):
     if n in wl: return wl[n]
     for k, v in wl.items():
         if k.endswith('*') and n.startswith(k[:-1]): return v
+        if k.startswith('*') and n.endswith(k[1:]): return v
     return None
 
 # ---- 4. link-time type check
@@ -224,6 +226,64 @@ def lto(srcs, funcs):
         benign = bool(mism) and len(pairs) == len(mism) and all(INTTYPE.match(a) and INTTYPE.match(b) for a, b in pairs)
         res.append((n, benign, '; '.join(notes)))
     return res
+
+# ---- 6. function-pointer tables and virtual slots
+def tables(srcs, defs, base_kind):
+    import proto_tables as pt
+    sys.setrecursionlimit(10000)
+    os.makedirs(OUT + '/dbg', exist_ok=True)
+    jobs = [(ROOT, s, OUT + '/dbg/' + os.path.relpath(s, ROOT).replace('/', '__') + '.o', CC, INCS, NEWEST_HEADER) for s in srcs]
+    with cf.ThreadPoolExecutor(JOBS) as ex: objs = [o for o in ex.map(pt.dbg_obj, jobs) if o]
+    img, word = pt.load_image(ROOT)
+    syms = pt.xdata_symbols(ROOT)
+    rf = pt.reloc_funcs(ROOT)
+    alias = dict(re.findall(r'^(\w+) = (\w+);', open(ROOT + '/port/gen/symbols.ld').read(), re.M))
+    done = {}
+    for s in srcs:
+        for m in re.finditer(r'/\* ([0-9A-F]{6}): (\w+)', open(s, errors='replace').read()): done.setdefault(int(m.group(1), 16), m.group(2))
+    stores = pt.code_stores(ROOT, OUT + '/code_stores2.json')
+    def target(va):
+        n = rf.get(va)
+        if n is None and va in stores: n = done.get(stores[va])
+        if n is None and not word(va) and va in stores: n = done.get(stores[va])
+        return alias.get(n, n) if n else None
+    out, seen = [], set()
+    checked = set()
+    def slot(va, path, sig):
+        n = target(va)
+        if not n or sig is None or n not in defs: return
+        checked.add(va)
+        dsig, dwhere = sorted(defs[n])[0]
+        r = compatible(sig, dsig)
+        key = (n, path.split('[')[0], sig)
+        if r and key not in seen:
+            seen.add(key)
+            out.append((n, 'table', '%s: slot %s (0x%06X) %s(%s) in %s vs definition %s %s(%s)' % (r, path, va, sig[0], ','.join(sig[1]), ctx['where'], dwhere, dsig[0], ','.join(dsig[1]))))
+    def word2(va):
+        w = word(va)
+        return stores.get(va) if (not w or not (pt.XBASE <= w < pt.XEND)) and va in stores else w
+    ctx = {'word': word2, 'slot': slot, 'where': ''}
+    pt.tables_from_dwarf(objs, syms, ctx)
+    # slot-number wrappers against every vtable whose slot holds the same method
+    vt = [(n, va) for n, va in syms.items() if re.search(r'_(vtbl|vftable|vtable)$', n)]
+    vchecked = set()
+    h = pt.hierarchy(ROOT)
+    for cls, meth, k, ret, args, where in pt.wrappers(ROOT):
+        sig = (kind(ret, base_kind), tuple(kind(a, base_kind) for a in args if a not in ('void', '')))
+        for vn, va in vt:
+            vc = re.sub(r'_(vtbl|vftable|vtable)$', '', vn)
+            if not pt.derives(h, vc, cls or 'CBaseEntity'): continue     # only classes the wrapper's object can be
+            n = target(va + 4 * k)
+            if not n or not (n.endswith('_' + meth) or n == meth) or n not in defs: continue
+            vchecked.add(va + 4 * k)
+            dsig, dwhere = sorted(defs[n])[0]
+            r = compatible(sig, dsig)
+            key = (n, meth, k, sig)
+            if r and key not in seen:
+                seen.add(key)
+                out.append((n, 'vslot', '%s: %s slot %d (%s) via %s %s(%s) vs definition %s %s(%s)' % (r, vn, k, meth, where, sig[0], ','.join(sig[1]), dwhere, dsig[0], ','.join(dsig[1]))))
+    print('tables: %d table slots and %d virtual slots compared with their C definitions' % (len(checked), len(vchecked)), file=sys.stderr)
+    return out
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -285,6 +345,7 @@ def main():
             ks = tuple(CK.get(a.split(':')[1], '?') for a in args)
             r = compatible(('v', ks), ('v', (('P',) if dsig[0] == 'S' else ()) + dsig[1]))
             if r: findings.append((n, 'sig', '%s: %s %s vs C definition %s %s' % (os.path.basename(f), n, r, dwhere, fmt(dsig))))
+    if '--tables' in ARGS: findings += tables(srcs, defs, base_kind)
     if '--lto' in ARGS:
         for n, benign, text in lto(srcs, set(defs) | set(decls)):
             findings.append((n, 'lto-int' if benign else 'lto', text))

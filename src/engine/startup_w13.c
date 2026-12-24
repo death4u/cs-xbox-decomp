@@ -1,5 +1,6 @@
 /* startup_w13.c - the start-up path after w8: CS_main's remaining callees (agent w13) */
 #include "plat_stats.h"
+#include "plat_svt.h"
 #include "startup_w13.h"
 
 /* 0BA550: Lang_Init (the language id -> name table; ids are XGetLanguage's) */
@@ -496,6 +497,9 @@ jmp_buf host_enddemo_native;
  * dropped are the release build's leftovers of the host_speeds timing */
 void Host_RunFrame(float time)
 {
+#ifdef PLATFORM_VITA
+    int svt_drawn = 0;
+#endif
     if (HOST_SETJMP(HOST_ENDDEMO)) return;
     g_551F94 = 0;
     X_C84D0();
@@ -514,6 +518,12 @@ void Host_RunFrame(float time)
     if (sv_active) CL_Move();
     PLAT_STAT(PSTAGE_SERVER);
     host_times[1] = Sys_FloatTime();
+#ifdef PLATFORM_VITA
+    /* csx.cfg server_thread=1: SV_Frame on core 1 while the screen of the previous tick is drawn here
+     * (src/platform/vita/plat_svt.c, docs/server_thread.md); the screen is then not drawn again below */
+    svt_drawn = plat_svt_frame();
+    if (!svt_drawn)
+#endif
     SV_Frame();
     host_times[2] = Sys_FloatTime();
     PLAT_STAT(PSTAGE_CLIENT);
@@ -561,6 +571,9 @@ void Host_RunFrame(float time)
     Sys_FloatTime();
     PLAT_STAT(PSTAGE_RENDER);
     host_times[3] = Sys_FloatTime();
+#ifdef PLATFORM_VITA
+    if (!svt_drawn)
+#endif
     if (g_379F90 && !g_551FC8) SCR_UpdateScreen(1);
     host_times[4] = Sys_FloatTime();
     PLAT_STAT(PSTAGE_SOUND);

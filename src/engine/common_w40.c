@@ -1,5 +1,6 @@
 /* common_w40.c - common.c leftovers: COM_Munge / COM_UnMunge (1, 2, 3) (agent w40) */
 #include "common_w40.h"
+#include "plat_svt.h"
 
 /* the data is read and written as little-endian ints a byte at a time: the callers pass unaligned buffers */
 static inline unsigned int w40_rdint(const byte *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned int)p[3] << 24); }
@@ -59,6 +60,15 @@ void COM_UnMunge3(byte *data, int len, int seq) { w40_unmunge(data, len, seq, mu
 char *va(const char *fmt, ...)
 {
     __builtin_va_list ap;
+#ifdef PLATFORM_VITA
+    if (g_plat_svt_overlap && plat_svt_on_server()) {     /* the server thread has buffers of its own */
+        char *r;
+        __builtin_va_start(ap, fmt);
+        r = plat_svt_va(fmt, ap);
+        __builtin_va_end(ap);
+        return r;
+    }
+#endif
 
     va_index = (va_index + 1) & 0x0F;
     __builtin_va_start(ap, fmt);

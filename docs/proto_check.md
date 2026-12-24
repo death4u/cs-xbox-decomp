@@ -7,7 +7,21 @@
 - moved arguments: prototypes of one function with the same argument count where a named argument type (struct or typedef, agent prefixes such as `w34_` dropped) or an int/pointer pair sits at different positions. This is p1's same-count-different-kind check folded in; it is the only stage that sees two swapped *pointer* arguments (Draw_CacheReload). Without a definition in the tree the declarations are compared with each other;
 - with `--lto`: gcc's own link-time check. Every source is compiled with `-flto -O0` and linked relocatably with `-Wlto-type-mismatch` (objects in build/proto/lto, cached by mtime; a cold run takes about 7 minutes at -j2). It sees what the kind check treats as alike: an int and a pointer that changed places, different structs, char/short against int. If every differing pair is two integer types (byte/short/bool/wchar16 vs int), the mismatch is benign by rule: the callers' values fit and AAPCS widens them. Global variables (array bounds) are skipped.
 
-Usage: `python3 tools/proto_check.py [-j N] [--lto] [--all]` (`--all` also prints the whitelisted findings with their reason). Run it after changing a prototype; aux-info output is cached in build/proto and redone when a source or any header is newer.
+- with `--tables` (stage 6, tools/proto_tables.py): calls through function-pointer tables. gcc compiles every source with `-g -O0` (build/proto/dbg, cached), and pyelftools reads the result (`pip install pyelftools`; capstone is needed too). Each global that a source declares under the name of an xdata symbol is a root, with the struct or array type that source gives it. Every function-pointer slot in it is compared with the C definition of the function placed in that slot:
+  - for tables in the data image, the function comes from relocs.c;
+  - for tables the original code fills (cl_funcs ...), it comes from a `mov [slot], offset fn` in the original code (build/proto/code_stores.json);
+  - for gEngfuncs / g_engfuncs, which are copies, it comes from cl_enginefuncs / g_engfuncsExportedToDlls.
+  Pointers to further tables (pEventAPI, pEfxAPI, ...) are followed through the image. The slot-number wrappers (V_Class_Method in classes_c2.h, VFN macros) are compared with each vtable of a class derived from the wrapper's class (fields_c2*.txt) that holds a function of that method's name in that slot. A cold run takes about 5 minutes.
+
+Usage: `python3 tools/proto_check.py [-j N] [--lto] [--tables] [--all]`
+
+## tools/call_args.py: argument order against the original's code (review aid)
+Types cannot show two swapped arguments of the same kind. `python3 tools/call_args.py [--all] [NAME ...]` handles that case: for every decompiled function it disassembles the original and lists each call to a function with a C name, with the words the original passes. The registers come from the callee's thunk or sig list. Next to them it shows the C calls of the same callee in the C body. Constants are then compared mechanically:
+- immediates, `#define` / enum values, strings (the pushed address of a string in the image) and floats (their bits);
+- a constant the original passes at argument i, but the C passes only at j != i, is flagged;
+- calls whose stack words are not all pushes (floats stored with fstp / mov [esp+n]), or which have a struct or 64-bit argument, are listed with `--all` but not compared.
+
+Current run: 14473 original calls have a C counterpart, 7250 are compared word by word, and 1 is flagged. That one is a false positive: SXWad_Warning takes `w` in esi, and a variadic callee has no register list. The round 2 and 3 order fixes (EMIT_SOUND_DYN, Netchan_Setup, Draw_CacheReload, S_Start*Sound) were made before this tool existed. Checked: run on wpn_knife.c as it was before the EMIT_SOUND_DYN fix, it flags each of the knife calls. (`--all` also prints the whitelisted findings with their reason). Run it after changing a prototype; aux-info output is cached in build/proto and redone when a source or any header is newer.
 
 It compares the number of arguments, their order and their kinds: pointer, int, 64-bit, float, double, struct by value. It also compares the result. A difftest cannot see these mismatches: it stubs the callee, and in the test image the call goes to the original. It prints the findings that are not listed below and exits 1 when any remain.
 
@@ -28,6 +42,8 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - **Draw_CacheReload in Draw_CacheGet (draw_w16):** called `(wad, file, pic, pic, pLump)`; the C (draw_w34) is `(wad, pLump, file, pic, name)`. Every argument but the first was in the wrong place on the Vita. Fixed, w16_thunks follows.
 - **MD5_Hash_File, ExportPrecacheList_Load:** declarations with `int` where the C has a seed array / a buffer. Every caller passed 0, so only the declarations changed.
 - **Cmd_ExecuteString:** fixed by p1 in the c2 callers ((src, text) as in the C). p4's opposite fix (the C changed to (text, src)) was dropped in the merge.
+- **GetClientTime (cl_enginefunc_t) and pfnTime (enginefuncs_t)** (stage 6): the slots are declared `float (*)(void)`, but the engine's C returns double. Every client / game call (77 call sites) read s0 instead of d0. Outside DECOMP_TEST the slots are now `double (*)(void)`; the x87 test image keeps float, where the two cannot differ.
+- **V_CStudioModelRenderer_StudioEstimateFrame** (stage 6): the virtual-slot wrapper returned float, but the C (CStudioModelRenderer_StudioEstimateFrame) returns xreal. Its return letter in fields_c23.txt is now `x`, a new gen_c2 letter (`C2_XRET`): float in the x87 test image (st0, as the test expects; c2lib treats `x` as `f`) and double (d0) on the Vita. Plain `d` broke test_studio_c23 (StudioSetupBones), because the fake virtual then returned nothing in st0.
 - **Wrong aliases from gen_skeleton (round 1):** MapIS_Index, Draw_CacheWadPreload, NameMap_EraseRange, XGIsSwizzledFormat, and CS_main's call of 110280.
 
 ## p1's list (docs/p1_proto_check.txt), status
@@ -39,6 +55,13 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - HookServerMsg, Live_StartLogon, PM_PlayerTraceExt: see the whitelist.
 
 ## Benign (whitelist)
+- `CFileSystem_Stdio_Mount`: the shared empty function (a bare `ret`, 1141E0). The original puts it in many table slots and hook defaults (engdst_* hooks, pfnAnimationAutomove, EV_StopAllSounds, ...). Whatever the arguments, it does nothing.
+- `GameSession_VoiceMailDataReady`: 0E8AE0 returns E_NOTIMPL and ignores its arguments. The linker folded other no-op slots into it (LiveVisual_vtbl.SetText) as well as the IXHVEngineCallbacks slots.
+- `GameSession_LocalChatDataReady`: an IXHVEngineCallbacks slot (GameSessionVtbl.Slot0, typed `int (*)(void)` only as a placeholder). The C never calls it through the table: only the voice library would, and the Vita has none.
+- `GameSession_CommunicatorStatusUpdate`: as GameSession_LocalChatDataReady.
+- `GameSession_VoiceMailStopped`: as GameSession_LocalChatDataReady.
+- `_purecall`: the pure-virtual slots of abstract vtables. Reaching one is an error (Sys_Error) whatever the arguments.
+- `*_TraceAttack`: VFN TraceAttack in cs_weapons_w7.h passes the direction as a Vector by value, a homogeneous float aggregate. Together with flDamage it goes in s0-s3, exactly like the definitions' four floats.
 - `Live_StartLogon`: the third argument is declared int by the UI caller and void* by the C; the caller passes 0 and the C only stores it (one register either way).
 - `lstrcpyW_xb`: the c2 declaration says int result, the native returns wchar16* (r0 either way; callers ignore it).
 - `lstrcpynW`: WCHAR (uint16_t) vs wchar16 (unsigned short): the same type under two names.
@@ -74,10 +97,10 @@ Calling-convention attributes (stdcall, thiscall, regparm) exist only in the tes
 - `TexMem_Untrack`: alias of X_GpuMemTextureFree. The first argument (the texture) matches; the two extra trailing arguments are not read.
 - `TEXTURETYPE_PlaySound`: Vector3 is {float x, y, z} by value, a homogeneous float aggregate. Two of them go in s0-s5, exactly like the definition's six floats.
 - `UI_DrawText`: UIColor is {float r, g, b, a} by value, a homogeneous float aggregate. It goes in four s registers, like the four float arguments of the other declaration.
-- `LiveEngine_*`: agent p2's offline UIX engine (uix_live.c). The natives are defined `(void)` and ignore their arguments. Note for p2: those with out parameters, such as LiveEngine_GetExitInfo, do not fill them.
-- `XFriends_*`: p2's offline natives (uix_live.c), `(void)`. XFriends_Find and XFriends_Get do not fill their results.
+- `LiveEngine_*`: agent p2's offline UIX engine (uix_live.c). The natives are defined `(void)` and ignore their arguments. LiveEngine_GetExitInfo is now prototyped and fills the info with "cancelled" (p4 round 3).
+- `XFriends_*`: p2's offline natives (uix_live.c), `(void)`. XFriends_Find and XFriends_Get now take their real arguments and zero the friend record (p4 round 3).
 - `XNet*`: p2's offline network natives (xapi_live_net.c), `(void)`, returning an error / "no link".
-- `XOnline*`: as XNet*. XOnlineMatchSessionGetInfo and XOnlineStatReadGetResult do not fill their outputs.
+- `XOnline*`: as XNet*. XOnlineMatchSessionGetInfo zeroes the id and key, and XOnlineStatReadGetResult sets every requested stat to int 0 (p4 round 3).
 - `WSAStartup_xb`: as XNet* (WinSock off).
 - `socket_xb`: as WSAStartup_xb.
 - `closesocket_xb`: as WSAStartup_xb.

@@ -1,6 +1,7 @@
 /* pr_cmds_w6.c - the engine functions the game DLL calls through enginefuncs_t (pr_cmds.c), decompiled from
  * default.xbe 0x076690-.  The table itself is at 379D48 (g_engfuncsExportedToDlls). */
 #include "sv_game_w6.h"
+#include "plat_svt.h"
 #include "filesystem_w4.h"
 
 /* 076690: PF_makevectors_I (pfnMakeVectors) */
@@ -1295,6 +1296,7 @@ int ran1(void)
 /* 07AAF0: RandomFloat (pfnRandomFloat), returns in st0 */
 float RandomFloat(float flLow, float flHigh)
 {
+    PLAT_SVT_CLIENT_GATE();          /* screen: meets the server thread at a fixed point (docs/server_thread.md) */
     g_pfnRandomFloatHook(&flLow, &flHigh);
     xreal fl = AM * ran1();
     if (fl > RNMX) fl = (float)RNMX;
@@ -1304,6 +1306,7 @@ float RandomFloat(float flLow, float flHigh)
 /* 07AB40: RandomLong (pfnRandomLong) */
 int RandomLong(int lLow, int lHigh)
 {
+    PLAT_SVT_CLIENT_GATE();          /* screen: meets the server thread at a fixed point (docs/server_thread.md) */
     g_pfnRandomLongHook(&lLow, &lHigh);
     unsigned long x = lHigh - lLow + 1;
     if (x == 0 || x - 1 > MAX_RANDOM_RANGE) return lLow;

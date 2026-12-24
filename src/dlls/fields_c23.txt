@@ -608,7 +608,7 @@ virtual CStudioModelRenderer 6 v StudioSetupBones
 virtual CStudioModelRenderer 7 v StudioCalcAttachments
 virtual CStudioModelRenderer 8 v StudioSaveBones
 virtual CStudioModelRenderer 9 v StudioMergeBones p
-virtual CStudioModelRenderer 11 f StudioEstimateFrame p
+virtual CStudioModelRenderer 11 x StudioEstimateFrame p
 virtual CStudioModelRenderer 12 v StudioFxTransform p p
 virtual CStudioModelRenderer 13 v StudioSlerpBones p p p p f
 virtual CStudioModelRenderer 18 v StudioCalcRotations p p p p f

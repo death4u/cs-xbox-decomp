@@ -1,6 +1,7 @@
 /* console_w47.c - agent w47: console.c of the Xbox engine (040620-040ED0).  The Xbox console is a 10-line overlay
  * (key_menuactive) over 201 lines of history; there is no notify area or chat input (messagemode is Con_DPrintf). */
 #include "w47.h"
+#include "plat_svt.h"
 
 /* 040620: Con_IsVisible (cl_enginefuncs_t pfnConsoleVisible...: the console is up) */
 int Con_IsVisible(void)
@@ -40,6 +41,7 @@ void Con_Printf(const char *fmt, ...)
     __builtin_va_list argptr;
     char msg[4096];
     int len, olen;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     __builtin_va_start(argptr, fmt);
     vsnprintf(msg, sizeof(msg), fmt, argptr);
     __builtin_va_end(argptr);
@@ -198,6 +200,7 @@ void Con_DrawConsole(void)
 void Con_NPrintf(int idx, const char *fmt, ...)
 {
     __builtin_va_list argptr;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     g_pfnConNPrintfHook(&idx, &fmt);
     if (idx < 0 || idx >= 32)
         return;
@@ -214,6 +217,7 @@ void Con_NPrintf(int idx, const char *fmt, ...)
 void Con_NXPrintf(w47_con_nprint_t *info, const char *fmt, ...)
 {
     __builtin_va_list argptr;
+    PLAT_SVT_SERVER_GATE();          /* server thread: after the screen (docs/server_thread.md) */
     g_pfnConNXPrintfHook(&info, &fmt);
     if (!info || info->index < 0 || info->index >= 32)
         return;
