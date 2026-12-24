@@ -381,6 +381,8 @@ XFriends_GetCount
 XFriends_HasChanged
 XFriends_IsReady
 XFriends_Refresh
+XOnlineFeedbackSend
+XOnlineFriendsRequest
 XFriends_Remove
 XFriends_Request
 XFindFirstContent
