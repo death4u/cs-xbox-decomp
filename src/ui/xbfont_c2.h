@@ -8,7 +8,7 @@
 #define UI_WCHAR16
 typedef unsigned short wchar16;
 #endif
-typedef struct { float tu1, tv1, tu2, tv2; short wOffset, wWidth, wAdvance, pad; } GLYPH_ATTR;
+typedef struct __attribute__((packed, aligned(2))) { float tu1, tv1, tu2, tv2; short wOffset, wWidth, wAdvance, pad; } GLYPH_ATTR;   /* Vita: glyph tables sit 2-aligned in the font file */
 /* the packed resource of the font file (src/engine/resource_c2.h: CXBPackedResource) */
 typedef struct { byte *headers; int headersSize; byte *texels; unsigned texelsSize; byte callerMemory; void *tags; int numTags; } FontResource;
 typedef struct {

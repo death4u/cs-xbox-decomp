@@ -51,7 +51,12 @@ DWORD *D3D_MakeRequestedSpace(DWORD requested, DWORD minimum);
 void *XMemAlloc(unsigned size, int attributes); void XMemFree(void *memory, int attributes);
 /* memory shared with the GPU: the resource holds the physical address, the CPU uses the mapping at 80000000 */
 #define PHYSICAL_ADDRESS(p) ((DWORD)(p) & 0x0FFFFFFF)
+#ifdef PLATFORM_VITA
+extern unsigned g_xphys_window;   /* the Vita's physical window (src/platform/vita/gxm/gxm_backend.h) */
+#define CPU_ADDRESS(a) ((void *)((a) >= 0x10000000u ? (a) : (a) | g_xphys_window))
+#else
 #define CPU_ADDRESS(a) ((void *)((a) | 0x80000000))
+#endif
 #include "inline_d3d.h"
 #define DEVICE_TRANSFORM(ts) ((float (*)[4])D3DDevice_TransformPtr_X(ts))   /* the device's transform, in place */
 enum { XALLOC_D3D = 0x24800000, XALLOC_D3D_ZEROED = 0x64800000, XALLOC_D3D_CONTIGUOUS = (int)0xB2800000 };

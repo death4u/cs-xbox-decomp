@@ -23,6 +23,8 @@
 #define ENT_ANGLES 0x6CC
 #define ENT_ATTACHMENT 0x6D8              /* vec3 attachment[4] */
 #define ENT_MODEL 0x70C                   /* model_t * */
-#define EF(ent, off, type) (*(type *)((unsigned char *)(ent) + (off)))
-#define EV(ent, off) ((float *)((unsigned char *)(ent) + (off)))
+/* packed data (Xbox layouts, odd offsets): a one-member packed struct makes gcc use unaligned-safe loads / stores
+ * (an aligned(1) attribute inside a cast is ignored) */
+#define EF(ent, off, type) (((struct __attribute__((packed)) { type v; } *)((unsigned char *)(ent) + (off)))->v)
+#define EV(ent, off) ((ufloat *)((unsigned char *)(ent) + (off)))
 #endif

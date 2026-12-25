@@ -50,10 +50,10 @@ int DELTA_TestDelta(const byte *from, const byte *to, w40_delta_t *pFields)
             different = *(const short *)W40_FIELD(from, pTest) != *(const short *)W40_FIELD(to, pTest);
             break;
         case W40_DT_TIMEWINDOW_8:
-            different = Q_ftol(*(const float *)W40_FIELD(from, pTest) * 100.0) != Q_ftol(*(const float *)W40_FIELD(to, pTest) * 100.0);
+            different = Q_ftol(*(const ufloat *)W40_FIELD(from, pTest) * 100.0) != Q_ftol(*(const ufloat *)W40_FIELD(to, pTest) * 100.0);
             break;
         case W40_DT_TIMEWINDOW_BIG:
-            different = Q_ftol(*(const float *)W40_FIELD(from, pTest) * 1000.0) != Q_ftol(*(const float *)W40_FIELD(to, pTest) * 1000.0);
+            different = Q_ftol(*(const ufloat *)W40_FIELD(from, pTest) * 1000.0) != Q_ftol(*(const ufloat *)W40_FIELD(to, pTest) * 1000.0);
             break;
         case W40_DT_STRING:
             st1 = (const char *)W40_FIELD(from, pTest);

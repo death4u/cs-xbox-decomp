@@ -823,7 +823,7 @@ void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum)
 {
     dspritegroup_t *pingroup = pin;
     mspritegroup_t *pspritegroup;
-    float *pin_intervals, *poutintervals;
+    w10_float_u *pin_intervals; float *poutintervals;
     void *ptemp;
     int i, numframes = pingroup->numframes;
     pspritegroup = Hunk_Alloc(sizeof(mspritegroup_t) + (numframes - 1) * sizeof(pspritegroup->frames[0]));
@@ -831,7 +831,7 @@ void *Mod_LoadSpriteGroup(void *pin, mspriteframe_t **ppframe, int framenum)
     *ppframe = (mspriteframe_t *)pspritegroup;
     poutintervals = Hunk_Alloc(numframes * sizeof(float));
     pspritegroup->intervals = poutintervals;
-    pin_intervals = (float *)(pingroup + 1);
+    pin_intervals = (w10_float_u *)(pingroup + 1);
     for (i = 0; i < numframes; i++) {
         *poutintervals = *pin_intervals;
         if (*poutintervals <= 0.0) Sys_Error("Mod_LoadSpriteGroup: interval<=0");
@@ -849,7 +849,7 @@ void Mod_LoadSpriteModel(model_t *mod, void *buffer)
     dsprite_t *pin = buffer;
     msprite_t *psprite;
     int i, numframes, size, palsize;
-    int *pframetype;
+    w10_int_u *pframetype;
     if (pin->version != SPRITE_VERSION)
         Sys_Error("%s has wrong version number (%i should be %i)", mod->name, pin->version, SPRITE_VERSION);
     numframes = pin->numframes;
@@ -873,7 +873,7 @@ void Mod_LoadSpriteModel(model_t *mod, void *buffer)
     pspritepal = (byte *)&psprite->frames[numframes];
     Q_memcpy(pspritepal, (byte *)(pin + 1) + 2, palsize);
     if (numframes < 1) Sys_Error("Mod_LoadSpriteModel: Invalid # of frames: %d\n", numframes);
-    pframetype = (int *)((byte *)(pin + 1) + palsize);
+    pframetype = (w10_int_u *)((byte *)(pin + 1) + palsize);
     mod->numframes = numframes;
     mod->flags = 0;
     for (i = 0; i < numframes; i++) {

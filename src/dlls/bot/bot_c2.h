@@ -41,7 +41,7 @@ static inline void UTIL_MakeVectors(const float *angles)
     globalvars_t *g = g_fClientSide ? g_pClientGlobals : gpGlobals;
     g_pfnAngleVectors(angles, g->v_forward, g->v_right, g->v_up);
 }
-static inline void VectorCopy(const float *a, float *o) { o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
+static inline void VectorCopy(const float *a_, float *o_) { /* Vita: may point into packed Xbox structs */ typedef float __attribute__((aligned(1))) vcf_u; const vcf_u *a = a_; vcf_u *o = o_; o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
 static inline void VectorSubtract(const float *a, const float *b, float *o) { o[0] = a[0] - b[0]; o[1] = a[1] - b[1]; o[2] = a[2] - b[2]; }
 static inline void VectorAdd(const float *a, const float *b, float *o) { o[0] = a[0] + b[0]; o[1] = a[1] + b[1]; o[2] = a[2] + b[2]; }
 static inline void VectorSet(float *o, float x, float y, float z) { o[0] = x; o[1] = y; o[2] = z; }

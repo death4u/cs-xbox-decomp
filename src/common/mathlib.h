@@ -18,6 +18,11 @@ typedef double xreal;
  * move everything behind them (tools/layout_check.py compares all layouts) */
 typedef long long __attribute__((aligned(4))) int64_a4;
 typedef double __attribute__((aligned(4))) double_a4;
+/* 1-aligned views (round 19): Xbox structures are packed (entity_state_t is 0xFB bytes, cl_entity_t's curstate at
+ * 0x1FE, sprite frames 2-aligned in their file), and ARMv7's VLDR / VSTR / LDRD / LDM need word alignment on a Vita
+ * (Vita3K does not fault).  Data that may be misaligned is read and written through these: the same values. */
+typedef float __attribute__((aligned(1))) ufloat;
+typedef int __attribute__((aligned(1))) uint32_u;
 typedef float vec3_t[3];
 typedef float vec4_t[4];
 typedef struct mplane_s { float normal[3]; float dist; unsigned char type, signbits, pad[2]; } mplane_t;

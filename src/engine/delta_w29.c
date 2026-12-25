@@ -42,11 +42,11 @@ void DELTA_MarkSendFields(byte *from, byte *to, delta_t *pFields)
                 d->flags |= FDT_MARK;
             break;
         case DT_TIMEWINDOW_8:
-            if (Q_ftol(*(float *)FIELD(from, d) * 100.0) != Q_ftol(*(float *)FIELD(to, d) * 100.0))
+            if (Q_ftol(*(ufloat *)FIELD(from, d) * 100.0) != Q_ftol(*(ufloat *)FIELD(to, d) * 100.0))
                 d->flags |= FDT_MARK;
             break;
         case DT_TIMEWINDOW_BIG:
-            if (Q_ftol(*(float *)FIELD(from, d) * 1000.0) != Q_ftol(*(float *)FIELD(to, d) * 1000.0))
+            if (Q_ftol(*(ufloat *)FIELD(from, d) * 1000.0) != Q_ftol(*(ufloat *)FIELD(to, d) * 1000.0))
                 d->flags |= FDT_MARK;
             break;
         case DT_STRING: {   /* Q_stricmp */
@@ -106,21 +106,21 @@ void DELTA_WriteMarkedFields(byte *to, delta_t *pFields)
         sign = d->fieldType & DT_SIGNED;
         switch (d->fieldType & ~DT_SIGNED) {
         case DT_FLOAT:
-            v = DELTA_FTOL(*(float *)FIELD(to, d) * (xreal)d->premultiply);
+            v = DELTA_FTOL(*(ufloat *)FIELD(to, d) * (xreal)d->premultiply);
             if (sign)
                 MSG_WriteSBits(v, d->significant_bits);
             else
                 MSG_WriteBits(v, d->significant_bits);
             break;
         case DT_ANGLE:
-            MSG_WriteBitAngle(*(float *)FIELD(to, d), d->significant_bits);
+            MSG_WriteBitAngle(*(ufloat *)FIELD(to, d), d->significant_bits);
             break;
         case DT_TIMEWINDOW_8:
-            v = Q_ftol(*(float *)FIELD(to, d) * (xreal)100.0f);
+            v = Q_ftol(*(ufloat *)FIELD(to, d) * (xreal)100.0f);
             MSG_WriteSBits(Q_ftol(sv_time * 100.0) - v, 8);
             break;
         case DT_TIMEWINDOW_BIG:
-            v = Q_ftol(*(float *)FIELD(to, d) * (xreal)d->premultiply);
+            v = Q_ftol(*(ufloat *)FIELD(to, d) * (xreal)d->premultiply);
             MSG_WriteSBits(Q_ftol(d->premultiply * (xreal)sv_time) - v, d->significant_bits);
             break;
         case DT_BYTE:
@@ -248,15 +248,15 @@ int DELTA_ParseDelta(byte *from, byte *to, delta_t *pFields)
                 v = MSG_ReadBits(d->significant_bits - 1);
                 if (s)
                     v = -v;
-                *(float *)FIELD(to, d) = (float)((xreal)v / d->premultiply * d->postmultiply);
+                *(ufloat *)FIELD(to, d) = (float)((xreal)v / d->premultiply * d->postmultiply);
             } else {
                 v = MSG_ReadBits(d->significant_bits);
-                *(float *)FIELD(to, d) = (float)((xreal)(unsigned int)v / d->premultiply * d->postmultiply);
+                *(ufloat *)FIELD(to, d) = (float)((xreal)(unsigned int)v / d->premultiply * d->postmultiply);
             }
             break;
         case DT_ANGLE:
             v = MSG_ReadBits(d->significant_bits);
-            *(float *)FIELD(to, d) = (float)((xreal)360.0 / (xreal)(1 << (d->significant_bits & 31)) * (xreal)(unsigned int)v);
+            *(ufloat *)FIELD(to, d) = (float)((xreal)360.0 / (xreal)(1 << (d->significant_bits & 31)) * (xreal)(unsigned int)v);
             break;
         case DT_TIMEWINDOW_8: {
             int s = MSG_ReadOneBit();
@@ -264,7 +264,7 @@ int DELTA_ParseDelta(byte *from, byte *to, delta_t *pFields)
             if (s)
                 v = -v;
             t = Q_ftol(cl_mtime0 * 100.0);
-            *(float *)FIELD(to, d) = (float)(((xreal)t - v) * (xreal)0.01f);
+            *(ufloat *)FIELD(to, d) = (float)(((xreal)t - v) * (xreal)0.01f);
             break;
         }
         case DT_TIMEWINDOW_BIG: {
@@ -272,7 +272,7 @@ int DELTA_ParseDelta(byte *from, byte *to, delta_t *pFields)
             v = MSG_ReadBits(d->significant_bits - 1);
             if (s)
                 v = -v;
-            *(float *)FIELD(to, d) = (float)(((xreal)d->premultiply * cl_mtime0 - v) / d->premultiply);
+            *(ufloat *)FIELD(to, d) = (float)(((xreal)d->premultiply * cl_mtime0 - v) / d->premultiply);
             break;
         }
         case DT_BYTE:
