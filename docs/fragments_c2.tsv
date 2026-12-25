@@ -62,20 +62,10 @@ address	function	name	reason	evidence
 016470	016470	FUN_00016470	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (77 bytes); called from 0170E0, 017160; no decompiled code or header refers to it
 0164C0	0164C0	FUN_000164c0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (11 bytes); called from 0162D0, 016DD0, 016E10, 016E70, 239EE0; no decompiled code or header refers to it
 0164D0	0164D0	FUN_000164d0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (108 bytes); called from 016800, 016890, 016E40; no decompiled code or header refers to it
-016540	016540	FUN_00016540	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (37 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016570	016570	FUN_00016570	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (158 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016610	016610	FUN_00016610	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (162 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-0166C0	0166C0	FUN_000166c0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (42 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-0166F0	0166F0	FUN_000166f0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (42 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016720	016720	FUN_00016720	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (5 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
 016730	016730	FUN_00016730	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (203 bytes); called from 015EC0; no decompiled code or header refers to it
 016800	016800	FUN_00016800	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (100 bytes); called from 015EC0, 0162D0, 016E70; no decompiled code or header refers to it
 016870	016870	FUN_00016870	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (26 bytes); called from 015EC0; no decompiled code or header refers to it
 016890	016890	FUN_00016890	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (22 bytes); called from 016EB0; no decompiled code or header refers to it
-0168B0	0168B0	FUN_000168b0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (482 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016AA0	016AA0	FUN_00016aa0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (81 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016B00	016B00	FUN_00016b00	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (97 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-016B70	016B70	FUN_00016b70	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (368 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
 016DD0	016DD0	FUN_00016dd0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (51 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
 016E10	016E10	FUN_00016e10	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (34 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
 016E40	016E40	FUN_00016e40	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (34 bytes); no direct caller (vtable entry); no decompiled code or header refers to it

@@ -96,7 +96,17 @@ addr	name	file
 0159F0	Water_SetTextureStages	src/engine/water_w50.c
 015BC0	R_DrawSurfaceVerticesUP	src/engine/water_w50.c
 015EC0	Water_LoadBumpMap	src/engine/detail_load_w50.c
-016CE0	Stringbuf_Seekpos	src/xfile/stringbuf_p2.c
+016540	Streambuf_Uflow	src/xfile/iostream_p2.c
+016570	Streambuf_Xsgetn	src/xfile/iostream_p2.c
+016610	Streambuf_Xsputn	src/xfile/iostream_p2.c
+0166C0	Streambuf_Seekoff	src/xfile/iostream_p2.c
+0166F0	Streambuf_Seekpos	src/xfile/iostream_p2.c
+016720	Streambuf_Setbuf	src/xfile/iostream_p2.c
+0168B0	Stringbuf_Overflow	src/xfile/iostream_p2.c
+016AA0	Stringbuf_Pbackfail	src/xfile/iostream_p2.c
+016B00	Stringbuf_Underflow	src/xfile/iostream_p2.c
+016B70	Stringbuf_Seekoff	src/xfile/iostream_p2.c
+016CE0	Stringbuf_Seekpos	src/xfile/iostream_p2.c
 018560	MStr_AppendPtr	src/xfile/stl_w12.c
 018660	MStr_AppendCh	src/xfile/mstring_w12.c
 018730	MStr_InsertCh	src/xfile/stl_w12.c
@@ -7718,7 +7728,6 @@ addr	name	file
 314B48	D3D__Device	src/engine/d3dstate_w50.c
 3196E3	rumble	src/platform/vita/xapi_input.c
 319A26	XDEVICE_ENUMERATION_IDLE	src/platform/vita/xapi_input.c
-32701C	_BADOFF	src/xfile/stringbuf_p2.c
 3283A8	registers	src/engine/postfx_c2.c
 32940C	XHV_VOICE_MASK	src/ui/session_voice_c2.c
 3433B4	Release	src/platform/vita/snd/snd_game.c
@@ -7789,7 +7798,6 @@ addr	name	file
 3A4EB0	vertex	src/cl_dll/brush_mesh_c2.c
 3A4FB0	vertex	src/cl_dll/studio_mesh_c2.c
 3A50B0	the	src/cl_dll/view_c2.c
-3A6368	_Fpz	src/xfile/stringbuf_p2.c
 3AAD48	newest	src/engine/cl_demo_w4.c
 4253F0	mod_novis	src/engine/pvs_w16.c
 438C28	IFileSystem	src/engine/cvarlist_p4.c
@@ -7943,7 +7951,6 @@ addr	name	file
 5BDA20	is	src/dlls/filesystem/fs_find_c2.c
 5BDA58	the	src/dlls/spectator_c2.c
 5BDAA4	when	src/cl_dll/ammo_c2.c
-5BEAB0	_Stinit	src/xfile/stringbuf_p2.c
 5C9210	guards	src/cl_dll/GameStudioModelRenderer_c2.c
 5C9640	static	src/ui/live_leaderboard_c2.c
 5C9C70	static	src/cl_dll/vgui_SchemeManager_c2.c
