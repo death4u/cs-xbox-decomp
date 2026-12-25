@@ -69,6 +69,7 @@ typedef struct { DWORD Internal, InternalHigh, Offset, OffsetHigh; HANDLE hEvent
 #define ERROR_IO_PENDING 997
 /* 2019E9 */ BOOL WINAPI GetOverlappedResult(HANDLE h, OVERLAPPED *ov, DWORD *got, BOOL wait);
 /* 20197C */ DWORD WINAPI GetLastError(void);
+/* 200DED */ DWORD WINAPI GetCurrentThreadId(void);
 
 /* 202F3A */ void WINAPI XMemFree(void *p, DWORD attrs);
 void * WINAPI XMemAlloc(DWORD size, DWORD attrs);
