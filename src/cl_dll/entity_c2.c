@@ -331,8 +331,9 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
                     ahead[1] = (xreal)dir[1] * 36.0f + prev[1];
                     ahead[2] = dz + prev[2];
                     VectorCopy(prev, prevA_); gEngfuncs.pEventAPI->EV_PlayerTrace(prevA_, ahead, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
-                } else
+                } else {
                     VectorCopy(prev, prevA_); gEngfuncs.pEventAPI->EV_PlayerTrace(prevA_, ent->origin, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
+                }
                 if (pmtrace.fraction != 1) {
                     traceFraction = pmtrace.fraction;
                     VectorCopy(pmtrace.plane.normal, traceNormal);
@@ -392,8 +393,9 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
             dl->b = 0;
             dl->die = client_time + 0.01;
         }
-        if (pTemp->flags & FTENT_SMOKETRAIL)
+        if (pTemp->flags & FTENT_SMOKETRAIL) {
             VectorCopy(prev, prevA_); gEngfuncs.pEfxAPI->R_RocketTrail(prevA_, ent->origin, 1); VectorCopy(prevA_, prev);   /* (it moves its start) */
+        }
         if (!(pTemp->flags & FTENT_NOPHYSICS)) {
             if (pTemp->flags & FTENT_GRAVITY)
                 vel[2] += gravity;
