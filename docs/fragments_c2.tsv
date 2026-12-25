@@ -17,10 +17,6 @@ address	function	name	reason	evidence
 187B35	187990	FindMinimumCostArea_FarAway	tail	run by test_cs_bot_states_c24.py and test_leftovers_c21.py (187C03: no areas); 187B6D is alignment (lea ecx,[ecx] after a jmp)
 18801D	187F80	CCSBot_UpdateSaveProcess	tail	shared epilogue; 4 of 4 instructions run in test_cs_bot_states_c24.py
 18F437	18F410	ClientSide_RetireWeapon	tail	98 of 98 instructions run in test_hl_weapons_c23.py
-108470	108470	DirtyDisc_ShowScreen	a function	decompiled in src/cl_dll/xbox_util_c2.c, tested
-125A60	125A60	SpotVector_ThrowTooLong	a function	called from every vector type; decompiled in src/dlls/utl/vector_throw_c2.c, tested
-177D50	177D50	CCSBot_MoveTowardsPosition	a function	five callers; 177CF0 before it ends with ret at 177D4D; decompiled in src/dlls/bot/cs_bot_nav_c2.c, tested
-181360	181360	NavAreaVector_ResizeWith	a function	called at 1810FD; decompiled in src/dlls/bot/nav_file_c2.c, tested
 198CFF	-	Reserve of a mesh vector (0x198xxx)	catch block	compiler catch block (free, rethrow) after the function; named in the header comment in src/cl_dll/mesh_containers_c2.c
 198E3E	-	Reserve of a mesh vector (0x198xxx)	catch block	as 198CFF
 199550	-	Reserve of a mesh vector (0x199xxx)	catch block	as 198CFF
@@ -37,7 +33,6 @@ address	function	name	reason	evidence
 1C95AC	1C93C0	(knife code of the main chat)	epilogue	pop ebp ... add esp, 0x78 / ret after the loop at 1C95A6
 1CB5E8	1CB5A0	(padding)	not code	int3 bytes between two functions
 1EA6DE	1EA500	EV_FireMAC10	rest of the function	straight-line code; no caller of its own
-0F2AC0	0FCAB0	XLiveMatch_Destruct	thunk	jmp 0FCAB0: the destructor of the whole browser object, whose other members need none
 0DFFFD	0DFFD0	LiveSkin_LoadPicture	part of the function	straight-line code after the error branch of 0DFFD0; run by test_live_skin_c21.py
 1AF724	1AF710	MapButton_IsNotValid	tail	the same function, cut in two by Ghidra; written and tested as part of 1AF710 (test_viewport_c23.py)
 095A77	095A60	SV_Users_f	part of the function	straight-line code from 095A60 (sv_main_c2.c); Ghidra has only this part; tests test_sv_*_c21.py
@@ -53,18 +48,8 @@ address	function	name	reason	evidence
 0B85C9	0B8240	SV_SingleClipMoveToEntity	second part of the function	0B8240 runs without a break into 0B85C9 (its 905 bytes end there) and the ret at 0B871E ends it; no call goes to 0B85C9 (1326DC is the middle of an instruction); part of SV_SingleClipMoveToEntity in src/engine/world_w1.c
 070006	06FF60	glBegin	middle of an instruction	not a function start: 070005 is mov dword ptr [eax], 0x417FC (C7 00 FC 17 04 00), so 070006 is inside it; glBegin (06FF60, src/engine/xgl_w46.c) runs on to its ret 4 at 070020; nothing calls or jumps to 070006
 07257B	072560	GL_DetachBundleTexture	loop label	jmp 0x72580 inside the search loop of 072560 (07256F..0725B9); reached only from 072575, no call goes to it
-071520	071520	eh_vector_constructor_iterator	library	MSVC CRT `vector constructor iterator` (??_H: ptr, size, count, thiscall ctor; ret 10h); its callers (071460 MatrixStack_Push, 190D80/1D0760 StudioSetupBones, the XAPI/D3D code at 20AEF1..263234) are decompiled with native loops or are library code themselves, so nothing in the port calls it
 02002B	01FFE0	CL_NextDemoSegment	tail	target of the jl at 020019 (segment index still below the count); CL_NextDemoSegment continues to its ret; decompiled whole in src/engine/cl_demo_w5.c, test_cl_demo_w5.py
 02E0D5	02DFE0	CL_ParseCustomization	not an instruction start	inside the 10-byte mov dword ptr [0x748524], 1 at 02E0D1 (the inlined MSG_ReadByte bad-read path) of CL_ParseCustomization (02DFE0, 257 bytes to 02E0E1); decompiled in src/engine/cl_parse_w24.c
-016300	016300	FUN_00016300	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (318 bytes); called from 015EC0; no decompiled code or header refers to it
-0171E0	0171E0	FUN_000171e0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (496 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-0175D0	0175D0	FUN_000175d0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (420 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-017780	017780	FUN_00017780	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (424 bytes); no direct caller (vtable entry); no decompiled code or header refers to it
-0179E0	0179E0	FUN_000179e0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (1435 bytes); called from 0175D0, 017780; no decompiled code or header refers to it
-018390	018390	FUN_00018390	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (19 bytes); called from 0171E0; no decompiled code or header refers to it
-0183B0	0183B0	FUN_000183b0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (19 bytes); called from 0171E0; no decompiled code or header refers to it
-0189F0	0189F0	FUN_000189f0	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (19 bytes); called from 0179E0, 018000; no decompiled code or header refers to it
-018B10	018B10	FUN_00018b10	library, replaced (015EC0 uses snprintf)	MSVC 7.1 iostream/locale instantiation (474 bytes); called from 015EC0; no decompiled code or header refers to it
 08FDF1	08FDA0	R_StudioDynamicLightEngine	tail	08FDB6 jp 0x8fdf1 jumps past the r_fullbright early return into 08FDF1 (push ebx); one function ending at the ret at 0907B9; decompiled whole in src/engine/r_dlight_w52.c, test_r_studio_w52.py runs both parts (r_fullbright 0 / 1)
 0645C6	0645A0	Host_Startdemos_f	second part of the function	0645A8 jne 0x645c6 (cls.state != ca_dedicated) jumps into 0645C6 (push ebx), which runs to the ret of Host_Startdemos_f; no call goes to 0645C6. Decompiled whole in src/engine/host_cmd_w26.c; test_host_cmd_w26.py sets cls.state 0 / 1 / 5 so both parts run
 03D950	03D620	COM_CreateCustomization	SEH handler (__except block)	03D94A mov eax, 1 / ret is the filter and 03D950 mov esp, [ebp-18h] the handler of the __try around CustomDecal_Init (scope table 366B20); it sets bError = 1 and jumps back to 03D96A. No call or jump reaches it except through the SEH dispatcher. src/engine/custom_w47.c calls CustomDecal_Init without SEH (documented in its header)

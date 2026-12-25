@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """progress.py: decompiled functions (the `/* XXXXXX: Name ... */` headers in src/) against the game functions of the image."""
-import re, os, csv, sys
+import re, os, csv, sys, collections
 done = {}
 for dp, dn, fns in os.walk('src'):
     for fn in fns:

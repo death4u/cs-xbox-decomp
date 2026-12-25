@@ -152,17 +152,11 @@ def _bump(r, u):
     s.add(0x30D040, ['s0', 's1', 's2'], retn=32, fn=gld); s.add(0x2D0C85, ['s0'], retn=4, eax=2)
     s.add(0x107E30, ['ebx*28', 's0*8'])
     s.add(0x2D0D01, ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's0*16'], retn=32)
-    # the original's ostringstream (library code, replaced by sprintf in the C): stubs that build the same name
-    sb = {'b': b''}
-    def cat(uc, regs, sp):
-        sb['b'] += bytes(uc.mem_read(rd(uc, sp + 8), 64)).split(b'\0')[0]; return rd(uc, sp + 4)
-    def cati(uc, regs, sp):
-        sb['b'] += str(struct.unpack('<i', uc.mem_read(sp + 8, 4))[0]).encode(); return rd(uc, sp + 4)
-    def strf(uc, regs, sp):
-        b = sb['b']; sb['b'] = b''; uc.mem_write(NAMEOUT, b + b'\0')
-        wr(uc, regs['ecx'], 'II', 0, NAMEOUT); wr(uc, regs['ecx'] + 0x14, 'II', len(b), max(len(b), 16)); return regs['ecx']
-    silent(u, 0x016730, 8, lambda uc, regs, sp: rd(uc, sp + 4)); silent(u, 0x018B10, 0, cat); silent(u, 0x016300, 8, cati)
-    silent(u, 0x016870, 0, strf); silent(u, 0x016800, 0, lambda *a: None); silent(u, 0x22B60A, 0, lambda *a: None)
+    # the file name's ostringstream runs for real on both sides (the original's, src/xfile/iostream_p2.c): only the
+    # kernel's critical sections behind its _Mutex (IAT 3210C0..C8) and uncaught_exception (TLS) are stubs
+    for k, slot in enumerate((0x3210C0, 0x3210C4, 0x3210C8)):
+        fa = 0x0C3F9000 + 0x10 * k; s.add(fa, ['s0'], retn=4); wr(u, slot, 'I', fa)
+    s.add(0x22BCDD, [], eax=0)
     u.mem_write(0x3A97D8, b'\0' * 0x44); u.mem_write(HDRS, b'\0' * 0x240); u.mem_write(BITS, b'\0' * 0x30000)
     return []
 CASES.append(dict(orig=0x015EC0, new='Water_LoadBumpMap', args=_bump, ret='eax', out=[(0x3A97D8, 0x44, 'bytes'), (HDRS, 0x240, 'bytes'), (BITS, 0x30000, 'bytes'), logout(0x60), HEAPOUT[0]], n=60))

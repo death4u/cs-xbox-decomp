@@ -161,4 +161,16 @@ msvc_osbit *NumPut_DoPutUInt64(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msv
 msvc_osbit *NumPut_DoPutPtr(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, const void *v);     /* 017930 */
 msvc_osbit *NumPut_Iput(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, char *buf, unsigned n); /* 018000 */
 msvc_osbit *NumPut_Putgrouped(msvc_numput *f, msvc_osbit *r, msvc_osbit it, unsigned n, char sep, const char *buf);  /* 018950 (stack, eax = buf) */
+msvc_osbit *NumPut_DoPutBool(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, int v);  /* 0171E0 */
+void *Ostream_PutInt(void *os, int v);                                         /* 016300 (stack) */
+void *Ostream_PutCStr(void *os, const char *s);                                /* 018B10 */
+#ifdef DECOMP_TEST
+typedef long double xreal_p2;                     /* the x87's 80-bit intermediate of the original */
+#else
+typedef double xreal_p2;
+#endif
+msvc_osbit *NumPut_DoPutDouble(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, double v);       /* 0175D0 */
+msvc_osbit *NumPut_DoPutLongDouble(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, double v);   /* 017780 */
+msvc_osbit *NumPut_Fput(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, const char *buf,
+                        unsigned before, unsigned after, unsigned trailing, unsigned n);                             /* 0179E0 */
 #endif

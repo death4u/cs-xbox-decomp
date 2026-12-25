@@ -20,6 +20,8 @@
 #define IosBase_Clear p2o_IosBase_Clear
 #undef BadCast_Construct
 #define BadCast_Construct p2o_BadCast_Construct
+#undef XLiveMatch_Destruct
+#define XLiveMatch_Destruct p2o_XLiveMatch_Destruct
 #undef UncaughtException
 #define UncaughtException p2o_UncaughtException
 #endif

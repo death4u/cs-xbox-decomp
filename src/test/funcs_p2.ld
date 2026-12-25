@@ -25,3 +25,4 @@ msvc_numpunct_psave = 0x5BD964;
 msvc_numput_psave = 0x5BD968;
 PROVIDE(CRT_Localeconv = 0x22C71D);
 PROVIDE(Locinfo_Getcvt = 0x22B56D);
+PROVIDE(strcspn = 0x22C730);

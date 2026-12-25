@@ -391,3 +391,16 @@ WriteFile_xb
 _purecall
 XGIsSwizzledFormat
 GetCurrentThreadId
+Mutex_Construct
+Mutex_Destruct
+Mutex_Lock
+Mutex_Unlock
+Locale_Construct
+Locale_Getfacet
+Facet_Register
+IosBase_Clear
+IosBase_Init
+BadCast_Construct
+UncaughtException
+CRT_Localeconv
+Locinfo_Getcvt

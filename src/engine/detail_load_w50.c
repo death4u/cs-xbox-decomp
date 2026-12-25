@@ -357,15 +357,23 @@ int sprintf(char *buf, const char *fmt, ...);
 #define D3DFMT_V8U8 0x28
 #define E_FAIL ((int)0x80004005)
 int Water_LoadBumpMap(void);
+/* the ostringstream (src/xfile/iostream_p2.h; declared here: that header's locale names clash with w50's redirects) */
+typedef struct { void *alval; union { char buf[16]; char *ptr; } bx; unsigned size, res; } w50_string;
+void *Ostringstream_Construct(void *ss, int mode, int most_derived);   /* 016730 */
+void *Ostream_PutCStr(void *os, const char *s);                       /* 018B10 */
+void *Ostream_PutInt(void *os, int v);                                /* 016300 */
+w50_string *Ostringstream_Str(void *ss, w50_string *result);          /* 016870 */
+void Ostringstream_Destroy(void *ss);                                 /* 0162D0 */
 
 /* 015EC0: Water_LoadBumpMap - the 17 frames of the water's normal map, D:\Media\textures\water\<i>.bum: 128 x 128
  * V8U8 with 3 levels, each level stored linear (level 0 0x8000 bytes, swizzled by SwizzleLevel; levels 1 and 2 copied
- * aside and swizzled with XGSwizzleRect).  0, E_OUTOFMEMORY, or E_FAIL for a missing file.
- * Deviation: the original builds the file name with a std::ostringstream (<< string << int << string); here sprintf
- * with %d gives the same name. */
+ * aside and swizzled with XGSwizzleRect).  0, E_OUTOFMEMORY, or E_FAIL for a missing file.  The file name is built
+ * with a std::ostringstream (<< string << int << string, src/xfile/iostream_p2.c), destroyed at the end of each
+ * frame (or on the way out). */
 int Water_LoadBumpMap(void)
 {
-    char name[64];
+    char ss[0x80];                          /* basic_ostringstream<char> */
+    w50_string name;
     w46_D3DSURFACE_DESC desc;
     w50_D3DLOCKED_RECT locked;
     DWORD format, size, bytes, pitch, a5, a6, a7;
@@ -376,9 +384,13 @@ int Water_LoadBumpMap(void)
     unsigned n;
     for (i = 0; i < 17; i++) {
         w = h = 0x80;
-        sprintf(name, "D:\\Media\\textures\\water\\%d.bum", i);
-        f = W50_FS_OPEN(name, "rb");
-        if (!f) return E_FAIL;
+        Ostringstream_Construct(ss, 2, 1);
+        Ostream_PutCStr(Ostream_PutInt(Ostream_PutCStr(ss, "D:\\Media\\textures\\water\\"), i), ".bum");
+        Ostringstream_Str(ss, &name);
+        f = W50_FS_OPEN(name.res >= 0x10 ? name.bx.ptr : name.bx.buf, "rb");
+        if (name.res >= 0x10 && name.bx.ptr) free(name.bx.ptr);
+        name.res = 0xF; name.size = 0; name.bx.buf[0] = 0;
+        if (!f) { Ostringstream_Destroy(ss); return E_FAIL; }
         bytes = D3D_EncodeTextureFormat(0x80, 0x80, 1, 3, D3DFMT_V8U8, 0, 0, 0, &format, &size);
         tex = XMemAlloc(sizeof(w49_D3DTexture), XALLOC_D3D_HEADER);
         if (tex) {
@@ -396,7 +408,7 @@ int Water_LoadBumpMap(void)
         }
         water_normalMaps[i] = tex;
         hr = tex ? 0 : E_OUTOFMEMORY;
-        if (hr < 0) return hr;
+        if (hr < 0) { Ostringstream_Destroy(ss); return hr; }
         TexMem_TrackAll(water_normalMaps[i], "\\Counter-Strike XBox\\GOLDSRC-XBOX\\engine\\NewWater.cpp", 0x20C);
         D3DTexture_GetLevelDesc(water_normalMaps[i], 0, &desc);
         tex = water_normalMaps[i];
@@ -422,6 +434,7 @@ int Water_LoadBumpMap(void)
             if (copy) free(copy);
         }
         g_pFileSystem->vtbl->Close(g_pFileSystem, f);
+        Ostringstream_Destroy(ss);
     }
     return hr;
 }

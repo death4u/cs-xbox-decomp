@@ -243,3 +243,51 @@ CASES += [
     C4(0x017550, 'NumPut_DoPutUInt64', c(_dp(2)), {'ecx': 0}, n=800),
     C4(0x017930, 'NumPut_DoPutPtr', c(_dp(1)), {'ecx': 0}, n=300),
 ]
+
+# ---- part 5: do_put(bool), operator<<(int), operator<<(const char *) ----
+NPUT, CSTR = S + 0x9C0, S + 0x9E0
+def put_env(r, u):
+    iput_env(r, u)
+    wr(u, VT + 0x1C, 'I', 0x016610)                        # xsputn: the original's
+    wr(u, NPUT, 'IIII', 0x328708, 1, 0, 0)
+    wr(u, NP + 0x10, 'II', STRS + 2, STRS + 8)                # false / true names (never null in a real facet)
+    wr(u, 0x5BD968, 'I', r.choice([0, NPUT, NPUT]))
+    wr(u, OSS + 0x4C + 0x10, 'I', r.choice([0, 0x4000, 0x4040, 0x4100, 0x40, 0x800, 0x400, 0x28, 0x2]) | r.choice([0, 0x4000]))
+    wr(u, OSS + 0x4C + 0x30, 'I', r.getrandbits(32))
+    u.mem_write(CSTR, bytes(r.choice(b'abc12') for _ in range(r.randrange(0, 12))) + b'\0')
+def d(fn): return lambda r, u: (put_env(r, u), fn(r, u))[1]
+OUT5 = OUT4 + [(NPUT, 0x10, 'bytes'), (0x5BD968, 4, 'bytes')]
+def C5(orig, new, args, regs, n=600, ret='eax'):
+    dd = C2(orig, new, args, regs, n, ret); dd['out'] = OUT5; return dd
+CASES += [
+    C5(0x0171E0, 'NumPut_DoPutBool', d(lambda r, u: [NPUT, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32), r.choice([0, 1, 0x100, 0xFFFFFF01, r.getrandbits(32)])]), {'ecx': 0}),
+    C5(0x016300, 'Ostream_PutInt', d(lambda r, u: [OSS, r.choice([0, 7, -1, 123456, r.getrandbits(32)])]), None),
+    C5(0x018B10, 'Ostream_PutCStr', d(lambda r, u: [OSS, CSTR]), None),
+]
+
+# ---- part 6: floating-point output (do_put double / long double, _Fput) ----
+def fp_env(r, u):
+    put_env(r, u)
+    # _cfltcvt_init (22E9C8, run by the CRT's start-up on the Xbox): the floating-point conversion table of printf
+    wr(u, 0x370670, 'IIIIII', 0x23523C, 0x234EE9, 0x234F4E, 0x234E91, 0x234F34, 0x23523C)
+    ios = OSS + 0x4C
+    wr(u, ios + 0x10, 'I', r.choice([0, 0x2000, 0x1000, 0x3000, 0x2010, 0x1004, 0x2020, 0x10]) | r.choice([0, 0, 0x40, 0x100, 0x80]) | r.choice([0, 0x20, 0x4]))
+    wr(u, ios + 0x14, 'I', r.choice([0, 6, 2, 17, 36, 37, 50, 0xFFFFFFFF]))
+def dbl(r):
+    v = r.choice([0.0, -0.0, 1.5, -2.25, 123456.789, 1e10, 1e35, 1e36, -3e40, 1e300, 1e-30, 1e-35, 1e-36, 2.5e-300, float('inf'), float('nan'), 1e15, 9.99999e34])
+    if r.random() < 0.3: v = r.uniform(-1e6, 1e6) * 10 ** r.randrange(-60, 60)
+    return list(struct.unpack('<II', struct.pack('<d', v)))
+def ftext(r):
+    t = r.choice(['', '-', '+']) + ''.join(r.choice('0123456789') for _ in range(r.randrange(1, 12)))
+    if r.random() < 0.7: t += '.' + ''.join(r.choice('0123456789') for _ in range(r.randrange(0, 8)))
+    if r.random() < 0.4: t += r.choice('eE') + r.choice('+-') + '0' + str(r.randrange(10, 99))
+    return t.encode()
+def _fput(r, u):
+    t = ftext(r); u.mem_write(OBUF, t + b'\0')
+    return [NP, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32), OBUF, r.choice([0, 0, 10, 20]), r.choice([0, 0, 10]), r.choice([0, 0, 3, 14]), len(t)]
+def e(fn): return lambda r, u: (fp_env(r, u), fn(r, u))[1]
+CASES += [
+    C5(0x0179E0, 'NumPut_Fput', e(_fput), None, n=1500),
+    C5(0x0175D0, 'NumPut_DoPutDouble', e(lambda r, u: [NPUT, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32)] + dbl(r)), {'ecx': 0}, n=1500),
+    C5(0x017780, 'NumPut_DoPutLongDouble', e(lambda r, u: [NPUT, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32)] + dbl(r)), {'ecx': 0}, n=800),
+]

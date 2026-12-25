@@ -17,6 +17,7 @@ T = [   # name, address, argument locations (registers / 's' stack, `this` first
     ('IosBase_Init', 0x22B815, ['ecx'], False),
     ('IosBase_Clear', 0x22B6F4, ['ecx', 's', 's'], True),
     ('BadCast_Construct', 0x22C3F7, ['ecx', 's'], True),
+    ('XLiveMatch_Destruct', 0x0FCAB0, ['ecx'], False),
 ]
 CDECL = {'UncaughtException': 0x22BCDD}
 if __name__ == '__main__':
