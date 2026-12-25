@@ -218,7 +218,11 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
     float gravity = fall, gravitySlow = fall * 0.5;
     for (; pTemp; pTemp = pnext) {
         cl_entity_t *ent = &pTemp->entity;
-        float *vel = ent->baseline.origin, *angvel = ent->baseline.angles, *prev = ent->prevstate.origin;
+        /* Vita: baseline / prevstate sit at odd offsets in the packed entity states (gTempEnts): unaligned-safe pointers,
+         * and the engine calls get aligned copies (round 20: p2's checker, long matches) */
+        typedef float __attribute__((aligned(1))) te_uf;
+        te_uf *vel = ent->baseline.origin, *angvel = ent->baseline.angles, *prev = ent->prevstate.origin;
+        vec3_t prevA_, velA_;
         float life = pTemp->die - client_time;
         int active = 1;
         pnext = pTemp->next;
@@ -306,7 +310,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
             pmtrace_t pmtrace;
             if (pTemp->flags & FTENT_COLLIDEALL) {
                 gEngfuncs.pEventAPI->EV_SetTraceHull(2);
-                gEngfuncs.pEventAPI->EV_PlayerTrace(prev, ent->origin, PM_STUDIO_BOX, -1, &pmtrace);
+                VectorCopy(prev, prevA_); gEngfuncs.pEventAPI->EV_PlayerTrace(prevA_, ent->origin, PM_STUDIO_BOX, -1, &pmtrace);
                 if (pmtrace.fraction != 1) {
                     physent_t *pe = gEngfuncs.pEventAPI->EV_GetPhysent(pmtrace.ent);
                     if (!pmtrace.ent || pe->info != pTemp->clientIndex) {
@@ -326,9 +330,9 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
                     ahead[0] = (xreal)dir[0] * 36.0f + prev[0];
                     ahead[1] = (xreal)dir[1] * 36.0f + prev[1];
                     ahead[2] = dz + prev[2];
-                    gEngfuncs.pEventAPI->EV_PlayerTrace(prev, ahead, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
+                    VectorCopy(prev, prevA_); gEngfuncs.pEventAPI->EV_PlayerTrace(prevA_, ahead, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
                 } else
-                    gEngfuncs.pEventAPI->EV_PlayerTrace(prev, ent->origin, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
+                    VectorCopy(prev, prevA_); gEngfuncs.pEventAPI->EV_PlayerTrace(prevA_, ent->origin, PM_STUDIO_BOX | PM_WORLD_ONLY, -1, &pmtrace);
                 if (pmtrace.fraction != 1) {
                     traceFraction = pmtrace.fraction;
                     VectorCopy(pmtrace.plane.normal, traceNormal);
@@ -336,7 +340,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
                         vel[0] *= 0.6f;
                         vel[1] *= 0.6f;
                         vel[2] *= 0.6f;
-                        if (Length(vel) < 10)
+                        if ((VectorCopy(vel, velA_), Length(velA_)) < 10)
                             ent->baseline.framerate = 0;
                     }
                     if (pTemp->hitcallback)
@@ -365,7 +369,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
                     pTemp->die = client_time;
                 } else {
                     if (damp != 0) {
-                        VectorMA(vel, ((xreal)traceNormal[2] * vel[2] + (xreal)traceNormal[1] * vel[1] + (xreal)traceNormal[0] * vel[0]) * -2.0f, traceNormal, vel);
+                        VectorCopy(vel, velA_); VectorMA(velA_, ((xreal)traceNormal[2] * vel[2] + (xreal)traceNormal[1] * vel[1] + (xreal)traceNormal[0] * vel[0]) * -2.0f, traceNormal, velA_); VectorCopy(velA_, vel);
                         ent->angles[1] = -ent->angles[1];   /* rough: reflect the rotation in the horizontal plane */
                     }
                     if (damp != 1) {
@@ -389,7 +393,7 @@ void HUD_TempEntUpdate(double frametime, double client_time, double cl_gravity, 
             dl->die = client_time + 0.01;
         }
         if (pTemp->flags & FTENT_SMOKETRAIL)
-            gEngfuncs.pEfxAPI->R_RocketTrail(prev, ent->origin, 1);
+            VectorCopy(prev, prevA_); gEngfuncs.pEfxAPI->R_RocketTrail(prevA_, ent->origin, 1); VectorCopy(prevA_, prev);   /* (it moves its start) */
         if (!(pTemp->flags & FTENT_NOPHYSICS)) {
             if (pTemp->flags & FTENT_GRAVITY)
                 vel[2] += gravity;

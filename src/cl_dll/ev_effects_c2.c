@@ -1,5 +1,7 @@
 /* ev_effects_c2.c: the events of explosions, smoke and glass */
 #include "ev_hldm_c2.h"
+/* Vita: a float in a packed Xbox structure (entity_state_t sits at odd offsets): unaligned-safe access */
+#define F_AT(p) (((struct __attribute__((packed)) { float v; } *)(p))->v)
 GLOBAL(char, g_szSmokeSprite[]);                 /* 549770 */
 GLOBAL(TEMPENTITY *, g_Corpses[64]);
 
@@ -37,9 +39,9 @@ static void AddBlackSmoke(float *origin, const float *velocity, int speed, int c
         te->entity.curstate.renderamt = 200;
     }
     te->callback = (void (*)(TEMPENTITY *, float, float))TempEnt_FadeAndGrow;
-    *(float *)&te->entity.baseline.iuser4 = 1;   /* how far it grows */
+    F_AT(&te->entity.baseline.iuser4) = 1;   /* how far it grows */
     if (FASTSPRITES() > 1)
-        *(float *)&te->entity.baseline.iuser4 = *(float *)&te->entity.baseline.iuser4 - (xreal)3;
+        F_AT(&te->entity.baseline.iuser4) = F_AT(&te->entity.baseline.iuser4) - (xreal)3;
     te->hitcallback = TempEnt_SlideAlong;
     te->entity.curstate.rendercolor[0] = te->entity.curstate.rendercolor[1] = te->entity.curstate.rendercolor[2] = color;
     if (speed)
