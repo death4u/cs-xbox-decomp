@@ -408,6 +408,37 @@ int CCSBot_FindOurPositionOnPath(CCSBot *self, float *close, bool local)
     return closeIndex;
 }
 
+/* the probe points of IsStraightLinePathWalkable (one copy for the loop and the prefetch: the same bits) */
+static __attribute__((noinline)) void WalkProbePoint(const float *dir, float along, const float *feet, float *pos)
+{
+    for (int i = 0; i < 3; i++) pos[i] = (xreal)dir[i] * along + feet[i];
+    pos[2] += HalfHumanHeight;
+}
+#ifdef PLATFORM_VITA
+void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass);
+void SV_TracePrefetchEnd(void);
+int SV_TracePrefetchActive(void);
+/* p2 (round 5, docs/server_cpu_p2.md): the ground traces of the walk (GetSimpleGroundHeight: from the probe straight
+ * down, ignore_monsters, no pass edict) computed ahead on the job workers, up to 32 of them, when there are 8 or more.
+ * Speculative: the loop stops at the first step it cannot walk. The loop runs unchanged; its tracelines find the
+ * prefetched traces (same start, end, type, pass) or run SV_Move. Nothing moves in between. */
+static int WalkPrefetch(const float *dir, float length, const float *feet)
+{
+    float starts[32][3], ends[32][3], along = 0;
+    int n = 0;
+    for (bool done = false; !done && n < 32;) {
+        along += 25.0f;
+        if (along > length) { along = length; done = true; }
+        WalkProbePoint(dir, along, feet, starts[n]);
+        VectorSet(ends[n], starts[n][0], starts[n][1], starts[n][2] - 9999.9f);
+        n++;
+    }
+    if (n < 8) return 0;
+    SV_TracePrefetch(n, (const float (*)[3])starts, (const float (*)[3])ends, ignore_monsters, NULL);
+    return 1;
+}
+#endif
+
 /* 189720: CCSBot_IsStraightLinePathWalkable - no step or drop on the straight way to the point */
 bool CCSBot_IsStraightLinePathWalkable(CCSBot *self, const float *goal)
 {
@@ -417,20 +448,26 @@ bool CCSBot_IsStraightLinePathWalkable(CCSBot *self, const float *goal)
     VectorSet(feet, self->pev->origin[0], self->pev->origin[1], feetZ);
     VectorSubtract(goal, feet, dir);
     float length = Vector_NormalizeInPlace(dir);
+#ifdef PLATFORM_VITA
+    const int prefetch = !g_fClientSide && !SV_TracePrefetchActive() && WalkPrefetch(dir, length, feet);
+#define WALK_RETURN(v) do { if (prefetch) SV_TracePrefetchEnd(); return (v); } while (0)
+#else
+#define WALK_RETURN(v) return (v)
+#endif
     for (bool done = false; !done;) {
         along += inc;
         if (along > length) {
             along = length;
             done = true;
         }
-        for (int i = 0; i < 3; i++) pos[i] = (xreal)dir[i] * along + feet[i];
-        pos[2] += HalfHumanHeight;
-        if (!GetSimpleGroundHeight(pos, &ground, NULL)) return false;
+        WalkProbePoint(dir, along, feet, pos);
+        if (!GetSimpleGroundHeight(pos, &ground, NULL)) WALK_RETURN(false);
         xreal delta = (xreal)ground - lastGround;
-        if (delta < -StepHeight || delta > JumpHeight) return false;
+        if (delta < -StepHeight || delta > JumpHeight) WALK_RETURN(false);
         lastGround = ground;
     }
-    return true;
+    WALK_RETURN(true);
+#undef WALK_RETURN
 }
 
 static inline bool IsLadderOrJump(CCSBot *self, int i) { return self->m_path[i].ladder || (PathArea(self, i)->m_attributeFlags & NAV_JUMP); }

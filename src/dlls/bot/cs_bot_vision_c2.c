@@ -9,6 +9,8 @@
  * (an early exit), only costs time: the serial code still decides everything. */
 void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass);
 void SV_TracePrefetchEnd(void);
+void SV_TracePrefetchAppend(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass);
+int SV_TracePrefetchActive(void);
 /* roughly FInViewCone (without MakeVectors): only chooses what to prefetch */
 static int InViewConeGuess(CCSBot *self, const float *pos)
 {
@@ -494,6 +496,51 @@ static inline xreal CosineOf(xreal angle)
     return cosTable[(int)(angle * (float)(255.0f / 360.0f))];
 }
 
+/* the rotated points and the bend points of BendLineOfSight (one copy for the loop and the prefetch: the same bits) */
+static __attribute__((noinline)) void BendRotTarget(const float *eye, const float *point, float startAngle, float length, float angle, int side, float *rotPoint, float *rotTarget)
+{
+    xreal actualAngle = side ? (xreal)angle + startAngle : (xreal)startAngle - angle;
+    rotPoint[0] = CosineOf(actualAngle) * length + eye[0];
+    rotPoint[1] = CosineOf(actualAngle - 90.0f) * length + eye[1];
+    rotPoint[2] = point[2];
+    VectorSet(rotTarget, rotPoint[0], rotPoint[1], rotPoint[2] + 36.0f);
+}
+static __attribute__((noinline)) void BendPointOf(const float *ray, float bendLength, const float *eye, float *bendPoint)
+{
+    for (int i = 0; i < 3; i++) bendPoint[i] = (xreal)ray[i] * bendLength + eye[i];
+}
+#ifdef PLATFORM_VITA
+/* p2 (round 5, docs/server_cpu_p2.md): BendLineOfSight's traces computed ahead on the job workers (the speculative
+ * part of a loop that stops at the first success). The rotated rays go in batches of 8 (4 angles, both sides) just
+ * before the loop reaches them; the bend points of one ray once its trace is known (when there are 8 or more). The
+ * loop itself runs unchanged and in order; its tracelines find the prefetched traces (SV_TracePrefetchLookup: same
+ * start, end, type and pass, bit for bit) or run SV_Move. Nothing moves in between: BendLineOfSight only reads. */
+#define BEND_BATCH_ANGLES 4
+static void BendPrefetchRotated(CCSBot *self, const float *eye, const float *point, float startAngle, float length, float firstAngle)
+{
+    float starts[2 * BEND_BATCH_ANGLES][3], ends[2 * BEND_BATCH_ANGLES][3], rp[3];
+    int n = 0;
+    float angle = firstAngle;
+    for (int k = 0; k < BEND_BATCH_ANGLES && angle <= 135.0f; k++, angle += 10.0f)
+        for (int side = 0; side < 2; side++) {
+            BendRotTarget(eye, point, startAngle, length, angle, side, rp, ends[n]);
+            VectorCopy(eye, starts[n]); n++;
+        }
+    if (n >= 8) SV_TracePrefetchAppend(n, (const float (*)[3])starts, (const float (*)[3])ends, ignore_monsters, ENT(self->pev));
+}
+static void BendPrefetchBends(CCSBot *self, const float *eye, const float *point, const float *ray, float visibleLength)
+{
+    float starts[32][3], ends[32][3];
+    int n = 0;
+    for (float bendLength = 50.0f; bendLength <= visibleLength && n < 32; bendLength += 50.0f) {
+        BendPointOf(ray, bendLength, eye, starts[n]);
+        VectorSet(ends[n], point[0], point[1], point[2] + 36.0f);
+        n++;
+    }
+    if (n >= 8) SV_TracePrefetchAppend(n, (const float (*)[3])starts, (const float (*)[3])ends, ignore_monsters, ENT(self->pev));
+}
+#endif
+
 /* 1791F0: CCSBot_BendLineOfSight - find a point visible from the eye that sees the target point (at eye height) */
 bool CCSBot_BendLineOfSight(CCSBot *self, const float *eye, const float *point, float *bend)
 {
@@ -513,33 +560,44 @@ bool CCSBot_BendLineOfSight(CCSBot *self, const float *eye, const float *point, 
     float startAngle = g_engfuncs.pfnVecToYaw(to);
     float length = Length2D(to);
     const float angleInc = 10.0f, bendStepSize = 50.0f;
-    for (float angle = angleInc; angle <= 135.0f; angle += angleInc)
+#ifdef PLATFORM_VITA
+    const int prefetch = !g_fClientSide && !SV_TracePrefetchActive();   /* no window of an enclosing loop is open */
+    int batch = 0;
+#define BEND_RETURN(v) do { if (prefetch) SV_TracePrefetchEnd(); return (v); } while (0)
+#else
+#define BEND_RETURN(v) return (v)
+#endif
+    for (float angle = angleInc; angle <= 135.0f; angle += angleInc) {
+#ifdef PLATFORM_VITA
+        if (prefetch && batch++ % BEND_BATCH_ANGLES == 0) BendPrefetchRotated(self, eye, point, startAngle, length, angle);
+#endif
         for (int side = 0; side < 2; side++) {
-            xreal actualAngle = side ? (xreal)angle + startAngle : (xreal)startAngle - angle;
             vec3_t rotPoint, rotTarget, ray;
-            rotPoint[0] = CosineOf(actualAngle) * length + eye[0];
-            rotPoint[1] = CosineOf(actualAngle - 90.0f) * length + eye[1];
-            rotPoint[2] = point[2];
-            VectorSet(rotTarget, rotPoint[0], rotPoint[1], rotPoint[2] + 36.0f);
+            BendRotTarget(eye, point, startAngle, length, angle, side, rotPoint, rotTarget);
             TraceLineIgnoringMonsters(self, eye, rotTarget, &result);
             if (result.fStartSolid) continue;
 
             VectorSubtract(rotPoint, eye, ray);
             float visibleLength = Vector_NormalizeInPlace(ray) * result.flFraction;
+#ifdef PLATFORM_VITA
+            if (prefetch) BendPrefetchBends(self, eye, point, ray, visibleLength);
+#endif
             for (float bendLength = bendStepSize; bendLength <= visibleLength; bendLength += bendStepSize) {
                 vec3_t bendPoint;
-                for (int i = 0; i < 3; i++) bendPoint[i] = (xreal)ray[i] * bendLength + eye[i];
+                BendPointOf(ray, bendLength, eye, bendPoint);
                 VectorSet(target, point[0], point[1], point[2] + 36.0f);
                 TraceLineIgnoringMonsters(self, bendPoint, target, &result);
                 if (result.flFraction == 1.0f && !result.fStartSolid) {
                     if (!GetGroundHeight(bendPoint, &bendPoint[2], NULL)) bendPoint[2] = point[2];
                     VectorCopy(bendPoint, bend);
-                    return true;
+                    BEND_RETURN(true);
                 }
             }
         }
+    }
     VectorCopy(point, bend);
-    return false;
+    BEND_RETURN(false);
+#undef BEND_RETURN
 }
 
 /* 179660: CCSBot_ComputeApproachPoints - the points where enemies can enter our area's region */
