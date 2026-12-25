@@ -5,6 +5,9 @@
 #ifndef IOSTREAM_P2_H
 #define IOSTREAM_P2_H
 #include <stdint.h>
+#include "locale_w50.h"
+#include "mstring_w12.h"
+#include "p2_test_redirect.h"
 #ifndef GLOBAL
 #define GLOBAL(type, name) extern type name
 #endif
@@ -48,4 +51,69 @@ int Stringbuf_Pbackfail(msvc_stringbuf *sb, int meta);                          
 int Stringbuf_Underflow(msvc_stringbuf *sb);                                       /* 016B00 */
 msvc_fpos *Stringbuf_Seekoff(msvc_stringbuf *sb, msvc_fpos *ret, int off, int way, int mode);  /* 016B70 */
 msvc_fpos *Stringbuf_Seekpos(msvc_stringbuf *sb, msvc_fpos *ret, msvc_fpos pos, int mode);     /* 016CE0 */
+/* basic_ios<char> (ios_base + 0xC): 0x34 */
+typedef struct {
+    void *const *vtbl;
+    int stdstr;             /* +04 */
+    int state;              /* +08: 1 bad, 2 eof, 4 fail */
+    int except;             /* +0C */
+    int fmtfl;              /* +10 */
+    int prec;               /* +14 */
+    int wide;               /* +18: width */
+    void *arr, *calls;      /* +1C, +20 */
+    msvc_facet **ploc;      /* +24: locale * */
+    msvc_streambuf *strbuf; /* +28 */
+    void *tiestr;           /* +2C: basic_ostream * */
+    char fillch;            /* +30 */
+} msvc_ios;
+/* basic_ostream / basic_ostringstream: a virtual base basic_ios; +0 the vbtable ({0, offset of the basic_ios}).
+ * basic_ostringstream<char>: +04 its basic_stringbuf, +4C the basic_ios: 0x80 */
+#define OS_IOS(os) ((msvc_ios *)((char *)(os) + (*(const int *const *)(os))[1]))
+typedef struct { void *os; char ok; } msvc_sentry;      /* basic_ostream::sentry */
+GLOBAL(const int, msvc_vbt_ostringstream[]);      /* 328650: basic_ostringstream<char> vbtable */
+GLOBAL(void *const, msvc_vt_ostringstream_ios[]); /* 328658: basic_ostringstream<char> (in its basic_ios) */
+GLOBAL(void *const, msvc_vt_stringbuf[]);         /* 328680: basic_stringbuf<char> */
+GLOBAL(void *const, msvc_vt_ostream_ios[]);       /* 3286B4: basic_ostream<char> (in its basic_ios) */
+GLOBAL(void *const, msvc_vt_streambuf[]);         /* 3286B8: basic_streambuf<char> */
+GLOBAL(void *const, msvc_vt_basic_ios[]);         /* 3286EC: basic_ios<char> */
+GLOBAL(unsigned, msvc_locale_id_counter);         /* 3A63B4: locale::id::_Id_cnt */
+GLOBAL(unsigned, msvc_ctype_char_id);             /* 3A63BC: ctype<char>::id */
+GLOBAL(msvc_facet *, msvc_ctype_char_psave);      /* 5BD96C: use_facet<ctype<char>>'s cached facet */
+GLOBAL(char, msvc_TI_bad_cast[]);                 /* 367BAC: the throw info of std::bad_cast */
+/* MSVC runtime (C++ library, outside the game range: native on the Vita, the originals in the test image) */
+void Mutex_Construct(void *m);                    /* 22BC9E (ecx) */
+void Mutex_Destruct(void *m);                     /* 22BCB6 (ecx) */
+void Mutex_Lock(void *m);                         /* 22BCCB (ecx) */
+void Mutex_Unlock(void *m);                       /* 22BCD4 (ecx) */
+void *Locale_Construct(void *loc);                /* 22BBFC (ecx): locale() - the global locale, referenced */
+msvc_facet *Locale_Getfacet(const void *loc, unsigned id);   /* 22B8D4 (ecx, stack) */
+void Facet_Register(msvc_facet *f);               /* 22B94C (ecx): deleted at exit */
+void IosBase_Init(msvc_ios *ios);                 /* 22B815 (ecx) */
+void IosBase_Clear(msvc_ios *ios, int state, int reraise);   /* 22B6F4 (ecx, stack) */
+void *BadCast_Construct(void *e, const char *what);          /* 22C3F7 (ecx, stack) */
+int UncaughtException(void);                      /* 22BCDD */
+void CxxThrowException(void *object, void *throwInfo);       /* 23048F */
+msvc_facet **IosBase_GetLoc(const msvc_ios_base *ios, msvc_facet **result);   /* 015220 (eax, edi) */
+void Ostringstream_Destroy(void *ss);                                          /* 0162D0 (eax) */
+void Ostream_Destruct(void *os_ios);                                           /* 0162F0 (ecx) */
+void *Ostream_Flush(void *os);                                                 /* 016470 (esi) */
+void BasicIos_Destruct(msvc_ios *ios);                                         /* 0164C0 (ecx) */
+void Streambuf_Destruct(msvc_streambuf *sb);                                   /* 0164D0 (ecx) */
+void *Ostringstream_Construct(void *ss, int mode, int most_derived);           /* 016730 (stack, stack, ecx) */
+void Ostringstream_Destruct(void *ss_ios);                                     /* 016800 (ecx = the basic_ios) */
+msvc_string *Ostringstream_Str(void *ss, msvc_string *result);                 /* 016870 (eax, ecx) */
+void Stringbuf_Destruct(msvc_stringbuf *sb);                                   /* 016890 (ecx) */
+void *Ostream_DeletingDestruct(void *os_ios, unsigned flags);                  /* 016DD0 (ecx) */
+msvc_ios *BasicIos_DeletingDestruct(msvc_ios *ios, unsigned flags);            /* 016E10 (ecx) */
+msvc_streambuf *Streambuf_DeletingDestruct(msvc_streambuf *sb, unsigned flags);/* 016E40 (ecx) */
+void *Ostringstream_DeletingDestruct(void *ss_ios, unsigned flags);            /* 016E70 (ecx) */
+msvc_stringbuf *Stringbuf_DeletingDestruct(msvc_stringbuf *sb, unsigned flags);/* 016EB0 (ecx) */
+msvc_stringbuf *Stringbuf_Construct(msvc_stringbuf *sb, int mode);             /* 016EE0 (esi, stack) */
+msvc_string *Stringbuf_Str(msvc_string *result, const msvc_stringbuf *sb);     /* 016F50 (esi, stack) */
+void Stringbuf_Tidy(msvc_stringbuf *sb);                                       /* 017080 (esi) */
+msvc_sentry *OstreamSentry_Construct(void *os, msvc_sentry *s);                /* 0170E0 (edi, stack) */
+void OstreamSentry_Destruct(msvc_sentry *s);                                   /* 017160 (stack) */
+char BasicIos_Widen(msvc_ios *ios, int c);                                     /* 018840 */
+void Streambuf_InitPtrs(msvc_streambuf *sb);                                   /* 0188F0 (eax) */
+msvc_facet *UseFacet_CtypeChar(const void *loc);                               /* 018A10 */
 #endif

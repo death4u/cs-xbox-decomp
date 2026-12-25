@@ -224,3 +224,280 @@ msvc_fpos *Stringbuf_Seekpos(msvc_stringbuf *s, msvc_fpos *ret, msvc_fpos pos, i
     }
     fpos_out(ret, off); return ret;
 }
+
+/* ---- constructors, destructors, sentry (MSVC thiscall / register conventions noted per function) ---- */
+typedef void *(MSTHIS *deldtor_t)(void *, unsigned);
+typedef char (MSTHIS *widen_t)(msvc_facet *, int);   /* the char argument passed on as a whole dword, as the original */
+
+/* a locale's reference dropped (locale::~locale, inlined): the facet deleted with its last reference */
+static void facet_release(msvc_facet *f)
+{
+    msvc_lockit lock;
+    Lockit_Construct(&lock, 0);
+    if (f->refs > 0 && f->refs < 0xFFFFFFFFu) f->refs--;
+    if (f->refs) f = 0;
+    Lockit_Destruct(&lock);
+    if (f) ((deldtor_t)((void *const *)f->vtbl)[0])(f, 1);
+}
+
+/* 0162D0: Ostringstream_Destroy (eax = ss) - ~basic_ostringstream() of a complete object */
+void Ostringstream_Destroy(void *ss)
+{
+    msvc_ios *ios = (msvc_ios *)((char *)ss + 0x4C);
+    Ostringstream_Destruct(ios);
+    BasicIos_Destruct(ios);
+}
+
+/* 0162F0: Ostream_Destruct (ecx = the object + 4) - ~basic_ostream() */
+void Ostream_Destruct(void *p)
+{
+    char *os = (char *)p - 4;
+    *(void *const **)(os + (*(const int *const *)os)[1]) = msvc_vt_ostream_ios;
+}
+
+/* 016470: Ostream_Flush (esi = os) - basic_ostream::flush() */
+void *Ostream_Flush(void *os)
+{
+    msvc_ios *ios = OS_IOS(os);
+    int err = 0;
+    if (!((unsigned char)ios->state & 6) && ((sb_int0_t)ios->strbuf->vtbl[0x2C / 4])(ios->strbuf) == -1) err = 4;
+    ios = OS_IOS(os);
+    if (err) IosBase_Clear(ios, ios->state | err | (ios->strbuf ? 0 : 4), 0);
+    return os;
+}
+
+/* 0164C0: BasicIos_Destruct (ecx = ios) - ~basic_ios() */
+void BasicIos_Destruct(msvc_ios *ios)
+{
+    ios->vtbl = msvc_vt_basic_ios;
+    IosBase_Destruct(ios);
+}
+
+/* 0164D0: Streambuf_Destruct (ecx = sb) - ~basic_streambuf(): the locale released, the mutex destroyed */
+void Streambuf_Destruct(msvc_streambuf *sb)
+{
+    msvc_facet **loc = sb->plocale;
+    sb->vtbl = msvc_vt_streambuf;
+    if (loc) {
+        if (*loc) facet_release(*loc);
+        free(loc);
+    }
+    Mutex_Destruct(&sb->mylock);
+}
+
+/* 016730: Ostringstream_Construct (stack: ss, mode; ecx: non-zero to construct the virtual base) */
+void *Ostringstream_Construct(void *ss, int mode, int most_derived)
+{
+    char *o = ss;
+    msvc_ios *ios;
+    if (most_derived) {
+        *(const int **)o = msvc_vbt_ostringstream;
+        *(void *const **)(o + 0x4C) = msvc_vt_basic_ios;
+    }
+    *(void *const **)(o + (*(const int *const *)o)[1]) = msvc_vt_ostream_ios;
+    ios = OS_IOS(o);
+    IosBase_Init(ios);                                      /* basic_ios::init(&stringbuf) */
+    ios->strbuf = (msvc_streambuf *)(o + 4);
+    ios->tiestr = 0;
+    ios->fillch = BasicIos_Widen(ios, ' ');
+    if (!ios->strbuf) IosBase_Clear(ios, ios->state | 4 | 4, 0);
+    ios->stdstr = 0;
+    *(void *const **)(o + (*(const int *const *)o)[1]) = msvc_vt_ostringstream_ios;
+    Stringbuf_Construct((msvc_stringbuf *)(o + 4), mode | 2);
+    return o;
+}
+
+/* 016800: Ostringstream_Destruct (ecx = its basic_ios, at +4C) */
+void Ostringstream_Destruct(void *p)
+{
+    char *o = (char *)p - 0x4C;
+    msvc_stringbuf *sb = (msvc_stringbuf *)(o + 4);
+    *(void *const **)(o + (*(const int *const *)o)[1]) = msvc_vt_ostringstream_ios;
+    sb->sb.vtbl = msvc_vt_stringbuf;
+    Stringbuf_Tidy(sb);
+    Streambuf_Destruct(&sb->sb);
+    *(void *const **)(o + (*(const int *const *)o)[1]) = msvc_vt_ostream_ios;
+}
+
+/* 016870: Ostringstream_Str (eax = ss, ecx = result) - str() */
+msvc_string *Ostringstream_Str(void *ss, msvc_string *result)
+{
+    Stringbuf_Str(result, (const msvc_stringbuf *)((char *)ss + 4));
+    return result;
+}
+
+/* 016890: Stringbuf_Destruct (ecx = sb) */
+void Stringbuf_Destruct(msvc_stringbuf *sb)
+{
+    sb->sb.vtbl = msvc_vt_stringbuf;
+    Stringbuf_Tidy(sb);
+    Streambuf_Destruct(&sb->sb);
+}
+
+/* 016DD0: Ostream_DeletingDestruct (ecx = the object + 4; ret 4) */
+void *Ostream_DeletingDestruct(void *p, unsigned flags)
+{
+    char *os = (char *)p - 4;
+    *(void *const **)(os + 4 + (*(const int *const *)os)[1] - 4) = msvc_vt_ostream_ios;
+    BasicIos_Destruct((msvc_ios *)(os + 4));
+    if ((flags & 1) && os) free(os);
+    return os;
+}
+
+/* 016E10: BasicIos_DeletingDestruct (ecx = ios; ret 4) */
+msvc_ios *BasicIos_DeletingDestruct(msvc_ios *ios, unsigned flags)
+{
+    BasicIos_Destruct(ios);
+    if ((flags & 1) && ios) free(ios);
+    return ios;
+}
+
+/* 016E40: Streambuf_DeletingDestruct (ecx = sb; ret 4) */
+msvc_streambuf *Streambuf_DeletingDestruct(msvc_streambuf *sb, unsigned flags)
+{
+    Streambuf_Destruct(sb);
+    if ((flags & 1) && sb) free(sb);
+    return sb;
+}
+
+/* 016E70: Ostringstream_DeletingDestruct (ecx = its basic_ios, at +4C; ret 4) */
+void *Ostringstream_DeletingDestruct(void *p, unsigned flags)
+{
+    char *o = (char *)p - 0x4C;
+    Ostringstream_Destruct(o + 0x4C);
+    BasicIos_Destruct((msvc_ios *)(o + 0x4C));
+    if ((flags & 1) && o) free(o);
+    return o;
+}
+
+/* 016EB0: Stringbuf_DeletingDestruct (ecx = sb; ret 4) */
+msvc_stringbuf *Stringbuf_DeletingDestruct(msvc_stringbuf *sb, unsigned flags)
+{
+    Stringbuf_Destruct(sb);
+    if ((flags & 1) && sb) free(sb);
+    return sb;
+}
+
+/* 016EE0: Stringbuf_Construct (esi = sb, stack: mode; ret 4) - basic_stringbuf(ios_base::openmode) */
+msvc_stringbuf *Stringbuf_Construct(msvc_stringbuf *s, int mode)
+{
+    void *loc;
+    int st;
+    s->sb.vtbl = msvc_vt_streambuf;
+    Mutex_Construct(&s->sb.mylock);
+    loc = malloc(4);
+    s->sb.plocale = loc ? Locale_Construct(loc) : 0;
+    Streambuf_InitPtrs(&s->sb);
+    s->sb.vtbl = msvc_vt_stringbuf;
+    st = (mode & 1) ? 0 : SB_NOREAD;
+    if (!(mode & 2)) st |= SB_CONSTANT;
+    if (mode & 8) st |= SB_APPEND;
+    s->mystate = st;
+    s->seekhigh = 0;
+    return s;
+}
+
+/* 016F50: Stringbuf_Str (esi = result, stack: sb; ret 4) - str(): the written part (or the readable part) */
+msvc_string *Stringbuf_Str(msvc_string *result, const msvc_stringbuf *s)
+{
+    const msvc_streambuf *sb = &s->sb;
+    msvc_string tmp;
+    char *p;
+    tmp.res = 0xF; tmp.size = 0; tmp.bx.buf[0] = 0;
+    if (!(s->mystate & SB_CONSTANT) && (p = *sb->pIPnext) != 0) {
+        char *hi = s->seekhigh < p ? p : s->seekhigh;
+        MStr_AssignPtr(&tmp, *sb->pIPfirst, (unsigned)(hi - *sb->pIPfirst));
+    } else if (!(s->mystate & SB_NOREAD) && *sb->pIGnext) {
+        char *b = *sb->pIGfirst;
+        MStr_AssignPtr(&tmp, b, (unsigned)(*sb->pIGcount - (int)(intptr_t)b + (int)(intptr_t)*sb->pIGnext));
+    }
+    result->res = 0xF; result->size = 0; result->bx.buf[0] = 0;
+    MStr_AssignSub(result, &tmp, 0, 0xFFFFFFFFu);
+    if (tmp.res >= 0x10 && tmp.bx.ptr) free(tmp.bx.ptr);
+    return result;
+}
+
+/* 017080: Stringbuf_Tidy (esi = sb) - _Tidy(): the buffer freed, every pointer cleared */
+void Stringbuf_Tidy(msvc_stringbuf *s)
+{
+    msvc_streambuf *sb = &s->sb;
+    if ((s->mystate & SB_ALLOCATED) && *sb->pIGfirst) free(*sb->pIGfirst);
+    *sb->pIGfirst = 0; *sb->pIGnext = 0; *sb->pIGcount = 0;
+    *sb->pIPfirst = 0; *sb->pIPnext = 0; *sb->pIPcount = 0;
+    s->seekhigh = 0;
+    s->mystate &= ~SB_ALLOCATED;
+}
+
+/* 0170E0: OstreamSentry_Construct (edi = os, stack: s; ret 4) - the stream buffer locked, the tied stream flushed */
+msvc_sentry *OstreamSentry_Construct(void *os, msvc_sentry *s)
+{
+    msvc_ios *ios;
+    s->os = os;
+    if (OS_IOS(os)->strbuf) Mutex_Lock(&OS_IOS(os)->strbuf->mylock);
+    ios = OS_IOS(os);
+    if (ios->state == 0 && ios->tiestr) Ostream_Flush(ios->tiestr);
+    s->ok = OS_IOS(os)->state == 0;
+    return s;
+}
+
+/* 017160: OstreamSentry_Destruct (stack: s; ret 4) - unitbuf flush (unless unwinding), the stream buffer unlocked */
+void OstreamSentry_Destruct(msvc_sentry *s)
+{
+    if (!UncaughtException()) {
+        void *os = s->os;
+        if (OS_IOS(os)->fmtfl & 2) Ostream_Flush(os);
+    }
+    if (OS_IOS(s->os)->strbuf) Mutex_Unlock(&OS_IOS(s->os)->strbuf->mylock);
+}
+
+/* 018840: BasicIos_Widen (stack: ios, c; ret 8) - use_facet<ctype<char>>(getloc()).widen(c) */
+char BasicIos_Widen(msvc_ios *ios, int c)
+{
+    msvc_facet *loc = 0, *ct;
+    IosBase_GetLoc((const msvc_ios_base *)ios, &loc);
+    ct = UseFacet_CtypeChar(&loc);
+    if (loc) facet_release(loc);
+    return ((widen_t)((void *const *)ct->vtbl)[0x18 / 4])(ct, c);
+}
+
+/* 0188F0: Streambuf_InitPtrs (eax = sb) - _Init(): the pointer cells at the object's own fields, all null */
+void Streambuf_InitPtrs(msvc_streambuf *sb)
+{
+    sb->pIGnext = &sb->gnext; sb->pIPnext = &sb->pnext;
+    sb->pIGfirst = &sb->gfirst; sb->pIGcount = &sb->gcount;
+    sb->pIPfirst = &sb->pfirst; sb->pIPcount = &sb->pcount;
+    *sb->pIPfirst = 0; *sb->pIPnext = 0; *sb->pIPcount = 0;
+    *sb->pIGfirst = 0; *sb->pIGnext = 0; *sb->pIGcount = 0;
+}
+
+/* 018A10: UseFacet_CtypeChar - use_facet<ctype<char>>(loc): the locale's facet, else one made for the "C" locale
+ * (cached, registered for deletion at exit) */
+msvc_facet *UseFacet_CtypeChar(const void *loc)
+{
+    msvc_lockit lock, lock2;
+    msvc_facet *f, *psave;
+    Lockit_Construct(&lock, 0);
+    psave = msvc_ctype_char_psave;
+    if (!msvc_ctype_char_id) {                              /* locale::id::operator size_t() */
+        Lockit_Construct(&lock2, 0);
+        if (!msvc_ctype_char_id) msvc_ctype_char_id = ++msvc_locale_id_counter;
+        Lockit_Destruct(&lock2);
+    }
+    f = Locale_Getfacet(loc, msvc_ctype_char_id);
+    if (!f) {
+        if (psave) f = psave;
+        else {
+            if (CtypeChar_Getcat(&psave) == -1) {
+                char e[12];
+                BadCast_Construct(e, "bad cast");
+                CxxThrowException(e, msvc_TI_bad_cast);
+            }
+            f = psave;
+            msvc_ctype_char_psave = f;
+            Facet_Incref(f);
+            Facet_Register(f);
+        }
+    }
+    Lockit_Destruct(&lock);
+    return f;
+}

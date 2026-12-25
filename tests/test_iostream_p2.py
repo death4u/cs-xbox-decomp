@@ -10,8 +10,8 @@ S = SCRATCH + 0x32000
 SB, CELLS, RES, VT, DST = S, S + 0x100, S + 0x200, S + 0x300, S + 0x400
 BUF = 0x0C340000
 STATE = {'k': 0}
-def vstubs(u, r):
-    s = Stubs(u)
+def vstubs(u, r, s=None):
+    s = s or Stubs(u)
     seq = [r.choice([-1, r.randrange(256)]) for _ in range(8)] + [-1]
     STATE['k'] = 0
     def nxt(uc, regs, sp):
@@ -19,6 +19,7 @@ def vstubs(u, r):
     for slot, a, retn in ((0x04, 0x0C3F8100, 4), (0x10, 0x0C3F8200, 0), (0x14, 0x0C3F8300, 0)):
         s.add(a, ['ecx', 's0'] if retn else ['ecx'], retn=retn, fn=nxt)
         wr(u, VT + slot, 'I', a)
+    return s
 def sb(r, u):
     heap(u); vstubs(u, r)
     u.mem_write(SB, bytes(r.getrandbits(8) for _ in range(0x44))); wr(u, SB, 'I', VT)
@@ -63,4 +64,82 @@ CASES = [
     dict(orig=0x016B00, new='Stringbuf_Underflow', args=_this, n=800, **C),
     dict(orig=0x016B70, new='Stringbuf_Seekoff', args=_seekoff, n=2000, **C),
     dict(orig=0x016CE0, new='Stringbuf_Seekpos', args=_seekpos, n=2000, **C),
+]
+
+# ---- round 8, part 2: constructors, destructors, sentry, str(), widen, use_facet<ctype<char>> ----
+# The runtime calls (_Mutex, _Lockit, locale(), locale::_Getfacet, facet registration, ios_base::_Init / clear /
+# ~ios_base, bad_cast, uncaught_exception) are logged stubs. A basic_ostringstream OSS: +0 vbtable {0, 4C},
+# +4 a stringbuf (its cells as above), +4C the basic_ios (locale cell LOCP -> facet FAC, whose vtable has a logged
+# deleting destructor and widen (slot 18h)); the stringbuf's vtable has sync (2Ch).
+OSS, VBT, LOCP, FAC, FVT, SENT, OSS2 = S + 0x600, S + 0x6C0, S + 0x6D0, S + 0x6E0, S + 0x700, S + 0x740, S + 0x780
+def crt(u, r, s):
+    for a, args, retn in ((0x22BC6B, ['s0'], 4), (0x22BC8C, [], 0), (0x22BC9E, ['ecx'], 0), (0x22BCB6, ['ecx'], 0),
+                          (0x22BCCB, ['ecx'], 0), (0x22BCD4, ['ecx'], 0), (0x22B94C, ['ecx'], 0), (0x22B815, ['ecx'], 0),
+                          (0x22B6F4, ['ecx', 's0', 's1'], 8), (0x22C3F7, ['s0$'], 4), (0x22B60A, ['ecx'], 0)):
+        s.add(a, args, retn=retn)
+    s.add(0x22BBFC, ['ecx'], fn=lambda uc, regs, sp: uc.reg_read(UC_X86_REG_ECX))
+    gf = r.choice([0, FAC])
+    s.add(0x22B8D4, ['ecx*4', 's0'], retn=4, eax=gf)
+    s.add(0x22BCDD, [], eax=r.choice([0, 0, 1]))
+    s.add(0x0C3F8400, ['ecx', 's0'], retn=4, fn=lambda uc, regs, sp: uc.reg_read(UC_X86_REG_ECX))   # facet deleting dtor
+    s.add(0x0C3F8500, ['ecx', 's0'], retn=4, fn=lambda uc, regs, sp: (struct.unpack('<I', uc.mem_read(sp + 4, 4))[0] + 3) & 0xFF)  # widen
+    s.add(0x0C3F8600, ['ecx'], eax=r.choice([0, 0xFFFFFFFF]))          # sync
+    wr(u, FVT, 'I', 0x0C3F8400); wr(u, FVT + 0x18, 'I', 0x0C3F8500); wr(u, VT + 0x2C, 'I', 0x0C3F8600)
+    wr(u, FAC, 'II', FVT, r.choice([0, 1, 1, 2, 5, 0xFFFFFFFF]))
+def oss(r, u):
+    first, high = None, None
+    heap(u); crt(u, r, vstubs(u, r))
+    u.mem_write(OSS, bytes(r.getrandbits(8) for _ in range(0x80)))
+    wr(u, VBT, 'II', 0, 0x4C); wr(u, OSS, 'I', VBT)
+    u.mem_write(BUF, bytes(r.getrandbits(8) for _ in range(0x200)))
+    sbp = OSS + 4; wr(u, sbp, 'I', VT)
+    first = BUF + r.randrange(0x40)
+    def ptr(): return r.choice([0, first + r.randrange(0x80), first + r.randrange(0x80)])
+    vals = [first, first, ptr(), ptr(), r.choice([0, 1, r.randrange(0, 0x80)]), r.choice([0, 1, r.randrange(0, 0x80)])]
+    for i, (o, v) in enumerate(zip((0x10, 0x14, 0x20, 0x24, 0x30, 0x34), vals)):
+        wr(u, CELLS + 4 * i, 'I', v); wr(u, sbp + o, 'I', CELLS + 4 * i)
+    wr(u, sbp + 0x3C, 'I', first + r.randrange(0x100)); wr(u, sbp + 0x40, 'I', r.getrandbits(4))
+    wr(u, LOCP, 'I', r.choice([0, FAC, FAC]))
+    wr(u, sbp + 0x38, 'I', r.choice([0, LOCP, LOCP]))
+    ios = OSS + 0x4C
+    wr(u, ios + 8, 'I', r.choice([0, 0, 0, 2, 4, 6, 1])); wr(u, ios + 0x10, 'I', r.choice([0, 2, 0x201]))
+    wr(u, ios + 0x24, 'I', LOCP); wr(u, ios + 0x28, 'I', sbp)
+    u.mem_write(OSS2, bytes(u.mem_read(OSS, 0x80)))         # a tied stream: a copy, untied
+    wr(u, OSS2 + 0x4C + 0x2C, 'I', 0); wr(u, OSS2 + 0x4C + 8, 'I', r.choice([0, 4]))
+    wr(u, ios + 0x2C, 'I', r.choice([0, 0, OSS2]))
+    u.mem_write(RES, bytes(r.getrandbits(8) for _ in range(0x20)))
+    wr(u, SENT, 'II', OSS, r.getrandbits(32))
+OUT2 = [(OSS, 0x80, 'bytes'), (OSS2, 0x80, 'bytes'), (CELLS, 0x18, 'bytes'), (RES, 0x20, 'bytes'), (BUF, 0x200, 'bytes'), (FAC, 8, 'bytes'),
+        (LOCP, 4, 'bytes'), (SENT, 8, 'bytes'), logout(16)] + HEAPOUT
+from unicorn.x86_const import UC_X86_REG_ECX
+def a(fn): return lambda r, u: (oss(r, u), fn(r))[1]
+def C2(orig, new, args, regs, n=200, ret='eax'):
+    d = dict(orig=orig, new=new, args=args, out=OUT2, n=n)
+    if regs: d['orig_regs'] = regs
+    if ret: d['ret'] = ret
+    return d
+FL = lambda r: r.choice([0, 1, 1, 3])
+CASES += [
+    C2(0x0162D0, 'Ostringstream_Destroy', a(lambda r: [OSS]), {'eax': 0}, ret=None),
+    C2(0x0162F0, 'Ostream_Destruct', a(lambda r: [OSS + 4]), {'ecx': 0}, n=20, ret=None),
+    C2(0x016470, 'Ostream_Flush', a(lambda r: [OSS]), {'esi': 0}),
+    C2(0x0164C0, 'BasicIos_Destruct', a(lambda r: [OSS + 0x4C]), {'ecx': 0}, n=20, ret=None),
+    C2(0x0164D0, 'Streambuf_Destruct', a(lambda r: [OSS + 4]), {'ecx': 0}, ret=None),
+    C2(0x016730, 'Ostringstream_Construct', a(lambda r: [OSS, r.choice([0, 1, 2, 3, 8, 9, 0x1F]), r.choice([0, 1])]), {'ecx': 2}, n=300),
+    C2(0x016800, 'Ostringstream_Destruct', a(lambda r: [OSS + 0x4C]), {'ecx': 0}, ret=None),
+    C2(0x016870, 'Ostringstream_Str', a(lambda r: [OSS, RES]), {'eax': 0, 'ecx': 1}, n=400),
+    C2(0x016890, 'Stringbuf_Destruct', a(lambda r: [OSS + 4]), {'ecx': 0}, ret=None),
+    C2(0x016DD0, 'Ostream_DeletingDestruct', a(lambda r: [OSS + 4, FL(r)]), {'ecx': 0}, n=50),
+    C2(0x016E10, 'BasicIos_DeletingDestruct', a(lambda r: [OSS + 0x4C, FL(r)]), {'ecx': 0}, n=50),
+    C2(0x016E40, 'Streambuf_DeletingDestruct', a(lambda r: [OSS + 4, FL(r)]), {'ecx': 0}, n=100),
+    C2(0x016E70, 'Ostringstream_DeletingDestruct', a(lambda r: [OSS + 0x4C, FL(r)]), {'ecx': 0}, n=100),
+    C2(0x016EB0, 'Stringbuf_DeletingDestruct', a(lambda r: [OSS + 4, FL(r)]), {'ecx': 0}, n=100),
+    C2(0x016EE0, 'Stringbuf_Construct', a(lambda r: [OSS + 4, r.choice([0, 1, 2, 3, 8, 9, 0xB, 0x1F])]), {'esi': 0}, n=100),
+    C2(0x016F50, 'Stringbuf_Str', a(lambda r: [RES, OSS + 4]), {'esi': 0}, n=600),
+    C2(0x017080, 'Stringbuf_Tidy', a(lambda r: [OSS + 4]), {'esi': 0}, ret=None),
+    C2(0x0170E0, 'OstreamSentry_Construct', a(lambda r: [OSS, SENT]), {'edi': 0}, n=300),
+    C2(0x017160, 'OstreamSentry_Destruct', a(lambda r: [SENT]), None, n=300, ret=None),
+    C2(0x018840, 'BasicIos_Widen', a(lambda r: [OSS + 0x4C, r.randrange(256)]), None, n=200, ret='eax_lo8'),
+    C2(0x0188F0, 'Streambuf_InitPtrs', a(lambda r: [OSS + 4]), {'eax': 0}, n=20, ret=None),
+    C2(0x018A10, 'UseFacet_CtypeChar', a(lambda r: [LOCP]), None, n=200),
 ]
