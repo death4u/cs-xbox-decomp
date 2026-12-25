@@ -715,6 +715,7 @@ trace_t SV_Move_r_worker_test(const float *start, float *mins, float *maxs, cons
  * SV_SetGlobalTrace, the TraceResult) stays serial and in order. Between the prefetch and the end nothing may move
  * (the caller keeps the window to one read-only loop); a query that is not in the table just runs SV_Move. */
 #include "plat_jobs.h"
+#include <stdint.h>
 int plat_svt_on_server(void);
 #define SV_PREFETCH_MAX 256
 _Static_assert(sizeof(trace_t) == 56, "trace_t as pr_cmds_w6.c's");
@@ -728,8 +729,8 @@ int plat_cfg_int(const char *key, int def);
 
 static void SV_TracePrefetch_Job(void *ctx, int begin, int end)
 {
-    (void)ctx;
-    for (int i = begin; i < end; i++) {
+    const int base = (int)(intptr_t)ctx;             /* the first entry of this batch (SV_TracePrefetchAppend) */
+    for (int i = base + begin; i < base + end; i++) {
         sv_trace_scratch_t s;
         s.on_worker = 1;
         sv_pf[i].trace = SV_Move_r(sv_pf[i].start, vec3_origin, vec3_origin, sv_pf[i].end, sv_pf[i].type, sv_pf[i].pass, 0, &s);
@@ -750,7 +751,7 @@ void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], i
     sv_pf_n = n;
     sv_pf_next = 0;
     sv_pf_server = plat_svt_on_server();
-    if (n) plat_jobs_for(n, SV_TracePrefetch_Job, 0);
+    if (n) plat_jobs_for(n, SV_TracePrefetch_Job, (void *)(intptr_t)0);
     sv_pf_active = n > 0;
     if (n) {
         unsigned b = 0;
@@ -758,6 +759,35 @@ void SV_TracePrefetch(int n, const float (*starts)[3], const float (*ends)[3], i
         __atomic_add_fetch(&sv_pf_queries, (unsigned)n, __ATOMIC_RELAXED);
         if (b) __atomic_add_fetch(&sv_pf_bails, b, __ATOMIC_RELAXED);
     }
+}
+
+/* p2 (round 5): a window that is open on this thread (a loop that opens one only when none is open leaves the
+ * enclosing loop's table alone) */
+int SV_TracePrefetchActive(void) { return sv_pf_active && plat_svt_on_server() == sv_pf_server; }
+
+/* p2 (round 5): more queries for the open window, computed as one more job; the entries already there stay. Used by
+ * loops whose later queries depend on the results of the first ones (BendLineOfSight's bend points). Without an open
+ * window it opens one. A batch that does not fit (SV_PREFETCH_MAX) is cut: its queries simply run SV_Move. */
+void SV_TracePrefetchAppend(int n, const float (*starts)[3], const float (*ends)[3], int type, edict_t *pass)
+{
+    if (!SV_TracePrefetchActive()) { SV_TracePrefetch(n, starts, ends, type, pass); return; }
+    if (gNewDLLFunctions.pfnShouldCollide) return;
+    if (n > SV_PREFETCH_MAX - sv_pf_n) n = SV_PREFETCH_MAX - sv_pf_n;
+    if (n <= 0) return;
+    if (!pass) pass = sv_edicts;
+    const int base = sv_pf_n;
+    for (int i = 0; i < n; i++) {
+        sv_prefetch_t *q = &sv_pf[base + i];
+        for (int k = 0; k < 3; k++) { q->start[k] = starts[i][k]; q->end[k] = ends[i][k]; }
+        q->type = type;
+        q->pass = pass;
+    }
+    plat_jobs_for(n, SV_TracePrefetch_Job, (void *)(intptr_t)base);
+    sv_pf_n = base + n;                             /* (after the job: the lookups only ever see finished entries) */
+    unsigned b = 0;
+    for (int i = base; i < base + n; i++) b += sv_pf[i].bail != 0;
+    __atomic_add_fetch(&sv_pf_queries, (unsigned)n, __ATOMIC_RELAXED);
+    if (b) __atomic_add_fetch(&sv_pf_bails, b, __ATOMIC_RELAXED);
 }
 
 static int SameBits3(const float *a, const float *b)

@@ -26,11 +26,57 @@ vec4_t *__attribute__((stdcall)) Vec4TransformRowMat4(vec4_t *out, const float *
 }
 
 /* 067330: AngleVectors (cdecl).  angles are pitch, yaw, roll in degrees.  (Calls an empty hook, [378520] = 1141E0.) */
+#ifdef PLATFORM_VITA
+/* p2 (docs/server_cpu_p2.md, round 5): the six sines and cosines of AngleVectors, cached per thread and keyed on the
+ * three angles' bits (sin and cos are pure functions of the bits; the same doubles come back). Each thread that calls
+ * it (the main thread, the server thread, the job workers) claims one of 8 caches by its thread pointer with an atomic
+ * compare-and-swap; a thread that finds none free computes as before. The test build computes as before. */
+#include <stdint.h>
+#include "plat_svt_split.h"
+typedef struct { uint32_t key[3]; uint32_t valid; double v[6]; } av_entry_t;
+#define AV_ENTRIES 128
+typedef struct { void *owner; av_entry_t e[AV_ENTRIES]; } av_cache_t;
+static av_cache_t s_avcache[8];
+static av_cache_t *AVCache(void)
+{
+    void *tp = svt_thread_pointer();
+    for (int i = 0; i < 8; i++) if (__atomic_load_n(&s_avcache[i].owner, __ATOMIC_RELAXED) == tp) return &s_avcache[i];   /* (only this thread ever stores its own pointer) */
+    for (int i = 0; i < 8; i++) {
+        void *expect = 0;
+        if (__atomic_compare_exchange_n(&s_avcache[i].owner, &expect, tp, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return &s_avcache[i];
+    }
+    return 0;
+}
+static void AngleSinCos(const float *angles, double *v)
+{
+    v[0] = sin(angles[YAW] * (M_PI * 2 / 360)); v[1] = cos(angles[YAW] * (M_PI * 2 / 360));
+    v[2] = sin(angles[PITCH] * (M_PI * 2 / 360)); v[3] = cos(angles[PITCH] * (M_PI * 2 / 360));
+    v[4] = sin(angles[ROLL] * (M_PI * 2 / 360)); v[5] = cos(angles[ROLL] * (M_PI * 2 / 360));
+}
+#endif
 void AngleVectors(const float *angles, float *forward, float *right, float *up)
 {
+#ifdef PLATFORM_VITA
+    double v[6];
+    av_cache_t *c = AVCache();
+    if (c) {
+        uint32_t k0, k1, k2;
+        __builtin_memcpy(&k0, &angles[0], 4); __builtin_memcpy(&k1, &angles[1], 4); __builtin_memcpy(&k2, &angles[2], 4);
+        uint32_t h = (k0 * 0x9E3779B1u) ^ (k1 * 0x85EBCA77u) ^ (k2 * 0xC2B2AE3Du); h ^= h >> 15;
+        av_entry_t *e = &c->e[h % AV_ENTRIES];
+        if (e->valid && e->key[0] == k0 && e->key[1] == k1 && e->key[2] == k2) for (int i = 0; i < 6; i++) v[i] = e->v[i];
+        else {
+            AngleSinCos(angles, v);
+            e->key[0] = k0; e->key[1] = k1; e->key[2] = k2; e->valid = 1;
+            for (int i = 0; i < 6; i++) e->v[i] = v[i];
+        }
+    } else AngleSinCos(angles, v);
+    double sy = v[0], cy = v[1], sp = v[2], cp = v[3], sr = v[4], cr = v[5];
+#else
     double sy = sin(angles[YAW] * (M_PI * 2 / 360)), cy = cos(angles[YAW] * (M_PI * 2 / 360));
     double sp = sin(angles[PITCH] * (M_PI * 2 / 360)), cp = cos(angles[PITCH] * (M_PI * 2 / 360));
     double sr = sin(angles[ROLL] * (M_PI * 2 / 360)), cr = cos(angles[ROLL] * (M_PI * 2 / 360));
+#endif
     float fsy = (float)sy, fsp = (float)sp, fcp = (float)cp, fsr = (float)sr, fcr = (float)cr;
     if (forward) { forward[0] = (float)(fcp * cy); forward[1] = fcp * fsy; forward[2] = -fsp; }
     if (right) {
