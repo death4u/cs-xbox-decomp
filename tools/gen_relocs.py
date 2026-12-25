@@ -301,7 +301,11 @@ def run(done, defname, named, defined, libc, game, out):
     byaddr = collections.defaultdict(list)
     for n, a in sorted(named.items()): byaddr[a].append(n)
     for a, n in xapi.items(): byaddr[a].append(n)
-    relocs, stats, review = classify(d, funcs, named_globals=[a for a in named.values() if XDATA_LO <= a < XDATA_HI])
+    # function starts Ghidra missed but the decompiled C names by its header comment (030FB0 CL_ParseRoomType in
+    # cl_parsefuncs[]: a 12-byte table, so no vtable run marked it; left raw, the client jumped to 0x30FB0 when a map
+    # sent svc_roomtype - de_training, round 20)
+    extra = [a for a in defname if TEXT_LO <= a < TEXT_HI and a not in funcs]
+    relocs, stats, review = classify(d, funcs, extra_starts=extra, named_globals=[a for a in named.values() if XDATA_LO <= a < XDATA_HI])
     gen_stubs = {}   # symbol -> addr  (stubs generated in relocs.c)
     def thunk_to(a):
         """mov eax, [esp+4]; jmp X: the cdecl export of a function that takes its one argument in eax (LINK_ENTITY_TO_CLASS

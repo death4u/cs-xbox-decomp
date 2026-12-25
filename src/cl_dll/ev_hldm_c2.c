@@ -1,6 +1,8 @@
 /* ev_hldm_c2.c: the parts that the weapon events share: bullets, their holes, sounds and sparks (hlsdk cl_dll/ev_hldm.cpp with
  * Counter-Strike's penetration), and the table of the events */
 #include "ev_hldm_c2.h"
+/* Vita: a float in a packed Xbox structure (entity_state_t sits at odd offsets): unaligned-safe access */
+#define F_AT(p) (((struct __attribute__((packed)) { float v; } *)(p))->v)
 #include <stddef.h>
 GLOBAL(char, g_szDecalName[]);                   /* 5BDAB0 */
 char PM_FindTextureType(const char *name);
@@ -124,7 +126,7 @@ void TempEnt_FadeAndGrow(TEMPENTITY *ent)
 {
     if (ent->entity.curstate.renderamt >= 75)
         ent->entity.curstate.renderamt -= gEngfuncs.pfnRandomLong(0, 9) == 0;
-    if (ent->entity.curstate.scale < *(float *)&ent->entity.baseline.iuser4)
+    if (ent->entity.curstate.scale < F_AT(&ent->entity.baseline.iuser4))
         ent->entity.curstate.scale = (xreal)ent->entity.curstate.scale * 1.025f;
 }
 
@@ -515,7 +517,7 @@ void CreateCorpse(float x, float y, float z, float pitch, float yaw, float roll,
     ent->entity.curstate.frame = 0;
     ent->entity.curstate.body = body;
     ent->entity.curstate.renderamt = 255;
-    *(float *)&ent->entity.curstate.iuser4 = (xreal)gHUD.m_flTime + 1;
+    F_AT(&ent->entity.curstate.iuser4) = (xreal)gHUD.m_flTime + 1;
     ent->entity.curstate.fuser1 = CVAR_GET_FLOAT_CL("cl_corpsestay") + gHUD.m_flTime;
     ent->die = gEngfuncs.GetClientTime() + ent->entity.curstate.fuser1 + 5;
     ent->callback = Corpse_Callback;
