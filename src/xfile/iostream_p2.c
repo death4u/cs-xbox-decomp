@@ -470,34 +470,184 @@ void Streambuf_InitPtrs(msvc_streambuf *sb)
     *sb->pIGfirst = 0; *sb->pIGnext = 0; *sb->pIGcount = 0;
 }
 
-/* 018A10: UseFacet_CtypeChar - use_facet<ctype<char>>(loc): the locale's facet, else one made for the "C" locale
- * (cached, registered for deletion at exit) */
-msvc_facet *UseFacet_CtypeChar(const void *loc)
+/* use_facet<F>(loc) (018A10, 018D20, 018E20: one template): the locale's facet, else one made by F::_Getcat for the
+ * "C" locale (cached in psave, registered for deletion at exit) */
+static msvc_facet *use_facet(const void *loc, unsigned *id, msvc_facet **psave_g, int (*getcat)(msvc_facet **))
 {
     msvc_lockit lock, lock2;
     msvc_facet *f, *psave;
     Lockit_Construct(&lock, 0);
-    psave = msvc_ctype_char_psave;
-    if (!msvc_ctype_char_id) {                              /* locale::id::operator size_t() */
+    psave = *psave_g;
+    if (!*id) {                                             /* locale::id::operator size_t() */
         Lockit_Construct(&lock2, 0);
-        if (!msvc_ctype_char_id) msvc_ctype_char_id = ++msvc_locale_id_counter;
+        if (!*id) *id = ++msvc_locale_id_counter;
         Lockit_Destruct(&lock2);
     }
-    f = Locale_Getfacet(loc, msvc_ctype_char_id);
+    f = Locale_Getfacet(loc, *id);
     if (!f) {
         if (psave) f = psave;
         else {
-            if (CtypeChar_Getcat(&psave) == -1) {
+            if (getcat(&psave) == -1) {
                 char e[12];
                 BadCast_Construct(e, "bad cast");
                 CxxThrowException(e, msvc_TI_bad_cast);
             }
             f = psave;
-            msvc_ctype_char_psave = f;
+            *psave_g = f;
             Facet_Incref(f);
             Facet_Register(f);
         }
     }
     Lockit_Destruct(&lock);
     return f;
+}
+
+/* 018A10: UseFacet_CtypeChar - use_facet<ctype<char>> */
+msvc_facet *UseFacet_CtypeChar(const void *loc)
+{
+    return use_facet(loc, &msvc_ctype_char_id, &msvc_ctype_char_psave, CtypeChar_Getcat);
+}
+
+/* 018D20: UseFacet_NumPut - use_facet<num_put<char>> */
+msvc_facet *UseFacet_NumPut(const void *loc)
+{
+    return use_facet(loc, &msvc_numput_id, &msvc_numput_psave, NumPut_Getcat);
+}
+
+/* 018E20: UseFacet_Numpunct - use_facet<numpunct<char>> */
+msvc_facet *UseFacet_Numpunct(const void *loc)
+{
+    return use_facet(loc, &msvc_numpunct_id, &msvc_numpunct_psave, Numpunct_Getcat);
+}
+
+/* 0179C0: OstreamSentry_Unlock (eax = s) - _Sentry_base::~_Sentry_base() (on the unwinding path) */
+void OstreamSentry_Unlock(msvc_sentry *s)
+{
+    if (OS_IOS(s->os)->strbuf) Mutex_Unlock(&OS_IOS(s->os)->strbuf->mylock);
+}
+
+/* 017990: NumPut_DeletingDestruct (ecx = f; ret 4) */
+msvc_numput *NumPut_DeletingDestruct(msvc_numput *f, unsigned flags)
+{
+    Facet_Destruct((msvc_facet *)f);
+    if ((flags & 1) && f) free(f);
+    return f;
+}
+
+/* 0183D0: Numpunct_Destruct (ecx = np) */
+void Numpunct_Destruct(msvc_numpunct *np)
+{
+    np->vtbl = msvc_vt_numpunct;
+    if (np->grouping) free(np->grouping);
+    if (np->falsename) free(np->falsename);
+    if (np->truename) free(np->truename);
+    np->vtbl = (void *const *)facet_vftable;
+}
+
+/* 018420: Numpunct_DoDecimalPoint (ecx = np) */
+char Numpunct_DoDecimalPoint(const msvc_numpunct *np) { return np->decpt; }
+
+/* 018430: Numpunct_DoThousandsSep (ecx = np) */
+char Numpunct_DoThousandsSep(const msvc_numpunct *np) { return np->sep; }
+
+static msvc_string *string_of(msvc_string *r, const char *p)
+{
+    unsigned n = 0;
+    while (p[n]) n++;
+    r->res = 0xF; r->size = 0; r->bx.buf[0] = 0;
+    MStr_AssignPtr(r, p, n);
+    return r;
+}
+
+/* 018440: Numpunct_DoGrouping (ecx = np, stack: result; ret 4) */
+msvc_string *Numpunct_DoGrouping(const msvc_numpunct *np, msvc_string *r) { return string_of(r, np->grouping); }
+
+/* 018490: Numpunct_DoFalsename (ecx = np, stack: result; ret 4) */
+msvc_string *Numpunct_DoFalsename(const msvc_numpunct *np, msvc_string *r) { return string_of(r, np->falsename); }
+
+/* 0184E0: Numpunct_DoTruename (ecx = np, stack: result; ret 4) */
+msvc_string *Numpunct_DoTruename(const msvc_numpunct *np, msvc_string *r) { return string_of(r, np->truename); }
+
+/* 018530: Numpunct_DeletingDestruct (ecx = np; ret 4) */
+msvc_numpunct *Numpunct_DeletingDestruct(msvc_numpunct *np, unsigned flags)
+{
+    Numpunct_Destruct(np);
+    if ((flags & 1) && np) free(np);
+    return np;
+}
+
+/* 018F20: NumPut_Getcat (esi = ppf) - num_put<char>::_Getcat: a new facet for the "C" locale; 4 = LC_NUMERIC */
+int NumPut_Getcat(msvc_facet **ppf)
+{
+    if (ppf && !*ppf) {
+        msvc_numput *f = malloc(0x10);
+        *ppf = f ? (msvc_facet *)NumPut_Construct(f, 0) : 0;
+    }
+    return 4;
+}
+
+/* 018F80: Numpunct_Getcat (esi = ppf) */
+int Numpunct_Getcat(msvc_facet **ppf)
+{
+    if (ppf && !*ppf) {
+        msvc_numpunct *np = malloc(0x18);
+        *ppf = np ? (msvc_facet *)Numpunct_Construct(np, 0) : 0;
+    }
+    return 4;
+}
+
+/* 018FE0: NumPut_Construct (stack: f, refs; ret 8) - num_put(refs): the "C" locale's conversion info */
+msvc_numput *NumPut_Construct(msvc_numput *f, unsigned refs)
+{
+    msvc_locinfo li;
+    unsigned long long cvt;
+    f->refs = refs;
+    f->vtbl = msvc_vt_numput;
+    Locinfo_Construct(&li, "C");
+    cvt = Locinfo_Getcvt();
+    f->cvt_handle = (unsigned)cvt; f->cvt_page = (unsigned)(cvt >> 32);
+    Locinfo_Destruct(&li);
+    return f;
+}
+
+/* 019060: Numpunct_Construct (stack: np, refs; ret 8) */
+msvc_numpunct *Numpunct_Construct(msvc_numpunct *np, unsigned refs)
+{
+    msvc_locinfo li;
+    np->refs = refs;
+    np->vtbl = msvc_vt_numpunct;
+    Locinfo_Construct(&li, "C");
+    Numpunct_Init(np);
+    Locinfo_Destruct(&li);
+    return np;
+}
+
+/* a copy of a string on the heap (_Maklocstr) */
+static char *maklocstr(const char *p)
+{
+    unsigned n = 0, i;
+    char *d;
+    while (p[n]) n++;
+    n++;
+    d = malloc(n);
+    for (i = 0; i < n; i++) d[i] = p[i];
+    return d;
+}
+
+/* 0190F0: Numpunct_Init (stack: np; ret 4) - _Init(_Locinfo): grouping, separators and bool names of the C runtime's
+ * locale (localeconv) */
+void Numpunct_Init(msvc_numpunct *np)
+{
+    msvc_lconv *lc = CRT_Localeconv();
+    np->grouping = 0; np->falsename = 0; np->truename = 0;
+    Locinfo_Getcvt();
+    np->grouping = maklocstr(lc->grouping);
+    Locinfo_Getcvt();
+    np->falsename = maklocstr("false");
+    Locinfo_Getcvt();
+    np->truename = maklocstr("true");
+    Locinfo_Getcvt();
+    np->decpt = lc->decimal_point[0];
+    Locinfo_Getcvt();
+    np->sep = lc->thousands_sep[0];
 }

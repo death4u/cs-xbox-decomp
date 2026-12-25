@@ -116,4 +116,32 @@ void OstreamSentry_Destruct(msvc_sentry *s);                                   /
 char BasicIos_Widen(msvc_ios *ios, int c);                                     /* 018840 */
 void Streambuf_InitPtrs(msvc_streambuf *sb);                                   /* 0188F0 (eax) */
 msvc_facet *UseFacet_CtypeChar(const void *loc);                               /* 018A10 */
+/* numpunct<char>: 0x18; num_put<char>: 0x10 */
+typedef struct { void *const *vtbl; unsigned refs; char *grouping; char decpt, sep; char _pad[2]; char *falsename, *truename; } msvc_numpunct;
+typedef struct { void *const *vtbl; unsigned refs; unsigned cvt_handle, cvt_page; } msvc_numput;
+GLOBAL(void *const, msvc_vt_numpunct[]);          /* 3286F0: numpunct<char> */
+GLOBAL(void *const, msvc_vt_numput[]);            /* 328708: num_put<char, ostreambuf_iterator> */
+GLOBAL(unsigned, msvc_numpunct_id);               /* 5D45C0: numpunct<char>::id */
+GLOBAL(unsigned, msvc_numput_id);                 /* 5D45C4: num_put<char>::id */
+GLOBAL(msvc_facet *, msvc_numpunct_psave);        /* 5BD964 */
+GLOBAL(msvc_facet *, msvc_numput_psave);          /* 5BD968 */
+typedef struct { const char *decimal_point, *thousands_sep, *grouping; } msvc_lconv;   /* struct lconv (head) */
+msvc_lconv *CRT_Localeconv(void);                 /* 22C71D */
+unsigned long long Locinfo_Getcvt(void);          /* 22B56D: _Getcvt() - { handle, code page } in edx:eax */
+void OstreamSentry_Unlock(msvc_sentry *s);                                     /* 0179C0 (eax) */
+msvc_numput *NumPut_DeletingDestruct(msvc_numput *f, unsigned flags);          /* 017990 (ecx) */
+void Numpunct_Destruct(msvc_numpunct *np);                                     /* 0183D0 (ecx) */
+char Numpunct_DoDecimalPoint(const msvc_numpunct *np);                         /* 018420 (ecx) */
+char Numpunct_DoThousandsSep(const msvc_numpunct *np);                         /* 018430 (ecx) */
+msvc_string *Numpunct_DoGrouping(const msvc_numpunct *np, msvc_string *r);     /* 018440 (ecx, stack) */
+msvc_string *Numpunct_DoFalsename(const msvc_numpunct *np, msvc_string *r);    /* 018490 (ecx, stack) */
+msvc_string *Numpunct_DoTruename(const msvc_numpunct *np, msvc_string *r);     /* 0184E0 (ecx, stack) */
+msvc_numpunct *Numpunct_DeletingDestruct(msvc_numpunct *np, unsigned flags);   /* 018530 (ecx) */
+msvc_facet *UseFacet_NumPut(const void *loc);                                  /* 018D20 */
+msvc_facet *UseFacet_Numpunct(const void *loc);                                /* 018E20 */
+int NumPut_Getcat(msvc_facet **ppf);                                           /* 018F20 (esi) */
+int Numpunct_Getcat(msvc_facet **ppf);                                         /* 018F80 (esi) */
+msvc_numput *NumPut_Construct(msvc_numput *f, unsigned refs);                  /* 018FE0 (stack, stack) */
+msvc_numpunct *Numpunct_Construct(msvc_numpunct *np, unsigned refs);           /* 019060 (stack, stack) */
+void Numpunct_Init(msvc_numpunct *np);                                         /* 0190F0 (stack) */
 #endif

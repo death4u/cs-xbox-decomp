@@ -143,3 +143,45 @@ CASES += [
     C2(0x0188F0, 'Streambuf_InitPtrs', a(lambda r: [OSS + 4]), {'eax': 0}, n=20, ret=None),
     C2(0x018A10, 'UseFacet_CtypeChar', a(lambda r: [LOCP]), None, n=200),
 ]
+
+# ---- round 8, part 3: numpunct<char>, num_put<char> construction, use_facet<num_put / numpunct> ----
+# _Locinfo's constructor / destructor and _Getcvt are logged stubs (_Getcvt returns a random pair in edx:eax).
+NP, PPF, STRS = S + 0x800, S + 0x840, S + 0x880
+from unicorn.x86_const import UC_X86_REG_EDX
+def np_env(r, u):
+    oss(r, u)
+    s = Stubs.__new__(Stubs); s.u = u; s.n = 40           # more stubs after oss()'s (separate trampolines, same log)
+    s.add(0x22BAD0, ['s0$'], retn=4); s.add(0x22BA0D, [])
+    cv = (r.getrandbits(32), r.getrandbits(32))
+    def gcv(uc, regs, sp): uc.reg_write(UC_X86_REG_EDX, cv[1]); return cv[0]
+    s.add(0x22B56D, [], fn=gcv)
+    u.mem_write(STRS, b'3\x00false\x00true\x00' + bytes(0x30))
+    u.mem_write(NP, bytes(r.getrandbits(8) for _ in range(0x18)))
+    wr(u, NP + 8, 'I', r.choice([0, STRS])); wr(u, NP + 0x10, 'I', r.choice([0, STRS + 2])); wr(u, NP + 0x14, 'I', r.choice([0, STRS + 8]))
+    for a in (0x5D45C4, 0x5D45C0, 0x3A63BC): wr(u, a, 'I', r.choice([0, 0, 3, 7]))
+    for a in (0x5BD968, 0x5BD964): wr(u, a, 'I', r.choice([0, 0, FAC]))
+    wr(u, 0x3A63B4, 'I', r.randrange(10))
+    wr(u, PPF, 'I', r.choice([0, FAC]))
+OUT3 = OUT2 + [(NP, 0x18, 'bytes'), (PPF, 4, 'bytes'), (0x5D45C0, 8, 'bytes'), (0x5BD964, 8, 'bytes'), (0x3A63B4, 0xC, 'bytes')]
+def b(fn): return lambda r, u: (np_env(r, u), fn(r))[1]
+def C3(orig, new, args, regs, n=200, ret='eax'):
+    d = C2(orig, new, args, regs, n, ret); d['out'] = OUT3; return d
+CASES += [
+    C3(0x0179C0, 'OstreamSentry_Unlock', b(lambda r: [SENT]), {'eax': 0}, n=50, ret=None),
+    C3(0x017990, 'NumPut_DeletingDestruct', b(lambda r: [NP, FL(r)]), {'ecx': 0}, n=50),
+    C3(0x0183D0, 'Numpunct_Destruct', b(lambda r: [NP]), {'ecx': 0}, n=100, ret=None),
+    C3(0x018420, 'Numpunct_DoDecimalPoint', b(lambda r: [NP]), {'ecx': 0}, n=20, ret='eax_lo8'),
+    C3(0x018430, 'Numpunct_DoThousandsSep', b(lambda r: [NP]), {'ecx': 0}, n=20, ret='eax_lo8'),
+    C3(0x018440, 'Numpunct_DoGrouping', b(lambda r: [NP, RES]), {'ecx': 0}, n=50),
+    C3(0x018490, 'Numpunct_DoFalsename', b(lambda r: [NP, RES]), {'ecx': 0}, n=50),
+    C3(0x0184E0, 'Numpunct_DoTruename', b(lambda r: [NP, RES]), {'ecx': 0}, n=50),
+    C3(0x018530, 'Numpunct_DeletingDestruct', b(lambda r: [NP, FL(r)]), {'ecx': 0}, n=100),
+    C3(0x018D20, 'UseFacet_NumPut', b(lambda r: [LOCP]), None, n=300),
+    C3(0x018E20, 'UseFacet_Numpunct', b(lambda r: [LOCP]), None, n=300),
+    C3(0x018A10, 'UseFacet_CtypeChar', b(lambda r: [LOCP]), None, n=300),
+    C3(0x018F20, 'NumPut_Getcat', b(lambda r: [r.choice([0, PPF, PPF])]), {'esi': 0}, n=100),
+    C3(0x018F80, 'Numpunct_Getcat', b(lambda r: [r.choice([0, PPF, PPF])]), {'esi': 0}, n=100),
+    C3(0x018FE0, 'NumPut_Construct', b(lambda r: [NP, r.choice([0, 1, 5])]), None, n=50),
+    C3(0x019060, 'Numpunct_Construct', b(lambda r: [NP, r.choice([0, 1, 5])]), None, n=50),
+    C3(0x0190F0, 'Numpunct_Init', b(lambda r: [NP]), None, n=50, ret=None),
+]
