@@ -59,6 +59,43 @@ SVT_SPLIT_DEFINE(boneq4);
 
 static inline mstudioseqdesc_t *Sequence(studiohdr_t *hdr, int sequence) { return (mstudioseqdesc_t *)((byte *)hdr + hdr->seqindex) + sequence; }
 
+/* p2 (docs/server_cpu_p2.md): the sequence lookups of a model, cached (Vita only; the test build runs the scans).
+ * A model is identified by its header's address, name, length, numseq and seqindex: the studio data is not changed
+ * after it is loaded, and a model's name is its file. Each thread that runs the game DLL (the server thread, the
+ * main thread when the server runs serially) has its own cache, so nothing is shared.
+ *  - LookupActivity: the indices of the sequences with that activity, in order. The weighted draw then runs over just
+ *    those, with the same weights and the same pfnRandomLong calls in the same order as the full scan (a sequence of
+ *    another activity changes nothing in the scan).
+ *  - LookupSequence: the first index whose label stricmp-matches, keyed on the exact label string (the result depends
+ *    only on the label's characters). */
+#ifdef PLATFORM_VITA
+#include <string.h>
+#include <stdint.h>
+typedef uint32_t __attribute__((aligned(1))) u32_unaligned;
+typedef struct { const studiohdr_t *hdr; int length, numseq, seqindex; uint32_t name[16]; } seqmodel_id_t;
+#define ACT_CACHE 64
+#define ACT_MAXSEQ 24
+typedef struct { seqmodel_id_t id; int activity, n; short seq[ACT_MAXSEQ]; } act_entry_t;
+#define SEQ_CACHE 256
+typedef struct { seqmodel_id_t id; unsigned hash; int result; char label[32]; } seq_entry_t;
+typedef struct { act_entry_t act[ACT_CACHE]; seq_entry_t seq[SEQ_CACHE]; unsigned char act_last[ACT_CACHE / 2], seq_last[SEQ_CACHE / 2]; } seq_cache_t;
+static seq_cache_t s_seqcache[2];               /* [1]: the server thread, [0]: any other thread */
+static inline seq_cache_t *SeqCache(void) { return &s_seqcache[SVT_ON_SERVER() ? 1 : 0]; }
+static inline int SameModel(const seqmodel_id_t *id, const studiohdr_t *hdr)
+{
+    if (id->hdr != hdr || id->length != hdr->length || id->numseq != hdr->numseq || id->seqindex != hdr->seqindex) return 0;
+    const u32_unaligned *n = (const u32_unaligned *)hdr->name;     /* single LDRs: no LDRD/LDM on a possibly unaligned header */
+    for (int i = 0; i < 16; i++) if (id->name[i] != n[i]) return 0;
+    return 1;
+}
+static inline void SetModel(seqmodel_id_t *id, const studiohdr_t *hdr)
+{
+    id->hdr = hdr; id->length = hdr->length; id->numseq = hdr->numseq; id->seqindex = hdr->seqindex;
+    memcpy(id->name, hdr->name, 64);
+}
+static inline unsigned SeqHash(const void *hdr, unsigned k) { unsigned h = (unsigned)(uintptr_t)hdr * 0x9E3779B1u ^ k * 0x85EBCA77u; return h ^ (h >> 15); }
+#endif
+
 /* 1316E0: LookupActivity (a random sequence of the activity, by weight) */
 int LookupActivity(void *pmodel, int activity)
 {
@@ -66,6 +103,30 @@ int LookupActivity(void *pmodel, int activity)
     if (!hdr) return 0;
     mstudioseqdesc_t *seqdesc = Sequence(hdr, 0);
     int weighttotal = 0, seq = -1;
+#ifdef PLATFORM_VITA
+    /* two ways: the slot of the hash and its neighbour; a miss replaces the one not used last */
+    seq_cache_t *sc = SeqCache(); unsigned slot = SeqHash(hdr, (unsigned)activity) % ACT_CACHE;
+    act_entry_t *c = &sc->act[slot];
+    if (!(c->activity == activity && SameModel(&c->id, hdr))) {
+        act_entry_t *c2 = &sc->act[slot ^ 1];
+        if (c2->activity == activity && SameModel(&c2->id, hdr)) { c = c2; sc->act_last[slot >> 1] = (unsigned char)(slot ^ 1); goto act_hit; }
+        if (sc->act_last[slot >> 1] == (unsigned char)slot) c = c2;
+        sc->act_last[slot >> 1] = (unsigned char)(c - sc->act);
+        int n = 0;
+        for (int i = 0; i < hdr->numseq && n <= ACT_MAXSEQ; i++)
+            if (seqdesc[i].activity == activity) { if (n < ACT_MAXSEQ) c->seq[n] = (short)i; n++; }
+        if (n > ACT_MAXSEQ || hdr->numseq > 32767) { c->id.hdr = 0; goto scan; }   /* too many: not cached */
+        SetModel(&c->id, hdr); c->activity = activity; c->n = n;
+    } else sc->act_last[slot >> 1] = (unsigned char)slot;
+act_hit:
+    for (int k = 0; k < c->n; k++) {
+        int i = c->seq[k];
+        weighttotal += seqdesc[i].actweight;
+        if (!weighttotal || g_engfuncs.pfnRandomLong(0, weighttotal - 1) < seqdesc[i].actweight) seq = i;
+    }
+    return seq;
+scan:
+#endif
     for (int i = 0; i < hdr->numseq; i++) {
         if (seqdesc[i].activity != activity) continue;
         weighttotal += seqdesc[i].actweight;
@@ -80,8 +141,27 @@ int LookupSequence(void *pmodel, const char *label)
     studiohdr_t *hdr = pmodel;
     if (!hdr) return 0;
     mstudioseqdesc_t *seqdesc = Sequence(hdr, 0);
+#ifdef PLATFORM_VITA
+    unsigned h = 5381; size_t len = 0;
+    for (const char *q = label; *q; q++, len++) h = h * 33 + (unsigned char)*q;
+    seq_cache_t *sc = SeqCache(); unsigned slot = SeqHash(hdr, h) % SEQ_CACHE;
+    seq_entry_t *c = 0;
+    if (len < sizeof sc->seq[0].label) {
+        for (int w = 0; w < 2; w++) {
+            seq_entry_t *e = &sc->seq[slot ^ w];
+            if (e->hash == h && SameModel(&e->id, hdr) && strcmp(e->label, label) == 0) { sc->seq_last[slot >> 1] = (unsigned char)(slot ^ w); return e->result; }
+        }
+        c = &sc->seq[sc->seq_last[slot >> 1] == (unsigned char)slot ? slot ^ 1 : slot];
+        sc->seq_last[slot >> 1] = (unsigned char)(c - sc->seq);
+    }
+    int r = -1;
+    for (int i = 0; i < hdr->numseq; i++) if (stricmp(seqdesc[i].label, label) == 0) { r = i; break; }
+    if (c) { SetModel(&c->id, hdr); memcpy(c->label, label, len + 1); c->result = r; c->hash = h; }
+    return r;
+#else
     for (int i = 0; i < hdr->numseq; i++) if (stricmp(seqdesc[i].label, label) == 0) return i;
     return -1;
+#endif
 }
 
 /* 1317B0: GetSequenceInfo */
