@@ -71,6 +71,7 @@ CASES = [
 # ~ios_base, bad_cast, uncaught_exception) are logged stubs. A basic_ostringstream OSS: +0 vbtable {0, 4C},
 # +4 a stringbuf (its cells as above), +4C the basic_ios (locale cell LOCP -> facet FAC, whose vtable has a logged
 # deleting destructor and widen (slot 18h)); the stringbuf's vtable has sync (2Ch).
+GF0 = {'on': False}
 OSS, VBT, LOCP, FAC, FVT, SENT, OSS2 = S + 0x600, S + 0x6C0, S + 0x6D0, S + 0x6E0, S + 0x700, S + 0x740, S + 0x780
 def crt(u, r, s):
     for a, args, retn in ((0x22BC6B, ['s0'], 4), (0x22BC8C, [], 0), (0x22BC9E, ['ecx'], 0), (0x22BCB6, ['ecx'], 0),
@@ -78,7 +79,7 @@ def crt(u, r, s):
                           (0x22B6F4, ['ecx', 's0', 's1'], 8), (0x22C3F7, ['s0$'], 4), (0x22B60A, ['ecx'], 0)):
         s.add(a, args, retn=retn)
     s.add(0x22BBFC, ['ecx'], fn=lambda uc, regs, sp: uc.reg_read(UC_X86_REG_ECX))
-    gf = r.choice([0, FAC])
+    gf = r.choice([0, FAC]) if not GF0['on'] else 0
     s.add(0x22B8D4, ['ecx*4', 's0'], retn=4, eax=gf)
     s.add(0x22BCDD, [], eax=r.choice([0, 0, 1]))
     s.add(0x0C3F8400, ['ecx', 's0'], retn=4, fn=lambda uc, regs, sp: uc.reg_read(UC_X86_REG_ECX))   # facet deleting dtor
@@ -184,4 +185,61 @@ CASES += [
     C3(0x018FE0, 'NumPut_Construct', b(lambda r: [NP, r.choice([0, 1, 5])]), None, n=50),
     C3(0x019060, 'Numpunct_Construct', b(lambda r: [NP, r.choice([0, 1, 5])]), None, n=50),
     C3(0x0190F0, 'Numpunct_Init', b(lambda r: [NP]), None, n=50, ret=None),
+]
+
+# ---- round 8, part 4: num_put<char> integer output (_Ifmt, _Put, _Rep, _Iput, _Putgrouped, do_put) ----
+# The stream's numpunct is NP (the original's numpunct vtable, a random grouping / separator), reached through the
+# cached facet (locale::_Getfacet answers 0); the characters go to OSS's stringbuf (or its overflow stub).
+GRP = S + 0x8C0; SPEC = S + 0x8E0; OBUF = S + 0x900; RES2 = S + 0x9A0
+def iput_env(r, u):
+    GF0['on'] = True
+    try: np_env(r, u)
+    finally: GF0['on'] = False
+    u.mem_write(GRP, r.choice([b'\x03', b'\x03', b'\x02\x01', b'\x7f', b'', b'\x01', b'\x03\x7f', b'\x04\x00', b'\xfe']) + b'\0')
+    wr(u, NP, 'II', 0x3286F0, 1); wr(u, NP + 8, 'I', GRP); u.mem_write(NP + 0xC, bytes([r.choice([0x2E, 0x2C]), r.choice([0, 0x2C, 0x27, 0x20])]))
+    wr(u, 0x5BD964, 'I', NP)
+    ios = OSS + 0x4C
+    wr(u, ios + 0x10, 'I', r.choice([0, 0x20, 8, 0x28, 0x200, 0x400, 0x800, 0x804, 0x808, 0x40, 0x100, 0x80, 0x140, 0x900, 0x1C0]) | r.choice([0, 0, 0x40, 0x100]))
+    wr(u, ios + 0x18, 'I', r.choice([0, 0, 1, 5, 12, 20, 0xFFFFFFFF]))
+    u.mem_write(RES2, bytes(r.getrandbits(8) for _ in range(8)))
+    u.mem_write(OBUF, bytes(r.getrandbits(8) for _ in range(0x60)))
+def numtext(r):
+    t = r.choice(['', '-', '+', '0x', '0X', '0']) + ''.join(r.choice('0123456789abcdef') for _ in range(r.randrange(0, 14)))
+    return t.encode()
+OUT4 = OUT3 + [(RES2, 8, 'bytes'), (OBUF, 0x60, 'bytes')]
+def c(fn): return lambda r, u: (iput_env(r, u), fn(r, u))[1]
+def C4(orig, new, args, regs, n=300, ret='eax'):
+    d = C2(orig, new, args, regs, n, ret); d['out'] = OUT4; return d
+def _ifmt(r, u):
+    u.mem_write(SPEC, r.choice([b'ld', b'lu', b'Ld', b'Lu', b'hx']) + b'\0')
+    return [OBUF, SPEC, r.getrandbits(16) & 0xFFF | r.choice([0, 0x10000, 0x80000000])]
+def _put(r, u):
+    t = numtext(r); u.mem_write(OBUF, t + b'\0')
+    return [RES2, r.getrandbits(32), r.choice([OSS + 4, OSS + 4, 0]), OBUF, r.randrange(0, len(t) + 2)]
+def _rep(r, u): return [RES2, r.getrandbits(32), r.choice([OSS + 4, OSS + 4, 0]), r.getrandbits(32), r.choice([0, 1, 2, 7, 30])]
+def _iput(r, u):
+    t = numtext(r); u.mem_write(OBUF, t + b'\0')
+    return [NP, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32), OBUF, len(t)]
+def _pg(r, u):
+    t = bytes(r.choice(b'0123,,') for _ in range(r.randrange(1, 16))); u.mem_write(OBUF, t + b'\0')
+    return [NP, RES2, r.getrandbits(32), OSS + 4, len(t), r.choice([0, 0x2C, 0x2E, 0xFFFFFF2E]), OBUF]
+def _dp(nv):
+    def f(r, u):
+        v = [r.choice([0, 1, 7, 0xFFFFFFFF, 0x80000000, r.getrandbits(32), r.getrandbits(16)]) for _ in range(nv)]
+        return [NP, RES2, r.getrandbits(32), OSS + 4, OSS + 0x4C, r.getrandbits(32)] + v
+    return f
+CASES += [
+    C4(0x017F80, 'NumPut_Ifmt', c(_ifmt), {'eax': 0, 'edi': 1, 'ecx': 2}, n=500),
+    C4(0x0182A0, 'NumPut_Put', c(_put), {'ecx': 3, 'eax': 4}, n=500),
+    C4(0x018320, 'NumPut_Rep', c(_rep), {'ebx': 3, 'eax': 4}, n=500),
+    C4(0x018390, 'Numpunct_Falsename', c(lambda r, u: [NP, RES]), {'ecx': 0, 'esi': 1}, n=30),
+    C4(0x0183B0, 'Numpunct_Truename', c(lambda r, u: [NP, RES]), {'ecx': 0, 'esi': 1}, n=30),
+    C4(0x0189F0, 'Numpunct_Grouping', c(lambda r, u: [NP, RES]), {'ecx': 0, 'esi': 1}, n=30),
+    C4(0x018950, 'NumPut_Putgrouped', c(_pg), {'eax': 6}, n=600),
+    C4(0x018000, 'NumPut_Iput', c(_iput), None, n=1500),
+    C4(0x0173D0, 'NumPut_DoPutLong', c(_dp(1)), {'ecx': 0}, n=800),
+    C4(0x017450, 'NumPut_DoPutULong', c(_dp(1)), {'ecx': 0}, n=800),
+    C4(0x0174D0, 'NumPut_DoPutInt64', c(_dp(2)), {'ecx': 0}, n=800),
+    C4(0x017550, 'NumPut_DoPutUInt64', c(_dp(2)), {'ecx': 0}, n=800),
+    C4(0x017930, 'NumPut_DoPutPtr', c(_dp(1)), {'ecx': 0}, n=300),
 ]

@@ -651,3 +651,167 @@ void Numpunct_Init(msvc_numpunct *np)
     Locinfo_Getcvt();
     np->sep = lc->thousands_sep[0];
 }
+
+/* ---- num_put<char> ---- */
+typedef msvc_string *(MSTHIS *np_str_t)(const msvc_numpunct *, msvc_string *);
+
+/* 017F80: NumPut_Ifmt (eax = buf, edi = spec, ecx = flags) - _Ifmt: the printf format of an integer conversion */
+char *NumPut_Ifmt(char *buf, const char *spec, int flags)
+{
+    char *p = buf;
+    int base;
+    *p++ = '%';
+    if (flags & 0x20) *p++ = '+';                           /* showpos */
+    if (flags & 8) *p++ = '#';                              /* showbase */
+    if (spec[0] == 'L') { *p++ = 'I'; *p++ = '6'; *p = '4'; }
+    else *p = spec[0];
+    p++;
+    base = flags & 0xE00;
+    if (base == 0x400) *p = 'o';
+    else if (base != 0x800) *p = spec[1];
+    else *p = (char)((~((unsigned char)flags << 3) & 0x20) | 'X');   /* uppercase: X, else x */
+    p[1] = 0;
+    return buf;
+}
+
+/* sputc on an ostreambuf_iterator's buffer (inlined): the character or EOF */
+static int osbit_put(msvc_streambuf *sb, char c)
+{
+    char *q = *sb->pIPnext;
+    if (q && (uintptr_t)q < (uintptr_t)q + (unsigned)*sb->pIPcount) {
+        --*sb->pIPcount;
+        *(*sb->pIPnext)++ = c;
+        return (unsigned char)c;
+    }
+    return SB_VCALL(sb, 0x04, sb_int1_t)(sb, (unsigned char)c);
+}
+
+/* 0182A0: NumPut_Put (stack: result, it; ecx = p, eax = n) - _Put: n characters through the iterator */
+msvc_osbit *NumPut_Put(msvc_osbit *result, msvc_osbit it, const char *p, unsigned n)
+{
+    for (; n; n--, p++)
+        if (!it.sb || osbit_put(it.sb, *p) == -1) OSBIT_FAIL(it);
+    *result = it;
+    return result;
+}
+
+/* 018320: NumPut_Rep (stack: result, it; bl = ch, eax = n) - _Rep: n copies of a character */
+msvc_osbit *NumPut_Rep(msvc_osbit *result, msvc_osbit it, char ch, unsigned n)
+{
+    for (; n; n--)
+        if (!it.sb || osbit_put(it.sb, ch) == -1) OSBIT_FAIL(it);
+    *result = it;
+    return result;
+}
+
+/* 018390 / 0183B0 / 0189F0: numpunct::falsename() / truename() / grouping() (ecx = np, esi = result) */
+msvc_string *Numpunct_Falsename(const msvc_numpunct *np, msvc_string *r) { ((np_str_t)np->vtbl[0x10 / 4])(np, r); return r; }
+msvc_string *Numpunct_Truename(const msvc_numpunct *np, msvc_string *r) { ((np_str_t)np->vtbl[0x14 / 4])(np, r); return r; }
+msvc_string *Numpunct_Grouping(const msvc_numpunct *np, msvc_string *r) { ((np_str_t)np->vtbl[0x0C / 4])(np, r); return r; }
+
+/* 0173D0: NumPut_DoPutLong (ecx = f; ret 18h) */
+msvc_osbit *NumPut_DoPutLong(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, long v)
+{
+    char fmt[8], buf[64];
+    int n = sprintf(buf, NumPut_Ifmt(fmt, "ld", ios->fmtfl), v);
+    return NumPut_Iput(f, r, it, ios, fill, buf, (unsigned)n);
+}
+
+/* 017450: NumPut_DoPutULong (ecx = f; ret 18h) */
+msvc_osbit *NumPut_DoPutULong(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, unsigned long v)
+{
+    char fmt[8], buf[64];
+    int n = sprintf(buf, NumPut_Ifmt(fmt, "lu", ios->fmtfl), v);
+    return NumPut_Iput(f, r, it, ios, fill, buf, (unsigned)n);
+}
+
+/* 0174D0: NumPut_DoPutInt64 (ecx = f; ret 1Ch) */
+msvc_osbit *NumPut_DoPutInt64(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, long long v)
+{
+    char fmt[8], buf[64];
+    int n = sprintf(buf, NumPut_Ifmt(fmt, "Ld", ios->fmtfl), v);
+    return NumPut_Iput(f, r, it, ios, fill, buf, (unsigned)n);
+}
+
+/* 017550: NumPut_DoPutUInt64 (ecx = f; ret 1Ch) */
+msvc_osbit *NumPut_DoPutUInt64(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, unsigned long long v)
+{
+    char fmt[8], buf[64];
+    int n = sprintf(buf, NumPut_Ifmt(fmt, "Lu", ios->fmtfl), v);
+    return NumPut_Iput(f, r, it, ios, fill, buf, (unsigned)n);
+}
+
+/* 017930: NumPut_DoPutPtr (ecx = f; ret 18h) */
+msvc_osbit *NumPut_DoPutPtr(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, const void *v)
+{
+    char buf[64];
+    int n = sprintf(buf, "%p", v);
+    return NumPut_Iput(f, r, it, ios, fill, buf, (unsigned)n);
+}
+
+void *memchr(const void *s, int c, unsigned n);
+void *memmove(void *d, const void *s, unsigned n);
+typedef char (MSTHIS *np_char_t)(const msvc_numpunct *);
+#define MSTR_CSTR(s) ((s)->res >= 0x10 ? (s)->bx.ptr : (s)->bx.buf)
+
+/* 018950: NumPut_Putgrouped (stack: f, result, it, n, sep; eax = buf) - _Putgrouped: the digits, each ',' of the
+ * grouped text replaced by the separator (dropped when it is 0) */
+msvc_osbit *NumPut_Putgrouped(msvc_numput *f, msvc_osbit *r, msvc_osbit it, unsigned n, char sep, const char *buf)
+{
+    msvc_osbit t;
+    for (;;) {
+        const char *q = memchr(buf, ',', n);
+        unsigned k = q ? (unsigned)(q - buf) : n;
+        NumPut_Put(&t, it, buf, k); it = t;
+        buf += k; n -= k;
+        if (!n) break;
+        if (sep) { NumPut_Rep(&t, it, sep, 1); it = t; }
+        buf++; n--;
+    }
+    *r = it;
+    return r;
+}
+
+/* 018000: NumPut_Iput (stack: f, result, it, ios, fill, buf, n) - _Iput: an integer's text, grouped as numpunct says,
+ * padded to the stream's width (left / internal / right), the width reset */
+msvc_osbit *NumPut_Iput(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, char *buf, unsigned n)
+{
+    msvc_facet *loc = 0;
+    const msvc_numpunct *punct;
+    msvc_string grouping;
+    msvc_osbit t;
+    unsigned prefix, fillcount;
+    int adj;
+    const char *pg;
+    IosBase_GetLoc((const msvc_ios_base *)ios, &loc);
+    punct = (const msvc_numpunct *)UseFacet_Numpunct(&loc);
+    if (loc) facet_release(loc);
+    Numpunct_Grouping(punct, &grouping);
+    prefix = (buf[0] == '+' || buf[0] == '-') ? 1 : (buf[0] == '0' && (buf[1] == 'x' || buf[1] == 'X')) ? 2 : 0;
+    pg = MSTR_CSTR(&grouping);
+    if (*pg != 0x7F && *pg > 0) {
+        unsigned off = n;
+        while (*pg != 0x7F && *pg > 0 && (unsigned)(int)*pg < off - prefix) {
+            off -= *pg;
+            memmove(buf + off + 1, buf + off, n + 1 - off);
+            buf[off] = ',';
+            n++;
+            if (pg[1] > 0) pg++;
+        }
+    }
+    fillcount = (ios->wide > 0 && (unsigned)ios->wide > n) ? (unsigned)ios->wide - n : 0;
+    adj = ios->fmtfl & 0x1C0;
+    if (adj != 0x40) {                                      /* not left */
+        if (adj == 0x100) {                                 /* internal: the sign or 0x first */
+            NumPut_Put(&t, it, buf, prefix); it = t;
+            buf += prefix; n -= prefix;
+        }
+        NumPut_Rep(&t, it, (char)fill, fillcount); it = t;
+        fillcount = 0;
+    }
+    NumPut_Putgrouped(f, &t, it, n, ((np_char_t)punct->vtbl[8 / 4])(punct), buf); it = t;
+    ios->wide = 0;
+    NumPut_Rep(r, it, (char)fill, fillcount);
+    if (grouping.res >= 0x10 && grouping.bx.ptr) free(grouping.bx.ptr);
+    return r;
+}

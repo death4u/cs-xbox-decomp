@@ -144,4 +144,21 @@ int Numpunct_Getcat(msvc_facet **ppf);                                         /
 msvc_numput *NumPut_Construct(msvc_numput *f, unsigned refs);                  /* 018FE0 (stack, stack) */
 msvc_numpunct *Numpunct_Construct(msvc_numpunct *np, unsigned refs);           /* 019060 (stack, stack) */
 void Numpunct_Init(msvc_numpunct *np);                                         /* 0190F0 (stack) */
+/* ostreambuf_iterator<char>: { bool _Failed (passed on as a whole dword); streambuf * } - by value as two dwords */
+typedef struct { unsigned failed; msvc_streambuf *sb; } msvc_osbit;
+#define OSBIT_FAIL(it) (*(unsigned char *)&(it).failed = 1)
+int sprintf(char *buf, const char *fmt, ...);
+char *NumPut_Ifmt(char *buf, const char *spec, int flags);                     /* 017F80 (eax, edi, ecx) */
+msvc_osbit *NumPut_Put(msvc_osbit *result, msvc_osbit it, const char *p, unsigned n);   /* 0182A0 (stack, ecx, eax) */
+msvc_osbit *NumPut_Rep(msvc_osbit *result, msvc_osbit it, char ch, unsigned n);         /* 018320 (stack, bl, eax) */
+msvc_string *Numpunct_Falsename(const msvc_numpunct *np, msvc_string *r);       /* 018390 (ecx, esi) */
+msvc_string *Numpunct_Truename(const msvc_numpunct *np, msvc_string *r);        /* 0183B0 (ecx, esi) */
+msvc_string *Numpunct_Grouping(const msvc_numpunct *np, msvc_string *r);        /* 0189F0 (ecx, esi) */
+msvc_osbit *NumPut_DoPutLong(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, long v);           /* 0173D0 */
+msvc_osbit *NumPut_DoPutULong(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, unsigned long v); /* 017450 */
+msvc_osbit *NumPut_DoPutInt64(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, long long v);     /* 0174D0 */
+msvc_osbit *NumPut_DoPutUInt64(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, unsigned long long v);   /* 017550 */
+msvc_osbit *NumPut_DoPutPtr(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, const void *v);     /* 017930 */
+msvc_osbit *NumPut_Iput(msvc_numput *f, msvc_osbit *r, msvc_osbit it, msvc_ios *ios, int fill, char *buf, unsigned n); /* 018000 */
+msvc_osbit *NumPut_Putgrouped(msvc_numput *f, msvc_osbit *r, msvc_osbit it, unsigned n, char sep, const char *buf);  /* 018950 (stack, eax = buf) */
 #endif

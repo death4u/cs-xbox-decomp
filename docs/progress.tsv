@@ -126,8 +126,17 @@ addr	name	file
 017080	Stringbuf_Tidy	src/xfile/iostream_p2.c
 0170E0	OstreamSentry_Construct	src/xfile/iostream_p2.c
 017160	OstreamSentry_Destruct	src/xfile/iostream_p2.c
+0173D0	NumPut_DoPutLong	src/xfile/iostream_p2.c
+017450	NumPut_DoPutULong	src/xfile/iostream_p2.c
+0174D0	NumPut_DoPutInt64	src/xfile/iostream_p2.c
+017550	NumPut_DoPutUInt64	src/xfile/iostream_p2.c
+017930	NumPut_DoPutPtr	src/xfile/iostream_p2.c
 017990	NumPut_DeletingDestruct	src/xfile/iostream_p2.c
 0179C0	OstreamSentry_Unlock	src/xfile/iostream_p2.c
+017F80	NumPut_Ifmt	src/xfile/iostream_p2.c
+018000	NumPut_Iput	src/xfile/iostream_p2.c
+0182A0	NumPut_Put	src/xfile/iostream_p2.c
+018320	NumPut_Rep	src/xfile/iostream_p2.c
 0183D0	Numpunct_Destruct	src/xfile/iostream_p2.c
 018420	Numpunct_DoDecimalPoint	src/xfile/iostream_p2.c
 018430	Numpunct_DoThousandsSep	src/xfile/iostream_p2.c
@@ -140,6 +149,7 @@ addr	name	file
 018730	MStr_InsertCh	src/xfile/stl_w12.c
 018840	BasicIos_Widen	src/xfile/iostream_p2.c
 0188F0	Streambuf_InitPtrs	src/xfile/iostream_p2.c
+018950	NumPut_Putgrouped	src/xfile/iostream_p2.c
 018A10	UseFacet_CtypeChar	src/xfile/iostream_p2.c
 018D20	UseFacet_NumPut	src/xfile/iostream_p2.c
 018E20	UseFacet_Numpunct	src/xfile/iostream_p2.c
