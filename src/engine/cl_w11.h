@@ -80,7 +80,7 @@ static inline void MSG_EndBitReadingInline(sizebuf_t *buf)
 void Con_NXPrintf(con_nprint_t *info, const char *fmt, ...); /* 040CE0 */
 
 /* copies the bits (the original moves vectors with integer moves) */
-typedef struct { int v[3]; } vec3_bits_t;
+typedef struct __attribute__((packed)) { int v[3]; } vec3_bits_t;   /* (packed: the vectors may be 1-aligned, mathlib.h ufloat) */
 #define VectorCopy(a, b) (*(vec3_bits_t *)(b) = *(const vec3_bits_t *)(a))
 typedef struct { float animtime; vec3_t origin; vec3_t angles; } position_history_t;
 #define ENT_LATCHED_PREVORIGIN 0x694       /* cl_entity_t.latched.prevorigin */

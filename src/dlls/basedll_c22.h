@@ -18,7 +18,7 @@ GLOBAL(int, gEvilImpulse101);                     /* 527A90 */
 
 /* round an x87 intermediate where the original stores it to a float */
 static inline float FloatStore(xreal x) { volatile float f = x; return f; }
-static inline void VectorCopy(const float *a, float *b) { b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
+static inline void VectorCopy(const float *a_, float *b_) { /* Vita: may point into packed Xbox structs */ typedef float __attribute__((aligned(1))) vcf_u; const vcf_u *a = a_; vcf_u *b = b_; b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
 static inline void VectorSet(float *v, float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }
 static inline void VectorClear(float *v) { v[0] = v[1] = v[2] = 0; }
 /* CBaseEntity::Instance of an edict the engine returned, and of 0 (the world) */

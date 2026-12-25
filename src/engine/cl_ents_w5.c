@@ -19,7 +19,7 @@ void CL_UpdatePositions(void *ent)
 {
     int cp = (EF(ent, ENT_CURRENT_POSITION, int) + 1) & 31;
     EF(ent, ENT_CURRENT_POSITION, int) = cp;
-    float *ph = EV(ent, ENT_PH + cp * 0x1C);
+    ufloat *ph = EV(ent, ENT_PH + cp * 0x1C);
     ph[4] = EV(ent, ENT_CURSTATE + ES_ANGLES)[0];
     ph[5] = EV(ent, ENT_CURSTATE + ES_ANGLES)[1];
     ph[6] = EV(ent, ENT_CURSTATE + ES_ANGLES)[2];
@@ -39,7 +39,7 @@ void CL_ProcessEntityUpdate(void *ent)
     EF(ent, ENT_INDEX, int) = EF(ent, ENT_CURSTATE + ES_NUMBER, short);
     model_t *m = CL_GetModelByIndex(EF(ent, ENT_CURSTATE + ES_MODELINDEX, int));
     EF(ent, ENT_MODEL, model_t *) = m;
-    float *angles = EV(ent, ENT_CURSTATE + ES_ANGLES);
+    ufloat *angles = EV(ent, ENT_CURSTATE + ES_ANGLES);
     NormalizeAngles(angles);
     if (m && *(char *)m == '*')
         EF(ent, ENT_CURSTATE + ES_ANIMTIME, float) = EF(ent, ENT_CURSTATE + ES_MSG_TIME, float);
@@ -57,7 +57,7 @@ void CL_ProcessEntityUpdate(void *ent)
         CL_UpdatePositions(ent);
     }
     if (EF(ent, ENT_PLAYER, int)) angles[0] = angles[0] * (xreal)(-1.0 / 3);
-    float *o = EV(ent, ENT_CURSTATE + ES_ORIGIN);
+    ufloat *o = EV(ent, ENT_CURSTATE + ES_ORIGIN);
     for (int i = 0; i < 3; i++) EV(ent, ENT_ORIGIN)[i] = o[i];
     for (int i = 0; i < 3; i++) EV(ent, ENT_ANGLES)[i] = angles[i];
     for (int k = 0; k < 4; k++)

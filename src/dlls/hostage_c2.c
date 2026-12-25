@@ -52,7 +52,7 @@ void CHostage_SendHostagePositionMsg(CHostage *self);
 void CHostage_SendHostageEventMsg(CHostage *self);
 void CHostage_GiveCTTouchBonus(CHostage *self, CBasePlayer *pPlayer);
 
-static inline void VectorCopy(const float *a, float *b) { b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
+static inline void VectorCopy(const float *a_, float *b_) { /* Vita: may point into packed Xbox structs */ typedef float __attribute__((aligned(1))) vcf_u; const vcf_u *a = a_; vcf_u *b = b_; b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
 static inline void VectorSet(float *v, float x, float y, float z) { v[0] = x; v[1] = y; v[2] = z; }
 static inline void VectorSubtract(const float *a, const float *b, float *out) { for (int i = 0; i < 3; i++) out[i] = (xreal)a[i] - b[i]; }
 static inline xreal Length(const float *v) { return sqrt((xreal)v[2] * v[2] + (xreal)v[1] * v[1] + (xreal)v[0] * v[0]); }

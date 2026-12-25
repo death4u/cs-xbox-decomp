@@ -164,8 +164,13 @@ typedef struct { qboolean shouldCRC, firstCRCDone; unsigned initialCRC; } mod_kn
 enum { SPR_SINGLE, SPR_GROUP };
 typedef struct { int ident, version, type, texFormat; float boundingradius; int width, height, numframes;
                  float beamlength; int synctype; } dsprite_t;            /* 0x28, then short palette count + palette */
-typedef struct { int origin[2]; int width, height; } dspriteframe_t;    /* then width * height pixels */
-typedef struct { int numframes; } dspritegroup_t;                      /* then the intervals and the frames */
+/* The frames follow a short palette count and a 768-byte palette, so they are only 2-aligned in the file: the file
+ * structures are declared packed and read through 1-aligned types (an ARM LDRD / VLDR on them faults on a Vita; the
+ * values are the same: p1, round 19, the first device run's crash in Mod_LoadSpriteFrame). */
+typedef int __attribute__((aligned(1))) w10_int_u;
+typedef float __attribute__((aligned(1))) w10_float_u;
+typedef struct __attribute__((packed)) { int origin[2]; int width, height; } dspriteframe_t;    /* then width * height pixels */
+typedef struct __attribute__((packed)) { int numframes; } dspritegroup_t;                      /* then the intervals and the frames */
 typedef struct { int width, height; float up, down, left, right; int gl_texturenum; } mspriteframe_t;   /* 0x1C */
 typedef struct { int numframes; float *intervals; mspriteframe_t *frames[1]; } mspritegroup_t;
 typedef struct { int type; mspriteframe_t *frameptr; } mspriteframedesc_t;

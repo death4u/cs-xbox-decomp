@@ -197,7 +197,11 @@ ID3D_FN void *D3DVertexBuffer_Lock_X(unsigned int *vb)
         else if (vb[2])
             D3D_BlockOnTime(vb[2], 0x10);
     }
+#ifdef PLATFORM_VITA
+    { extern unsigned g_xphys_window; return (void *)(vb[1] >= 0x10000000u ? vb[1] : vb[1] | g_xphys_window); }   /* the Vita's physical window (gxm_backend.h) */
+#else
     return (void *)(vb[1] | 0x80000000);
+#endif
 }
 /* D3DDevice_SetPixelShaderProgram inline: the device's own shader object gets the definition */
 ID3D_FN void D3DDevice_SetPixelShaderProgram_X(const void *def)

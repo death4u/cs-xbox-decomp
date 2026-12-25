@@ -58,7 +58,7 @@ int Q_atoi(const char *string);
 void Con_Printf(const char *format, ...);
 void Sys_Error(const char *format, ...);
 long RandomLong(long low, long high);
-static inline void VectorCopy(const float *a, float *b) { b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
+static inline void VectorCopy(const float *a_, float *b_) { /* Vita: may point into packed Xbox structs */ typedef float __attribute__((aligned(1))) vcf_u; const vcf_u *a = a_; vcf_u *b = b_; b[0] = a[0]; b[1] = a[1]; b[2] = a[2]; }
 /* Quake's Q_strncpy: no padding with zeros; the caller terminates a full buffer */
 static inline void Q_strncpy_(char *dest, const char *src, int count)
 {

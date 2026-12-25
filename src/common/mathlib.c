@@ -46,8 +46,9 @@ void AngleVectors(const float *angles, float *forward, float *right, float *up)
 }
 
 /* 067600: NormalizeAngles (ecx = angles): each component into (-180, 180] */
-void NormalizeAngles(float *angles)
+void NormalizeAngles(float *angles_)
 {
+    ufloat *angles = angles_;   /* (may be a member of a packed entity state: mathlib.h) */
     for (int i = 0; i < 3; i++) {
         if (angles[i] > 180.0) angles[i] -= 360.0f;
         else if (angles[i] < -180.0) angles[i] += 360.0f;
@@ -56,8 +57,9 @@ void NormalizeAngles(float *angles)
 
 /* 0676A0: InterpolateAngles (esi = start, edx = end, edi = output, stack = frac).  Both inputs are normalized in
  * place first; the difference takes the short way round; the result is normalized. */
-void InterpolateAngles(float *start, float *end, float *output, float frac)
+void InterpolateAngles(float *start_, float *end_, float *output_, float frac)
 {
+    ufloat *start = start_, *end = end_, *output = output_;   /* (packed entity states: mathlib.h) */
     NormalizeAngles(start);
     NormalizeAngles(end);
     for (int i = 0; i < 3; i++) {
@@ -78,8 +80,9 @@ void VectorTransform(const float *in1, const float in2[3][4], float *out)
 }
 
 /* 0677D0: VectorCompare (eax, ecx): 1 when all three components are equal */
-int VectorCompare(const float *v1, const float *v2)
+int VectorCompare(const float *v1_, const float *v2_)
 {
+    const ufloat *v1 = v1_, *v2 = v2_;   /* (packed entity states: mathlib.h) */
     for (int i = 0; i < 3; i++) if (v1[i] != v2[i]) return 0;
     return 1;
 }
