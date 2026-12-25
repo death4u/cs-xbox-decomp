@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """progress.py: decompiled functions (the `/* XXXXXX: Name ... */` headers in src/) against the game functions of the image."""
-import re, os, csv
+import re, os, csv, sys
 done = {}
 for dp, dn, fns in os.walk('src'):
     for fn in fns:
@@ -31,7 +31,7 @@ if os.path.exists('port/gen/stubs.c'):
     # still get a weak stub; the linked Vita ELF tells: a symbol still weak ('W') there is the stub
     elf = 'port/vita/build/csx.elf'
     if os.path.exists(elf) and os.path.getmtime(elf) >= os.path.getmtime('port/gen/stubs.c'):
-        import subprocess
+        import subprocess, collections
         weak = set(l.split()[-1] for l in subprocess.run([os.environ.get('VITASDK', '/home/claude/vitasdk') + '/bin/arm-vita-eabi-nm', elf], capture_output=True, text=True).stdout.split('\n') if ' W ' in l)
         ns = [(n, a) for n, a in ns if n in weak]
         src = 'weak in port/vita/build/csx.elf'
@@ -55,3 +55,58 @@ if os.path.exists('port/gen/stubs.c'):
         gs = re.findall(r'__attribute__\(\(weak\)\) void (FUN_|RELOC_FN_)(\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]{6})\)', open('port/gen/relocs.c').read())
         print('game functions only reached through data pointers, not decompiled (port/gen/relocs.c): %d' % len([1 for _, _, a in gs if is_game(int(a, 16))]))
 else: print('named stubs: run tools/gen_skeleton.py first')
+# ---- p2 (round 7): every stub of the game range (0x12000..0x1FE800, the XACT engine's range included: game classes
+# such as SoundSystem have methods there) that the Vita build still contains and that something can reach.
+#  - from code: a name the decompiled C calls (gen_skeleton's weak stub, still weak in the linked csx.elf);
+#  - from data: a function pointer of the original's data image (port/gen/relocs.c's table) that resolves to a stub.
+# Test-image thunk names (w18o_X ...) are not counted: only the test build calls them. The reachable-from-data ones are
+# listed by kind from docs/fragments_c2.tsv (EH funclets, replaced library code, mid-function addresses).
+if os.path.exists('port/gen/stubs.c') and os.path.exists('port/gen/relocs.c'):
+    import subprocess
+    st = open('port/gen/stubs.c').read(); rl = open('port/gen/relocs.c').read()
+    defs = re.findall(r'(__attribute__\(\(weak\)\) )?void (\w+)\(void\) \{ decomp_missing\(0x([0-9A-F]{6})\)', st + rl)
+    elf = 'port/vita/build/csx.elf'
+    kind = {}
+    if os.path.exists(elf):
+        for l in subprocess.run([os.environ.get('VITASDK', '/home/claude/vitasdk') + '/bin/arm-vita-eabi-nm', elf], capture_output=True, text=True).stdout.split('\n'):
+            p = l.split()
+            if len(p) == 3: kind[p[2]] = p[1]
+    inrel = set(re.findall(r'\{ 0x[0-9A-F]+, (\w+) \}', rl))
+    called = set()
+    for dp, dn, fns in os.walk('src'):
+        if '/test' in dp: continue
+        for fn in fns:
+            if fn.endswith(('.c', '.h', '.inc')): called |= set(re.findall(r'\b\w+\b', open(os.path.join(dp, fn), errors='replace').read()))
+    tn = re.compile(r'^[a-z]+\d*o_')
+    frag_reason = {}
+    if os.path.exists('docs/fragments_c2.tsv'):
+        for r in csv.DictReader(open('docs/fragments_c2.tsv'), delimiter='\t'): frag_reason[int(r['address'].strip(), 16)] = r['reason']
+    reach = {}
+    for w, n, a in defs:
+        a = int(a, 16)
+        if not (0x12000 <= a < 0x1FE800) or tn.match(n): continue
+        if w and kind.get(n, 'W') != 'W': continue          # a weak stub replaced by a definition at link time
+        how = 'data' if n in inrel else 'code' if (w and n in called) else None
+        if how: reach.setdefault(a, (n, how))
+    # a data slot counts only if the port can reach the object holding it (tools/xdata_live_p2.py): a vtable or table
+    # that only the original's replaced library code or its exception tables name is never read by the port
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from xdata_live_p2 import live, XLO
+    is_live, obj_of, coderefs = live(rl)
+    slots = collections.defaultdict(list)
+    for off, n in re.findall(r'\{ 0x([0-9A-F]+), (\w+) \}', rl): slots[n].append(XLO + int(off, 16))
+    dead = {}
+    for a, (n, how) in list(reach.items()):
+        if how == 'data' and not any(is_live(s) for s in slots[n]): dead[a] = reach.pop(a)
+    print('stubs reachable from game code or data: %d (from code %d, from data %d)' % (len(reach), sum(1 for v in reach.values() if v[1] == 'code'), sum(1 for v in reach.values() if v[1] == 'data')))
+    by = collections.defaultdict(list)
+    for a, (n, how) in sorted(reach.items()): by[frag_reason.get(a, 'not recorded (a game function to decompile)')].append('%06X' % a)
+    for why, l in sorted(by.items(), key=lambda x: -len(x[1])): print('    %3d  %s: %s' % (len(l), why, ' '.join(l[:12]) + (' ...' if len(l) > 12 else '')))
+    print('stubs named only by data the port cannot reach (dead vtables / exception tables of replaced or unused code): %d' % len(dead))
+    held = collections.defaultdict(list)
+    for a, (n, how) in sorted(dead.items()):
+        o = sorted({obj_of(s) for s in slots[n]})
+        held[tuple(o)].append('%06X' % a)
+    for o, l in sorted(held.items()):
+        who = sorted({'%06X' % f for (b, e) in o for f in coderefs.get(b, [])})
+        print('    %3d  in %s (named by the original code of %s): %s' % (len(l), ' '.join('%06X..%06X' % be for be in o), ' '.join(who) or 'nothing', ' '.join(l)))
